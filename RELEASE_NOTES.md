@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.222.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.222.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.222.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.222.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.223.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.223.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.223.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.223.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.82 |
@@ -28,6 +28,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (Club Kit 1.223.0)
+- ✉️ **Messages between owners.** Say good game, ask a question or set up a rematch: 💬 Chat → ✉️ Messages (⤢ makes it big), or the ✉️ Messages tab on SmallBall's Community page. A red ✉️ count on the 💬 Chat chip means someone wrote to you.
+- 📰 **After a game**, the kit's box score has **Send your opponent a message:** 🤝 GG · 👏 Great game · 🔁 Rematch? · ✍️ Write…
+- 🔗 Sign in once with your SB Alerts email. Owners without the Club Kit read and answer at **smallball.club/inbox**, where messages wait for them. 🚫 Block, ⚑ Report and "nobody can message me" are built in.
 
 ## December 15, 2026 (Club Kit 1.222.1)
 - 📺 Community Channel: 📌 Corner box moved down to the reactions bar; the top bar fits on one row on more screens.

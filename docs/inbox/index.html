@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%89%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>Your SmallBall inbox · SmallBall.club</title>
+<meta name="description" content="Messages from other SmallBall owners: read and answer on any phone or computer.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- ✉️ Web inbox (Slip, Dec 15, 2026: "a web inbox that holds messages for owners until they claim them or get the kit").
+     Same chats as the Club Kit's 💬 Chat → ✉️ Messages tab, kept by the sbsn-live relay (/pm). Sign-in = the SB Alerts sign-in
+     (localStorage sbx-alerts-me, shared with /alerts/); here your clubs are the ones in your SB Alerts list. A club the Club Kit
+     already signed in for another email stays with that email (the kit reads SmallBall's own club list). -->
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;display:flex;flex-direction:column}
+a{color:#ffd166}button{font:inherit;cursor:pointer}button:disabled{opacity:.6}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+header{background:#C8102E;padding:12px 16px;flex:none}
+.top{max-width:1100px;margin:0 auto;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.top .r{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px}
+.top .r a{color:#fff}
+main{flex:1;min-height:0;max-width:1100px;width:100%;margin:0 auto;padding:14px;display:flex;flex-direction:column}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:16px 18px;max-width:560px;margin:10px auto}
+.box h2{margin:0 0 8px;font:400 24px/1.1 Anton,sans-serif;color:#fff}.box p{margin:0 0 10px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:10px 18px;background:#ffd166;color:#1b1300;font-weight:600;text-decoration:none}
+.btn.sec{background:#2a3d66;color:#F4EBD9}.btn.sm{padding:6px 12px;font-size:14px}
+.muted{color:#9fb0d0;font-size:13px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,34%) 1fr;background:#16264a;border:1px solid #2a3d66;border-radius:14px;overflow:hidden}
+.col{display:flex;flex-direction:column;min-height:0}.col.l{border-right:1px solid #2a3d66}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #2a3d66;flex:none}.bar .sp{flex:1}
+.bar b{font-size:17px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk{border:0;background:none;color:#ffd166;padding:2px 6px;font-weight:600}
+.list{overflow:auto;flex:1}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #2a3d66;background:transparent;color:#F4EBD9;padding:10px 14px}
+.row:hover,.row.on{background:#1d3260}.row.new{background:rgba(255,209,102,.09)}
+.row .n{display:flex;gap:6px;align-items:center;font-weight:600;color:#fff}.row .n i{font-style:normal;background:#C8102E;border-radius:999px;padding:0 7px;font-size:12px}.row .n em{margin-left:auto;font-style:normal;font-size:12px;color:#9fb0d0}
+.row .p{display:block;color:#c6d2ea;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:30px 16px;text-align:center;color:#9fb0d0}
+.ms{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:7px}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;background:#2a3d66;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;font-family:system-ui,-apple-system,sans-serif;font-size:15px}
+.m.me{background:#F4EBD9;color:#0E1B33;align-self:flex-end}
+.ctx{align-self:center;font-size:12.5px;color:#9fb0d0;text-align:center}
+.q{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;flex:none}.q button{border:1px solid #2a3d66;background:transparent;color:#F4EBD9;border-radius:999px;padding:5px 12px;font-size:14px}
+form.f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));flex:none}
+textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid #2a3d66;background:#0E1B33;color:#fff;padding:10px 12px;font:16px system-ui,sans-serif;max-height:140px}
+.menu{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #2a3d66;flex:none}
+.err{color:#ffb3b3;font-size:13px;padding:0 12px 8px}.err:empty{display:none}
+.newf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #2a3d66}
+@media (max-width:700px){main{padding:0}.app{border-radius:0;border:0;grid-template-columns:1fr}.app.in .col.l{display:none}.app:not(.in) .col.c{display:none}.col.l{border-right:0}}
+</style></head><body>
+<header><div class="top"><h1>✉️ Your SmallBall inbox</h1><div class="r"><span id="who"></span><a href="../">SmallBall.club</a></div></div></header>
+<main id="main"><div class="box"><p>Loading…</p></div></main>
+<script>
+(function () {
+  var API = 'https://sbsn-live.bamafan425.workers.dev/pm';
+  var QUICK = [['🤝 GG', '🤝 GG'], ['👏 Great game', '👏 Great game!'], ['🔁 Rematch?', '🔁 Rematch?']];
+  var ME = null, S = { rows: null, th: null, tk: '', to: null, err: '', menu: false, set: false, newOpen: false, unread: 0, me: null, taken: [] };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function first(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); var w = n.split(' '); return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.-]*$/.test(x); }) && !/^(the|el|la|le|da|de|del|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|coach|team|club|uncle|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : n; }
+  function who(c, nm, ow) { var o = first(ow); return (o ? o + ' · ' : '') + '#' + c + (nm && !o ? ' · ' + nm : ''); }
+  function ago(t) { var s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
+  function call(o) {
+    o.e = ME.e; o.k = ME.k;
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (j) {
+      if (j && j.out) { try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } }
+      if (!j || !j.ok) throw new Error((j && j.error) || 'The inbox didn\'t answer. Try again in a minute.');
+      return j;
+    });
+  }
+  function signedOut() {
+    $('main').innerHTML = '<div class="box"><h2>Messages from other owners</h2><p>SmallBall owners can send each other a 🤝 GG after a game, a question, or a rematch call. Messages for your clubs wait here until you sign in.</p>' +
+      '<p>Sign in with your <b>SB Alerts</b> email (free; you get a code by email, and you can turn the game alerts on or off there). Put in your club IDs when it asks: that\'s how messages for your clubs find you.</p>' +
+      '<p><a class="btn" href="../alerts/#inbox=1">Sign in with SB Alerts</a></p>' +
+      '<p class="muted">Have the Club Kit? Your messages are also in SmallBall: 💬 Chat → ✉️ Messages. <a href="../club-kit/">Get the Club Kit</a></p></div>';
+  }
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  if (!ME || !ME.e || !ME.k) { signedOut(); return; }
+  $('who').textContent = ME.e.replace(/(.).*@/, '$1…@');
+  // your owner name (first-name rule) from the public Active Owners list, for the people you write to
+  function hello(clubs) {
+    return fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      var want = {}; clubs.forEach(function (c) { want[String(c)] = 1; }); var best = null;
+      (d.owners || []).forEach(function (w) { var n = 0; (w.teams || []).forEach(function (t) { if (want[String(t.id)]) n++; }); if (n && (!best || n > best.n)) best = { n: n, w: w }; });
+      return best && best.w.n ? first(best.w.n) : '';
+    }).catch(function () { return ''; });
+  }
+  function start() {
+    $('main').innerHTML = '<div class="app" id="app"><div class="col l" id="L"></div><div class="col c" id="C"></div></div>';
+    call({ do: 'hi', kit: false }).then(function (j) {
+      S.me = j.me; S.taken = j.taken || [];
+      return hello(j.me.clubs || []).then(function (n) { if (n && n !== j.me.name) return call({ do: 'hi', kit: false, name: n }); });
+    }).then(load).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
+  }
+  function load() { return call({ do: 'list' }).then(function (j) { S.rows = j.rows; S.unread = j.unread; S.me = j.me; S.err = ''; paint(); document.title = (S.unread ? '(' + S.unread + ') ' : '') + 'Your SmallBall inbox · SmallBall.club'; }).catch(function (e) { S.err = e.message; paint(); }); }
+  function open(tk) { S.tk = tk; S.to = null; S.menu = false; return call({ do: 'read', tk: tk }).then(function (j) { S.th = j; paint(); load(); }).catch(function (e) { S.err = e.message; paint(); }); }
+  function listHtml() {
+    var h = '<div class="bar"><button class="btn sm" data-a="new">✉️ New</button><span class="sp"></span><button class="lk" data-a="set" title="Settings">⚙</button></div>' +
+      (S.newOpen ? '<form class="newf" id="nf"><input type="text" id="cid" inputmode="numeric" maxlength="9" placeholder="Club ID to write to"><button class="btn sm">Write</button></form>' : '');
+    if (!S.rows) return h + '<div class="empty">' + (S.err ? esc(S.err) : 'Loading…') + '</div>';
+    if (!S.rows.length) return h + '<div class="empty">No messages yet.<br><span class="muted">Clubs: ' + (S.me && S.me.clubs || []).map(function (c) { return '#' + esc(c); }).join(', ') + '</span></div>';
+    return h + '<div class="list">' + S.rows.map(function (r) {
+      return '<button class="row' + (r.n ? ' new' : '') + (r.tk === S.tk ? ' on' : '') + '" data-t="' + esc(r.tk) + '"><span class="n">' + esc(who(r.oth, r.nm[r.oth], r.ow[r.oth])) + (r.n ? '<i>' + r.n + '</i>' : '') + '<em>' + ago(r.last.t) + '</em></span><span class="p">' + (r.last.f === r.me ? 'You: ' : '') + esc(r.last.x) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function convHtml() {
+    if (S.set) return setHtml();
+    var T = S.th, P = S.to; if (!T && !P) return '<div class="empty">Pick a chat, or ✉️ New to write to a club.</div>';
+    var oth = T ? T.oth : P.id, me = T ? T.me : P.from, msgs = T ? T.msgs : [];
+    var h = '<div class="bar"><button class="lk" data-a="back">←</button><b>' + esc(who(oth, T ? T.nm[oth] : '', T ? T.ow[oth] : '')) + '</b><span class="sp"></span>' + (T ? '<button class="lk" data-a="menu">⋯</button>' : '') + '</div>';
+    if (S.menu && T) h += '<div class="menu">' + (T.blocked ? '<button class="btn sm sec" data-a="unblock">✅ Unblock</button>' : '<button class="btn sm sec" data-a="block">🚫 Block (they won\'t know)</button>') + '<button class="btn sm sec" data-a="report">⚑ Report to Slip and block</button></div>';
+    h += '<div class="ms" id="ms">' + (msgs.length ? msgs.map(function (m, i) { return (m.g && (!i || msgs[i - 1].g !== m.g) ? '<div class="ctx">📦 About game ' + m.g + '</div>' : '') + '<div class="m' + (m.f === me ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x) + '</div>'; }).join('') : '<div class="empty">Say hi 👋</div>') +
+      (T && T.wait ? '<div class="ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them for 30 days.</div>' : '') + '</div>';
+    h += '<div class="q">' + QUICK.map(function (q) { return '<button data-q="' + esc(q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>' +
+      '<form class="f" id="sf"><textarea id="tx" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn">Send</button></form><div class="err">' + esc(S.err || '') + '</div>';
+    return h;
+  }
+  function setHtml() {
+    var me = S.me || {};
+    return '<div class="bar"><button class="lk" data-a="setx">←</button><b>⚙ Settings</b></div><div class="ms">' +
+      '<p><b>Who can message me</b><br><label><input type="radio" name="who" value="any"' + (me.who !== 'none' ? ' checked' : '') + '> Any signed-in owner</label><br><label><input type="radio" name="who" value="none"' + (me.who === 'none' ? ' checked' : '') + '> Nobody (I can still write first)</label></p>' +
+      '<p><b>Your clubs here:</b> ' + ((me.clubs || []).map(function (c) { return '#' + esc(c); }).join(', ') || 'none') + '<br><span class="muted">These come from your SB Alerts club list (<a href="../alerts/">change it there</a>).' + (S.taken.length ? ' ⚠ ' + S.taken.map(function (c) { return '#' + esc(c); }).join(', ') + ' is signed in by another owner (their Club Kit). Tell Slip if that\'s wrong.' : '') + '</span></p>' +
+      ((me.bl || []).length ? '<p><b>Blocked:</b> ' + me.bl.map(function (c) { return '#' + esc(c) + ' <button class="lk" data-ub="' + esc(c) + '">unblock</button>'; }).join(' ') + '</p>' : '') +
+      '<p class="muted">Messages are kept 90 days. They\'re private between the two owners, but not encrypted: Slip only looks at chats someone reports.</p>' +
+      '<p><button class="btn sm sec" data-a="out">Sign out on this device</button></p></div>';
+  }
+  function paint() {
+    var A = $('app'); if (!A) return;
+    var tx = $('tx'), draft = tx ? tx.value : '', foc = tx && document.activeElement === tx;
+    $('L').innerHTML = listHtml(); $('C').innerHTML = convHtml();
+    A.classList.toggle('in', !!(S.th || S.to || S.set));
+    var ms = $('ms'); if (ms) ms.scrollTop = ms.scrollHeight;
+    var t2 = $('tx'); if (t2) { t2.value = draft; if (foc || S.focus) { t2.focus(); S.focus = false; } t2.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t2.value); } }; }
+    var sf = $('sf'); if (sf) sf.onsubmit = function (e) { e.preventDefault(); send($('tx').value); };
+    var nf = $('nf'); if (nf) { $('cid').focus(); nf.onsubmit = function (e) { e.preventDefault(); var id = $('cid').value.replace(/\D/g, ''); if (id.length < 3) return; S.newOpen = false; startTo(id); }; }
+    [].forEach.call(document.querySelectorAll('input[name=who]'), function (r) { r.onchange = function () { call({ do: 'set', who: r.value }).then(function (j) { S.me.who = j.who; }).catch(function (e) { S.err = e.message; paint(); }); }; });
+  }
+  function startTo(id) {
+    var ex = (S.rows || []).filter(function (r) { return r.oth === id; })[0];
+    if (ex) { open(ex.tk); return; }
+    S.th = null; S.tk = ''; S.to = { id: id, from: (S.me && S.me.clubs || [])[0] || '' }; S.focus = true; paint();
+  }
+  function send(text) {
+    text = String(text || '').trim(); if (!text) return;
+    var c = S.th ? { from: S.th.me, to: S.th.oth } : S.to ? { from: S.to.from, to: S.to.id } : null; if (!c) return;
+    if (!c.from) { S.err = 'Add your club to SB Alerts first, so messages know which club they\'re from.'; paint(); return; }
+    S.err = '';
+    call({ do: 'send', from: c.from, to: c.to, x: text }).then(function (j) { var t = $('tx'); if (t) t.value = ''; S.focus = true; return open(j.tk); }).catch(function (e) { S.err = e.message; paint(); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-t]'); if (t) { S.set = false; open(t.getAttribute('data-t')); return; }
+    var q = e.target.closest('[data-q]'); if (q) { send(q.getAttribute('data-q')); return; }
+    var ub = e.target.closest('[data-ub]'); if (ub) { call({ do: 'unblock', club: ub.getAttribute('data-ub') }).then(function (j) { S.me.bl = j.bl; paint(); }); return; }
+    var a = e.target.closest('[data-a]'); if (!a) return; var k = a.getAttribute('data-a');
+    if (k === 'new') { S.newOpen = !S.newOpen; paint(); }
+    else if (k === 'back') { S.th = null; S.to = null; S.tk = ''; S.menu = false; paint(); }
+    else if (k === 'menu') { S.menu = !S.menu; paint(); }
+    else if (k === 'set') { S.set = true; paint(); }
+    else if (k === 'setx') { S.set = false; paint(); }
+    else if (k === 'out') { try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } location.reload(); }
+    else if ((k === 'block' || k === 'unblock') && S.th) call({ do: k, club: S.th.oth }).then(function (j) { S.th.blocked = k === 'block'; S.me.bl = j.bl; S.menu = false; paint(); load(); });
+    else if (k === 'report' && S.th) { var why = prompt('Report this chat to Slip? It also blocks them. Anything to add (optional):', ''); if (why === null) return; call({ do: 'report', tk: S.th.tk, why: why }).then(function () { S.th.blocked = true; S.err = 'Reported. Thanks; Slip will take a look.'; S.menu = false; paint(); load(); }).catch(function (e2) { S.err = e2.message; paint(); }); }
+  });
+  start();
+  setInterval(function () { if (!document.hidden) { load(); if (S.tk && S.th) call({ do: 'read', tk: S.tk }).then(function (j) { if (j.msgs.length !== S.th.msgs.length) { S.th = j; paint(); } }).catch(function () { }); } }, 20000);
+})();
+</script>
+<script src="../assets/sbsn-live.js" defer></script>
+</body></html>

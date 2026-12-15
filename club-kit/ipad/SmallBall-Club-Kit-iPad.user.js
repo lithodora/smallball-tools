@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.222.1
+// @version      1.223.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.222.1";   // filled in by the build
+  const KIT_VERSION = "1.223.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.223.0", d: "Dec 15", k: "big", t: "✉️ MESSAGES", items: ["✉️ <b>Messages between owners:</b> say good game, ask a question, set up a rematch. Open <b>💬 Chat → ✉️ Messages</b> (⤢ makes it big), or the ✉️ Messages tab on SmallBall's Community page. A red ✉️ count on the 💬 Chat chip means someone wrote to you.", "📰 <b>After a game:</b> the kit's box score has <b>Send your opponent a message:</b> 🤝 GG · 👏 Great game · 🔁 Rematch? · ✍️ Write…", "🔗 Sign in once with your SB Alerts email. Owners without the Club Kit read and answer at <a href=\"https://smallball.club/inbox/\" target=\"_blank\" rel=\"noopener\">smallball.club/inbox</a>, and messages wait there for them. 🚫 Block, ⚑ Report and \"nobody can message me\" are under ⋯ and ⚙."] },
     { v: "1.222.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> 📌 Corner box moved down to the reactions bar, so the top bar is just the channel, who’s watching, the driver and the radio."] },
     { v: "1.222.0", d: "Dec 15", k: "small", items: ["🏟 <b>Community Channel:</b> the game box now fits the park itself, with no blurred or black strips at the sides, and the chat gets the extra room. A 🖼 full art skin you have on for that park still shows the whole wide picture."] },
     { v: "1.221.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar no longer squeezes or jumps around. On narrower windows (or zoomed in) the radio controls sit on a second row."] },
@@ -10133,7 +10134,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (until > srvNow()) { ov.querySelector(".sub").textContent = `Still on the air. The box score is ready at ${etWhen(until - SKEW)}.`; return; }
       const d = await bs_boxData(gid);
       bs_boxWin(`<div class="hd"><b>📰 ${esc(d.A.name)} ${d.A.runs}, ${esc(d.H.name)} ${d.H.runs}</b>${back ? `<button type="button" class="mini" data-boxback="${back}">← List</button>` : ""}<button type="button" class="mini" data-boxcopy="${gid}">Copy for Discord</button><button type="button" class="x" aria-label="Close">✕</button></div>
-        <p class="sub">Final · ${esc(bs_KINDN[d.kind] || d.kind || "")}${d.park ? ` · ${esc(d.park)}` : ""} · ${esc(etWhen(d.g.finished_at, { month: "short", day: "numeric" }))} · game ${gid}</p>${bs_boxHTML(d)}`);
+        <p class="sub">Final · ${esc(bs_KINDN[d.kind] || d.kind || "")}${d.park ? ` · ${esc(d.park)}` : ""} · ${esc(etWhen(d.g.finished_at, { month: "short", day: "numeric" }))} · game ${gid}</p>${pmBoxRow(d, gid)}${bs_boxHTML(d)}`);
     } catch (e) { const s = document.querySelector("#sbx-box .sub"); if (s) s.textContent = "Couldn't load that box score (" + e.message + ")."; }
   }
   async function bs_boxList(team) {
@@ -18656,8 +18657,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const ccUnread = () => { const s0 = ccSeen(); let n = 0; for (const id of CC.msgs.keys()) if (id > s0) n++; return n; };
   function ccChip(pill, badge, mob) {
     if (!CC_ON()) return "";
-    const n = CC.first ? 0 : ccUnread(), o = CC.open;
-    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, false) : "") + "</button>";
+    const n = CC.first ? 0 : ccUnread(), o = CC.open, pn = PM.unread;   // ✉️ unread messages win the badge (they're for you)
+    return '<button type="button" data-cchat title="' + (o ? "Close the chat" : pn ? pn + " new message" + (pn > 1 ? "s" : "") + " for you (✉️ Messages)" : "SmallBall's Community chat and your ✉️ Messages") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : pn ? badge("✉️" + (pn > 99 ? "99+" : pn), true) : n ? badge(n > 99 ? "99+" : n, false) : "") + "</button>";
   }
   async function ccPoll(force) {
     if (CC.busy || !(CC_ON() || ccWing()) || document.hidden) return;
@@ -18687,12 +18688,12 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function ccToggle(open) {
     CC.open = open == null ? !CC.open : open;
     let P = document.getElementById("sbx-cchat");
-    if (!CC.open) { P?.remove(); ccSheet(false); mountLive(); return; }
+    if (!CC.open) { P?.remove(); ccSheet(false); mountLive(); PM.big = false; pmComTab(); return; }
     if (!P) {
       castStyle();   // the chat window's styles live with the game-page styles; load them on any page
       P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
-      P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">${MOBILE ? "✕ Close" : "✕"}</button></div>
-        <div class="cc-l"></div><div class="cc-err"></div>
+      P.innerHTML = `<div class="cc-h"><b>💬 Chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">${MOBILE ? "✕ Close" : "✕"}</button></div>
+        <div class="cc-tabs"></div><div class="pm-v"></div><div class="cc-l"></div><div class="cc-err"></div>
         <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
       P.querySelector(".cc-x").onclick = () => ccToggle(false);
       P.querySelector(".cc-go").onclick = () => setTimeout(() => ccToggle(false), 50);
@@ -18712,8 +18713,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         } catch (err) { CC.err = String(err.message || err); } finally { btn.disabled = false; ccPaint(); inp.focus(); }
       });
     }
-    ccSheet(true); ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
-    if (!MOBILE) setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);   // phones: the keyboard waits for your tap, so you can read first
+    ccSheet(true); ccMarkSeen(); ccPaint(); pmPaint(); mountLive(); ccPoll(true); pmComTab(); if (PM.tab === "pm") pmPoll(true);
+    if (!MOBILE && PM.tab !== "pm") setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);   // phones: the keyboard waits for your tap, so you can read first
   }
   // 💬 phone sheet: follow what Safari actually shows (visualViewport shrinks when the keyboard opens) so Send stays above it
   function ccSheetFit() {
@@ -18757,6 +18758,256 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (row && row.getBoundingClientRect().top < window.innerHeight / 2) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
     else { P.style.top = ""; P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px"; }
   }
+  // ✉️ Messages (Slip, Dec 15: "message this owner after a game, tell them good game, or ask a question"). Owner-to-owner chats,
+  // club to club, in a ✉️ Messages tab of the 💬 Chat window (⤢ makes it big), a "Send your opponent a message:" row in the
+  // kit's box scores, and a ✉️ Messages tab on SmallBall's Community page. Sign-in = the SB Alerts sign-in (the same link as
+  // one-tap Hill charges, localStorage "sbx-al"); the sbsn-live relay keeps the chats (/pm). Owners without the kit read and
+  // answer at smallball.club/inbox/. Nothing is ever posted on SmallBall. Text only, 500 characters, kept 90 days.
+  const PM_API = "https://sbsn-live.bamafan425.workers.dev/pm", PM_WEB = "https://smallball.club/inbox/";
+  const PM = { tab: "comm", big: false, unread: 0, rows: null, me: null, hi: 0, th: null, tk: "", to: null, err: "", busy: false, at: 0, menu: false, set: false, rep: null, draft: "" };
+  try { PM.tab = localStorage.getItem("sbx-pm-tab") === "pm" ? "pm" : "comm"; } catch (_) {}
+  (function pmCss() {
+    const st = document.createElement("style"); st.id = "sbx-pm-css";
+    st.textContent = "#sbx-cchat .cc-tabs{display:flex;gap:4px;padding:6px 8px 0;background:#0b1220;border-bottom:1px solid #1e293b;flex:none}" +
+      "#sbx-cchat .cc-tabs button{all:unset;cursor:pointer;padding:7px 12px;border-radius:10px 10px 0 0;color:#94a3b8;font:800 13px/1 system-ui,sans-serif}#sbx-cchat .cc-tabs button.on{color:#fff;background:#111a2e;box-shadow:inset 0 -2px 0 #facc15}" +
+      "#sbx-cchat .cc-tabs i{font-style:normal;background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;margin-left:5px;font-size:11px}#sbx-cchat .cc-tabs .cc-big{margin-left:auto;padding:6px 8px;color:#bfdbfe}" +
+      "#sbx-cchat .pm-v{display:none}#sbx-cchat.pm-on .cc-l,#sbx-cchat.pm-on .cc-err,#sbx-cchat.pm-on .cc-f{display:none}#sbx-cchat.pm-on .pm-v{display:flex;flex-direction:column;flex:1;min-height:0;font:14px/1.45 system-ui,-apple-system,sans-serif;color:#f1f5f9}" +
+      "#sbx-cchat.pm-big{left:max(12px,6vw)!important;right:max(12px,6vw)!important;top:max(70px,8vh)!important;bottom:max(12px,6vh)!important;width:auto!important;height:auto!important;max-height:none!important}" +
+      "#sbx-cchat .pm-2{display:grid;grid-template-columns:minmax(240px,34%) 1fr;flex:1;min-height:0}#sbx-cchat .pm-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}#sbx-cchat .pm-col:first-child{border-right:1px solid #1e293b}" +
+      "#sbx-cchat .pm-in{padding:14px;overflow:auto}#sbx-cchat .pm-in p{margin:0 0 10px}#sbx-cchat .pm-s{font-size:12.5px;color:#94a3b8}#sbx-cchat .pm-s a,#sbx-cchat .pm-in a{color:#fde68a}" +
+      "#sbx-cchat .pm-b{all:unset;cursor:pointer;display:inline-block;padding:9px 14px;border-radius:999px;background:#3b82f6;color:#fff;font:900 13px/1 system-ui,sans-serif;margin:0 0 10px}#sbx-cchat .pm-b.sm{padding:6px 11px;margin:0;font-size:12.5px}" +
+      "#sbx-cchat .pm-l,#sbx-cchat .pm-lk{all:unset;cursor:pointer;color:#bfdbfe;font-weight:800;font-size:13px;padding:2px 6px}#sbx-cchat .pm-lk{padding:0;color:#fde68a}" +
+      "#sbx-cchat .pm-top{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b;flex:none}#sbx-cchat .pm-sp{flex:1}" +
+      "#sbx-cchat .pm-new{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b}#sbx-cchat .pm-cid{flex:1;min-width:0;padding:7px 10px;border-radius:999px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif}" +
+      "#sbx-cchat .pm-list{overflow:auto;flex:1;min-height:0}#sbx-cchat .pm-row{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:9px 12px;border-bottom:1px solid #1e293b}#sbx-cchat .pm-row:hover,#sbx-cchat .pm-row.on{background:#172554}#sbx-cchat .pm-row.new{background:rgba(250,204,21,.08)}" +
+      "#sbx-cchat .pm-n{display:flex;align-items:center;gap:6px;font-weight:800;color:#93c5fd}#sbx-cchat .pm-n i{font-style:normal;background:#dc2626;color:#fff;border-radius:999px;padding:0 6px;font-size:11px}#sbx-cchat .pm-n em{margin-left:auto;font-style:normal;font-weight:500;font-size:11px;color:#94a3b8}" +
+      "#sbx-cchat .pm-p{display:block;color:#cbd5e1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-cchat .pm-c{display:block;color:#64748b;font-size:11px}" +
+      "#sbx-cchat .pm-e{padding:26px 14px;text-align:center;color:#94a3b8}#sbx-cchat .pm-h{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b;flex:none}#sbx-cchat .pm-h b{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "#sbx-cchat .pm-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b;background:#0b1220}#sbx-cchat .pm-menu>*{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;background:#1e293b;color:#e2e8f0;font:700 12.5px system-ui,sans-serif}" +
+      "#sbx-cchat .pm-ms{flex:1;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}#sbx-cchat .pm-m{max-width:80%;padding:7px 11px;border-radius:12px;background:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}#sbx-cchat .pm-m.me{background:#2563eb;color:#fff;align-self:flex-end}" +
+      "#sbx-cchat .pm-ctx{align-self:center;text-align:center;font-size:11.5px;color:#94a3b8}#sbx-cchat .pm-q{display:flex;gap:6px;padding:6px 10px 0;flex-wrap:wrap;flex:none}#sbx-cchat .pm-q button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid #334155;color:#e2e8f0;font:700 12.5px system-ui,sans-serif}#sbx-cchat .pm-q button:hover{border-color:#3b82f6}" +
+      "#sbx-cchat .pm-f{display:flex;gap:6px;align-items:flex-end;padding:8px 10px 10px;flex:none}#sbx-cchat .pm-tx{flex:1;min-width:0;resize:none;max-height:120px;padding:9px 12px;border-radius:16px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif;outline:none}#sbx-cchat .pm-tx:focus{border-color:#3b82f6}" +
+      "#sbx-cchat .pm-f button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;background:#3b82f6;color:#fff;font:900 13px/1 system-ui,sans-serif}#sbx-cchat .pm-f button:disabled{opacity:.5}#sbx-cchat .pm-err{color:#fca5a5;font-size:12px;padding:0 12px 6px}#sbx-cchat .pm-err:empty{display:none}" +
+      "#sbx-cchat .pm-r{display:block;margin:4px 0;cursor:pointer}#sbx-cchat .pm-rep{padding:8px;border:1px solid #334155;border-radius:10px;margin-bottom:8px}#sbx-cchat .pm-repm{font-size:12.5px;color:#cbd5e1;margin:6px 0}" +
+      "html.sbx-m #sbx-cchat .pm-tx{font-size:16px}html.sbx-m #sbx-cchat .pm-f{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}" +
+      ".pm-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:9px 10px;border:1px solid #1d4ed8;border-radius:10px;background:#0f1a33}.pm-box .pm-bl{font-weight:800;color:#bfdbfe;margin-right:2px}.pm-box .pm-bs{font-size:13px;color:#bbf7d0}.pm-box .pm-bs a{color:#fde68a}" +
+      "#sbx-pmtab{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sbx-hdr-h,56px) + 10px);z-index:2147483100;display:flex;gap:2px;padding:3px;border-radius:999px;background:#0b1220;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px #1d4ed8}" +
+      "#sbx-pmtab button{all:unset;cursor:pointer;padding:7px 13px;border-radius:999px;color:#bfdbfe;font:800 13px/1 system-ui,sans-serif}#sbx-pmtab button.on{background:#1d4ed8;color:#fff}#sbx-pmtab i{font-style:normal;background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;margin-left:5px;font-size:11px}" +
+      "html.sbx-m #sbx-pmtab{right:8px;left:8px;transform:none;justify-content:center}";
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  const pmQuick = [["🤝 GG", "🤝 GG"], ["👏 Great game", "👏 Great game!"], ["🔁 Rematch?", "🔁 Rematch?"]];
+  async function pmCall(o) {
+    const L = hcLinked(); if (!L) throw new Error("link");
+    const r = await fetch(PM_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ e: L.e, k: L.k }, o)) });
+    let j = null; try { j = await r.json(); } catch (_) {}
+    if (j && j.out) { try { localStorage.removeItem(HC_LINK); } catch (_) {} }
+    if (!j || !j.ok) throw new Error((j && j.error) || "Messages didn't answer (" + r.status + "). Try again in a minute.");
+    return j;
+  }
+  function pmMyClubs() {
+    const sel = document.getElementById("who-team");
+    if (sel) return Array.from(sel.options).filter((o) => /^\d+$/.test(o.value)).map((o) => ({ id: o.value, n: o.textContent.replace(/\s+/g, " ").trim().slice(0, 40) }));
+    return [...ownIds()].map((id) => ({ id, n: "" }));
+  }
+  async function pmHi(force) {   // sign in once a visit (and when your clubs change): claims the clubs SmallBall lists for you
+    if (!hcLinked()) return false;
+    const C = pmMyClubs(), sig = C.map((c) => c.id).join(",");
+    if (!force && PM.me && PM.hi === sig) return true;
+    if (!C.length) return !!PM.me;
+    const j = await pmCall({ do: "hi", kit: true, name: crMe(), clubs: C });
+    PM.me = j.me; PM.hi = sig; PM.taken = j.taken || []; return true;
+  }
+  async function pmPoll(full) {   // ✉️ unread count every 3 minutes (every 20 s while the Messages tab is open)
+    if (PM.busy || !on("cchat") || !hcLinked() || document.hidden) return;
+    const open = CC.open && PM.tab === "pm" || pmOnCom();
+    if (!full && Date.now() - PM.at < (open ? 20000 : 180000)) return;
+    PM.busy = true; PM.at = Date.now();
+    try {
+      await pmHi();
+      if (open || full) { const j = await pmCall({ do: "list" }); PM.rows = j.rows; PM.unread = j.unread; PM.me = Object.assign(PM.me || {}, j.me); if (PM.tk && PM.th) await pmOpen(PM.tk, true); }
+      else { const j = await pmCall({ do: "n" }); PM.unread = j.unread; }
+      PM.err = "";
+    } catch (e) { if (e.message !== "link") PM.err = e.message; }
+    finally { PM.busy = false; pmPaint(); mountLive(); pmComTab(); }
+  }
+  setInterval(() => pmPoll(), 10000); setTimeout(() => pmPoll(true), 4000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pmPoll(); });
+  const pmWho = (club, nm, ow) => { const o = tOwn({ o: ow || "" }); return (o ? o + " · " : "") + "#" + club + (nm && !o ? " · " + nm : ""); };
+  const pmAgo = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? "now" : s < 3600 ? Math.round(s / 60) + "m" : s < 86400 ? Math.round(s / 3600) + "h" : new Date(t).toLocaleDateString([], { month: "short", day: "numeric" }); };
+  async function pmOpen(tk, quiet) {
+    PM.tk = tk; PM.to = null; if (!quiet) { PM.th = null; pmPaint(); }
+    try { const j = await pmCall({ do: "read", tk }); PM.th = j; const r = (PM.rows || []).find((x) => x.tk === tk); if (r && r.n) { PM.unread = Math.max(0, PM.unread - r.n); r.n = 0; } }
+    catch (e) { PM.err = e.message; }
+    pmPaint(); mountLive(); pmComTab();
+  }
+  // start (or carry on) a chat with a club: from a box score, or ✉️ New with a club ID
+  function pmStart(to, info) {
+    const mineIds = (PM.me && PM.me.clubs) || [...ownIds()], from = String((info && info.from) || mineIds[0] || "");
+    to = String(to);
+    const ex = (PM.rows || []).find((r) => r.oth === to && (!info || !info.from || r.me === from));
+    if (ex) { pmOpen(ex.tk); return; }
+    PM.tk = ""; PM.th = null; PM.to = Object.assign({ id: to, from, n: "", o: "", g: 0 }, info || {}); pmPaint();
+  }
+  async function pmSend(text, ctx) {
+    await pmHi();
+    const c = ctx || (PM.th ? { from: PM.th.me, id: PM.th.oth } : PM.to); if (!c) throw new Error("Pick who to write to.");
+    const fromName = (pmMyClubs().find((x) => x.id === String(c.from)) || {}).n || "";
+    const j = await pmCall({ do: "send", from: c.from, to: c.id, x: text, g: c.g || 0, toName: c.n || "", toOwner: c.o || "", fromName });
+    return j;
+  }
+  // 🗂 the ✉️ Messages view (inside the 💬 Chat window, or the big one)
+  function pmView() {
+    const L = hcLinked();
+    if (!L) return `<div class="pm-in"><p><b>✉️ Messages</b> lets you write to other SmallBall owners: say good game, ask a question, set up a rematch.</p><p>Sign in once with your <b>SB Alerts</b> email (free; it also gets you game alerts). It sends you straight back here.</p><button type="button" class="pm-b" data-pm="link">🔗 Sign in with SB Alerts</button><p class="pm-s">Owners without the Club Kit read and answer at <a href="${PM_WEB}" target="_blank" rel="noopener">smallball.club/inbox</a>.</p></div>`;
+    if (PM.set) return pmSetView();
+    if (PM.rep) return pmRepView();
+    const list = pmListHtml(), conv = PM.th || PM.to ? pmConvHtml() : "";
+    if (PM.big) return `<div class="pm-2"><div class="pm-col">${list}</div><div class="pm-col">${conv || '<div class="pm-e">Pick a chat on the left, or ✉️ New to write to a club.</div>'}</div></div>`;
+    return conv || list;
+  }
+  function pmListHtml() {
+    const rows = PM.rows;
+    const top = `<div class="pm-top"><button type="button" class="pm-b sm" data-pm="new">✉️ New</button><span class="pm-sp"></span>${CH_MODK ? '<button type="button" class="pm-l" data-pm="reports">🛡 Reports</button>' : ""}<button type="button" class="pm-l" data-pm="set" title="Who can message you, blocked clubs, sign out">⚙</button></div>` +
+      (PM.newOpen ? `<form class="pm-new"><input class="pm-cid" inputmode="numeric" maxlength="9" placeholder="Club ID (the number on its club page)"><button type="submit" class="pm-b sm">Write</button></form>` : "");
+    if (!rows) return top + `<div class="pm-e">${PM.err ? esc(PM.err) : "Loading your messages…"}</div>`;
+    if (!rows.length) return top + `<div class="pm-e">No messages yet.<br><small>After a game, open its box score and send your opponent a 🤝 GG.</small></div>`;
+    return top + `<div class="pm-list">${rows.map((r) => `<button type="button" class="pm-row${r.n ? " new" : ""}${r.tk === PM.tk ? " on" : ""}" data-pmt="${esc(r.tk)}"><span class="pm-n">${esc(pmWho(r.oth, r.nm[r.oth], r.ow[r.oth]))}${r.n ? `<i>${r.n}</i>` : ""}<em>${pmAgo(r.last.t)}</em></span><span class="pm-p">${r.last.f === r.me ? "You: " : ""}${esc(r.last.x)}</span>${(PM.me && PM.me.clubs || []).length > 1 ? `<span class="pm-c">as #${esc(r.me)}${r.nm[r.me] ? " · " + esc(r.nm[r.me]) : ""}</span>` : ""}</button>`).join("")}</div>`;
+  }
+  function pmConvHtml() {
+    const T = PM.th, P = PM.to, oth = T ? T.oth : P.id, nm = T ? T.nm[oth] : P.n, ow = T ? T.ow[oth] : P.o;
+    const msgs = T ? T.msgs : [], me = T ? T.me : P.from;
+    const body = (!T && PM.tk ? '<div class="pm-e">Loading…</div>' : "") + msgs.map((m, i) => (m.g && (!i || msgs[i - 1].g !== m.g) ? `<div class="pm-ctx">📦 About game ${m.g} · <button type="button" class="pm-lk" data-boxg="${m.g}">box score</button></div>` : "") +
+      `<div class="pm-m${m.f === me ? " me" : ""}" title="${esc(new Date(m.t).toLocaleString())}">${esc(m.x)}</div>`).join("") + (!T && P && P.g ? `<div class="pm-ctx">📦 About game ${P.g}</div>` : "");
+    const wait = T ? T.wait : false;
+    return `<div class="pm-h">${PM.big ? "" : '<button type="button" class="pm-l" data-pm="back" aria-label="Back to your messages">←</button>'}<b>${esc(pmWho(oth, nm, ow))}</b><span class="pm-sp"></span>${T ? '<button type="button" class="pm-l" data-pm="menu" aria-label="More">⋯</button>' : ""}</div>` +
+      (PM.menu && T ? `<div class="pm-menu">${T.blocked ? '<button type="button" data-pm="unblock">✅ Unblock</button>' : '<button type="button" data-pm="block">🚫 Block (they won\'t know)</button>'}<button type="button" data-pm="report">⚑ Report to Slip and block</button><a href="#/team/${esc(oth)}">🧢 Their team page</a></div>` : "") +
+      `<div class="pm-ms">${body || '<div class="pm-e">Say hi 👋</div>'}${wait ? '<div class="pm-ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them (30 days), at smallball.club/inbox or in their Club Kit.</div>' : ""}</div>` +
+      `<div class="pm-q">${pmQuick.map(([l, t]) => `<button type="button" data-pmq="${esc(t)}">${l}</button>`).join("")}</div>` +
+      `<form class="pm-f"><textarea class="pm-tx" maxlength="500" rows="1" placeholder="Write a message…" enterkeyhint="send">${esc(PM.draft)}</textarea><button type="submit">Send</button></form><div class="pm-err">${esc(PM.err || "")}</div>`;
+  }
+  function pmSetView() {
+    const me = PM.me || {}, bl = Array.isArray(me.bl) ? me.bl : [];
+    return `<div class="pm-h"><button type="button" class="pm-l" data-pm="setx">←</button><b>⚙ Messages settings</b></div><div class="pm-in">
+      <p><b>Who can message me</b></p><label class="pm-r"><input type="radio" name="pmwho" value="any"${me.who !== "none" ? " checked" : ""}> Any signed-in owner</label><label class="pm-r"><input type="radio" name="pmwho" value="none"${me.who === "none" ? " checked" : ""}> Nobody (I can still write first)</label>
+      <p><b>Your clubs in Messages:</b> ${(me.clubs || []).map((c) => "#" + esc(c)).join(", ") || "none yet"}${PM.taken && PM.taken.length ? `<br><small>⚠ ${PM.taken.map((c) => "#" + esc(c)).join(", ")} ${PM.taken.length > 1 ? "are" : "is"} already signed in by another email. Tell Slip if that's wrong.</small>` : ""}</p>
+      ${bl.length ? `<p><b>Blocked:</b> ${bl.map((c) => `#${esc(c)} <button type="button" class="pm-l" data-pmub="${esc(c)}">unblock</button>`).join(" ")}</p>` : ""}
+      <p class="pm-s">Messages are kept 90 days. They're private between the two owners, but not encrypted: Slip only looks at chats someone reports.</p>
+      <button type="button" class="pm-l" data-pm="signout">Sign out of Messages on this device</button></div>`;
+  }
+  function pmRepView() {
+    const R = PM.rep.list;
+    return `<div class="pm-h"><button type="button" class="pm-l" data-pm="repx">←</button><b>🛡 Reported chats</b></div><div class="pm-ms">${!R ? "Loading…" : !R.length ? '<div class="pm-e">No reports. 🎉</div>' : R.map((r) => `<div class="pm-rep"><b>#${esc(r.by)} reported #${esc(r.about)}</b> · ${pmAgo(r.t)}${r.why ? " · " + esc(r.why) : ""}<div class="pm-repm">${(r.msgs || []).map((m) => `<div><b>#${esc(m.f)}</b>: ${esc(m.x)}</div>`).join("")}</div><button type="button" class="pm-l" data-pmrd="${esc(r.id)}">✓ Done</button></div>`).join("")}</div>`;
+  }
+  function pmPaint() {
+    const P = document.getElementById("sbx-cchat"); if (!P) return;
+    P.classList.toggle("pm-on", PM.tab === "pm"); P.classList.toggle("pm-big", PM.big && PM.tab === "pm");
+    const t = P.querySelector(".cc-tabs"); if (t) t.innerHTML = `<button type="button" data-cct="comm" class="${PM.tab === "comm" ? "on" : ""}">🌐 Community</button><button type="button" data-cct="pm" class="${PM.tab === "pm" ? "on" : ""}">✉️ Messages${PM.unread ? `<i>${PM.unread > 99 ? "99+" : PM.unread}</i>` : ""}</button>${PM.tab === "pm" && !MOBILE ? `<button type="button" class="cc-big" data-pm="big" title="${PM.big ? "Smaller" : "Bigger"}">${PM.big ? "⤡" : "⤢"}</button>` : ""}`;
+    const V = P.querySelector(".pm-v"); if (!V || PM.tab !== "pm") return;
+    const tx = V.querySelector(".pm-tx"), had = tx && document.activeElement === tx;
+    V.innerHTML = pmView();
+    const ms = V.querySelector(".pm-ms"); if (ms) ms.scrollTop = ms.scrollHeight;
+    const nt = V.querySelector(".pm-tx"); if (nt) { for (const ev of ["keydown", "keyup", "keypress"]) nt.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === "keydown" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); nt.form.requestSubmit(); } }); nt.addEventListener("input", () => { PM.draft = nt.value; }); if (had || PM.focus) { nt.focus(); nt.setSelectionRange(nt.value.length, nt.value.length); PM.focus = false; } }
+    const ci = V.querySelector(".pm-cid"); if (ci) { for (const ev of ["keydown", "keyup", "keypress"]) ci.addEventListener(ev, (e) => e.stopPropagation()); setTimeout(() => ci.focus(), 30); }
+  }
+  async function pmSubmit(text) {
+    text = String(text || "").trim(); if (!text) return;
+    PM.err = ""; const V = document.querySelector("#sbx-cchat .pm-v"), b = V && V.querySelector(".pm-f button"); if (b) b.disabled = true;
+    try {
+      const j = await pmSend(text);
+      PM.draft = "";
+      if (PM.th && PM.th.tk === j.tk) PM.th.msgs.push(j.m); else { PM.tk = j.tk; PM.to = null; await pmOpen(j.tk, true); }
+      PM.at = 0; pmPoll(true); PM.focus = true;
+    } catch (e) { PM.err = e.message === "link" ? "Sign in first." : e.message; }
+    pmPaint();
+  }
+  document.addEventListener("click", async (e) => {
+    const P = e.target.closest && e.target.closest("#sbx-cchat"); if (!P) return;
+    const tb = e.target.closest("[data-cct]");
+    if (tb) { PM.tab = tb.dataset.cct; try { localStorage.setItem("sbx-pm-tab", PM.tab); } catch (_) {} if (PM.tab === "pm") { PM.at = 0; pmPoll(true); } else { PM.big = false; ccPaint(); } pmPaint(); return; }
+    const q = e.target.closest("[data-pmq]"); if (q) { pmSubmit(q.dataset.pmq); return; }
+    const t = e.target.closest("[data-pmt]"); if (t) { PM.menu = false; pmOpen(t.dataset.pmt); return; }
+    const ub = e.target.closest("[data-pmub]"); if (ub) { try { const j = await pmCall({ do: "unblock", club: ub.dataset.pmub }); PM.me.bl = j.bl; } catch (er) { PM.err = er.message; } pmPaint(); return; }
+    const rd = e.target.closest("[data-pmrd]"); if (rd) { try { await pmCall({ do: "report-done", mk: CH_MODK, id: rd.dataset.pmrd }); PM.rep.list = PM.rep.list.filter((r) => r.id !== rd.dataset.pmrd); } catch (er) { PM.err = er.message; } pmPaint(); return; }
+    const a = e.target.closest("[data-pm]"); if (!a) return;
+    const k = a.dataset.pm;
+    if (k === "link") { try { sessionStorage.setItem("sbx-pm-back", "1"); } catch (_) {} location.href = "https://smallball.club/alerts/#kit=1"; return; }
+    if (k === "big") { PM.big = !PM.big; pmPaint(); return; }
+    if (k === "back") { PM.tk = ""; PM.th = null; PM.to = null; PM.menu = false; PM.err = ""; pmPaint(); return; }
+    if (k === "new") { PM.newOpen = !PM.newOpen; pmPaint(); return; }
+    if (k === "menu") { PM.menu = !PM.menu; pmPaint(); return; }
+    if (k === "set") { PM.set = true; pmPaint(); return; }
+    if (k === "setx") { PM.set = false; pmPaint(); return; }
+    if (k === "reports") { PM.rep = { list: null }; pmPaint(); try { const r = await fetch(PM_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "reports", mk: CH_MODK }) }); const j = await r.json(); PM.rep.list = (j && j.reports) || []; } catch (_) { PM.rep.list = []; } pmPaint(); return; }
+    if (k === "repx") { PM.rep = null; pmPaint(); return; }
+    if (k === "signout") { try { localStorage.removeItem(HC_LINK); } catch (_) {} PM.me = null; PM.rows = null; PM.unread = 0; PM.set = false; pmPaint(); mountLive(); return; }
+    if (k === "block" || k === "unblock" || k === "report") {
+      const T = PM.th; if (!T) return;
+      if (k === "report") { const why = prompt("Report this chat to Slip? It also blocks them. Anything to add (optional):", ""); if (why === null) return; try { await pmCall({ do: "report", tk: T.tk, why }); T.blocked = true; PM.err = "Reported. Thanks; Slip will take a look."; } catch (er) { PM.err = er.message; } }
+      else { try { const j = await pmCall({ do: k, club: T.oth }); T.blocked = k === "block"; if (PM.me) PM.me.bl = j.bl; } catch (er) { PM.err = er.message; } }
+      PM.menu = false; PM.at = 0; pmPoll(true); pmPaint();
+    }
+  });
+  document.addEventListener("change", async (e) => {
+    const r = e.target.closest && e.target.closest("#sbx-cchat input[name=pmwho]"); if (!r) return;
+    try { const j = await pmCall({ do: "set", who: r.value }); if (PM.me) PM.me.who = j.who; } catch (er) { PM.err = er.message; pmPaint(); }
+  });
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest && e.target.closest("#sbx-cchat .pm-f, #sbx-cchat .pm-new"); if (!f) return;
+    e.preventDefault();
+    if (f.classList.contains("pm-new")) { const id = (f.querySelector(".pm-cid").value || "").replace(/\D/g, ""); if (id.length < 3) return; PM.newOpen = false; pmStart(id); PM.focus = true; pmPaint(); return; }
+    pmSubmit(f.querySelector(".pm-tx").value);
+  }, true);
+  // open the ✉️ Messages tab (big on the Community page), optionally straight into a chat with a club
+  function pmGo(to, info) {
+    PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {}
+    if (pmOnCom()) PM.big = true;
+    if (!CC.open) ccToggle(true); else pmPaint();
+    if (to) { if (PM.rows) pmStart(to, info); else pmPoll(true).then(() => pmStart(to, info)); PM.focus = true; }
+    else pmPoll(true);
+  }
+  (function pmBack() {   // back from the SB Alerts sign-in: open Messages again
+    let b = null; try { b = sessionStorage.getItem("sbx-pm-back"); } catch (_) {}
+    if (!b || !hcLinked()) return;
+    try { sessionStorage.removeItem("sbx-pm-back"); } catch (_) {}
+    setTimeout(() => pmGo(), 1500);
+  })();
+  // 🌐 SmallBall's Community page (the full-screen chat): a ✉️ Messages tab beside it opens the big Messages window
+  const pmOnCom = () => /^#\/community/.test(location.hash);
+  function pmComTab() {
+    let b = document.getElementById("sbx-pmtab");
+    if (!on("cchat") || !pmOnCom()) { b?.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.id = "sbx-pmtab"; document.body.appendChild(b);
+      b.addEventListener("click", (e) => { const t = e.target.closest("[data-pmct]"); if (!t) return; if (t.dataset.pmct === "pm") pmGo(); else if (CC.open) ccToggle(false); }); }
+    const open = CC.open && PM.tab === "pm";
+    b.innerHTML = `<button type="button" data-pmct="comm" class="${open ? "" : "on"}">🌐 Community chat</button><button type="button" data-pmct="pm" class="${open ? "on" : ""}">✉️ Messages${PM.unread ? `<i>${PM.unread > 99 ? "99+" : PM.unread}</i>` : ""}</button>`;
+  }
+  window.addEventListener("hashchange", () => { pmComTab(); if (!pmOnCom() && PM.big && CC.open && !MOBILE) { PM.big = false; pmPaint(); } });
+  setTimeout(pmComTab, 1500);
+  // 📰 box scores: "Send your opponent a message:" under the score (only when one of the two clubs is yours)
+  function pmBoxRow(d, gid) {
+    if (!on("cchat")) return "";
+    const mine = ownIds(), A = String(d.A.tid || ""), H = String(d.H.tid || "");
+    const me = mine.has(A) ? A : mine.has(H) ? H : "", opp = me === A ? H : A, oppN = me === A ? d.H.name : d.A.name;
+    if (!me || !opp || mine.has(opp)) return "";
+    return `<div class="pm-box" data-pmbox="${esc(opp)}" data-pmfrom="${esc(me)}" data-pmg="${gid}" data-pmn="${esc(oppN || "")}"><span class="pm-bl">✉️ Send your opponent a message:</span>${pmQuick.map(([l, t]) => `<button type="button" class="mini" data-pmbq="${esc(t)}">${l}</button>`).join("")}<button type="button" class="mini" data-pmbw="1">✍️ Write…</button><span class="pm-bs"></span></div>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-pmbq], [data-pmbw]"); if (!b) return;
+    const R = b.closest(".pm-box"); if (!R) return;
+    const S = R.querySelector(".pm-bs"), info = { from: R.dataset.pmfrom, n: R.dataset.pmn, g: Number(R.dataset.pmg) || 0, o: "" };
+    try { const p = await getJSON("/teams/" + R.dataset.pmbox + "/profile", true); info.o = String((p && p.owner_nick) || ""); } catch (_) {}
+    if (!hcLinked()) { S.innerHTML = ' <b>First, sign in to ✉️ Messages once:</b> <button type="button" class="mini" data-pmlink="1">🔗 Sign in with SB Alerts</button>'; return; }
+    if (b.dataset.pmbw) { document.getElementById("sbx-box")?.remove(); pmGo(R.dataset.pmbox, info); return; }
+    R.querySelectorAll("button").forEach((x) => { x.disabled = true; }); S.textContent = " Sending…";
+    try { await pmSend(b.dataset.pmbq, Object.assign({ id: R.dataset.pmbox }, info)); S.innerHTML = ` ✓ Sent to ${esc(tOwn({ o: info.o }) || "#" + R.dataset.pmbox)} · <a href="#" data-pmopen="${esc(R.dataset.pmbox)}">open the chat</a>`; PM.at = 0; pmPoll(true); }
+    catch (er) { S.textContent = " " + (er.message === "link" ? "Sign in first." : er.message); R.querySelectorAll("button").forEach((x) => { x.disabled = false; }); }
+  });
+  document.addEventListener("click", (e) => {
+    const l = e.target.closest && e.target.closest("[data-pmlink], [data-pmopen]"); if (!l) return; e.preventDefault();
+    if (l.dataset.pmlink) { try { sessionStorage.setItem("sbx-pm-back", "1"); } catch (_) {} location.href = "https://smallball.club/alerts/#kit=1"; return; }
+    document.getElementById("sbx-box")?.remove(); pmGo(l.dataset.pmopen);
+  });
   // 🔘 Bottom chips, your way (⚙ → 🔘 Chips): which chips show (Chat, Hill, Farm, Tournaments, and the SBSN LIVE chip,
   // which can only be hidden for the show that's on) and where the row sits (bottom or top, right or left; bottom left
   // only on phones and iPads, where the computer's Radio · Skins · Settings buttons aren't in the way). localStorage "sbx-chips".
@@ -18866,7 +19117,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
     const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
     el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
-    el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
+    el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (!CC.open && PM.unread) { PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {} } ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
