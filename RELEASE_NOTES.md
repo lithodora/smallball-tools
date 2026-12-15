@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.204.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.204.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.204.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.204.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.205.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.205.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.205.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.205.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📈 Win chance + 🔊 sound on the channel) · Club Kit 1.205.0
+
+- 📈 **Win chance on the SBSN Community Channel:** a thin bar under the scoreboard shows each team's chance to win and swings with every play (it flashes on a big swing).
+- 🔊 **Channel sound:** tap 🔊 at the end of the reactions bar for a crowd roar on home runs and big plays and a short sting before each new game. It's off until you turn it on.
 
 ## December 15, 2026 (⚡ Live Asst. Trainer) · Club Kit 1.204.1
 

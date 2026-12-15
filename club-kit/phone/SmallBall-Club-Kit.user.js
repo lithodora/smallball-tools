@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.204.1
+// @version      1.205.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.204.1";   // filled in by the build
+  const KIT_VERSION = "1.205.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3683,6 +3683,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.205.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel:</b> a 📈 win-chance bar under the scoreboard that swings with every play, and 🔊 channel sound (off until you tap it): a crowd roar on home runs and big plays, and a sting before each new game."] },
     { v: "1.204.1", d: "Dec 15", k: "fix", items: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s 🧢 Your men list and Skill board now show a pick or a send right away (they waited up to a second before). In the Standard trainer, the TP bars on the Trainer Board, the side rails and the board come straight from the trainer instead of the club\u2019s saved numbers, which the kit only re-read every 30 seconds or so."], mob: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s men list shows a pick or a send right away. In the Standard trainer, each man\u2019s TP left comes straight from the trainer instead of numbers up to 30 seconds old."] },
     { v: "1.204.0", d: "Dec 15", k: "big", items: ["📺 <b>The SBSN Community Channel feels like a show you watch together:</b> 👀 see how many are watching, tap 🔥 😱 ⚾ 👏 😂 💪 and everyone sees it float over the park, ⛰️ Hill and title shot games get the same glowing frame as SBSN On Air, a matchup card opens each game and an \"Up next\" slate plays between games, a ticker under the park shows the other live scores, big plays drop into ⚾ Game chat, and in the late innings you can 🗳 vote on the next game."] },
     { v: "1.203.3", d: "Dec 15", k: "fix", items: ["👆 <b>Picking a man in the Asst. Trainer takes one click again.</b> The kit\u2019s men lists (the TP bars on the Trainer Board, the side rails, the Deluxe Trainer\u2019s 🧢 Your men and its Skill board) redraw every time a man\u2019s TP or spot changes. A redraw in the middle of your click swapped the button under your mouse and the click got lost. The lists now hold still while you press and catch up right after, and the man you pick lights up straight away."], mob: ["👆 <b>Picking a man in the Asst. Trainer takes one tap again.</b> The kit\u2019s men lists redraw every time a man\u2019s TP or spot changes, and a redraw in the middle of your tap could lose it. The lists now hold still while your finger is down, and the man you pick lights up straight away."] },
@@ -12956,6 +12957,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-vote{background:var(--chP);border:1px solid var(--chL);border-radius:10px;padding:10px 12px}#sbx-chpage .ch-vote[hidden]{display:none}#sbx-chpage .ch-vote .vh{display:flex;justify-content:space-between;gap:8px;font:800 13px/1.2 system-ui,sans-serif;margin-bottom:8px}#sbx-chpage .ch-vote .vh small{font-weight:600;color:var(--chM)}" +
       "#sbx-chpage .ch-vote .vo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}#sbx-chpage .ch-vote button{all:unset;cursor:pointer;position:relative;overflow:hidden;border:1px solid var(--chL);border-radius:8px;padding:8px 10px;font:700 13px/1.25 system-ui,sans-serif;background:#0b1220}#sbx-chpage .ch-vote button:hover{border-color:var(--chA)}#sbx-chpage .ch-vote button.me{border-color:#fde68a;box-shadow:0 0 0 1px #fde68a inset}" +
       "#sbx-chpage .ch-vote button i{position:absolute;left:0;top:0;bottom:0;background:rgba(20,133,122,.28);width:var(--p,0%);transition:width .4s}#sbx-chpage .ch-vote button span{position:relative;display:block}#sbx-chpage .ch-vote button em{position:relative;display:block;font-style:normal;font-size:11px;color:var(--chM);margin-top:3px}" +
+      // 📈 win chance + 🔊 switch
+      "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
+      "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
+      "#sbx-chpage .ch-wp.sw{animation:sbxChSw 1.4s ease}@keyframes sbxChSw{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 2px #fde68a,0 0 18px rgba(253,230,138,.6)}}" +
+      "#sbx-chpage .ch-snd{all:unset;cursor:pointer;flex:none;width:34px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:17px;border-left:1px solid var(--chL)}#sbx-chpage .ch-snd:hover{background:rgba(255,255,255,.1)}" +
+      "@media (max-width:820px){#sbx-chpage .ch-wp{grid-template-columns:auto minmax(40px,1fr) auto;gap:7px;font-size:11px}#sbx-chpage .ch-wp .l{display:none}}" +
       // big plays in ⚾ Game chat
       "#sbx-chpage .ch-ol .pl{background:linear-gradient(90deg,rgba(245,179,1,.2),rgba(245,179,1,.04));border-left:3px solid #f5b301;border-radius:4px;padding:6px 8px;font-weight:800;color:#fde68a}" +
       "@media (max-width:820px){#sbx-chpage .ch-rx button{width:30px;font-size:17px}#sbx-chpage .ch-tk .tr{font-size:12px}.sbx-chfl{font-size:24px}}" +
@@ -13043,10 +13050,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const time = tx(sb.querySelector(".sb-time")), inn = parseInt(time.replace(/\D+/g, ""), 10) || 0;
     if (inn >= 8) crVoteOpen(n);
     const L = CR.plays.get(n.id) || []; if (!CR.plays.has(n.id)) { CR.plays.set(n.id, L); CR.sc = null; CR.out = ""; CR.pend = null; }
-    const add = (t) => { L.push({ pl: t, at: now }); if (L.length > 40) L.shift(); chChatDraw(); };
+    const add = (t) => { L.push({ pl: t, at: now }); if (L.length > 40) L.shift(); chChatDraw(); crSnd(/^(💥|🎉|🤯)/u.test(t) ? "big" : /^(🧤|⚡)/u.test(t) ? "ooh" : "run"); };
     const out = tx(d.querySelector("#outcome")), bat = tx(sb.querySelector(".sb-msg b")).replace(/^Now batting:\s*/i, "").replace(/^#\d+\s*/, "").replace(/,\s*\w+$/, "");
-    if (out !== CR.out) { CR.out = out; const m = /grand slam|home run|homer|triple play|double play|triple|walk-?off|strikeout|struck out|k looking/i.exec(out);
-      if (m && !/strike|struck|k looking/i.test(m[0])) CR.pend = { t: (/grand slam/i.test(m[0]) ? "💥 GRAND SLAM!" : /home run|homer/i.test(m[0]) ? "💥 HOME RUN!" : /triple play/i.test(m[0]) ? "🤯 TRIPLE PLAY!" : /double play/i.test(m[0]) ? "🧤 Double play!" : /walk-?off/i.test(m[0]) ? "🎉 WALK-OFF!" : "⚡ Triple!") + (CR.now && !/play/i.test(m[0]) ? " " + CR.now : ""), at: now }; }
+    if (out !== CR.out) { const first = !CR.sc; CR.out = out; const m = /grand slam|home run|homer|triple play|double play|triple|walk-?off|strikeout|struck out|k looking/i.exec(out);
+      if (m && !first && !/strike|struck|k looking/i.test(m[0])) CR.pend = { t: (/grand slam/i.test(m[0]) ? "💥 GRAND SLAM!" : /home run|homer/i.test(m[0]) ? "💥 HOME RUN!" : /triple play/i.test(m[0]) ? "🤯 TRIPLE PLAY!" : /double play/i.test(m[0]) ? "🧤 Double play!" : /walk-?off/i.test(m[0]) ? "🎉 WALK-OFF!" : "⚡ Triple!") + (CR.now && !/play/i.test(m[0]) ? " " + CR.now : ""), at: now }; }
     if (CR.sc && runs[0] + runs[1] > CR.sc[0] + CR.sc[1] && CR.sc[2] === n.id) {
       const who = runs[0] > CR.sc[0] ? A : H, k = runs[0] - CR.sc[0] + runs[1] - CR.sc[1];
       add((CR.pend && now - CR.pend.at < 8000 ? CR.pend.t : "⚾ " + who + (k > 1 ? " score " + k + "!" : " score!")) + " · " + score); CR.pend = null;
@@ -13057,6 +13064,53 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const P = CR.plays.get(CHC.gid) || []; if (!P.length) return list;
     let t = 0; const L = list.map((x, i) => { t = Date.parse(x.at || "") || t; return { x, t, i }; }).concat(P.map((p, i) => ({ x: p, t: p.at, i: 1e6 + i })));
     return L.sort((a, b) => a.t - b.t || a.i - b.i).map((y) => y.x);
+  }
+  // 📈 Win chance (Slip, Dec 15: "3 and 6"): the same rough model as Game Center (gcWp: score, inning, outs, runners), as a
+  // thin bar under the channel's scoreboard. 🔊 Channel sound: a crowd roar on big plays and a short sting under the Up next
+  // slate. Off until you press 🔊 (localStorage sbx-ch-snd). Computers use the kit's recorded crowd (sfx/); phones and iPads
+  // (no sound files in the userscripts) get a made-up roar from the browser's own synth.
+  function crGame() {
+    let d = null; try { d = CH_WATCH ? document : document.querySelector("#sbx-chpage [data-v] iframe")?.contentDocument; } catch (_) {}
+    const sb = d && d.querySelector(".stage-wrap .sb"), tr = sb ? sb.querySelectorAll(".sb-line tr") : [];
+    if (tr.length < 3) return null;
+    const tx = (x) => String((x && x.textContent) || "").replace(/\s+/g, " ").trim(), time = tx(sb.querySelector(".sb-time"));
+    const rows = [...sb.querySelectorAll(".sb-bso > div")], outs = rows[2] ? rows[2].querySelectorAll('i[class*="on"]').length : 0;
+    return { a: Number(tx(tr[1].querySelector(".r"))) || 0, h: Number(tx(tr[2].querySelector(".r"))) || 0, inn: parseInt(time.replace(/\D+/g, ""), 10) || 0, top: /▲/.test(time), outs, bases: [...d.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1"), over: /final|game over/i.test(time) };
+  }
+  const crSndOn = () => { try { return localStorage.getItem("sbx-ch-snd") === "1"; } catch (_) { return false; } };
+  let crAC = null;
+  const crCtx = () => { try { crAC = crAC || new (window.AudioContext || window.webkitAudioContext)(); if (crAC.state === "suspended") crAC.resume(); return crAC; } catch (_) { return null; } };
+  addEventListener("pointerdown", () => { if (crAC && crAC.state === "suspended") crAC.resume(); }, true);
+  function crSynth(kind) {
+    const c = crCtx(); if (!c) return; const t = c.currentTime, out = c.createGain(); out.gain.value = 0.5; out.connect(c.destination);
+    if (kind === "sting") {   // a bright four-note rise
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * 0.11); g.gain.linearRampToValueAtTime(0.28, t + i * 0.11 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + (i === 3 ? 1.1 : 0.35)); o.connect(g).connect(out); o.start(t + i * 0.11); o.stop(t + i * 0.11 + 1.2); });
+      return;
+    }
+    const len = kind === "big" ? 3.2 : 1.8, b = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = b; f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 0.6;
+    const pk = kind === "big" ? 0.55 : 0.3; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.35); g.gain.setValueAtTime(pk, t + len * 0.45); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(f).connect(g).connect(out); src.start(t); src.stop(t + len);
+  }
+  function crSnd(kind) {
+    if (!crSndOn() || document.hidden) return;
+    if (kind === "sting" || CH_LITE) return crSynth(kind);
+    const file = kind === "big" ? "huge_cheer" : kind === "ooh" ? "ooh_to_cheer" : "cheers";
+    try { const a = new Audio(chrome.runtime.getURL("sfx/" + file + ".mp3")); a.volume = kind === "big" ? 0.55 : 0.35; const pr = a.play(); if (pr && pr.catch) pr.catch(() => crSynth(kind)); } catch (_) { crSynth(kind); }
+  }
+  function crWp(el, n) {
+    let w = el.querySelector("[data-wp]");
+    if (!w) { w = document.createElement("div"); w.className = "ch-wp"; w.dataset.wp = "1"; w.hidden = true; w.innerHTML = '<span class="l">📈 WIN CHANCE</span><b class="a"></b><div class="br"><i></i></div><b class="h"></b>';
+      const sb = el.querySelector("[data-sb]"); if (sb) sb.after(w); else (el.querySelector("[data-bar]") || el.querySelector(".ch-top"))?.after(w); }
+    const g = n && crGame();
+    if (!g || !g.inn || g.over) { w.hidden = true; return; }
+    const p = Math.round(100 * gcWp(g.a, g.h, g.inn, g.top, g.outs, g.bases, false)), A = crShort(n.away) || "Away", H = crShort(n.home) || "Home";
+    const sig = p + "|" + A + "|" + H; w.hidden = false; if (w.dataset.sig === sig) return;
+    const was = Number(w.dataset.p); w.dataset.sig = sig; w.dataset.p = String(p);
+    w.querySelector(".a").textContent = A + " " + (100 - p) + "%"; w.querySelector(".h").textContent = p + "% " + H;
+    w.querySelector(".br i").style.width = (100 - p) + "%";
+    if (isFinite(was) && Math.abs(was - p) >= 15) { w.classList.remove("sw"); void w.offsetWidth; w.classList.add("sw"); }
   }
   const crPlaysSig = () => (CR.plays.get(CHC.gid) || []).length;
   // Everything drawn once a second
@@ -13071,10 +13125,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let bar = el.querySelector("[data-bar]");
     if (!bar) {
       bar = document.createElement("div"); bar.className = "ch-bar"; bar.dataset.bar = "1";
-      bar.innerHTML = '<div class="ch-rx" role="group" aria-label="Crowd reactions">' + CR_RX.map((e) => '<button type="button" data-rx="' + e + '" title="React: everyone watching sees it">' + e + "</button>").join("") + '</div><div class="ch-tk" aria-label="Around SmallBall"><div class="tr"></div></div>';
-      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-rx]"); if (b) crReact(b.dataset.rx); });
+      bar.innerHTML = '<div class="ch-rx" role="group" aria-label="Crowd reactions">' + CR_RX.map((e) => '<button type="button" data-rx="' + e + '" title="React: everyone watching sees it">' + e + "</button>").join("") + '</div><div class="ch-tk" aria-label="Around SmallBall"><div class="tr"></div></div><button type="button" class="ch-snd" data-snd></button>';
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-rx]"); if (b) crReact(b.dataset.rx);
+        if (e.target.closest("[data-snd]")) { const on2 = !crSndOn(); try { localStorage.setItem("sbx-ch-snd", on2 ? "1" : "0"); } catch (_) {} if (on2) crSynth("sting"); crPaint(); } });
       const v = el.querySelector("[data-v]"); if (v) v.after(bar); else el.querySelector(".ch-top")?.after(bar);
     }
+    const sb2 = bar.querySelector("[data-snd]"), sn = crSndOn() ? "🔊" : "🔇"; if (sb2.textContent !== sn) { sb2.textContent = sn; sb2.title = crSndOn() ? "Channel sound is on (crowd on big plays). Tap to turn it off" : "Turn on channel sound: a crowd roar on big plays and a sting between games"; }
+    crWp(el, n);
     const tr = bar.querySelector(".tr"), tks = CR.tk.join("");
     if (tr.dataset.k !== tks) { tr.dataset.k = tks; tr.innerHTML = tks || '<span class="hd">SBSN COMMUNITY CHANNEL</span><span>Watch SmallBall together. Tap a reaction and everyone watching sees it.</span>'; tr.style.setProperty("--dur", Math.max(25, Math.round(tr.textContent.length / 7)) + "s"); }
     // 🗳 the vote box
@@ -13100,7 +13157,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (!CH_WATCH && v) { fx.style.left = v.offsetLeft + "px"; fx.style.top = v.offsetTop + "px"; fx.style.width = v.offsetWidth + "px"; fx.style.height = v.offsetHeight + "px"; } } }
     // 🎬 Up next slate, then the matchup intro
     const key = n ? String(n.id) : "";
-    if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) CR.slate = now + 8000; CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; }
+    if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) { CR.slate = now + 8000; crSnd("sting"); } CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; }
     if (!key && CR.key) { CR.gone = now; CR.key = ""; }
     let card = st.querySelector(":scope > .sbx-chcard");
     const mode = n && now < CR.slate ? "slate" : n && now < CR.intro ? "intro" : "";
