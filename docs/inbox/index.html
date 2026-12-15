@@ -73,6 +73,9 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
       '<p><a class="btn" href="../alerts/#inbox=1">Sign in with SB Alerts</a></p>' +
       '<p class="muted">Have the Club Kit? Your messages are also in SmallBall: 💬 Chat → ✉️ Messages. <a href="../club-kit/">Get the Club Kit</a></p></div>';
   }
+  // ✉️ Message buttons elsewhere (Active Owners page, links) open #to=<club ID>: kept through the SB Alerts sign-in
+  var TO = (location.hash.match(/(?:^#|&)to=(\d{3,9})/) || [])[1] || '';
+  try { if (TO) sessionStorage.setItem('sbx-inbox-to', TO); else TO = sessionStorage.getItem('sbx-inbox-to') || ''; } catch (x) { }
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
   if (!ME || !ME.e || !ME.k) { signedOut(); return; }
   $('who').textContent = ME.e.replace(/(.).*@/, '$1…@');
@@ -89,7 +92,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     call({ do: 'hi', kit: false }).then(function (j) {
       S.me = j.me; S.taken = j.taken || [];
       return hello(j.me.clubs || []).then(function (n) { if (n && n !== j.me.name) return call({ do: 'hi', kit: false, name: n }); });
-    }).then(load).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
+    }).then(load).then(function () { if (TO) { try { sessionStorage.removeItem('sbx-inbox-to'); history.replaceState(null, '', location.pathname); } catch (x) { } if ((S.me && S.me.clubs || []).indexOf(TO) < 0) startTo(TO); TO = ''; } }).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
   }
   function load() { return call({ do: 'list' }).then(function (j) { S.rows = j.rows; S.unread = j.unread; S.me = j.me; S.err = ''; paint(); document.title = (S.unread ? '(' + S.unread + ') ' : '') + 'Your SmallBall inbox · SmallBall.club'; }).catch(function (e) { S.err = e.message; paint(); }); }
   function open(tk) { S.tk = tk; S.to = null; S.menu = false; return call({ do: 'read', tk: tk }).then(function (j) { S.th = j; paint(); load(); }).catch(function (e) { S.err = e.message; paint(); }); }
@@ -120,6 +123,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
       '<p><b>Who can message me</b><br><label><input type="radio" name="who" value="any"' + (me.who !== 'none' ? ' checked' : '') + '> Any signed-in owner</label><br><label><input type="radio" name="who" value="none"' + (me.who === 'none' ? ' checked' : '') + '> Nobody (I can still write first)</label></p>' +
       '<p><b>Your clubs here:</b> ' + ((me.clubs || []).map(function (c) { return '#' + esc(c); }).join(', ') || 'none') + '<br><span class="muted">These come from your SB Alerts club list (<a href="../alerts/">change it there</a>).' + (S.taken.length ? ' ⚠ ' + S.taken.map(function (c) { return '#' + esc(c); }).join(', ') + ' is signed in by another owner (their Club Kit). Tell Slip if that\'s wrong.' : '') + '</span></p>' +
       ((me.bl || []).length ? '<p><b>Blocked:</b> ' + me.bl.map(function (c) { return '#' + esc(c) + ' <button class="lk" data-ub="' + esc(c) + '">unblock</button>'; }).join(' ') + '</p>' : '') +
+      '<p><b>📲 Phone and 📧 email alerts</b><br>A new message pings your phone (with SB Alerts phone alerts on) and emails you at most once every 6 hours. <a href="../alerts/">Change it under How you get each alert</a> (✉️ New messages).</p>' +
       '<p class="muted">Messages are kept 90 days. They\'re private between the two owners, but not encrypted: Slip only looks at chats someone reports.</p>' +
       '<p><button class="btn sm sec" data-a="out">Sign out on this device</button></p></div>';
   }

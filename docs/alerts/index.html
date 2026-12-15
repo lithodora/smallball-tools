@@ -764,7 +764,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     })();
   }
-  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)']];
+  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)'], ['p', '✉️ New messages (email at most every 6 hours)']];
   function wayPaint() {
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' + WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
@@ -822,7 +822,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         return pcall('sub', { sub: sub.toJSON(), ua: ua }, $('e-ph'));
       }).then(function (o) {
         done(); if (!o) return; ME.devices = o.devices; $('ok-ph').textContent = '✓ Phone alerts on';
-        if (!ME.push) { ME.push = 'mdcftr'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
+        if (!ME.push) { ME.push = 'mdcftrp'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
         phState();
       });
     }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
