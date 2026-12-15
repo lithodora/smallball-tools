@@ -2,19 +2,26 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.197.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.197.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.197.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.197.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.198.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.198.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.198.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.198.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.73 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.96 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.74 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.97 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 15, 2026 (📺 Watch your game live) · Club Kit 1.198.0 · Tournament Central 3.74 · Hold the Hill 3.97
+
+- 📺 **One click to watch your game live:** everywhere it says your game is in or found, the game is now a link to watch it on SmallBall:
+  - Club Kit: Hill and Farm cards, the full Hill page, the Hill bar, tournament cards, Slow Pitch and Scramble games, the My SBTC page.
+  - Alerts app: the 📡 game found rows in Due Up (Hill, Farm and now your tournament games too) get a 📺 Watch button.
+  - Discord: Hill "reported game", wager "game found" and Scramble "nine game found" posts link the game; `/challenges` links games that are in.
+  - Websites: the HtH Leaderboard's GAME REPORTED charges, Slow Pitch and Scramble games on bracket pages, and the Tournaments page's "game found, airing".
 - ⚡ One-tap charges in the alerts app answer right away ("Charge sent") and show ▶ Start the game the moment the Hill takes it, instead of spinning and timing out; the Hill waits longer for its turn so a busy minute no longer bounces the charge (Hold the Hill 3.96).
 - 🏷️ Renamed clubs show their new SmallBall name on Hold the Hill within 30 minutes (the hourly name check was being skipped) (Hold the Hill 3.95).
 - 📦 **New results** in the alerts app: your clubs' finals from the last 2 days with the score; 📰 Box opens the box score right there (line score, top hitters, homers) with a 📺 Replay link, and a game you've looked at drops off the list (✓ All seen clears it) (Tournament Central 3.73).

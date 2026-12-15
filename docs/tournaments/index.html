@@ -69,7 +69,7 @@ function bracketSrc(t){var m=/github\.io\/[^/]+\/(.*)$/.exec(t.url||'');if(!m)re
   return['https://api.github.com/repos/'+REPO+'/contents/'+p+'?ref=main','https://raw.githubusercontent.com/'+REPO+'/main/'+p,t.url+'bracket.json']}
 function freshen(t,b){if(!b||!b.name)return;t.clubs=(b.entrants||[]).length;
   if(b.done){t.status='done';if(b.champ)t.champ=b.champ;if(b.runner)t.runner=b.runner}else if(b.matches){t.status='live'}
-  if(b.matches&&!b.done){t.open=b.matches.filter(function(m){return m.open&&!m.w&&!m.v}).map(function(m){return{l:m.l,a:m.a,z:m.z,live:m.live,dl:m.dl}})}}
+  if(b.matches&&!b.done){t.open=b.matches.filter(function(m){return m.open&&!m.w&&!m.v}).map(function(m){return{l:m.l,a:m.a,z:m.z,live:m.live,dl:m.dl,g:m.g}})}}
 var L=[];
 function card(t){
   var st=t.status==='live'?'live':Date.now()<t.signupClose?'open':'soon';
@@ -78,7 +78,7 @@ function card(t){
   if(st==='open')h+='<div class="big"><b>'+(t.clubs||0)+'</b> club'+(t.clubs===1?'':'s')+' in · sign-ups close <b>'+esc(when(t.signupClose))+'</b> (in '+left(t.signupClose)+')</div><div class="big">Wave 1 starts '+esc(when(t.start))+'</div>';
   else if(st==='soon')h+='<div class="big"><b>'+(t.clubs||0)+'</b> clubs · Wave 1 starts <b>'+esc(when(t.start))+'</b> (in '+left(t.start)+')</div>';
   else{h+='<div class="big"><b>'+(t.clubs||0)+'</b> clubs battling it out</div>';
-    if(t.open&&t.open.length)h+='<div class="next">🔔 <b>Open now:</b> '+t.open.slice(0,4).map(function(m){return esc(m.l)+': '+(m.a?esc(m.a.n):'TBD')+' vs '+(m.z?esc(m.z.n):'TBD')+(m.live?' <small>(game found, airing)</small>':'')}).join(' · ')+(t.open.length>4?' · +'+(t.open.length-4)+' more':'')+'</div>'}
+    if(t.open&&t.open.length)h+='<div class="next">🔔 <b>Open now:</b> '+t.open.slice(0,4).map(function(m){return esc(m.l)+': '+(m.a?esc(m.a.n):'TBD')+' vs '+(m.z?esc(m.z.n):'TBD')+(m.live?' <small>(game found, airing'+(m.g&&/^\d+$/.test(String(m.g))?' · <a href="https://play.smallball.com/training?watch='+m.g+'" target="_blank" rel="noopener">📺 watch live</a>':'')+')</small>':'')}).join(' · ')+(t.open.length>4?' · +'+(t.open.length-4)+' more':'')+'</div>'}
   if(t.prizes)h+='<div class="meta" style="margin-top:8px">🎁 '+esc(t.prizes)+'</div>';
   h+='<div class="btns">'+(st==='open'&&t.form?'<a class="btn go" href="'+esc(t.form)+'">📝 Sign up</a>':'')+(t.url?'<a class="btn'+(st==='open'?'':' go')+'" href="'+esc(t.url)+'">🗂️ '+(st==='live'?'Live bracket':'Bracket')+'</a>':'')+'</div></div>';
   return h}
