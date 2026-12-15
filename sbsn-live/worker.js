@@ -13,6 +13,7 @@
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
+     POST /room { do:'mod', k, act:'bench'|'unbench'|'super'|'unsuper'|'del', v, name, s }   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
      POST /room { do:'drive', v, name, leave }   🚌 one kit "drives" the channel (picks the next game); stale after 25 s, then the next kit takes over
      POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
@@ -29,10 +30,17 @@ import { DurableObject } from 'cloudflare:workers';
 
 const RX = ['🔥', '😱', '⚾', '👏', '😂', '💪'];
 const VID = /^[a-z0-9]{6,20}$/;
+// 🛡 Community Channel mods: only the SHA-256 of Slip's mod key lives here (the key itself is in his private kit only).
+const MOD_HASH = '047bec4e82e2d81140e4deae4f881c35fb4c34446183b9e099c4bb67edf4d4bc';
+async function modOk(k) {
+  if (typeof k !== 'string' || k.length < 16 || k.length > 100) return false;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('') === MOD_HASH;
+}
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -58,7 +66,7 @@ export class SbsnLive extends DurableObject {
       if (!sk.passAt && n >= need) sk.passAt = now;
       skip = { g: sk.g, n, need, pass: !!sk.passAt, passAt: sk.passAt || 0, done: sk.done || 0, by: Object.keys(sk.by).slice(0, 50) }; }
     const dr = this.driver && now - this.driver.at < 25000 ? this.driver : null;
-    return { driver: dr ? { v: dr.v, name: dr.name, since: dr.since } : null, who, skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
+    return { driver: dr ? { v: dr.v, name: dr.name, since: dr.since, s: !!dr.s } : null, who, skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
       ln: lsince == null ? [] : this.lines.filter((l) => l.s > lsince).slice(-20).map((l) => ({ s: l.s, g: l.g, who: l.who, text: l.text, ck: l.ck, k: l.k, t: l.t })), now };
   }
   async chatLoad() {
@@ -66,10 +74,20 @@ export class SbsnLive extends DurableObject {
     try { const c = this.ctx && this.ctx.storage ? await this.ctx.storage.get('chat') : null; this.chat = Array.isArray(c) ? c : []; } catch (e) { this.chat = []; }
     this.cseq = this.chat.length ? this.chat[this.chat.length - 1].s : 0;
   }
+  // 🚫 benched viewers (can watch and chat, can't drive, skip or vote) and ⭐ super drivers (take the wheel whenever they're
+  // watching, skip without a vote), by viewer id; kept in the object's storage. Set only with the mod key.
+  async modsLoad() {
+    if (this.mods) return;
+    try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {} } : { b: {}, s: {} }; } catch (e) { this.mods = { b: {}, s: {} }; }
+    try { const d = this.ctx && this.ctx.storage ? await this.ctx.storage.get('cdel') : null; this.cdel = Array.isArray(d) ? d : []; } catch (e) { this.cdel = []; }
+  }
+  async modsSave() { try { if (this.ctx && this.ctx.storage) { await this.ctx.storage.put('mods', this.mods); await this.ctx.storage.put('cdel', this.cdel); } } catch (e) {} }
+  isSuper(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.s, v)); }
+  isBench(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.b, v)); }
   chatOut(since) { return (this.chat || []).filter((m) => m.s > since).slice(-60); }
   async room(req) {
     const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?';
-    await this.chatLoad();
+    await this.chatLoad(); await this.modsLoad();
     const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
     if (req.method === 'GET') {
       const v = url.searchParams.get('v') || '';
@@ -80,7 +98,13 @@ export class SbsnLive extends DurableObject {
       }
       const l = url.searchParams.get('l');
       const out = this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0), c = url.searchParams.get('c');
-      out.cseq = this.cseq; if (c != null) out.cm = this.chatOut(Number(c) || 0);
+      out.cseq = this.cseq; if (c != null) { out.cm = this.chatOut(Number(c) || 0); out.cdel = this.cdel.slice(-100); }
+      if (VID.test(v)) out.me = { b: this.isBench(v), s: this.isSuper(v) };
+      if (url.searchParams.get('k') && await modOk(url.searchParams.get('k'))) {   // 🛡 the mod's list: every viewer with their id and marks
+        out.mod = true;
+        out.whoV = [...this.seen.keys()].slice(0, 100).map((x) => ({ v: x, name: this.names.get(x) || '', b: this.isBench(x), s: this.isSuper(x) }));
+        out.marks = { b: Object.entries(this.mods.b).map(([x, n]) => ({ v: x, name: n })), s: Object.entries(this.mods.s).map(([x, n]) => ({ v: x, name: n })) };
+      }
       return J(out);
     }
     let o = null; try { o = await req.json(); } catch (_) {}
@@ -105,17 +129,19 @@ export class SbsnLive extends DurableObject {
       if (!vt || vt.for !== Number(o.for) || now > vt.ends || !VID.test(o.v || '') || !vt.opts.some((x) => x.id === pick)) return J({ error: 'That vote is closed.' }, 400);
       const L = vt.ips[ip] || (vt.ips[ip] = []);
       if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
+      if (this.isBench(o.v)) return J({ ok: false, error: 'Benched.' }, 403);
       vt.by[o.v] = pick;
       return J({ ok: true, vote: this.roomOut(this.seq).vote });
     }
     if (o.do === 'drive') {
       if (!VID.test(o.v || '') || !this.limit('d:' + o.v, 12, 60000)) return J({ ok: false }, 429);
-      const dr = this.driver && now - this.driver.at < 25000 ? this.driver : null;
+      const dr = this.driver && now - this.driver.at < 25000 ? this.driver : null, sup = this.isSuper(o.v) || (o.k ? await modOk(o.k) : false);
+      if (this.isBench(o.v)) { if (dr && dr.v === o.v) this.driver = null; const c0 = this.driver && now - this.driver.at < 25000 ? this.driver : null; return J({ ok: false, benched: true, driver: c0 ? { v: c0.v, name: c0.name, since: c0.since, s: !!c0.s } : null }); }
       const name = String(o.name || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
       if (o.leave === true) { if (dr && dr.v === o.v) this.driver = null; }
-      else if (!dr || dr.v === o.v) this.driver = { v: o.v, name, at: now, since: dr && dr.v === o.v ? dr.since : now };
+      else if (!dr || dr.v === o.v || (sup && !dr.s)) this.driver = { v: o.v, name, s: sup, at: now, since: dr && dr.v === o.v ? dr.since : now };
       const cur = this.driver && now - this.driver.at < 25000 ? this.driver : null;
-      return J({ ok: true, driver: cur ? { v: cur.v, name: cur.name, since: cur.since } : null });
+      return J({ ok: true, driver: cur ? { v: cur.v, name: cur.name, since: cur.since, s: !!cur.s } : null });
     }
     if (o.do === 'chat') {   // 📺 Community Channel chat: plain text, 280 chars, 4 per 10 s per viewer, 20 a minute per address
       const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -129,14 +155,29 @@ export class SbsnLive extends DurableObject {
     }
     if (o.do === 'skip') {   // ⏭ one vote per viewer per game; taking it back is allowed until it passes
       const g = Number(o.g) || 0; if (!g || !this.limit('k:' + o.v, 10, 60000)) return J({ ok: false }, 429);
+      if (this.isBench(o.v)) return J({ ok: false, error: 'Benched.' }, 403);
       if (!this.skip || this.skip.g !== g) this.skip = { g, by: {}, at: now, passAt: 0, done: 0 };
-      if (!this.skip.passAt) { if (o.on === false) delete this.skip.by[o.v]; else this.skip.by[o.v] = now; }
+      if (!this.skip.passAt) { if (o.on === false) delete this.skip.by[o.v]; else { this.skip.by[o.v] = now; if (this.isSuper(o.v) || (o.k && await modOk(o.k))) this.skip.passAt = now; } }
       return J({ ok: true, skip: this.roomOut(this.seq).skip });
     }
     if (o.do === 'skip-done') {
       const g = Number(o.g) || 0, pk = Number(o.pick) || 0;
       if (this.skip && this.skip.g === g && this.skip.passAt && pk && !this.skip.done) this.skip.done = pk;
       return J({ ok: true, skip: this.roomOut(this.seq).skip });
+    }
+    if (o.do === 'mod') {   // 🛡 mod actions, key only: bench / unbench / super / unsuper a viewer id, del a chat line
+      if (!this.limit('m:' + ip, 60, 60000)) return J({ ok: false }, 429);
+      if (!(await modOk(o.k))) return J({ ok: false, error: 'Not a mod.' }, 403);
+      const v = String(o.v || ''), nm = txt(o.name, 24), a = o.act;
+      if (['bench', 'unbench', 'super', 'unsuper'].includes(a) && !VID.test(v)) return J({ error: 'Bad viewer.' }, 400);
+      if (a === 'bench') { this.mods.b[v] = nm || this.names.get(v) || ''; delete this.mods.s[v]; if (this.driver && this.driver.v === v) this.driver = null; if (this.skip && this.skip.by[v] && !this.skip.passAt) delete this.skip.by[v]; }
+      else if (a === 'unbench') delete this.mods.b[v];
+      else if (a === 'super') { this.mods.s[v] = nm || this.names.get(v) || ''; delete this.mods.b[v]; }
+      else if (a === 'unsuper') { delete this.mods.s[v]; if (this.driver && this.driver.v === v) this.driver.s = false; }
+      else if (a === 'del') { const s0 = Number(o.s) || 0, i = this.chat.findIndex((m) => m.s === s0); if (i < 0) return J({ ok: false, error: 'No such line.' }, 404); this.chat.splice(i, 1); this.cdel.push(s0); if (this.cdel.length > 200) this.cdel.splice(0, this.cdel.length - 200); try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('chat', this.chat); } catch (e) {} }
+      else return J({ error: 'Unknown mod action.' }, 400);
+      await this.modsSave();
+      return J({ ok: true, cdel: this.cdel.slice(-100) });
     }
     if (o.do === 'booth') {   // 📻 the first kit with its radio on is the booth; it keeps it while it checks in (every ~10 s)
       if (!VID.test(o.v || '')) return J({ error: 'Bad viewer.' }, 400);

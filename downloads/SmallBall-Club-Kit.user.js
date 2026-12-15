@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.216.0
+// @version      1.217.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.216.0";   // filled in by the build
+  const KIT_VERSION = "1.217.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.217.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> channel mods can now bench someone from driving (they can still watch and chat) or make them a ⭐ super driver, and remove chat lines. If you\u2019re benched, the top bar says so. Also fixed: reactions, skips and who\u2019s watching kept updating only when the 📺 Channel chat tab was closed."] },
     { v: "1.216.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel joins live games at the live moment:</b> a live game now opens where it is right now, not from the first pitch, and ⏩ <b>Catch up to LIVE</b> beside the LIVE chip jumps you back to now. 🚌 The top bar shows who’s driving the channel (the viewer whose kit picks the next game); if they leave, the next viewer takes the wheel by themselves. 📈 Win chance never says 100% before the final (it tops out at 99.99%) and swings less wildly, because there’s always a chance in SmallBall."] },
     { v: "1.215.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel chat + who\u2019s watching:</b> the channel has its own chat now (📺 Channel, the first tab: everyone watching, no Twitch needed; click a name to hide that person). Tap 👀 watching to see who\u2019s here, with \u201cShow me as a fan\u201d to keep your name off the list. Also tidier: one channel name, a LIVE / ⟲ REPLAY chip, and the teams only on the scoreboard."] },
     { v: "1.214.1", d: "Dec 15", k: "fix", items: ["🏆 <b>Longest homers board easier to read:</b> batter names in white, the club and opponent on a second line, left-aligned."] },
@@ -12921,7 +12922,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try {
       if (m === "ch") {   // 📺 the channel's own chat, on the sbsn-live room (kept there, last 200)
         const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + "&c=" + (CHC.chLast || 0) + crNm(), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        if (j) { for (const x of j.cm || []) { CHC.ch.set(x.s, x); CHC.chLast = Math.max(CHC.chLast || 0, x.s); } while (CHC.ch.size > 200) CHC.ch.delete(CHC.ch.keys().next().value); if (Array.isArray(j.who)) CR.who = j.who; if (j.n != null) { CR.n = j.n; CR.at = Date.now(); } CHC.chOk = true; } else CHC.chOk = false;
+        if (j) { for (const x of j.cm || []) { CHC.ch.set(x.s, x); CHC.chLast = Math.max(CHC.chLast || 0, x.s); } while (CHC.ch.size > 200) CHC.ch.delete(CHC.ch.keys().next().value); if (Array.isArray(j.who)) CR.who = j.who; if (Array.isArray(j.cdel)) crCdel(j.cdel); if (j.n != null) CR.n = j.n; CHC.chOk = true; } else CHC.chOk = false;
       } else if (m === "sb") {
         const d = await getJSON("/chat?after=" + CHC.sbLast);
         for (const x of (d && d.messages) || []) { CHC.sb.set(x.message_id, x); CHC.sbLast = Math.max(CHC.sbLast, x.message_id); }
@@ -12944,8 +12945,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const n = chNow(), P = (n && CR.plays.get(n.id)) || [], msgs = [...CHC.ch.values()].filter((x) => !hid.includes(x.v)).sort((a, b) => a.s - b.s);
       const L2 = msgs.map((x) => ({ t: x.t, x })).concat(P.map((p) => ({ t: p.at, p }))).sort((a, b) => a.t - b.t);
       const col = (v) => "hsl(" + ([...String(v)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)) + ",70%,72%)", tm = (t) => esc(new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-      sig = "ch" + CHC.chLast + "|" + P.length + "|" + hid.length + "|" + CHC.chOk;
-      html = L2.map((y) => y.p ? '<div class="pl">' + esc(y.p.pl) + "</div>" : '<div' + (y.x.v === CR.vid ? ' class="me"' : "") + '><b style="color:' + col(y.x.v) + '"' + (y.x.v !== CR.vid ? ' data-hide="' + esc(y.x.v) + '" title="Click to hide this person\u2019s messages (on this computer)" style="color:' + col(y.x.v) + ';cursor:pointer"' : "") + ">" + esc(y.x.name || "Guest") + "</b>" + esc(y.x.text || "") + "<i>" + tm(y.x.t) + "</i></div>").join("") ||
+      sig = "ch" + CHC.chLast + "|" + P.length + "|" + hid.length + "|" + CHC.chOk + "|" + (CHC.cdelN || 0);
+      html = L2.map((y) => y.p ? '<div class="pl">' + esc(y.p.pl) + "</div>" : '<div' + (y.x.v === CR.vid ? ' class="me"' : "") + '><b style="color:' + col(y.x.v) + '"' + (y.x.v !== CR.vid ? ' data-hide="' + esc(y.x.v) + '" title="Click to hide this person\u2019s messages (on this computer)" style="color:' + col(y.x.v) + ';cursor:pointer"' : "") + ">" + esc(y.x.name || "Guest") + "</b>" + esc(y.x.text || "") + "<i>" + tm(y.x.t) + "</i>" + (crMod() ? '<button type="button" class="ch-mdel" data-cdel="' + y.x.s + '" title="Delete this line for everyone (mod)">🗑</button>' : "") + "</div>").join("") ||
         '<div class="e">' + (CHC.chOk ? "This is the Community Channel\u2019s own chat. Say hi to everyone watching!" : "Loading the chat…") + "</div>"; }
     else if (m === "sb") { const list = [...CHC.sb.values()].sort((a, b) => a.message_id - b.message_id); sig = "sb" + CHC.sbLast + list.length;
       html = list.map((x) => '<div><b style="color:#93c5fd">' + esc(x.nick || "") + "</b>" + ccBody(x.body || "") + "<i>" + esc(new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i></div>").join("") || '<div class="e">No messages yet.</div>'; }
@@ -13113,6 +13114,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // "Up next" slate between games, a ticker of the other live games under the park, and big plays as gold lines in ⚾ Game chat.
   // Read-only on SmallBall (it reads /games/all and the game frame's own scoreboard); nothing is sent to SmallBall.
   const CH_ROOM = CH_RELAY.replace(/\/state$/, "/room"), CR_RX = ["🔥", "😱", "⚾", "👏", "😂", "💪"];
+  // 🛡 Channel mods (Slip, Dec 15: "take away driver privileges from certain users or make super drivers"): only a kit holding
+  // the mod key gets the mod buttons (🚫 bench, ⭐ super driver in 👀 Who's watching, 🗑 on chat lines). The room checks the
+  // key; the public kit has none.
+  const CH_MODK = "";
+  const crMod = () => !!CH_MODK;
+  async function crModDo(act, v, name, sq) {
+    if (!crMod()) return;
+    const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "mod", k: CH_MODK, act, v, name, s: sq }) }).then((r) => r.json()).catch(() => null);
+    if (j && Array.isArray(j.cdel)) crCdel(j.cdel);
+    CR.at = 0; crPoll().then(() => { try { crPaint(); chChatDraw(); } catch (_) {} });
+  }
+  function crCdel(L) { let n = 0; for (const q of L) if (CHC.ch.delete(q)) n++; if (n) CHC.cdelN = (CHC.cdelN || 0) + n; }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-chpage [data-mod], #sbx-chpage [data-cdel]"); if (!b || !crMod()) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.dataset.cdel) crModDo("del", "", "", Number(b.dataset.cdel)); else crModDo(b.dataset.mod, b.dataset.mv, b.dataset.nm || "");
+  }, true);
   const CR = { vid: "", seq: -1, n: 0, vote: null, at: 0, busy: false, key: "", prev: null, slate: 0, intro: 0, gone: 0, tk: [], tkAt: 0, tkBusy: false, plays: new Map(), sc: null, out: "", now: "", pend: null, vtry: {} };
   try { CR.vid = localStorage.getItem("sbx-ch-vid") || ""; if (!/^[a-z0-9]{10}$/.test(CR.vid)) { CR.vid = Array.from({ length: 10 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""); localStorage.setItem("sbx-ch-vid", CR.vid); } } catch (_) { CR.vid = "v" + Math.random().toString(36).slice(2, 11); }
   try { const sw = Number(sessionStorage.getItem("sbx-ch-sw")) || 0; if (CH_WATCH && Date.now() - sw < 20000) CR.slate = Date.now() + 5000; sessionStorage.removeItem("sbx-ch-sw"); } catch (_) {}
@@ -13201,6 +13219,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .sbx-pkhide{display:none!important}#sbx-chpage .ch-pick .pkm{margin-top:8px;color:#fde68a;font:700 12px/1.3 system-ui,sans-serif}" +
       // 📈 win chance + 🔊 switch
       "#sbx-chpage .ch-cu{all:unset;cursor:pointer;flex:none;height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(180deg,#dc2626,#991b1b);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}#sbx-chpage .ch-cu:hover{filter:brightness(1.15)}#sbx-chpage .ch-cu[hidden]{display:none}" +
+      "#sbx-chpage .ch-who li.md{display:flex;align-items:center;gap:6px}#sbx-chpage .ch-who li.md span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-who li.md small{opacity:.6}#sbx-chpage .ch-who li.md button{all:unset;cursor:pointer;font:700 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;background:rgba(148,163,184,.18);color:#e2e8f0}#sbx-chpage .ch-who li.md button:hover{background:#fbbf24;color:#0b1626}#sbx-chpage .ch-who{max-width:420px}" +
+      "#sbx-chpage .ch-mdel{all:unset;cursor:pointer;margin-left:6px;opacity:.45;font-size:12px}#sbx-chpage .ch-mdel:hover{opacity:1}" +
       "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
       "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
@@ -13252,6 +13272,20 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!p) { p = document.createElement("div"); p.className = "ch-who"; p.dataset.who = "1"; cnt.after(p);
       p.addEventListener("change", (e) => { if (e.target.matches("[data-anon]")) { try { localStorage.setItem("sbx-ch-anon", e.target.checked ? "1" : "0"); } catch (_) {} CR.at = 0; crPoll(); } });
       p.addEventListener("click", (e) => { if (e.target.closest("[data-whox]")) { CR.whoOpen = false; crPaint(); } }); }
+    if (crMod() && CR.whoV) {   // 🛡 the mod's list: everyone in the room with 🚫 / ⭐ buttons, plus anyone marked who has left
+      const V = CR.whoV, M = CR.marks || { b: [], s: [] }, here = new Set(V.map((x) => x.v));
+      const gone = M.b.filter((x) => !here.has(x.v)).map((x) => ({ v: x.v, name: x.name, b: true, s: false })).concat(M.s.filter((x) => !here.has(x.v)).map((x) => ({ v: x.v, name: x.name, b: false, s: true })));
+      const sig2 = "m" + JSON.stringify(V) + JSON.stringify(M) + crAnon();
+      p.hidden = false; p.style.left = cnt.offsetLeft + "px"; p.style.top = cnt.offsetTop + cnt.offsetHeight + 6 + "px";
+      if (p.dataset.sig === sig2) return; p.dataset.sig = sig2;
+      const row = (x, away) => { const nm = x.name || "a fan (" + x.v.slice(0, 4) + ")", me = x.v === CR.vid;
+        return "<li class=\"md\"><span>" + (x.s ? "⭐ " : "") + (x.b ? "🚫 " : "") + esc(nm) + (me ? " (you)" : "") + (away ? " <small>away</small>" : "") + "</span>" + (me ? "" :
+          '<button type="button" data-mod="' + (x.b ? "unbench" : "bench") + '" data-mv="' + esc(x.v) + '" data-nm="' + esc(x.name || "") + '" title="' + (x.b ? "Let them drive, skip and vote again" : "They can watch and chat, but not drive, skip or vote") + '">' + (x.b ? "Unbench" : "🚫 Bench") + "</button>" +
+          '<button type="button" data-mod="' + (x.s ? "unsuper" : "super") + '" data-mv="' + esc(x.v) + '" data-nm="' + esc(x.name || "") + '" title="' + (x.s ? "Back to a regular viewer" : "Takes the wheel whenever they watch; their skip passes at once") + '">' + (x.s ? "Unsuper" : "⭐ Super") + "</button>") + "</li>"; };
+      p.innerHTML = '<div class="wh"><b>🛡 Watching now (mod)</b><button type="button" data-whox aria-label="Close">✕</button></div><ul>' + V.map((x) => row(x, false)).join("") + gone.map((x) => row(x, true)).join("") + "</ul>" +
+        '<label><input type="checkbox" data-anon' + (crAnon() ? " checked" : "") + "> Show me as a fan (hide my name)</label>";
+      return;
+    }
     const W = CR.who || [], fans = Math.max(0, CR.n - W.length), sig = W.join("|") + "|" + CR.n + "|" + crAnon();
     p.hidden = false; p.style.left = cnt.offsetLeft + "px"; p.style.top = cnt.offsetTop + cnt.offsetHeight + 6 + "px";
     if (p.dataset.sig === sig) return; p.dataset.sig = sig;
@@ -13276,13 +13310,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (CR.busy || !on("sbsnch") || !chOnPage() || document.hidden) return; if (Date.now() - CR.at < (CRR.booth ? 2500 : 5500)) return;
     CR.busy = true; CR.at = Date.now();
     try {
-      const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + (CRR.ls != null ? "&l=" + CRR.ls : "") + crNm(), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + (CRR.ls != null ? "&l=" + CRR.ls : "") + crNm() + (crMod() ? "&k=" + encodeURIComponent(CH_MODK) : ""), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!j || typeof j !== "object") return;
       CR.n = Number(j.n) || 0; CR.vote = j.vote && typeof j.vote === "object" ? j.vote : null;
       const rx = (Array.isArray(j.rx) ? j.rx : []).filter((x) => Array.isArray(x) && x[2] !== CR.vid && CR_RX.includes(x[1]));
       if (CR.seq >= 0) rx.slice(-20).forEach((x, i, L) => setTimeout(() => crFloat(x[1]), Math.round((i * 5500) / Math.max(1, L.length))));
       CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen(); if (Array.isArray(j.who)) CR.who = j.who;
       if ("driver" in j) crDrvSet(j.driver);
+      CR.me = j.me || null; if (j.mod) { CR.whoV = Array.isArray(j.whoV) ? j.whoV : []; CR.marks = j.marks || null; }
     } finally { CR.busy = false; }
   }
   // 🚌 Driving the channel (Slip, Dec 15: "If a viewer is driving the bus… let them know… the hand off… if the first person
@@ -13298,7 +13333,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function crDriving() { const d = CR.driver; if (!d || Date.now() - CRD.got > 30000) return true; return d.v === CR.vid; }
   async function crDrive(leave) {
     if (!CR.vid) return;
-    const body = JSON.stringify({ do: "drive", v: CR.vid, name: crAnon() ? "" : crMe(), leave: !!leave });
+    const body = JSON.stringify({ do: "drive", v: CR.vid, name: crAnon() ? "" : crMe(), leave: !!leave, k: crMod() ? CH_MODK : undefined });
     if (leave) { if (!CRD.mine) return; CRD.mine = false; try { navigator.sendBeacon(CH_ROOM, new Blob([body], { type: "text/plain" })); } catch (_) {} return; }
     if (CRD.busy || Date.now() - CRD.at < 10000 || !on("sbsnch") || !chOnPage() || document.hidden) return;
     CRD.busy = true; CRD.at = Date.now();
@@ -13314,14 +13349,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { b = document.createElement("span"); b.className = "ch-drv"; b.dataset.drv = "1"; const n0 = top.querySelector("[data-n]"); if (n0) n0.after(b); else top.prepend(b); }
     const d = CR.driver && Date.now() - CRD.got < 30000 ? CR.driver : null, fl = CRD.flash > Date.now();
     let t = "", tip = "";
-    if (d && d.v === CR.vid) { t = fl ? "🚌 You're driving now" + (CRD.prevName ? " · " + CRD.prevName + " left" : "") : "🚌 You're driving"; tip = "Your kit picks the next game for everyone watching. Keep this tab open; if you leave, the next viewer takes the wheel by themselves."; }
-    else if (d) { t = "🚌 " + (d.name || "A fan") + " is driving"; tip = (d.name || "A fan") + "'s kit picks the next game for everyone. If they leave, the next viewer takes over by themselves (you, maybe)."; }
+    if (CR.me && CR.me.b) { t = "🚫 Benched from driving"; tip = "A channel mod benched you: you can still watch and chat, but not drive, skip or vote."; }
+    else if (d && d.v === CR.vid) { t = (d.s ? "⭐ " : "") + (fl ? "🚌 You're driving now" + (CRD.prevName ? " · " + CRD.prevName + " left" : "") : "🚌 You're driving") + (d.s ? " (super driver)" : ""); if (d.s) t = t.replace("🚌 ", ""); tip = "Your kit picks the next game for everyone watching. Keep this tab open; if you leave, the next viewer takes the wheel by themselves."; }
+    else if (d) { t = (d.s ? "⭐ " : "🚌 ") + (d.name || "A fan") + " is driving"; tip = (d.name || "A fan") + "'s kit picks the next game for everyone. If they leave, the next viewer takes over by themselves (you, maybe)."; }
     b.hidden = !t; b.classList.toggle("me", !!(d && d.v === CR.vid)); b.classList.toggle("fl", fl); b.title = tip;
     if (b.textContent !== t) b.textContent = t;
     // With great honor comes great responsibility (Slip, Dec 15): the first time you take the wheel each visit, a short note
     // says what driving means. Off the field: it hangs under the top bar, and ✕ / Got it puts it away for this visit.
     let nb = el.querySelector("[data-drvn]"), seen = false; try { seen = sessionStorage.getItem("sbx-ch-drvok") === "1"; } catch (_) {}
-    const want = !!(d && d.v === CR.vid) && !seen;
+    const want = !!(d && d.v === CR.vid) && !seen && !(CR.me && CR.me.b);
     if (want && !nb) { nb = document.createElement("div"); nb.className = "ch-drvn"; nb.dataset.drvn = "1"; nb.setAttribute("role", "status");
       nb.innerHTML = "<b>🚌 You're driving the SBSN Community Channel</b><p>With great honor comes great responsibility. Your kit picks the next game for everyone watching, so keep this tab open, skip only for good reasons, and pick games people will want to see. If you leave, the next viewer takes the wheel by themselves.</p><button type=\"button\" data-drvok>Got it, I'll drive safe</button>";
       nb.addEventListener("click", (e) => { if (!e.target.closest("[data-drvok]")) return; try { sessionStorage.setItem("sbx-ch-drvok", "1"); } catch (_) {} nb.remove(); });
@@ -13544,7 +13580,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const n = chNow(); if (!n || crSkipOff() || CRK.busy) return; const S = crSkipNow();
     if (S && S.pass) { CRK.open = true; crPaint(); return; }
     const mine = !!(S && (S.by || []).includes(CR.vid)); CRK.busy = true;
-    try { const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip", v: CR.vid, g: n.id, on: !mine }) }).then((r) => r.json()).catch(() => null);
+    try { const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip", v: CR.vid, g: n.id, on: !mine, k: crMod() ? CH_MODK : undefined }) }).then((r) => r.json()).catch(() => null);
       if (j && j.skip) { CR.skip = j.skip; if (j.skip.pass) CRK.open = true; } } finally { CRK.busy = false; }
     crPaint();
   }
