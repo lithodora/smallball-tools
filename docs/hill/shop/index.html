@@ -107,8 +107,8 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
-  var GROUPS = [['all', 'All'], ['charge', 'Charges'], ['ace', 'At the Ace'], ['defense', 'Defense'], ['streak', 'Streak']];
-  var GRP = { eraser: 'charge', jump: 'charge', jumpplus: 'charge', knuckles: 'defense', mulligan: 'ace', bounty: 'ace', rain: 'streak', golden: 'ace' };
+  var GROUPS = [['all', 'All'], ['charge', 'Charges'], ['ace', 'At the Ace'], ['defense', 'Defense'], ['streak', 'Streak'], ['club', 'Extra club']];
+  var GRP = { eraser: 'charge', jump: 'charge', jumpplus: 'charge', knuckles: 'defense', mulligan: 'ace', bounty: 'ace', rain: 'streak', golden: 'ace', slot: 'club' };
   var GOLD = { k: 'golden', icon: '🥇', name: 'Golden Knuckles', kind: 'title charge', what: 'Earned, never sold: every club promoted from the Farm Hill gets one. Charge the Ace from anywhere, any time, and any win takes the hill' };
   var B = null, ME = null, MY = null, tab = 'all', pick = null, form = '';
   function $(i) { return document.getElementById(i); }
@@ -139,13 +139,17 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     if (!open) { $('grid').innerHTML = '<div class="box">The Brawl Bucks shop is closed right now.</div>'; return; }
     $('grid').innerHTML = items().filter(function (it) { return tab === 'all' || GRP[it.k] === tab; }).map(function (it) {
       var gold = it.k === 'golden', p = price(it), m = mine(it.k), pn = pendN(it.k), held = (m ? m.n : 0) + pn, bal = MY ? MY.bank - pendBB() : null;
+      // 🎫 Extra Hill Club (Hold the Hill 4.03): the price depends on which club it's for (2nd, 3rd); at the most clubs it's locked
+      var slot = it.k === 'slot', full = slot && m && m.max && !pn;
       var foot = gold ? '<div class="lock">Earned on Farm promotion</div>'
+        : full ? '<div class="lock">You have room for all the clubs you can (' + n((m.clubs || 0) + (m.n || 0)) + ')</div>'
         : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + n(p) + ' BB</button>'
         : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB · <a href="../bets/" style="color:#C8102E;font-weight:600">🎰 win some on the Bet Board</a></div>'
         : '<button class="buy" data-k="' + it.k + '">Buy · ' + n(p) + ' BB</button>';
-      return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
+      return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold && !slot ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
         '<h3>' + esc(it.name) + '</h3><div class="kd">' + esc(it.kind) + '</div><p>' + esc(it.what) + '.</p>' +
-        (MY ? '<div class="hold">You hold ' + held + (pn ? ' <i>(locking in…)</i>' : '') + '</div>' : '') + foot + '</div>';
+        (MY ? '<div class="hold">' + (slot ? 'Clubs on Hold the Hill: ' + n(m ? m.clubs : 0) + (held ? ' · slots to register: ' + held : '') + (m && m.nth && !full ? ' · next is your ' + m.nth + (m.nth === 2 ? 'nd' : m.nth === 3 ? 'rd' : 'th') + ' club' : '') : 'You hold ' + held) + (pn ? ' <i>(locking in…)</i>' : '') + '</div>' : '') +
+        (slot && MY && held ? '<a class="back" style="color:#C8102E;font-size:13px" href="' + esc(form) + '" target="_blank" rel="noopener">📝 Register your club on the Master Form →</a>' : '') + foot + '</div>';
     }).join('');
     $('rules').innerHTML = 'Buy now, hold it, pick it when you charge. One item per side per charge; items used on a voided charge come back. The Ace pays ' + esc((B.items && B.items.aceX) || 2) + '× the price, so stock up on the way up.' +
       (B.items && B.items.play ? ' Every Hill game pays: +' + esc(B.items.play.played) + ' BB to play, +' + esc(B.items.play.win) + ' to win, +' + esc(B.items.play.charge) + ' for charging.' : '');
@@ -179,7 +183,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     var it = items().filter(function (i) { return i.k === b.getAttribute('data-k'); })[0]; if (!it) return;
     pick = it; var p = price(it);
     $('sh-ic').textContent = it.icon; $('sh-t').textContent = 'Buy ' + it.name + '?'; $('sh-k').textContent = it.kind; $('sh-w').textContent = it.what + '.';
-    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce ? ' (Ace price)' : ''); var bb = MY.bank - pendBB(); if (bb < p) { toast('That costs ' + n(p) + ' BB and you have ' + n(bb) + ' BB.', true); return; }
+    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce && it.k !== 'slot' ? ' (Ace price)' : ''); var bb = MY.bank - pendBB(); if (bb < p) { toast('That costs ' + n(p) + ' BB and you have ' + n(bb) + ' BB.', true); return; }
     $('sh-b').textContent = n(bb) + ' BB'; $('sh-a').textContent = n(bb - p) + ' BB';
     $('sh-yes').textContent = 'Buy for ' + n(p) + ' BB'; $('sheet').hidden = false; $('sh-yes').focus();
   });
@@ -193,7 +197,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   function settle(job, ok, msg) {
     if (job.done) return; job.done = true; clearTimeout(job.slow); clearInterval(job.poll);
     PEND = PEND.filter(function (x) { return x !== job; });
-    if (ok) { toast('✅ ' + job.it.icon + ' ' + job.it.name + ' is locked in.'); loadMe(); }
+    if (ok) { toast('✅ ' + job.it.icon + ' ' + job.it.name + ' is locked in.' + (job.k === 'slot' ? '\nNow register the club: Master Form → 📝 Register my club (same Google account), or /join in Discord. It starts at the bottom of the ladder.' : '')); loadMe(); }
     else { drawMe(); draw(); toast(msg, true); }
   }
   $('sh-yes').onclick = function () {
