@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.201.0";   // filled in by the build
+  const KIT_VERSION = "1.201.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3389,6 +3389,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.201.1", d: "Dec 15", k: "fix", t: "📺 SBSN CHANNEL FIX + BUTTON", items: ["📺 <b>The SBSN Community Channel now starts by itself:</b> it was stuck on \"Tuning in…\" because it couldn't read which games were live. Fixed.", "💬 <b>Chat fixes:</b> typing in the channel's Twitch chat works again (the 🎄 lights stay off on that page, since Twitch blocks typing when anything covers its chat box), and the kit's own 💬 chat panel updates again.", "📺 <b>An SBSN button sits up top now</b> (on phones too): teal 📺 SBSN takes you to the channel, and it turns into 🔴 LIVE when Slip is live on Twitch."] },
     { v: "1.201.0", d: "Dec 15", items: ["🎒 <b>Use your Brawl Bucks items:</b> the 🥊 one-tap charge box on the Hill page now shows your bag and your Brawl Bucks and offers the items that fit the charge (a Mulligan or Knockout Punch at the Ace, a Margin Eraser for a big margin), with one marked SUGGESTED. Items you don't have are bought on the spot.", "🥊 <b>Knuckles on:</b> the Hill page's charge chips and the Climb show who is wearing Brass Knuckles right now (1 more run to beat them).", "💰 A full wallet with nothing in the bag gets a small 🛒 Shop nudge on the Hill page (✕ hides it for a week)."] },
     { v: "1.200.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL, ALL DAY", items: ["📺 <b>The SBSN Community Channel runs all day by itself now:</b> when the SBSN booth is off, the channel picks the game on its own (Hill title shots first, then Hill and Farm games, live tournament games, ProLeague, big games, or a recent replay when nothing is live), and every kit user sees the same one. When the booth is on, it follows the booth as before."] },
     { v: "1.199.0", d: "Dec 15", k: "big", t: "📺 SBSN COMMUNITY CHANNEL", items: ["📺 <b>SBSN Community Channel:</b> an always-on SBSN page right inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel). Every kit user sees the same game at the same time, in their own browser, with the SBSN Twitch chat beside it.", "📌 <b>Corner box:</b> press 📌 Watch in a corner box and the channel keeps playing in a small box you can drag, on every SmallBall page but the trainer. ⤢ takes you back, ✕ closes it.", "🔴 When SBSN goes live on Twitch, the channel turns red, shows a \"Slip's in the booth\" banner and follows the stream. The rest of the time it runs on its own as 📺 SBSN COMMUNITY CHANNEL · AUTO."] },
@@ -12075,9 +12076,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const hl = chipsCfg().hide.live; if (hl && hl === sbsnKey(st)) return "";
     const tw = sbsnGo(/^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_TW);
     sbsnCss();
+    if (on("sbsnch")) return '<a data-sbsn href="#/sbsn" title="SBSN is live on Twitch. Click to watch on the 📺 SBSN Community Channel (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
+  // 📺 The SBSN Community Channel chip at the front of the bottom chips (a tab in the phone's bottom bar), whenever SBSN
+  // isn't live on Twitch (then the red LIVE chip opens the channel instead). Slip, Dec 14: "needs to be in a more obvious spot".
+  function chChip(pill, mob) {
+    if (!on("sbsnch") || (on("sbsn") && SBSN.live)) return "";
+    return '<a data-chch href="#/sbsn" title="📺 SBSN Community Channel: always-on SBSN, the same game for every kit user, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : " SBSN") + "</a>";
+  }
   // 📺 SBSN Community Channel (⚙ switch "sbsnch"; Slip, Dec 14: "a different way to have it always going instead of having
   // to be streaming on twitch"). A page inside SmallBall (#/sbsn) that plays the same SBSN game for every kit user, right in
   // their own browser: On Air sends the game it has on (number + when it started) to the public sbsn-live relay, and every
@@ -12178,14 +12186,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. Typing in chat needs a free Twitch account (Log in inside the chat). Bets are in Twitch chat while SBSN is live.</div>';
       host.appendChild(el);
       const chat = el.querySelector("[data-chat]");
-      const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); chat.replaceWith(Object.assign(document.createElement("div"), { className: "ch-lines", innerHTML: "" })); chPaint(); };
+      const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); chat.replaceWith(Object.assign(document.createElement("div"), { className: "ch-lines", innerHTML: "" })); chanPaint(); };
       document.addEventListener("securitypolicyviolation", blocked);
       chat.src = CH_CHAT;
       el.querySelector("[data-corner]").addEventListener("click", () => { const c = chCornerGet(); c.on = true; chCornerSet(c); location.hash = SBXR.from && !/^#\/sbsn/.test(SBXR.from) ? SBXR.from : "#/"; });
     }
-    chPaint();
+    chanPaint();
   }
-  function chPaint() {
+  function chanPaint() {
     const n = chNow(), el = document.getElementById("sbx-chpage");
     if (el) {
       el.classList.toggle("tw", CH.tw);
@@ -12194,7 +12202,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") : "<small>Off the air right now</small>";
       const v = el.querySelector("[data-v]");
       if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, 0); }
-      else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span>' + (CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…") + "</span></div>"); }
+      else { v.querySelector("iframe")?.remove(); const offTxt = CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…"; if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span></span></div>'); const os = v.querySelector(".ch-off span"); if (os && os.textContent !== offTxt) os.textContent = offTxt; }
       const lines = el.querySelector(".ch-lines");
       if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
     }
@@ -12252,7 +12260,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const now = Date.now(); let rows = [];
     try { const j = await (await fetch("/games/all", { credentials: "same-origin", cache: "no-store" })).json(); rows = (j && j.rows) || []; } catch (_) { return null; }
     const nm = (x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 40);
-    const live = rows.filter((r) => Number(r && r.game_id) && Date.parse(r.live_until || "") > now + 90000);
+    // /games/all gives `live: true` (no live_until), so the end time comes from /games/<id>
+    const one = async (id) => { try { const d = await (await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" })).json(); return d && typeof d === "object" ? d : null; } catch (_) { return null; } };
+    const live = rows.filter((r) => Number(r && r.game_id) && (r.live === true || Date.parse(r.live_until || "") > now + 90000));
     const tag = new Map(), score = new Map();
     try { const B = await liveGet("docs/hill/board.json");
       for (const [list, farm] of [[B && B.matches, false], [B && B.farm && B.farm.matches, true]]) for (const m of list || []) { const g = Number(m && m.game); if (!g) continue; const t = /title/i.test(m.type || ""); tag.set(g, (farm ? "🌱 Farm Hill" : "⛰️ Hill") + (t ? " · Title shot" : "")); score.set(g, t ? 100 : 80); }
@@ -12269,12 +12279,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sc = (r) => score.get(Number(r.game_id)) || (r.kind === "pro" ? 50 : r.kind === "big" ? 40 : 10);
     const tg = (r) => tag.get(Number(r.game_id)) || (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big game" : "📡 Live");
     if (live.length) {
-      live.sort((a, b) => sc(b) - sc(a) || Date.parse(b.live_until) - Date.parse(a.live_until));
-      const r = live[0]; return { id: Number(r.game_id), live: true, until: Date.parse(r.live_until), t0: now, away: nm(r.away_name), home: nm(r.home_name), tag: tg(r) };
+      const lu = (r) => Date.parse(r.live_until || "") || Date.parse(r.finished_at || "") || 0;
+      live.sort((a, b) => sc(b) - sc(a) || lu(b) - lu(a));
+      for (const r of live.slice(0, 4)) {
+        const d = await one(r.game_id), end = Date.parse((d && d.live_until) || r.live_until || ""), skew = Date.now() - (Date.parse((d && d.now) || "") || Date.now());
+        if (end + skew > Date.now() + 90000) return { id: Number(r.game_id), live: true, until: end + skew, t0: now, away: nm(r.away_name), home: nm(r.home_name), tag: tg(r) };
+      }
     }
-    const old = rows.filter((r) => (r.kind === "pro" || r.kind === "big") && Date.parse(r.live_until || "") < now && now - Date.parse(r.live_until || "") < 3 * 3600e3 && Date.parse(r.finished_at || ""));
+    const old = rows.filter((r) => (r.kind === "pro" || r.kind === "big") && r.live !== true && !(Date.parse(r.live_until || "") > now) && now - Date.parse(r.finished_at || "") < 3 * 3600e3);
     if (!old.length) return null;
-    const r = old[Math.floor(Math.random() * Math.min(5, old.length))], len = Math.max(10 * 60000, Math.min(90 * 60000, Date.parse(r.live_until) - Date.parse(r.finished_at)));
+    const r = old[Math.floor(Math.random() * Math.min(5, old.length))], d = await one(r.game_id);
+    const a0 = Date.parse((d && (d.first_pitch_at || d.started_at)) || "") || 0, a1 = Date.parse((d && d.live_until) || r.live_until || "") || 0;
+    const len = Math.max(10 * 60000, Math.min(90 * 60000, a0 && a1 > a0 ? a1 - a0 : 25 * 60000));
     return { id: Number(r.game_id), live: false, until: now + len + 15000, t0: now, away: nm(r.away_name), home: nm(r.home_name), tag: tg(r) };
   }
   async function chDirect(prev) {
@@ -12319,11 +12335,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!on("sbsnch")) { document.getElementById("sbx-chcorner")?.remove(); return; }
     if (!chOnPage() && !chCornerWanted()) { document.getElementById("sbx-chcorner")?.remove(); return; }
     if (document.hidden && CH.at) return;
-    chLoad().then(chPaint, chPaint);
+    chLoad().then(chanPaint, chanPaint);
   }
   setInterval(() => { try { chTick(); } catch (_) {} }, 10000);
   setTimeout(() => { try { chTick(); } catch (_) {} }, 1500);
-  addEventListener("hashchange", () => setTimeout(() => { try { chPaint(); } catch (_) {} }, 50));
+  addEventListener("hashchange", () => setTimeout(() => { try { chanPaint(); } catch (_) {} }, 50));
   // 🎟 Old ticket codes (⚙ switch "tcodes"; Slip, Dec 9: Commish brought back redeeming 1999–2019 ticket codes).
   // SmallBall's Ticket code box (#inv-code in the trainer's inventory) has no "check only": its Redeem POSTs the code and,
   // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes
@@ -12518,7 +12534,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let el = document.getElementById("sbx-xmas-kit");
     const p = location.pathname, want = on("xmas") && Date.now() < XMAS_KIT_END && window.top === window && !!document.body
       && !(p.indexOf("/training") === 0 && !/[?&]watch=/.test(location.search))
-      && !document.getElementById("sbx-onair") && !document.getElementById("sbx-xmas");
+      && !document.getElementById("sbx-onair") && !document.getElementById("sbx-xmas")
+      && !/^#\/sbsn\b/.test(location.hash);   // 📺 channel page: Twitch turns chat typing off when anything (even these see-through lights) covers its chat box
     if (!want) { if (el) el.remove(); return; }
     if (el && XMAS_KIT.w === innerWidth && XMAS_KIT.h === innerHeight) return;
     if (!document.getElementById("sbx-xmas-kit-css")) {
@@ -16454,7 +16471,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
       if (kindChanged) hpFoldChips(); HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
     } else if (r.kind === "ch") {
-      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chPaint, chPaint);
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chanPaint, chanPaint);
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
     } else if (r.kind === "clubs") {
@@ -17162,7 +17179,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
     const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
@@ -17511,7 +17528,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "SBSN"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("live", b.hasAttribute("data-sbsn")); b.classList.toggle("on", !!on);
