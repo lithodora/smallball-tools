@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.225.1
+// @version      1.225.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.225.1";   // filled in by the build
+  const KIT_VERSION = "1.225.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -423,6 +423,21 @@ const SBX_MOBILE = true;
   const on = (f) => (SAFE && SAFE_OFF.includes(f) ? false : TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
+  // 🔗 Kit links like #/myclubs, #/sbsn, #/hill, #/team/123 are pages of SmallBall's main page (play.smallball.com/).
+  // On any other page (a game at /training?watch=…, the trainer, /explorer) they only tacked the route onto that
+  // page's address (/training?watch=20323#/myclubs) and nothing happened (Slip, Dec 15). There a kit link is sent to
+  // /#/… just before the browser follows it (click, middle-click, Enter, right-click → open in new tab), and a button
+  // that sets location.hash to a route goes to the main page too. Only page addresses change: nothing on SmallBall is pressed.
+  if (location.pathname !== "/" && window.top === window) {
+    const sbxRootA = (e) => { try {
+      const path = e.composedPath ? e.composedPath() : [e.target];
+      const a = path.find((n) => n && n.tagName === "A" && /^#\/(?:[A-Za-z]|$)/.test(n.getAttribute("href") || ""));
+      if (a) a.setAttribute("href", "/" + a.getAttribute("href"));
+    } catch (_) {} };
+    ["pointerdown", "mousedown", "click", "auxclick", "contextmenu"].forEach((t) => document.addEventListener(t, sbxRootA, true));
+    document.addEventListener("keydown", (e) => { if (e.key === "Enter") sbxRootA(e); }, true);
+    window.addEventListener("hashchange", () => { if (location.pathname !== "/" && /^#\/(?:[A-Za-z]|$)/.test(location.hash)) location.replace("/" + location.hash); });
+  }
   if (MOBILE) document.documentElement.classList.add("sbx-m");
   // 🛡️ Phone & iPad: SmallBall's game player and trainer show a red "Something went wrong while rendering" box for ANY
   // uncaught script error while they start up. The phone/iPad kit runs inside the page but from another origin, so its
@@ -3685,6 +3700,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.225.2", d: "Dec 15", k: "fix", items: ["🔗 <b>Kit buttons work while you watch a game:</b> links like 📋 Master Team List, 📺 SBSN Channel, 🎟 Ticket inventory, the Hill and team pages used to just add #/… to the game's address and do nothing. From a game page (or the trainer or Explorer) they now open the right page on SmallBall."] },
     { v: "1.225.1", d: "Dec 15", k: "small", items: ["⚾ <b>Lockout League is a trial run:</b> the 🏟 Leagues tab and the ⚡ Game due bar say so. Forgot to play, or still learning the ropes? That's fine: play when you remember and ask questions anytime. Before Opening Day (Thu Dec 17, noon ET) your team now shows when its first opponent is drawn instead of \"off this series\"."] },
     { v: "1.225.0", d: "Dec 15", k: "big", t: "📱 SBSN CHANNEL, MADE FOR PHONES", items: [], mob: ["📺 <b>Watch and chat at the same time:</b> on the SBSN Community Channel the game now stays pinned at the top of your screen and the chat sits right under it, so you can watch and read chat together.", "💬 <b>Easy typing:</b> tap the chat box and a big typing box pops up just above your keyboard, with the last lines of chat in it. Quick lines (👋 Hi all! 🔥 Let's go!) fill the box for you; you still press Send.", "🔍 <b>No more zoom:</b> tapping a text box on your iPhone or iPad no longer zooms the page in (you can still pinch to zoom)."] },
     { v: "1.224.1", d: "Dec 15", items: ["📺 <b>SBSN recaps are off on team pages.</b> The 📺 From SBSN box of recaps and reports no longer shows under a club's stat trends. Want it back? ⚙ Settings → 🏠 Club page → 📺 SBSN videos on club pages."] },
