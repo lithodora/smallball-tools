@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.92 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.93 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 👥 Owners with two clubs on Hold the Hill: a charge now shows only on the club that's in it, not on both (the Club Kit's Hill cards and page, and the alerts app) (Hold the Hill 3.93).
 
 ## December 15, 2026 (⚡ Snappy Hill buys and charges) · Club Kit 1.197.1
 
