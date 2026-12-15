@@ -62,7 +62,18 @@
     const v = JSON.stringify({ team: DTK.team, spent, gained, min: Math.round((Date.now() - DTK.at) / 60000), bg: Math.round((DTK.bgMs || 0) / 60000) });
     if (r.dataset.sbxDtSum !== v) r.dataset.sbxDtSum = v;
   } catch (_) {} }, 1000);
-  setInterval(() => { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }, 250);
+  function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
+  // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
+  // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
+  // trainer (the same fitLeft the trainer uses), goes on <html data-sbx-st-tp> {pid: TP} whenever it changes. Read only.
+  let stTpSig = "";
+  function stTpPub() { try {
+    const D = trainer(), L = window.smallballPractice && window.smallballPractice.link, r = document.documentElement;
+    if (!D || !L || typeof L.fitLeft !== "function") { if (r.dataset.sbxStTp) delete r.dataset.sbxStTp; stTpSig = ""; return; }
+    const o = {}; for (const m of D.field.men || []) { if (m.pid == null || m.gone || (L.cards && L.cards.has && !L.cards.has(m.pid))) continue; const v = +L.fitLeft(m.pid); if (isFinite(v)) o[m.pid] = Math.max(0, Math.round(v)); }
+    const v = JSON.stringify(o); if (v !== stTpSig) { stTpSig = v; r.dataset.sbxStTp = v; }
+  } catch (_) {} }
+  setInterval(stFocusPub, 250); setInterval(stTpPub, 500);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
@@ -436,7 +447,8 @@
     return ["idle", "Waiting"];
   }
   let dtMenSig = "";
-  setInterval(() => { try {
+  // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
+  function dtMenPub() { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
@@ -444,7 +456,8 @@
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
-  } catch (_) {} }, 500);
+  } catch (_) {} }
+  setInterval(dtMenPub, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
@@ -490,6 +503,7 @@
         }
       }
     } catch (err) { out = { ok: false, msg: String((err && err.message) || err) }; }
+    dtMenPub();
     document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) }));
   });
   function dtBgTick(now) {
@@ -930,6 +944,7 @@
         }
       }
     } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
+    stFocusPub(); stTpPub();
     window.postMessage({ sbxAtR: d.id, out }, "*");
   });
   // 📌 Pin everyone to start (⚙ "pinall", off to start): the first time a club's trainer opens in this tab, every man on

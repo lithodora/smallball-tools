@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- ⚡ Club Kit 1.204.1: the Asst. Trainer keeps up live. DT's men list and Skill board show a pick or send right away (was up to a second), and the Standard trainer's TP bars come straight from the trainer (were up to 30 seconds old).
 
 ## December 15, 2026 (📺 Watch SmallBall together) · Club Kit 1.204.0
 
