@@ -134,6 +134,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
+    if (url.pathname === '/channel') return channelRoute(req, env, ctx);   // 📺 SBSN Community Channel: what's on when On Air is off
     if (url.pathname === '/mail') return mailRoute(req, env);
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
@@ -1426,6 +1427,42 @@ async function liveRoute(req, env) {
   }
   if (o.do === 'check') return out(Object.assign({ ok: true }, await read(true)));
   return out({ error: 'Unknown action.' }, 400);
+}
+// 📺 SBSN Community Channel director (Dec 15, Slip: "How do we fix that where I don't need a tab open?"). When On Air
+// isn't running, the Club Kits pick the channel's game themselves: a kit with the channel open reads SmallBall's game list
+// (it's on SmallBall, so it can), picks by the same rules everyone has (Hill title shots, Hill/Farm, live tournaments,
+// ProLeague, big games, a recent replay if nothing is live) and posts its pick here. This only keeps ONE shared pick, so
+// every channel shows the same game: a new pick is taken only when there is none, the current one has ended, or the poster
+// names the current game as ended (prev). KV key "chpick" (Clan HQ KV). No betting here: bets stay a Twitch-live thing.
+async function channelRoute(req, env, ctx) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const now = Date.now();
+  const read = async () => { try { const v = JSON.parse((await kv.get('chpick')) || 'null'); return v && v.id ? v : null; } catch (e) { return null; } };
+  if (req.method === 'GET') {
+    const cache = caches.default, ck = new Request(new URL(req.url).origin + '/channel');
+    const hit = await cache.match(ck); if (hit) return new Response(hit.body, { headers: Object.assign({}, H, { 'cache-control': 'no-store' }) });
+    const v = await read(), body = JSON.stringify({ pick: v && v.until > now ? v : null, now });
+    ctx.waitUntil(cache.put(ck, new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=10' } })));
+    return new Response(body, { headers: Object.assign({}, H, { 'cache-control': 'no-store' }) });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  const p = o && o.pick && typeof o.pick === 'object' ? o.pick : null;
+  const id = p ? Number(p.id) : 0;
+  if (!Number.isInteger(id) || id < 1000 || id > 1e9) return out({ error: 'Bad game.' }, 400);
+  const cur = await read();
+  const free = !cur || !(cur.until > now + 20000) || (o.prev != null && Number(o.prev) === Number(cur.id));
+  if (!free) return out({ ok: false, pick: cur });
+  if (!(await clanLimit(env, req, 'chpick', 60))) return out({ error: 'Too many picks from here.' }, 429);
+  const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
+  const until = Math.min(now + 4 * 3600e3, Math.max(now + 60000, Number(p.until) || 0));
+  const v = { id, live: p.live === true, until, t0: Math.min(now + 10000, Math.max(now - 4 * 3600e3, Number(p.t0) || now)), away: txt(p.away, 40), home: txt(p.home, 40), tag: txt(p.tag, 60), at: now };
+  await kv.put('chpick', JSON.stringify(v), { expirationTtl: 6 * 3600 });
+  try { await caches.default.delete(new Request(new URL(req.url).origin + '/channel')); } catch (e) { }
+  return out({ ok: true, pick: v });
 }
 // 📼 Clip moments (Dec 10, Slip: "Anyway to submit moments from games outside one's broadcast?"). The Club Kit's 📼 Clip
 // button under any game marks the spot (game id + game clock, the last 20/30/60/90 seconds); On Air (private kit) reads

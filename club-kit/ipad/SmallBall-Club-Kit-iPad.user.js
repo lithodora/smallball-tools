@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.199.0
+// @version      1.200.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.199.0";   // filled in by the build
+  const KIT_VERSION = "1.200.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3684,6 +3684,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.200.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL, ALL DAY", items: ["📺 <b>The SBSN Community Channel runs all day by itself now:</b> when the SBSN booth is off, the channel picks the game on its own (Hill title shots first, then Hill and Farm games, live tournament games, ProLeague, big games, or a recent replay when nothing is live), and every kit user sees the same one. When the booth is on, it follows the booth as before."] },
     { v: "1.199.0", d: "Dec 15", k: "big", t: "📺 SBSN COMMUNITY CHANNEL", items: ["📺 <b>SBSN Community Channel:</b> an always-on SBSN page right inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel). Every kit user sees the same game at the same time, in their own browser, with the SBSN Twitch chat beside it.", "📌 <b>Corner box:</b> press 📌 Watch in a corner box and the channel keeps playing in a small box you can drag, on every SmallBall page but the trainer. ⤢ takes you back, ✕ closes it.", "🔴 When SBSN goes live on Twitch, the channel turns red, shows a \"Slip's in the booth\" banner and follows the stream. The rest of the time it runs on its own as 📺 SBSN COMMUNITY CHANNEL · AUTO."] },
     { v: "1.198.0", d: "Dec 15", items: ["📺 <b>Watch your game live in one click:</b> wherever the kit says your game is in or found (Hill and Farm cards, the Hill page, the Hill bar, tournament cards, Slow Pitch and Scramble games, the My SBTC page), there's now a 📺 Watch link that opens that game on SmallBall."] },
     { v: "1.197.2", d: "Dec 15", k: "fix", items: ["⛰️ Opening the full Hill page folds the ⛰️ Hill and 🌱 Farm chip cards, so they don't cover the page. 👥 Owners with two Hill clubs: a charge shows only on the club that's in it (Hold the Hill 3.93)."] },
@@ -12382,7 +12383,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // trainer (localStorage "sbx-ch-corner" {on, x, y}). Read-only on SmallBall: it only opens SmallBall's own watch page.
   const CH_RELAY = "https://sbsn-live.bamafan425.workers.dev/state", CH_CORNER = "sbx-ch-corner";
   const CH_CHAT = "https://www.twitch.tv/embed/smallballsportsnetwork/chat?darkpopout&parent=" + encodeURIComponent(location.hostname);
-  const CH = { s: null, tw: false, twKnown: false, at: 0, botAt: 0, busy: false, t: 0, sting: 0, key: "" };
+  const CH = { s: null, tw: false, twKnown: false, at: 0, botAt: 0, busy: false, t: 0, sting: 0, key: "", pick: null, pickAt: 0, dirAt: 0, ok: {} };
+  const CH_BOT = "https://smallball-bot.bamafan425.workers.dev/channel";
   const chCornerGet = () => { try { return JSON.parse(localStorage.getItem(CH_CORNER) || "{}") || {}; } catch (_) { return {}; } };
   const chCornerSet = (o) => { try { if (o) localStorage.setItem(CH_CORNER, JSON.stringify(o)); else localStorage.removeItem(CH_CORNER); } catch (_) {} };
   const chOnPage = () => SBXR.kind === "ch" && !!document.getElementById("sbx-chpage");
@@ -12391,7 +12393,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function chNow() {
     const s = CH.s, c = s && s.live && s.ch && typeof s.ch === "object" ? s.ch : null;
     const id = c && /^\d{1,9}$/.test(String(c.id)) ? Number(c.id) : 0;
-    if (!id) return null;
+    if (!id) {   // On Air is off: the shared pick the kits made (bot /channel)
+      const k = CH.pick; if (!k || !(k.until > Date.now()) || !/^\d{1,9}$/.test(String(k.id))) return null;
+      return { id: Number(k.id), t0: Number(k.t0) || 0, spd: 1, live: k.live === true, away: String(k.away || "").slice(0, 40), home: String(k.home || "").slice(0, 40), tag: String(k.tag || "").slice(0, 60), title: "", auto: true };
+    }
     const g = s.game || {}, spd = [1, 2, 4].includes(Number(c.spd)) ? Number(c.spd) : 1, t0 = Number(c.t0) || 0;
     return { id, t0, spd, live: c.live === true, away: String(g.away || "").slice(0, 40), home: String(g.home || "").slice(0, 40), tag: String(g.tag || "").slice(0, 60), title: String(s.title || "").slice(0, 80) };
   }
@@ -12483,7 +12488,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") : "<small>Off the air right now</small>";
       const v = el.querySelector("[data-v]");
       if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, 0); }
-      else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span>' + (CH.at ? "It comes back on its own when the SBSN booth is running. Chat is still open." : "Tuning in…") + "</span></div>"); }
+      else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span>' + (CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…") + "</span></div>"); }
       const lines = el.querySelector(".ch-lines");
       if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
     }
@@ -12521,7 +12526,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const bug = box.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 SBSN CHANNEL</span>'; }
     const v = box.querySelector(".v");
     if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, W() / 820); }
-    else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off">📺 The channel is resting. It comes back when the booth is on.</div>'); }
+    else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off">📺 No games on right now. The channel picks the next one by itself.</div>'); }
   }
   // 🔴 The switch-over: a 5-second card when Twitch goes live ("We're going LIVE") and when it ends ("Back to the channel")
   function chStingPaint() {
@@ -12532,6 +12537,52 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (!s) { s = document.createElement("div"); s.className = "ch-sting"; s.setAttribute("role", "status"); v.appendChild(s); }
       s.classList.toggle("back", !CH.tw); s.textContent = CH.tw ? "🔴 We're going LIVE on Twitch" : "Thanks for watching! Back to the SBSN Community Channel";
     });
+  }
+  // 🎬 The kits' own director (Phase 3, no On Air tab needed): when the relay has no game and the shared pick is empty or
+  // over, this kit picks one from SmallBall's game list and posts it to the bot, which keeps the first good pick for
+  // everyone. Same order every kit uses: Hill title shot, Hill/Farm, live tournament games, ProLeague, big games, any live
+  // game (the one with the most time left), else a ProLeague/big replay from the last 3 hours. Read-only on SmallBall.
+  async function chPickGame() {
+    const now = Date.now(); let rows = [];
+    try { const j = await (await fetch("/games/all", { credentials: "same-origin", cache: "no-store" })).json(); rows = (j && j.rows) || []; } catch (_) { return null; }
+    const nm = (x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const live = rows.filter((r) => Number(r && r.game_id) && Date.parse(r.live_until || "") > now + 90000);
+    const tag = new Map(), score = new Map();
+    try { const B = await liveGet("docs/hill/board.json");
+      for (const [list, farm] of [[B && B.matches, false], [B && B.farm && B.farm.matches, true]]) for (const m of list || []) { const g = Number(m && m.game); if (!g) continue; const t = /title/i.test(m.type || ""); tag.set(g, (farm ? "🌱 Farm Hill" : "⛰️ Hill") + (t ? " · Title shot" : "")); score.set(g, t ? 100 : 80); }
+      for (const c of (B && B.charges) || []) { const g = Number(c && c.game); if (g && !tag.has(g)) { tag.set(g, "⛰️ Hill"); score.set(g, 80); } }
+    } catch (_) {}
+    try { const T = await liveGet("docs/tournaments/index.json");
+      for (const t of ((T && T.list) || []).filter((x) => x.status === "live").slice(0, 4)) {
+        try { const b = await liveGet("docs/t/" + t.slug + "/bracket.json");
+          for (const m of (b && b.matches) || []) { const ids = []; const add = (v) => { const n = Number(String(v == null ? "" : v).trim()); if (Number.isInteger(n) && n >= 1000) ids.push(n); }; add(m.g); if (Array.isArray(m.games)) m.games.forEach((x) => add(x && typeof x === "object" ? (x.g ?? x.id ?? x.game) : x));
+            ids.forEach((g) => { if (!tag.has(g)) { tag.set(g, "🏆 " + String((b && b.name) || t.name || "Tournament").replace(/^SBTC\s+/i, "").slice(0, 40)); score.set(g, 70); } }); }
+        } catch (_) {}
+      }
+    } catch (_) {}
+    const sc = (r) => score.get(Number(r.game_id)) || (r.kind === "pro" ? 50 : r.kind === "big" ? 40 : 10);
+    const tg = (r) => tag.get(Number(r.game_id)) || (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big game" : "📡 Live");
+    if (live.length) {
+      live.sort((a, b) => sc(b) - sc(a) || Date.parse(b.live_until) - Date.parse(a.live_until));
+      const r = live[0]; return { id: Number(r.game_id), live: true, until: Date.parse(r.live_until), t0: now, away: nm(r.away_name), home: nm(r.home_name), tag: tg(r) };
+    }
+    const old = rows.filter((r) => (r.kind === "pro" || r.kind === "big") && Date.parse(r.live_until || "") < now && now - Date.parse(r.live_until || "") < 3 * 3600e3 && Date.parse(r.finished_at || ""));
+    if (!old.length) return null;
+    const r = old[Math.floor(Math.random() * Math.min(5, old.length))], len = Math.max(10 * 60000, Math.min(90 * 60000, Date.parse(r.live_until) - Date.parse(r.finished_at)));
+    return { id: Number(r.game_id), live: false, until: now + len + 15000, t0: now, away: nm(r.away_name), home: nm(r.home_name), tag: tg(r) };
+  }
+  async function chDirect(prev) {
+    if (Date.now() - CH.dirAt < 45000 || document.hidden) return; CH.dirAt = Date.now();
+    const pick = await chPickGame(); if (!pick) return;
+    const j = await fetch(CH_BOT, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ pick, prev: prev || null }) }).then((r) => r.json()).catch(() => null);
+    if (j && j.pick) { CH.pick = j.pick; CH.pickAt = Date.now(); }
+  }
+  // A live pick that SmallBall says is over (or isn't a real game) gets replaced right away
+  async function chCheck(k) {
+    if (!k || !k.live || CH.ok[k.id] === true) return;
+    if (CH.ok[k.id] === false) return chDirect(k.id);
+    try { const g = await (await fetch("/games/" + k.id, { credentials: "same-origin", cache: "no-store" })).json(); const now = Date.parse(g.now || "") || Date.now(); CH.ok[k.id] = !!g.live_until && Date.parse(g.live_until) > now; } catch (_) { return; }
+    if (!CH.ok[k.id]) return chDirect(k.id);
   }
   async function chLoad() {
     if (CH.busy) return; CH.busy = true;
@@ -12546,6 +12597,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           if (CH.twKnown && tw !== CH.tw) { CH.sting = Date.now() + 5000; setTimeout(chStingPaint, 5100); }
           CH.tw = tw; CH.twKnown = true;
         }
+      }
+      const onAir = !!(CH.s && CH.s.live && CH.s.ch && CH.s.ch.id);
+      if (!onAir) {
+        if (Date.now() - CH.pickAt > 30000 || !(CH.pick && CH.pick.until > Date.now())) {
+          const j = await fetch(CH_BOT, { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          if (j && "pick" in j) { CH.pick = j.pick; CH.pickAt = Date.now(); }
+        }
+        if (!(CH.pick && CH.pick.until > Date.now())) await chDirect(CH.pick && CH.pick.id); else await chCheck(CH.pick);
       }
       CH.at = Date.now();
     } finally { CH.busy = false; }
