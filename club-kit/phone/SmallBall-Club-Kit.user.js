@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.197.0
+// @version      1.197.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.197.0";   // filled in by the build
+  const KIT_VERSION = "1.197.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3682,6 +3682,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.197.1", d: "Dec 15", k: "fix", items: ["⚡ One-tap Hill charges answer right away: the kit says the charge is sent, waits for the Hill in the background (it can take up to a minute while it runs its 1-minute check) and lines up your game as soon as the charge shows up."] },
     { v: "1.197.0", d: "Dec 15", k: "big", t: "🛒 THE HILL SHOP", items: ["🛒 <b>The Hill Shop:</b> buy Hold the Hill items (🧽 Margin Eraser, 🪜 Ladder Jumps, 🥊 Brass Knuckles, 🔁 Mulligan, 💰 Bounty Hunter, 🌧️ Rain Delay) with your Brawl Bucks in one tap, with your wallet and what you hold right there. <a href=\"https://smallball.club/hill/shop/\" target=\"_blank\" rel=\"noopener\">Open the shop</a> (also 🛒 Shop on My SBTC). Sign in once with your SmallBall alerts email (your Hill Google email)."] },
     { v: "1.196.0", d: "Dec 14", k: "big", items: ["🥊 <b>One-tap Hill charges.</b> On the ⛰️ Hill page, tap someone under 🥊 Who you can charge, confirm, and the Hill takes the charge right there. Then the kit switches to your club and opens your opponent with Play outlined (you press it). The first time, link your SmallBall.club alerts sign-in (one tap, it sends you straight back). If your alerts email isn't your Hill email, it opens the Master Form like before."] },
     { v: "1.195.8", d: "Dec 14", k: "fix", items: ["🎟 Phones: the ticket tray in the Standard trainer now sits under the Asst. Trainer panels."], mob: ["🎟 <b>Tickets under the Asst. Trainer:</b> in the Standard trainer the ticket tray now sits below the Asst. Trainer panels (the man's card and your men), not between them and the field."] },
@@ -14709,19 +14710,36 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (k === "form") { window.open(form, "_blank", "noopener"); box.remove(); return; }
       if (k === "link") { location.href = "https://smallball.club/alerts/#kit=1"; return; }
       if (k !== "go" || b.disabled) return;
-      b.disabled = true; b.textContent = "Charging…";
+      // ⚡ Slip, Dec 15 ("Snappy!"): answer the tap right away. The Hill can take up to a minute while its 1-minute check runs,
+      // so the reply is waited for in the background and the board is watched too; whichever shows the charge first wins.
+      const t0 = Date.now(); let done = false;
+      box.innerHTML = "🥊 Charge sent: <b>" + esc(d.hmine) + "</b> → <b>" + esc(d.hnm) + "</b>. <span style=\"opacity:.8\">Waiting for the Hill to take it…</span>";
+      const lineUp = (msg) => {
+        if (done) return; done = true; clearTimeout(slow); clearInterval(poll);
+        box.innerHTML = esc(msg || "✅ Charged.") + "<div style=\"margin-top:6px;opacity:.85\">▶ Lining up the game: switching to <b>" + esc(d.hmine) + "</b> and opening your opponent. Start a BigLeague game as the visitor; you press Play.</div>";
+        setTimeout(() => { const hp = document.getElementById("sbx-hpage"); if (hp && !hp.classList.contains("in")) hpClose(); dueGo(d.hme, d.hopp); }, 900);
+      };
+      const slow = setTimeout(() => { if (!done) box.innerHTML = "🥊 Charge sent: <b>" + esc(d.hmine) + "</b> → <b>" + esc(d.hnm) + "</b>. <span style=\"opacity:.8\">The Hill is busy with its 1-minute check, so this can take up to a minute. Don't charge again; this box updates by itself.</span>"; }, 6000);
+      const poll = setInterval(() => {
+        if (done) return;
+        if (Date.now() - t0 > 150000) { clearInterval(poll); if (!done) { done = true; box.innerHTML = "⏳ The Hill is still working on it. Check the Hill feed in Discord in a minute before charging again; it may already be in." + "<div>" + hcBtn("Close", "x") + "</div>"; } return; }
+        liveGet("docs/hill/board.json").then((H) => {
+          if (done || !H) return; const views = [H].concat(H.farm ? [H.farm] : []);
+          const c = views.reduce((f, v) => f || (v.charges || []).find((x) => String(x.chId || "") === String(d.hme) && Date.parse(x.created) > t0 - 120000), null);
+          if (c) lineUp("✅ Your charge is in: " + (c.ch || "") + " vs " + (c.df || "") + ".");
+        }).catch(() => {});
+      }, 12000);
       fetch(HC_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "hcharge", email: L.e, k: L.k, opp: d.hc, club: d.hme }) })
         .then((r) => r.json()).then((o) => {
+          if (done) return;
           const msg = String((o && (o.content || o.error)) || "").replace(/\*\*/g, "").split("\n")[0];
-          if (o && o.ok) {
-            box.innerHTML = esc(msg || "✅ Charged.") + "<div style=\"margin-top:6px;opacity:.85\">▶ Lining up the game: switching to <b>" + esc(d.hmine) + "</b> and opening your opponent. Start a BigLeague game as the visitor; you press Play.</div>";
-            setTimeout(() => { const hp = document.getElementById("sbx-hpage"); if (hp && !hp.classList.contains("in")) hpClose(); dueGo(d.hme, d.hopp); }, 1400);
-            return;
-          }
+          if (o && o.ok) { lineUp(msg); return; }
+          if (!o || /didn't answer|busy|try again in a minute/i.test(msg)) return;   // no clear answer: the board watch decides
+          done = true; clearTimeout(slow); clearInterval(poll);
           if (o && o.form) { box.innerHTML = esc(msg) + "<div>" + hcBtn("Master Form", "form", 1) + hcBtn("Cancel", "x") + "</div>"; return; }
           if (/sign in/i.test(msg)) { try { localStorage.removeItem(HC_LINK); } catch (_) {} }
           box.innerHTML = "❌ " + esc(msg.replace(/^❌\s*/, "") || "That didn't work. Try again.") + "<div>" + hcBtn("Master Form", "form") + hcBtn("Close", "x") + "</div>";
-        }).catch(() => { b.disabled = false; b.textContent = "🥊 Charge"; box.insertAdjacentHTML("beforeend", "<div>Couldn't reach the Hill. Try again in a minute.</div>"); });
+        }).catch(() => {});   // lost connection: the board watch decides
     };
   }, true);
   function hillItems(H, mine) {
