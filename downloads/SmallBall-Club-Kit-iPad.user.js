@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.223.2
+// @version      1.223.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.223.2";   // filled in by the build
+  const KIT_VERSION = "1.223.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.223.3", d: "Dec 15", k: "fix", items: ["📋 <b>Master Team List:</b> the 🏋️ Train button no longer gets cut off on the right. ▶ Play and 🏋️ Train now sit one above the other, and long club names wrap, so the whole table fits on a computer screen (zoomed in too)."] },
     { v: "1.223.2", d: "Dec 15", k: "fix", items: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) also scrolled the trainer page behind it, and the board slid up out of reach, so the only way out was the browser’s Back button. The kit’s panels now stay put on the screen and scroll on their own, their tabs and ✕ stay in view at the top, and <b>Esc</b> closes them. Kit pop-ups keep their ✕ in view too when they’re long."], mob: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) could also scroll the trainer behind it and slide the board out of reach. The panels now stay put and scroll on their own, with their tabs and ✕ always in view at the top."] },
     { v: "1.223.1", d: "Dec 15", k: "fix", items: ["👀 <b>Community Channel:</b> viewers keep their name in the watching list (someone could join by name and then show as “a fan”). Only “Show me as a fan” hides it."] },
     { v: "1.223.0", d: "Dec 15", k: "big", t: "✉️ MESSAGES", items: ["✉️ <b>Messages between owners:</b> say good game, ask a question, set up a rematch. Open <b>💬 Chat → ✉️ Messages</b> (⤢ makes it big), or the ✉️ Messages tab on SmallBall's Community page. A red ✉️ count on the 💬 Chat chip means someone wrote to you.", "📰 <b>After a game:</b> the kit's box score has <b>Send your opponent a message:</b> 🤝 GG · 👏 Great game · 🔁 Rematch? · ✍️ Write…", "🔗 Sign in once with your SB Alerts email. Owners without the Club Kit read and answer at <a href=\"https://smallball.club/inbox/\" target=\"_blank\" rel=\"noopener\">smallball.club/inbox</a>, and messages wait there for them. 🚫 Block, ⚑ Report and \"nobody can message me\" are under ⋯ and ⚙."] },
@@ -17384,8 +17385,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage[data-kind="clubs"] .ac-pl.yes{background:#16a34a;color:#fff}
 #sbx-hpage[data-kind="clubs"] .ac-pl.close{background:#f59e0b;color:#1b1300}
 #sbx-hpage[data-kind="clubs"] .ac-pl.no{border:1px solid var(--line,#2b3654);color:var(--ink-3,#8791ab)}
-#sbx-hpage[data-kind="clubs"] .ac-act{display:flex;gap:6px}
-#sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink,#e5e7eb);border-radius:999px;padding:5px 10px;font:700 12px var(--f-body,system-ui,sans-serif);text-decoration:none;cursor:pointer}
+#sbx-hpage[data-kind="clubs"] .ac-act{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+#sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink,#e5e7eb);border-radius:999px;padding:4px 10px;font:700 12px var(--f-body,system-ui,sans-serif);text-decoration:none;cursor:pointer;text-align:center;white-space:nowrap;box-sizing:border-box}
+#sbx-hpage[data-kind="clubs"] td{padding-left:8px;padding-right:8px}
+#sbx-hpage[data-kind="clubs"] td.c{max-width:220px}
+#sbx-hpage[data-kind="clubs"] td.c a span{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#sbx-hpage[data-kind="clubs"] td:last-child{width:1%;padding-right:10px}
 #sbx-hpage[data-kind="clubs"] .ac-act button{background:#16a34a;border-color:#16a34a;color:#fff}
 #sbx-hpage[data-kind="clubs"] .ac-note{margin:10px 2px 0;font-size:12px;color:var(--ink-3,#8791ab)}
 #sbx-hpage[data-kind="clubs"] .ac-empty{padding:18px;text-align:center;color:var(--ink-3,#8791ab)}
