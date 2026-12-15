@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.223.1";   // filled in by the build
+  const KIT_VERSION = "1.223.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.223.2", d: "Dec 15", k: "fix", items: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) also scrolled the trainer page behind it, and the board slid up out of reach, so the only way out was the browser’s Back button. The kit’s panels now stay put on the screen and scroll on their own, their tabs and ✕ stay in view at the top, and <b>Esc</b> closes them. Kit pop-ups keep their ✕ in view too when they’re long."], mob: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) could also scroll the trainer behind it and slide the board out of reach. The panels now stay put and scroll on their own, with their tabs and ✕ always in view at the top."] },
     { v: "1.223.1", d: "Dec 15", k: "fix", items: ["👀 <b>Community Channel:</b> viewers keep their name in the watching list (someone could join by name and then show as “a fan”). Only “Show me as a fan” hides it."] },
     { v: "1.223.0", d: "Dec 15", k: "big", t: "✉️ MESSAGES", items: ["✉️ <b>Messages between owners:</b> say good game, ask a question, set up a rematch. Open <b>💬 Chat → ✉️ Messages</b> (⤢ makes it big), or the ✉️ Messages tab on SmallBall's Community page. A red ✉️ count on the 💬 Chat chip means someone wrote to you.", "📰 <b>After a game:</b> the kit's box score has <b>Send your opponent a message:</b> 🤝 GG · 👏 Great game · 🔁 Rematch? · ✍️ Write…", "🔗 Sign in once with your SB Alerts email. Owners without the Club Kit read and answer at <a href=\"https://smallball.club/inbox/\" target=\"_blank\" rel=\"noopener\">smallball.club/inbox</a>, and messages wait there for them. 🚫 Block, ⚑ Report and \"nobody can message me\" are under ⋯ and ⚙."] },
     { v: "1.222.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> 📌 Corner box moved down to the reactions bar, so the top bar is just the channel, who’s watching, the driver and the radio."] },
@@ -4014,7 +4015,7 @@
       const st = document.createElement("style"); st.id = "sbx-modal-css";
       st.textContent = `#sbx-modal{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px}
       #sbx-modal .box{width:min(560px,100%);max-height:86vh;overflow:auto;background:#111a2e;color:#f4ebd9;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-      #sbx-modal .box.wide{width:min(680px,100%)}#sbx-modal h3{margin:0 0 10px;font-size:20px}#sbx-modal .x{float:right;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;opacity:.7}
+      #sbx-modal .box.wide{width:min(680px,100%)}#sbx-modal h3{margin:0 0 10px;font-size:20px}#sbx-modal .x{float:right;position:sticky;top:0;z-index:3;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;opacity:.7}
       #sbx-modal ul{margin:6px 0 12px;padding-left:20px}#sbx-modal li{margin:4px 0}#sbx-modal .ver{font:800 12px/1 ui-monospace,monospace;color:#fde68a;margin-top:10px;letter-spacing:.06em}
       #sbx-modal .row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}#sbx-modal .row b{min-width:22px}
       #sbx-modal .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
@@ -5079,7 +5080,7 @@
       .sbx-dtrail .sk{display:grid;grid-template-columns:76px 1fr 34px 26px;gap:4px 6px;align-items:center;font-size:12px}.sbx-dtrail .sk q{height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}.sbx-dtrail .sk q::before,.sbx-dtrail .sk q::after{content:none}.sbx-dtrail .sk q i{display:block;height:100%;background:#4f86ff}
       .sbx-dtrail .sk b{text-align:right}.sbx-dtrail .msg{margin-top:6px;color:#ffd23a;font-size:12px;min-height:16px}
       #sbx-dtboard{position:absolute;inset:56px 16px 16px;z-index:20;background:#070b05;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid #ffffff2a;border-radius:16px;padding:12px 14px;overflow:auto;font:13px/1.35 Inter,system-ui,sans-serif;color:#e8f0e2}
-      #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
+      #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin:-12px -14px 10px;padding:10px 14px 8px;position:sticky;top:-12px;z-index:5;background:#070b05;border-bottom:1px solid #ffffff1a}#sbx-dtboard,#sbx-dtlu,#sbx-dtpw{overscroll-behavior:contain}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
       #sbx-dtboard table.dtsb{border-collapse:collapse;width:100%}#sbx-dtboard .dtsb th,#sbx-dtboard .dtsb td{padding:5px 7px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
       #sbx-dtboard .dtsb thead th{cursor:pointer;color:#ffd23a;font-size:12px;user-select:none}#sbx-dtboard .dtsb thead th.on{text-decoration:underline}#sbx-dtboard .dtsb tbody th{text-align:left}#sbx-dtboard .dtsb tr.act th{color:#ffd23a}
       #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
@@ -5193,8 +5194,14 @@
   // while they train. It counts only when you press SmallBall's own Save (the kit stays read-only); a Save there is
   // noted, so ✅ Finish training offers 💾 Keep the positions from this training session first.
   function dtLuPlace(L) { const root = document.getElementById("dt"), ft = document.getElementById("sbx-dtft"), tq = root && dtTopRef(); if (!root || !L) return;
-    if (dtFlow()) { Object.assign(L.style, { position: "fixed", top: "8px", left: "6px", right: "6px", bottom: "8px" }); return; } if (L.style.position) L.style.position = ""; const rr = root.getBoundingClientRect(), r2 = (ft || tq) ? (ft || tq).getBoundingClientRect() : null;
-    if (r2) Object.assign(L.style, { top: Math.round(r2.bottom - rr.top + 6) + "px", left: ft ? "6px" : "16px", right: ft ? "6px" : "16px", bottom: ft ? "6px" : "16px" }); }
+    dtPin(L, dtFlow() ? null : ft || tq, 6, ft || dtFlow() ? 6 : 16); }
+  // 📌 Kit panels over DT (Skill board, Gains/Losses, Lineup) sit fixed on the screen (Dec 15: a player scrolled the Skill
+  // board past its end, DT's own page scrolled under it, and the board slid up out of reach until they pressed Back).
+  // They start just under the kit's strip (or the top of the screen once that has scrolled away) and never above it.
+  function dtPin(el, ref, gap, side) {
+    const b = ref && ref.getClientRects().length ? ref.getBoundingClientRect().bottom : 0, t = Math.max(8, Math.min(Math.round(b + gap), innerHeight - 240)) + "px", sd = side + "px";
+    if (el.style.position !== "fixed" || el.style.top !== t || el.style.left !== sd) Object.assign(el.style, { position: "fixed", top: t, left: sd, right: sd, bottom: sd });
+  }
   function dtLuMark() { const on = String(!!document.getElementById("sbx-dtlu")); document.querySelectorAll("[data-dtlu],[data-dtft='lu']").forEach((b) => { if (b.getAttribute("aria-pressed") !== on) b.setAttribute("aria-pressed", on); }); }
   function dtLu(on) {
     let L = document.getElementById("sbx-dtlu"); const root = document.getElementById("dt"), i = dtInfo(), team = i && i.team;
@@ -5547,6 +5554,7 @@
     }
     if (DTU.tab === "fact" && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
     const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : DTU.tab === "gain" || DTU.tab === "loss" ? [D.men.map((m) => [m.pid, m.s.map((v) => Math.round(v)), m.tp, m.sched, m.act]), Math.floor(Date.now() / 6e4)] : !!PROF[team]]);
+    { const ft = document.getElementById("sbx-dtft"); el.classList.toggle("ftop", !!ft); dtPin(el, dtFlow() ? null : ft || dtTopRef(), ft ? 6 : 8, ft || dtFlow() ? 6 : 16); }
     if ((el.dataset.sig === sig || kitPressed()) && !force) return; el.dataset.sig = sig;
     const tabs = '<div class="tabs"><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
     let body = "";
@@ -5561,14 +5569,17 @@
         '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened</div>';
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
-    const ft = document.getElementById("sbx-dtft"); el.classList.toggle("ftop", !!ft);
-    if (dtFlow()) Object.assign(el.style, { position: "fixed", top: "8px", left: "6px", right: "6px", bottom: "8px" });
-    else if (ft) { const rr = root.getBoundingClientRect(); Object.assign(el.style, { position: "", top: Math.round(ft.getBoundingClientRect().bottom - rr.top + 6) + "px", left: "6px", right: "6px", bottom: "6px" }); } else { const tq = dtTopRef(), rr = root.getBoundingClientRect(), tt = tq ? Math.round(tq.getBoundingClientRect().bottom - rr.top + 8) + "px" : ""; if (el.style.top !== tt || el.style.position) Object.assign(el.style, { position: "", top: tt, left: "", right: "", bottom: "" }); }
     el.innerHTML = tabs + body;
   }
   let fxAt = 0;
   setInterval(() => { try { if (document.getElementById("dt") && Date.now() - fxAt > 60e3) { const D0 = dtMen(); if (D0 && D0.men && D0.men.length) { fxAt = Date.now(); fxSkh(D0); } } } catch (_) {} }, 5000);
-  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); dtCards(); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); dtCards(); const L = document.getElementById("sbx-dtlu"); if (L) dtLuPlace(L); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  // ⎋ Esc closes the kit's panel over DT (Lineup first, then the Skill board / Gains / Losses), not DT itself.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !document.getElementById("dt") || document.getElementById("sbx-modal") || document.getElementById("sbx-dtend") || document.getElementById("sbx-cb") || /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || "")) return;
+    if (document.getElementById("sbx-dtlu")) { dtLu(false); e.stopPropagation(); return; }
+    if (document.getElementById("sbx-dtboard")) { DTU.board = false; dtBoard(true); dtBar(); e.stopPropagation(); }
+  }, true);
   // 📋 Between the two ClipBoards (Slip, Dec 12): SmallBall's own DT ClipBoard gets a small button to the kit's Assistant
   // Trainer ClipBoard, beside its Done (Done saves and closes DT's sheet first, the usual way). The kit's one has the way back.
   function dtClipSwap() {
