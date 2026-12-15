@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.202.0
+// @version      1.202.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.202.0";   // filled in by the build
+  const KIT_VERSION = "1.202.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3684,6 +3684,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.202.1", d: "Dec 15", items: ["📺 <b>Watch SmallBall Together:</b> the channel chip now says 📺 Watch Together (with a live dot), and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."], mob: ["📺 <b>Watch SmallBall Together:</b> the channel tab now says 📺 Watch, and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."] },
     { v: "1.202.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL, BROADCAST LOOK", items: ["🎬 <b>The SBSN Community Channel looks like a real SBSN broadcast now:</b> just the ballpark on black (no pop-ups, buttons or SmallBall's board over the park) with the SBSN bug and the game's tag on screen.", "📺 <b>Community Channel Scoreboard</b> above the game: both teams, the line score, the inning, bases, balls, strikes and outs, who's up and the last pitch.", "💬 <b>Three chats beside it:</b> 🟣 SBSN Twitch chat, 🌐 SmallBall's Community chat and ⚾ this game's own chat, so you can talk about the game without Twitch.", "🎄 The Christmas lights go around the channel's game (never over the chat)."] },
     { v: "1.201.1", d: "Dec 15", k: "fix", t: "📺 SBSN CHANNEL FIX + BUTTON", items: ["📺 <b>The SBSN Community Channel now starts by itself:</b> it was stuck on \"Tuning in…\" because it couldn't read which games were live. Fixed.", "💬 <b>Chat fixes:</b> typing in the channel's Twitch chat works again (the 🎄 lights stay off on that page, since Twitch blocks typing when anything covers its chat box), and the kit's own 💬 chat panel updates again.", "📺 <b>An SBSN button sits up top now</b> (on phones too): teal 📺 SBSN takes you to the channel, and it turns into 🔴 LIVE when Slip is live on Twitch."] },
     { v: "1.201.0", d: "Dec 15", items: ["🎒 <b>Use your Brawl Bucks items:</b> the 🥊 one-tap charge box on the Hill page now shows your bag and your Brawl Bucks and offers the items that fit the charge (a Mulligan or Knockout Punch at the Ace, a Margin Eraser for a big margin), with one marked SUGGESTED. Items you don't have are bought on the spot.", "🥊 <b>Knuckles on:</b> the Hill page's charge chips and the Climb show who is wearing Brass Knuckles right now (1 more run to beat them).", "💰 A full wallet with nothing in the bag gets a small 🛒 Shop nudge on the Hill page (✕ hides it for a week)."] },
@@ -12380,8 +12381,27 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // isn't live on Twitch (then the red LIVE chip opens the channel instead). Slip, Dec 14: "needs to be in a more obvious spot".
   function chChip(pill, mob) {
     if (!on("sbsnch") || (on("sbsn") && SBSN.live)) return "";
-    return '<a data-chch href="#/sbsn" title="📺 SBSN Community Channel: always-on SBSN, the same game for every kit user, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : " SBSN") + "</a>";
+    // Slip, Dec 14: "SBSN doesn't scream what it is": the chip says what it does (a shared watch-along), with a live dot
+    try { sbsnCss(); } catch (_) {}
+    return '<a data-chch href="#/sbsn" title="📺 Watch SmallBall together: the SBSN Community Channel plays one game for every kit user at the same time, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : ' Watch Together <i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-left:2px;vertical-align:1px;animation:sbxSbsnDot 1.2s infinite"></i>') + "</a>";
   }
+  // 📣 "Watch SmallBall Together!" banner for the channel at the top of SmallBall's Games page (where people go to find
+  // a game to watch). ✕ hides it for 7 days (localStorage sbx-chban-x). Slip, Dec 14: "a small banner… Watch SmallBall Together!"
+  function mountChBanner() {
+    const main = /^#\/games\b/.test(location.hash) ? document.querySelector("main") : null, acts = main && main.querySelector(".gp-acts");
+    let el = document.getElementById("sbx-chban"), x = 0; try { x = +(localStorage.getItem("sbx-chban-x") || 0); } catch (_) {}
+    if (!on("sbsnch") || !acts || Date.now() - x < 7 * 864e5) { el?.remove(); return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-chban"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "SBSN Community Channel");
+      el.style.cssText = "box-sizing:border-box;max-width:820px;margin:0 0 10px;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:12px;background:linear-gradient(100deg,#0b1d2a,#14857a);color:#fff;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18)";
+      el.innerHTML = '<span style="font-size:26px;line-height:1" aria-hidden="true">📺</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Watch SmallBall Together!</b><span style="opacity:.85">The SBSN Community Channel plays one game for everyone at once, with chat.</span></span>' +
+        '<a href="#/sbsn" style="flex:none;background:#facc15;color:#1b1300;font-weight:800;text-decoration:none;border-radius:999px;padding:9px 14px;white-space:nowrap">▶ Tune in</a><button type="button" aria-label="Hide for a week" title="Hide for a week" style="all:unset;cursor:pointer;padding:6px 8px;opacity:.75">✕</button>';
+      el.querySelector("button").addEventListener("click", () => { try { localStorage.setItem("sbx-chban-x", String(Date.now())); } catch (_) {} el.remove(); });
+    }
+    const due = document.getElementById("sbx-gdue"), bar = document.getElementById("sbx-gsec"), anchor = due && due.parentElement === acts.parentElement ? due : bar && bar.parentElement === acts.parentElement ? bar : acts;
+    if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
+  }
+  setInterval(() => { try { mountChBanner(); } catch (_) {} }, 1500);
   // 📺 SBSN Community Channel (⚙ switch "sbsnch"; Slip, Dec 14: "a different way to have it always going instead of having
   // to be streaming on twitch"). A page inside SmallBall (#/sbsn) that plays the same SBSN game for every kit user, right in
   // their own browser: On Air sends the game it has on (number + when it started) to the public sbsn-live relay, and every
@@ -17972,7 +17992,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "SBSN"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("live", b.hasAttribute("data-sbsn")); b.classList.toggle("on", !!on);
