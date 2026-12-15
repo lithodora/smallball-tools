@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.196.0";   // filled in by the build
+  const KIT_VERSION = "1.197.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3388,6 +3388,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.197.0", d: "Dec 15", k: "big", t: "🛒 THE HILL SHOP", items: ["🛒 <b>The Hill Shop:</b> buy Hold the Hill items (🧽 Margin Eraser, 🪜 Ladder Jumps, 🥊 Brass Knuckles, 🔁 Mulligan, 💰 Bounty Hunter, 🌧️ Rain Delay) with your Brawl Bucks in one tap, with your wallet and what you hold right there. <a href=\"https://smallball.club/hill/shop/\" target=\"_blank\" rel=\"noopener\">Open the shop</a> (also 🛒 Shop on My SBTC). Sign in once with your SmallBall alerts email (your Hill Google email)."] },
     { v: "1.196.0", d: "Dec 14", k: "big", items: ["🥊 <b>One-tap Hill charges.</b> On the ⛰️ Hill page, tap someone under 🥊 Who you can charge, confirm, and the Hill takes the charge right there. Then the kit switches to your club and opens your opponent with Play outlined (you press it). The first time, link your SmallBall.club alerts sign-in (one tap, it sends you straight back). If your alerts email isn't your Hill email, it opens the Master Form like before."] },
     { v: "1.195.8", d: "Dec 14", k: "fix", items: ["🎟 Phones: the ticket tray in the Standard trainer now sits under the Asst. Trainer panels."], mob: ["🎟 <b>Tickets under the Asst. Trainer:</b> in the Standard trainer the ticket tray now sits below the Asst. Trainer panels (the man's card and your men), not between them and the field."] },
     { v: "1.195.7", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky no longer mistakes a ✏️ Name Changer ticket for a rookied man: it only asks when the man's career and skills were wiped too."] },
@@ -14627,7 +14628,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const W = (H.wallet || []).slice().sort((a, b) => b.bank - a.bank);
     let h = '<div class="hp-lbl"><span>💰 Brawl Bucks</span><span>' + W.length + ' wallets</span></div><div class="hp-card">' + W.map((w, i) => '<div class="hp-row' + (myNames.has(w.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(w.name) + (myNames.has(w.name) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(w.club || "") + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · 🎒 " + esc(w.items.join(" ")) : "") + '</span></div><div class="hp-rec">' + Number(w.bank).toLocaleString() + " BB</div></div>").join("") + "</div>";
     const I = (H.items && H.items.items) || [];
-    if (I.length) h += '<div class="hp-lbl"><span>🛒 The shop</span><span>buy on the Master Form</span></div><div class="hp-card">' + I.map((x) => '<div class="hp-row"><div class="hp-rk">' + esc(x.icon || "") + '</div><div class="w"><b style="white-space:normal">' + esc(x.name) + ' <span class="hp-tag">' + esc(x.kind || "") + '</span></b><span>' + esc(x.what || "") + '</span></div><div class="hp-rec">' + esc(x.price) + " BB</div></div>").join("") + "</div>";
+    if (I.length) h += '<div class="hp-lbl"><span>🛒 The shop</span><span><a href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Open the 🛒 Hill Shop →</a></span></div><div class="hp-card">' + I.map((x) => '<div class="hp-row"><div class="hp-rk">' + esc(x.icon || "") + '</div><div class="w"><b style="white-space:normal">' + esc(x.name) + ' <span class="hp-tag">' + esc(x.kind || "") + '</span></b><span>' + esc(x.what || "") + '</span></div><div class="hp-rec">' + esc(x.price) + " BB</div></div>").join("") + "</div>";
     const C = H.cup || [];
     if (C.length) h += '<div class="hp-lbl"><span>🏆 The Bench Clearer Cup</span><span>season ' + esc(H.season || "") + '</span></div><div class="hp-card">' + C.slice(0, 10).map((c, i) => '<div class="hp-row' + (myNames.has(c.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(c.name) + "</b><span>" + esc(c.club || "") + '</span></div><div class="hp-rec">' + esc(c.pts) + " pts</div></div>").join("") + "</div>";
     return h;
@@ -16239,7 +16240,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       chip(wag.length ? "y" : "", "🤝 " + wag.length + " wager" + (wag.length === 1 ? "" : "s")) + chip(awards.length + champs.length ? "y" : "", "🏅 " + (awards.length + champs.length) + " trophies") + "</div></div>" +
       '<div class="hh-act" style="padding:0"><a class="hh-big" href="' + esc(hillForm(H, "charge")) + '" target="_blank" rel="noopener">📝 Master Form<small>charge · shop · bet · report</small></a><a class="hh-sm" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener" style="background:rgba(255,255,255,.15)">💬 SBTC Discord</a><button type="button" class="hh-sm" data-hpx style="background:rgba(255,255,255,.15)">' + (inl ? "← Back" : "✕ Close") + "</button></div></div>" +
       '<div class="ms-chips" style="margin-top:12px">' + '<a class="ms-a r" href="#/hill">⛰️ Hill page</a><a class="ms-a" href="#/tourneys" style="background:linear-gradient(135deg,#b45309,#f59e0b)">🏆 Tournaments</a>' +
-      (H && H.prefill && H.prefill.shop ? '<a class="ms-a o" href="' + esc(hillForm(H, "shop")) + '" target="_blank" rel="noopener">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="' + esc(H.betLink.url + "?usp=pp_url&" + H.betLink.action + "=" + encodeURIComponent(H.betLink.actionVal || "")) + '" target="_blank" rel="noopener">🎰 Bet</a>' : "") +
+      (H && H.items ? '<a class="ms-a o" href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" title="Buy Hill items with Brawl Bucks in one tap">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="' + esc(H.betLink.url + "?usp=pp_url&" + H.betLink.action + "=" + encodeURIComponent(H.betLink.actionVal || "")) + '" target="_blank" rel="noopener">🎰 Bet</a>' : "") +
       (H ? '<a class="ms-a o" href="#/hill/charge" title="Every club you can charge right now, on the Hill page">🔎 Who can I charge?</a>' : "") + (H && H.prefill && H.prefill.wager ? '<a class="ms-a o" href="' + esc(hillForm(H, "wager")) + '" target="_blank" rel="noopener">🤝 Wager</a>' : "") +
       (H && H.prefill && H.prefill.discordIdAct ? '<a class="ms-a o" href="' + esc(hillForm(H, "discordIdAct")) + '" target="_blank" rel="noopener">🔔 Discord ID</a>' : "") + "</div></div>";
     // ⚠️ What needs you now

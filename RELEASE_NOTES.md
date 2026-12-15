@@ -2,20 +2,24 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.196.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.196.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.196.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.196.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.197.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.197.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.197.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.197.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.90 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.91 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (🛒 The Hill Shop) · Club Kit 1.197.0
+
+- 🛒 **The Hill Shop** (new page, smallball.club/hill/shop/): buy Hold the Hill items with Brawl Bucks in one tap. It shows your wallet, what you hold and your prices (the Ace pays 2×), and a confirm sheet before anything is bought. Sign in once with your SmallBall alerts email; it has to be the Google email you use on the Hill (otherwise it points you to the Master Form). Golden Knuckles are shown but never sold. Open it from the 🛒 Shop tab on the Live Hold the Hill Leaderboard, the 🛒 Hill Shop button in the alerts app, or 🛒 Shop on the Club Kit's My SBTC page (Club Kit 1.197.0, Hold the Hill 3.91, bot `hshop`/`hbuy`).
 
 ## December 14, 2026 (🥊 One-tap Hill charges) · Club Kit 1.196.0 · Hold the Hill 3.90
 
