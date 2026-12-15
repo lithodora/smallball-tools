@@ -141,6 +141,7 @@ export default {
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname.indexOf('/homers') === 0) return homerRoute(req, env, url);   // 🏆 Longest homers: Club Kits report the homers they watch
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
     if (url.pathname.indexOf('/clips/') === 0) return vidRoute(req, env, url);   // 🎥 players' own screen-recorded clips (R2)
     if (url.pathname === '/recaps' || url.pathname.indexOf('/recaps/') === 0) return recapRoute(req, env, url);   // 🌐 SBSN recaps on the web (R2, private kit publishes)
@@ -1517,6 +1518,42 @@ async function clipRoute(req, env) {
   return out({ ok: true, fresh, clip: pub(x) });
 }
 const CLIP_KINDS = ['clutch', 'funny', 'defense', 'milestone', 'wild'];
+// 🏆 Longest homers (Slip, Dec 15: "Longest homer can just be for games watched in twitch or community channel" … "if people
+// are watching in a kit, could it auto detect and report? So it's not every game but a lot"). Every Club Kit that watches a game
+// (the game page, the SBSN Community Channel, On Air) reads each homer's flight from SmallBall's own engine and reports it here.
+// This is only the inbox: the Player leaders robot checks each one against SmallBall's box score (that batter really homered in
+// that game) before it goes on the board (docs/players/homers.json). Stored in the Clan HQ KV, key "hrin", 10 days.
+//   POST /homers/report { g: game id, l: [{ ck, n, side, ft, mph, la, peak, h, park }] }   (30 a post at most)
+//   GET  /homers/raw?since=<ms>   { list: [{ g, ck, n, side, ft, mph, la, peak, h, park, t, c }] }   (c = how many kits saw it)
+async function homerRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const now = Date.now();
+  const load = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('hrin', fresh ? undefined : { cacheTtl: 60 })) || '[]'); } catch (e) { v = null; }
+    return (Array.isArray(v) ? v : []).filter((x) => x && now - x.t < 10 * 86400e3); };
+  if (req.method === 'GET' && url.pathname === '/homers/raw') {
+    const since = Number(url.searchParams.get('since')) || 0;
+    return out({ now, list: (await load(false)).filter((x) => x.t >= since).map(({ w, ...x }) => Object.assign(x, { c: (w || []).length })) }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (req.method !== 'POST' || url.pathname !== '/homers/report') return out({ error: 'Not found' }, 404);
+  let o = null; try { o = await req.json(); } catch (e) { o = null; }
+  const g = Math.round(Number(o && o.g)), list = (o && Array.isArray(o.l) ? o.l : []).slice(0, 30);
+  if (!(g > 0 && g < 1e10) || !list.length) return out({ error: 'Which game, and which homers?' }, 400);
+  const num = (v, lo, hi) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : null; };
+  const who = (await sha(req.headers.get('cf-connecting-ip') || 'x')).slice(0, 10);
+  const L = await load(true); let changed = 0;
+  for (const r of list) {
+    const ck = num(r && r.ck, 0, 6 * 3600e3), ft = num(r && r.ft, 150, 900), n = clanTxt(r && r.n, 40), side = r && Number(r.side) === 1 ? 1 : 0;
+    if (ck == null || ft == null || !n) continue;
+    let x = L.find((y) => y.g === g && y.n === n && Math.abs(y.ck - ck) < 3000);
+    if (!x) { x = { g, ck, n, side, ft, mph: num(r.mph, 0, 200) || 0, la: num(r.la, -90, 90) || 0, peak: num(r.peak, 0, 1000) || 0, h: clanTxt(r.h, 20), park: num(r.park, 0, 1e9) || 0, t: now, w: [who] }; L.push(x); changed++; }
+    else if (!(x.w || []).includes(who) && (x.w || []).length < 5) { x.w = (x.w || []).concat(who); changed++; }
+  }
+  if (changed) await kv.put('hrin', JSON.stringify(L.slice(-4000)), { expirationTtl: 11 * 86400 });
+  return out({ ok: true, added: changed });
+}
 // 🎥 Players' own clips (Dec 10, Slip: "If there was a way for folks to clip the highlight and save it from a screen record
 // on their own and then submit it… we could build SB tonight off air first"). Videos go to Cloudflare R2 (binding CLIPVIDS,
 // bucket smallball-clips); the list lives in the Clan HQ KV (key "vids"). Every upload waits for Slip's ✓ Approve on

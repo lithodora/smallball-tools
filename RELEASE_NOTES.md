@@ -17,6 +17,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - ⚾ **Hold the Hill 4.01: home run total.** A daily over/under on every home run hit in today's Hill and Farm games, on the 🎰 Bet Board, the Master Form and `/bet`. The line is today's homers so far plus the games still expected (last 7 days' average) times homers per game, re-set every hour, always a half run, −110 both ways. OVER cashes the moment it's passed; UNDER pays at midnight Mountain. Counted from SmallBall box scores (a game whose box can't be read is left out).
 
+## December 15, 2026 (🏆 Longest homers) · Club Kit 1.211.0
+
+- 🏆 **Longest homers board:** every homer your Club Kit sees while you watch a game (the game page, catch-up included, and the 📺 SBSN Channel) is sent to an all-time board. A robot checks each one against SmallBall's box score (that batter really homered in that game) before it goes up. Not every game is on it, only the ones someone watched with the kit.
+- The board sits under the SBSN Channel (Today · This week · All-time, each with a 📺 link to the game) and comes up on SBSN On Air. Nothing covers the field.
+- Only the game, the batter's name and the flight numbers are sent, nothing about you. Switch: ⚙ → 📺 Game player → Longest homers board.
+
 ## December 15, 2026 (🏈 Calmer CFB pop-up) · Club Kit 1.210.2
 
 - 📌 Alerts app: the ⚾ Open SmallBall bar can no longer float up the screen on iPhone (the app now scrolls above the bar instead of under it), and Hill charges show up on your cards within about half a minute instead of several (the app reads the Hill's board straight from GitHub).
