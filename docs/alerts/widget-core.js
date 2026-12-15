@@ -68,6 +68,7 @@ async function quiet(clubsP) {
 let BIG = false;
 // 📌 The widget's Parameter. Scriptable's args may not reach code the loader runs, so the loader (from Dec 15) hands it over as ARGS.
 const PARAM = () => { for (const A of [typeof ARGS !== "undefined" ? ARGS : null, typeof args !== "undefined" ? args : null, globalThis.args]) { try { if (A && A.widgetParameter) return A.widgetParameter; } catch (e) { } } return ""; };
+const want = () => { try { return String(PARAM() || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { return ""; } };
 async function board() {
   try { const r = new Request("https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main"); r.headers = { Accept: "application/vnd.github.raw+json", "User-Agent": "SB-Widget" }; r.timeoutInterval = 20; return await r.loadJSON(); }
   catch (e) { try { return await new Request(SITE + "hill/board.json").loadJSON(); } catch (x) { return null; } }
@@ -116,6 +117,25 @@ function panelMtl(b, D, page) {
     const st = r.addStack(); st.setPadding(0, 5, 0, 5); st.cornerRadius = 5; st.backgroundColor = new Color("#3a2a00"); txt(st, (t.st || 0) + "★", 9.5, new Color("#ffd75e"), "h");
     r.addSpacer(8); txt(r, t.big ? t.big[1] + "–" + t.big[2] : "—", 10.5, C.text, "h"); r.addSpacer(8); txt(r, ago(t.la || t.lt) || "—", 9.5, C.dim, "b");
   });
+}
+// 🧭 Slip, Dec 15 ("a SmallBall menu, can you click on different icons and end up different places?"): Parameter "menu" turns a
+// large or medium widget into a grid of shortcut tiles, each its own link. Large = SmallBall + all 12 SmallBall.club spots, medium = 8.
+const MENU_SB = [["⚾", "Play", "https://play.smallball.com/"], ["🏋️", "Training", "https://play.smallball.com/training"], ["📅", "Season", "https://play.smallball.com/season"], ["🧰", "Club Kit", SITE + "club-kit/"]];
+const MENU_CL = [["🏆", "Tourneys", SITE + "tournaments/"], ["⛰️", "The Hill", SITE + "hill/"], ["⚾", "Lockout", SITE + "league/"], ["🏈", "CFB", SITE + "playoff/"], ["📺", "SBSN Live", SITE + "sbsnlive/"], ["📖", "Records", SITE + "records/"], ["🎖️", "Honor", SITE + "honor/"], ["🛡️", "Clans", SITE + "clans/"], ["💬", "Discord", "https://discord.gg/DH6KxXHgR"], ["🗣️", "Forums", SITE + "forums/"], ["📚", "Guides", SITE + "guides/"], ["🔔", "Alerts", ""]];
+function tiles(b, list, per, h, sz) {
+  for (let i = 0; i < list.length; i += per) { const r = b.addStack(); r.spacing = 6;
+    list.slice(i, i + per).forEach(([ic, lb, u]) => { const t = r.addStack(); t.layoutVertically(); t.size = new Size(72, h); t.cornerRadius = 10; t.backgroundColor = C.pill; t.borderWidth = 1; t.borderColor = C.edge; t.url = u ? link(u) : appLink();
+      t.addSpacer(); const a = t.addStack(); a.addSpacer(); const x = a.addText(ic); x.font = Font.systemFont(sz); a.addSpacer(); t.addSpacer(2);
+      const c = t.addStack(); c.addSpacer(); txt(c, lb, 9, C.text, "b", 1); c.addSpacer(); t.addSpacer(); }); }
+}
+function menuBig(w, img, D) {
+  strip(w, img, D); w.addSpacer(8); const b = w.addStack(); b.layoutVertically(); b.spacing = 6;
+  kicker(b, "SmallBall"); tiles(b, MENU_SB, 4, 50, 18); b.addSpacer(4); kicker(b, "SmallBall.club"); tiles(b, MENU_CL, 4, 50, 18);
+  w.addSpacer(); return w;
+}
+function menuMed(w) {
+  const b = w.addStack(); b.layoutVertically(); b.spacing = 6;
+  tiles(b, MENU_SB.concat([MENU_CL[0], MENU_CL[1], MENU_CL[4], MENU_CL[11]]), 4, 58, 20); return w;
 }
 function kicker(st, s, col) { txt(st, String(s).toUpperCase(), 8.5, col || C.gold, "h", 1); }
 function pbtn(st, label, url, bg) { const b = st.addStack(); b.backgroundColor = bg || new Color("#c8102e"); b.cornerRadius = 11; b.setPadding(4, 9, 4, 9); b.url = link(url); txt(b, label, 11, Color.white(), "h"); }
@@ -169,6 +189,7 @@ function panelClubs(b, D) {
   const g = (D.gm || [])[0]; if (g) card(b, C.gold, "😎 Feeling frisky?", lineShort(g.line, 2), g.q || "", (g.play || g.url) ? ["▶ Play", g.play || g.url, new Color("#16a34a")] : null);
 }
 async function bigBuild(w, img, D) {
+  if (/^(menu|links|shortcuts)$/.test(want())) return menuBig(w, img, D);
   const P = [];
   if (D.live.length || D.due.length) P.push(["⚡ Due Up", panelDue]);
   if ((D.hill || []).length) P.push(["🥊 Charge the Hill", panelHill]);
@@ -182,8 +203,7 @@ async function bigBuild(w, img, D) {
   // instead each widget can be pinned to one panel with its Parameter (long-press the widget → Edit Widget → Parameter: due, hill,
   // scores, paper, clubs or list). Stack several large widgets in a Smart Stack and swipe between them. No parameter = rotate.
   const PIN = { due: panelDue, hill: panelHill, charge: panelHill, scores: panelRes, results: panelRes, paper: panelRu, roundup: panelRu, ru: panelRu, clubs: panelClubs, list: panelMtl, master: panelMtl, mtl: panelMtl, teams: panelMtl };
-  let want = ""; try { want = String(PARAM() || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { }
-  const pinned = PIN[want] ? P.find((x) => x[1] === PIN[want]) || [{ due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[want], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
+  const WANT = want(), pinned = PIN[WANT] ? P.find((x) => x[1] === PIN[WANT]) || [{ due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[WANT], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
   const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = pinned || (due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length]);
   strip(w, img, D); w.addSpacer(6); dots(w, pinned ? 0 : P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
   const b = w.addStack(); b.layoutVertically(); b.spacing = pick[1] === panelMtl ? 3 : 5;
@@ -252,6 +272,7 @@ function rows(D, n) {
 
 async function build(fam) {
   const w = new ListWidget(); w.backgroundColor = C.bg; w.url = appLink(); w.refreshAfterDate = new Date(Date.now() + 10 * 60000);
+  if (fam === "medium" && /^(menu|links|shortcuts)$/.test(want())) { w.setPadding(12, 13, 12, 13); return menuMed(w); }   // 🧭 no data needed, so it shows at once
   if (/__SBX_/.test(ME.e + ME.k)) { txt(w, "Copy your widget script from SB Alerts (📱 Home Screen widget).", 12, C.text, "b"); return w; }
   const D = await load(), CLUBS = !!(D.quiet && (!(D.live || []).length && !(D.due || []).length || Math.floor(Date.now() / 6e5) % 2)), img = fam.startsWith("accessory") ? null : await icon();
   if (D.err) { head(w, img, {}, false); w.addSpacer(6); txt(w, D.err, 12, C.text, "b"); return w; }
