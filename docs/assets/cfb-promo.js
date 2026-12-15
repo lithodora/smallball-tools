@@ -1,6 +1,6 @@
 /* 🏈 SmallBall College Football Playoff sign-up pop-up (Slip, Dec 8). Shows while a playoff school still has an open
    spot (playoff/cfb.json, published by Tournament Central). Not on the playoff page itself. Loaded by sitebar.js and the
-   home page. "Not now" hides it for 3 days, "Claim" for 14 days, × until the next page. The Club Kit has the same pop-up. */
+   home page. Calmer (Slip, Dec 15): at most once a day (showing it counts), × or "Not now" hides it 7 days, "Claim" 30 days. The Club Kit has the same pop-up. */
 (function () {
   if (window.SBCfbPromo) return; window.SBCfbPromo = 1;
   var me = document.currentScript, root = me ? me.src.replace(/assets\/cfb-promo\.js.*$/, '') : '/';
@@ -36,9 +36,9 @@
       '<div class="b"><a class="go" href="' + root + 'playoff/#claim">Claim your school →</a><button class="no">Not now</button></div></div>';
     // One floating card at a time (cleanup Phase 7): the Prize Vault pill on tournament pages steps aside while this shows.
     var de = document.documentElement; function gone() { host.remove(); de.classList.remove('sb-floatcard'); }
-    sh.querySelector('.x').onclick = gone;
-    sh.querySelector('.no').onclick = function () { hide(3); gone(); };
-    sh.querySelector('.go').onclick = function () { hide(14); };
-    document.body.appendChild(host); de.classList.add('sb-floatcard');
+    sh.querySelector('.x').onclick = function () { hide(7); gone(); };
+    sh.querySelector('.no').onclick = function () { hide(7); gone(); };
+    sh.querySelector('.go').onclick = function () { hide(30); };
+    hide(1); document.body.appendChild(host); de.classList.add('sb-floatcard');
   }).catch(function () { });
 })();

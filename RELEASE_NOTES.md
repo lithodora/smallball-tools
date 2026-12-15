@@ -16,7 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 📌 Alerts app: the ⚾ Open SmallBall bar can no longer float up the screen on iPhone (the app now scrolls above the bar instead of under it), and Hill charges show up on your cards within about half a minute instead of several (the app reads the Hill's board straight from GitHub).
-- Nothing yet.
+- 🏈 **CFB Playoff sign-up pop-up, calmer** (Club Kit 1.210.2 and the website): at most once a day, ✕ or Not now hides it for a week, Claim for a month, and the kit never shows it once one of your clubs has a school.
 
 ## December 15, 2026 (📅 Best single games) · Club Kit 1.210.1
 
