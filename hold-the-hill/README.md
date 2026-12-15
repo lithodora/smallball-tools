@@ -6,7 +6,7 @@ with Discord webhooks and a live Hill Board web page. **Join:** https://discord.
 ![Hold the Hill](art/HoldTheHill-teaser.png)
 
 ## How it plays
-- 🧗 One club per owner on a single ladder, the Climb (an owner can buy room for a 2nd and 3rd club with a 🎫 Extra Hill Club in the shop, Config SLOT_PRICES; extra rows are keyed email#clubId, since 4.03).
+- 🧗 One club per owner on a single ladder, the Climb (an owner can buy room for a 2nd and 3rd club with a 🎫 Extra Hill Club in the shop, Config SLOT_PRICES; extra rows are keyed email#clubId, since 4.03; turned off since 4.11 with SLOT_PRICES = off).
 - 🥊 Charge up to 3 spots above you (2 up = win by 3+, 3 up = win by 4+). Underdogs win by less (1 run off per star behind).
 - 👑 #1 gets the title shot at **the Ace**. The mound opens one more spot each day nobody charges, down to #5.
 - 📡 Games are found from SmallBall's public game list and results post only after they air (no spoilers).

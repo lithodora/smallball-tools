@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.86 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.10 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.11 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎫 **Extra Hill Clubs are turned off** (HoldTheHill.gs 4.11): one club per owner on Hold the Hill again. The 🎫 slot is gone from the 🛒 Hill Shop, the Master Form and /shop, and a slot already bought but not used is taken back with its Brawl Bucks refunded. The commish can turn them back on with Config `SLOT_PRICES` (e.g. `2000,3000`).
+- 🔓 **Jwizz's charge lock is lifted** (HoldTheHill.gs 4.11): Immortal Hostillians can charge again. The commish charge-lock tool stays for next time.
 
 ## December 15, 2026 (Club Kit 1.225.1 · Tournament Central 3.86 · Hold the Hill 4.10)
 - 🧪 **The Lockout League is a trial run, and it says so everywhere** (Club Kit 1.225.1 · Tournament Central 3.86): league emails, the series Discord posts, the league pages, the site banner and the Club Kit's 🏟 Leagues tab and ⚡ Game due bar all remind you: forgot to play or still getting the hang of it? That's fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.

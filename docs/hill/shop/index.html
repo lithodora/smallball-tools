@@ -134,7 +134,8 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   function mine(k) { var r = MY && (MY.items || []).filter(function (x) { return x.k === k; })[0]; return r || null; }
   function price(it) { var m = mine(it.k); return m ? m.price : it.price; }
   function draw() {
-    $('tabs').innerHTML = GROUPS.map(function (g) { return '<button data-g="' + g[0] + '"' + (g[0] === tab ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
+    var has = {}; items().forEach(function (it) { has[GRP[it.k]] = 1; }); if (tab !== 'all' && !has[tab]) tab = 'all';   // 🎫 a tab with nothing in it (Extra club while it's off) is hidden
+    $('tabs').innerHTML = GROUPS.filter(function (g) { return g[0] === 'all' || has[g[0]]; }).map(function (g) { return '<button data-g="' + g[0] + '"' + (g[0] === tab ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
     var open = B && B.items && (!MY || MY.open !== false);
     if (!open) { $('grid').innerHTML = '<div class="box">The Brawl Bucks shop is closed right now.</div>'; return; }
     $('grid').innerHTML = items().filter(function (it) { return tab === 'all' || GRP[it.k] === tab; }).map(function (it) {
