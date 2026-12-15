@@ -49,7 +49,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcl .lad{font:800 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .htg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ht{display:inline-flex;flex-direction:column;background:#7f1d1d;color:#fff;border-radius:10px;padding:5px 10px;font:800 14px/1.15 Barlow,system-ui,sans-serif;text-decoration:none;max-width:100%}
 .hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
-.hcf a.play,.hcl a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
+.hcf a.play,.hcl a.play,.rbox a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
@@ -436,7 +436,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         var gid = b.getAttribute('data-box'), box = $('rb-' + gid), g = (ME.resO.results || []).filter(function (x) { return String(x.gid) === gid; })[0] || {};
         if (!box.hidden) { box.hidden = true; return; }
         box.hidden = false; box.innerHTML = '<p class="muted" style="margin:6px 0">Loading the box score…</p>'; resMark([gid]);
-        var foot = '<div class="row" style="margin-top:8px;gap:8px"><a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener" style="background:#1d4ed8">📺 Replay</a><button class="sec" data-done="1">✓ Got it</button></div>';
+        var foot = '<div class="row" style="margin-top:8px;gap:8px;align-items:center"><a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Replay</a><button class="sec" data-done="1">✓ Got it</button></div>';
         api({ do: 'box', email: ME.e, k: ME.k, gid: gid }, b, null).then(function (o) {
           box.innerHTML = (o && o.html ? o.html : '<p class="muted" style="margin:6px 0">The box score isn\'t available right now. The replay has the whole game.</p>') + foot;   // html is built and escaped by Tournament Central (chBox_)
           var d = box.querySelector('[data-done]'); if (d) d.onclick = function () { resDraw(); };
