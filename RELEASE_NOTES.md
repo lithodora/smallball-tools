@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.00 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.01 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- ⚾ **Hold the Hill 4.01: home run total.** A daily over/under on every home run hit in today's Hill and Farm games, on the 🎰 Bet Board, the Master Form and `/bet`. The line is today's homers so far plus the games still expected (last 7 days' average) times homers per game, re-set every hour, always a half run, −110 both ways. OVER cashes the moment it's passed; UNDER pays at midnight Mountain. Counted from SmallBall box scores (a game whose box can't be read is left out).
 
 ## December 15, 2026 (🏈 Calmer CFB pop-up) · Club Kit 1.210.2
 
