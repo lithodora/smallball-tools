@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.204.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.204.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.204.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.204.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.204.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.204.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.204.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.204.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -15,7 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- ⚡ Club Kit 1.204.1: the Asst. Trainer keeps up live. DT's men list and Skill board show a pick or send right away (was up to a second), and the Standard trainer's TP bars come straight from the trainer (were up to 30 seconds old).
+- Nothing yet.
+
+## December 15, 2026 (⚡ Live Asst. Trainer) · Club Kit 1.204.1
+
+- ⚡ **The Asst. Trainer keeps up live.** In the Deluxe Trainer, the kit's 🧢 Your men list and Skill board show a pick or a send right away (they used to wait up to a second). In the Standard trainer, each man's TP left on the Trainer Board, the side rails and the board comes straight from the trainer, instead of the club's saved numbers that were up to 30 seconds old.
 
 ## December 15, 2026 (📺 Watch SmallBall together) · Club Kit 1.204.0
 
