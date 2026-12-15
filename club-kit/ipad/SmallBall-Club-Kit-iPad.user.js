@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.222.0
+// @version      1.222.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.222.0";   // filled in by the build
+  const KIT_VERSION = "1.222.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.222.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> 📌 Corner box moved down to the reactions bar, so the top bar is just the channel, who’s watching, the driver and the radio."] },
     { v: "1.222.0", d: "Dec 15", k: "small", items: ["🏟 <b>Community Channel:</b> the game box now fits the park itself, with no blurred or black strips at the sides, and the chat gets the extra room. A 🖼 full art skin you have on for that park still shows the whole wide picture."] },
     { v: "1.221.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar no longer squeezes or jumps around. On narrower windows (or zoomed in) the radio controls sit on a second row."] },
     { v: "1.221.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel mods:</b> 🗑 on a chat line now asks \u201cDelete?\u201d first (click again within 4 s), and on a computer it only shows when you point at the line. Slip can now make someone a 🛡 mod from the 👀 watching list: they can bench, ⭐ super, delete lines and pin, and they drive like a super driver."] },
@@ -13385,7 +13386,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage:has(.ch-sbw>.ch-sb:not([hidden])) .ch-top .ch-g{display:none}#sbx-chpage .ch-top .ch-g{flex:1 1 220px;min-width:200px}" +
       "#sbx-chpage .ch-top [data-n]{flex:0 1 auto;min-width:76px;max-width:360px}#sbx-chpage .ch-top .ch-drv{max-width:320px;overflow:hidden}" +
       "#sbx-chpage .ch-rg{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}" +
-      "@media (max-width:1515px){#sbx-chpage:not(.cw) .ch-top .ch-rg{flex:1 0 100%;order:5;margin-left:0;justify-content:flex-start}#sbx-chpage:not(.cw) .ch-top [data-corner]{margin-left:auto}}" +
+      "@media (max-width:1279px){#sbx-chpage:not(.cw) .ch-top .ch-rg{flex:1 0 100%;order:5;margin-left:0;justify-content:flex-start}#sbx-chpage:not(.cw) .ch-top [data-corner]{margin-left:auto}}" +
       "body:has(#sbx-chpage:not(.cw)) #sbx-radio-launch,body:has(#sbx-chpage:not(.cw)) #sbx-radio{display:none!important}" +
       "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
       "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
@@ -13393,6 +13394,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto minmax(0,max-content) minmax(40px,1fr) minmax(0,max-content);align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
       "#sbx-chpage .ch-wp.sw{animation:sbxChSw 1.4s ease}@keyframes sbxChSw{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 2px #fde68a,0 0 18px rgba(253,230,138,.6)}}" +
+      "#sbx-chpage .ch-snd.ch-cnr{width:auto;padding:0 10px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;white-space:nowrap}#sbx-chpage .ch-snd.ch-cnr:hover{color:#fff}#sbx-chpage .ch-snd.ch-cnr{display:inline-flex;align-items:center;gap:4px}@media (max-width:1499px){#sbx-chpage .ch-snd.ch-cnr{width:34px;padding:0;justify-content:center}#sbx-chpage .ch-snd.ch-cnr span{display:none}}@media (max-width:1199px){#sbx-chpage:not(.cw) .ch-bar{flex-wrap:wrap;row-gap:4px}#sbx-chpage:not(.cw) .ch-bar .ch-tk{flex:1 1 140px}}" +
       "#sbx-chpage .ch-snd{all:unset;cursor:pointer;flex:none;width:34px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:17px;border-left:1px solid var(--chL)}#sbx-chpage .ch-snd:hover{background:rgba(255,255,255,.1)}" +
       "@media (max-width:820px){#sbx-chpage .ch-wp{grid-template-columns:auto minmax(40px,1fr) auto;gap:7px;font-size:11px}#sbx-chpage .ch-wp .l{display:none}}" +
       // big plays in ⚾ Game chat
@@ -13924,6 +13926,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     { const cp = el.querySelector("[data-cap]"); if (cp) cp.hidden = !crCcOn(); }
     bar.querySelector("[data-cc]")?.classList.toggle("off", !crCcOn());
+    // 📌 Corner box lives down in the reactions bar, small (Slip, Dec 15: "doesn't need to be so prevalent and taking up that
+    // top real estate. Put that down near the bottom"). Same button and click, just moved.
+    { const cb0 = el.classList.contains("cw") ? null : el.querySelector(".ch-top [data-corner]"); if (cb0) { cb0.className = "ch-snd ch-cnr"; cb0.innerHTML = "📌<span> Corner box</span>"; bar.appendChild(cb0); } }
     crSkipPaint(el, bar);
     const sb2 = bar.querySelector("[data-snd]"), sn = crSndOn() ? "🔊" : "🔇"; if (sb2.textContent !== sn) { sb2.textContent = sn; sb2.title = crSndOn() ? "Channel sound is on (crowd on big plays). Tap to turn it off" : "Turn on channel sound: a crowd roar on big plays and a sting between games"; }
     crWp(el, n);
