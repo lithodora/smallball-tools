@@ -49,7 +49,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcl .lad{font:800 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .htg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ht{display:inline-flex;flex-direction:column;background:#7f1d1d;color:#fff;border-radius:10px;padding:5px 10px;font:800 14px/1.15 Barlow,system-ui,sans-serif;text-decoration:none;max-width:100%}
 .hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
-.hcf a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
+.hcf a.play,.hcl a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
@@ -462,13 +462,34 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var P = V.prefill, opt = isAce ? P && P.ace : t && t.opt; if (!P || !P.url || !P.action || !P.opp || !opt) return V.formLink || '../hill/';
     return P.url + '?usp=pp_url&' + P.action + '=' + encodeURIComponent(P.charge) + '&' + P.opp + '=' + encodeURIComponent(opt) + (P.club && meClub ? '&' + P.club + '=' + encodeURIComponent(meClub) : '');
   }
+  function hcPlay(me, opp) { return 'https://play.smallball.com/?sbx_as=' + encodeURIComponent(me) + '#/team/' + encodeURIComponent(opp); }
+  function hcOppId(V, c, me) {   // the other club's ID in charge c (boards since Hill 3.87 carry both; else look the name up)
+    var k = hcIs(c, 'ch', me) ? 'df' : 'ch'; if (c[k + 'Id']) return String(c[k + 'Id']);
+    var all = (V.ace ? [V.ace] : []).concat(V.ladder || []), q = all.filter(function (p) { return p.name === c[k]; })[0]; return q ? String(q.clubId) : '';
+  }
+  // ⚡ Your open Hill/Farm charges as Due Up rows, straight from the board (Tournament Central's copy can lag a few minutes behind).
+  function hillDue(H) {
+    var mine = {}, out = []; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
+    if (H) hillViews(H).forEach(function (V) {
+      ((V.ace ? [V.ace] : []).concat(V.ladder)).filter(function (p) { return mine[String(p.clubId)]; }).forEach(function (me) {
+        (V.charges || []).forEach(function (c) {
+          if (!c.ch || !c.df || !hcIs(c, 'ch', me) || /reported|airing/i.test(c.status || '')) return;
+          var oid = hcOppId(V, c, me); if (!oid) return;
+          out.push({ ev: (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + ' · your charge', line: 'Your ' + me.clubId + ' vs ' + c.df + ' · ' + oid, by: Date.parse(c.deadline) || 0, me: String(me.clubId), opp: oid, play: hcPlay(me.clubId, oid), url: '../hill/' });
+        });
+      });
+    });
+    return out;
+  }
   function hillTargets(V, me) {
     var r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
     var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
     var ch = fightOf(me), when = function (iso) { return iso ? new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
     if (ch) { var o = hcOpp(ch, me);
       if (/reported|airing/i.test(ch.status || '')) return { msg: '📡 Your game vs <b>' + esc(o) + '</b> is in. The result posts once it airs.' };
-      return { msg: hcIs(ch, 'ch', me) ? '🥊 You charged <b>' + esc(o) + '</b>: start a BigLeague game as the visitor' + (ch.deadline ? ' by ' + esc(when(ch.deadline)) : '') + '. It\'s in ⚡ Due Up above.' : '🛡️ <b>' + esc(o) + '</b> charged you. They start the game.' }; }
+      // ▶ Slip, Dec 14: "there should be a play button right exactly where I pressed charge"
+      if (hcIs(ch, 'ch', me)) { var oid = hcOppId(V, ch, me); return { msg: '🥊 You charged <b>' + esc(o) + '</b>: start a BigLeague game as the visitor' + (ch.deadline ? ' by ' + esc(when(ch.deadline)) : '') + '. You press Play on SmallBall.', play: oid ? hcPlay(me.clubId, oid) : '' }; }
+      return { msg: '🛡️ <b>' + esc(o) + '</b> charged you. They start the game.' }; }
     if (r === 0) return { msg: (V.isFarm ? '🌱' : '♠') + ' You hold the mound. Defend it.' };
     if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: '🩹 Recovering from your last charge at the Ace. You can charge again ' + esc(when(me.rest)) + '.' };
     var list = [], canAce = r === 1 || (openTo && r <= openTo), need = function (g) { return V.isFarm || g <= 1 ? 1 : g + 1; };
@@ -487,7 +508,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc">' + esc(me.w) + '–' + esc(me.l) + '</span></div>' +
           (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
             return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
-          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + '<div class="hcf" hidden></div></div>';
+          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : '') + '<div class="hcf" hidden></div></div>';
       });
     });
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
@@ -528,9 +549,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       };
     });
   }
-  function loadHill() { hillGet().then(hillDraw); }
+  function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
-    ME.dueDrawn = 1; (function () {
+    ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {
+      if (o && HB) { var have = {}; (o.due || []).forEach(function (x) { have[x.me + '>' + x.opp] = 1; });
+        var add = hillDue(HB).filter(function (x) { return !have[x.me + '>' + x.opp]; });
+        if (add.length) o = Object.assign({}, o, { due: (o.due || []).concat(add).sort(function (a, b) { return (a.by || 9e15) - (b.by || 9e15); }) }); }
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
       $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>' +
         (o.gm && o.gm.length ? '<div class="frisky"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('') : '');   // 🎯 Slip, Dec 14: good matches only when nothing's due
