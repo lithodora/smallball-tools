@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.210.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.210.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.210.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.210.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.211.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.211.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.211.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.211.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -17,6 +17,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🎰 **Bet Board everywhere betting is:** a 🎰 Bet Board button beside 🛒 Shop on the Hold the Hill leaderboard, Bet Board and Hill Shop in the site's User Leagues menu, a Bet Board button under Discord's 🎰 Bet and 🛒 Shop pickers, the Hill guide and the morning Today's board post (Hold the Hill 4.02).
 - ⚾ **Hold the Hill 4.01: home run total.** A daily over/under on every home run hit in today's Hill and Farm games, on the 🎰 Bet Board, the Master Form and `/bet`. The line is today's homers so far plus the games still expected (last 7 days' average) times homers per game, re-set every hour, always a half run, −110 both ways. OVER cashes the moment it's passed; UNDER pays at midnight Mountain. Counted from SmallBall box scores (a game whose box can't be read is left out).
+
+## December 15, 2026 (📺 Channel fixes) · Club Kit 1.211.1
+
+- 📺 SBSN Community Channel: the ⛰️ Hill frame's tab no longer covers the SBSN bug; 🟣 Twitch chat stays typeable (Twitch turns typing off when anything floats over its box, so the kit's corner buttons and pop-ups step aside while the Twitch tab is open); the game box stops jumping around and the scoreboard stays up through short gaps; and a 📻 SmallBall Radio button sits in the channel's top bar.
 
 ## December 15, 2026 (🏆 Longest homers) · Club Kit 1.211.0
 

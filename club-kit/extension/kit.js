@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.211.0";   // filled in by the build
+  const KIT_VERSION = "1.211.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.211.1", d: "Dec 15", k: "fix", items: ["📺 SBSN Community Channel fixes: the ⛰️ Hill frame's tab no longer covers the SBSN bug, Twitch chat stays typeable (anything floating over it steps aside while the 🟣 Twitch tab is open), the game box stops jumping and the scoreboard stays up through short gaps, and a 📻 Radio button sits in the channel's top bar."] },
     { v: "1.211.0", d: "Dec 15", k: "big", items: ["🏆 <b>Longest homers board:</b> every homer your Club Kit sees while you watch a game (game page, catch-up included, and the 📺 SBSN Channel) goes to an all-time board, once SmallBall's box score confirms the batter really homered. The board sits under the SBSN Channel (Today · This week · All-time, each with a 📺 link to the game) and shows up on SBSN On Air. Nothing covers the field. Only the game, batter and flight numbers are sent, nothing about you. Switch: ⚙ → 📺 Game player → Longest homers board."], mob: ["🏆 <b>Longest homers board</b> under the SBSN Channel (iPad also reports the homers you watch)."] },
     { v: "1.210.2", d: "Dec 15", k: "fix", items: ["🏈 <b>CFB Playoff sign-up pop-up, calmer:</b> it shows at most once a day, ✕ or Not now hides it for a week, Claim for a month, and it never shows once one of your clubs has a school."] },
     { v: "1.210.1", d: "Dec 15", k: "small", items: ["📅 <b>Today's leaders: best single games.</b> Busy clubs play dozens of games a day, so the board now opens on the best ONE game (homers, hits, strikeouts in a game) with a 📺 Watch link to that game; the all-day totals are still there."] },
@@ -12498,7 +12499,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let d = null; try { d = el.querySelector("[data-v] iframe")?.contentDocument; } catch (_) {}
     const sb = d && d.querySelector('.stage-wrap .sb[aria-label="Scoreboard"], .stage-wrap .sb'), t = sb && sb.querySelector(".sb-line table");
     const tr = t ? t.querySelectorAll("tr") : [];
-    if (tr.length < 3) { if (!box.hidden) { box.hidden = true; box.dataset.sig = ""; } return; }
+    if (tr.length < 3) { const m0 = Number(box.dataset.miss) || (box.dataset.miss = String(Date.now()), Date.now()); if (Date.now() - m0 > 8000 && !box.hidden) { box.hidden = true; box.dataset.sig = ""; } return; }   // a short gap (SmallBall redrawing its board) keeps the last score up
+    box.dataset.miss = "";
     const n = chNow() || {}, tx = (x) => String((x && x.textContent) || "").replace(/\s+/g, " ").trim();
     const time = tx(sb.querySelector(".sb-time")), top = /▲/.test(time), inn = parseInt(time.replace(/\D+/g, ""), 10) || 0;
     const dia = [...d.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1");
@@ -12775,8 +12777,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ".sbx-chfx.k-hill::after{animation-name:sbxChGlowH}.sbx-chfx.k-farm::after,.sbx-chfx.k-fdog::after{animation-name:sbxChGlowF}" +
       ".sbx-chfx .tab{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:72%;display:flex;align-items:center;gap:.55em;padding:5px 14px;border-radius:10px;background:linear-gradient(180deg,#ffe58a,#f5b301);color:#1a1300;font:900 15px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}" +
       ".sbx-chfx .tab::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:sbxChShine 2.8s ease-in-out infinite}@keyframes sbxChShine{0%,55%{left:-40%}100%{left:120%}}" +
-      ".sbx-chfx .tab small{font:700 10px/1 system-ui,sans-serif;letter-spacing:.1em;background:#1a1300;color:#fde68a;border-radius:999px;padding:4px 9px}" +
+      ".sbx-chfx .tab.nosm small{display:none}.sbx-chfx .tab small{font:700 10px/1 system-ui,sans-serif;letter-spacing:.1em;background:#1a1300;color:#fde68a;border-radius:999px;padding:4px 9px}" +
       ".sbx-chfx.k-hill .tab{background:linear-gradient(180deg,#ef4444,#9f1239);color:#fff}.sbx-chfx.k-hill .tab small{background:#1f0509;color:#fecdd3}.sbx-chfx.k-farm .tab{background:linear-gradient(180deg,#4ade80,#15803d);color:#052e16}.sbx-chfx.k-farm .tab small{background:#052e16;color:#bbf7d0}.sbx-chfx.k-fdog .tab{background:linear-gradient(180deg,#ffe58a,#4ade80);color:#052e16}.sbx-chfx.k-fdog .tab small{background:#052e16;color:#fde68a}" +
+      "#sbx-chpage .ch-v>.sbx-chfx{inset:0}#sbx-chpage .ch-v.hfx{overflow:visible}#sbx-chpage .ch-v.hfx>iframe{border-radius:10px}#sbx-chpage .ch-c iframe{min-height:0}" +
       ".stage-wrap>.sbx-chfx{inset:0}.stage-wrap>.sbx-chfx::before,.stage-wrap>.sbx-chfx::after{inset:0;border-radius:0;padding:4px}.stage-wrap>.sbx-chfx .tab{top:34px;font-size:11px;padding:4px 10px}" +
       "#sbx-chpage .ch-col.hfx .ch-xl{display:none!important}#sbx-chpage .ch-v.hfx .ch-vt{display:none}" +
       // intro card + up next slate (over the park)
@@ -12790,6 +12793,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-vote{background:var(--chP);border:1px solid var(--chL);border-radius:10px;padding:10px 12px}#sbx-chpage .ch-vote[hidden]{display:none}#sbx-chpage .ch-vote .vh{display:flex;justify-content:space-between;gap:8px;font:800 13px/1.2 system-ui,sans-serif;margin-bottom:8px}#sbx-chpage .ch-vote .vh small{font-weight:600;color:var(--chM)}" +
       "#sbx-chpage .ch-vote .vo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}#sbx-chpage .ch-vote button{all:unset;cursor:pointer;position:relative;overflow:hidden;border:1px solid var(--chL);border-radius:8px;padding:8px 10px;font:700 13px/1.25 system-ui,sans-serif;background:#0b1220}#sbx-chpage .ch-vote button:hover{border-color:var(--chA)}#sbx-chpage .ch-vote button.me{border-color:#fde68a;box-shadow:0 0 0 1px #fde68a inset}" +
       "#sbx-chpage .ch-vote button i{position:absolute;left:0;top:0;bottom:0;background:rgba(20,133,122,.28);width:var(--p,0%);transition:width .4s}#sbx-chpage .ch-vote button span{position:relative;display:block}#sbx-chpage .ch-vote button em{position:relative;display:block;font-style:normal;font-size:11px;color:var(--chM);margin-top:3px}" +
+      "#sbx-chpage .ch-radio{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:linear-gradient(135deg,#1e293b,#475569);color:#fff;font:800 14px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}#sbx-chpage .ch-radio:hover{filter:brightness(1.15)}#sbx-chpage .ch-radio[hidden]{display:none}#sbx-chpage .ch-radio.on{background:linear-gradient(135deg,#991b1b,#ef4444)}#sbx-chpage .ch-radio b{font-size:10px;background:#fff;color:#b91c1c;border-radius:999px;padding:2px 6px}#sbx-chpage .ch-radio+[data-corner],#sbx-chpage .ch-radio+a.ch-b{margin-left:0}" +
       // 📈 win chance + 🔊 switch
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
@@ -12942,7 +12946,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!w) { w = document.createElement("div"); w.className = "ch-wp"; w.dataset.wp = "1"; w.hidden = true; w.innerHTML = '<span class="l">📈 WIN CHANCE</span><b class="a"></b><div class="br"><i></i></div><b class="h"></b>';
       const sb = el.querySelector("[data-sb]"); if (sb) sb.after(w); else (el.querySelector("[data-bar]") || el.querySelector(".ch-top"))?.after(w); }
     const g = n && crGame();
-    if (!g || !g.inn || g.over) { w.hidden = true; return; }
+    if (!g || !g.inn || g.over) { if (g && g.over) w.hidden = true; else { const m0 = Number(w.dataset.miss) || (w.dataset.miss = String(Date.now()), Date.now()); if (Date.now() - m0 > 8000) w.hidden = true; } return; }
+    w.dataset.miss = "";
     const p = Math.round(100 * gcWp(g.a, g.h, g.inn, g.top, g.outs, g.bases, false)), A = crShort(n.away) || "Away", H = crShort(n.home) || "Home";
     const sig = p + "|" + A + "|" + H; w.hidden = false; if (w.dataset.sig === sig) return;
     const was = Number(w.dataset.p); w.dataset.sig = sig; w.dataset.p = String(p);
@@ -12950,6 +12955,31 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     w.querySelector(".br i").style.width = (100 - p) + "%";
     if (isFinite(was) && Math.abs(was - p) >= 15) { w.classList.remove("sw"); void w.offsetWidth; w.classList.add("sw"); }
   }
+  // 🟣 Twitch turns chat typing off when anything sits over its chat box, even a see-through element, and when a box around it
+  // is faded, filtered or transformed (Slip, Dec 15: "Still getting the chatting is disabled"). While the 🟣 Twitch tab is
+  // open, anything floating over the chat (the kit's corner buttons and pop-ups, a fixed bar) is set aside, and the boxes
+  // around the chat lose any fade/filter/transform. Everything comes back when you leave the tab or the channel.
+  const CR_TW = new Set();
+  function crTwGuard() {
+    const f = document.querySelector("#sbx-chpage .ch-c iframe[data-chat]");
+    const live = f && !f.hidden && chOnPage() && chChatCur() === "tw" && !document.hidden;
+    if (!live) { if (CR_TW.size) { CR_TW.forEach((e) => e.classList.remove("sbx-twoff", "sbx-twclean")); CR_TW.clear(); } return; }
+    if (!document.getElementById("sbx-tw-css")) { const st = document.createElement("style"); st.id = "sbx-tw-css"; st.textContent = ".sbx-twoff{display:none!important}.sbx-twclean{filter:none!important;transform:none!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;mask:none!important;-webkit-mask:none!important;clip-path:none!important}"; document.head.appendChild(st); }
+    for (let e = f.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.filter !== "none" || cs.transform !== "none" || Number(cs.opacity) < 1 || (cs.backdropFilter && cs.backdropFilter !== "none") || cs.mixBlendMode !== "normal" || (cs.clipPath && cs.clipPath !== "none")) { e.classList.add("sbx-twclean"); CR_TW.add(e); }
+    }
+    const r = f.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 10; j++) {
+      const x = r.left + 2 + ((r.width - 4) * i) / 6, y = r.top + 2 + ((r.height - 4) * j) / 10;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const top = document.elementFromPoint(x, y); if (!top || top === f || f.contains(top)) continue;
+      let o = top; while (o.parentElement && o.parentElement !== document.body && !o.parentElement.contains(f) && getComputedStyle(o).position !== "fixed") o = o.parentElement;
+      if (o === document.body || o === document.documentElement || o.contains(f)) continue;
+      o.classList.add("sbx-twoff"); CR_TW.add(o);
+    }
+  }
+  setInterval(() => { try { crTwGuard(); } catch (_) {} }, 700);
   const crPlaysSig = () => (CR.plays.get(CHC.gid) || []).length;
   // Everything drawn once a second
   function crPaint() {
@@ -12959,6 +12989,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 👀 watching
     const cnt = el.querySelector("[data-n]");
     if (cnt) { const show = CR.n > 0 && Date.now() - CR.at < 30000, t = "<i></i>👀 " + CR.n + " watching"; cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; }
+    // 📻 SmallBall Radio, right in the channel's top bar (Slip, Dec 15: "more prominently fixed on the SBSN channel"): opens
+    // the radio's own panel (radio.js is Lithodora's; this only presses its button) and shows ON AIR while it talks.
+    const rl = document.getElementById("sbx-radio-launch"), top = el.querySelector(".ch-top");
+    let rb = el.querySelector("[data-radio]");
+    if (rl && top && !rb) { rb = document.createElement("button"); rb.type = "button"; rb.className = "ch-radio"; rb.dataset.radio = "1"; rb.addEventListener("click", () => document.getElementById("sbx-radio-launch")?.click()); const cb = top.querySelector("[data-corner],a.ch-b"); if (cb) cb.before(rb); else top.appendChild(rb); }
+    if (rb) { const ron = document.documentElement.dataset.sbxRadioOn === "1", rt = ron ? "📻 Radio <b>ON AIR</b>" : "📻 SmallBall Radio"; rb.hidden = !rl; rb.classList.toggle("on", ron); if (rb.innerHTML !== rt) { rb.innerHTML = rt; rb.title = ron ? "SmallBall Radio is on: open its controls (volume, off)" : "Turn on SmallBall Radio: Mack and Dewey call the action"; } }
     // reactions + ticker bar
     let bar = el.querySelector("[data-bar]");
     if (!bar) {
@@ -12987,12 +13023,20 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (CH_WATCH && getComputedStyle(st).position === "static") st.style.position = "relative";   // our overlays sit on the park
     // ⛰️ Hill frame
     const kind = n ? crKind(n) : "", col = el.querySelector(".ch-col"), v = el.querySelector("[data-v]");
-    let fx = (CH_WATCH ? st : col || st).querySelector(":scope > .sbx-chfx");
-    if (!fx && kind) { fx = document.createElement("div"); fx.className = "sbx-chfx"; fx.innerHTML = '<div class="tab"><span></span><small></small></div>'; (CH_WATCH ? st : col || st).appendChild(fx); }
+    col?.querySelector(":scope > .sbx-chfx")?.remove();   // 1.204–1.206 put it on the column
+    let fx = st.querySelector(":scope > .sbx-chfx");
+    if (!fx && kind) { fx = document.createElement("div"); fx.className = "sbx-chfx"; fx.innerHTML = '<div class="tab"><span></span><small></small></div>'; st.appendChild(fx); }
     if (fx) { fx.classList.toggle("show", !!kind); for (const k of ["ace", "hill", "farm", "fdog"]) fx.classList.toggle("k-" + k, kind === k);
       col?.classList.toggle("hfx", !!kind); v?.classList.toggle("hfx", !!kind);
       if (kind) { const F = CR_FX[kind], sp = fx.querySelector(".tab span"), sm = fx.querySelector(".tab small"); if (sp.textContent !== F[0]) sp.textContent = F[0]; if (sm.textContent !== F[1]) sm.textContent = F[1];
-        if (!CH_WATCH && v) { fx.style.left = v.offsetLeft + "px"; fx.style.top = v.offsetTop + "px"; fx.style.width = v.offsetWidth + "px"; fx.style.height = v.offsetHeight + "px"; } } }
+        if (!CH_WATCH && v) {
+          // The tab hangs top-centre, but never over the SBSN bug (Slip, Dec 15: it covered the COMMUNITY CHANNEL tag): slide it right
+          // of the bug, and drop its small line if it still doesn't fit.
+          const tab = fx.querySelector(".tab"), vb = v.querySelector(".ch-vb"), W = fx.offsetWidth, bR = vb ? vb.offsetLeft + vb.offsetWidth + 12 : 0;
+          const fit = () => { const tw = tab.offsetWidth; return { tw, cx: Math.max(W / 2, bR + tw / 2) }; };
+          tab.classList.remove("nosm"); let f = fit(); if (f.cx + f.tw / 2 > W - 10) { tab.classList.add("nosm"); f = fit(); }
+          tab.style.maxWidth = Math.max(120, W - bR - 10) + "px"; const L0 = Math.min(f.cx, W - 10 - f.tw / 2); tab.style.left = L0 + "px";
+          tab.style.top = vb && L0 - f.tw / 2 < bR - 6 ? vb.offsetTop + vb.offsetHeight + 8 + "px" : ""; } } }
     // 🎬 Up next slate, then the matchup intro
     const key = n ? String(n.id) : "";
     if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) { CR.slate = now + 8000; crSnd("sting"); } CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; }
