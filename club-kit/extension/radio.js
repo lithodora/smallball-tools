@@ -492,6 +492,7 @@
   const voiceKey = (it) => (it.who === "g" ? it.g || "quiz" : it.who);
   function onAir(it, ms) {
     if (it.who === "pause") return;
+    if (CHB.role === "booth" && !it.test && !it.chShared && cur && cur.id === CHB.game) try { document.dispatchEvent(new CustomEvent("sbx-ch-line", { detail: { who: who2name(it.who, it.g), text: it.text, k: it.who + (it.g ? ":" + it.g : "") } })); } catch (_) {}   // 📻 channel booth
     const now = Date.now(); AIRLOG.push({ w: voiceKey(it), at: now, ms: Math.max(300, ms || 0) }); AIRED.set(it.text, now);
     if (AIRED.size > 400) AIRED.delete(AIRED.keys().next().value);
     while (AIRLOG.length && now - AIRLOG[0].at > 300000) AIRLOG.shift();
@@ -1127,14 +1128,15 @@
   function say(who, text, pri, o = {}) {
     // Enhanced voices: a stock pitch call with more after it ("Ball one. 92 on the gun.") goes out as the stock call,
     // which is already recorded, plus the rest as its own line, so the call itself never waits.
+    if (chbHear() && !o.chShared && !o.test) return null;   // 📻 channel listener: the booth's lines only
     const st = who === "p" && !o.conv && kLive({ who }) ? kStockText(text) : "";
-    if (st) { say(who, st, pri, Object.assign({}, o, { cap: text })); return say(who, text.slice(st.length).trim(), pri, { maxAge: o.maxAge, cont: true, test: o.test }); }
+    if (st) { say(who, st, pri, Object.assign({}, o, { cap: text })); return say(who, text.slice(st.length).trim(), pri, { maxAge: o.maxAge, cont: true, test: o.test, chShared: o.chShared }); }
     // a one-liner Dewey, a guest or Synthia said in the last 20 minutes isn't said again (Mack's calls repeat by nature)
     if (who !== "p" && who !== "pause" && !o.seg && !o.bit && !o.test && !o.cont && airedLately(text)) return null;
     // a guest's line remembers which guest says it (each has his own voice)
     const g = who === "g" ? o.g || guestNow() : "";
     text = capF(String(text || "")); if (!text) return null;
-    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk, talk: !!o.talk, big: !!o.big, live: !!o.live,
+    const it = { chShared: !!o.chShared, who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk, talk: !!o.talk, big: !!o.big, live: !!o.live,
       conv: o.conv, ci: o.ci, lid: o.lid || idOf(text), topic: o.topic, kind: o.kind || (o.conv ? o.conv.kind : "") };
     if (it.lid) PICKED.set(it.lid, Date.now());
     if (o.isCall && PLAY) PLAY.call = it;
@@ -2158,12 +2160,29 @@
   }
 
   // ---------- Wiring: find the game in the player, and follow it ----------
+  // 📻 SBSN channel shared booth (Slip's OK, Dec 15; for Lithodora to keep or rework, see issue #851)
+  // The Club Kit tells the radio its job on the 📺 Community Channel: "booth" (call the channel's game and hand each line
+  // to the kit, which shares it), "listen" (say the booth's lines, write none of our own) or "off" (as before).
+  const CHB = { role: "off", game: 0 };
+  const chbRead = () => { const h = document.documentElement.dataset; CHB.role = h.sbxChRadio || "off"; CHB.game = Number(h.sbxChGame) || 0; };
+  chbRead(); document.addEventListener("sbx-ch-radio", () => chbRead());
+  // a booth whose radio doesn't share yet (an older kit) sends nothing: then we call it ourselves
+  const chbHear = () => CHB.role === "listen" && Date.now() - (CHB.lastSay || 0) < 30000;
+  const chbDoc = () => { if (CHB.role === "off" || !CHB.game) return null; const f = document.querySelector("#sbx-chpage [data-v] iframe"); try { const d = f && f.contentDocument; return d && d.getElementById("playlog") && new URLSearchParams(d.location.search).get("watch") == String(CHB.game) ? d : null; } catch (_) { return null; } };
+  document.addEventListener("sbx-ch-say", (e) => {
+    const x = (e && e.detail) || {}; if (CHB.role !== "listen" || !R.on || !x.text) return;
+    if (!chbHear()) hush(); CHB.lastSay = Date.now();   // the booth's call starts: our own lines step aside
+    const [w, gk] = String(x.k || "p").split(":"), who = ["p", "c", "s", "g"].includes(w) ? w : "p";
+    say(who, String(x.text), 2, { chShared: true, g: gk || "", maxAge: 12000, noDep: true });
+  });
   let cur = null;   // { key, id, f }
   const nameOf = (sel) => ((document.querySelector(sel) || {}).textContent || "").trim();
   async function follow() {
-    const pl = gameLog(); if (!pl) { if (cur) drop(); return; }
-    const wid = Number(new URLSearchParams(location.search).get("watch")) || 0;
-    const a = nameOf("#name-a"), h = nameOf("#name-b");
+    const chd = chbDoc();   // 📻 channel booth/listen: the game is in the channel's frame
+    const pl = chd ? chd.getElementById("playlog") : gameLog(); if (!pl) { if (cur) drop(); return; }
+    const wid = chd ? CHB.game : Number(new URLSearchParams(location.search).get("watch")) || 0;
+    const nm2 = (sel) => (chd ? ((chd.querySelector(sel) || {}).textContent || "").trim() : nameOf(sel));
+    const a = nm2("#name-a"), h = nm2("#name-b");
     const key = wid ? "g" + wid : a && h ? "n" + a + "|" + h : "";
     if (!key || (cur && cur.key === key)) return;
     if (cur) drop();
@@ -2179,7 +2198,7 @@
         if (hands.away || hands.home) S.meta[id].hands = hands;
       } catch (_) {}
     }
-    const me = { key, id }; me.f = { get contentDocument() { return document; }, get isConnected() { return cur === me; } };
+    const me = { key, id }; me.f = chd ? { get contentDocument() { return chbDoc() || chd; }, get isConnected() { return cur === me; } } : { get contentDocument() { return document; }, get isConnected() { return cur === me; } };
     cur = me; S.air = [id];
     attachLog(me.f, id);
     if (gameOn()) { hush(); radioIntro(); NET.prog = "game"; }

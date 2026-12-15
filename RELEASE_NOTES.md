@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.212.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.212.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.212.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.212.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.212.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.212.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.212.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.212.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -17,6 +17,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (📻 One radio call for the channel) · Club Kit 1.212.1
+
+- 📻 **Everyone hears the same radio on the SBSN Community Channel.** The first viewer with SmallBall Radio on is the booth and calls the channel's game; every other viewer's radio says the booth's lines in its own voices. If the booth leaves, the next radio takes over; if no lines come for 30 seconds, your radio calls the game itself. (Radio change made with Slip's OK; Lithodora can keep or rework it, see issue #851.)
 
 ## December 15, 2026 (📻 Shared channel radio) · Club Kit 1.212.0
 

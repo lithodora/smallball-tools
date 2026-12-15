@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.212.0
+// @version      1.212.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.212.0";   // filled in by the build
+  const KIT_VERSION = "1.212.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.212.1", d: "Dec 15", k: "big", mob: [], items: ["📻 <b>Everyone hears the same radio on the SBSN Community Channel:</b> the first viewer with SmallBall Radio on is the booth and calls the channel\u2019s game; every other radio says the booth\u2019s lines in its own voices, so the whole room hears one call (captions show it too). If the booth leaves, the next radio takes over; if no lines come for 30 seconds, your radio calls the game itself."] },
     { v: "1.212.0", d: "Dec 15", k: "big", items: ["📻 <b>Shared radio on the SBSN Community Channel (our side):</b> the first viewer with SmallBall Radio on becomes the channel\u2019s booth, and when the radio learns to use it, everyone watching hears the same call. If the booth leaves, the next radio on takes over. New <b>CC</b> captions show the booth\u2019s lines over the crowd for everyone (phones too); tap CC to turn them off."] },
     { v: "1.211.2", d: "Dec 15", k: "small", items: ["⭕ <b>Catch circle in the Deluxe Trainer\u2019s Send bar:</b> pick a man and tap ⭕ Catch circle to send him there with DT\u2019s own Send to. Two to four men play catch: the thrower works on Throwing, the catcher on Catching. The button shows who\u2019s in the circle."], mob: ["⭕ <b>Catch circle in the Deluxe Trainer\u2019s Send row:</b> tap a man, then ⭕ Circle to send him there. Two to four men play catch (Throwing and Catching)."] },
     { v: "1.211.1", d: "Dec 15", k: "fix", items: ["📺 SBSN Community Channel fixes: the ⛰️ Hill frame's tab no longer covers the SBSN bug, Twitch chat stays typeable (anything floating over it steps aside while the 🟣 Twitch tab is open), the game box stops jumping and the scoreboard stays up through short gaps, and a 📻 Radio button sits in the channel's top bar."] },
