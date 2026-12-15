@@ -75,6 +75,13 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .big{font-size:18px;padding:14px 22px}
 
 /* 🏠 the app's own top + dashboard (Slip, Dec 14: "remove the normal SB.club header and create a nice dashboard [with] common spots for SmallBall and the ecosystem"). App only; the website keeps the site header. */
+/* 📌 Slip, Dec 15 (iPhone screenshot: Open SmallBall still floating mid-screen): in the app the page no longer scrolls the window
+   with a position:fixed bar (iOS keeps misplacing fixed bars). The app is a full-height column: the content scrolls in .wrap and
+   the bar is the column's last row, so it can only ever sit at the bottom. */
+html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.app body{display:flex;flex-direction:column;padding-bottom:0}
+html.app .wrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:none;width:100%;padding:18px max(14px,calc(50% - 266px)) 24px}
+html.app .openbar{position:relative;flex:none;background:#0b1428;border-top:1px solid var(--edge)}
 .apponly{display:none}html.app .apponly{display:block}html.app #sbk-bar{display:none!important}html.app h1{display:none}
 .apphead{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.apphead img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .apphead b{display:block;font:400 24px/1 "Alfa Slab One",Rockwell,Georgia,serif;letter-spacing:.01em}.apphead span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
@@ -535,9 +542,17 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // (reach, title shots, the Bell, a 🪜 Ladder Jump, busy fighters, rest after an Ace loss). Each one opens the Master Form with the
   // charge filled in (opponent + your club ID); the Hill checks it again when it's submitted. It never starts a game.
   var HB = null, HBat = 0;
+  // ⚡ Slip, Dec 15 ("the charge goes through on discord but doesn't show or update on alerts app very fast"): the website copy
+  // of board.json and raw.githubusercontent both lag minutes behind. Read it through GitHub's API (the browser revalidates with
+  // ETag, and unchanged answers don't count against the hourly limit), like the Club Kit does; the website copy is the fallback.
+  function boardFresh() {
+    return fetch('https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main', { cache: 'no-cache', credentials: 'omit', headers: { Accept: 'application/vnd.github.raw+json' } })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { return fetch('../hill/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }); });
+  }
   function hillGet() {
-    if (HB && Date.now() - HBat < 60000) return Promise.resolve(HB);
-    return fetch('../hill/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { HB = d; HBat = Date.now(); return d; }).catch(function () { return HB; });
+    if (HB && Date.now() - HBat < 20000) return Promise.resolve(HB);
+    return boardFresh().then(function (d) { HB = d; HBat = Date.now(); return d; }).catch(function () { return HB; });
   }
   function hcIs(c, sd, p) { var id = c && c[sd + 'Id']; return id ? String(id) === String(p.clubId) : !!c && c[sd] === p.name; }
   function hcIn(c, p) { return hcIs(c, 'ch', p) || hcIs(c, 'df', p); }
@@ -694,11 +709,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
           var form = a.href, playRow = function (u) { return u ? '<div class="row" style="margin-top:6px;align-items:center"><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Start the game</a></div><div class="muted" style="font-size:13px;margin-top:4px">Opens SmallBall as your club with your opponent ready. Start a BigLeague game as the visitor; you press Play.</div>' : ''; };
           box.innerHTML = '<div class="hm">🥊 Charge sent: <b>' + esc(a.getAttribute('data-mine')) + '</b> → <b>' + esc(opp) + '</b>.</div><div class="muted" style="font-size:14px;margin-top:4px">⏳ Waiting for the Hill to take it. This can take a minute or two when it\'s busy. You can leave this open or close the app; don\'t charge again.</div>';
           var stop = function () { done = true; clearInterval(poll); };
-          var ok = function (msg, u) { if (done) return; stop(); HBat = 0; box.innerHTML = '<div class="hm">' + esc(msg) + '</div>' + playRow(u); try { loadHill(); } catch (x) { } };
+          var ok = function (msg, u) { if (done) return; stop(); HBat = 0; box.innerHTML = '<div class="hm">' + esc(msg) + '</div>' + playRow(u); try { loadHill(); } catch (x) { } [15, 30, 45, 60, 90].forEach(function (sec) { setTimeout(function () { HBat = 0; try { loadHill(); } catch (x) { } }, sec * 1000); }); };   // the board lands ~30 s after the Hill takes it: keep the cards fresh until it does
           var poll = setInterval(function () {
             if (done) return;
             if (Date.now() - t0 > 240000) { stop(); box.innerHTML = '<div class="hm">⏳ The Hill still hasn\'t answered. Check the Hill feed in Discord or tap ↻ in a few minutes before charging again; it may already be in.</div>'; return; }
-            fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/hill/board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (H) {
+            boardFresh().then(function (H) {
               var c = null; hillViews(H || {}).forEach(function (v) { (v.charges || []).forEach(function (x) { if (String(x.chId) === String(mine) && Date.parse(x.created) > t0 - 120000) c = x; }); });
               if (c) ok('✅ Your charge is in: ' + c.ch + ' vs ' + c.df + '.', c.dfId ? hcPlay(mine, c.dfId) : '');
             }).catch(function () { });

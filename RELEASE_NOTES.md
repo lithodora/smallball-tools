@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📌 Alerts app: the ⚾ Open SmallBall bar can no longer float up the screen on iPhone (the app now scrolls above the bar instead of under it), and Hill charges show up on your cards within about half a minute instead of several (the app reads the Hill's board straight from GitHub).
 - Nothing yet.
 
 ## December 15, 2026 (🎰 Bet Board) · Club Kit 1.210.0 · Hold the Hill 4.00
