@@ -8,7 +8,7 @@
   var BOT = 'https://smallball-bot.bamafan425.workers.dev', path = location.pathname, q = '';
   var m = /\/t\/([a-z0-9-]+)\/?(?:index\.html)?$/i.exec(path);
   if (m) q = 'tour=' + encodeURIComponent(m[1].toLowerCase());
-  else if (/\/hill\/?(?:index\.html)?$/i.test(path)) q = 'hill=1';
+  // Dec 15, 2026 (Slip: "Remove hold the hill recap from the hold the hill web app page. Its too much and out of date"): not on the Hill page any more.
   if (!q) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
