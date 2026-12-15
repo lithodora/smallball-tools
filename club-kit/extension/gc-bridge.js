@@ -13,6 +13,7 @@
   if (!/[?&]watch=\d/.test(location.search)) return;
   let E = null, seekAt = 0, gen = 1;
   const lines = [], keys = new Set(), gems = new Map();
+  const flights = [], flKeys = new Set(); let flPend = null, flSeq = 0, flLastSet = 0, flBulk = 0;   // 📏 ball flight (below)
   const rec = (e, t) => {
     try {
       const s = String(t || ""); if (!s || /^\*\s*FIRST/i.test(s) || e.mode !== "watch") return;
@@ -28,10 +29,11 @@
     if (!e || typeof e !== "object") return; E = e;
     if (e.__sbxGc) return;
     try { Object.defineProperty(e, "__sbxGc", { value: 1 }); } catch (_) { return; }
+    flHook(e);
     const note = e.note, reset = e.reset;
     if (typeof note === "function") e.note = function (t) { rec(this, t); return note.apply(this, arguments); };
     // a new game (the page's first load, or the stock park before it) starts the list again; a rewind keeps it
-    if (typeof reset === "function") e.reset = function () { if (Date.now() - seekAt > 4000 && (this.clock || 0) < 20000) { lines.length = 0; keys.clear(); gems.clear(); gen++; } return reset.apply(this, arguments); };
+    if (typeof reset === "function") e.reset = function () { if (Date.now() - seekAt > 4000 && (this.clock || 0) < 20000) { lines.length = 0; keys.clear(); gems.clear(); flights.length = 0; flKeys.clear(); flPend = null; gen++; } return reset.apply(this, arguments); };
     // the iPad edition starts after SmallBall has already played up to now: take the lines it still keeps
     try { if (!lines.length && Array.isArray(e.log)) for (const l of e.log.slice().reverse()) if (l && l.text && !/^\*\s*FIRST/i.test(l.text)) { lines.push({ ck: -1, h: l.half || "", t: String(l.text), sc: null }); } } catch (_) {}
   };
@@ -40,6 +42,74 @@
     if (d && d.set) { const set0 = d.set; Object.defineProperty(window, "smallball", { configurable: true, get: d.get, set(v) { set0.call(this, v); hook(v); } }); if (d.get) hook(d.get.call(window)); }
     else { let cur = window.smallball; if (cur) hook(cur); Object.defineProperty(window, "smallball", { configurable: true, get: () => cur, set: (v) => { cur = v; hook(v); } }); }
   } catch (_) {}
+  // 📏 Ball flight (Slip, Dec 15: "Can we add how far home runs go in games? Any other details?"). SmallBall works out each
+  // batted ball's whole flight the moment it's hit (smallball.hit: start.sp.v in feet per ms, path.points [{at:{x,y,z} feet,
+  // t ms, action}]; x = left(-)/right(+) of home, y = out from home, z = height). A homer's path stops where it clears the
+  // wall (FLY_HOMERUN), so where it would have come down is carried on from there with the same gravity (like MLB's
+  // projected distance). Distance, height and angle are the game's own feet and degrees. SmallBall plays a ball's flight
+  // much faster than real life (gravity about 220 ft/s², not 32), so speed and hang time are put in real-life terms:
+  // hang time by that time scale, and exit speed with one fixed factor (×0.4) so its hardest hits read like MLB's (~105 mph).
+  // Each flight goes in the Game Center list (sbx-gc-data .fl), and once the ball comes down it is posted as
+  // <html data-sbx-flight> and the sbx-gc-flight event, for the kit's pop-up over the player and the SBSN Channel.
+  const FL_MPH = 0.4, G_REAL = 32.17;
+  const flDir = (sp, d) => { const a = Math.abs(sp), L = sp < 0;
+    if (d < 150) return a < 8 ? "up the middle" : a < 28 ? (L ? "short" : "second") : L ? "third" : "first";
+    return a < 12 ? "center" : a < 30 ? (L ? "left-center" : "right-center") : L ? "left" : "right"; };
+  function flMeasure(v, e) {
+    const P = ((v && v.path && v.path.points) || []).filter((p) => p && p.at && isFinite(p.at.x)); if (P.length < 2) return null;
+    const s = (v.start && v.start.sp && v.start.sp.v) || { x: (P[1].at.x - P[0].at.x) / (P[1].t - P[0].t), y: (P[1].at.y - P[0].at.y) / (P[1].t - P[0].t), z: (P[1].at.z - P[0].at.z) / (P[1].t - P[0].t) };
+    const hs = Math.hypot(s.x, s.y), la = Math.atan2(s.z, hs) * 180 / Math.PI, spray = Math.atan2(s.x, s.y) * 180 / Math.PI;
+    // gravity from the first three evenly spaced points, in feet per ms²
+    let g = -0.00022; if (P.length > 3) { const a = P[1], b = P[2], c = P[3], dt = b.t - a.t; if (dt > 0 && Math.abs(c.t - b.t - dt) < 1) { const gg = ((c.at.z - b.at.z) - (b.at.z - a.at.z)) / (dt * dt); if (gg < -0.00005 && gg > -0.001) g = gg; } }
+    let foul = false, hr = false, land = null, wall = null, ruled = false, peak = 0;
+    for (let i = 0; i < P.length; i++) { const p = P[i], a = p.action; peak = Math.max(peak, p.at.z || 0);
+      if (a === "FLY_HOMERUN") { hr = true; land = p; break; }
+      if (!ruled && (a === "FOUL" || a === "FLY_FOUL" || a === "BALL_OUTSIDE")) { foul = true; ruled = true; }
+      if (!ruled && a === "FAIR") ruled = true;
+      if (a === "WALL" && !land && !wall && (p.at.z || 0) > 0.5) wall = p;
+      if (!land && i > 0 && (p.at.z || 0) <= 0.5) { land = p; if (ruled || !foul) break; } }
+    let at = land ? land.at : wall ? wall.at : P[P.length - 1].at, t = land ? land.t : wall ? wall.t : P[P.length - 1].t, proj = false;
+    if (hr && P.length > 2) {   // carry it on past the wall to where it would land
+      const c = land, b = P[P.indexOf(c) - 1], dt = c.t - b.t;
+      if (dt > 0) { const vx = (c.at.x - b.at.x) / dt, vy = (c.at.y - b.at.y) / dt, vz = (c.at.z - b.at.z) / dt + g * dt / 2;
+        const T = (-vz - Math.sqrt(vz * vz - 2 * g * c.at.z)) / g;
+        if (T > 0 && isFinite(T)) { at = { x: c.at.x + vx * T, y: c.at.y + vy * T, z: 0 }; t = c.t + T; proj = true; if (vz > 0) peak = Math.max(peak, c.at.z + vz * vz / (-2 * g)); } }
+    }
+    const ft = Math.round(Math.hypot(at.x, at.y)), kind = hr ? "hr" : wall && !land ? "wall" : la < 10 ? "gb" : la < 30 ? "ld" : la < 55 || ft >= 180 ? "fb" : "pu";
+    const scale = Math.sqrt((-g * 1e6) / G_REAL);
+    return { ck: Math.round(e.clock || 0), n: String((e.batter && e.batter.name) || ""), side: e.top ? 0 : 1, h: typeof e.halfLabel === "function" ? e.halfLabel() : "",
+      hr, foul, kind, ft, proj, mph: Math.round(Math.hypot(s.x, s.y, s.z) * 1000 * FL_MPH), la: Math.round(la), spray: Math.round(spray), dir: flDir(spray, ft),
+      peak: Math.round(peak), hang: Math.round(t / 1000 * scale * 10) / 10, tl: Math.round(t), park: (e.park && e.park.id) || 0 };
+  }
+  function flPost(F) {
+    F.seq = ++flSeq; F.at = Date.now();
+    try { document.documentElement.dataset.sbxFlight = JSON.stringify(F); } catch (_) {}
+    try { document.dispatchEvent(new CustomEvent("sbx-gc-flight", { detail: JSON.stringify(F) })); } catch (_) {}
+  }
+  function flHook(e) {
+    try {
+      let cur = e.hit;
+      Object.defineProperty(e, "hit", { configurable: true, enumerable: true, get: () => cur, set(v) {
+        cur = v;
+        try {
+          if (!v || e.mode !== "watch") return;
+          const now = Date.now(); flBulk = now - flLastSet < 600 ? now : flBulk; flLastSet = now;   // fast-forward (catch-up, a jump) plays many hits at once
+          const F = flMeasure(v, e); if (!F) return;
+          const k = F.ck + "|" + F.n + "|" + F.ft; if (!flKeys.has(k)) { flKeys.add(k); flights.push(F); if (flights.length > 600) flights.shift(); }
+          if (flPend && flPend.v !== v && !flPend.bulk && now - flPend.t0 >= 600) flPost(flPend.F);
+          flPend = { v, F, t0: now, bulk: now - flBulk < 1500 };
+        } catch (_) {}
+      } });
+    } catch (_) {}
+  }
+  // post each ball when it comes down (or when the next pitch starts), not when it's hit: no spoilers
+  setInterval(() => {
+    try {
+      const P = flPend; if (!P || !E || Date.now() - P.t0 < 650) return;
+      const bt = typeof E.ballTime === "number" ? E.ballTime : -1, gone = E.hit !== P.v;
+      if (gone || bt >= Math.min(P.F.tl, P.v.path && P.v.path.totalTime || P.F.tl) - 30 || Date.now() - P.t0 > 12000) { flPend = null; if (!P.bulk && Date.now() - P.t0 < 15000) flPost(P.F); }
+    } catch (_) {}
+  }, 150);
   const gemRead = () => {
     try {
       const all = E && E.events && typeof E.events.all === "function" ? E.events.all() : [];
@@ -53,7 +123,7 @@
     const e = E || {};
     let out;
     try {
-      out = { gen, from: from > lines.length ? 0 : from, n: lines.length, lines: lines.slice(from > lines.length ? 0 : from), gems: [...gems.values()],
+      out = { gen, from: from > lines.length ? 0 : from, n: lines.length, lines: lines.slice(from > lines.length ? 0 : from), gems: [...gems.values()], fl: flights.slice(-300),
         clock: Math.round(e.clock || 0), sc: Array.isArray(e.score) ? e.score.slice(0, 2) : null, inn: e.inning || 0, top: !!e.top, outs: e.bso ? e.bso.out : 0,
         bases: Array.isArray(e.bases) ? e.bases.map(Boolean) : null, over: !!e.gameOver, mode: e.mode || "", hooked: !!(E && E.__sbxGc), seekable: !!document.getElementById("rv-scrub") };
     } catch (_) { out = { from: 0, n: 0, lines: [], gems: [], clock: 0 }; }

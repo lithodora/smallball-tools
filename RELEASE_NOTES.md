@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.205.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.205.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.205.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.205.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.206.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.206.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.206.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.206.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📏 Ball flight) · Club Kit 1.206.0
+
+- 📏 **How far, how hard, how high:** watching a game, a pop-up over the park shows each ball in play when it comes down: distance, exit speed and launch angle, and for homers (in gold) how high it went and how long it hung in the air. A homer's distance is where it would have landed past the wall, like MLB's. Distance, height and angle are SmallBall's own numbers; speed and hang time are put in real-life terms, because SmallBall plays a ball's flight much faster than real life.
+- 🎛 **Game Center:** each big hit shows its distance and speed, and 📈 This game gets 📏 Ball flight (longest homer, hardest hit, highest fly).
+- 📺 **SBSN Community Channel:** the same pop-up over the channel's park, and the gold home run lines in ⚾ Game chat say how far it went.
+- 🛠 Game Center now counts SmallBall's newer "… homers (2 runs)" lines as home runs.
+- Switch: ⚙ → 📺 Game player → Ball flight. Computers and iPad.
 
 ## December 15, 2026 (📈 Win chance + 🔊 sound on the channel) · Club Kit 1.205.0
 
