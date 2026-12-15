@@ -503,13 +503,27 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         bs[1].onclick = function () { box.hidden = true; box.innerHTML = ''; };
         bs[0].onclick = function () {
           var er = box.querySelector('.err'); er.textContent = ''; busy(bs[0], true);
+          // ⏳ The Hill can take up to a minute when its 1-minute check is running (Slip, Dec 14: "just gets stuck charging").
+          // Say so after a few seconds, and if the answer never comes, look for the charge on the board instead of spinning forever.
+          var done = false, mine = a.getAttribute('data-me'), t0 = Date.now();
+          var slow = setTimeout(function () { if (!done) er.innerHTML = '<span class="muted">⏳ The Hill is busy. This can take up to a minute; keep this open.</span>'; }, 6000);
+          var finish = function () { done = true; clearTimeout(slow); clearTimeout(cap); busy(bs[0], false); er.textContent = ''; };
+          var lookup = function () {
+            finish(); HBat = 0;
+            fetch('../hill/board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (H) {
+              var c = null; hillViews(H || {}).forEach(function (v) { (v.charges || []).forEach(function (x) { if (String(x.chId) === String(mine) && Date.parse(x.created) > t0 - 120000) c = x; }); });
+              if (c) { box.innerHTML = '<div class="hm">✅ Your charge is in: ' + esc(c.ch) + ' vs ' + esc(c.df) + '.</div>' + (c.dfId ? '<div class="row" style="margin-top:6px"><a class="play" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(mine) + '#/team/' + encodeURIComponent(c.dfId) + '" target="_blank" rel="noopener">▶ Start the game</a></div><div class="muted" style="font-size:13px;margin-top:4px">Opens SmallBall as your club with your opponent ready. Start a BigLeague game as the visitor; you press Play.</div>' : ''); return; }
+              er.textContent = 'The Hill is still working on it. Check the Hill feed in Discord or tap ↻ in a minute before charging again; it may already be in.';
+            });
+          };
+          var cap = setTimeout(function () { if (!done) lookup(); }, 75000);
           fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hcharge', email: ME.e, k: ME.k, opp: a.getAttribute('data-hc'), club: a.getAttribute('data-me') }) })
             .then(function (r) { return r.json(); }).then(function (o) {
-              busy(bs[0], false);
+              if (done) return; finish();
               if (o && o.ok) { HBat = 0; box.innerHTML = '<div class="hm">' + esc(String(o.content || '✅ Charged.').split('\n')[0].replace(/\*\*/g, '')) + '</div>' + (o.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(o.play) + '" target="_blank" rel="noopener">▶ Start the game</a></div><div class="muted" style="font-size:13px;margin-top:4px">Opens SmallBall as your club with your opponent ready. Start a BigLeague game as the visitor; you press Play.</div>' : ''); return; }
               if (o && o.form) { box.innerHTML = '<div class="hm">' + esc(o.content) + '</div><div class="row" style="margin-top:6px"><a class="go2" href="' + esc(form) + '" target="_blank" rel="noopener">Open the Master Form ›</a></div>'; return; }
               er.textContent = String((o && (o.content || o.error)) || 'That didn\'t work. Try again.').replace(/\*\*/g, '');
-            }).catch(function () { busy(bs[0], false); er.textContent = 'Couldn\'t reach the Hill. Try again in a minute.'; });
+            }).catch(function () { if (!done) lookup(); });
         };
       };
     });
