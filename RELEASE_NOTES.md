@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📋 **Master Team List fix:** the 🏋️ Train button was cut off on the right; ▶ Play and 🏋️ Train now stack and long club names wrap, so the table fits. Club Kit 1.223.3.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
 - 📌 Widget fix: the Parameter now reaches the widget (copy the widget script from SB Alerts and paste it into Scriptable once more), and stacked widgets load faster (they share one fetch and load everything at once).
 - 🧭 Widget: new `menu` Parameter turns a large (16 icons) or medium (8 icons) widget into a SmallBall menu where each icon opens its own spot; SB Alerts now has a step-by-step Smart Stack guide with every Parameter word.
