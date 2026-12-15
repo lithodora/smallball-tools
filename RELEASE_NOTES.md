@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧹 The Live Hold the Hill Leaderboard no longer shows the 📺 Latest from SBSN box (Hill Report and recaps): it was too much and out of date. Tournament bracket pages keep theirs.
 - 🎫 **Your main club pays too** (HoldTheHill.gs 4.09): while you have Extra Hill Clubs, 25% of what your main Hold the Hill club earns in Hill games and bounties (50% with two extras) is shared across the other owners. Homegrown clubs, streak pay and tournament winnings aren't taxed.
 - 🎫 **Extra Hill Clubs last one season** (HoldTheHill.gs 4.08): a slot is good for the season it's bought in. When the next season opens, extra clubs step off Hold the Hill and unused slots lapse; buy again to bring a club back at the bottom. (A club holding the mound stays until it loses it.)
 - 📱 **SmallBall.Club menu on phones:** one row you swipe sideways instead of four rows, with a gold › button, a gold scroll bar and a first-visit slide. Computers and iPads unchanged.
