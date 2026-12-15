@@ -9,12 +9,16 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.11 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.12 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 **The Holiday Ladder** (HoldTheHill.gs 4.12): a special ladder between seasons, from Season 1's final buzzer (Sun Dec 20, 11:59 PM Mountain) to midnight ET on Dec 31. Fresh climb, a new twist every day (double pay, longer reach, a fast mound, half-price shop…), and its own holiday items (the same powers in holiday wrapping) with one of each for everyone to start. Season 1 items are saved and come back in Season 2. It doesn't count as a season.
+- ⛰️ **Season 2 starts right after the Holiday Ladder** (HoldTheHill.gs 4.12), in the Holiday Ladder's final order; newcomers join at the bottom.
+- 🏛️ **No more Rafters** (HoldTheHill.gs 4.12): the club that ends a season as the Ace stays on the Hill.
+- 👥 **One club per owner at every season change** (HoldTheHill.gs 4.12): owners with a homegrown second club keep the Ace, or else their higher club. Any Farm club can still be called up during the season, second clubs included (no more 4★ start rule).
 
 ## December 15, 2026 (Tournament Central 3.87 · Hold the Hill 4.11)
 - 🗞 **The Lockout League Round-Up** (Tournament Central 3.87): each game day's league email is now a newspaper like the Morning Round-Up: the league's biggest result from yesterday, your team (series score, yesterday, today's games with ▶ Play, your squad), every series around the league, the stars of yesterday and your division's standings.

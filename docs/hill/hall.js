@@ -2,7 +2,7 @@
    Adds two tabs and a floating gold 🏛️ Hall of Fame button. Everything runs off the board data:
    - Hall of Fame: seasons listed in hall.json are enshrined for good. The season being played shows as a
      PROJECTED plaque ("if the season ended right now"), with the award race as medals.
-   - Coming soon: teasers for the Holiday Tree (Dec 24 – Jan 1), Season 2 (the classic Hill, no theme: Slip, Dec 15) and the themed special ladders between seasons (🏈 Super Bowl week, …).
+   - Coming soon: the Holiday Ladder (Dec 20 – midnight ET Dec 31, twists match HOLIDAY_TWISTS_ in HoldTheHill.gs), Season 2 (the classic Hill, no theme: Slip, Dec 15) and the themed special ladders between seasons (🏈 Super Bowl week, …).
    Cosmetic only: nothing here changes the Sheet or the Hill script. */
 // 👤 Club ID instead of the SmallBall club name when the Hill page knows it (Slip, Dec 8).
 var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x.club) || ''; };
@@ -10,7 +10,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
   'use strict';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HALL = { seasons: [] };
-  var TREE_ON = Date.parse('2026-12-24T07:00:00Z'), BALL = Date.parse('2027-01-01T07:00:00Z'), TREE_OFF = Date.parse('2027-01-02T07:00:00Z');
+  var TREE_ON = Date.parse('2026-12-21T06:59:00Z'), BALL = Date.parse('2027-01-01T05:00:00Z'), TREE_OFF = Date.parse('2027-01-02T05:00:00Z'), DAY0 = Date.parse('2026-12-21T05:00:00Z');   // 🎄 Season 1's buzzer (Dec 20, 11:59 PM MT) → midnight ET Dec 31; twists by ET day
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function D() { return window.__D || {}; }
   function link(id) { return id ? ' · <a class="cid" href="https://play.smallball.com/#/team/' + esc(id) + '" target="_blank" rel="noopener">ID ' + esc(id) + '</a>' : ''; }
@@ -137,7 +137,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
       }).join('') + '</div>';
     }
     h += '<h2 class="bb">🪧 Empty pedestals</h2><div class="peds">'
-      + '<div class="ped"><div class="ic">🎄</div><div class="bb">Holiday Tree Star</div><small>Top of the Tree at the ball drop · Dec 31</small><div class="yn">your name here</div></div>'
+      + '<div class="ped"><div class="ic">🎄</div><div class="bb">Holiday Ladder champ</div><small>On the mound at midnight ET · Dec 31</small><div class="yn">your name here</div></div>'
       + '<div class="ped"><div class="ic">♠️</div><div class="bb">Season 2 Ace</div><small>The classic Hill · January</small><div class="yn">your name here</div></div>'
       + '<div class="ped"><div class="ic">🏈</div><div class="bb">Super Bowl Ladder</div><small>Super Bowl week · February</small><div class="yn">your name here</div></div>'
       + '<div class="ped"><div class="ic">🧢</div><div class="bb">Bleacher Vote</div><small>Every season · the players pick</small><div class="yn">your name here</div></div></div></div>';
@@ -161,23 +161,26 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     g += '<g class="bobx"><circle cx="194" cy="74" r="28" fill="#c98b4b"/><path d="M168 62q-14 24 0 36 4-20 6-32zM220 62q14 24 0 36-4-20-6-32z" fill="#7a4a22"/><ellipse cx="194" cy="88" rx="13" ry="10" fill="#e7c08f"/><circle cx="194" cy="81" r="5" fill="#222"/><circle cx="184" cy="68" r="3.5" fill="#222"/><circle cx="204" cy="68" r="3.5" fill="#222"/><path d="M174 48l10-13 10 12 10-12 10 13z" fill="#ffd166"/></g>';
     return g + '<rect y="256" width="400" height="24" fill="rgba(255,255,255,.08)"/></svg>';
   }
-  var NIGHTS = [
-    ['Dec 24', '🤫 Silent Night', 'No items. No trash talk. The bot only posts 🤫 for the night.'],
-    ['Dec 25', '🧦 Stocking Stuffers', 'Everyone wakes up to a free random item. One stocking has a 🪨 Lump of Coal in it.'],
-    ['Dec 26', '🥊 Boxing Day', 'Brass Knuckles half off. Any title win by 3+ is a knockout.'],
-    ['Dec 27', '❄️ Snow Day', 'The whole top 5 can charge the Star, all day.'],
-    ['Dec 28', '🐘 White Elephant', 'Before any charge you can swap one of your items for a random item from the shop. No take-backs.'],
-    ['Dec 29', '📜 Naughty List', 'The Star wears a bounty that grows 25 BB every hour nobody charges.'],
-    ['Dec 30', '🙃 Upside-Down Tree', 'For 6 hours the ladder flips: the bottom club gets a title shot and #1 waits in line.'],
-    ['Dec 31', '🪩 Ball Drop', 'A new title shot every 2 hours. Whoever is the Star at midnight takes the Holiday Crown.'],
-    ['Jan 1', '🥴 Hangover Classic', 'Any loss from the tree can be replayed once. Winner takes 50 BB off the other.']];
-  var XITEMS = [
-    ['🪨 Lump of Coal', 'Throw it at any club: their next win pays zero Brawl Bucks.'],
-    ['🛷 Sleigh Ride', 'Charge 2 extra spots up. Lose, and you sled straight to the bottom.'],
-    ['🦌 Rudolph', 'One charge during quiet hours. He lights the way.'],
-    ['🍪 Milk & Cookies', 'Leave them for the Star: their Brass Knuckles don\'t count on your charge.'],
-    ['🎁 Re-gift', 'Lose at the Star and the slide goes to a random club instead of you.'],
-    ['🔔 Jingle Bell', 'Ring a 20-minute mini Bell. Anyone can charge the Star while it jingles.']];
+  var NIGHTS = [   // must match HOLIDAY_TWISTS_ in HoldTheHill.gs (ET days)
+    ['Dec 21', '🎄 Tree Lighting', 'Every Hill game pays double Brawl Bucks.'],
+    ['Dec 22', '🦌 Reindeer Games', 'Reach one extra spot up the ladder.'],
+    ['Dec 23', '🔔 Silver Bells', 'The mound opens fast: a new spot every hour.'],
+    ['Dec 24', '🎅 Christmas Eve', 'Lose a ladder charge and you drop just 1 spot.'],
+    ['Dec 25', '🎁 Christmas Day', 'Double Brawl Bucks and a half-price shop.'],
+    ['Dec 26', '🥊 Boxing Day', 'No rematch wait: run it back right away.'],
+    ['Dec 27', '🍪 Cookie Day', 'Double 🔥 Hill streak pay.'],
+    ['Dec 28', '🛷 Sledding Hill', 'Reach two extra spots up.'],
+    ['Dec 29', '☕ Cocoa Break', 'Lose at the Ace and only drop to #3, no recovery wait.'],
+    ['Dec 30', '🛍️ After-Christmas Sale', 'Everything in the shop is half price.'],
+    ['Dec 31', '🪩 Ball Drop', 'The mound opens wide and games pay double. On the mound at midnight ET wins.']];
+  var XITEMS = [   // the same powers as the regular items, in holiday wrapping; everyone starts with one of each
+    ['🥜 Nutcracker', 'Brass Knuckles: the next challenger needs 1 more run.'],
+    ['❄️ Snow Plow', 'Margin Eraser: win your charge by any amount.'],
+    ['🛷 Sleigh Ride', 'Ladder Jump: charge one spot further.'],
+    ['🦌 Reindeer Express', 'Ladder Jump+: one spot further, and any win will do.'],
+    ['🎁 Re-gift', 'Mulligan: a loss at the Ace doesn\'t count.'],
+    ['📜 Naughty List', 'Bounty Hunter: take the hill and collect a bounty.'],
+    ['🧣 Cozy Scarf', 'Rain Delay: saves your 🔥 streak once.']];
   var DITEMS = [
     ['🦴 Spiked Collar', 'Brass Knuckles in a dog collar: the challenger needs 1 more run.'],
     ['🙏 Hail Mary', 'Charge the Top Dog from ANY spot. Win by 6+ and it\'s yours. Miss and you owe the Top Dog 100 BB.'],
@@ -195,14 +198,14 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
   var LATER = [['#013369', '🏈 The Super Bowl Ladder', 'SUPER BOWL WEEK · FEB 2027', 'A one-week special ladder between seasons, crowned on Super Bowl Sunday (Feb 14).'], ['#f77f00', '🏀 King of the Court', 'MARCH MADNESS', 'The last week turns into an 8-club March Madness bracket.'], ['#0b6e4f', '⛳ The Green Jacket', 'MASTERS WEEK', 'Handicap strokes: lower clubs start with free runs.'], ['#7b2cbf', '🤼 Royal Rumble', 'ONE WILD WEEKEND', 'A new club enters every 90 minutes. Last one standing.'], ['#c1121f', '🌹 Run for the Roses', 'DERBY DAY', 'The ladder is the field. Exacta bets at post time.'], ['#ff6d00', '🎃 Haunted Hill', 'OCTOBER', 'Inactive clubs come back as ghosts and haunt charges.'], ['#219ebc', '🏰 Sandcastle', 'SUMMER', 'High tide washes the no-shows down a spot every night.']];
   function cards(a, nowIdx) { return '<div class="wk">' + a.map(function (x, i) { return '<div' + (i === nowIdx ? ' class="now"' : '') + '>' + (x.length > 2 ? '<small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b>' + esc(x[2]) : '<b>' + esc(x[0]) + '</b>' + esc(x[1])) + '</div>'; }).join('') + '</div>'; }
   function soonHTML() {
-    var now = Date.now(), on = now >= TREE_ON && now < TREE_OFF ? Math.floor((now - TREE_ON) / 864e5) : -1;
-    return '<div class="soon"><h2 class="bb">🎄 Up next: the Hill goes holiday</h2><p class="lede">Season 1 is just the warm-up. First the holiday ladder lights up on <b>Christmas Eve</b>, then Season 2 (the classic Hill) kicks off in January. Here\'s the sneak peek.</p>'
-      + '<div class="tz xmas" id="tz-xmas"><div class="row2"><div><div class="hype">🔥 COMING SOONEST · THE FIRST HOLIDAY LADDER IN HILL HISTORY</div><div class="kick">DEC 24 – JAN 1 · 9 NIGHTS OF CHAOS</div><h3>Top of the Tree</h3>'
-      + '<p>Season 1\'s final buzzer sounds the night of Dec 23. A few minutes later the lights come on and the whole ladder turns into a tree. The Ace becomes the <b>⭐ Star</b>, everyone else hangs as an ornament, and every night brings a brand-new twist.</p>'
-      + '<div class="perks"><span>👑 The first-ever <b>Holiday Crown</b></span><span>🏛️ A <b>Hall of Fame</b> plaque</span><span>🎁 Secret Santa <b>+100 BB</b></span><span>🪩 Winner decided at the <b>ball drop</b></span></div>'
+    var now = Date.now(), on = now >= TREE_ON && now < BALL ? Math.floor((now - DAY0) / 864e5) : -1;
+    return '<div class="soon"><h2 class="bb">🎄 Up next: the Hill goes holiday</h2><p class="lede">Season 1 is just the warm-up. First the Holiday Ladder lights up the moment Season 1 ends (<b>Dec 20</b>), then Season 2 (the classic Hill) kicks off in January. Here\'s the sneak peek.</p>'
+      + '<div class="tz xmas" id="tz-xmas"><div class="row2"><div><div class="hype">🔥 COMING SOONEST · THE FIRST HOLIDAY LADDER IN HILL HISTORY</div><div class="kick">DEC 20 – MIDNIGHT ET DEC 31 · A TWIST EVERY DAY</div><h3>The Holiday Ladder</h3>'
+      + '<p>Season 1\'s final buzzer sounds Sunday night, Dec 20 (11:59 PM Mountain). Right after, the Holiday Ladder opens: a fresh climb in sign-up order, a new twist every day, and a stocking full of holiday items for everyone. It\'s its own little season between seasons, and its final order is where <b>Season 2</b> starts.</p>'
+      + '<div class="perks"><span>🎁 <b>One of each holiday item</b> to start</span><span>🧳 Your regular items are <b>saved for Season 2</b></span><span>🪜 The final order <b>starts Season 2</b></span><span>🪩 Winner decided at the <b>ball drop</b> (midnight ET)</span></div>'
       + '<div class="kick" id="xk">' + (now < TREE_ON ? 'THE TREE LIGHTS UP IN' : now < BALL ? 'BALL DROP IN' : 'HAPPY NEW YEAR') + '</div><div class="clk" id="xc"></div></div><div>' + treeSVG() + '</div></div>'
-      + '<h4>Nine nights, nine twists</h4>' + cards(NIGHTS, on) + '<h4>🎅 Holiday shop</h4>' + cards(XITEMS)
-      + '<h4>🎁 Secret Santa</h4><p style="margin:4px 0 0">Every club draws a secret target on Christmas Eve. Beat yours any night of the tree for a 100 BB gift.</p></div>'
+      + '<h4>A twist every day</h4>' + cards(NIGHTS, on) + '<h4>🎅 Holiday items</h4>' + cards(XITEMS)
+      + '<p style="margin:8px 0 0">👥 Every season change is back to <b>one club per owner</b> on Hold the Hill (homegrown clubs too). Newcomers join at the bottom.</p></div>'
       + '<h2 class="bb">⛰️ Then: Season 2 kicks off</h2>'
       + '<div class="tz dog"><div><div class="kick">SEASON 2 · JANUARY · THE CLASSIC HILL</div><h3>Back to the Hill</h3>'
       + '<p>No costume this time: Season 2 is the Hill you know. The Ace, the climb, the Bell, the shop and the sportsbook. Themes live in the <b>special ladders between seasons</b> (🎄 the holiday now, 🏈 Super Bowl week next).</p></div></div>'
