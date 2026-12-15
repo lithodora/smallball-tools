@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.12 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.13 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⛰️ **Season 2 ends Sun Feb 7, 11:59 PM Mountain** (HoldTheHill.gs 4.13), the night before Super Bowl week.
 - 🎄 **The Holiday Ladder** (HoldTheHill.gs 4.12): a special ladder between seasons, from Season 1's final buzzer (Sun Dec 20, 11:59 PM Mountain) to midnight ET on Dec 31. Fresh climb, a new twist every day (double pay, longer reach, a fast mound, half-price shop…), and its own holiday items (the same powers in holiday wrapping) with one of each for everyone to start. Season 1 items are saved and come back in Season 2. It doesn't count as a season.
 - ⛰️ **Season 2 starts right after the Holiday Ladder** (HoldTheHill.gs 4.12), in the Holiday Ladder's final order; newcomers join at the bottom.
 - 🏛️ **No more Rafters** (HoldTheHill.gs 4.12): the club that ends a season as the Ace stays on the Hill.

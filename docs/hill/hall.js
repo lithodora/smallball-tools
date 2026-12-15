@@ -207,7 +207,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
       + '<h4>A twist every day</h4>' + cards(NIGHTS, on) + '<h4>🎅 Holiday items</h4>' + cards(XITEMS)
       + '<p style="margin:8px 0 0">👥 Every season change is back to <b>one club per owner</b> on Hold the Hill (homegrown clubs too). Newcomers join at the bottom.</p></div>'
       + '<h2 class="bb">⛰️ Then: Season 2 kicks off</h2>'
-      + '<div class="tz dog"><div><div class="kick">SEASON 2 · JANUARY · THE CLASSIC HILL</div><h3>Back to the Hill</h3>'
+      + '<div class="tz dog"><div><div class="kick">SEASON 2 · JAN 1 – FEB 7 · THE CLASSIC HILL</div><h3>Back to the Hill</h3>'
       + '<p>No costume this time: Season 2 is the Hill you know. The Ace, the climb, the Bell, the shop and the sportsbook. Themes live in the <b>special ladders between seasons</b> (🎄 the holiday now, 🏈 Super Bowl week next).</p></div></div>'
       + '<h2 class="bb">👀 Special ladders between seasons…</h2><div class="later">' + LATER.map(function (x) { return '<div style="--c:' + x[0] + '"><small>' + esc(x[2]) + '</small><b>' + esc(x[1]) + '</b>' + esc(x[3]) + '</div>'; }).join('') + '</div>'
       + '<div class="fine">Previews. Every rule and item here is subject to change, and to the commish\'s sense of humor. Got a wacky idea? Pitch it in the Hill Discord.</div></div>';
