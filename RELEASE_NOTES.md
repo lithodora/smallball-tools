@@ -9,13 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.85 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.04 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.05 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎫 **Extra Hill Clubs are heavy** (HoldTheHill.gs 4.05): an extra club charges only the club right above it (one spot at a time, no Ladder Jump) and the Ace only from #1 (no open mound, Bell or Golden Knuckles). Who can I charge? and the Discord Charge buttons show only what it can charge.
 - 🎫 **Extra Hill Club tax** (HoldTheHill.gs 4.04): 75% of the Brawl Bucks an extra club earns (game pay, bounties) is taken and shared evenly across every other owner on Hold the Hill. Your first club and homegrown clubs up from the Farm aren't taxed. The result post says when a tax was shared.
 
 ## December 15, 2026 (Club Kit 1.225.0 · Tournament Central 3.85)
