@@ -199,7 +199,8 @@ export default {
         if (!opts.length) return json({ type: 4, data: { flags: EPHEMERAL, content: id === 'hbet:poth' ? 'That prop has closed. Press the `🎰 Bet` button for what\'s open now.' : '🎰 No bets open right now. Check back when the next fight starts.' } });
         opts = opts.slice(0, 25);
         return json({ type: 4, data: { flags: EPHEMERAL, content: '🎰 **Pick your bet**' + (all.length > 25 ? ' (first 25; `/bet` searches them all)' : ''),
-          components: [{ type: 1, components: [{ type: 3, custom_id: 'hbs', placeholder: 'Choose a bet…', options: opts.map((l) => ({ label: cut(l), value: cut(l) })) }] }] } });
+          components: [{ type: 1, components: [{ type: 3, custom_id: 'hbs', placeholder: 'Choose a bet…', options: opts.map((l) => ({ label: cut(l), value: cut(l) })) }] },
+            { type: 1, components: [{ type: 2, style: 5, label: '🎰 Every bet, one tap: Bet Board', url: 'https://smallball.club/hill/bets/' }] }] } });   // Slip, Dec 15: link the Bet Board wherever betting is
       }
       if (id === 'hbs') {   // chose a bet → the stake box (the pick rides in the box's id)
         const pick = String((i.data.values || [])[0] || '');
@@ -207,7 +208,8 @@ export default {
           box('stake', 'Brawl Bucks (0 or blank = free bet)', { max_length: 6, placeholder: 'e.g. 50' })] } });
       }
       if (id === 'hshop') return json({ type: 4, data: { flags: EPHEMERAL, content: '🛒 **Brawl Bucks shop**',
-        components: [{ type: 1, components: [{ type: 3, custom_id: 'hss', placeholder: 'Buy an item…', options: SHOP_CHOICES.map((c) => ({ label: c.name, value: c.value })) }] }] } });
+        components: [{ type: 1, components: [{ type: 3, custom_id: 'hss', placeholder: 'Buy an item…', options: SHOP_CHOICES.map((c) => ({ label: c.name, value: c.value })) }] },
+          { type: 1, components: [{ type: 2, style: 5, label: '🛒 Hill Shop', url: 'https://smallball.club/hill/shop/' }, { type: 2, style: 5, label: '🎰 Need more? Bet Board', url: 'https://smallball.club/hill/bets/' }] }] } });
       if (id === 'hss') {
         ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'item', item: String((i.data.values || [])[0] || '') })));
         return json({ type: 6 });
