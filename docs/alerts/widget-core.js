@@ -115,7 +115,7 @@ function panelMtl(b, D, page) {
   if (fixed && pg >= pages) { txt(b, "You have " + L.length + " clubs, so " + pages + " page" + (pages === 1 ? "" : "s") + " (list1" + (pages > 1 ? " to list" + pages : "") + "). Nothing on page " + (pg + 1) + ". 😎", 12, C.dim, "b"); return; }
   const hd = b.addStack(); txt(hd, L.length + " clubs" + (pages > 1 ? " · page " + (pg + 1) + " of " + pages : ""), 9.5, C.dim, "h"); hd.addSpacer(); txt(hd, "★   BIGLEAGUE   ACTIVE", 8, C.dim, "h");
   L.slice(pg * per, pg * per + per).forEach((t) => {
-    const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link("https://play.smallball.com/?sbx_as=" + t.id);
+    const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link(teamUrl(t.id, true));
     txt(r, t.n || ("Club " + t.id), 11.5, C.text, "b", 1); r.addSpacer(4); txt(r, String(t.id), 8.5, C.dim, "s"); r.addSpacer();
     const st = r.addStack(); st.setPadding(0, 5, 0, 5); st.cornerRadius = 5; st.backgroundColor = new Color("#3a2a00"); txt(st, (t.st || 0) + "★", 9.5, new Color("#ffd75e"), "h");
     r.addSpacer(8); txt(r, t.big ? t.big[1] + "–" + t.big[2] : "—", 10.5, C.text, "h"); r.addSpacer(8); txt(r, ago(t.la || t.lt) || "—", 9.5, C.dim, "b");
@@ -161,19 +161,19 @@ function panelDue(b, D) {
 // mound is open to, the top of the ladder, open charges, the last results, the Farm Ace and the season clock. Pin only.
 function hillRep(H) {
   if (!H || !H.ladder) return null; const A = H.ace || {}, F = (H.farm && H.farm.ace) || null;
-  return { ace: A.name ? { n: A.name, c: A.club, since: Date.parse(A.since) || 0, d: A.rdef || 0, p: A.rpts || 0 } : null, open: H.moundOpenTo || 0, next: Date.parse(H.moundNextAt) || 0,
-    top: H.ladder.slice(0, 5).map((p) => ({ r: p.rank, n: p.name, w: p.w, l: p.l })), ch: (H.charges || []).filter((c) => !/done|played|void|expired/i.test(c.status || "")).slice(0, 3).map((c) => ({ ch: c.ch, df: c.df, t: c.type, s: c.status, by: Date.parse(c.deadline) || 0 })),
+  return { ace: A.name ? { n: A.name, c: A.club, id: A.clubId, since: Date.parse(A.since) || 0, d: A.rdef || 0, p: A.rpts || 0 } : null, open: H.moundOpenTo || 0, next: Date.parse(H.moundNextAt) || 0,
+    top: H.ladder.slice(0, 5).map((p) => ({ r: p.rank, n: p.name, w: p.w, l: p.l, id: p.clubId })), ch: (H.charges || []).filter((c) => !/done|played|void|expired/i.test(c.status || "")).slice(0, 3).map((c) => ({ ch: c.ch, df: c.df, t: c.type, s: c.status, by: Date.parse(c.deadline) || 0 })),
     res: (H.matches || []).slice(0, 3).map((m) => ({ w: m.w, l: m.l, s: m.wr + "–" + m.lr, o: m.outcome, t: m.type })), farm: F && F.name ? { n: F.name, d: F.rdef || 0 } : null, end: Date.parse(H.seasonEnd) || 0, closed: !!H.seasonClosed };
 }
 const since = (t) => { if (!t) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + "m" : m < 48 * 60 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
 function panelHillRep(b, D) {
   const R = D.hr; if (!R) { txt(b, "The Hill board isn't loading right now.", 12, C.dim, "b"); return; }
-  const go = SITE + "hill/", a = b.addStack(); a.backgroundColor = new Color("#3a2a00"); a.cornerRadius = 10; a.setPadding(6, 10, 6, 10); a.centerAlignContent(); a.url = link(go);
+  const go = SITE + "hill/", a = b.addStack(); a.backgroundColor = new Color("#3a2a00"); a.cornerRadius = 10; a.setPadding(6, 10, 6, 10); a.centerAlignContent(); a.url = link(R.ace && R.ace.id ? teamUrl(R.ace.id) : go);
   txt(a, "♠", 18, C.gold, "h"); a.addSpacer(8); const ac = a.addStack(); ac.layoutVertically();
   if (R.ace) { txt(ac, R.ace.n + " holds the Hill", 13, C.text, "h", 1); txt(ac, [R.ace.c, since(R.ace.since), R.ace.d + " defense" + (R.ace.d === 1 ? "" : "s")].filter(Boolean).join(" · "), 10, C.dim, "b", 1); } else txt(ac, "The mound is empty", 13, C.text, "h");
   a.addSpacer(); const mo = a.addStack(); mo.layoutVertically(); txt(mo, "MOUND OPEN TO", 7, C.dim, "h"); txt(mo, R.open <= 1 ? "#1 only" : "top " + R.open, 11, C.dueT, "h"); if (R.next > Date.now()) txt(mo, "wider " + inT(R.next), 8.5, C.dim, "b");
   const cols = b.addStack(); cols.spacing = 10; const L = cols.addStack(); L.layoutVertically(); L.spacing = 2; L.url = link(go); const Rt = cols.addStack(); Rt.layoutVertically(); Rt.spacing = 2; Rt.url = link(go);
-  kicker(L, "Ladder"); R.top.forEach((p) => { const r = L.addStack(); r.centerAlignContent(); txt(r, "#" + p.r, 10.5, C.gold, "h"); r.addSpacer(5); txt(r, p.n, 10.5, C.text, "b", 1); r.addSpacer(); txt(r, p.w + "–" + p.l, 9.5, C.dim, "b"); });
+  kicker(L, "Ladder"); R.top.forEach((p) => { const r = L.addStack(); r.centerAlignContent(); if (p.id) r.url = link(teamUrl(p.id)); txt(r, "#" + p.r, 10.5, C.gold, "h"); r.addSpacer(5); txt(r, p.n, 10.5, C.text, "b", 1); r.addSpacer(); txt(r, p.w + "–" + p.l, 9.5, C.dim, "b"); });
   kicker(Rt, "Latest"); if (!R.res.length) txt(Rt, "No results yet", 10, C.dim, "b");
   R.res.forEach((m) => { txt(Rt, m.w + " def. " + m.l + " " + m.s, 10, C.text, "b", 1); txt(Rt, (m.t === "Title" ? "👑 " : "") + m.o, 8.5, C.dim, "s", 1); });
   if (R.ch.length) { kicker(b, "🥊 Open charges"); R.ch.forEach((c) => { const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link(go); txt(r, c.ch + " → " + c.df, 10.5, C.text, "b", 1); r.addSpacer(); txt(r, c.s || (c.by ? left(c.by) : ""), 9, C.dueT, "b", 1); }); }
@@ -237,8 +237,11 @@ async function bigBuild(w, img, D) {
   pick[1](b, D, mp);
   w.addSpacer(); quick(w); return w;
 }
+// 🔗 Slip, Dec 15: a tap on a team opened SmallBall's home page, not the team. Team links now end in #/team/<id> (the team's own
+// page); for your own clubs ?sbx_as= also switches SmallBall to that club (the Club Kit does that part).
+const teamUrl = (id, mine) => "https://play.smallball.com/" + (mine ? "?sbx_as=" + encodeURIComponent(id) : "") + "#/team/" + encodeURIComponent(id);
 function clubCard(st, q) {
-  const c = st.addStack(); c.backgroundColor = C.row; c.cornerRadius = 8; c.url = appLink(); c.centerAlignContent();
+  const c = st.addStack(); c.backgroundColor = C.row; c.cornerRadius = 8; c.url = q.id ? link(teamUrl(q.id, true)) : appLink(); c.centerAlignContent();
   const bar = c.addStack(); bar.size = new Size(3, 30); bar.backgroundColor = C.gold; bar.cornerRadius = 1.5;
   const in_ = c.addStack(); in_.layoutVertically(); in_.setPadding(4, 7, 4, 8); in_.spacing = 1;
   const t = in_.addStack(); t.centerAlignContent(); const wins = q.res.filter((x) => x.w).length;
