@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.221.0
+// @version      1.221.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.221.0";   // filled in by the build
+  const KIT_VERSION = "1.221.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.221.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar no longer squeezes or jumps around. On narrower windows (or zoomed in) the radio controls sit on a second row."] },
     { v: "1.221.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel mods:</b> 🗑 on a chat line now asks \u201cDelete?\u201d first (click again within 4 s), and on a computer it only shows when you point at the line. Slip can now make someone a 🛡 mod from the 👀 watching list: they can bench, ⭐ super, delete lines and pin, and they drive like a super driver."] },
     { v: "1.220.0", d: "Dec 15", k: "big", items: ["📱 <b>Community Channel on phones and iPads:</b> open the game the channel has on (from anywhere) and the channel bar and chat come up right under the player; when the channel moves on, ▶ Follow takes you along. 💾 The chat\u2019s gold lines and score checks stay through refreshes and new games. 📻 On a computer the radio\u2019s controls (on/off, mute, volume) sit in the channel\u2019s top bar, and if the radio booth leaves, another listener picks up the call within seconds. Score checks now come after the 3rd, 6th and 9th."] },
     { v: "1.219.2", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> ⏭ Next game is now a big gold button in the reactions bar (with the vote count when others are watching)."] },
@@ -13355,6 +13356,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-rg .rv{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.08);border-radius:999px;padding:2px 4px}#sbx-chpage .ch-rg .rv[hidden]{display:none}#sbx-chpage .ch-rg .rv button{all:unset;cursor:pointer;min-width:24px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#e2e8f0;font:800 14px/1 system-ui,sans-serif}#sbx-chpage .ch-rg .rv button:hover{background:rgba(255,255,255,.12)}#sbx-chpage .ch-rg .rv b{font:700 11px/1 system-ui,sans-serif;color:#cbd5e1;min-width:32px;text-align:center}" +
       "#sbx-chpage .ch-rg .bt{font:800 11px/1 system-ui,sans-serif;color:#fecaca;background:rgba(239,68,68,.18);border-radius:999px;padding:5px 8px;white-space:nowrap}#sbx-chpage .ch-rg .bt[hidden]{display:none}" +
       "#sbx-chpage:not(.cw) .ch-top{flex-wrap:nowrap}#sbx-chpage .ch-top [data-n],#sbx-chpage .ch-rg .ch-radio,#sbx-chpage .ch-drv{white-space:nowrap;flex-shrink:0}#sbx-chpage .ch-top [data-n]{flex-shrink:1}#sbx-chpage:not(.cw) .ch-top [data-corner]{flex:none;white-space:nowrap}" +
+      // 🧱 Top bar stacks cleanly (Slip, Dec 15: "the top of the board is resizing and being all weird… We can stack the top… look
+      // good on all size screens… zoom in and out… smooth"): nothing in it squeezes (the hidden title used to shrink into a tall
+      // column, the 👀 count into a dot); wide windows keep one row, narrower windows (or zoomed in) put the radio on a 2nd row.
+      "#sbx-chpage:not(.cw) .ch-top{flex-wrap:wrap;row-gap:8px;min-height:38px}#sbx-chpage .ch-top>*{flex-shrink:0}" +
+      "#sbx-chpage:has(.ch-sbw>.ch-sb:not([hidden])) .ch-top .ch-g{display:none}#sbx-chpage .ch-top .ch-g{flex:1 1 220px;min-width:200px}" +
+      "#sbx-chpage .ch-top [data-n]{flex:0 1 auto;min-width:76px;max-width:360px}#sbx-chpage .ch-top .ch-drv{max-width:320px;overflow:hidden}" +
+      "#sbx-chpage .ch-rg{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}" +
+      "@media (max-width:1515px){#sbx-chpage:not(.cw) .ch-top .ch-rg{flex:1 0 100%;order:5;margin-left:0;justify-content:flex-start}#sbx-chpage:not(.cw) .ch-top [data-corner]{margin-left:auto}}" +
       "body:has(#sbx-chpage:not(.cw)) #sbx-radio-launch,body:has(#sbx-chpage:not(.cw)) #sbx-radio{display:none!important}" +
       "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
       "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
