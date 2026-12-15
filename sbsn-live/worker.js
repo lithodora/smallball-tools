@@ -7,6 +7,12 @@
      GET  /state                         the latest snapshot, or {"live":false} when nothing has come in for 2 minutes
      POST /state  { key, state }         key = the SBSN_KEY secret (the same admin key as the bot's 🔴 Tell the Club Kits)
 
+     GET  /room?v=<viewer>&g=<game>&s=<seq>   📺 Community Channel room (Club Kit 1.204.0+): marks this viewer as watching
+                                         and answers { n: watching now, rx: crowd reactions after seq s, seq, vote, now }
+     POST /room { do:'rx', v, e }        a crowd reaction (one of RX), floats over the park on every open channel
+     POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
+     POST /room { do:'vote', v, for, pick }
+
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
@@ -15,9 +21,65 @@ const STALE = 120 * 1000;       // no update for 2 minutes = off the air
 
 import { DurableObject } from 'cloudflare:workers';
 
+const RX = ['🔥', '😱', '⚾', '👏', '😂', '💪'];
+const VID = /^[a-z0-9]{6,20}$/;
+const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
+
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); }
+  // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
+  // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
+  limit(k, max, ms) {
+    const now = Date.now(), L = (this.lim.get(k) || []).filter((t) => now - t < ms);
+    if (L.length >= max) { this.lim.set(k, L); return false; }
+    L.push(now); this.lim.set(k, L); if (this.lim.size > 5000) this.lim.clear(); return true;
+  }
+  roomOut(since) {
+    const now = Date.now();
+    for (const [k, x] of this.seen) if (now - x > 40000) this.seen.delete(k);
+    this.rx = this.rx.filter((r) => now - r.t < 15000);
+    const vt = this.vote && now < this.vote.ends + 10 * 60000 ? this.vote : null;
+    let vote = null;
+    if (vt) { const c = {}; for (const p of Object.values(vt.by)) c[p] = (c[p] || 0) + 1; vote = { for: vt.for, ends: vt.ends, opts: vt.opts.map((o) => Object.assign({ n: c[o.id] || 0 }, o)) }; }
+    return { n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, now };
+  }
+  async room(req) {
+    const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?';
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    if (req.method === 'GET') {
+      const v = url.searchParams.get('v') || '';
+      if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) this.seen.set(v, now);
+      return J(this.roomOut(Number(url.searchParams.get('s')) || 0));
+    }
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || typeof o !== 'object') return J({ error: 'Bad request.' }, 400);
+    if (o.do === 'rx') {
+      if (!VID.test(o.v || '') || RX.indexOf(o.e) < 0) return J({ error: 'Bad reaction.' }, 400);
+      if (!this.limit('r:' + o.v, 3, 2000) || !this.limit('ri:' + ip, 8, 3000)) return J({ ok: false, slow: true }, 429);
+      this.rx.push({ s: ++this.seq, e: o.e, v: o.v, t: now }); if (this.rx.length > 200) this.rx.splice(0, this.rx.length - 200);
+      return J({ ok: true, seq: this.seq });
+    }
+    if (o.do === 'vote-open') {
+      const f = Number(o.for), opts = (Array.isArray(o.opts) ? o.opts : []).map((x) => ({ id: Number(x && x.id), away: txt(x && x.away, 40), home: txt(x && x.home, 40), tag: txt(x && x.tag, 60) }))
+        .filter((x, i, L) => Number.isInteger(x.id) && x.id >= 1000 && x.id !== f && L.findIndex((y) => y.id === x.id) === i).slice(0, 3);
+      if (!Number.isInteger(f) || f < 1000 || opts.length < 2) return J({ error: 'Bad vote.' }, 400);
+      if (this.vote && this.vote.for === f && now < this.vote.ends) return J({ ok: false, vote: this.roomOut(this.seq).vote });
+      if (!this.limit('vo:' + ip, 6, 3600e3)) return J({ ok: false, slow: true }, 429);
+      this.vote = { for: f, opts, by: {}, ips: {}, at: now, ends: now + 20 * 60000 };
+      return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    if (o.do === 'vote') {
+      const vt = this.vote, pick = Number(o.pick);
+      if (!vt || vt.for !== Number(o.for) || now > vt.ends || !VID.test(o.v || '') || !vt.opts.some((x) => x.id === pick)) return J({ error: 'That vote is closed.' }, 400);
+      const L = vt.ips[ip] || (vt.ips[ip] = []);
+      if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
+      vt.by[o.v] = pick;
+      return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    return J({ error: 'Unknown action.' }, 400);
+  }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/room') return this.room(req);
     if (req.method === 'POST') { this.v = await req.text(); this.at = Date.now(); return new Response('ok'); }
     const fresh = this.v && Date.now() - this.at < STALE;
     return new Response(fresh ? this.v : JSON.stringify({ live: false, at: this.at || 0 }), { headers: { 'content-type': 'application/json' } });
@@ -27,9 +89,9 @@ export class SbsnLive extends DurableObject {
 // pasted straight over the starter without changing any setting.
 export { SbsnLive as MyDurableObject };
 
-function relay(env) {
+function relay(env, name) {
   const ns = env.LIVE || env.MY_DURABLE_OBJECT || Object.values(env).find((v) => v && typeof v.idFromName === 'function');
-  return ns ? ns.get(ns.idFromName('sbsn')) : null;
+  return ns ? ns.get(ns.idFromName(name || 'sbsn')) : null;
 }
 const out = (body, status = 200, extra) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, CORS, extra || {}) });
 
@@ -37,7 +99,13 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname === '/' ) return out({ ok: true, what: 'SBSN live relay', state: '/state' });
+    if (url.pathname === '/' ) return out({ ok: true, what: 'SBSN live relay', state: '/state', room: '/room' });
+    if (url.pathname === '/room') {   // 📺 Community Channel room: never cached (it counts who's watching)
+      const stub = relay(env, 'room'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
+      const r = await stub.fetch('https://relay/room' + url.search, { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 4096) : undefined });
+      return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+    }
     if (url.pathname !== '/state') return out({ error: 'Not found' }, 404);
     const stub = relay(env); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
 

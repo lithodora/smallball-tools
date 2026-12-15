@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.203.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.203.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.203.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.203.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.204.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.204.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.204.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.204.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📺 Watch SmallBall together) · Club Kit 1.204.0
+
+- 📺 **The SBSN Community Channel is a show you watch together now.** 👀 A count of how many are watching sits by the SBSN bug. Tap 🔥 😱 ⚾ 👏 😂 💪 under the park and everyone watching sees it float up. ⛰️ Hill, Farm Hill and title shot games get the same glowing frame as SBSN On Air. Each game opens with a matchup card, an "Up next" slate plays between games, and a ticker under the park scrolls the other live scores and recent finals. Home runs, big double plays and every run drop into ⚾ Game chat as gold lines. From the 8th inning on, 🗳 vote on the next game: the winner goes on when this one ends. Works on phones and iPads too.
 
 ## December 15, 2026 (👆 One-click picks) · Club Kit 1.203.3
 

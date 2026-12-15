@@ -6,6 +6,7 @@ broadcast every few seconds (score bar, line score, box score, open Dinger lines
 
 - `GET /state`: the latest snapshot (cached 2 seconds per Cloudflare location), or `{"live":false}` after 2 quiet minutes.
 - `POST /state` `{ key, state }`: only with the `SBSN_KEY` secret.
+- `GET /room` / `POST /room`: the Club Kit's 📺 Community Channel room (1.204.0+): who's watching, crowd reactions, the next-game vote. Its own Durable Object instance, memory only, never cached.
 - Memory only, no storage. Free plan: Durable Objects (SQLite-backed) are included; one call per update and at most one
   read per Cloudflare location every 2 seconds.
 
