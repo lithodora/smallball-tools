@@ -1,0 +1,190 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<title>Hill Shop · Hold the Hill · SmallBall</title>
+<meta name="description" content="Buy Hold the Hill items with your Brawl Bucks in one tap.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 🛒 Hill Shop (Slip, Dec 15, 2026: "make buying items more like a real shop interface"). Items and prices come from
+     ../board.json; your wallet, bag and Ace prices from the bot (do:'hshop'), and Buy sends do:'hbuy'. Both check the
+     SmallBall alerts sign-in (localStorage sbx-alerts-me, shared with /alerts/ on SmallBall.club), then the Hill runs its
+     normal shop step (Hold the Hill 3.91): balance, Ace price, Golden Knuckles never sold, the 🛒 shop channel post. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+button:disabled{opacity:.6;cursor:progress}
+header{background:#C8102E;padding:16px 18px}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font:400 36px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.back{color:#fff;font-size:14px}
+.wal{background:#0E1B33;border-radius:999px;padding:6px 16px;text-align:right}
+.wal small{display:block;font-size:12px}.wal b{font:400 24px/1 Anton,sans-serif;color:#ffd166}
+main{max-width:1240px;margin:0 auto;padding:18px;display:flex;flex-wrap:wrap;gap:22px}
+aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 6px;font:400 20px/1.1 Anton,sans-serif;color:#fff}
+.muted{color:#9fb0d0;font-size:13px}
+.shop{flex:999 1 560px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;border:1px solid #2a3d66;background:transparent;color:#F4EBD9}
+.tabs button.on{background:#ffd166;border-color:#ffd166;color:#1b1300}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#F4EBD9;color:#0E1B33;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.card .ic{font-size:38px;line-height:1}
+.card .pr{font:400 24px/1 Anton,sans-serif;color:#C8102E;text-align:right}
+.card .pr s{display:block;font:500 12px Oswald,sans-serif;color:#3b4a66}
+.card h3{margin:0;font-size:19px}
+.card .kd{font-size:12px;color:#3b4a66}.card .kd::first-letter{text-transform:uppercase}
+.card p{margin:0;font-size:14px;flex:1}
+.card .hold{font-size:13px;font-weight:600;color:#0E1B33}
+.buy{min-height:46px;border:0;background:#0E1B33;color:#ffd166;border-radius:999px;font-size:16px;font-weight:600}
+.lock{min-height:46px;border:2px dashed #b08a1e;color:#6b5310;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:0 10px}
+.need{font-size:13px;color:#C8102E;text-align:center}
+input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
+.go{min-height:44px;width:100%;border:0;border-radius:999px;background:#ffd166;color:#1b1300;font-weight:600;font-size:15px}
+.err{color:#f87171;font-size:13px;min-height:1em}
+.bag div{display:flex;justify-content:space-between;padding:2px 0}.bag span:last-child{color:#ffd166}
+#sheet{position:fixed;inset:0;background:rgba(5,10,22,.72);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+.sh{background:#F4EBD9;color:#0E1B33;border-radius:18px 18px 0 0;padding:20px 18px 26px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:700px){#sheet{align-items:center}.sh{border-radius:18px}}
+.sh .t{display:flex;gap:12px;align-items:center}.sh .t .ic{font-size:42px}
+.sh h3{margin:0;font:400 26px/1.05 Anton,sans-serif}
+.sum{background:#fff;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.row{display:flex;gap:10px}.row button{min-height:48px;border-radius:999px;font-size:16px;font-weight:600}
+.no{flex:1;border:2px solid #0E1B33;background:transparent;color:#0E1B33}.yes{flex:2;border:0;background:#C8102E;color:#fff}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#4ade80;color:#06260f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:10;font-weight:600;white-space:pre-line}
+#toast.bad{background:#fde68a;color:#3b2a00}#toast[hidden]{display:none}
+#toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
+</style></head><body>
+<header><div class="top">
+  <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><h1>🛒 Hill Shop</h1></div>
+  <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
+</div></header>
+<main>
+  <aside>
+    <div class="box" id="v-in" hidden>
+      <h2>Sign in to buy</h2>
+      <div class="muted">Use the email from the <a href="../../alerts/">SmallBall alerts app</a>. It has to be the Google email you use on the Hill.</div>
+      <div id="s1"><input id="em" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Email"><button class="go" id="b-login">Email me a code</button></div>
+      <div id="s2" hidden><div class="muted">Code sent to <b id="to"></b>.</div><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button class="go" id="b-code">Sign in</button></div>
+      <div class="err" id="e-in"></div>
+      <div class="muted">No alerts account yet? <a href="../../alerts/">Set one up</a> (a minute), then come back.</div>
+    </div>
+    <div class="box" id="v-me" hidden>
+      <h2 id="me-name"></h2>
+      <div class="muted" id="me-club"></div>
+      <div class="bag" id="bag" style="margin-top:8px"></div>
+      <div class="muted" style="margin-top:8px">Pick an item when you charge (alerts app, Discord or the Master Form). 🥊 Brass Knuckles go on by themselves when someone charges you; 🌧️ Rain Delay kicks in on a day you miss.</div>
+      <div class="err" id="e-me"></div>
+      <button class="go" id="b-out" style="background:transparent;color:#9fb0d0;border:1px solid #2a3d66;margin-top:8px">Sign out</button>
+    </div>
+    <div class="box muted" id="rules">Loading the shop…</div>
+  </aside>
+  <section class="shop">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+  <div class="t"><div class="ic" id="sh-ic"></div><div><h3 id="sh-t"></h3><div class="muted" style="color:#3b4a66" id="sh-k"></div></div></div>
+  <div id="sh-w" style="font-size:14px"></div>
+  <div class="sum"><span>Price</span><b id="sh-p"></b><span>Wallet now</span><span id="sh-b"></span><span>After</span><b id="sh-a" style="color:#C8102E"></b></div>
+  <div class="muted" style="color:#3b4a66">Posts in the 🛒 shop channel. No refunds, but an item used on a charge that gets voided comes back.</div>
+  <div class="row"><button class="no" id="sh-no">Not now</button><button class="yes" id="sh-yes" data-busy="Buying…"></button></div>
+</div></div>
+<div id="toast" hidden role="status"><span id="t-txt"></span><button id="t-ok">OK</button></div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
+  var GROUPS = [['all', 'All'], ['charge', 'Charges'], ['ace', 'At the Ace'], ['defense', 'Defense'], ['streak', 'Streak']];
+  var GRP = { eraser: 'charge', jump: 'charge', jumpplus: 'charge', knuckles: 'defense', mulligan: 'ace', bounty: 'ace', rain: 'streak', golden: 'ace' };
+  var GOLD = { k: 'golden', icon: '🥇', name: 'Golden Knuckles', kind: 'title charge', what: 'Earned, never sold: every club promoted from the Farm Hill gets one. Charge the Ace from anywhere, any time, and any win takes the hill' };
+  var B = null, ME = null, MY = null, tab = 'all', pick = null, form = '';
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return Number(x || 0).toLocaleString(); }
+  function plain(s) { return String(s || '').replace(/\*\*|__|`/g, '').replace(/^-# /gm, '').replace(/<@!?\d+>/g, '@member'); }
+  function busy(b, on) { if (!b) return; b.disabled = !!on; if (on) { b.setAttribute('data-was', b.textContent); b.textContent = b.getAttribute('data-busy') || 'Working…'; } else if (b.getAttribute('data-was') != null) { b.textContent = b.getAttribute('data-was'); b.removeAttribute('data-was'); } }
+  function api(body, btn) {
+    busy(btn, true); body.city = 'alerts:';
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+      .then(function (o) { busy(btn, false); return o || { ok: false, error: 'That didn\'t work. Try again.' }; })
+      .catch(function () { busy(btn, false); return { ok: false, error: 'Couldn\'t reach the Hill. Try again in a minute.' }; });
+  }
+  function toast(txt, bad) { $('t-txt').textContent = txt; $('toast').className = bad ? 'bad' : ''; $('toast').hidden = false; }
+  $('t-ok').onclick = function () { $('toast').hidden = true; };
+  function items() { var L = ((B && B.items && B.items.items) || []).slice(); L.push(GOLD); return L; }
+  function mine(k) { var r = MY && (MY.items || []).filter(function (x) { return x.k === k; })[0]; return r || null; }
+  function price(it) { var m = mine(it.k); return m ? m.price : it.price; }
+  function draw() {
+    $('tabs').innerHTML = GROUPS.map(function (g) { return '<button data-g="' + g[0] + '"' + (g[0] === tab ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
+    var open = B && B.items && (!MY || MY.open !== false);
+    if (!open) { $('grid').innerHTML = '<div class="box">The Brawl Bucks shop is closed right now.</div>'; return; }
+    $('grid').innerHTML = items().filter(function (it) { return tab === 'all' || GRP[it.k] === tab; }).map(function (it) {
+      var gold = it.k === 'golden', p = price(it), m = mine(it.k), held = m ? m.n : 0, bal = MY ? MY.bank : null;
+      var foot = gold ? '<div class="lock">Earned on Farm promotion</div>'
+        : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + n(p) + ' BB</button>'
+        : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB</div>'
+        : '<button class="buy" data-k="' + it.k + '">Buy · ' + n(p) + ' BB</button>';
+      return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
+        '<h3>' + esc(it.name) + '</h3><div class="kd">' + esc(it.kind) + '</div><p>' + esc(it.what) + '.</p>' +
+        (MY ? '<div class="hold">You hold ' + held + '</div>' : '') + foot + '</div>';
+    }).join('');
+    $('rules').innerHTML = 'Buy now, hold it, pick it when you charge. One item per side per charge; items used on a voided charge come back. The Ace pays ' + esc((B.items && B.items.aceX) || 2) + '× the price, so stock up on the way up.' +
+      (B.items && B.items.play ? ' Every Hill game pays: +' + esc(B.items.play.played) + ' BB to play, +' + esc(B.items.play.win) + ' to win, +' + esc(B.items.play.charge) + ' for charging.' : '');
+  }
+  function drawMe() {
+    $('v-in').hidden = !!ME; $('v-me').hidden = !ME; $('wal').hidden = !MY;
+    if (!MY) return;
+    $('bal').textContent = n(MY.bank) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    $('me-name').textContent = MY.name || 'You'; $('me-club').textContent = (MY.club || '') + (MY.isAce ? ' · ♠ the Ace' : '');
+    var all = items(), bag = (MY.items || []).filter(function (x) { return x.n > 0; });
+    $('bag').innerHTML = bag.length ? '<div style="font-weight:600;color:#fff"><span>Your bag</span><span></span></div>' + bag.map(function (x) { var it = all.filter(function (i) { return i.k === x.k; })[0] || { icon: '', name: x.k }; return '<div><span>' + esc(it.icon + ' ' + it.name) + '</span><span>' + x.n + '</span></div>'; }).join('') : '<div class="muted">Your bag is empty.</div>';
+  }
+  function loadMe() {
+    if (!ME) { drawMe(); draw(); return; }
+    api({ do: 'hshop', email: ME.e, k: ME.k }).then(function (o) {
+      if (o.ok && o.me) { MY = o.me; $('e-me').textContent = ''; }
+      else { MY = null; $('e-me').innerHTML = o.form ? 'Your alerts email isn\'t the Google email you use on the Hill, so buy on the <a href="' + esc(form) + '" target="_blank" rel="noopener">Master Form</a> for now.' : esc(o.error || 'Sign in again.'); }
+      drawMe(); draw();
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-g]'); if (g) { tab = g.getAttribute('data-g'); draw(); return; }
+    var b = e.target.closest('.buy'); if (!b) return;
+    if (!MY) { $('v-in').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('em').focus(); return; }
+    var it = items().filter(function (i) { return i.k === b.getAttribute('data-k'); })[0]; if (!it) return;
+    pick = it; var p = price(it);
+    $('sh-ic').textContent = it.icon; $('sh-t').textContent = 'Buy ' + it.name + '?'; $('sh-k').textContent = it.kind; $('sh-w').textContent = it.what + '.';
+    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce ? ' (Ace price)' : ''); $('sh-b').textContent = n(MY.bank) + ' BB'; $('sh-a').textContent = n(MY.bank - p) + ' BB';
+    $('sh-yes').textContent = 'Buy for ' + n(p) + ' BB'; $('sheet').hidden = false; $('sh-yes').focus();
+  });
+  $('sh-no').onclick = function () { $('sheet').hidden = true; };
+  $('sheet').onclick = function (e) { if (e.target === this) this.hidden = true; };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('sheet').hidden = true; });
+  $('sh-yes').onclick = function () {
+    var it = pick, btn = this; if (!it || !ME) return;
+    api({ do: 'hbuy', email: ME.e, k: ME.k, item: it.k }, btn).then(function (o) {
+      $('sheet').hidden = true;
+      if (o.ok) { var hd = /Holding (\d+)/.exec(o.content || ''); toast('✅ ' + it.icon + ' ' + it.name + ' is yours.' + (hd ? ' You hold ' + hd[1] + ' now.' : '')); loadMe(); }
+      else toast(plain(o.error || o.content || 'That didn\'t go through.'), true);
+    });
+  };
+  var pend = '';
+  $('b-login').onclick = function () { var em = $('em').value.trim(); if (!em) return; api({ do: 'login', email: em }, this).then(function (o) { if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } pend = em; $('e-in').textContent = ''; $('to').textContent = em; $('s1').hidden = true; $('s2').hidden = false; $('code').focus(); }); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this).then(function (o) { if (!o.ok || !o.k) { $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } loadMe(); }); };
+  $('b-out').onclick = function () { ME = null; MY = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } $('s1').hidden = false; $('s2').hidden = true; drawMe(); draw(); };
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  if (ME && !(ME.e && ME.k)) ME = null;
+  // ?item=eraser (from the Club Kit or a Discord link) opens on that item's group
+  var q = /[?&]item=(\w+)/.exec(location.search); if (q && GRP[q[1]]) tab = GRP[q[1]];
+  drawMe();
+  fetch('../board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { B = d; form = d.formLink || ''; draw(); loadMe(); })
+    .catch(function () { $('rules').textContent = 'Couldn\'t load the shop. Try again in a minute.'; });
+})();
+</script>
+<script src="../../assets/sitebar.js" defer></script>
+</body></html>
