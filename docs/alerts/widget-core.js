@@ -23,13 +23,15 @@ const evShort = (ev) => String(ev || "").replace(/\bSBTC\s+/i, "").replace(/\s+�
 const lineShort = (ln, n) => String(ln || "").replace(/^Your\s+\d+\s+/i, "").replace(/^Your\s+/i, "").split(" · ").slice(0, n || 2).join(" · ");
 
 async function load() {
-  const [due, live] = await Promise.all([call("due"), call("live")]);
+  // ⚡ Slip, Dec 15 ("they're slow to show up"): a Smart Stack runs this once per widget at about the same time, so a fetch made in the
+  // last 3 minutes is shared by all of them, and everything is fetched at once instead of one after another.
+  try { const c = JSON.parse(fm.readString(CACHE)); if (c && c.at && Date.now() - c.at < 3 * 60000 && (!BIG || c.big)) return c; } catch (e) { }
+  const meP = call("me"), clubsP = meP.then((m) => (m && m.ok && m.clubs) || []);
+  const [due, live, Q, extra] = await Promise.all([call("due"), call("live"), quiet(clubsP), BIG ? Promise.all([call("results"), board(), call("ru", "brief"), clubsP.then(mtl)]) : null]);
   if (due && due.ok) {
-    const d = { due: due.due || [], deck: due.deck || [], gm: due.gm || [], live: (live && live.ok && live.live) || [], at: Date.now() };
-    d.quiet = await quiet();
-    if (BIG) { const [res, H, ru] = await Promise.all([call("results"), board(), call("ru", "brief")]);   // 🔄 the large widget's panels
-      const myClubs = (await call("me") || {}).clubs || [];
-      d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, myClubs); d.ru = ru && ru.ok && ru.brief || null; d.mtl = await mtl(myClubs); }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
+    const d = { due: due.due || [], deck: due.deck || [], gm: due.gm || [], live: (live && live.ok && live.live) || [], at: Date.now(), quiet: Q };
+    if (extra) { const [res, H, ru, M] = extra, myClubs = await clubsP;   // 🔄 the large widget's panels
+      d.big = true; d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, myClubs); d.ru = ru && ru.ok && ru.brief || null; d.mtl = M; }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
     fm.writeString(CACHE, JSON.stringify(d)); return d;
   }
   if (due && due.error) return { err: /sign in/i.test(due.error) ? "Sign in again in SB Alerts, then copy a new widget script." : due.error };
@@ -52,8 +54,8 @@ async function last10(id) {
     return { id: id, name: res[0].name || id, res: res.reverse() };   // oldest → newest, newest on the right
   } catch (e) { return null; }
 }
-async function quiet() {
-  const me = await call("me"); const clubs = (me && me.ok && me.clubs) || []; if (!clubs.length) return null;
+async function quiet(clubsP) {
+  const clubs = await clubsP; if (!clubs.length) return null;
   const turn = Math.floor(Date.now() / 6e5), n = Math.min(4, clubs.length), pick = [];
   for (let i = 0; i < n; i++) pick.push(String(clubs[(turn + i) % clubs.length]));
   const out = (await Promise.all(pick.map(last10))).filter(Boolean);
@@ -64,6 +66,8 @@ async function quiet() {
 // styled like the app's cards: ⚡ Due Up (every other turn while something's due), 🥊 Charge the Hill, 📦 Recent scores,
 // ☀ Morning Round-Up front page, 🏟 Your clubs. Quick links stay along the bottom.
 let BIG = false;
+// 📌 The widget's Parameter. Scriptable's args may not reach code the loader runs, so the loader (from Dec 15) hands it over as ARGS.
+const PARAM = () => { for (const A of [typeof ARGS !== "undefined" ? ARGS : null, typeof args !== "undefined" ? args : null, globalThis.args]) { try { if (A && A.widgetParameter) return A.widgetParameter; } catch (e) { } } return ""; };
 async function board() {
   try { const r = new Request("https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main"); r.headers = { Accept: "application/vnd.github.raw+json", "User-Agent": "SB-Widget" }; r.timeoutInterval = 20; return await r.loadJSON(); }
   catch (e) { try { return await new Request(SITE + "hill/board.json").loadJSON(); } catch (x) { return null; } }
@@ -178,7 +182,7 @@ async function bigBuild(w, img, D) {
   // instead each widget can be pinned to one panel with its Parameter (long-press the widget → Edit Widget → Parameter: due, hill,
   // scores, paper, clubs or list). Stack several large widgets in a Smart Stack and swipe between them. No parameter = rotate.
   const PIN = { due: panelDue, hill: panelHill, charge: panelHill, scores: panelRes, results: panelRes, paper: panelRu, roundup: panelRu, ru: panelRu, clubs: panelClubs, list: panelMtl, master: panelMtl, mtl: panelMtl, teams: panelMtl };
-  let want = ""; try { want = String((typeof args !== "undefined" && args.widgetParameter) || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { }
+  let want = ""; try { want = String(PARAM() || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { }
   const pinned = PIN[want] ? P.find((x) => x[1] === PIN[want]) || [{ due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[want], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
   const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = pinned || (due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length]);
   strip(w, img, D); w.addSpacer(6); dots(w, pinned ? 0 : P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);

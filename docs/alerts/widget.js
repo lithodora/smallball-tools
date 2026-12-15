@@ -10,4 +10,4 @@ let code = "";
 try { const r = new Request(CORE + "?t=" + Math.floor(Date.now() / 6e5)); r.timeoutInterval = 20; code = await r.loadString(); if (!/ListWidget/.test(code)) code = ""; else fm.writeString(keep, code); } catch (e) { code = ""; }
 if (!code && fm.fileExists(keep)) code = fm.readString(keep);
 if (!code) { const w = new ListWidget(); w.backgroundColor = new Color("#0e1b33"); const t = w.addText("Can't reach SmallBall.club yet. It will try again soon."); t.textColor = new Color("#f4ebd9"); t.font = Font.boldSystemFont(12); w.refreshAfterDate = new Date(Date.now() + 15 * 60000); if (config.runsInWidget) Script.setWidget(w); else await w.presentSmall(); Script.complete(); }
-else await new (Object.getPrototypeOf(async function () { }).constructor)("ME", "SAFARI", code)(ME, SAFARI);
+else await new (Object.getPrototypeOf(async function () { }).constructor)("ME", "SAFARI", "ARGS", code)(ME, SAFARI, typeof args !== "undefined" ? args : null);
