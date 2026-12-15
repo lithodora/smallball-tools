@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.212.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.212.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.212.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.212.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.213.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.213.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.213.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.213.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -17,6 +17,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (📺 Channel layout) · Club Kit 1.213.0
+
+- 📺 **SBSN Community Channel: nothing covers the field.** Top to bottom: the full-width scoreboard (team names in full, a fixed size so the game box no longer jumps), a strip with the SBSN bug, win chance and the game's tag or ⛰️ Hill tab, the game on its own, the 📻 radio captions bar, then reactions and the scores ticker. The intro and Up next cards now cover the scoreboard, not the game; reactions float up from the reactions bar. 🟣 Twitch is the first chat tab, and ↗ opens Twitch chat in its own window (no "Are you sure?" box there). Phones: the bug, tag and captions sit under the game.
 
 ## December 15, 2026 (📻 One radio call for the channel) · Club Kit 1.212.1
 

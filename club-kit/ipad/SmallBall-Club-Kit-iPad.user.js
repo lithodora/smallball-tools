@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.212.1
+// @version      1.213.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.212.1";   // filled in by the build
+  const KIT_VERSION = "1.213.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.213.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel, new layout: nothing on the field.</b> Full-width scoreboard on top (team names in full, fixed size so the game box never jumps), then a strip with the SBSN bug, win chance and the game\u2019s tag or Hill tab, then the game with nothing over it. Radio captions sit in their own bar under the game, reactions float up from the reactions bar, and the intro and Up next cards cover the scoreboard instead of the game. 🟣 Twitch is the first chat tab, with an ↗ button that opens Twitch chat in its own window."], mob: ["📺 SBSN Community Channel on phones: the SBSN bug, the game\u2019s tag and radio captions moved under the game, off the field."] },
     { v: "1.212.1", d: "Dec 15", k: "big", mob: [], items: ["📻 <b>Everyone hears the same radio on the SBSN Community Channel:</b> the first viewer with SmallBall Radio on is the booth and calls the channel\u2019s game; every other radio says the booth\u2019s lines in its own voices, so the whole room hears one call (captions show it too). If the booth leaves, the next radio takes over; if no lines come for 30 seconds, your radio calls the game itself."] },
     { v: "1.212.0", d: "Dec 15", k: "big", items: ["📻 <b>Shared radio on the SBSN Community Channel (our side):</b> the first viewer with SmallBall Radio on becomes the channel\u2019s booth, and when the radio learns to use it, everyone watching hears the same call. If the booth leaves, the next radio on takes over. New <b>CC</b> captions show the booth\u2019s lines over the crowd for everyone (phones too); tap CC to turn them off."] },
     { v: "1.211.2", d: "Dec 15", k: "small", items: ["⭕ <b>Catch circle in the Deluxe Trainer\u2019s Send bar:</b> pick a man and tap ⭕ Catch circle to send him there with DT\u2019s own Send to. Two to four men play catch: the thrower works on Throwing, the catcher on Catching. The button shows who\u2019s in the circle."], mob: ["⭕ <b>Catch circle in the Deluxe Trainer\u2019s Send row:</b> tap a man, then ⭕ Circle to send him there. Two to four men play catch (Throwing and Catching)."] },
@@ -12597,7 +12598,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           "html,body{background:#000!important;margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important}" +
           // Keep only the line of boxes from <body> down to .stage-wrap (marked by keep() below), so a new wrapper SmallBall
           // adds (Dec 15: .st-crop) can't blank the game the way a fixed class list did.
-          "body{display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important}.sbx-k-off{display:none!important}" +
+          "body{display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important}.sbx-k-off{display:none!important}#sbx-flmsg{display:none!important}" +
           ".sbx-k-up{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;flex:none!important}" +
           ".stage-wrap{margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.stage-wrap>*:not(canvas):not([id^=sbx]):not(#poster):not(#anthem):not(#outcome):not(.sb){display:none!important}" +
           (scale ? "" : '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}');   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
@@ -12712,7 +12713,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     chanPaint();
   }
-  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
+  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
     '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div></div>';
   function chWatchMount() {
     if (!CH_WATCH || !on("sbsnch")) return;
@@ -12726,7 +12727,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       sw.after(el); chWire(el);
     }
     if (el.previousElementSibling !== sw) sw.after(el);
-    if (!sw.querySelector(".sbx-chwbug")) sw.insertAdjacentHTML("beforeend", '<div class="sbx-chwbug" aria-hidden="true"><b>SBSN</b><span>COMMUNITY CHANNEL</span></div>');
+    sw.querySelector(".sbx-chwbug")?.remove();   // 1.213.0: the SBSN bug lives in the strip under the game, not on the park
   }
   if (CH_WATCH) { setInterval(() => { try { chWatchMount(); } catch (_) {} }, 1000); setTimeout(() => { try { chWatchMount(); chTick(); } catch (_) {} }, 800); }
   function chWire(el) {
@@ -12735,7 +12736,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); chat.replaceWith(Object.assign(document.createElement("div"), { className: "ch-lines", innerHTML: "" })); chanPaint(); };
       document.addEventListener("securitypolicyviolation", blocked);
       chat.src = CH_CHAT;
-      el.querySelector(".ch-ch").addEventListener("click", (e) => { const b = e.target.closest("[data-cm]"); if (!b) return; try { localStorage.setItem(CHC_KEY, b.dataset.cm); } catch (_) {} chChatMode(); chChatPoll(true); });
+      el.querySelector(".ch-ch").addEventListener("click", (e) => { if (e.target.closest("[data-pop]")) { window.open("https://www.twitch.tv/popout/smallballsportsnetwork/chat?popout=", "sbsnchat", "width=400,height=680"); return; } const b = e.target.closest("[data-cm]"); if (!b) return; try { localStorage.setItem(CHC_KEY, b.dataset.cm); } catch (_) {} chChatMode(); chChatPoll(true); });
       const of = el.querySelector(".ch-of"), oi = of.querySelector("input");
       for (const ev of ["keydown", "keyup", "keypress"]) oi.addEventListener(ev, (e) => e.stopPropagation());
       of.addEventListener("submit", (e) => { e.preventDefault(); chChatSend(oi); });
@@ -12782,9 +12783,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const wb = document.querySelector(".sbx-chwbug span"), wt = CH.tw ? "LIVE ON TWITCH" : n && !n.live ? "⟲ REPLAY · COMMUNITY CHANNEL" : "COMMUNITY CHANNEL"; if (wb && wb.textContent !== wt) wb.textContent = wt;
         if (n && n.id !== CH_WGID && !CH.go) { CH.go = Date.now() + 4000; CH.sting = CH.go; setTimeout(() => { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} location.replace(chSrc(n) + "&sbch=1"); }, 4000); }
       } else if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else chFrame(v, n, 0);
-        if (!v.querySelector(".ch-vb")) v.insertAdjacentHTML("beforeend", '<div class="ch-vb" aria-hidden="true"><b>SBSN</b><span></span></div><div class="ch-vt" aria-hidden="true"></div>');
-        const vb = v.querySelector(".ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL"; if (vb.innerHTML !== vbt) vb.innerHTML = vbt;
-        const vt = v.querySelector(".ch-vt"), tt = String(n.tag || "").replace(/^[^\w]+/, ""); if (vt.textContent !== tt) vt.textContent = tt; }
+        v.querySelectorAll(":scope > .ch-vb, :scope > .ch-vt").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
+        crLayout(el); const vb = el.querySelector("[data-strip] .ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL"; if (vb && vb.innerHTML !== vbt) vb.innerHTML = vbt; }
       else if (v) { v.querySelector("iframe")?.remove(); v.querySelectorAll(".ch-vb,.ch-vt").forEach((x) => x.remove());  const offTxt = CR.gone && Date.now() - CR.gone < 300000 ? "That's the final! The channel is picking the next game…" : CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…"; if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span></span></div>'); const os = v.querySelector(".ch-off span"); if (os && os.textContent !== offTxt) os.textContent = offTxt; }
       const lines = el.querySelector(".ch-lines");
       if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
@@ -12854,7 +12854,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Game: SmallBall's own Send form inside the channel's game frame). Remembered in localStorage sbx-chan-chat.
   const CHC_KEY = "sbx-chan-chat", CHC = { sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
   // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
-  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "tw" ? v : "gm"; } catch (_) { return "gm"; } };
+  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" ? v : "tw"; } catch (_) { return "tw"; } };   // 🟣 Twitch first (Slip, Dec 15)
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
     const m = chChatCur();
@@ -13097,6 +13097,29 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-radio{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:linear-gradient(135deg,#1e293b,#475569);color:#fff;font:800 14px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}#sbx-chpage .ch-radio:hover{filter:brightness(1.15)}#sbx-chpage .ch-radio[hidden]{display:none}#sbx-chpage .ch-radio.on{background:linear-gradient(135deg,#991b1b,#ef4444)}#sbx-chpage .ch-radio b{font-size:10px;background:#fff;color:#b91c1c;border-radius:999px;padding:2px 6px}#sbx-chpage .ch-radio+[data-corner],#sbx-chpage .ch-radio+a.ch-b{margin-left:0}" +
       "#sbx-chpage .ch-cc{font:900 12px/1 system-ui,sans-serif;letter-spacing:.04em}#sbx-chpage .ch-cc.off{opacity:.4;text-decoration:line-through}" +
       ".sbx-chcap{position:absolute;left:50%;top:clamp(46px,9%,70px);transform:translate(-50%,-8px);z-index:6;max-width:82%;pointer-events:none;background:rgba(6,12,22,.86);color:#fff;border-radius:6px;padding:7px 12px;font:700 clamp(13px,1.5vw,17px)/1.35 system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 4px 14px rgba(0,0,0,.4)}.sbx-chcap.on{opacity:1;transform:translate(-50%,0)}.sbx-chcap b{color:#fde68a;margin-right:7px;font-size:.82em;letter-spacing:.08em}" +
+      // 📐 layout 1.213.0: rows with fixed heights, nothing on the park
+      "#sbx-chpage .ch-ch .ch-pop{flex:none;width:30px;padding:8px 0}" +
+      "#sbx-chpage .ch-sbw{position:relative;height:104px;margin-bottom:8px}#sbx-chpage .ch-sbw>.ch-sb{height:100%;box-sizing:border-box}#sbx-chpage .ch-sbi{height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px dashed #1e2d45;border-radius:10px;color:#7f8ea6;font:700 13px/1.3 system-ui,sans-serif}#sbx-chpage .ch-sb:not([hidden])+.ch-sbi{display:none}" +
+      "#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:minmax(0,1.6fr) auto minmax(260px,1fr)}#sbx-chpage .ch-sbw .ch-sb>div{padding:7px 14px;overflow:hidden}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:150px}#sbx-chpage .ch-sbw .sb-ls{container-type:inline-size}" +
+      "@container (max-width:470px){#sbx-chpage .sb-ls td:not(.r):not(.h),#sbx-chpage .sb-ls thead th:not(.r):not(.h):not(:first-child){display:none}}" +
+      "#sbx-chpage .sb-now{overflow:hidden}#sbx-chpage .sb-now>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:none}" +
+      "#sbx-chpage .ch-strip{display:flex;align-items:center;gap:12px;height:34px;margin-bottom:8px;min-width:0}#sbx-chpage .ch-strip .ch-vb{position:static;flex:none;box-shadow:none}#sbx-chpage .ch-strip .ch-vb span{white-space:nowrap}" +
+      "#sbx-chpage .ch-wps{flex:1;min-width:0}#sbx-chpage .ch-wps .ch-wp{height:30px;box-sizing:border-box;padding:0 12px}" +
+      "#sbx-chpage .ch-strip .ch-vt{position:static;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box}#sbx-chpage .ch-strip .ch-vt i{font-style:normal}" +
+      "#sbx-chpage .ch-strip .ch-vt small{font:700 9px/1 system-ui,sans-serif;letter-spacing:.1em;border-radius:999px;padding:3px 7px;background:rgba(0,0,0,.28)}" +
+      "#sbx-chpage .ch-strip .ch-vt.hx{border:0;border-radius:8px;padding:0 12px;font:900 13px/1 system-ui,sans-serif;letter-spacing:.08em;background:linear-gradient(180deg,#ffe58a,#f5b301);color:#1a1300;box-shadow:0 0 14px rgba(245,179,1,.45)}" +
+      "#sbx-chpage .ch-strip .ch-vt.k-hill{background:linear-gradient(180deg,#ef4444,#9f1239);color:#fff;box-shadow:0 0 14px rgba(239,68,68,.45)}#sbx-chpage .ch-strip .ch-vt.k-farm,#sbx-chpage .ch-strip .ch-vt.k-fdog{background:linear-gradient(180deg,#4ade80,#15803d);color:#04220f;box-shadow:0 0 14px rgba(74,222,128,.4)}" +
+      "#sbx-chpage .ch-v .sbx-chfx .tab{display:none}.stage-wrap>.sbx-chfx .tab{display:none}" +
+      "#sbx-chpage .ch-capbar{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin-top:8px;padding:0 12px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;overflow:hidden}#sbx-chpage .ch-capbar[hidden]{display:none}" +
+      "#sbx-chpage .ch-capbar .ic{flex:none;font-size:17px;opacity:.55}#sbx-chpage .ch-capbar.on .ic{opacity:1}#sbx-chpage .ch-capbar .t{flex:1;min-width:0;font:700 14px/1.25 system-ui,sans-serif;color:#9fb0c8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .3s}" +
+      "#sbx-chpage .ch-capbar.on .t{color:#fff}#sbx-chpage .ch-capbar .t b{color:#fde68a;margin-right:7px;font-size:.8em;letter-spacing:.08em}#sbx-chpage .ch-capbar .t .e{font-weight:600;font-size:12px;color:#64748b}" +
+      "#sbx-chpage .ch-bar{position:relative;overflow:hidden}#sbx-chpage .ch-bar .sbx-chfl{bottom:-6px;font-size:22px;animation:sbxChFl2 2.6s ease-out forwards}#sbx-chpage .ch-bar .sbx-chfl.me{font-size:26px}" +
+      "@keyframes sbxChFl2{0%{transform:translate(0,10px) scale(.5);opacity:0}20%{transform:translate(0,-6px) scale(1.15);opacity:1}100%{transform:translate(var(--dx,0px),-30px) scale(.9);opacity:0}}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard{position:absolute;inset:0;border-radius:10px;overflow:hidden;z-index:2;background:#0b1626}#sbx-chpage .ch-sbw>.sbx-chcard.intro{padding:0;align-items:stretch;justify-content:stretch}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard .in{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:8px 18px;border-radius:10px;max-width:none}#sbx-chpage .ch-sbw>.sbx-chcard.slate{background:radial-gradient(ellipse at 50% 30%,#123a4d,#061019 80%)}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard .m{font-size:clamp(16px,1.9vw,24px);margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-chpage .ch-sbw>.sbx-chcard .up{font-size:12px;letter-spacing:.2em;margin:0 0 4px}#sbx-chpage .ch-sbw>.sbx-chcard small{margin-bottom:5px}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard .t{margin-top:4px;font-size:12px}#sbx-chpage .ch-sbw>.sbx-chcard .ar{display:none}#sbx-chpage .ch-sbw>.sbx-chcard .cd{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;font-size:30px}" +
+      "@media (max-width:820px){#sbx-chpage .ch-sbw{height:auto;min-height:60px}#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:0}#sbx-chpage .ch-strip{gap:8px}#sbx-chpage .ch-strip .ch-vb{font-size:11px}#sbx-chpage .ch-strip .ch-vb span{font-size:9px}#sbx-chpage .ch-wps .ch-wp .a,#sbx-chpage .ch-wps .ch-wp .h{font-size:10px}#sbx-chpage .ch-capbar .t{font-size:13px}}" +
       // 📈 win chance + 🔊 switch
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
@@ -13110,10 +13133,25 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     (document.head || document.documentElement).appendChild(st);
   }
   // 🔥 Floating reactions over the park
+  // 📐 Layout (Slip, Dec 15: "Why do we keep taking up valuable field real estate with stuff? We have plenty of other area").
+  // Nothing the channel adds sits on the park. Top to bottom: top bar · scoreboard, full width, fixed height (the intro and
+  // Up next cards cover it, not the game) · strip: SBSN bug, win chance, the game's tag or the Hill tab · the game, alone
+  // (the Hill ring is just outside its edge) · 📻 radio captions bar · reactions + ticker (reactions float up out of it).
+  // Every row has a fixed height, so the game box and chat never jump. Phones: strip + captions sit under the game.
+  function crLayout(el) {
+    if (!el) return;
+    const body = el.querySelector(".ch-body"), sb = el.querySelector("[data-sb]");
+    if (!CH_WATCH && body && sb && !sb.parentElement.matches("[data-sbw]")) { const w = document.createElement("div"); w.className = "ch-sbw"; w.dataset.sbw = "1"; w.innerHTML = '<div class="ch-sbi">📺 SBSN Community Channel · the scoreboard comes up with the first pitch</div>'; body.before(w); w.prepend(sb); }
+    let sp = el.querySelector("[data-strip]");
+    if (!sp) { sp = document.createElement("div"); sp.className = "ch-strip"; sp.dataset.strip = "1"; sp.innerHTML = '<div class="ch-vb" aria-hidden="true"><b>SBSN</b><span><i></i>COMMUNITY CHANNEL</span></div><div class="ch-wps" data-wps></div><div class="ch-vt" data-vt></div>';
+      if (body && !CH_WATCH) body.before(sp); else el.querySelector(".ch-top")?.after(sp); }
+    if (!el.querySelector("[data-cap]")) { const c = document.createElement("div"); c.className = "ch-capbar"; c.dataset.cap = "1"; c.setAttribute("aria-live", "polite"); c.innerHTML = '<span class="ic">📻</span><div class="t"><span class="e">Radio captions show here when someone\u2019s SmallBall Radio is calling this game.</span></div>';
+      const v = el.querySelector("[data-v]"); if (v && !CH_WATCH) v.after(c); else sp.after(c); }
+  }
   function crFloat(e, me) {
-    const st = crStage(); if (!st || st.querySelectorAll(".sbx-chfl").length > 24) return;
+    const st = document.querySelector("#sbx-chpage [data-bar]"); if (!st || st.querySelectorAll(".sbx-chfl").length > 24) return;
     const s = document.createElement("span"); s.className = "sbx-chfl" + (me ? " me" : ""); s.textContent = e;
-    s.style.left = (me ? 82 : 58 + Math.random() * 34) + "%"; s.style.setProperty("--dx", Math.round((Math.random() - .5) * 70) + "px");
+    s.style.left = (me ? 6 + Math.random() * 24 : 30 + Math.random() * 62) + "%"; s.style.setProperty("--dx", Math.round((Math.random() - .5) * 70) + "px");
     st.appendChild(s); setTimeout(() => s.remove(), 3500);
   }
   async function crReact(e) {
@@ -13247,7 +13285,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function crWp(el, n) {
     let w = el.querySelector("[data-wp]");
     if (!w) { w = document.createElement("div"); w.className = "ch-wp"; w.dataset.wp = "1"; w.hidden = true; w.innerHTML = '<span class="l">📈 WIN CHANCE</span><b class="a"></b><div class="br"><i></i></div><b class="h"></b>';
-      const sb = el.querySelector("[data-sb]"); if (sb) sb.after(w); else (el.querySelector("[data-bar]") || el.querySelector(".ch-top"))?.after(w); }
+      crLayout(el); const ws = el.querySelector("[data-wps]"), sb = el.querySelector("[data-sb]"); if (ws) ws.appendChild(w); else if (sb) sb.after(w); else (el.querySelector("[data-bar]") || el.querySelector(".ch-top"))?.after(w); }
     const g = n && crGame();
     if (!g || !g.inn || g.over) { if (g && g.over) w.hidden = true; else { const m0 = Number(w.dataset.miss) || (w.dataset.miss = String(Date.now()), Date.now()); if (Date.now() - m0 > 8000) w.hidden = true; } return; }
     w.dataset.miss = "";
@@ -13295,10 +13333,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const crCcOn = () => { try { return localStorage.getItem("sbx-ch-cc") !== "0"; } catch (_) { return true; } };
   const crRadioOn = () => document.documentElement.dataset.sbxRadioOn === "1" && !!document.getElementById("sbx-radio-launch");
   function crCaption(who, text) {
-    if (!crCcOn() || !text) return; const st = crStage(); if (!st) return;
-    let c = st.querySelector(":scope > .sbx-chcap"); if (!c) { c = document.createElement("div"); c.className = "sbx-chcap"; c.setAttribute("aria-live", "polite"); st.appendChild(c); }
-    c.innerHTML = (who ? "<b>" + esc(String(who).toUpperCase()) + "</b>" : "") + esc(text); c.classList.add("on");
-    clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), Math.min(12000, 3500 + String(text).split(/\s+/).length * 330));
+    if (!crCcOn() || !text) return; const el = document.getElementById("sbx-chpage"); if (!el) return; crLayout(el);
+    const c = el.querySelector("[data-cap] .t"); if (!c) return;
+    c.innerHTML = (who ? "<b>" + esc(String(who).toUpperCase()) + "</b>" : "") + esc(text); c.parentElement.classList.add("on");
+    clearTimeout(c._t); c._t = setTimeout(() => c.parentElement.classList.remove("on"), Math.min(12000, 3500 + String(text).split(/\s+/).length * 330));
   }
   async function crBooth(leave) {
     if (CRR.busy) return; CRR.busy = true; CRR.beat = Date.now();
@@ -13348,6 +13386,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let rb = el.querySelector("[data-radio]");
     if (rl && top && !rb) { rb = document.createElement("button"); rb.type = "button"; rb.className = "ch-radio"; rb.dataset.radio = "1"; rb.addEventListener("click", () => document.getElementById("sbx-radio-launch")?.click()); const cb = top.querySelector("[data-corner],a.ch-b"); if (cb) cb.before(rb); else top.appendChild(rb); }
     if (rb) { const ron = document.documentElement.dataset.sbxRadioOn === "1", rt = ron ? "📻 Radio <b>ON AIR</b>" : "📻 SmallBall Radio"; rb.hidden = !rl; rb.classList.toggle("on", ron); if (rb.innerHTML !== rt) { rb.innerHTML = rt; rb.title = ron ? "SmallBall Radio is on: open its controls (volume, off)" : "Turn on SmallBall Radio: Mack and Dewey call the action"; } }
+    crLayout(el);
     // reactions + ticker bar
     let bar = el.querySelector("[data-bar]");
     if (!bar) {
@@ -13356,8 +13395,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-rx]"); if (b) crReact(b.dataset.rx);
         if (e.target.closest("[data-cc]")) { try { localStorage.setItem("sbx-ch-cc", crCcOn() ? "0" : "1"); } catch (_) {} crPaint(); }
         if (e.target.closest("[data-snd]")) { const on2 = !crSndOn(); try { localStorage.setItem("sbx-ch-snd", on2 ? "1" : "0"); } catch (_) {} if (on2) crSynth("sting"); crPaint(); } });
-      const v = el.querySelector("[data-v]"); if (v) v.after(bar); else el.querySelector(".ch-top")?.after(bar);
+      const cp = el.querySelector("[data-cap]"), v = el.querySelector("[data-v]"); if (cp) cp.after(bar); else if (v) v.after(bar); else el.querySelector(".ch-top")?.after(bar);
     }
+    { const cp = el.querySelector("[data-cap]"); if (cp) cp.hidden = !crCcOn(); }
     bar.querySelector("[data-cc]")?.classList.toggle("off", !crCcOn());
     const sb2 = bar.querySelector("[data-snd]"), sn = crSndOn() ? "🔊" : "🔇"; if (sb2.textContent !== sn) { sb2.textContent = sn; sb2.title = crSndOn() ? "Channel sound is on (crowd on big plays). Tap to turn it off" : "Turn on channel sound: a crowd roar on big plays and a sting between games"; }
     crWp(el, n);
@@ -13374,8 +13414,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (vb.dataset.sig !== sig) { vb.dataset.sig = sig; vb.hidden = false;
         vb.innerHTML = '<div class="vh"><span>🗳 Pick the next game</span><small>' + (tot ? tot + " vote" + (tot === 1 ? "" : "s") : "Be the first to vote") + " · the winner goes on after this one</small></div>" +
           '<div class="vo">' + V.opts.map((o) => '<button type="button" data-pick="' + Number(o.id) + '"' + (mine === o.id ? ' class="me"' : "") + ' style="--p:' + (tot ? Math.round((100 * (o.n || 0)) / tot) : 0) + '%"><i></i><span>' + esc(o.away) + " at " + esc(o.home) + "</span><em>" + esc(o.tag || "") + (o.n ? " · " + o.n : "") + (mine === o.id ? " · ✓ your pick" : "") + "</em></button>").join("") + "</div>"; } }
+    { const k0 = n ? crKind(n) : "", vt = el.querySelector("[data-strip] [data-vt]");   // ⛰️ the Hill tab or the game's tag, in the strip
+      if (vt) { const F0 = k0 && CR_FX[k0], h = F0 ? "<i>" + esc(F0[0]) + "</i><small>" + esc(F0[1]) + "</small>" : n ? esc(String(n.tag || "").replace(/^[^\w]+/, "")) : "", c0 = "ch-vt" + (F0 ? " hx k-" + k0 : "");
+        if (vt.innerHTML !== h) vt.innerHTML = h; if (vt.className !== c0) vt.className = c0; } }
+    st?.querySelectorAll(":scope > .sbx-chcap, :scope > .sbx-chfl").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
     if (!st) return;
-    if (CH_WATCH && getComputedStyle(st).position === "static") st.style.position = "relative";   // our overlays sit on the park
+    if (CH_WATCH && getComputedStyle(st).position === "static") st.style.position = "relative";   // the Hill ring sits on the park's edge
     // ⛰️ Hill frame
     const kind = n ? crKind(n) : "", col = el.querySelector(".ch-col"), v = el.querySelector("[data-v]");
     col?.querySelector(":scope > .sbx-chfx")?.remove();   // 1.204–1.206 put it on the column
@@ -13384,7 +13428,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (fx) { fx.classList.toggle("show", !!kind); for (const k of ["ace", "hill", "farm", "fdog"]) fx.classList.toggle("k-" + k, kind === k);
       col?.classList.toggle("hfx", !!kind); v?.classList.toggle("hfx", !!kind);
       if (kind) { const F = CR_FX[kind], sp = fx.querySelector(".tab span"), sm = fx.querySelector(".tab small"); if (sp.textContent !== F[0]) sp.textContent = F[0]; if (sm.textContent !== F[1]) sm.textContent = F[1];
-        if (!CH_WATCH && v) {
+        if (false) {   // 1.213.0: the tab is in the strip above the game now (Slip: nothing on the field)
           // The tab hangs top-centre, but never over the SBSN bug (Slip, Dec 15: it covered the COMMUNITY CHANNEL tag): slide it right
           // of the bug, and drop its small line if it still doesn't fit.
           const tab = fx.querySelector(".tab"), vb = v.querySelector(".ch-vb"), W = fx.offsetWidth, bR = vb ? vb.offsetLeft + vb.offsetWidth + 12 : 0;
@@ -13396,10 +13440,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const key = n ? String(n.id) : "";
     if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) { CR.slate = now + 8000; crSnd("sting"); } CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; }
     if (!key && CR.key) { CR.gone = now; CR.key = ""; }
-    let card = st.querySelector(":scope > .sbx-chcard");
-    const mode = n && now < CR.slate ? "slate" : n && now < CR.intro ? "intro" : "";
+    st.querySelector(":scope > .sbx-chcard")?.remove();   // (1.212 and older put the cards on the park)
+    const cH = CH_WATCH ? null : el.querySelector("[data-sbw]");   // 🎬 cards cover the scoreboard, never the game (phones: none)
+    let card = cH && cH.querySelector(":scope > .sbx-chcard");
+    const mode = n && cH && now < CR.slate ? "slate" : n && cH && now < CR.intro ? "intro" : "";
     if (!mode) { if (card) card.remove(); return; }
-    if (!card) { card = document.createElement("div"); card.setAttribute("role", "status"); st.appendChild(card); }
+    if (!card) { card = document.createElement("div"); card.setAttribute("role", "status"); cH.appendChild(card); }
     const F = CR_FX[kind], m = (n.away && n.home ? esc(n.away) + "<em>at</em>" + esc(n.home) : "Game #" + n.id), tg = esc(String(n.tag || n.title || "").slice(0, 60));
     const sig = mode + "|" + key + "|" + (mode === "slate" ? Math.ceil((CR.slate - now) / 1000) : "");
     if (card.dataset.sig === sig) return; card.dataset.sig = sig;
