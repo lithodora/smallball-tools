@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.221.1
+// @version      1.222.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.221.1";   // filled in by the build
+  const KIT_VERSION = "1.222.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.222.0", d: "Dec 15", k: "small", items: ["🏟 <b>Community Channel:</b> the game box now fits the park itself, with no blurred or black strips at the sides, and the chat gets the extra room. A 🖼 full art skin you have on for that park still shows the whole wide picture."] },
     { v: "1.221.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar no longer squeezes or jumps around. On narrower windows (or zoomed in) the radio controls sit on a second row."] },
     { v: "1.221.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel mods:</b> 🗑 on a chat line now asks \u201cDelete?\u201d first (click again within 4 s), and on a computer it only shows when you point at the line. Slip can now make someone a 🛡 mod from the 👀 watching list: they can bench, ⭐ super, delete lines and pin, and they drive like a super driver."] },
     { v: "1.220.0", d: "Dec 15", k: "big", items: ["📱 <b>Community Channel on phones and iPads:</b> open the game the channel has on (from anywhere) and the channel bar and chat come up right under the player; when the channel moves on, ▶ Follow takes you along. 💾 The chat\u2019s gold lines and score checks stay through refreshes and new games. 📻 On a computer the radio\u2019s controls (on/off, mute, volume) sit in the channel\u2019s top bar, and if the radio booth leaves, another listener picks up the call within seconds. Score checks now come after the 3rd, 6th and 9th."] },
@@ -12634,6 +12635,26 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const clk = await Promise.race([chLiveAt(n.id), new Promise((r) => setTimeout(() => r(null), 3000))]);
     return clk != null && clk > 20000 ? "/training?watch=" + n.id + "&at=" + Math.round(clk + 4000) : chSrc(n);
   }
+  // 🏟 The game box fits the park (Slip, Dec 15: "shrink the size of the game box to just fit the game itself without the
+  // blurred/black strips on the outside? We haven't got enough skins with the wide extensions yet"): the box takes the
+  // park's own shape (most parks 4:3) and the player's side strips are cut off; the chat column gets the room that frees
+  // up. A 🖼 full art (wide) skin you have on for that park keeps the whole player, strips and all. The park comes from
+  // SmallBall's /games/<id> (park_id), asked once per game.
+  const CHPK = {};
+  function chFitPark(v, n) {
+    const f = v && v.querySelector(":scope > iframe"), pg = document.getElementById("sbx-chpage"); if (!f || !n || !pg) return;
+    if (!(n.id in CHPK)) { CHPK[n.id] = null; fetch("/games/" + n.id, { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).then((j) => { CHPK[n.id] = j && j.park_id != null ? Number(j.park_id) : -1; f.dataset.par = ""; chFitPark(v, n); }).catch(() => { CHPK[n.id] = -1; }); }
+    const park = CHPK[n.id]; let sk = {};
+    try { if (localStorage.getItem("sbx-skins-off") !== "1") sk = JSON.parse(localStorage.getItem("sbx-skins") || "{}") || {}; } catch (_) {}
+    const s1 = park != null && park > 0 ? sk[park] : null, wide = !!(s1 && typeof s1.wide === "string" && s1.wide);
+    const [aw, ah] = SKIN_SIZE[park] || [800, 600], ar = wide ? PLAYER_AR : Math.min(PLAYER_AR, aw / ah), key = ar.toFixed(4);
+    if (f.dataset.par === key && v.dataset.par === key) return; f.dataset.par = key; v.dataset.par = key;
+    const wp = (PLAYER_AR / ar) * 100, cut = ((1 - ar / PLAYER_AR) / 2) * 100;
+    v.style.aspectRatio = String(ar); pg.style.setProperty("--chpf", (ar / PLAYER_AR).toFixed(4));
+    Object.assign(f.style, { position: "absolute", top: "0", height: "100%", width: wp.toFixed(3) + "%", left: (-(wp - 100) / 2).toFixed(3) + "%", clipPath: cut > 0.2 ? "inset(0 " + cut.toFixed(3) + "% 0 " + cut.toFixed(3) + "% round 10px)" : "" });
+  }
+  addEventListener("storage", (e) => { if (e.key !== "sbx-skins" && e.key !== "sbx-skins-off") return; try { const v = document.querySelector("#sbx-chpage [data-v]"); if (v) { delete v.dataset.par; chFitPark(v, chNow()); } } catch (_) {} });   // a skin changed in another tab
+  function chParkReset(v) { const pg = document.getElementById("sbx-chpage"); if (v) { v.style.aspectRatio = ""; delete v.dataset.par; } if (pg) pg.style.removeProperty("--chpf"); }
   function chFrame(host, n, scale) {
     let f = host.querySelector("iframe");
     const key = n.id + "|" + n.t0;
@@ -12734,6 +12755,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .sb-now{display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:13px;color:#cbd5e1}#sbx-chpage .sb-now .hd{white-space:nowrap;font:800 11px/1 system-ui,sans-serif;letter-spacing:.06em;color:#5eead4}#sbx-chpage.tw .sb-now .hd{color:#fca5a5}" +
       "#sbx-chpage .sb-now b{color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .sb-now em{font-style:normal;color:#9fb0c8;font-size:12px}" +
       "#sbx-chpage .ch-v{position:relative;aspect-ratio:1160/730;border-radius:10px;overflow:hidden;background:#000}" +
+      "@media (min-width:821px){#sbx-chpage:not(.cw) .ch-body{grid-template-columns:minmax(0,max(calc((100% - 352px) * var(--chpf,1)),calc(50% - 6px))) minmax(340px,1fr)}}" +
       "#sbx-chpage .ch-vb{position:absolute;left:12px;top:12px;z-index:2;pointer-events:none;display:flex;align-items:stretch;border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.45);font:900 15px/1 system-ui,sans-serif;letter-spacing:.04em}" +
       "#sbx-chpage .ch-vb b{background:#fff;color:#0b1d2a;padding:7px 9px}#sbx-chpage .ch-vb span{background:var(--chA);color:#fff;padding:7px 9px;font-size:11px;display:flex;align-items:center;gap:6px}#sbx-chpage .ch-vb span i{width:7px;height:7px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}" +
       "#sbx-chpage .ch-vt{position:absolute;right:12px;top:12px;z-index:2;pointer-events:none;background:rgba(8,14,28,.78);color:#fff;border-left:3px solid var(--chA);border-radius:4px;padding:6px 10px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}#sbx-chpage .ch-vt:empty{display:none}" +
@@ -12856,10 +12878,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const wb = document.querySelector(".sbx-chwbug span"), wt = CH.tw ? "LIVE ON TWITCH" : n && !n.live ? "⟲ REPLAY · COMMUNITY CHANNEL" : "COMMUNITY CHANNEL"; if (wb && wb.textContent !== wt) wb.textContent = wt;
         const fb = el.querySelector("[data-follow]"); if (fb) fb.hidden = !(CH_ADOPT && n && n.id !== CH_WGID);
         if (n && n.id !== CH_WGID && !CH.go && !CH_ADOPT) { CH.go = Date.now() + 4000; CH.sting = CH.go; setTimeout(() => { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} chSrcLive(n).then((u) => location.replace(u + "&sbch=1")); }, 4000); }
-      } else if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else chFrame(v, n, 0);
+      } else if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else { chFrame(v, n, 0); chFitPark(v, n); }
         v.querySelectorAll(":scope > .ch-vb, :scope > .ch-vt").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
         crLayout(el); const vb = el.querySelector("[data-strip] .ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>LIVE" : "⟲ REPLAY"; if (vb && vb.innerHTML !== vbt) { vb.innerHTML = vbt; vb.parentElement.className = "ch-vb " + (CH.tw ? "tw" : n.live ? "lv" : "rp"); } }
-      else if (v) { v.querySelector("iframe")?.remove(); v.querySelectorAll(".ch-vb,.ch-vt").forEach((x) => x.remove());  const offTxt = CR.gone && Date.now() - CR.gone < 300000 ? "That's the final! The channel is picking the next game…" : CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…"; if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span></span></div>'); const os = v.querySelector(".ch-off span"); if (os && os.textContent !== offTxt) os.textContent = offTxt; }
+      else if (v) { v.querySelector("iframe")?.remove(); chParkReset(v); v.querySelectorAll(".ch-vb,.ch-vt").forEach((x) => x.remove());  const offTxt = CR.gone && Date.now() - CR.gone < 300000 ? "That's the final! The channel is picking the next game…" : CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…"; if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span></span></div>'); const os = v.querySelector(".ch-off span"); if (os && os.textContent !== offTxt) os.textContent = offTxt; }
       const lines = el.querySelector(".ch-lines");
       if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
     }
