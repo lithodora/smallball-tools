@@ -13,7 +13,9 @@
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
-     POST /room { do:'mod', k, act:'bench'|'unbench'|'super'|'unsuper'|'del', v, name, s }   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
+     POST /room { do:'pick', v, g, side:'a'|'h' }   🔮 who-wins picks (GET with g → pk {g,a,h,mine})
+     POST /room { do:'rxm', v, s, e }   🔥 react to a chat line (GET with c → crx); GET → pin (📌 set by a mod: act 'pin' text / 'unpin')
+     POST /room { do:'mod', k, act:'bench'|'unbench'|'super'|'unsuper'|'del'|'pin'|'unpin', v, name, s, text }   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
      POST /room { do:'drive', v, name, leave }   🚌 one kit "drives" the channel (picks the next game); stale after 25 s, then the next kit takes over
      POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
@@ -30,6 +32,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const RX = ['🔥', '😱', '⚾', '👏', '😂', '💪'];
 const VID = /^[a-z0-9]{6,20}$/;
+const RXM = ['🔥', '😂', '👏', '😱'];
 // 🛡 Community Channel mods: only the SHA-256 of Slip's mod key lives here (the key itself is in his private kit only).
 const MOD_HASH = '047bec4e82e2d81140e4deae4f881c35fb4c34446183b9e099c4bb67edf4d4bc';
 async function modOk(k) {
@@ -40,7 +43,7 @@ async function modOk(k) {
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; this.picks = new Map(); }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -78,7 +81,7 @@ export class SbsnLive extends DurableObject {
   // watching, skip without a vote), by viewer id; kept in the object's storage. Set only with the mod key.
   async modsLoad() {
     if (this.mods) return;
-    try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {} } : { b: {}, s: {} }; } catch (e) { this.mods = { b: {}, s: {} }; }
+    try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {}, pin: m.pin || null } : { b: {}, s: {}, pin: null }; } catch (e) { this.mods = { b: {}, s: {} }; }
     try { const d = this.ctx && this.ctx.storage ? await this.ctx.storage.get('cdel') : null; this.cdel = Array.isArray(d) ? d : []; } catch (e) { this.cdel = []; }
   }
   async modsSave() { try { if (this.ctx && this.ctx.storage) { await this.ctx.storage.put('mods', this.mods); await this.ctx.storage.put('cdel', this.cdel); } } catch (e) {} }
@@ -98,7 +101,12 @@ export class SbsnLive extends DurableObject {
       }
       const l = url.searchParams.get('l');
       const out = this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0), c = url.searchParams.get('c');
-      out.cseq = this.cseq; if (c != null) { out.cm = this.chatOut(Number(c) || 0); out.cdel = this.cdel.slice(-100); }
+      out.cseq = this.cseq; if (c != null) { out.cm = this.chatOut(Number(c) || 0); out.cdel = this.cdel.slice(-100);
+        // 🔥 reactions on the last 80 chat lines: [line, {emoji: count}, [the emoji this viewer gave]]
+        out.crx = this.chat.slice(-80).filter((m) => m.r && Object.keys(m.r).length).map((m) => [m.s, Object.fromEntries(Object.entries(m.r).map(([e, L]) => [e, L.length])), Object.keys(m.r).filter((e) => m.r[e].includes(v))]); }
+      out.pin = this.mods.pin || null;
+      { const g = Number(url.searchParams.get('g')) || 0, P = this.picks.get(g);   // 🔮 who-wins picks for the channel's game
+        if (g) { let a = 0, h = 0; if (P) for (const x of Object.values(P.by)) x === 'a' ? a++ : h++; out.pk = { g, a, h, mine: (P && P.by[v]) || '' }; } }
       if (VID.test(v)) out.me = { b: this.isBench(v), s: this.isSuper(v) };
       if (url.searchParams.get('k') && await modOk(url.searchParams.get('k'))) {   // 🛡 the mod's list: every viewer with their id and marks
         out.mod = true;
@@ -153,6 +161,26 @@ export class SbsnLive extends DurableObject {
       try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('chat', this.chat); } catch (e) {}
       return J({ ok: true, m, cseq: this.cseq });
     }
+    if (o.do === 'pick') {   // 🔮 one who-wins pick per viewer per game (change it until the kit closes picks)
+      const g = Number(o.g) || 0;
+      if (!VID.test(o.v || '') || g < 1000 || (o.side !== 'a' && o.side !== 'h')) return J({ error: 'Bad pick.' }, 400);
+      if (this.isBench(o.v)) return J({ ok: false, error: 'Benched.' }, 403);
+      if (!this.limit('p:' + o.v, 10, 60000) || !this.limit('pi:' + ip, 60, 60000)) return J({ ok: false }, 429);
+      let P = this.picks.get(g); if (!P) { P = { by: {}, at: now }; this.picks.set(g, P); if (this.picks.size > 30) this.picks.delete(this.picks.keys().next().value); }
+      if (Object.keys(P.by).length < 2000 || P.by[o.v]) P.by[o.v] = o.side;
+      let a = 0, h = 0; for (const x of Object.values(P.by)) x === 'a' ? a++ : h++;
+      return J({ ok: true, pk: { g, a, h, mine: P.by[o.v] } });
+    }
+    if (o.do === 'rxm') {   // 🔥 react to a chat line (tap again to take it back)
+      if (!VID.test(o.v || '') || RXM.indexOf(o.e) < 0) return J({ error: 'Bad reaction.' }, 400);
+      if (!this.limit('x:' + o.v, 10, 10000) || !this.limit('xi:' + ip, 40, 10000)) return J({ ok: false }, 429);
+      const m = this.chat.find((x) => x.s === Number(o.s)); if (!m) return J({ ok: false, error: 'No such line.' }, 404);
+      m.r = m.r || {}; const L = m.r[o.e] || (m.r[o.e] = []), i = L.indexOf(o.v);
+      if (i >= 0) L.splice(i, 1); else if (L.length < 500) L.push(o.v);
+      if (!L.length) delete m.r[o.e];
+      try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('chat', this.chat); } catch (e) {}
+      return J({ ok: true, s: m.s, r: Object.fromEntries(Object.entries(m.r).map(([e, X]) => [e, X.length])) });
+    }
     if (o.do === 'skip') {   // ⏭ one vote per viewer per game; taking it back is allowed until it passes
       const g = Number(o.g) || 0; if (!g || !this.limit('k:' + o.v, 10, 60000)) return J({ ok: false }, 429);
       if (this.isBench(o.v)) return J({ ok: false, error: 'Benched.' }, 403);
@@ -174,6 +202,8 @@ export class SbsnLive extends DurableObject {
       else if (a === 'unbench') delete this.mods.b[v];
       else if (a === 'super') { this.mods.s[v] = nm || this.names.get(v) || ''; delete this.mods.b[v]; }
       else if (a === 'unsuper') { delete this.mods.s[v]; if (this.driver && this.driver.v === v) this.driver.s = false; }
+      else if (a === 'pin') { const t = String(o.text || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200); this.mods.pin = t ? { text: t, t: now } : null; }
+      else if (a === 'unpin') this.mods.pin = null;
       else if (a === 'del') { const s0 = Number(o.s) || 0, i = this.chat.findIndex((m) => m.s === s0); if (i < 0) return J({ ok: false, error: 'No such line.' }, 404); this.chat.splice(i, 1); this.cdel.push(s0); if (this.cdel.length > 200) this.cdel.splice(0, this.cdel.length - 200); try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('chat', this.chat); } catch (e) {} }
       else return J({ error: 'Unknown mod action.' }, 400);
       await this.modsSave();

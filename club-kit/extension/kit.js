@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.218.0";   // filled in by the build
+  const KIT_VERSION = "1.219.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.219.0", d: "Dec 15", k: "big", items: ["💬 <b>Community Channel chat:</b> 🔮 pick who wins (open through the 3rd inning, tally at the final), 🧾 a recap line at the end of each half inning, 🏁 a final score card, 📌 a pinned line from the channel mods, 👋 who just joined, and 🔥😂👏😱 reactions on anyone\u2019s chat line. 📻 SmallBall Radio starts fresh on each new channel game (and after ⏩ Catch up to LIVE)."] },
     { v: "1.218.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar lists who\u2019s watching by name; chat tabs are now Channel, Game, SmallBall, Twitch, with Channel first; runs that score on the same play make one chat line; win chance no longer runs under the Hill tab. The viewer driving the channel can add a \u201cthis game is LIVE on the SBSN Community Channel\u201d line to the game\u2019s chat (you press Send)."] },
     { v: "1.217.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> channel mods can now bench someone from driving (they can still watch and chat) or make them a ⭐ super driver, and remove chat lines. If you\u2019re benched, the top bar says so. Also fixed: reactions, skips and who\u2019s watching kept updating only when the 📺 Channel chat tab was closed."] },
     { v: "1.216.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel joins live games at the live moment:</b> a live game now opens where it is right now, not from the first pitch, and ⏩ <b>Catch up to LIVE</b> beside the LIVE chip jumps you back to now. 🚌 The top bar shows who’s driving the channel (the viewer whose kit picks the next game); if they leave, the next viewer takes the wheel by themselves. 📈 Win chance never says 100% before the final (it tops out at 99.99%) and swings less wildly, because there’s always a chance in SmallBall."] },
@@ -12363,6 +12364,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const u = await chSrcLive(n);
     if (CH_WATCH) { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} location.replace(u + "&sbch=1"); return; }
     const f = document.querySelector("#sbx-chpage [data-v] iframe, #sbx-chcorner iframe"); if (f) f.src = u;
+    document.dispatchEvent(new CustomEvent("sbx-ch-radio", { detail: { role: CRR.role || "off", game: n.id, reset: true } }));   // 📻 the radio picks up the reloaded game
   }
   document.addEventListener("click", (e) => {   // the phone card's ▶ Watch now: go in at the live point too
     const a = e.target.closest && e.target.closest('#sbx-chpage a[href*="sbch=1"]'); if (!a) return;
@@ -12630,7 +12632,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try {
       if (m === "ch") {   // 📺 the channel's own chat, on the sbsn-live room (kept there, last 200)
         const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + "&c=" + (CHC.chLast || 0) + crNm(), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        if (j) { for (const x of j.cm || []) { CHC.ch.set(x.s, x); CHC.chLast = Math.max(CHC.chLast || 0, x.s); } while (CHC.ch.size > 200) CHC.ch.delete(CHC.ch.keys().next().value); if (Array.isArray(j.who)) CR.who = j.who; if (Array.isArray(j.cdel)) crCdel(j.cdel); if (j.n != null) CR.n = j.n; CHC.chOk = true; } else CHC.chOk = false;
+        if (j) { for (const x of j.cm || []) { CHC.ch.set(x.s, x); CHC.chLast = Math.max(CHC.chLast || 0, x.s); } while (CHC.ch.size > 200) CHC.ch.delete(CHC.ch.keys().next().value); if (Array.isArray(j.who)) CR.who = j.who; if (Array.isArray(j.cdel)) crCdel(j.cdel); if (j.n != null) CR.n = j.n; crExtras(j); if (Array.isArray(j.crx)) { CHC.crx = new Map(j.crx.map((x) => [x[0], x])); CHC.crxSig = JSON.stringify(j.crx); } CHC.chOk = true; } else CHC.chOk = false;
       } else if (m === "sb") {
         const d = await getJSON("/chat?after=" + CHC.sbLast);
         for (const x of (d && d.messages) || []) { CHC.sb.set(x.message_id, x); CHC.sbLast = Math.max(CHC.sbLast, x.message_id); }
@@ -12651,17 +12653,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let html, sig;
     if (m === "ch") { let hid = []; try { hid = JSON.parse(localStorage.getItem("sbx-ch-hide") || "[]"); } catch (_) {}
       const n = chNow(), P = (n && CR.plays.get(n.id)) || [], msgs = [...CHC.ch.values()].filter((x) => !hid.includes(x.v)).sort((a, b) => a.s - b.s);
-      const L2 = msgs.map((x) => ({ t: x.t, x })).concat(P.map((p) => ({ t: p.at, p }))).sort((a, b) => a.t - b.t);
+      const J0 = (CR.joins || []).filter((x) => x.g === (n ? n.id : 0) || !x.g);
+      const L2 = msgs.map((x) => ({ t: x.t, x })).concat(P.map((p) => ({ t: p.at, p }))).concat(J0.map((j) => ({ t: j.t, j }))).sort((a, b) => a.t - b.t);
       const col = (v) => "hsl(" + ([...String(v)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)) + ",70%,72%)", tm = (t) => esc(new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-      sig = "ch" + CHC.chLast + "|" + P.length + "|" + hid.length + "|" + CHC.chOk + "|" + (CHC.cdelN || 0);
-      html = L2.map((y) => y.p ? '<div class="pl">' + esc(y.p.pl) + "</div>" : '<div' + (y.x.v === CR.vid ? ' class="me"' : "") + '><b style="color:' + col(y.x.v) + '"' + (y.x.v !== CR.vid ? ' data-hide="' + esc(y.x.v) + '" title="Click to hide this person\u2019s messages (on this computer)" style="color:' + col(y.x.v) + ';cursor:pointer"' : "") + ">" + esc(y.x.name || "Guest") + "</b>" + esc(y.x.text || "") + "<i>" + tm(y.x.t) + "</i>" + (crMod() ? '<button type="button" class="ch-mdel" data-cdel="' + y.x.s + '" title="Delete this line for everyone (mod)">🗑</button>' : "") + "</div>").join("") ||
+      sig = "ch" + CHC.chLast + "|" + P.length + "|" + (P.length ? P[P.length - 1].pl : "") + "|" + hid.length + "|" + CHC.chOk + "|" + (CHC.cdelN || 0) + "|" + J0.length + "|" + (CHC.crxSig || "") + "|" + crMod();
+      html = L2.map((y) => y.j ? '<div class="jn">👋 ' + esc(y.j.name) + " joined the channel</div>" : y.p ? '<div class="pl' + (y.p.c ? " " + y.p.c : "") + '">' + esc(y.p.pl) + "</div>" : '<div' + (y.x.v === CR.vid ? ' class="me"' : "") + '><b style="color:' + col(y.x.v) + '"' + (y.x.v !== CR.vid ? ' data-hide="' + esc(y.x.v) + '" title="Click to hide this person\u2019s messages (on this computer)" style="color:' + col(y.x.v) + ';cursor:pointer"' : "") + ">" + esc(y.x.name || "Guest") + "</b>" + esc(y.x.text || "") + "<i>" + tm(y.x.t) + "</i>" + (crMod() ? '<button type="button" class="ch-mdel" data-cdel="' + y.x.s + '" title="Delete this line for everyone (mod)">🗑</button>' : "") + crRxHtml(y.x.s) + "</div>").join("") ||
         '<div class="e">' + (CHC.chOk ? "This is the Community Channel\u2019s own chat. Say hi to everyone watching!" : "Loading the chat…") + "</div>"; }
     else if (m === "sb") { const list = [...CHC.sb.values()].sort((a, b) => a.message_id - b.message_id); sig = "sb" + CHC.sbLast + list.length;
       html = list.map((x) => '<div><b style="color:#93c5fd">' + esc(x.nick || "") + "</b>" + ccBody(x.body || "") + "<i>" + esc(new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i></div>").join("") || '<div class="e">No messages yet.</div>'; }
     else { const list = crMix([...CHC.gm.values()].sort((a, b) => (a.n || 0) - (b.n || 0))); sig = "gm" + CHC.gid + "|" + crPlaysSig() + "|" + list.map((x) => x.id).join(",");
       html = !CHC.gid ? '<div class="e">Game chat opens when the channel has a game on.</div>' : list.map((x) => (x.pl ? '<div class="pl">' + esc(x.pl) : '<div><b style="color:#fde68a">' + esc(x.name || "") + "</b>" + esc(x.text || "")) + (x.at ? "<i>" + esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i>" : "") + "</div>").join("") || '<div class="e">No one has said anything about this game yet. Be the first!</div>'; }
     own.querySelector(".ch-oe").textContent = CHC.err || "";
-    chAnnPaint(own, m);
+    chAnnPaint(own, m); crPinPaint(own, m); crPickPaint(own, m);
     if (L.dataset.n === sig) return; L.dataset.n = sig; L.innerHTML = html;
     if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; }
   }
@@ -12684,6 +12687,64 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       else if (e.target.closest("[data-annx]")) done();
     });
     own.querySelector(".ch-of")?.before(a);
+  }
+  // 💬 Community chat extras (Slip, Dec 15: "I like #1-6"): 🔮 who-wins picks, 🧾 inning recaps, 🏁 final score card,
+  // 📌 a pinned line (set by a mod kit), 👋 join lines, 🔥 reactions on chat lines. Picks/pin/reactions live on the room.
+  const CR_RXM = ["🔥", "😂", "👏", "😱"];
+  function crExtras(j) {
+    if ("pin" in j) CR.pin = j.pin || null;
+    if (j.pk && j.pk.g) CR.pk = j.pk;
+  }
+  function crJoins(j) {   // 👋 a name that wasn't in the room in the last 10 minutes (shown on this screen only)
+    if (!Array.isArray(j.who)) return; const now = Date.now(), me = crMe(), seen = CR.joinSeen || (CR.joinSeen = new Map()), first = !CR.joinInit; CR.joinInit = true;
+    const n = chNow();
+    for (const nm of j.who) { const was = seen.get(nm); seen.set(nm, now); if (!first && nm !== me && (!was || now - was > 600000)) { (CR.joins = CR.joins || []).push({ t: now, name: nm, g: n ? n.id : 0 }); if (CR.joins.length > 30) CR.joins.shift(); } }
+  }
+  function crRxHtml(sq) {
+    const x = CHC.crx && CHC.crx.get(sq), C = (x && x[1]) || {}, mine = (x && x[2]) || [];
+    const chips = CR_RXM.filter((e) => C[e]).map((e) => '<button type="button" class="rxc' + (mine.includes(e) ? " on" : "") + '" data-rxm="' + sq + '" data-e="' + e + '">' + e + " " + C[e] + "</button>").join("");
+    return '<span class="rxw">' + chips + '<span class="rxp">' + CR_RXM.filter((e) => !C[e]).map((e) => '<button type="button" data-rxm="' + sq + '" data-e="' + e + '" title="React">' + e + "</button>").join("") + "</span></span>";
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-chpage [data-rxm]"); if (!b) return; e.preventDefault();
+    const sq = Number(b.dataset.rxm), em = b.dataset.e;
+    const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "rxm", v: CR.vid, s: sq, e: em }) }).then((r) => r.json()).catch(() => null);
+    if (j && j.ok) { const old = (CHC.crx && CHC.crx.get(sq)) || [sq, {}, []], mine = old[2].includes(em) ? old[2].filter((x) => x !== em) : old[2].concat(em);
+      CHC.crx = CHC.crx || new Map(); CHC.crx.set(sq, [sq, j.r || {}, mine]); CHC.crxSig = "l" + Date.now(); chChatDraw(); }
+  });
+  function crPinPaint(own, m) {   // 📌 the pinned line, at the top of the 📺 Channel chat
+    let b = own.querySelector("[data-pinbar]"); const P = CR.pin;
+    if (m !== "ch" || !P || !P.text) { if (b) b.remove(); }
+    else { if (!b) { b = document.createElement("div"); b.className = "ch-pin"; b.dataset.pinbar = "1"; own.prepend(b); }
+      const h = "<span>📌 " + esc(P.text) + "</span>" + (crMod() ? '<button type="button" data-unpin title="Unpin (mod)">✕</button>' : "");
+      if (b.innerHTML !== h) b.innerHTML = h; }
+    const f = own.querySelector(".ch-of"); let pb = f && f.querySelector("[data-pinbtn]");
+    if (f && crMod() && m === "ch" && !pb) { pb = document.createElement("button"); pb.type = "button"; pb.className = "ch-pinb"; pb.dataset.pinbtn = "1"; pb.textContent = "📌"; pb.title = "Pin what's typed here at the top of the chat (mod)"; f.querySelector("button[type=submit]")?.before(pb); }
+    if (pb) pb.hidden = !(crMod() && m === "ch");
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("#sbx-chpage [data-pinbtn], #sbx-chpage [data-unpin]"); if (!t || !crMod()) return; e.preventDefault();
+    if (t.dataset.unpin != null) { crModDo("unpin"); CR.pin = null; chChatDraw(); return; }
+    const inp = document.querySelector("#sbx-chpage .ch-of input"), text = inp ? inp.value.trim() : "";
+    if (!text) { CHC.err = "Type the line to pin first, then press 📌."; chChatDraw(); return; }
+    fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "mod", k: CH_MODK, act: "pin", text }) }).then(() => { CR.pin = { text, t: Date.now() }; inp.value = ""; chChatDraw(); }).catch(() => {});
+  });
+  // 🔮 Who wins? Picks are open on a live game through the 3rd inning; then the tally shows until the final
+  const crPickOpen = (g) => !g || !g.inn || g.inn <= 3;
+  function crPickPaint(own, m) {
+    const n = chNow(), g = n && crGame(); let b = own.querySelector("[data-pk]");
+    const want = m === "ch" && n && n.live && !CH.tw && g && !g.over;
+    if (!want) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.className = "ch-pk"; b.dataset.pk = "1"; own.querySelector(".ch-of")?.before(b);
+      b.addEventListener("click", async (e) => { const t = e.target.closest("[data-side]"); if (!t) return; const n2 = chNow(); if (!n2) return;
+        const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "pick", v: CR.vid, g: n2.id, side: t.dataset.side }) }).then((r) => r.json()).catch(() => null);
+        if (j && j.pk) CR.pk = j.pk; else if (j && j.error) CHC.err = j.error; chChatDraw(); }); }
+    const P = CR.pk && CR.pk.g === n.id ? CR.pk : { a: 0, h: 0, mine: "" }, tot = P.a + P.h, A = crShort(n.away) || "Away", H = crShort(n.home) || "Home", open = crPickOpen(g);
+    const pc = (k) => (tot ? Math.round((100 * k) / tot) + "%" : "");
+    const h = open
+      ? '<span class="q">🔮 Who wins?</span><button type="button" data-side="a" class="' + (P.mine === "a" ? "on" : "") + '">' + esc(A) + " <b>" + pc(P.a) + '</b></button><button type="button" data-side="h" class="' + (P.mine === "h" ? "on" : "") + '">' + esc(H) + " <b>" + pc(P.h) + "</b></button><small>" + (tot ? tot + " pick" + (tot === 1 ? "" : "s") + " · " : "") + "open through the 3rd</small>"
+      : '<span class="q">🔮 Picks</span><span class="t">' + esc(A) + " " + P.a + " · " + esc(H) + " " + P.h + (P.mine ? " · you: " + esc(P.mine === "a" ? A : H) : "") + "</span>";
+    if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
   }
   async function chChatSend(inp) {
     const text = (inp.value || "").trim(), m = chChatCur(); if (!text) return; CHC.err = "";
@@ -12952,6 +13013,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-mdel{all:unset;cursor:pointer;margin-left:6px;opacity:.45;font-size:12px}#sbx-chpage .ch-mdel:hover{opacity:1}" +
       "#sbx-chpage .ch-top [data-n]{flex:1 1 160px;min-width:0;max-width:max-content;overflow:hidden}#sbx-chpage .ch-top [data-n] b{color:#fff;margin-right:2px}#sbx-chpage .ch-top [data-n] .wn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;letter-spacing:0;color:#e2e8f0}" +
       "#sbx-chpage .ch-ann{display:flex;align-items:center;gap:8px;margin:0 8px 6px;padding:7px 10px;border-radius:8px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);font:12px/1.3 system-ui,sans-serif;color:#fde68a}#sbx-chpage .ch-ann button{all:unset;cursor:pointer;flex:none;padding:5px 10px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}#sbx-chpage .ch-ann .x{background:none;color:#fde68a;padding:5px}" +
+      "#sbx-chpage .ch-ol .pl.rc{background:rgba(148,163,184,.1);border-left-color:#64748b;color:#cbd5e1;font-weight:700}#sbx-chpage .ch-ol .pl.fc{background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(56,189,248,.05));border-left-color:#38bdf8;color:#e0f2fe}" +
+      "#sbx-chpage .ch-ol .jn{color:#94a3b8;font-size:12px;font-style:italic;padding:1px 4px}" +
+      "#sbx-chpage .ch-ol .rxw{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:6px;vertical-align:middle}#sbx-chpage .ch-ol .rxw button{all:unset;cursor:pointer;font-size:11px;line-height:1;padding:2px 5px;border-radius:999px;background:rgba(148,163,184,.15);color:#e2e8f0}#sbx-chpage .ch-ol .rxw button.on{background:rgba(251,191,36,.3);box-shadow:0 0 0 1px #fbbf24 inset}" +
+      "#sbx-chpage .ch-ol .rxp{display:inline-flex;gap:2px;opacity:0;transition:opacity .15s}#sbx-chpage .ch-ol div:hover .rxp,#sbx-chpage .ch-ol .rxp:focus-within{opacity:1}#sbx-chpage .ch-ol .rxp button{background:none;padding:2px 3px}@media (hover:none){#sbx-chpage .ch-ol .rxp{opacity:.45}}" +
+      "#sbx-chpage .ch-pin{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);font:700 12px/1.3 system-ui,sans-serif;color:#e0f2fe}#sbx-chpage .ch-pin span{flex:1;min-width:0}#sbx-chpage .ch-pin button{all:unset;cursor:pointer;opacity:.7}" +
+      "#sbx-chpage .ch-pk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 8px 6px;padding:7px 10px;border-radius:8px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.4);font:12px/1.2 system-ui,sans-serif;color:#ede9fe}#sbx-chpage .ch-pk .q{font-weight:800}#sbx-chpage .ch-pk button{all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:rgba(167,139,250,.22);font-weight:700;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-pk button.on{background:#a78bfa;color:#1e1b4b}#sbx-chpage .ch-pk small{opacity:.7;width:100%}" +
+      "#sbx-chpage .ch-pinb{all:unset;cursor:pointer;padding:0 8px;font-size:15px}#sbx-chpage .ch-pinb[hidden]{display:none}" +
       "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
       "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
       "#sbx-chpage .ch-wps{overflow:hidden}#sbx-chpage .ch-wp .a,#sbx-chpage .ch-wp .h{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
@@ -13049,6 +13117,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (CR.seq >= 0) rx.slice(-20).forEach((x, i, L) => setTimeout(() => crFloat(x[1]), Math.round((i * 5500) / Math.max(1, L.length))));
       CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen(); if (Array.isArray(j.who)) CR.who = j.who;
       if ("driver" in j) crDrvSet(j.driver);
+      crExtras(j); crJoins(j);
       CR.me = j.me || null; if (j.mod) { CR.whoV = Array.isArray(j.whoV) ? j.whoV : []; CR.marks = j.marks || null; }
     } finally { CR.busy = false; }
   }
@@ -13172,6 +13241,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       CR.pend = null;
     } else if (CR.pend && now - CR.pend.at > 8000) { add(flAdd(CR.pend.t) + " · " + score); CR.pend = null; }
     CR.sc = [runs[0], runs[1], n.id]; if (bat) CR.now = bat;
+    // 🧾 end of each half inning, and 🏁 the final card (with the 🔮 picks) once per game
+    const num = (q) => Number(tx(q)) || 0, hits = [num(tr[1].querySelector("td.h:not(.e)")), num(tr[2].querySelector("td.h:not(.e)"))], errs = [num(tr[1].querySelector("td.e")), num(tr[2].querySelector("td.e"))];
+    const over = /final|game over/i.test(time), hk = over ? "F" : (/▲/.test(time) ? "T" : /▼/.test(time) ? "B" : "") + inn, Hf = CR.half;
+    const ord = (k) => k + (k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th");
+    if (!Hf || Hf.g !== n.id) CR.half = { g: n.id, k: hk, r: runs.slice(), h: hits.slice(), fin: over, part: true };   // joined mid-half: no recap for that half
+    else if (hk && hk !== Hf.k && /^[TB]\d/.test(Hf.k) && !over && Hf.part) CR.half = { g: n.id, k: hk, r: runs.slice(), h: hits.slice(), fin: false };
+    else if (hk && hk !== Hf.k && /^[TB]\d/.test(Hf.k) && !over) {
+      const side = Hf.k[0] === "T" ? 0 : 1, r = Math.max(0, runs[side] - Hf.r[side]), hh = Math.max(0, hits[side] - Hf.h[side]), nm = side ? H : A;
+      L.push({ pl: "🧾 End of the " + (side ? "bottom" : "top") + " of the " + ord(Number(Hf.k.slice(1))) + ": " + nm + " " + r + " run" + (r === 1 ? "" : "s") + ", " + hh + " hit" + (hh === 1 ? "" : "s") + " · " + score, at: now, c: "rc" }); if (L.length > 40) L.shift(); chChatDraw();
+      CR.half = { g: n.id, k: hk, r: runs.slice(), h: hits.slice(), fin: false };
+    }
+    if (over && CR.half && CR.half.g === n.id && !CR.half.fin) {
+      CR.half.fin = true; const P = CR.pk && CR.pk.g === n.id ? CR.pk : null, win = runs[0] > runs[1] ? "a" : runs[1] > runs[0] ? "h" : "", tot = P ? P.a + P.h : 0;
+      const pk = P && tot && win ? " · 🔮 " + P[win] + " of " + tot + " picked " + (win === "a" ? A : H) + (P.mine ? (P.mine === win ? " (you too!)" : " (not you this time)") : "") : "";
+      L.push({ pl: "🏁 FINAL · " + A + " " + runs[0] + " (" + hits[0] + " H, " + errs[0] + " E) · " + H + " " + runs[1] + " (" + hits[1] + " H, " + errs[1] + " E)" + pk, at: now, c: "fc" }); if (L.length > 40) L.shift(); chChatDraw();
+    }
   }
   function crMix(list) {
     const P = CR.plays.get(CHC.gid) || []; if (!P.length) return list;
@@ -13280,7 +13365,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!on2 && mine && Date.now() - CRR.beat > 1500) { CRR.booth = null; crBooth(true); }
     const role = !on2 ? "off" : mine ? "booth" : b ? "listen" : "off", gid = n ? String(n.id) : "";
     const h = document.documentElement.dataset;
-    if (role !== CRR.role || h.sbxChGame !== gid) { CRR.role = role; h.sbxChRadio = role; h.sbxChGame = gid; document.dispatchEvent(new CustomEvent("sbx-ch-radio", { detail: { role, game: n ? n.id : 0 } })); }
+    if (role !== CRR.role || h.sbxChGame !== gid) {
+      const newGame = !!h.sbxChGame && h.sbxChGame !== gid;   // 📻 a new channel game: the radio starts fresh, the booth re-claims for it at once, old captions clear
+      if (newGame) { CRR.beat = 0; const c = document.querySelector("#sbx-chpage [data-cap]"); if (c) c.classList.remove("on"); }
+      CRR.role = role; h.sbxChRadio = role; h.sbxChGame = gid; document.dispatchEvent(new CustomEvent("sbx-ch-radio", { detail: { role, game: n ? n.id : 0, reset: newGame } })); }
   }
   setInterval(() => { try { crRadioTick(); } catch (_) {} }, 1000);
   addEventListener("pagehide", () => { if (CRR.booth && CRR.booth.v === CR.vid) try { navigator.sendBeacon(CH_ROOM, new Blob([JSON.stringify({ do: "booth", v: CR.vid, leave: true })], { type: "text/plain" })); } catch (_) {} });

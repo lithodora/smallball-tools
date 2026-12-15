@@ -1,5 +1,5 @@
 {
-"version": "1.218.0",
+"version": "1.219.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -88,8 +88,8 @@
 },
 {
 "p": "kit.js",
-"h": "7e7a88879e987aa8f71fd06b3d6e39bb990f02b619d2bb0669afe9aa59490740",
-"s": 2339090
+"h": "cc90135fbdf1201eec3137fb7fdd7fc8637684afc378e07bbe634476c1e58963",
+"s": 2350860
 },
 {
 "p": "kokoro/README.md",
@@ -158,7 +158,7 @@
 },
 {
 "p": "manifest.json",
-"h": "4a336c9e4ebdeedf58052e44155daa70964b9eb2ad6ec1a3de76bc3206a9883e",
+"h": "a1c2d062975d4cd2480bfd9484ca5ec2e8deed5071204f3c55ae67832513b98c",
 "s": 3674
 },
 {
@@ -183,8 +183,8 @@
 },
 {
 "p": "radio.js",
-"h": "8a5891ae622f028f50996066fab455a257cb973c7034344cedb51d5fbb461b06",
-"s": 248653
+"h": "62f3b7f3db53439bb8fd4417d96c37803d783ede81e1a6d5a9e7f3d3f2ab851a",
+"s": 249126
 },
 {
 "p": "radio/dialogue/analysis.js",

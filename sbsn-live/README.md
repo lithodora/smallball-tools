@@ -11,6 +11,7 @@ broadcast every few seconds (score bar, line score, box score, open Dinger lines
 - `/room` also counts ⏭ skip votes (1.214.0+: `POST {do:"skip"}`, `{do:"skip-done"}`; passes at half the room, at least 2, or at once for a lone viewer).
 - `/room` also says who drives the channel (1.216.0+: `POST {do:"drive", v, name, leave}` every 10 s from the kit with the channel open; stale after 25 s, `leave:true` hands off at once; `GET` → `driver`). Only the driver picks the next game.
 - `/room` mod controls (1.217.0+: `POST {do:"mod", k, act}` bench / unbench / super / unsuper a viewer id, del a chat line; only the SHA-256 of the mod key is in worker.js, the key is in Slip's private kit). Benched = no drive/skip/vote; super = takes the wheel, skip passes at once.
+- `/room` chat extras (1.219.0+): `do:"pick"` who-wins picks (GET with g → `pk`), `do:"rxm"` reactions on chat lines (GET with c → `crx`), mod `act:"pin"/"unpin"` (GET → `pin`).
 - `/room` also holds the 📻 shared radio booth (1.212.0+): `POST {do:"booth"}` claims or keeps the booth (one kit at a time, stale after 25 s, `leave:true` hands it off), `POST {do:"line"}` (booth only) stores a radio line, `GET /room?l=<n>` returns lines after n. Text only, last 60 lines, 2 minutes.
 - Memory only, no storage. Free plan: Durable Objects (SQLite-backed) are included; one call per update and at most one
   read per Cloudflare location every 2 seconds.

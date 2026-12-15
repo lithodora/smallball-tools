@@ -2165,7 +2165,10 @@
   // to the kit, which shares it), "listen" (say the booth's lines, write none of our own) or "off" (as before).
   const CHB = { role: "off", game: 0 };
   const chbRead = () => { const h = document.documentElement.dataset; CHB.role = h.sbxChRadio || "off"; CHB.game = Number(h.sbxChGame) || 0; };
-  chbRead(); document.addEventListener("sbx-ch-radio", () => chbRead());
+  // A new channel game (or ⏩ Catch up to LIVE reloading it) resets the call: drop the old game, clear what was queued, and pick
+  // up the new one right away (Slip, Dec 15: "a radio reset in place when changing games… especially for the driver").
+  chbRead(); document.addEventListener("sbx-ch-radio", (e) => { const g0 = CHB.game; chbRead();
+    if ((e && e.detail && e.detail.reset) || CHB.game !== g0) { CHB.lastSay = 0; try { if (cur) drop(); else hush(); } catch (_) {} setTimeout(() => { try { follow(); } catch (_) {} }, 400); } });
   // a booth whose radio doesn't share yet (an older kit) sends nothing: then we call it ourselves
   const chbHear = () => CHB.role === "listen" && Date.now() - (CHB.lastSay || 0) < 30000;
   const chbDoc = () => { if (CHB.role === "off" || !CHB.game) return null; const f = document.querySelector("#sbx-chpage [data-v] iframe"); try { const d = f && f.contentDocument; return d && d.getElementById("playlog") && new URLSearchParams(d.location.search).get("watch") == String(CHB.game) ? d : null; } catch (_) { return null; } };
