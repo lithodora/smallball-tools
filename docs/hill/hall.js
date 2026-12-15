@@ -2,7 +2,7 @@
    Adds two tabs and a floating gold 🏛️ Hall of Fame button. Everything runs off the board data:
    - Hall of Fame: seasons listed in hall.json are enshrined for good. The season being played shows as a
      PROJECTED plaque ("if the season ended right now"), with the award race as medals.
-   - Coming soon: teasers for the Holiday Tree (Dec 24 – Jan 1), Season 2 (The Dog Pile) and later themes.
+   - Coming soon: teasers for the Holiday Tree (Dec 24 – Jan 1), Season 2 (the classic Hill, no theme: Slip, Dec 15) and the themed special ladders between seasons (🏈 Super Bowl week, …).
    Cosmetic only: nothing here changes the Sheet or the Hill script. */
 // 👤 Club ID instead of the SmallBall club name when the Hill page knows it (Slip, Dec 8).
 var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x.club) || ''; };
@@ -138,8 +138,8 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     }
     h += '<h2 class="bb">🪧 Empty pedestals</h2><div class="peds">'
       + '<div class="ped"><div class="ic">🎄</div><div class="bb">Holiday Tree Star</div><small>Top of the Tree at the ball drop · Dec 31</small><div class="yn">your name here</div></div>'
-      + '<div class="ped"><div class="ic">🐶</div><div class="bb">Season 2 Top Dog</div><small>The Dog Pile · January</small><div class="yn">your name here</div></div>'
-      + '<div class="ped"><div class="ic">🏀</div><div class="bb">King of the Court</div><small>Season 3 · coming later</small><div class="yn">your name here</div></div>'
+      + '<div class="ped"><div class="ic">♠️</div><div class="bb">Season 2 Ace</div><small>The classic Hill · January</small><div class="yn">your name here</div></div>'
+      + '<div class="ped"><div class="ic">🏈</div><div class="bb">Super Bowl Ladder</div><small>Super Bowl week · February</small><div class="yn">your name here</div></div>'
       + '<div class="ped"><div class="ic">🧢</div><div class="bb">Bleacher Vote</div><small>Every season · the players pick</small><div class="yn">your name here</div></div></div></div>';
     return h;
   }
@@ -154,6 +154,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     for (var i = 0; i < 30; i++) g += '<circle cx="' + ((i * 137) % 400) + '" cy="' + ((i * 71) % 260) + '" r="' + (1 + i % 3) + '" fill="rgba(255,255,255,.55)"/>';
     return g + '</svg>';
   }
+  // 🏈 Saved for the Super Bowl week special ladder (Slip, Dec 15: no football theme for Season 2): pile art, doghouse items, rules.
   function pileSVG() {
     var g = '<svg viewBox="0 0 400 280" role="img" aria-label="A pile of football helmets with a dog on top">', cols = ['#c8102e', '#203f8f', '#ffb612', '#4f2683', '#0a7d48', '#e05a00'], k = 0;
     [[60, 225, 5], [92, 178, 4], [124, 131, 3]].forEach(function (r) { for (var j = 0; j < r[2]; j++) { var x = r[0] + j * 70, y = r[1], c = cols[(k++) % 6]; g += '<g transform="translate(' + x + ',' + y + ')"><path d="M-32 8A32 30 0 0 1 32 4L34 16 8 20 6 26-28 26Z" fill="' + c + '"/><path d="M-30 2A32 28 0 0 1 16-20" stroke="rgba(255,255,255,.35)" stroke-width="4" fill="none"/><rect x="-5" y="-22" width="7" height="48" fill="#f4f1e6" opacity=".85" transform="rotate(8)"/><path d="M10 11H36M10 19H34M24 6V24" stroke="#ccc" stroke-width="3"/></g>'; } });
@@ -191,22 +192,21 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     ['😴 Bye Week', 'One 24-hour shield per club, per season. Nobody can blitz you.'],
     ['🏆 Super Bowl Sunday', 'Season finale: Top Dog vs #1, best of 3, sportsbook wide open.'],
     ['🐶 Dog of the Week', 'A weekly Bleacher Vote. Winner gets a free treat (item).']];
-  var LATER = [['#f77f00', '🏀 King of the Court', 'SEASON 3', 'The last week turns into an 8-club March Madness bracket.'], ['#0b6e4f', '⛳ The Green Jacket', 'MASTERS WEEK', 'Handicap strokes: lower clubs start with free runs.'], ['#7b2cbf', '🤼 Royal Rumble', 'ONE WILD WEEKEND', 'A new club enters every 90 minutes. Last one standing.'], ['#c1121f', '🌹 Run for the Roses', 'DERBY DAY', 'The ladder is the field. Exacta bets at post time.'], ['#ff6d00', '🎃 Haunted Hill', 'OCTOBER', 'Inactive clubs come back as ghosts and haunt charges.'], ['#219ebc', '🏰 Sandcastle', 'SUMMER', 'High tide washes the no-shows down a spot every night.']];
+  var LATER = [['#013369', '🏈 The Super Bowl Ladder', 'SUPER BOWL WEEK · FEB 2027', 'A one-week special ladder between seasons, crowned on Super Bowl Sunday (Feb 14).'], ['#f77f00', '🏀 King of the Court', 'MARCH MADNESS', 'The last week turns into an 8-club March Madness bracket.'], ['#0b6e4f', '⛳ The Green Jacket', 'MASTERS WEEK', 'Handicap strokes: lower clubs start with free runs.'], ['#7b2cbf', '🤼 Royal Rumble', 'ONE WILD WEEKEND', 'A new club enters every 90 minutes. Last one standing.'], ['#c1121f', '🌹 Run for the Roses', 'DERBY DAY', 'The ladder is the field. Exacta bets at post time.'], ['#ff6d00', '🎃 Haunted Hill', 'OCTOBER', 'Inactive clubs come back as ghosts and haunt charges.'], ['#219ebc', '🏰 Sandcastle', 'SUMMER', 'High tide washes the no-shows down a spot every night.']];
   function cards(a, nowIdx) { return '<div class="wk">' + a.map(function (x, i) { return '<div' + (i === nowIdx ? ' class="now"' : '') + '>' + (x.length > 2 ? '<small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b>' + esc(x[2]) : '<b>' + esc(x[0]) + '</b>' + esc(x[1])) + '</div>'; }).join('') + '</div>'; }
   function soonHTML() {
     var now = Date.now(), on = now >= TREE_ON && now < TREE_OFF ? Math.floor((now - TREE_ON) / 864e5) : -1;
-    return '<div class="soon"><h2 class="bb">🎄 Up next: the Hill goes holiday</h2><p class="lede">Season 1 is just the warm-up. First the holiday ladder lights up on <b>Christmas Eve</b>, then Season 2 kicks off in January. Here\'s the sneak peek.</p>'
+    return '<div class="soon"><h2 class="bb">🎄 Up next: the Hill goes holiday</h2><p class="lede">Season 1 is just the warm-up. First the holiday ladder lights up on <b>Christmas Eve</b>, then Season 2 (the classic Hill) kicks off in January. Here\'s the sneak peek.</p>'
       + '<div class="tz xmas" id="tz-xmas"><div class="row2"><div><div class="hype">🔥 COMING SOONEST · THE FIRST HOLIDAY LADDER IN HILL HISTORY</div><div class="kick">DEC 24 – JAN 1 · 9 NIGHTS OF CHAOS</div><h3>Top of the Tree</h3>'
       + '<p>Season 1\'s final buzzer sounds the night of Dec 23. A few minutes later the lights come on and the whole ladder turns into a tree. The Ace becomes the <b>⭐ Star</b>, everyone else hangs as an ornament, and every night brings a brand-new twist.</p>'
       + '<div class="perks"><span>👑 The first-ever <b>Holiday Crown</b></span><span>🏛️ A <b>Hall of Fame</b> plaque</span><span>🎁 Secret Santa <b>+100 BB</b></span><span>🪩 Winner decided at the <b>ball drop</b></span></div>'
       + '<div class="kick" id="xk">' + (now < TREE_ON ? 'THE TREE LIGHTS UP IN' : now < BALL ? 'BALL DROP IN' : 'HAPPY NEW YEAR') + '</div><div class="clk" id="xc"></div></div><div>' + treeSVG() + '</div></div>'
       + '<h4>Nine nights, nine twists</h4>' + cards(NIGHTS, on) + '<h4>🎅 Holiday shop</h4>' + cards(XITEMS)
       + '<h4>🎁 Secret Santa</h4><p style="margin:4px 0 0">Every club draws a secret target on Christmas Eve. Beat yours any night of the tree for a 100 BB gift.</p></div>'
-      + '<h2 class="bb">🐶 Then: Season 2 kicks off</h2>'
-      + '<div class="tz dog"><div class="row2"><div><div class="kick">SEASON 2 · KICKS OFF EARLY JANUARY · FOOTBALL</div><h3>The Dog Pile</h3>'
-      + '<p>The mound becomes a pile and the Ace becomes the <b>🐶 Top Dog</b>. Every charge is a blitz, every title shot is a goal-line stand, and Brawl Bucks become <b>🦴 Bone Bucks</b>.</p></div><div>' + pileSVG() + '</div></div>'
-      + '<h4>🏈 New rules</h4>' + cards(DRULES) + '<h4>🦴 The doghouse shop</h4>' + cards(DITEMS) + '</div>'
-      + '<h2 class="bb">👀 And after that…</h2><div class="later">' + LATER.map(function (x) { return '<div style="--c:' + x[0] + '"><small>' + esc(x[2]) + '</small><b>' + esc(x[1]) + '</b>' + esc(x[3]) + '</div>'; }).join('') + '</div>'
+      + '<h2 class="bb">⛰️ Then: Season 2 kicks off</h2>'
+      + '<div class="tz dog"><div><div class="kick">SEASON 2 · JANUARY · THE CLASSIC HILL</div><h3>Back to the Hill</h3>'
+      + '<p>No costume this time: Season 2 is the Hill you know. The Ace, the climb, the Bell, the shop and the sportsbook. Themes live in the <b>special ladders between seasons</b> (🎄 the holiday now, 🏈 Super Bowl week next).</p></div></div>'
+      + '<h2 class="bb">👀 Special ladders between seasons…</h2><div class="later">' + LATER.map(function (x) { return '<div style="--c:' + x[0] + '"><small>' + esc(x[2]) + '</small><b>' + esc(x[1]) + '</b>' + esc(x[3]) + '</div>'; }).join('') + '</div>'
       + '<div class="fine">Previews. Every rule and item here is subject to change, and to the commish\'s sense of humor. Got a wacky idea? Pitch it in the Hill Discord.</div></div>';
   }
 
@@ -269,7 +269,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap'; document.head.appendChild(fl);
     var after = nav.querySelector('a[data-t=farm]') || nav.querySelector('a[data-t=hill]');
     var a1 = document.createElement('a'); a1.href = '#hof'; a1.dataset.t = 'hof'; a1.textContent = '🏛️ Hall of Fame';
-    var a2 = document.createElement('a'); a2.href = '#soon'; a2.dataset.t = 'soon'; a2.id = 's2tab'; a2.innerHTML = '🎄 Season 2<i class="s2new">NEW</i>'; a2.title = 'Season 2 sneak peek';
+    var a2 = document.createElement('a'); a2.href = '#soon'; a2.dataset.t = 'soon'; a2.id = 's2tab'; a2.innerHTML = '🎄 What\'s next<i class="s2new">NEW</i>'; a2.title = 'Season 2 sneak peek';
     after.after(a1); a1.after(a2);
     var p1 = document.createElement('section'); p1.className = 'pane'; p1.id = 'p-hof'; p1.innerHTML = hallHTML();
     var p2 = document.createElement('section'); p2.className = 'pane'; p2.id = 'p-soon'; p2.innerHTML = soonHTML();

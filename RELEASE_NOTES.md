@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏈 **No football theme for Season 2** (website): the leaderboard's 🎄 What's next tab now shows Season 2 as the classic Hill in January. Themes move to special ladders between seasons, starting with the 🎄 Holiday Ladder and a 🏈 Super Bowl week ladder (Feb 2027).
 - 🎫 **Extra Hill Clubs are turned off** (HoldTheHill.gs 4.11): one club per owner on Hold the Hill again. The 🎫 slot is gone from the 🛒 Hill Shop, the Master Form and /shop, and a slot already bought but not used is taken back with its Brawl Bucks refunded. The commish can turn them back on with Config `SLOT_PRICES` (e.g. `2000,3000`).
 - 🔓 **Jwizz's charge lock is lifted** (HoldTheHill.gs 4.11): Immortal Hostillians can charge again. The commish charge-lock tool stays for next time.
 
