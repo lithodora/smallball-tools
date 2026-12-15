@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.214.0
+// @version      1.214.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.214.0";   // filled in by the build
+  const KIT_VERSION = "1.214.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.214.1", d: "Dec 15", k: "fix", items: ["🏆 <b>Longest homers board easier to read:</b> batter names in white, the club and opponent on a second line, left-aligned."] },
     { v: "1.214.0", d: "Dec 15", k: "big", items: ["⏭ <b>Skip a game on the SBSN Community Channel:</b> tap ⏭ Skip in the reactions bar. When half the room agrees (or right away if you\u2019re watching alone), everyone gets <b>Pick the next game</b>: a game number, ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or one from the live list. The first pick goes on for everyone; if nobody picks in 45 seconds the channel picks one."] },
     { v: "1.213.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel, new layout: nothing on the field.</b> Full-width scoreboard on top (team names in full, fixed size so the game box never jumps), then a strip with the SBSN bug, win chance and the game\u2019s tag or Hill tab, then the game with nothing over it. Radio captions sit in their own bar under the game, reactions float up from the reactions bar, and the intro and Up next cards cover the scoreboard instead of the game. 🟣 Twitch is the first chat tab, with an ↗ button that opens Twitch chat in its own window."], mob: ["📺 SBSN Community Channel on phones: the SBSN bug, the game\u2019s tag and radio captions moved under the game, off the field."] },
     { v: "1.212.1", d: "Dec 15", k: "big", mob: [], items: ["📻 <b>Everyone hears the same radio on the SBSN Community Channel:</b> the first viewer with SmallBall Radio on is the booth and calls the channel\u2019s game; every other radio says the booth\u2019s lines in its own voices, so the whole room hears one call (captions show it too). If the booth leaves, the next radio takes over; if no lines come for 30 seconds, your radio calls the game itself."] },
@@ -12634,8 +12635,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage *{box-sizing:border-box}#sbx-chpage a{color:inherit}" +
       "#sbx-chpage .ch-hr{margin-top:12px;background:var(--chP);border:1px solid var(--chL);border-radius:10px;padding:10px 12px}#sbx-chpage .hr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#sbx-chpage .hr-h>b{color:#facc15;font-size:16px}#sbx-chpage .hr-h span{display:flex;gap:4px;margin-left:auto}" +
       "#sbx-chpage .hr-h button{background:transparent;color:var(--chM);border:1px solid var(--chL);border-radius:999px;padding:2px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}#sbx-chpage .hr-h button.on{background:var(--chA);color:#fff;border-color:var(--chA)}" +
-      "#sbx-chpage .hr-l{list-style:none;margin:0;padding:0;counter-reset:hr}#sbx-chpage .hr-l li{counter-increment:hr;display:grid;grid-template-columns:22px 72px 1fr auto 24px;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--chL)}#sbx-chpage .hr-l li::before{content:counter(hr);color:var(--chM);font-weight:700;text-align:right}" +
-      "#sbx-chpage .hr-l .ft{color:#facc15;font-size:17px}#sbx-chpage .hr-l .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .hr-l small,#sbx-chpage .hr-k,#sbx-chpage .hr-e{color:var(--chM);font-size:12px}#sbx-chpage .hr-l a{text-decoration:none}#sbx-chpage .hr-k{margin-top:6px}" +
+      "#sbx-chpage .hr-l{list-style:none;margin:0;padding:0}#sbx-chpage .hr-l li{display:grid;grid-template-columns:20px 78px minmax(0,1fr) auto 26px;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--chL);text-align:left}" +
+      "#sbx-chpage .hr-l .hrb-k{color:var(--chM);font-weight:700;text-align:right}#sbx-chpage .hr-l .hrb-ft{color:#facc15;font:800 18px/1 system-ui,sans-serif}" +
+      "#sbx-chpage .hr-l .hrb-w{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}#sbx-chpage .hr-l .hrb-n{color:#fff !important;font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      "#sbx-chpage .hr-l .hrb-c{color:#cfe0ea !important;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .hr-l .hrb-c i{font-style:normal;color:var(--chM)}" +
+      "#sbx-chpage .hr-l .hrb-x{color:var(--chM);font-size:12px;white-space:nowrap;text-align:right}#sbx-chpage .hr-l a{text-decoration:none;text-align:center}#sbx-chpage .hr-k,#sbx-chpage .hr-e{color:var(--chM);font-size:12px}#sbx-chpage .hr-k{margin-top:6px}" +
       "#sbx-chpage .ch-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}" +
       ".sbx-ch-bug{display:inline-flex;align-items:center;gap:7px;background:var(--chA,#14857a);color:#fff;border-radius:7px;padding:6px 11px;font:800 14px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}" +
       ".sbx-ch-bug small{font:800 11px/1 system-ui,sans-serif;background:rgba(0,0,0,.3);border-radius:4px;padding:3px 5px}" +
@@ -12764,7 +12768,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const D = hrbLoad(); if (!D || !D.list.length) { box.hidden = true; return; }
     const rows = hrbList(HRB.tab).slice(0, 5), T = { d: "Today", w: "This week", a: "All-time" };
     const h = '<div class="hr-h"><b>🏆 Longest homers</b><span>' + Object.keys(T).map((k) => '<button type="button" data-hrt="' + k + '" class="' + (HRB.tab === k ? "on" : "") + '">' + T[k] + "</button>").join("") + "</span></div>" +
-      (rows.length ? '<ol class="hr-l">' + rows.map((x) => '<li><b class="ft">' + (+x.ft || 0) + ' ft</b><span class="who"><b>' + esc(x.n) + "</b> " + esc(x.tn || "") + (x.vs ? " <small>vs " + esc(x.vs) + "</small>" : "") + '</span><small class="ex">' + (+x.mph || 0) + " mph · " + (+x.la || 0) + "° · " + new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }) + '</small><a href="/training?watch=' + (+x.g) + '" title="Watch that game">📺</a></li>').join("") + "</ol>"
+      (rows.length ? '<ol class="hr-l">' + rows.map((x, i) => { const nm = (t) => String(t || "").replace(/\*+/g, "").trim();
+        return '<li><span class="hrb-k">' + (i + 1) + '</span><span class="hrb-ft">' + (+x.ft || 0) + ' ft</span><span class="hrb-w"><span class="hrb-n">' + esc(nm(x.n)) + '</span><span class="hrb-c">' + esc(nm(x.tn)) + (x.vs ? " <i>vs " + esc(nm(x.vs)) + "</i>" : "") + '</span></span><span class="hrb-x">' + (+x.mph || 0) + " mph · " + (+x.la || 0) + "° · " + new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }) + '</span><a href="/training?watch=' + (+x.g) + '" title="Watch that game">📺</a></li>'; }).join("") + "</ol>"
         : '<div class="hr-e">No homers on the board yet ' + (HRB.tab === "d" ? "today" : "this week") + ".</div>") +
       '<div class="hr-k">Homers Club Kits saw while watching games here, on SBSN and on game pages, each checked against SmallBall\'s box score. Distance is where it would have landed past the wall.</div>';
     if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }

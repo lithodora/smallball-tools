@@ -19,6 +19,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
 
+## December 15, 2026 (🏆 Homer board fix) · Club Kit 1.214.1
+
+- 🏆 **Longest homers board easier to read:** batter names in white with the club and opponent on a second line (some names were dark on dark).
+
 ## December 15, 2026 (⏭ Skip a game) · Club Kit 1.214.0
 
 - ⏭ **Skip a game on the SBSN Community Channel.** Tap ⏭ Skip in the reactions bar. When half the room agrees (at least 2), or right away if you're watching alone, everyone gets **Pick the next game**: type a game number, or tap ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or a live game from the list. The first pick goes on for everyone; if nobody picks in 45 seconds the channel picks one. Off while SBSN is live on Twitch.
