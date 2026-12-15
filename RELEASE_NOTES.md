@@ -18,6 +18,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📌 Alerts app: the ⚾ Open SmallBall bar can no longer float up the screen on iPhone (the app now scrolls above the bar instead of under it), and Hill charges show up on your cards within about half a minute instead of several (the app reads the Hill's board straight from GitHub).
 - Nothing yet.
 
+## December 15, 2026 (📅 Best single games) · Club Kit 1.210.1
+
+- 📅 **Today's leaders** opens on the best single games of the day (homers, hits and pitcher strikeouts in ONE game), each with a 📺 Watch link. Busy clubs play dozens of games a day, so the all-day totals mostly show who played the most; those are still there.
+- ☀ **Morning Round-Up:** Yesterday's leaders leads with the best single games too.
+
 ## December 15, 2026 (🎰 Bet Board) · Club Kit 1.210.0 · Hold the Hill 4.00
 
 - 🎰 **Bet Board** (smallball.club/hill/bets/): every Hold the Hill bet on one page: 🎯 Prop of the Hour, 🎲 today's props, 🌙 Ace at midnight, 🥊 live charges, 🔮 matchups, 🏆 tournament matches and ♠️ futures. Pick a stake once (or your 🎟️ free bet), then tap any odds: one tap, one bet, with 3 seconds to undo. Your wallet, biggest bet and open bets are right there. Same sign-in as the alerts app and the 🛒 Hill Shop. If the odds move before your tap lands, nothing is bet and you get the new price to take or leave. The Master Form and `/bet` still take bets too.

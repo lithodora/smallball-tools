@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.210.0
+// @version      1.210.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.210.0";   // filled in by the build
+  const KIT_VERSION = "1.210.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.210.1", d: "Dec 15", k: "small", items: ["📅 <b>Today's leaders: best single games.</b> Busy clubs play dozens of games a day, so the board now opens on the best ONE game (homers, hits, strikeouts in a game) with a 📺 Watch link to that game; the all-day totals are still there."] },
     { v: "1.210.0", d: "Dec 15", k: "big", t: "🎰 THE BET BOARD", items: ["🎰 <b>Bet Board:</b> every Hold the Hill bet on one page (Prop of the Hour, today's props, Ace at midnight, live charges, matchups, tournaments, futures). Pick a stake once, then tap any odds: one tap, one bet, with 3 seconds to undo and your wallet, biggest bet and 🎟️ free bet right there. Open it from 🎰 Bet on My SBTC or 🎰 Bet Board on the Hill page. The Master Form still takes bets too."] },
     { v: "1.209.0", d: "Dec 15", k: "big", items: ["📅 <b>Today's leaders:</b> a new board in the League center (⭐ Player leaders row → 📅 Today's leaders) with today's top hitters and pitchers so far, and yesterday's in full: hits, home runs, RBI, pitcher strikeouts, fastest pitch, shutout innings and wins. 📍 My clubs shows just your men. Days run on Eastern time. Yesterday's leaders are in the ☀ Morning Round-Up too (in the 📊 Leaders pick). Switch: ⚙ → 🏠 Club page → Today's leaders."] },
     { v: "1.208.0", d: "Dec 15", k: "big", items: ["⚾ <b>Pitch line:</b> beside SmallBall's MPH in the box score above the park, each pitch now says what it was and where it crossed the plate (\"94 MPH · fastball, low and away\"). Game Center's 📈 This game adds ⚾ Pitchers: each pitcher's pitch count, top speed and how many were in the strike zone. Nothing covers the field. Switch: ⚙ → 📺 Game player → Pitch line."], mob: ["⚾ <b>Pitch line</b> (iPad): what each pitch was and where it crossed the plate, beside the MPH, and ⚾ Pitchers in Game Center."] },
@@ -14391,7 +14392,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📅 Today's leaders (Slip, Dec 15: "Daily hitters and pitcher leader board?"): today so far and yesterday (Eastern
   // time), from docs/players/daily.json (the Player leaders robot, every 30 minutes, BigLeague and ProLeague games).
   const DAILY = { d: null, at: 0, busy: 0 };
-  const DL_CATS = [["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["pk", "Strikeouts (P)", "windup"], ["fast", "Fastest pitch", "windup"], ["zero", "Shutout innings", "set"], ["w", "Wins (P)", "stretch"]];
+  const DL_CATS = [["hr1", "Homers in a game", "swing"], ["h1", "Hits in a game", "swing"], ["pk1", "K in a game (P)", "windup"], ["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["pk", "Strikeouts (P)", "windup"], ["fast", "Fastest pitch", "windup"], ["zero", "Shutout innings", "set"], ["w", "Wins (P)", "stretch"]];
   function dlLoad() {
     if (!DAILY.busy && Date.now() - DAILY.at > 300000) { DAILY.busy = 1; liveGet("docs/players/daily.json").then((d) => { if (d && Array.isArray(d.days)) DAILY.d = d; }).catch(() => {}).finally(() => { DAILY.busy = 0; DAILY.at = Date.now(); mountLeagues(); }); }
     return DAILY.d;
@@ -14402,7 +14403,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const D = dlLoad();
     if (!D || !D.days.length) return '<div class="lc-e">' + (D ? "No games counted yet today. The robot that reads every game posts them every 30 minutes." : "Loading today's leaders…") + "</div>";
     const di = Math.min(D.days.length - 1, U.dd === 1 ? 1 : 0), DY = D.days[di], T = D.teams || {};
-    const pc = U.dpc || "hr", cat = DL_CATS.find((c) => c[0] === pc) || DL_CATS[0], L = (DY.lists || {})[cat[0]] || { d: [] };
+    const pc = U.dpc || "hr1", cat = DL_CATS.find((c) => c[0] === pc) || DL_CATS[0], L = (DY.lists || {})[cat[0]] || { d: [] };
     const days = '<div class="lc-row lc-cats"><i>Day</i>' + D.days.map((x, i) => '<button type="button" data-lcdd="' + i + '" class="' + (i === di ? "on" : "") + '">' + esc(x.day === etToday() ? "📅 Today" : x.day === etToday(-1) ? "Yesterday" : dlDay(x.day)) + " <small>" + x.games + " games</small></button>").join("") + "</div>";
     const cats = '<div class="lc-row lc-cats"><i></i>' + DL_CATS.filter((c) => (DY.lists || {})[c[0]]).map((c) => '<button type="button" data-lcdp="' + c[0] + '" class="' + (c[0] === cat[0] ? "on" : "") + '">' + c[1] + "</button>").join("") + "</div>";
     let rows = L.d || []; if (U.f === "mine") rows = rows.filter((r) => mine.has(String(r.t)));
@@ -14411,7 +14412,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return '<div class="pl-r' + (i < 3 ? " top" : "") + (mine.has(String(r.t)) ? " me" : "") + '"><b class="pl-k">' + (i + 1) + '</b>' +
         '<span class="pl-spr" data-spr="' + cat[2] + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '" title="' + esc(r.n) + '"></span>' +
         '<span class="pl-who"><b>' + esc(r.n || "#" + r.pid) + '</b><a class="pl-club" href="#/team/' + esc(String(r.t)) + '">' + logo(r.t) + esc(tm.n || "Club " + r.t) + "</a></span>" +
-        '<span class="pl-v"><b>' + (+r.v || 0) + (L.u ? " " + esc(L.u) : "") + "</b>" + (r.x ? "<em>" + esc(r.x) + "</em>" : "") + "</span></div>"; }).join("") + "</div>"
+        '<span class="pl-v"><b>' + (+r.v || 0) + (L.u ? " " + esc(L.u) : "") + "</b>" + (r.x ? "<em>" + esc(r.x) + "</em>" : "") + (r.g ? '<em><a href="/training?watch=' + (+r.g) + '" title="Watch that game">📺 Watch</a></em>' : "") + "</span></div>"; }).join("") + "</div>"
       : '<div class="lc-e">' + (U.f === "mine" ? "None of your men on this list yet." : "Nobody here yet.") + "</div>";
     const when = D.updated_at ? new Date(D.updated_at).toLocaleString([], { hour: "numeric", minute: "2-digit" }) : "";
     return days + cats + '<div class="lc-f"><button type="button" data-lcf="all" class="' + (U.f !== "mine" ? "on" : "") + '">All</button><button type="button" data-lcf="mine" class="' + (U.f === "mine" ? "on" : "") + '">📍 My clubs</button></div>' +

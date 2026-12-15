@@ -96,6 +96,8 @@ function addDay(W, g) {
   const day = etDay(g.finished_at); if (!day) return;
   W.D = W.D || {};
   const D = W.D[day] = W.D[day] || { games: 0, P: {}, fast: [] };
+  D.g1 = D.g1 || { h: [], hr: [], pk: [] };   // best single games of the day (busy clubs play dozens a day, so day totals favour volume)
+  const g1 = (k, m, v, x) => { if (v <= 0) return; const L = D.g1[k]; L.push(Object.assign({ pid: m.pid, n: m.n, t: m.t, s: m.s, v, g: g.game_id }, x || {})); L.sort((a, b) => b.v - a.v); L.length = Math.min(L.length, 25); };
   const R = g.result || {}, P = R.players || {}, ro = g.rosters || {};
   if (!ro.away || !ro.home) return;
   const runs = { away: +(g.away_runs ?? R.away_runs ?? 0), home: +(g.home_runs ?? R.home_runs ?? 0) }, tot = {};
@@ -108,6 +110,9 @@ function addDay(W, g) {
       M.n = c.name || M.n; M.t = x.team_id; M.s = +c.skin || 0; M.g++;
       for (const k of ["ab", "h", "hr", "rbi"]) M[k] += +L[k] || 0;
       if (pos === "P" && (+L.ip || 0) > 0) { M.ip += +L.ip || 0; M.pk += tot[op].k; M.pr += runs[op]; if (runs[sd] > runs[op]) M.w++; }
+      const me = { pid: String(id), n: M.n, t: M.t, s: M.s };
+      g1("h", me, +L.h || 0, { x: (+L.h || 0) + "-for-" + (+L.ab || 0) }); g1("hr", me, +L.hr || 0);
+      if (pos === "P" && (+L.ip || 0) > 0) g1("pk", me, tot[op].k, { x: (+L.ip || 0) + " IP" });
     });
   }
   const f = R.fastest; if (f && +f.mph > 0) { const id = String(f.player_id || ""), sd = +f.team_id === +ro.home.team_id ? "home" : "away", i = (ro[sd].player_ids || []).map(String).indexOf(id), c = (ro[sd].cards || [])[i] || {};
@@ -131,6 +136,9 @@ function daily(W) {
       pk: { t: "Pitcher strikeouts", d: top(pit, (m) => m.pk, (m) => ({ x: m.ip + " IP" })) },
       w: { t: "Pitching wins", d: top(pit, (m) => m.w) },
       zero: { t: "Shutout innings", d: top(pit.filter((m) => m.pr === 0), (m) => m.ip) },
+      hr1: { t: "Homers in one game", d: (D.g1 || {}).hr ? D.g1.hr.slice(0, 10) : [] },
+      h1: { t: "Hits in one game", d: (D.g1 || {}).h ? D.g1.h.slice(0, 10) : [] },
+      pk1: { t: "Strikeouts in one game (P)", d: (D.g1 || {}).pk ? D.g1.pk.slice(0, 10) : [] },
       fast: { t: "Fastest pitch", u: "mph", d: (D.fast || []).filter((x, i, a) => a.findIndex((y) => y.pid === x.pid) === i).slice(0, 10) },
     };
     for (const L of Object.values(lists)) for (const r of L.d) { const T = W.T[r.t]; if (T) teams[r.t] = T; }
@@ -270,6 +278,7 @@ async function main() {
     if (W && W.games && fs.existsSync(path.dirname(OUT))) { try { fs.writeFileSync(path.join(path.dirname(OUT), "season-" + W.season_id + ".json"), JSON.stringify(leaders(W))); } catch (_) {} }
     W = blank(season);
   }
+  if (W.dv !== 2) { W.D = {}; W.dd = {}; W.dv = 2; }   // 📅 v2 adds best single games: read today and yesterday again
   const since = Date.parse(season.opened_at);
   // Walk the game list from the newest down: new games above `top`, and (until the season is done) the
   // backfill below `bottom`. Box scores are fetched for games we haven't added, up to MAX per run.
