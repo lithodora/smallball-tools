@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.201.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.201.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.201.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.201.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.202.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.202.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.202.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.202.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -15,8 +15,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 📧 **Email and phone alerts are separate now** (Tournament Central 3.77): the alerts app's new 📋 **Your clubs in SB Alerts** list shows every club with its own 📧 email switch (off = no emails about that club, phone alerts carry on) next to its alert switches; "How you get each alert" has **All on / All off** for email and phone; an email's Unsubscribe link now turns emails off instead of every alert.
 - Nothing yet.
+
+## December 15, 2026 (🎬 SBSN Channel, broadcast look) · Club Kit 1.202.0 · Tournament Central 3.77
+
+- 🎬 **The SBSN Community Channel looks like a real SBSN broadcast:** just the ballpark on black (no pop-ups, buttons or SmallBall's board over the park) with the SBSN bug and the game's tag on screen.
+- 📺 **Community Channel Scoreboard** above the game: both teams, the line score, the inning, bases, balls, strikes and outs, who's up and the last pitch.
+- 💬 **Three chats beside the channel:** 🟣 SBSN Twitch chat, 🌐 SmallBall's Community chat, and ⚾ this game's own chat, so you can talk about the game without a Twitch account.
+- 🎄 The Christmas lights go around the channel's game and never over the chat.
+- 📧 **Email and phone alerts are separate now** (Tournament Central 3.77): the alerts app's new 📋 **Your clubs in SB Alerts** list shows every club with its own 📧 email switch (off = no emails about that club, phone alerts carry on) next to its alert switches; "How you get each alert" has **All on / All off** for email and phone; an email's Unsubscribe link now turns emails off instead of every alert.
 
 ## December 15, 2026 (📺 SBSN Channel fix) · Club Kit 1.201.1
 
