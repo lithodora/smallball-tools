@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.204.0
+// @version      1.204.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.204.0";   // filled in by the build
+  const KIT_VERSION = "1.204.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3683,6 +3683,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.204.1", d: "Dec 15", k: "fix", items: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s 🧢 Your men list and Skill board now show a pick or a send right away (they waited up to a second before). In the Standard trainer, the TP bars on the Trainer Board, the side rails and the board come straight from the trainer instead of the club\u2019s saved numbers, which the kit only re-read every 30 seconds or so."], mob: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s men list shows a pick or a send right away. In the Standard trainer, each man\u2019s TP left comes straight from the trainer instead of numbers up to 30 seconds old."] },
     { v: "1.204.0", d: "Dec 15", k: "big", items: ["📺 <b>The SBSN Community Channel feels like a show you watch together:</b> 👀 see how many are watching, tap 🔥 😱 ⚾ 👏 😂 💪 and everyone sees it float over the park, ⛰️ Hill and title shot games get the same glowing frame as SBSN On Air, a matchup card opens each game and an \"Up next\" slate plays between games, a ticker under the park shows the other live scores, big plays drop into ⚾ Game chat, and in the late innings you can 🗳 vote on the next game."] },
     { v: "1.203.3", d: "Dec 15", k: "fix", items: ["👆 <b>Picking a man in the Asst. Trainer takes one click again.</b> The kit\u2019s men lists (the TP bars on the Trainer Board, the side rails, the Deluxe Trainer\u2019s 🧢 Your men and its Skill board) redraw every time a man\u2019s TP or spot changes. A redraw in the middle of your click swapped the button under your mouse and the click got lost. The lists now hold still while you press and catch up right after, and the man you pick lights up straight away."], mob: ["👆 <b>Picking a man in the Asst. Trainer takes one tap again.</b> The kit\u2019s men lists redraw every time a man\u2019s TP or spot changes, and a redraw in the middle of your tap could lose it. The lists now hold still while your finger is down, and the man you pick lights up straight away."] },
     { v: "1.203.2", d: "Dec 15", k: "fix", items: ["📺 The SBSN Community Channel shows the game again on computers (SmallBall changed its game page and the park went black), and the chat box now stays the height of the game and scrolls."] },
@@ -4997,6 +4998,23 @@ const SBX_MOBILE = true;
     addEventListener("pointerdown", (e) => { if (inKit(e.target)) KPRESS.down = Date.now(); }, true);
     const up = () => { if (!KPRESS.down) return; KPRESS.down = 0; KPRESS.up = Date.now(); setTimeout(() => { try { if (isTrainer()) atRedraw(); } catch (_) {} }, 400); };
     addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+    // the click has landed: the lists may redraw again (so what the click changed shows right away)
+    addEventListener("click", (e) => { if (KPRESS.up && inKit(e.target)) KPRESS.up = 0; }, true);
+  })();
+  // ⚡ Live, not on a timer (Slip, Dec 15: "any other lag points in the Asst. Trainer? Especially DT"): the trainer helper
+  // writes the picked man, each man's TP (Standard trainer) and DT's men onto <html>; the kit's lists used to wait for their
+  // own 0.6 s timer, or the next read of the club (up to 30 s in the Standard trainer). Now they redraw as soon as it changes.
+  const stLiveTp = () => { const v = document.documentElement.dataset.sbxStTp || ""; if (v !== stLiveTp.v) { stLiveTp.v = v; try { stLiveTp.o = v ? JSON.parse(v) : null; } catch (_) { stLiveTp.o = null; } } return stLiveTp.o; };
+  const stLive = (arr) => { const o = isTrainer() ? stLiveTp() : null; return !o ? arr || [] : (arr || []).map((p) => (o[p.player_id] != null && +o[p.player_id] !== +p.tp ? Object.assign({}, p, { tp: o[p.player_id] }) : p)); };
+  (function kitLiveObs() {
+    if (!isTrainer()) return;
+    let at = 0, tm = 0, fr = 0;
+    const st = () => { clearTimeout(tm); tm = setTimeout(() => { at = Date.now(); try { atRedraw(); } catch (_) {} }, Math.max(0, 900 - (Date.now() - at))); };
+    try { new MutationObserver((rs) => { for (const r of rs) { const a = r.attributeName;
+      if (a === "data-sbx-focus") { try { atRedraw(); } catch (_) {} }
+      else if (a === "data-sbx-st-tp") st();
+      else if (a === "data-sbx-dt-men" && !fr) fr = requestAnimationFrame(() => { fr = 0; try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); } } catch (_) {} });
+    } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-sbx-focus", "data-sbx-st-tp", "data-sbx-dt-men"] }); } catch (_) {}
   })();
   // Show the pick right away (the trainer confirms it on the next redraw): the man you pressed lights up, the others go dark.
   const kitMarkPick = (el, cls) => { try { const box = el && el.closest("[id^='sbx-'],.sbx-rail,.sbx-tbs"); if (!box) return; box.querySelectorAll("." + cls).forEach((x) => { if (x !== el) x.classList.remove(cls); }); el.classList.add(cls); } catch (_) {} };
@@ -5970,7 +5988,7 @@ const SBX_MOBILE = true;
       const S = AT.sess, c = PROF[team];
       if (S && S.team === team && c) {
         let sp = 0, g = 0;
-        (c.data.roster || []).forEach((p) => { const x = S.base[p.player_id]; if (!x) return; sp += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { g += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
+        stLive(c.data.roster).forEach((p) => { const x = S.base[p.player_id]; if (!x) return; sp += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { g += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
         if (sp || g) txt = '<span style="font:700 13px/1 system-ui,sans-serif;background:rgba(0,0,0,.2);border-radius:999px;padding:5px 9px">' + sp + " TP · +" + g + " skill</span>";
       }
     } catch (_) {}
@@ -9423,7 +9441,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         // The chip IS his TP bar: gold fills from the left as far as his TP left (green when full), and the name rides on it.
         const fill = tp >= 99.5 ? "rgba(22,163,74,.55)" : "rgba(202,138,4,.5)", w = Math.max(0, Math.min(100, tp));
         return '<button type="button" class="m tpb' + (selP && selP.player_id === p.player_id ? " sel" : "") + '" style="background:linear-gradient(90deg,' + fill + " " + w + "%,rgba(255,255,255,.06) " + w + '%)" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="' + esc(p.name) + ": " + tp + " TP left" + (sp ? ", " + sp + " spent this session" : "") + '"><span class="nm"><span class="mq">' + esc(tidyNm(p.name)) + '</span></span><span class="tp">' + tp + (sp ? "<i>−" + sp + "</i>" : "") + "</span></button>"; };
-      const L = '<div class="zh">🧢 Your club <span style="opacity:.6;font-weight:700;letter-spacing:0;text-transform:none">TP left</span></div><div class="lu">' + (c.data.roster || roster).map((p) => man(p, "")).join("") + "</div>" + tbLog(team, S);
+      const L = '<div class="zh">🧢 Your club <span style="opacity:.6;font-weight:700;letter-spacing:0;text-transform:none">TP left</span></div><div class="lu">' + (c.data.roster ? stLive(c.data.roster) : roster).map((p) => man(p, "")).join("") + "</div>" + tbLog(team, S);
       let M = '<div class="z"><div class="zh">🎯 Selected</div><div class="empty">Press a man in the lineup (or on the field) to see his card here.</div>' + (tip ? '<div class="tip">' + esc(tip) + "</div>" : "") + "</div>";
       if (selP) {
         const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [];
@@ -9462,7 +9480,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
-        atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
+        atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster ? stLive(c.data.roster) : roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
     }
@@ -9503,7 +9521,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
     if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">🧰 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
-    const roster = (c.data.roster || []).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99));
+    const roster = stLive(c.data.roster).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99));
     // The session starts when you open the trainer: everything on the board is since then.
     if (!AT.sess || AT.sess.team !== team) {
       const base = {}; roster.forEach((p) => { base[p.player_id] = { tp: +p.tp || 0, s: SKL.map(([, k]) => Math.round(+p[k] || 0)) }; });
@@ -19587,7 +19605,18 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const v = JSON.stringify({ team: DTK.team, spent, gained, min: Math.round((Date.now() - DTK.at) / 60000), bg: Math.round((DTK.bgMs || 0) / 60000) });
     if (r.dataset.sbxDtSum !== v) r.dataset.sbxDtSum = v;
   } catch (_) {} }, 1000);
-  setInterval(() => { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }, 250);
+  function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
+  // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
+  // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
+  // trainer (the same fitLeft the trainer uses), goes on <html data-sbx-st-tp> {pid: TP} whenever it changes. Read only.
+  let stTpSig = "";
+  function stTpPub() { try {
+    const D = trainer(), L = window.smallballPractice && window.smallballPractice.link, r = document.documentElement;
+    if (!D || !L || typeof L.fitLeft !== "function") { if (r.dataset.sbxStTp) delete r.dataset.sbxStTp; stTpSig = ""; return; }
+    const o = {}; for (const m of D.field.men || []) { if (m.pid == null || m.gone || (L.cards && L.cards.has && !L.cards.has(m.pid))) continue; const v = +L.fitLeft(m.pid); if (isFinite(v)) o[m.pid] = Math.max(0, Math.round(v)); }
+    const v = JSON.stringify(o); if (v !== stTpSig) { stTpSig = v; r.dataset.sbxStTp = v; }
+  } catch (_) {} }
+  setInterval(stFocusPub, 250); setInterval(stTpPub, 500);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
@@ -19961,7 +19990,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     return ["idle", "Waiting"];
   }
   let dtMenSig = "";
-  setInterval(() => { try {
+  // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
+  function dtMenPub() { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
@@ -19969,7 +19999,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
-  } catch (_) {} }, 500);
+  } catch (_) {} }
+  setInterval(dtMenPub, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
@@ -20015,6 +20046,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
         }
       }
     } catch (err) { out = { ok: false, msg: String((err && err.message) || err) }; }
+    dtMenPub();
     document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) }));
   });
   function dtBgTick(now) {
@@ -20455,6 +20487,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
         }
       }
     } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
+    stFocusPub(); stTpPub();
     window.postMessage({ sbxAtR: d.id, out }, "*");
   });
   // 📌 Pin everyone to start (⚙ "pinall", off to start): the first time a club's trainer opens in this tab, every man on
