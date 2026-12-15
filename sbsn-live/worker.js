@@ -106,7 +106,7 @@ export class SbsnLive extends DurableObject {
       if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) {
         this.seen.set(v, now);   // 👀 who's watching: the name the kit sends (its SmallBall owner name), or none = "a fan"
         const nm = String(url.searchParams.get('nm') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
-        if (nm) this.names.set(v, nm); else this.names.delete(v);
+        if (nm) this.names.set(v, nm); else if (url.searchParams.get('anon') === '1') this.names.delete(v);   // a check-in without a name keeps the last one (Dec 15: a viewer showed as 'a fan' right after joining by name); only 'Show me as a fan' clears it
         const vk = url.searchParams.get('vk') || ''; if (VK.test(vk) && !this.vkb.has(v)) { this.vkb.set(v, vk); if (this.vkb.size > 10000) this.vkb.clear(); }
       }
       const l = url.searchParams.get('l');

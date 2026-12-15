@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.223.0";   // filled in by the build
+  const KIT_VERSION = "1.223.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.223.1", d: "Dec 15", k: "fix", items: ["👀 <b>Community Channel:</b> viewers keep their name in the watching list (someone could join by name and then show as “a fan”). Only “Show me as a fan” hides it."] },
     { v: "1.223.0", d: "Dec 15", k: "big", t: "✉️ MESSAGES", items: ["✉️ <b>Messages between owners:</b> say good game, ask a question, set up a rematch. Open <b>💬 Chat → ✉️ Messages</b> (⤢ makes it big), or the ✉️ Messages tab on SmallBall's Community page. A red ✉️ count on the 💬 Chat chip means someone wrote to you.", "📰 <b>After a game:</b> the kit's box score has <b>Send your opponent a message:</b> 🤝 GG · 👏 Great game · 🔁 Rematch? · ✍️ Write…", "🔗 Sign in once with your SB Alerts email. Owners without the Club Kit read and answer at <a href=\"https://smallball.club/inbox/\" target=\"_blank\" rel=\"noopener\">smallball.club/inbox</a>, and messages wait there for them. 🚫 Block, ⚑ Report and \"nobody can message me\" are under ⋯ and ⚙."] },
     { v: "1.222.1", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> 📌 Corner box moved down to the reactions bar, so the top bar is just the channel, who’s watching, the driver and the radio."] },
     { v: "1.222.0", d: "Dec 15", k: "small", items: ["🏟 <b>Community Channel:</b> the game box now fits the park itself, with no blurred or black strips at the sides, and the chat gets the extra room. A 🖼 full art skin you have on for that park still shows the whole wide picture."] },
@@ -13134,10 +13135,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // (a phone's game page) use the last one the kit saw, kept on this device (sbx-ch-me).
     const a = document.querySelector(":is(#who,#sn-club) .who-me, a.who-me"); let nm = a ? a.textContent.replace(/\s+/g, " ").trim() : "";
     try { if (nm) localStorage.setItem("sbx-ch-me", nm); else nm = localStorage.getItem("sbx-ch-me") || ""; } catch (_) {}
+    // 🏷 No header name on this page and none saved yet (Slip, Dec 15: a viewer joined by name, then showed as "a fan"): ask
+    // SmallBall once for the owner name of one of your clubs (/teams/<id>/profile owner_nick), and keep it on the device.
+    if (!nm && !crMe.asked) { crMe.asked = true; try { const id = [...ownIds()][0]; if (id) fetch("/teams/" + id + "/profile", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).then((pr) => { const n2 = pr && String(pr.owner_nick || "").trim(); if (n2) { try { localStorage.setItem("sbx-ch-me", n2); } catch (_) {} CR.at = 0; } }).catch(() => {}); } catch (_) {} }
     if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm)) nm = nm.split(" ")[0];   // real full name → first name
     return nm.slice(0, 24);
   }
-  const crNm = () => { const m = crAnon() ? "" : crMe(); return m ? "&nm=" + encodeURIComponent(m) : ""; };
+  const crNm = () => { if (crAnon()) return "&anon=1"; const m = crMe(); return m ? "&nm=" + encodeURIComponent(m) : ""; };
   function crWho(el, cnt) {
     if (!cnt.dataset.w) { cnt.dataset.w = "1"; cnt.setAttribute("role", "button"); cnt.tabIndex = 0; cnt.title = "Who's watching";
       const tog = () => { CR.whoOpen = !CR.whoOpen; crPaint(); };
