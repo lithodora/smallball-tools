@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.214.1
+// @version      1.215.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.214.1";   // filled in by the build
+  const KIT_VERSION = "1.215.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.215.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel chat + who\u2019s watching:</b> the channel has its own chat now (📺 Channel, the first tab: everyone watching, no Twitch needed; click a name to hide that person). Tap 👀 watching to see who\u2019s here, with \u201cShow me as a fan\u201d to keep your name off the list. Also tidier: one channel name, a LIVE / ⟲ REPLAY chip, and the teams only on the scoreboard."] },
     { v: "1.214.1", d: "Dec 15", k: "fix", items: ["🏆 <b>Longest homers board easier to read:</b> batter names in white, the club and opponent on a second line, left-aligned."] },
     { v: "1.214.0", d: "Dec 15", k: "big", items: ["⏭ <b>Skip a game on the SBSN Community Channel:</b> tap ⏭ Skip in the reactions bar. When half the room agrees (or right away if you\u2019re watching alone), everyone gets <b>Pick the next game</b>: a game number, ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or one from the live list. The first pick goes on for everyone; if nobody picks in 45 seconds the channel picks one."] },
     { v: "1.213.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel, new layout: nothing on the field.</b> Full-width scoreboard on top (team names in full, fixed size so the game box never jumps), then a strip with the SBSN bug, win chance and the game\u2019s tag or Hill tab, then the game with nothing over it. Radio captions sit in their own bar under the game, reactions float up from the reactions bar, and the intro and Up next cards cover the scoreboard instead of the game. 🟣 Twitch is the first chat tab, with an ↗ button that opens Twitch chat in its own window."], mob: ["📺 SBSN Community Channel on phones: the SBSN bug, the game\u2019s tag and radio captions moved under the game, off the field."] },
@@ -12717,7 +12718,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     chanPaint();
   }
-  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
+  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="ch" title="The Community Channel\'s own chat: everyone watching, no Twitch needed">📺 Channel</button><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
     '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div></div>';
   function chWatchMount() {
     if (!CH_WATCH || !on("sbsnch")) return;
@@ -12789,7 +12790,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (n && n.id !== CH_WGID && !CH.go) { CH.go = Date.now() + 4000; CH.sting = CH.go; setTimeout(() => { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} location.replace(chSrc(n) + "&sbch=1"); }, 4000); }
       } else if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else chFrame(v, n, 0);
         v.querySelectorAll(":scope > .ch-vb, :scope > .ch-vt").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
-        crLayout(el); const vb = el.querySelector("[data-strip] .ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL"; if (vb && vb.innerHTML !== vbt) vb.innerHTML = vbt; }
+        crLayout(el); const vb = el.querySelector("[data-strip] .ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>LIVE" : "⟲ REPLAY"; if (vb && vb.innerHTML !== vbt) { vb.innerHTML = vbt; vb.parentElement.className = "ch-vb " + (CH.tw ? "tw" : n.live ? "lv" : "rp"); } }
       else if (v) { v.querySelector("iframe")?.remove(); v.querySelectorAll(".ch-vb,.ch-vt").forEach((x) => x.remove());  const offTxt = CR.gone && Date.now() - CR.gone < 300000 ? "That's the final! The channel is picking the next game…" : CH.at ? "No games on SmallBall right now. The channel picks the next one by itself. Chat is still open." : "Tuning in…"; if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span></span></div>'); const os = v.querySelector(".ch-off span"); if (os && os.textContent !== offTxt) os.textContent = offTxt; }
       const lines = el.querySelector(".ch-lines");
       if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
@@ -12857,25 +12858,28 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // game's own SmallBall chat, so people without Twitch can talk about the game. The SmallBall ones read /chat and
   // /games/<id>/chat like the rest of the kit; nothing is posted unless you press Send (Community: POST /chat as you;
   // Game: SmallBall's own Send form inside the channel's game frame). Remembered in localStorage sbx-chan-chat.
-  const CHC_KEY = "sbx-chan-chat", CHC = { sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
+  const CHC_KEY = "sbx-chan-chat", CHC = { ch: new Map(), chLast: 0, chOk: false, sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
   // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
-  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" ? v : "tw"; } catch (_) { return "tw"; } };   // 🟣 Twitch first (Slip, Dec 15)
+  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" || v === "tw" ? v : "ch"; } catch (_) { return "ch"; } };   // 📺 the channel's own chat first (Slip, Dec 15)
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
     const m = chChatCur();
     el.querySelectorAll("[data-cm]").forEach((b) => { b.classList.toggle("on", b.dataset.cm === m); b.setAttribute("aria-selected", String(b.dataset.cm === m)); });
     const tw = el.querySelector(".ch-c iframe, .ch-c .ch-lines"); if (tw) tw.hidden = m !== "tw";
     const own = el.querySelector(".ch-own"); own.hidden = m === "tw";
-    const inp = own.querySelector("input"); inp.placeholder = m === "gm" ? "Say something about this game" : "Say something to all of SmallBall";
+    const inp = own.querySelector("input"); inp.placeholder = m === "gm" ? "Say something about this game" : m === "ch" ? "Chat with everyone watching the channel" : "Say something to all of SmallBall";
     if (own.dataset.m !== m) { own.dataset.m = m; own.querySelector(".ch-ol").innerHTML = '<div class="e">Loading the chat…</div>'; own.querySelector(".ch-ol").dataset.n = ""; CHC.err = ""; }
     chChatDraw();
   }
   async function chChatPoll(force) {
     const m = chChatCur(); if (m === "tw" || CHC.busy || !chOnPage() || document.hidden) return;
-    if (!force && Date.now() - CHC.at < 4500) return;
+    if (!force && Date.now() - CHC.at < (m === "ch" ? 2500 : 4500)) return;
     CHC.busy = true; CHC.at = Date.now();
     try {
-      if (m === "sb") {
+      if (m === "ch") {   // 📺 the channel's own chat, on the sbsn-live room (kept there, last 200)
+        const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + "&c=" + (CHC.chLast || 0) + crNm(), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (j) { for (const x of j.cm || []) { CHC.ch.set(x.s, x); CHC.chLast = Math.max(CHC.chLast || 0, x.s); } while (CHC.ch.size > 200) CHC.ch.delete(CHC.ch.keys().next().value); if (Array.isArray(j.who)) CR.who = j.who; if (j.n != null) { CR.n = j.n; CR.at = Date.now(); } CHC.chOk = true; } else CHC.chOk = false;
+      } else if (m === "sb") {
         const d = await getJSON("/chat?after=" + CHC.sbLast);
         for (const x of (d && d.messages) || []) { CHC.sb.set(x.message_id, x); CHC.sbLast = Math.max(CHC.sbLast, x.message_id); }
         while (CHC.sb.size > 150) CHC.sb.delete(CHC.sb.keys().next().value);
@@ -12893,7 +12897,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try { chFit(); } catch (_) {}
     const L = own.querySelector(".ch-ol"), m = chChatCur(), stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
     let html, sig;
-    if (m === "sb") { const list = [...CHC.sb.values()].sort((a, b) => a.message_id - b.message_id); sig = "sb" + CHC.sbLast + list.length;
+    if (m === "ch") { let hid = []; try { hid = JSON.parse(localStorage.getItem("sbx-ch-hide") || "[]"); } catch (_) {}
+      const n = chNow(), P = (n && CR.plays.get(n.id)) || [], msgs = [...CHC.ch.values()].filter((x) => !hid.includes(x.v)).sort((a, b) => a.s - b.s);
+      const L2 = msgs.map((x) => ({ t: x.t, x })).concat(P.map((p) => ({ t: p.at, p }))).sort((a, b) => a.t - b.t);
+      const col = (v) => "hsl(" + ([...String(v)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)) + ",70%,72%)", tm = (t) => esc(new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+      sig = "ch" + CHC.chLast + "|" + P.length + "|" + hid.length + "|" + CHC.chOk;
+      html = L2.map((y) => y.p ? '<div class="pl">' + esc(y.p.pl) + "</div>" : '<div' + (y.x.v === CR.vid ? ' class="me"' : "") + '><b style="color:' + col(y.x.v) + '"' + (y.x.v !== CR.vid ? ' data-hide="' + esc(y.x.v) + '" title="Click to hide this person\u2019s messages (on this computer)" style="color:' + col(y.x.v) + ';cursor:pointer"' : "") + ">" + esc(y.x.name || "Guest") + "</b>" + esc(y.x.text || "") + "<i>" + tm(y.x.t) + "</i></div>").join("") ||
+        '<div class="e">' + (CHC.chOk ? "This is the Community Channel\u2019s own chat. Say hi to everyone watching!" : "Loading the chat…") + "</div>"; }
+    else if (m === "sb") { const list = [...CHC.sb.values()].sort((a, b) => a.message_id - b.message_id); sig = "sb" + CHC.sbLast + list.length;
       html = list.map((x) => '<div><b style="color:#93c5fd">' + esc(x.nick || "") + "</b>" + ccBody(x.body || "") + "<i>" + esc(new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i></div>").join("") || '<div class="e">No messages yet.</div>'; }
     else { const list = crMix([...CHC.gm.values()].sort((a, b) => (a.n || 0) - (b.n || 0))); sig = "gm" + CHC.gid + "|" + crPlaysSig() + "|" + list.map((x) => x.id).join(",");
       html = !CHC.gid ? '<div class="e">Game chat opens when the channel has a game on.</div>' : list.map((x) => (x.pl ? '<div class="pl">' + esc(x.pl) : '<div><b style="color:#fde68a">' + esc(x.name || "") + "</b>" + esc(x.text || "")) + (x.at ? "<i>" + esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i>" : "") + "</div>").join("") || '<div class="e">No one has said anything about this game yet. Be the first!</div>'; }
@@ -12903,7 +12914,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   async function chChatSend(inp) {
     const text = (inp.value || "").trim(), m = chChatCur(); if (!text) return; CHC.err = "";
-    if (m === "sb") {
+    if (m === "ch") {
+      const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "chat", v: CR.vid, name: crMe() || "Guest", text }) }).then((r) => r.json()).catch(() => null);
+      if (j && j.ok && j.m) { CHC.ch.set(j.m.s, j.m); inp.value = ""; } else CHC.err = (j && j.error) || "The channel chat didn\u2019t take that. Try again.";
+    } else if (m === "sb") {
       try { const r = await fetch("/chat", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
         if (!r.ok) { let msg = "SmallBall didn't take that message (" + r.status + ")."; try { const j = await r.json(); if (j && (j.error || j.message)) msg = j.error || j.message; } catch (_) {} throw new Error(msg); }
         inp.value = ""; } catch (err) { CHC.err = String(err.message || err); }
@@ -13103,6 +13117,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-cc{font:900 12px/1 system-ui,sans-serif;letter-spacing:.04em}#sbx-chpage .ch-cc.off{opacity:.4;text-decoration:line-through}" +
       ".sbx-chcap{position:absolute;left:50%;top:clamp(46px,9%,70px);transform:translate(-50%,-8px);z-index:6;max-width:82%;pointer-events:none;background:rgba(6,12,22,.86);color:#fff;border-radius:6px;padding:7px 12px;font:700 clamp(13px,1.5vw,17px)/1.35 system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 4px 14px rgba(0,0,0,.4)}.sbx-chcap.on{opacity:1;transform:translate(-50%,0)}.sbx-chcap b{color:#fde68a;margin-right:7px;font-size:.82em;letter-spacing:.08em}" +
       // 📐 layout 1.213.0: rows with fixed heights, nothing on the park
+      // 1.214.1 (Slip: "The two SBSN community channel pills are repetitive. So are the game titles"): one channel name (the top
+      // pill), the strip's chip is just LIVE / ⟲ REPLAY, the teams live on the scoreboard (the title above shows only while it's empty)
+      "#sbx-chpage:has(.ch-sbw>.ch-sb:not([hidden])) .ch-top .ch-g{visibility:hidden}#sbx-chpage .ch-sbw .sb-now .hd{display:none}" +
+      "#sbx-chpage .ch-strip .ch-vb span{font-size:12px;letter-spacing:.08em;padding:0 12px;height:30px;box-sizing:border-box}#sbx-chpage .ch-strip .ch-vb.lv span{background:#d42a3a}#sbx-chpage .ch-strip .ch-vb.rp span{background:#475569}#sbx-chpage .ch-strip .ch-vb.tw span{background:#9146ff}" +
+      "#sbx-chpage .ch-wps .ch-wp .l{white-space:nowrap}" +
+      "#sbx-chpage .ch-top{position:relative}#sbx-chpage [data-n]{cursor:pointer}#sbx-chpage .ch-who{position:absolute;z-index:20;min-width:220px;max-width:320px;max-height:320px;overflow:auto;background:#0d1626;border:1px solid #1e2d45;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5);padding:10px 12px;font:600 13px/1.35 system-ui,sans-serif;color:#e8eef7}#sbx-chpage .ch-who[hidden]{display:none}" +
+      "#sbx-chpage .ch-who .wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#sbx-chpage .ch-who .wh button{all:unset;cursor:pointer;padding:2px 6px;color:#9fb0c8}#sbx-chpage .ch-who ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}#sbx-chpage .ch-who li::before{content:'● ';color:#22c55e;font-size:9px}#sbx-chpage .ch-who li.f{color:#9fb0c8}#sbx-chpage .ch-who li.f::before{color:#64748b}#sbx-chpage .ch-who label{display:flex;gap:6px;align-items:center;font-size:12px;color:#9fb0c8;cursor:pointer}" +
+      "#sbx-chpage .ch-ol .me{background:rgba(20,133,122,.12);border-radius:4px;padding:2px 4px}#sbx-chpage .ch-ch button{font-size:12px!important;padding:8px 2px!important;white-space:nowrap}#sbx-chpage .ch-ch{gap:4px!important}" +
+      // Twitch turns typing off when anything paints over its box (a Hill frame's glow counted): the chat column sits on top
+      "#sbx-chpage .ch-c{position:relative;z-index:5;isolation:isolate}" +
       "#sbx-chpage .ch-ch .ch-pop{flex:none;width:30px;padding:8px 0}" +
       "#sbx-chpage .ch-sbw{position:relative;height:104px;margin-bottom:8px}#sbx-chpage .ch-sbw>.ch-sb{height:100%;box-sizing:border-box}#sbx-chpage .ch-sbi{height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px dashed #1e2d45;border-radius:10px;color:#7f8ea6;font:700 13px/1.3 system-ui,sans-serif}#sbx-chpage .ch-sb:not([hidden])+.ch-sbi{display:none}" +
       "#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:minmax(0,1.6fr) auto minmax(260px,1fr)}#sbx-chpage .ch-sbw .ch-sb>div{padding:7px 14px;overflow:hidden}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:150px}#sbx-chpage .ch-sbw .sb-ls{container-type:inline-size}" +
@@ -13153,11 +13177,38 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const body = el.querySelector(".ch-body"), sb = el.querySelector("[data-sb]");
     if (!CH_WATCH && body && sb && !sb.parentElement.matches("[data-sbw]")) { const w = document.createElement("div"); w.className = "ch-sbw"; w.dataset.sbw = "1"; w.innerHTML = '<div class="ch-sbi">📺 SBSN Community Channel · the scoreboard comes up with the first pitch</div>'; body.before(w); w.prepend(sb); }
     let sp = el.querySelector("[data-strip]");
-    if (!sp) { sp = document.createElement("div"); sp.className = "ch-strip"; sp.dataset.strip = "1"; sp.innerHTML = '<div class="ch-vb" aria-hidden="true"><b>SBSN</b><span><i></i>COMMUNITY CHANNEL</span></div><div class="ch-wps" data-wps></div><div class="ch-vt" data-vt></div>';
+    if (!sp) { sp = document.createElement("div"); sp.className = "ch-strip"; sp.dataset.strip = "1"; sp.innerHTML = '<div class="ch-vb lv" aria-hidden="true"><span><i></i>LIVE</span></div><div class="ch-wps" data-wps></div><div class="ch-vt" data-vt></div>';
       if (body && !CH_WATCH) body.before(sp); else el.querySelector(".ch-top")?.after(sp); }
     if (!el.querySelector("[data-cap]")) { const c = document.createElement("div"); c.className = "ch-capbar"; c.dataset.cap = "1"; c.setAttribute("aria-live", "polite"); c.innerHTML = '<span class="ic">📻</span><div class="t"><span class="e">Radio captions show here when someone\u2019s SmallBall Radio is calling this game.</span></div>';
       const v = el.querySelector("[data-v]"); if (v && !CH_WATCH) v.after(c); else sp.after(c); }
   }
+  // 👀 Who's watching (Slip, Dec 15: "Listing who all is watching would be great instead of just a number"): each kit sends
+  // its SmallBall owner name with its room check-in (a real first + last name shows as the first name only, his rule for
+  // SBSN); "Show me as a fan" (localStorage sbx-ch-anon) sends none. Tap 👀 for the list.
+  const crAnon = () => { try { return localStorage.getItem("sbx-ch-anon") === "1"; } catch (_) { return false; } };
+  function crMe() {
+    const a = document.querySelector(":is(#who,#sn-club) .who-me, a.who-me"); let nm = a ? a.textContent.replace(/\s+/g, " ").trim() : "";
+    if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm)) nm = nm.split(" ")[0];   // real full name → first name
+    return nm.slice(0, 24);
+  }
+  const crNm = () => { const m = crAnon() ? "" : crMe(); return m ? "&nm=" + encodeURIComponent(m) : ""; };
+  function crWho(el, cnt) {
+    if (!cnt.dataset.w) { cnt.dataset.w = "1"; cnt.setAttribute("role", "button"); cnt.tabIndex = 0; cnt.title = "Who's watching";
+      const tog = () => { CR.whoOpen = !CR.whoOpen; crPaint(); };
+      cnt.addEventListener("click", tog); cnt.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } }); }
+    let p = el.querySelector("[data-who]");
+    if (!CR.whoOpen || cnt.hidden) { if (p) p.hidden = true; return; }
+    if (!p) { p = document.createElement("div"); p.className = "ch-who"; p.dataset.who = "1"; cnt.after(p);
+      p.addEventListener("change", (e) => { if (e.target.matches("[data-anon]")) { try { localStorage.setItem("sbx-ch-anon", e.target.checked ? "1" : "0"); } catch (_) {} CR.at = 0; crPoll(); } });
+      p.addEventListener("click", (e) => { if (e.target.closest("[data-whox]")) { CR.whoOpen = false; crPaint(); } }); }
+    const W = CR.who || [], fans = Math.max(0, CR.n - W.length), sig = W.join("|") + "|" + CR.n + "|" + crAnon();
+    p.hidden = false; p.style.left = cnt.offsetLeft + "px"; p.style.top = cnt.offsetTop + cnt.offsetHeight + 6 + "px";
+    if (p.dataset.sig === sig) return; p.dataset.sig = sig;
+    p.innerHTML = '<div class="wh"><b>👀 Watching now</b><button type="button" data-whox aria-label="Close">✕</button></div><ul>' + W.map((x) => "<li>" + esc(x) + "</li>").join("") + (fans ? '<li class="f">' + (W.length ? "+ " : "") + fans + " fan" + (fans === 1 ? "" : "s") + "</li>" : "") + "</ul>" +
+      '<label><input type="checkbox" data-anon' + (crAnon() ? " checked" : "") + "> Show me as a fan (hide my name)</label>";
+  }
+  document.addEventListener("click", (e) => { const h = e.target.closest && e.target.closest("#sbx-chpage [data-hide]"); if (!h) return;
+    let L = []; try { L = JSON.parse(localStorage.getItem("sbx-ch-hide") || "[]"); } catch (_) {} if (!L.includes(h.dataset.hide)) L.push(h.dataset.hide); try { localStorage.setItem("sbx-ch-hide", JSON.stringify(L.slice(-200))); } catch (_) {} chChatDraw(); });
   function crFloat(e, me) {
     const st = document.querySelector("#sbx-chpage [data-bar]"); if (!st || st.querySelectorAll(".sbx-chfl").length > 24) return;
     const s = document.createElement("span"); s.className = "sbx-chfl" + (me ? " me" : ""); s.textContent = e;
@@ -13174,12 +13225,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (CR.busy || !on("sbsnch") || !chOnPage() || document.hidden) return; if (Date.now() - CR.at < (CRR.booth ? 2500 : 5500)) return;
     CR.busy = true; CR.at = Date.now();
     try {
-      const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + (CRR.ls != null ? "&l=" + CRR.ls : ""), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const n = chNow(), j = await fetch(CH_ROOM + "?v=" + CR.vid + "&g=" + (n ? n.id : 0) + "&s=" + Math.max(0, CR.seq) + (CRR.ls != null ? "&l=" + CRR.ls : "") + crNm(), { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!j || typeof j !== "object") return;
       CR.n = Number(j.n) || 0; CR.vote = j.vote && typeof j.vote === "object" ? j.vote : null;
       const rx = (Array.isArray(j.rx) ? j.rx : []).filter((x) => Array.isArray(x) && x[2] !== CR.vid && CR_RX.includes(x[1]));
       if (CR.seq >= 0) rx.slice(-20).forEach((x, i, L) => setTimeout(() => crFloat(x[1]), Math.round((i * 5500) / Math.max(1, L.length))));
-      CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen();
+      CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen(); if (Array.isArray(j.who)) CR.who = j.who;
     } finally { CR.busy = false; }
   }
   // 📰 The ticker: the other live games (and finals from the last hour) from SmallBall's own game list
@@ -13488,7 +13539,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const n = chNow(), st = crStage(), now = Date.now();
     // 👀 watching
     const cnt = el.querySelector("[data-n]");
-    if (cnt) { const show = CR.n > 0 && Date.now() - CR.at < 30000, t = "<i></i>👀 " + CR.n + " watching"; cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; }
+    if (cnt) { const show = CR.n > 0 && Date.now() - CR.at < 30000, t = "<i></i>👀 " + CR.n + " watching ▾"; cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; crWho(el, cnt); }
     // 📻 SmallBall Radio, right in the channel's top bar (Slip, Dec 15: "more prominently fixed on the SBSN channel"): opens
     // the radio's own panel (radio.js is Lithodora's; this only presses its button) and shows ON AIR while it talks.
     const rl = document.getElementById("sbx-radio-launch"), top = el.querySelector(".ch-top");

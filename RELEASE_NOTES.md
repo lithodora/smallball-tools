@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.214.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.214.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.214.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.214.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.215.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.215.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.215.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.215.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -13,11 +13,18 @@
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
+
 ## Unreleased (in the code, coming in the next release)
 
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (📺 Channel chat) · Club Kit 1.215.0
+
+- 📺 **The SBSN Community Channel has its own chat.** 📺 Channel is the first chat tab: everyone watching the channel, no Twitch account needed (SmallBall, Game and Twitch chats are still there). Click someone's name to hide their messages on your computer.
+- 👀 **Who's watching:** tap "👀 N watching" for the list of names. Tick "Show me as a fan" to keep yours off it.
+- Tidier channel: one channel name at the top, a LIVE / ⟲ REPLAY chip in the strip, and the teams shown only on the scoreboard.
 
 ## December 15, 2026 (🏆 Homer board fix) · Club Kit 1.214.1
 

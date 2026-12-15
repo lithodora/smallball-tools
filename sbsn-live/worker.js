@@ -13,6 +13,7 @@
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
+     POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
      POST /room { do:'skip-done', v, g, pick }   the picker's new game (so every kit swaps right away)
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
@@ -30,7 +31,7 @@ const VID = /^[a-z0-9]{6,20}$/;
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -48,22 +49,37 @@ export class SbsnLive extends DurableObject {
     if (vt) { const c = {}; for (const p of Object.values(vt.by)) c[p] = (c[p] || 0) + 1; vote = { for: vt.for, ends: vt.ends, opts: vt.opts.map((o) => Object.assign({ n: c[o.id] || 0 }, o)) }; }
     this.lines = this.lines.filter((l) => now - l.t < 120000);
     const b = this.boothOk();
+    for (const k of this.names.keys()) if (!this.seen.has(k)) this.names.delete(k);
+    const who = [...new Set([...this.names.values()])].slice(0, 40);
     let skip = null, sk = this.skip;
     if (sk && now - (sk.passAt || sk.at) > 5 * 60000) sk = this.skip = null;
     if (sk) { const need = this.seen.size <= 1 ? 1 : Math.max(2, Math.ceil(this.seen.size / 2)), n = Object.keys(sk.by).filter((v) => this.seen.has(v)).length;
       if (!sk.passAt && n >= need) sk.passAt = now;
       skip = { g: sk.g, n, need, pass: !!sk.passAt, passAt: sk.passAt || 0, done: sk.done || 0, by: Object.keys(sk.by).slice(0, 50) }; }
-    return { skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
+    return { who, skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
       ln: lsince == null ? [] : this.lines.filter((l) => l.s > lsince).slice(-20).map((l) => ({ s: l.s, g: l.g, who: l.who, text: l.text, ck: l.ck, k: l.k, t: l.t })), now };
   }
+  async chatLoad() {
+    if (this.chat) return;
+    try { const c = this.ctx && this.ctx.storage ? await this.ctx.storage.get('chat') : null; this.chat = Array.isArray(c) ? c : []; } catch (e) { this.chat = []; }
+    this.cseq = this.chat.length ? this.chat[this.chat.length - 1].s : 0;
+  }
+  chatOut(since) { return (this.chat || []).filter((m) => m.s > since).slice(-60); }
   async room(req) {
     const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?';
+    await this.chatLoad();
     const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
     if (req.method === 'GET') {
       const v = url.searchParams.get('v') || '';
-      if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) this.seen.set(v, now);
+      if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) {
+        this.seen.set(v, now);   // 👀 who's watching: the name the kit sends (its SmallBall owner name), or none = "a fan"
+        const nm = String(url.searchParams.get('nm') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        if (nm) this.names.set(v, nm); else this.names.delete(v);
+      }
       const l = url.searchParams.get('l');
-      return J(this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0));
+      const out = this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0), c = url.searchParams.get('c');
+      out.cseq = this.cseq; if (c != null) out.cm = this.chatOut(Number(c) || 0);
+      return J(out);
     }
     let o = null; try { o = await req.json(); } catch (_) {}
     if (!o || typeof o !== 'object') return J({ error: 'Bad request.' }, 400);
@@ -89,6 +105,16 @@ export class SbsnLive extends DurableObject {
       if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
       vt.by[o.v] = pick;
       return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    if (o.do === 'chat') {   // 📺 Community Channel chat: plain text, 280 chars, 4 per 10 s per viewer, 20 a minute per address
+      const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+      const text = clean(o.text, 280), name = clean(o.name, 24) || 'Guest';
+      if (!VID.test(o.v || '')) return J({ error: 'Bad viewer.' }, 400);
+      if (!text) return J({ ok: false, error: 'Say something first.' }, 400);
+      if (!this.limit('c:' + o.v, 4, 10000) || !this.limit('ci:' + ip, 20, 60000)) return J({ ok: false, error: 'Slow down a little.' }, 429);
+      const m = { s: ++this.cseq, v: o.v, name, text, t: now }; this.chat.push(m); if (this.chat.length > 200) this.chat.splice(0, this.chat.length - 200);
+      try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('chat', this.chat); } catch (e) {}
+      return J({ ok: true, m, cseq: this.cseq });
     }
     if (o.do === 'skip') {   // ⏭ one vote per viewer per game; taking it back is allowed until it passes
       const g = Number(o.g) || 0; if (!g || !this.limit('k:' + o.v, 10, 60000)) return J({ ok: false }, 429);
