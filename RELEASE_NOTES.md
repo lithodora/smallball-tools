@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.217.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.82 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.02 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **The large Home Screen widget rotates SB Alerts panels:** ⚡ Due Up (every other turn while something's due, with ▶ Play and 📺 Watch buttons), 🥊 Charge the Hill (your rank, record and who you can charge), 📦 Recent scores, the ☀ Morning Round-Up's front page, 🏟 Your clubs, and 📋 a Master Team List with every club you own (all of them, not just the 10 on alerts, a page at a time). The quick buttons stay along the bottom; no re-paste needed (Tournament Central 3.82).
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
