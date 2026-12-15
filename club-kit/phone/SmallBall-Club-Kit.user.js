@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.217.0
+// @version      1.218.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.217.0";   // filled in by the build
+  const KIT_VERSION = "1.218.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.218.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar lists who\u2019s watching by name; chat tabs are now Channel, Game, SmallBall, Twitch, with Channel first; runs that score on the same play make one chat line; win chance no longer runs under the Hill tab. The viewer driving the channel can add a \u201cthis game is LIVE on the SBSN Community Channel\u201d line to the game\u2019s chat (you press Send)."] },
     { v: "1.217.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> channel mods can now bench someone from driving (they can still watch and chat) or make them a ⭐ super driver, and remove chat lines. If you\u2019re benched, the top bar says so. Also fixed: reactions, skips and who\u2019s watching kept updating only when the 📺 Channel chat tab was closed."] },
     { v: "1.216.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel joins live games at the live moment:</b> a live game now opens where it is right now, not from the first pitch, and ⏩ <b>Catch up to LIVE</b> beside the LIVE chip jumps you back to now. 🚌 The top bar shows who’s driving the channel (the viewer whose kit picks the next game); if they leave, the next viewer takes the wheel by themselves. 📈 Win chance never says 100% before the final (it tops out at 99.99%) and swings less wildly, because there’s always a chance in SmallBall."] },
     { v: "1.215.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel chat + who\u2019s watching:</b> the channel has its own chat now (📺 Channel, the first tab: everyone watching, no Twitch needed; click a name to hide that person). Tap 👀 watching to see who\u2019s here, with \u201cShow me as a fan\u201d to keep your name off the list. Also tidier: one channel name, a LIVE / ⟲ REPLAY chip, and the teams only on the scoreboard."] },
@@ -12755,14 +12756,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.innerHTML = '<div class="ch-ban" hidden>🎙 Slip\'s in the booth<span>SBSN is live on Twitch, and this channel is following the stream.</span><a class="ch-b" style="background:#fff;color:#a8121f" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '">▶ Watch on Twitch</a></div>' +
         '<div class="ch-top"><span data-bug></span><span class="ch-n" data-n hidden></span><div class="ch-g" data-g></div><button type="button" class="ch-b" data-corner title="Keep this channel playing in a small box you can drag, on every SmallBall page">📌 Watch in a corner box</button></div>' +
         '<div class="ch-body"><div class="ch-col"><div class="ch-xl" aria-hidden="true"></div><div class="ch-sb" data-sb hidden></div><div class="ch-v" data-v></div></div>' + CH_CHAT_HTML + '</div>' + '<div class="ch-hr" data-hr hidden></div>' +
-        '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. Typing in chat needs a free Twitch account (Log in inside the chat). Bets are in Twitch chat while SBSN is live.</div>';
+        '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. 📺 Channel chat is everyone watching here; 🟣 Twitch chat needs a free Twitch account, and bets are there while SBSN is live on Twitch.</div>';
       host.appendChild(el);
       if (CH_LITE) { el.querySelector("[data-corner]")?.remove(); const tip = el.querySelector(".ch-tip"); if (tip) tip.textContent = "Typing in Twitch chat needs a free Twitch account (Log in inside the chat). 🌐 SmallBall and ⚾ Game chat work as you, no Twitch needed."; }
       chWire(el);
     }
     chanPaint();
   }
-  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="ch" title="The Community Channel\'s own chat: everyone watching, no Twitch needed">📺 Channel</button><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
+  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="ch" title="The Community Channel\'s own chat: everyone watching, no Twitch needed">📺 Channel</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
     '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div></div>';
   function chWatchMount() {
     if (!CH_WATCH || !on("sbsnch")) return;
@@ -12904,6 +12905,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Game: SmallBall's own Send form inside the channel's game frame). Remembered in localStorage sbx-chan-chat.
   const CHC_KEY = "sbx-chan-chat", CHC = { ch: new Map(), chLast: 0, chOk: false, sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
   // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
+  try { if (localStorage.getItem("sbx-chan-chat-v2") !== "1") { localStorage.setItem("sbx-chan-chat-v2", "1"); localStorage.removeItem(CHC_KEY); } } catch (_) {}
   const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" || v === "tw" ? v : "ch"; } catch (_) { return "ch"; } };   // 📺 the channel's own chat first (Slip, Dec 15)
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
@@ -12953,8 +12955,29 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else { const list = crMix([...CHC.gm.values()].sort((a, b) => (a.n || 0) - (b.n || 0))); sig = "gm" + CHC.gid + "|" + crPlaysSig() + "|" + list.map((x) => x.id).join(",");
       html = !CHC.gid ? '<div class="e">Game chat opens when the channel has a game on.</div>' : list.map((x) => (x.pl ? '<div class="pl">' + esc(x.pl) : '<div><b style="color:#fde68a">' + esc(x.name || "") + "</b>" + esc(x.text || "")) + (x.at ? "<i>" + esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i>" : "") + "</div>").join("") || '<div class="e">No one has said anything about this game yet. Be the first!</div>'; }
     own.querySelector(".ch-oe").textContent = CHC.err || "";
+    chAnnPaint(own, m);
     if (L.dataset.n === sig) return; L.dataset.n = sig; L.innerHTML = html;
     if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; }
+  }
+  // 📣 "This game is LIVE on the SBSN Community Channel" (Slip, Dec 15): on the ⚾ Game tab, the kit driving the channel offers
+  // to put that line in the game's chat box, once per game. Nothing is sent by itself: the person presses Send (the kit stays
+  // read-only on SmallBall), and it isn't offered if the game's chat already has a channel line.
+  const CH_ANN_TXT = "📺 This game is LIVE on the SBSN Community Channel! Watch with everyone: play.smallball.com/#/sbsn (Club Kit needed: smallball.club/club-kit)";
+  const chAnnDone = () => { try { return JSON.parse(localStorage.getItem("sbx-ch-ann") || "[]"); } catch (_) { return []; } };
+  function chAnnPaint(own, m) {
+    const n = chNow(), D = chAnnDone();
+    const want = m === "gm" && n && n.live && !CH.tw && CHC.gid === n.id && CR.driver && CR.driver.v === CR.vid && !D.includes(n.id) && ![...CHC.gm.values()].some((x) => /SBSN Community Channel/i.test(x.text || ""));
+    let a = own.querySelector("[data-ann]");
+    if (!want) { if (a) a.remove(); return; }
+    if (a) return;
+    a = document.createElement("div"); a.className = "ch-ann"; a.dataset.ann = "1";
+    a.innerHTML = '<span>📣 You\u2019re driving: let this game\u2019s chat know it\u2019s on the channel?</span><button type="button" data-annok>Add the line</button><button type="button" class="x" data-annx aria-label="Not this game">✕</button>';
+    a.addEventListener("click", (e) => {
+      const done = () => { const L2 = chAnnDone(); L2.push(n.id); try { localStorage.setItem("sbx-ch-ann", JSON.stringify(L2.slice(-100))); } catch (_) {} a.remove(); };
+      if (e.target.closest("[data-annok]")) { const inp = own.querySelector(".ch-of input"); if (inp) { inp.value = CH_ANN_TXT.slice(0, 280); inp.focus(); } done(); }
+      else if (e.target.closest("[data-annx]")) done();
+    });
+    own.querySelector(".ch-of")?.before(a);
   }
   async function chChatSend(inp) {
     const text = (inp.value || "").trim(), m = chChatCur(); if (!text) return; CHC.err = "";
@@ -13221,9 +13244,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-cu{all:unset;cursor:pointer;flex:none;height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(180deg,#dc2626,#991b1b);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}#sbx-chpage .ch-cu:hover{filter:brightness(1.15)}#sbx-chpage .ch-cu[hidden]{display:none}" +
       "#sbx-chpage .ch-who li.md{display:flex;align-items:center;gap:6px}#sbx-chpage .ch-who li.md span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-who li.md small{opacity:.6}#sbx-chpage .ch-who li.md button{all:unset;cursor:pointer;font:700 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;background:rgba(148,163,184,.18);color:#e2e8f0}#sbx-chpage .ch-who li.md button:hover{background:#fbbf24;color:#0b1626}#sbx-chpage .ch-who{max-width:420px}" +
       "#sbx-chpage .ch-mdel{all:unset;cursor:pointer;margin-left:6px;opacity:.45;font-size:12px}#sbx-chpage .ch-mdel:hover{opacity:1}" +
+      "#sbx-chpage .ch-top [data-n]{flex:1 1 160px;min-width:0;max-width:max-content;overflow:hidden}#sbx-chpage .ch-top [data-n] b{color:#fff;margin-right:2px}#sbx-chpage .ch-top [data-n] .wn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;letter-spacing:0;color:#e2e8f0}" +
+      "#sbx-chpage .ch-ann{display:flex;align-items:center;gap:8px;margin:0 8px 6px;padding:7px 10px;border-radius:8px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);font:12px/1.3 system-ui,sans-serif;color:#fde68a}#sbx-chpage .ch-ann button{all:unset;cursor:pointer;flex:none;padding:5px 10px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}#sbx-chpage .ch-ann .x{background:none;color:#fde68a;padding:5px}" +
       "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
       "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
-      "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
+      "#sbx-chpage .ch-wps{overflow:hidden}#sbx-chpage .ch-wp .a,#sbx-chpage .ch-wp .h{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto minmax(0,max-content) minmax(40px,1fr) minmax(0,max-content);align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
       "#sbx-chpage .ch-wp.sw{animation:sbxChSw 1.4s ease}@keyframes sbxChSw{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 2px #fde68a,0 0 18px rgba(253,230,138,.6)}}" +
       "#sbx-chpage .ch-snd{all:unset;cursor:pointer;flex:none;width:34px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:17px;border-left:1px solid var(--chL)}#sbx-chpage .ch-snd:hover{background:rgba(255,255,255,.1)}" +
@@ -13430,8 +13456,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (out !== CR.out) { const first = !CR.sc; CR.out = out; const m = /grand slam|home run|homer|triple play|double play|triple|walk-?off|strikeout|struck out|k looking/i.exec(out);
       if (m && !first && !/strike|struck|k looking/i.test(m[0])) CR.pend = { t: (/grand slam/i.test(m[0]) ? "💥 GRAND SLAM!" : /home run|homer/i.test(m[0]) ? "💥 HOME RUN!" : /triple play/i.test(m[0]) ? "🤯 TRIPLE PLAY!" : /double play/i.test(m[0]) ? "🧤 Double play!" : /walk-?off/i.test(m[0]) ? "🎉 WALK-OFF!" : "⚡ Triple!") + (CR.now && !/play/i.test(m[0]) ? " " + CR.now : ""), at: now }; }
     if (CR.sc && runs[0] + runs[1] > CR.sc[0] + CR.sc[1] && CR.sc[2] === n.id) {
-      const who = runs[0] > CR.sc[0] ? A : H, k = runs[0] - CR.sc[0] + runs[1] - CR.sc[1];
-      add((CR.pend && now - CR.pend.at < 8000 ? flAdd(CR.pend.t) : "⚾ " + who + (k > 1 ? " score " + k + "!" : " score!")) + " · " + score); CR.pend = null;
+      const who = runs[0] > CR.sc[0] ? A : H; let k = runs[0] - CR.sc[0] + runs[1] - CR.sc[1];
+      if (CR.pend && now - CR.pend.at < 8000) { add(flAdd(CR.pend.t) + " · " + score); L[L.length - 1].hr = who; }
+      else {   // runners crossing one after another on the same play = one line ("scores 3!"), not one line per run
+        const last = L[L.length - 1];
+        if (last && (last.sw === who || last.hr === who) && now - last.at < 25000) { if (last.hr === who) { last.pl = last.pl.replace(/ · [^·]*$/, " · " + score); last.at = now; chChatDraw(); CR.sc = [runs[0], runs[1], n.id]; return; } k += last.k || 0; L.pop(); }
+        add("⚾ " + who + (k > 1 ? " score " + k + "!" : " score!") + " · " + score); Object.assign(L[L.length - 1], { sw: who, k });
+      }
+      CR.pend = null;
     } else if (CR.pend && now - CR.pend.at > 8000) { add(flAdd(CR.pend.t) + " · " + score); CR.pend = null; }
     CR.sc = [runs[0], runs[1], n.id]; if (bat) CR.now = bat;
   }
@@ -13670,7 +13702,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const n = chNow(), st = crStage(), now = Date.now();
     // 👀 watching
     const cnt = el.querySelector("[data-n]");
-    if (cnt) { const show = CR.n > 0 && Date.now() - CR.at < 30000, t = "<i></i>👀 " + CR.n + " watching ▾"; cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; crWho(el, cnt); }
+    if (cnt) { const W0 = CR.who || [], fn = Math.max(0, CR.n - W0.length), show = CR.n > 0 && Date.now() - CR.at < 30000;
+      // 👀 who's watching, by name, right in the top bar (Slip, Dec 15: "default to listing out users who are watching"); a
+      // long list trails off with … and the ▾ opens all of it
+      const t = "<i></i>👀 " + (W0.length ? "<b>" + CR.n + "</b><span class=\"wn\">" + W0.map(esc).join(" · ") + (fn ? " · +" + fn + " fan" + (fn === 1 ? "" : "s") : "") + "</span>" : CR.n + " watching") + " ▾";
+      cnt.title = "Watching now: " + (W0.join(", ") || CR.n + " viewer" + (CR.n === 1 ? "" : "s")) + (fn && W0.length ? " + " + fn + " fan" + (fn === 1 ? "" : "s") : ""); cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; crWho(el, cnt); }
     crDrvPaint(el);
     // ⏩ Catch up to LIVE, beside the LIVE chip while the game is live
     { const sp = el.querySelector("[data-strip]"); let cu = el.querySelector("[data-cu]");
