@@ -381,6 +381,18 @@ async function leagueWeb(req, env) {
     const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.');
     return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, error: /^✅/.test(content) ? '' : content.replace(/^❌\s*/, ''), me: (h && h.data) || null, form: content.indexOf('📧') >= 0 }), { headers: H });
   }
+  // 🎰 Bet Board (Slip, Dec 15: "a board like the new shop. One touch betting"): the board page on SmallBall.club reads your wallet,
+  // biggest bet, free bet and open bets (hbetme) and places a bet (hbet) with the same alerts sign-in check as the shop. The Hill
+  // runs its normal bet step; if the odds moved since the page loaded, nothing is bet and the new line comes back (me.moved).
+  if (String(b.do) === 'hbetme' || String(b.do) === 'hbet') {
+    const bet = String(b.do) === 'hbet';
+    if (bet && !(await clanLimit(env, req, 'hbet', 60))) return new Response(JSON.stringify({ ok: false, error: 'Too many bets from here. Wait an hour.' }), { status: 429, headers: H });
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+    if (!me || !me.ok || !me.email) return new Response(JSON.stringify({ ok: false, error: (me && me.error) || 'Sign in again.' }), { headers: H });
+    const h = await call(env, 'hill', bet ? { via: 'alerts', action: 'bet', email: me.email, pick: String(b.pick || '').slice(0, 300), stake: String(b.stake == null ? '' : b.stake).replace(/[^\d]/g, '').slice(0, 7), no_reply: true } : { via: 'alerts', action: 'betme', email: me.email, no_reply: true });
+    const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.');
+    return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, error: /^✅/.test(content) ? '' : content.replace(/^❌\s*/, ''), me: (h && h.data) || null, form: content.indexOf('📧') >= 0 }), { headers: H });
+  }
   const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't', 'gid'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
   if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text

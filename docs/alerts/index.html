@@ -159,7 +159,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
-    <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Charge on the Hill<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
+    <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Charge on the Hill<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><div id="hill-bets" style="margin:2px 0 8px;font-size:13.5px"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
     <div id="gm-wrap" hidden></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
@@ -667,6 +667,9 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       });
     });
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
+    // 🎰 Slip, Dec 15 ("Don't wanna make alerts too busy but a 'need more brawl bucks?' ... bet board link would be slick"): one quiet line.
+    var PH = H && H.poth && new Date(H.poth.until) > new Date() ? H.poth : null;
+    $('hill-bets').innerHTML = out && H && H.bookOn !== false && (H.betOpts || []).length ? '💰 Need more Brawl Bucks? ' + (PH ? '🎯 <b>' + esc(PH.desc) + '</b> ' + (PH.odds > 0 ? '+' : '−') + Math.abs(PH.odds) + ' this hour · ' : '') + '<a href="../hill/bets/" style="color:#ffd166;font-weight:700;white-space:nowrap">🎰 Bet Board →</a>' : '';
     // 🥊 One tap (Slip, Dec 15: "one-touch charges"): a tap asks to confirm right here, then the Hill takes the charge as you
     // (your alerts email must be your Hill Google email; otherwise it opens the Master Form like before). Then ▶ Start the game.
     [].forEach.call($('hill-list').querySelectorAll('a[data-hc]'), function (a) {
