@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.203.1
+// @version      1.203.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.203.1";   // filled in by the build
+  const KIT_VERSION = "1.203.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3684,6 +3684,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.203.2", d: "Dec 15", k: "fix", items: ["📺 The SBSN Community Channel shows the game again on computers (SmallBall changed its game page and the park went black), and the chat box now stays the height of the game and scrolls."] },
     { v: "1.203.1", d: "Dec 15", items: ["⚾ The SBSN Community Channel opens on the game's own chat now (no Twitch needed). 🟣 Twitch and 🌐 SmallBall are a tap away, and the one you pick is remembered."] },
     { v: "1.203.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL ON PHONES", items: [], mob: ["📺 <b>The SBSN Community Channel on your phone:</b> ▶ Watch now opens the game everyone on the channel is watching, at the same moment, with the SBSN bug on the park, Baseball only, and the 🟣 Twitch, 🌐 SmallBall and ⚾ Game chats right under it. When the channel moves to a new game, your page follows."] },
     { v: "1.202.2", d: "Dec 15", k: "fix", items: ["📱 <b>SBSN Community Channel on phones and iPads:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."], mob: ["📱 <b>SBSN Community Channel:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."] },
@@ -12461,11 +12462,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           // park on black. Gone: the live-games bar and its Final pop-ups, the page around the player, SmallBall's LIVE tag,
           // Share, the on-field chat box and button (the channel's ⚾ Game chat tab has it), size buttons and the stats line.
           "html,body{background:#000!important;margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important}" +
-          "body>*:not(.wrap){display:none!important}.wrap{max-width:none!important;width:100%!important;min-height:100vh!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}" +
-          ".wrap>*:not(.main),.main>*:not(.stage-col),.stage-col>*:not(.stage-wrap){display:none!important}.main,.stage-col{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}" +
+          // Keep only the line of boxes from <body> down to .stage-wrap (marked by keep() below), so a new wrapper SmallBall
+          // adds (Dec 15: .st-crop) can't blank the game the way a fixed class list did.
+          "body{display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important}.sbx-k-off{display:none!important}" +
+          ".sbx-k-up{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;flex:none!important}" +
           ".stage-wrap{margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.stage-wrap>*:not(canvas):not([id^=sbx]):not(#poster):not(#anthem):not(#outcome):not(.sb){display:none!important}" +
           (scale ? "" : '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}');   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
         (d.head || d.documentElement).appendChild(st);
+        const keep = () => { try {
+          const sw = d.querySelector(".stage-wrap"); if (!sw) return;
+          for (let e = sw; e && e.parentElement && e !== d.body; e = e.parentElement) {
+            if (e !== sw) e.classList.add("sbx-k-up");
+            for (const k of e.parentElement.children) if (k !== e && !/^(SCRIPT|STYLE|LINK|META)$/.test(k.tagName)) k.classList.add("sbx-k-off");
+          }
+        } catch (_) {} };
+        keep(); const kt = setInterval(() => { if (!f.isConnected) clearInterval(kt); else keep(); }, 2000);
         if (n.spd > 1 && !n.live) setTimeout(() => { try { const b = d.querySelector('#speeds [data-speed="' + n.spd + '"]'); if (b) b.click(); } catch (_) {} }, 3000);
       } catch (_) {}
     });
@@ -12494,7 +12505,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-b{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font:800 14px/1 system-ui,sans-serif;background:#facc15;color:#1b1300;text-decoration:none}" +
       "#sbx-chpage .ch-b.alt{background:var(--chP);color:var(--chT);border:1px solid var(--chL)}#sbx-chpage .ch-b:focus-visible{outline:3px solid #fff;outline-offset:2px}" +
       "#sbx-chpage .ch-ban{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#d42a3a;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-weight:700}#sbx-chpage .ch-ban span{font-weight:400;opacity:.92;flex:1 1 240px}#sbx-chpage .ch-ban[hidden]{display:none}" +
-      "#sbx-chpage .ch-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}" +
+      "#sbx-chpage .ch-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}" +
       "#sbx-chpage .ch-col{position:relative;min-width:0;display:flex;flex-direction:column;gap:8px}#sbx-chpage .ch-col.xl{padding:13px;border-radius:14px}" +
       "#sbx-chpage .ch-xl{position:absolute;inset:0;pointer-events:none;display:none}#sbx-chpage .ch-col.xl .ch-xl{display:block}" +
       "#sbx-chpage .ch-xl i{position:absolute;width:8px;height:11px;margin:-5px 0 0 -4px;border-radius:50% 50% 45% 45%;background:var(--b);box-shadow:0 0 6px 2px var(--b);animation:sbxChTw 2.4s ease-in-out infinite;animation-delay:var(--d)}" +
@@ -12660,7 +12671,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (let i = 0; i < ny; i++) put(pad, h - pad - i * (h - 2 * pad) / ny);
     xl.innerHTML = out.join("");
   }
-  setInterval(() => { try { if (chOnPage() && !document.hidden) { chSbPaint(); chLights(); } } catch (_) {} }, 1000);
+  function chFit() {   // 💬 chat box as tall as the game column (wide screens), so long chat scrolls inside it
+    const pg = document.getElementById("sbx-chpage"); if (!pg || pg.classList.contains("cw")) return;
+    const col = pg.querySelector(".ch-col"), c = pg.querySelector(".ch-c"); if (!col || !c) return;
+    const h = innerWidth > 820 ? Math.max(420, col.offsetHeight) + "px" : "";
+    if (c.style.height !== h) { c.style.height = h; const L = c.querySelector(".ch-ol"); if (L) L.scrollTop = L.scrollHeight; }
+  }
+  setInterval(() => { try { if (chOnPage() && !document.hidden) { chSbPaint(); chLights(); chFit(); } } catch (_) {} }, 1000);
   // 💬 Three chats beside the channel (Slip, Dec 14): 🟣 SBSN Twitch chat, 🌐 SmallBall's Community chat, and ⚾ the shared
   // game's own SmallBall chat, so people without Twitch can talk about the game. The SmallBall ones read /chat and
   // /games/<id>/chat like the rest of the kit; nothing is posted unless you press Send (Community: POST /chat as you;
@@ -12698,6 +12715,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   function chChatDraw() {
     const el = document.getElementById("sbx-chpage"), own = el && el.querySelector(".ch-own"); if (!own || own.hidden) return;
+    try { chFit(); } catch (_) {}
     const L = own.querySelector(".ch-ol"), m = chChatCur(), stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
     let html, sig;
     if (m === "sb") { const list = [...CHC.sb.values()].sort((a, b) => a.message_id - b.message_id); sig = "sb" + CHC.sbLast + list.length;
