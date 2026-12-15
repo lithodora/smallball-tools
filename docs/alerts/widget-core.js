@@ -31,7 +31,7 @@ async function load() {
   if (due && due.ok) {
     const d = { due: due.due || [], deck: due.deck || [], gm: due.gm || [], live: (live && live.ok && live.live) || [], at: Date.now(), quiet: Q };
     if (extra) { const [res, H, ru, M] = extra, myClubs = await clubsP;   // 🔄 the large widget's panels
-      d.big = true; d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, myClubs); d.ru = ru && ru.ok && ru.brief || null; d.mtl = M; }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
+      d.big = true; d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, myClubs); d.hr = hillRep(H); d.ru = ru && ru.ok && ru.brief || null; d.mtl = M; }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
     fm.writeString(CACHE, JSON.stringify(d)); return d;
   }
   if (due && due.error) return { err: /sign in/i.test(due.error) ? "Sign in again in SB Alerts, then copy a new widget script." : due.error };
@@ -157,6 +157,28 @@ function panelDue(b, D) {
   D.live.slice(0, 2).forEach((g) => card(b, C.red, "🔴 Live", (g.my || g.me) + " vs " + (g.opp || g.oid), endsIn(g.ends), g.url ? ["📺 Watch", g.url, C.pill] : null));
   D.due.slice(0, Math.max(0, 5 - Math.min(2, D.live.length))).forEach((x) => { const l = left(x.by); card(b, new Color("#c8102e"), evShort(x.ev), String(x.line || "").replace(/^Your\s+/i, "").split(" · ").slice(0, 2).join(" · "), l ? (l === "now" ? "due now" : l) : "to start", (x.play || x.url) ? ["▶ Play", x.play || x.url] : null); });
 }
+// ⛰️ Slip, Dec 15 ("how about a hill report one?"): Parameter "report" = the whole Hill at a glance: the Ace and his reign, who the
+// mound is open to, the top of the ladder, open charges, the last results, the Farm Ace and the season clock. Pin only.
+function hillRep(H) {
+  if (!H || !H.ladder) return null; const A = H.ace || {}, F = (H.farm && H.farm.ace) || null;
+  return { ace: A.name ? { n: A.name, c: A.club, since: Date.parse(A.since) || 0, d: A.rdef || 0, p: A.rpts || 0 } : null, open: H.moundOpenTo || 0, next: Date.parse(H.moundNextAt) || 0,
+    top: H.ladder.slice(0, 5).map((p) => ({ r: p.rank, n: p.name, w: p.w, l: p.l })), ch: (H.charges || []).filter((c) => !/done|played|void|expired/i.test(c.status || "")).slice(0, 3).map((c) => ({ ch: c.ch, df: c.df, t: c.type, s: c.status, by: Date.parse(c.deadline) || 0 })),
+    res: (H.matches || []).slice(0, 3).map((m) => ({ w: m.w, l: m.l, s: m.wr + "–" + m.lr, o: m.outcome, t: m.type })), farm: F && F.name ? { n: F.name, d: F.rdef || 0 } : null, end: Date.parse(H.seasonEnd) || 0, closed: !!H.seasonClosed };
+}
+const since = (t) => { if (!t) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + "m" : m < 48 * 60 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+function panelHillRep(b, D) {
+  const R = D.hr; if (!R) { txt(b, "The Hill board isn't loading right now.", 12, C.dim, "b"); return; }
+  const go = SITE + "hill/", a = b.addStack(); a.backgroundColor = new Color("#3a2a00"); a.cornerRadius = 10; a.setPadding(6, 10, 6, 10); a.centerAlignContent(); a.url = link(go);
+  txt(a, "♠", 18, C.gold, "h"); a.addSpacer(8); const ac = a.addStack(); ac.layoutVertically();
+  if (R.ace) { txt(ac, R.ace.n + " holds the Hill", 13, C.text, "h", 1); txt(ac, [R.ace.c, since(R.ace.since), R.ace.d + " defense" + (R.ace.d === 1 ? "" : "s")].filter(Boolean).join(" · "), 10, C.dim, "b", 1); } else txt(ac, "The mound is empty", 13, C.text, "h");
+  a.addSpacer(); const mo = a.addStack(); mo.layoutVertically(); txt(mo, "MOUND OPEN TO", 7, C.dim, "h"); txt(mo, R.open <= 1 ? "#1 only" : "top " + R.open, 11, C.dueT, "h"); if (R.next > Date.now()) txt(mo, "wider " + inT(R.next), 8.5, C.dim, "b");
+  const cols = b.addStack(); cols.spacing = 10; const L = cols.addStack(); L.layoutVertically(); L.spacing = 2; L.url = link(go); const Rt = cols.addStack(); Rt.layoutVertically(); Rt.spacing = 2; Rt.url = link(go);
+  kicker(L, "Ladder"); R.top.forEach((p) => { const r = L.addStack(); r.centerAlignContent(); txt(r, "#" + p.r, 10.5, C.gold, "h"); r.addSpacer(5); txt(r, p.n, 10.5, C.text, "b", 1); r.addSpacer(); txt(r, p.w + "–" + p.l, 9.5, C.dim, "b"); });
+  kicker(Rt, "Latest"); if (!R.res.length) txt(Rt, "No results yet", 10, C.dim, "b");
+  R.res.forEach((m) => { txt(Rt, m.w + " def. " + m.l + " " + m.s, 10, C.text, "b", 1); txt(Rt, (m.t === "Title" ? "👑 " : "") + m.o, 8.5, C.dim, "s", 1); });
+  if (R.ch.length) { kicker(b, "🥊 Open charges"); R.ch.forEach((c) => { const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link(go); txt(r, c.ch + " → " + c.df, 10.5, C.text, "b", 1); r.addSpacer(); txt(r, c.s || (c.by ? left(c.by) : ""), 9, C.dueT, "b", 1); }); }
+  const f = b.addStack(); f.url = link(go); txt(f, [R.farm ? "🌱 Farm Ace " + R.farm.n : "", R.closed ? "Season closed" : R.end > Date.now() ? "Season ends " + inT(R.end) : ""].filter(Boolean).join(" · "), 9.5, C.dim, "b", 1);
+}
 function panelHill(b, D) {
   D.hill.slice(0, 3).forEach((o) => {
     const c = b.addStack(); c.layoutVertically(); c.backgroundColor = C.row; c.cornerRadius = 10; c.borderWidth = 1; c.borderColor = C.edge; c.setPadding(5, 9, 6, 9); c.url = appLink(); c.spacing = 3;
@@ -205,8 +227,9 @@ async function bigBuild(w, img, D) {
   // 📌 Slip, Dec 15 ("rotate faster … every 10-15 seconds since we can't manually swipe"): iOS decides when widgets refresh, so
   // instead each widget can be pinned to one panel with its Parameter (long-press the widget → Edit Widget → Parameter: due, hill,
   // scores, paper, clubs or list). Stack several large widgets in a Smart Stack and swipe between them. No parameter = rotate.
-  const PIN = { due: panelDue, hill: panelHill, charge: panelHill, scores: panelRes, results: panelRes, paper: panelRu, roundup: panelRu, ru: panelRu, clubs: panelClubs, list: panelMtl, master: panelMtl, mtl: panelMtl, teams: panelMtl };
-  const WANT = want(), pinned = PIN[WANT] ? P.find((x) => x[1] === PIN[WANT]) || [{ due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[WANT], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
+  const PIN = { report: panelHillRep, hillreport: panelHillRep, board: panelHillRep, ladder: panelHillRep, due: panelDue, hill: panelHill, charge: panelHill, scores: panelRes, results: panelRes, paper: panelRu, roundup: panelRu, ru: panelRu, clubs: panelClubs, list: panelMtl, master: panelMtl, mtl: panelMtl, teams: panelMtl };
+  if (PIN[want()] === panelHillRep && D.hr) P.push(["⛰️ Hill Report", panelHillRep]);
+  const WANT = want(), pinned = PIN[WANT] ? P.find((x) => x[1] === PIN[WANT]) || [{ report: "⛰️ Hill Report", hillreport: "⛰️ Hill Report", board: "⛰️ Hill Report", ladder: "⛰️ Hill Report", due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[WANT], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
   const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = pinned || (due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length]);
   strip(w, img, D); w.addSpacer(6); dots(w, pinned ? 0 : P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
   const b = w.addStack(); b.layoutVertically(); b.spacing = pick[1] === panelMtl ? 3 : 5;
