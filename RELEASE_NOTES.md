@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.199.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.199.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.199.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.199.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.200.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.200.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.200.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.200.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.76 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📺 SBSN Channel, all day) · Club Kit 1.200.0
+
+- 📺 **The SBSN Community Channel runs all day by itself now:** when the SBSN booth is off, the channel picks the game on its own (Hill title shots first, then Hill and Farm games, live tournament games, ProLeague, big games, or a recent replay when nothing is live), and every kit user sees the same one. When the booth is on, it follows the booth as before.
 
 ## December 15, 2026 (📺 SBSN Community Channel) · Club Kit 1.199.0 · Tournament Central 3.76 · Hold the Hill 3.98
 
