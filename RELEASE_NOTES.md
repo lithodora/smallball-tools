@@ -9,13 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.84 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.03 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.04 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎫 **Extra Hill Club tax** (HoldTheHill.gs 4.04): 75% of the Brawl Bucks an extra club earns (game pay, bounties) is taken and shared evenly across every other owner on Hold the Hill. Your first club and homegrown clubs up from the Farm aren't taxed. The result post says when a tax was shared.
 - 🏈 **CFB Playoff posts with pizazz:** a 🔴 LIVE post with a Watch link the moment each game starts, then an END OF QUARTER post with the score, who leads and a line of color, and a big FINAL. Tournament Central 3.85.
 - 🎫 **Extra Hill Clubs** (HoldTheHill.gs 4.03): buy room for a 2nd club on Hold the Hill for 2,000 Brawl Bucks (a 3rd for 3,000, 3 at most) in the 🛒 Hill Shop, the Master Form's shop or Discord's shop. Then register the club on the Master Form (same Google account) or with /join: it starts at the bottom of the ladder. The Brawl Bucks you pay are spread evenly across every other owner on Hold the Hill. Yours to keep, season after season; your clubs can't charge each other.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
