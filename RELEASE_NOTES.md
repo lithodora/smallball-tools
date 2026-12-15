@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.200.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.200.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.200.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.200.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.201.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.201.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.201.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.201.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.76 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (🎒 Use your items) · Club Kit 1.201.0
+
+- 🎒 **Items on one-tap charges (Club Kit 1.201.0, SB Alerts):** the 🥊 charge box in the Club Kit's Hill page and the SB Alerts app now shows your bag and Brawl Bucks and offers the items that fit (Mulligan, Knockout Punch, Bounty Hunter at the Ace; Margin Eraser for big margins or knuckles), with one suggested. Items you don't have are bought on the spot. Charge chips, the Climb and the Hill Leaderboard show 🥊 KNUCKLES ON, and a full wallet with an empty bag gets a 🛒 Shop nudge (✕ hides it a week).
 
 ## December 15, 2026 (🥊 Knuckles vs the Knockout Punch) · Hold the Hill 3.99
 

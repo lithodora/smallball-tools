@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.200.0
+// @version      1.201.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.200.0";   // filled in by the build
+  const KIT_VERSION = "1.201.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3683,6 +3683,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.201.0", d: "Dec 15", items: ["🎒 <b>Use your Brawl Bucks items:</b> the 🥊 one-tap charge box on the Hill page now shows your bag and your Brawl Bucks and offers the items that fit the charge (a Mulligan or Knockout Punch at the Ace, a Margin Eraser for a big margin), with one marked SUGGESTED. Items you don't have are bought on the spot.", "🥊 <b>Knuckles on:</b> the Hill page's charge chips and the Climb show who is wearing Brass Knuckles right now (1 more run to beat them).", "💰 A full wallet with nothing in the bag gets a small 🛒 Shop nudge on the Hill page (✕ hides it for a week)."] },
     { v: "1.200.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL, ALL DAY", items: ["📺 <b>The SBSN Community Channel runs all day by itself now:</b> when the SBSN booth is off, the channel picks the game on its own (Hill title shots first, then Hill and Farm games, live tournament games, ProLeague, big games, or a recent replay when nothing is live), and every kit user sees the same one. When the booth is on, it follows the booth as before."] },
     { v: "1.199.0", d: "Dec 15", k: "big", t: "📺 SBSN COMMUNITY CHANNEL", items: ["📺 <b>SBSN Community Channel:</b> an always-on SBSN page right inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel). Every kit user sees the same game at the same time, in their own browser, with the SBSN Twitch chat beside it.", "📌 <b>Corner box:</b> press 📌 Watch in a corner box and the channel keeps playing in a small box you can drag, on every SmallBall page but the trainer. ⤢ takes you back, ✕ closes it.", "🔴 When SBSN goes live on Twitch, the channel turns red, shows a \"Slip's in the booth\" banner and follows the stream. The rest of the time it runs on its own as 📺 SBSN COMMUNITY CHANNEL · AUTO."] },
     { v: "1.198.0", d: "Dec 15", items: ["📺 <b>Watch your game live in one click:</b> wherever the kit says your game is in or found (Hill and Farm cards, the Hill page, the Hill bar, tournament cards, Slow Pitch and Scramble games, the My SBTC page), there's now a 📺 Watch link that opens that game on SmallBall."] },
@@ -14933,6 +14934,61 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // SmallBall.club alerts sign-in once; then a 🥊 on the Hill page asks to confirm, the Hill takes the charge as you (bot →
   // Tournament Central checks the sign-in → the Hill checks every rule), and the kit switches to your club and opens the
   // opponent with Play outlined. You still press Play. Not linked, or your alerts email isn't your Hill email → the Master Form.
+  // 🎒 Slip, Dec 15 ("is there a way to remind users to use items more? ... Somewhere in kit or SB alerts?"): the one-tap charge
+  // box offers the items that fit this charge (your bag first, then what you can buy on the spot), the chips and the climb say
+  // who's wearing 🥊 Brass Knuckles, and the Hill page nudges a full wallet with an empty bag toward the 🛒 shop. All of it reads
+  // board.json (items.holders = bags, wallet = Brawl Bucks); the Hill still checks every rule when the charge goes in.
+  const HI_SHOP = "https://smallball.club/hill/shop/";
+  // A bag: items.holders has the exact items (Hill players); the wallet's icons cover Farm-only owners too (🪜 reads as a Ladder Jump).
+  const HI_IC = { "🥊": "knuckles", "🧽": "eraser", "🪜": "jump", "🔁": "mulligan", "💰": "bounty", "🌧️": "rain", "🥇": "golden" };
+  function hiHold(H, name) {
+    const I = H && H.items, y = I && (I.holders || []).find((y) => y.name === name); if (y) return y;
+    const w = ((H && H.wallet) || []).find((x) => x.name === name); if (!w || !(w.items || []).length) return null;
+    return { name, cool: !!w.cool, items: w.items.map((t) => { const m = /^(.+?)(?:×(\d+))?$/.exec(String(t)) || []; return { k: HI_IC[m[1]] || "", n: Number(m[2] || 1) }; }).filter((t) => t.k) };
+  }
+  function hiN(H, name, k) { const y = hiHold(H, name), t = y && (y.items || []).find((t) => t.k === k); return t ? Number(t.n) || 0 : 0; }
+  function hiKn(H, name) { const y = hiHold(H, name); return !!y && !y.cool && hiN(H, name, "knuckles") > 0; }
+  function hiBank(H, name) { const w = ((H && H.wallet) || []).find((x) => x.name === name); return w ? Number(w.bank) || 0 : 0; }
+  // o: { me, opp (owner names), title (a charge at the Ace / Farm Dog, Bell included), farm, need (runs to win by), hg (homegrown club) }
+  function hiOpts(H, o) {
+    const I = H && H.items; if (!I || !I.prices) return null;
+    const P = I.prices, kn = hiKn(H, o.opp), bank = hiBank(H, o.me), mine = hiHold(H, o.me), list = [];
+    const add = (k, icon, name, line) => { const own = hiN(H, o.me, k), price = Number(P[k]) || 0; if (!own && !price) return; list.push({ k, icon, name, line, own, price, poor: !own && price > bank }); };
+    if (o.title) {
+      if (!o.farm && o.hg && hiN(H, o.me, "golden") > 0) add("golden", "🥇", "Golden Knuckles", "Any win takes the hill" + (kn ? " and the Ace's knuckles don't count" : "") + ".");
+      if (kn || o.need > 1) add("eraser", "🧽", "Margin Eraser", (kn ? "Knocks off " + o.opp + "'s Brass Knuckles: " : "") + "any win takes the hill.");
+      add("mulligan", "🔁", "Mulligan", "A loss here doesn't count: no slide, no wait to charge again.");
+      add("knuckles", "💥", "Knockout Punch (Brass Knuckles)", "Take the hill by 4+ and " + o.opp + (kn ? " falls halfway down (their knuckles soften it)" : " drops to the bottom") + ", no Revenge.");
+      add("bounty", "💰", "Bounty Hunter", "Take the hill and pocket 25% of " + o.opp + "'s reign points (25 BB at least).");
+    } else if (kn || o.need > 1) add("eraser", "🧽", "Margin Eraser", "Win by any amount" + (kn ? ", and " + o.opp + "'s Brass Knuckles come off." : "."));
+    const has = (k) => list.find((x) => x.k === k && !x.poor);
+    const ownFirst = list.find((x) => x.own && (x.k !== "golden" || kn));
+    const sug = kn ? (has("eraser") || has("golden")) : (ownFirst || (o.title ? has("mulligan") : o.need > 1 ? has("eraser") : null));
+    return { list, kn, bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : "", pick: sug && sug.own ? sug.k : "" };
+  }
+  function hiPicker(O, pick, opp) {
+    if (!O || !O.list.length) return "";
+    if (O.cool) return '<div style="margin-top:6px;opacity:.85">🎒 You used an item a little while ago, so this one goes in without one.</div>';
+    const tag = (t, bg, fg) => ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ";color:" + fg + '">' + t + "</span>";
+    const bag = (O.list.filter((x) => x.own).map((x) => x.icon + " " + esc(x.name)).join(" · ")) || "nothing that fits this one";
+    return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca">🥊 <b>' + esc(opp) + " has Brass Knuckles on.</b> That's 1 more run to win" + (O.list.some((x) => x.k === "eraser") ? ". A 🧽 Margin Eraser knocks them off." : ".") + "</div>" : "") +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px;opacity:.95">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + O.bank.toLocaleString() + " BB</span></div>" +
+      '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: "", icon: "➖", name: "No item", line: "" }]).map((x) => {
+        const on = x.k === pick;
+        return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? " disabled" : "") + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;cursor:' + (x.poor ? "default" : "pointer") + ";opacity:" + (x.poor ? ".5" : "1") + ";padding:7px 10px;border-radius:10px;font:600 13px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid " + (on ? "#22c55e" : "#334155") + ";background:" + (on ? "#0f2a1c" : "rgba(15,23,42,.6)") + '"><span style="font-size:18px">' + x.icon + "</span><span><b>" + esc(x.name) + "</b>" +
+          (x.own ? tag("IN YOUR BAG" + (x.own > 1 ? " ×" + x.own : ""), "#14532d", "#bbf7d0") : x.price ? tag(x.price + " BB", "#3a2e07", "#fde68a") : "") + (x.k && x.k === O.sug ? tag("SUGGESTED", "#1e3a8a", "#bfdbfe") : "") +
+          (x.poor ? '<br><span style="opacity:.8;font-weight:400">Need ' + (x.price - O.bank) + " more BB</span>" : x.line ? '<br><span style="opacity:.75;font-weight:400">' + esc(x.line) + "</span>" : "") + "</span></button>";
+      }).join("") + "</div>" + (O.list.some((x) => !x.own && !x.poor) ? '<div style="margin-top:5px;font-size:12px;opacity:.7">Items you don\'t have are bought on the spot from your Brawl Bucks.</div>' : "");
+  }
+  // 💰 A full wallet with nothing in the bag: a nudge on the Hill page (✕ hides it for a week).
+  function hiNudge(H, W) {
+    if (!H || !H.items || !W || Number(W.bank) < 150) return "";
+    const y = hiHold(H, W.name); if (y && (y.items || []).some((t) => t.k !== "golden" && t.n > 0)) return "";
+    try { if (Date.now() < Number(localStorage.getItem("sbx-hi-nudge") || 0)) return ""; } catch (_) {}
+    return '<div class="sbx-hinudge" style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#3a2e07,#1f2a44);border:1px solid #a16207;color:#f8fafc;font:600 14px/1.4 system-ui,sans-serif"><span style="flex:1">💰 <b style="color:#fde68a">' + Number(W.bank).toLocaleString() + " Brawl Bucks</b> and an empty bag. 🥊 Brass Knuckles make your next challenger win by 1 more; a 🧽 Margin Eraser wins any close one.</span>" +
+      '<a href="' + HI_SHOP + '" target="_blank" rel="noopener" style="background:#facc15;color:#1a1300;font-weight:800;border-radius:9px;padding:6px 10px;text-decoration:none;white-space:nowrap">🛒 Shop</a><button type="button" data-hinx title="Hide for a week" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-size:16px">✕</button></div>';
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-hinx]"); if (!b) return; try { localStorage.setItem("sbx-hi-nudge", String(Date.now() + 7 * 864e5)); } catch (_) {} const n = b.closest(".sbx-hinudge"); if (n) n.remove(); }, true);
   const HC_LINK = "sbx-al", HC_API = "https://smallball-bot.bamafan425.workers.dev/league/web";
   function hcLinked() { try { const o = JSON.parse(localStorage.getItem(HC_LINK) || "null"); return o && o.e && o.k ? o : null; } catch (_) { return null; } }
   (function hcTakeLink() {   // the alerts app sends you back as #sbx-al=<email>~<key>; keep it, then clear the address bar
@@ -14951,14 +15007,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const a = e.target.closest && e.target.closest("a.hh-t[data-hc]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); e.stopPropagation();
     const d = a.dataset, L = hcLinked(), box = hcBox(a), form = a.href;
+    const O = L && d.hon ? hiOpts(HP.H, { me: d.hmn, opp: d.hon, title: d.htl === "1", farm: d.hfm === "1", need: Number(d.hnn) || 1, hg: d.hhg === "1" }) : null;
+    let pick = O ? O.pick : "";
     if (!L) {
       box.innerHTML = "🔗 <b>One-tap charges</b>: link your SmallBall.club alerts sign-in once (the alerts app sends you straight back here). Or charge with the Master Form." +
         "<div>" + hcBtn("🔗 Link my alerts sign-in", "link", 1) + hcBtn("Master Form", "form") + hcBtn("Cancel", "x") + "</div>";
     } else {
-      box.innerHTML = "Charge <b>" + esc(d.hnm) + "</b> with <b>" + esc(d.hmine) + "</b>? <span style=\"opacity:.75\">(" + esc(d.hneed) + ")</span>" +
-        "<div>" + hcBtn("🥊 Charge", "go", 1) + hcBtn("Cancel", "x") + "</div>";
+      hiPaint();
+    }
+    function hiPaint() {
+      const it = O && pick ? O.list.find((x) => x.k === pick) : null;
+      box.innerHTML = "Charge <b>" + esc(d.hnm) + "</b> with <b>" + esc(d.hmine) + "</b>? <span style=\"opacity:.75\">(" + esc(d.hneed) + ")</span>" + hiPicker(O, pick, d.hon || "") +
+        "<div>" + hcBtn("🥊 Charge" + (it ? " + " + it.icon + " " + esc(it.name.replace(/ \(.*\)$/, "")) : ""), "go", 1) + hcBtn("Cancel", "x") + "</div>";
     }
     box.onclick = (ev) => {
+      const ip = ev.target.closest("[data-hip]"); if (ip) { if (!ip.disabled) { pick = ip.dataset.hip; hiPaint(); } return; }
       const b = ev.target.closest("[data-hcb]"); if (!b) return; const k = b.dataset.hcb;
       if (k === "x") { box.remove(); return; }
       if (k === "form") { window.open(form, "_blank", "noopener"); box.remove(); return; }
@@ -14983,7 +15046,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           if (c) lineUp("✅ Your charge is in: " + (c.ch || "") + " vs " + (c.df || "") + ".");
         }).catch(() => {});
       }, 12000);
-      fetch(HC_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "hcharge", email: L.e, k: L.k, opp: d.hc, club: d.hme }) })
+      fetch(HC_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "hcharge", email: L.e, k: L.k, opp: d.hc, club: d.hme, item: (O && !O.cool && pick) || "" }) })
         .then((r) => r.json()).then((o) => {
           if (done) return;
           const msg = String((o && (o.content || o.error)) || "").replace(/\*\*/g, "").split("\n")[0];
@@ -15294,13 +15357,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
     const list = [], canAce = r === 1 || (openTo && r <= openTo);
     if (V.ace && V.ace.name !== me.name) {
-      if (canAce) list.push({ p: V.ace, ace: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
-      else if (B && B.open) list.push({ p: V.ace, ace: 1, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
+      if (canAce) list.push({ p: V.ace, ace: 1, n: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
+      else if (B && B.open) list.push({ p: V.ace, ace: 1, n: Number(B.margin) || 3, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
     }
     V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
-      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
+      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, n, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
     if (!V.isFarm) { const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" }); }
-    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } });
+    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } else if (x.cls !== "jump" && hiKn(HP.H, x.p.name)) x.t = "🥊 knuckles on: +1 run · " + x.t; });
     return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
   }
   function hhBoard(V, mine, noNote) {
@@ -15309,7 +15372,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '">' + meRows.map((me, i) => { const T = hhTargets(V, me), r = Number(me.rank);
       return (i ? '<div class="hh-sep"></div>' : "") + '<div class="hh-who' + (V.isFarm ? " fm" : "") + (r === 0 ? " ace" : "") + '" id="hh-c-' + esc(me.clubId) + '"><b class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</b><span class="nm">' + clubA(me.club, me.clubId) + '</span><span class="rc">' + me.w + "–" + me.l + "</span></div>" +
         (T.list && T.list.length ? '<div class="hh-tg">' + T.list.map((x) => x.busy ? '<span class="hh-t busy" title="In a challenge right now">' + (x.ace ? "♠ " : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + esc(x.t) + "</small></span>"
-          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '"') + ' title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
+          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
         (T.msg ? '<div class="hh-msg">' + T.msg + "</div>" : ""); }).join("") +
       (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
   }
@@ -15318,7 +15381,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
     return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
       return '<div class="hh-lr' + (my ? " mine" : "") + (r === 0 ? " acer" : "") + '"><span class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</span><span class="w"><b>' + clubA(p.name, p.clubId) + "</b>" + (my ? ' <span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r ? ' <span class="hp-tag">▲</span>' : "") + "<small>" + esc(p.club) + "</small>" +
-        (f ? ' <span class="ch">⚔️ ' + esc(hcOpp(f, p)) + "</span>" : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
+        (f ? ' <span class="ch">⚔️ ' + esc(hcOpp(f, p)) + "</span>" : "") + (hiKn(HP.H, p.name) ? ' <span class="ch" title="Wearing Brass Knuckles: the next challenger needs 1 more run">🥊 knuckles on</span>' : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
   }
   function hhResults(V) {
     const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);
@@ -15354,7 +15417,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (B.open ? '<span class="hh-chip r">🔔 Bell ringing' + cdn(B.until) + "</span>" : B.soon && B.next ? '<span class="hh-chip r">🔔 Bell at ' + esc(hpWhen(B.next)) + "</span>" : B.shield ? '<span class="hh-chip">🔔 Shield till ' + esc(hpWhen(B.shield)) + "</span>" : "") +
         '<span class="hh-chip' + (chs ? " r" : "") + '">⚔️ ' + (chs ? chs + " challenge" + (chs > 1 ? "s" : "") + " on" : "No challenges on") + "</span>" +
         (W ? '<span class="hh-chip g">💰 ' + Number(W.bank).toLocaleString() + " BB" + (W.streak ? " · 🔥" + W.streak : "") + "</span>" : "") + (fut ? '<span class="hh-chip">🔮 ' + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")</span>" : "") +
-        (H.poth && H.poth.label && !V.isFarm ? '<span class="hh-chip">🎯 ' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</span>" : "") + "</div>"; }
+        (H.poth && H.poth.label && !V.isFarm ? '<span class="hh-chip">🎯 ' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</span>" : "") + "</div>" + hiNudge(H, W); }
     let body = "";
     if (!H) body = '<div class="hp-card hp-msg">Loading the Hill…</div>';
     else if (tab === "bucks") body = '<div class="hp-cols"><div>' + hpBucks(H, mine).split('<div class="hp-lbl"><span>🛒').join('</div><div><div class="hp-lbl"><span>🛒') + "</div></div>";
