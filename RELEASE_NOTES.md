@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.90 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -95,6 +95,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔴 **LIVE now** in the alerts app: a folded card with the number of your clubs' games airing right now; tap it for the list with 📺 Watch buttons (Tournament Central 3.67).
 - 📱 **Home Screen widget** for iPhone/iPad: the alerts app's new 📱 card copies a script for the free Scriptable app, and the widget shows your 🔴 live and ⚡ due games (small: counts + next game; medium/large: a row per game; Lock Screen: a one-line count). Every other refresh it shows your clubs' last 10 results (taking turns through your clubs) and quick links (Play, Training, Tourneys, Hill, SBSN, alerts). A tap opens the alerts page; the widget updates itself from SmallBall.club. The medium and large widgets show the counts in a slim strip up top, full-width club cards with streaks, "Feeling frisky?" good matches on quiet days, ⚡ Due up + ⚾ On Deck on busy ones, and labelled quick links along the bottom.
 - 🥊 **Charge on the Hill** in the alerts app's Due Up: each of your clubs on Hold the Hill or the 🌱 Farm lists who it can charge right now (same rules as the Club Kit's charge bar); a tap opens the Master Form with the charge filled in.
+- 🥊 **One-tap Hill charges:** in the alerts app, tap a name, confirm, and the Hill takes the charge (when your alerts email is your Hill Google email; otherwise it opens the Master Form). Discord's Charge buttons and the app then give a **▶ Start the game** button that opens SmallBall as your club with your opponent ready (you press Play) (Hold the Hill 3.90).
 - 🐞 ⚔ Game emails and phone alerts no longer call a game **Lockout League** unless the two clubs' teams are in an open series right now (a game between two clubs that rep Lockout teams got the tag before Opening Day) (Tournament Central 3.68).
 - 😎 **Feeling frisky?** When nothing is due, the alerts app suggests a good BigLeague match for each of your clubs, and marks clubs chasing the ProLeague: ▲ on track, or how many more wins they need (Tournament Central 3.66).
 - 🏆 Due Up's ProLeague line only shows fixtures **your club starts**, not ones the other club starts against you (Tournament Central 3.65).

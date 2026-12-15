@@ -359,6 +359,16 @@ async function leagueWeb(req, env) {
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only' }), { status: 405, headers: H });
   let b = {}; try { b = await req.json(); } catch (e) { }
   if (['start', 'login', 'verify'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
+  // 🥊 One-tap Hill charge from the alerts app (Slip, Dec 15): Tournament Central checks the alerts sign-in first (do:'me'),
+  // then the Hill charges as that address (its own Hill clubs only, every rule checked as usual). Answers with ▶ Start the game.
+  if (String(b.do) === 'hcharge') {
+    if (!(await clanLimit(env, req, 'hcharge', 30))) return new Response(JSON.stringify({ ok: false, error: 'Too many charges from here. Wait an hour.' }), { status: 429, headers: H });
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+    if (!me || !me.ok || !me.email) return new Response(JSON.stringify({ ok: false, error: (me && me.error) || 'Sign in again.' }), { headers: H });
+    const h = await call(env, 'hill', { via: 'alerts', action: 'charge', email: me.email, opponent: String(b.opp || '').slice(0, 100), club: String(b.club || '').replace(/\D/g, '').slice(0, 12), no_reply: true });
+    const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.'), btn = ((((h && h.components) || [])[0] || {}).components || [])[0] || {};
+    return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, play: btn.url || '', form: content.indexOf('📧') >= 0 }), { headers: H });
+  }
   const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
   if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text

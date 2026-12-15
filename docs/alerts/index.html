@@ -49,6 +49,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcl .lad{font:800 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .htg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ht{display:inline-flex;flex-direction:column;background:#7f1d1d;color:#fff;border-radius:10px;padding:5px 10px;font:800 14px/1.15 Barlow,system-ui,sans-serif;text-decoration:none;max-width:100%}
 .hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
+.hcf a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
@@ -154,7 +155,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
-    <div id="hill-wrap" hidden><div class="deckhead">🥊 Charge on the Hill</div><div id="hill-list"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 opens the Master Form with the charge filled in: press <b>Submit</b> there, then start a BigLeague game as the visitor. Nothing is sent until you submit.</p></div>
+    <div id="hill-wrap" hidden><div class="deckhead">🥊 Charge on the Hill</div><div id="hill-list"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
@@ -483,11 +484,33 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         var T = hillTargets(V, me), r = Number(me.rank);
         out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc">' + esc(me.w) + '–' + esc(me.l) + '</span></div>' +
           (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
-            return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
-          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + '</div>';
+            return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
+          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + '<div class="hcf" hidden></div></div>';
       });
     });
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
+    // 🥊 One tap (Slip, Dec 15: "one-touch charges"): a tap asks to confirm right here, then the Hill takes the charge as you
+    // (your alerts email must be your Hill Google email; otherwise it opens the Master Form like before). Then ▶ Start the game.
+    [].forEach.call($('hill-list').querySelectorAll('a[data-hc]'), function (a) {
+      a.onclick = function (e) {
+        e.preventDefault(); var box = a.closest('.hcl').querySelector('.hcf'), form = a.href;
+        box.hidden = false;
+        box.innerHTML = '<div class="hm">Charge <b>' + esc(a.getAttribute('data-nm')) + '</b> with <b>' + esc(a.getAttribute('data-mine')) + '</b>? <span class="muted">(' + esc(a.getAttribute('data-need')) + ')</span></div>' +
+          '<div class="row" style="margin-top:6px"><button class="go" data-busy="Charging…">🥊 Charge</button><button class="sec">Cancel</button></div><div class="err"></div>';
+        var bs = box.querySelectorAll('button');
+        bs[1].onclick = function () { box.hidden = true; box.innerHTML = ''; };
+        bs[0].onclick = function () {
+          var er = box.querySelector('.err'); er.textContent = ''; busy(bs[0], true);
+          fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hcharge', email: ME.e, k: ME.k, opp: a.getAttribute('data-hc'), club: a.getAttribute('data-me') }) })
+            .then(function (r) { return r.json(); }).then(function (o) {
+              busy(bs[0], false);
+              if (o && o.ok) { HBat = 0; box.innerHTML = '<div class="hm">' + esc(String(o.content || '✅ Charged.').split('\n')[0].replace(/\*\*/g, '')) + '</div>' + (o.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(o.play) + '" target="_blank" rel="noopener">▶ Start the game</a></div><div class="muted" style="font-size:13px;margin-top:4px">Opens SmallBall as your club with your opponent ready. Start a BigLeague game as the visitor; you press Play.</div>' : ''); return; }
+              if (o && o.form) { box.innerHTML = '<div class="hm">' + esc(o.content) + '</div><div class="row" style="margin-top:6px"><a class="go2" href="' + esc(form) + '" target="_blank" rel="noopener">Open the Master Form ›</a></div>'; return; }
+              er.textContent = String((o && (o.content || o.error)) || 'That didn\'t work. Try again.').replace(/\*\*/g, '');
+            }).catch(function () { busy(bs[0], false); er.textContent = 'Couldn\'t reach the Hill. Try again in a minute.'; });
+        };
+      };
+    });
   }
   function loadHill() { hillGet().then(hillDraw); }
   function dueDraw(o) {
