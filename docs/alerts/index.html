@@ -191,10 +191,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <p class="muted" style="margin:8px 0 0;font-size:13px">The script carries your alerts sign-in, like your sign-in link, so don't share it. Works on the Lock Screen too (a one-line count). Updates to the widget arrive by themselves. Added it before Dec 14, 7:45 PM ET, or signed in with a new email? Copy it again and paste it over the old script.</p>
   </div>
   <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
-  <div class="card" id="c-me"><h2>✅ Alerts for <span id="me-email"></span></h2>
-    <div id="me-clubs"></div>
+  <div class="card" id="c-me"><h2>📋 Your clubs in SB Alerts</h2>
+    <p class="muted" style="margin:0 0 6px">Signed in as <b id="me-email"></b>. Every club getting alerts, and what each one gets. <b>📧</b> off = no emails about that club; its 📲 phone alerts and this app carry on.</p>
+    <div style="overflow-x:auto"><table id="me-prefs" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px"><b>📧</b> email for this club · <b>⚡</b> games due (On Deck, match opens) · <b>✍️</b> sign-ups · <b>☀</b> Round-Up · <b>⚔</b> Challenged · <b>🔋</b> TP. Which kinds go to email or your phone is under 📲 How you get each alert.</p>
+    <div id="me-clubs" hidden></div>
     <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0" data-busy="Adding…">➕ Add</button></div>
-    <label class="tog"><input type="checkbox" id="t-on"> 🔔 Tell me when an SBTC match opens for these clubs</label>
+    <label class="tog"><input type="checkbox" id="t-on"> ⏯ All alerts on <small class="muted">(email and phone; untick to pause everything)</small></label>
     <span class="ok" id="ok-me"></span>
     <div class="err" id="e-me"></div>
     <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
@@ -203,9 +206,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <p class="muted" style="margin:0 0 6px">One email a day, only when a game is due: <b>Due up</b> (games your clubs start, with ▶ Play and the deadline) and <b>On deck</b> (what's coming next). Covers SBTC tournaments, Hold the Hill and the Farm, the Lockout League and the CFB Playoff.</p>
     <label class="tog"><input type="checkbox" id="t-deck"> ⚾ Send me On Deck</label>
     <label for="s-hour">Send it at <small>(Eastern time)</small></label><select id="s-hour"></select>
-    <label>Which clubs, for what</label>
-    <table id="me-prefs" style="width:100%;border-collapse:collapse;font-size:14px"></table>
-    <p class="muted" style="margin:8px 0 0"><b>Games due</b> = On Deck and the match-open emails above. <b>Sign-ups</b> = sign-ups closing soon in On Deck. <b>☀</b> = in your Morning Round-Up, <b>⚔</b> = Challenged alerts (both below), <b>🔋</b> = TP alerts (above).</p>
+    <p class="muted" style="margin:8px 0 0">Which clubs get what: <a href="#" onclick="document.getElementById('c-me').scrollIntoView({block:'start'});return false">📋 Your clubs in SB Alerts</a>.</p>
     <span class="ok" id="ok-deck"></span><div class="err" id="e-deck"></div>
   </div>
   <div class="card" id="c-ru"><h2>☀ Morning Round-Up</h2>
@@ -295,14 +296,18 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
     $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhw'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
-    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td></tr>' +
-      o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
+    var NM = (cget('hi') || {}).names || {};
+    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">📧</td><td style="text-align:center">⚡</td><td style="text-align:center">✍️</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td><td></td></tr>' +
+      o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700;line-height:1.2">' + (NM[c] ? esc(NM[c]) + '<br><small class="muted" style="font-weight:400">' + c + '</small>' : c) + '</td>' +
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':e"' + (P.e === 0 ? '' : ' checked') + ' style="width:auto" title="Emails about this club"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':s"' + (P.s === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':r"' + (P.r === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
-        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
-    [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
+        '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
+    [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
+    [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
@@ -735,7 +740,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function wayPaint() {
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' + WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
-        '<td class="c"><input type="checkbox" data-w="p' + w[0] + '"' + (ME.push.indexOf(w[0]) >= 0 ? ' checked' : '') + '></td></tr>'; }).join('');
+        '<td class="c"><input type="checkbox" data-w="p' + w[0] + '"' + (ME.push.indexOf(w[0]) >= 0 ? ' checked' : '') + '></td></tr>'; }).join('') +
+      '<tr style="border-top:2px solid var(--edge)"><td><b>All of them</b></td><td class="c"><button class="sec" data-all="e" style="padding:3px 8px;font-size:12px;margin:0">' + (ME.noMail.length >= WAYS.length ? 'All on' : 'All off') + '</button></td><td class="c"><button class="sec" data-all="p" style="padding:3px 8px;font-size:12px;margin:0">' + (ME.push.length >= WAYS.length ? 'All off' : 'All on') + '</button></td></tr>';
+    [].forEach.call($('way').querySelectorAll('[data-all]'), function (b) { b.onclick = function () { var all = WAYS.map(function (w) { return w[0]; }).join('');
+      if (b.getAttribute('data-all') === 'e') ME.noMail = ME.noMail.length >= WAYS.length ? '' : all; else ME.push = ME.push.length >= WAYS.length ? '' : all;
+      wayPaint(); saveDeck('✓ Saved', 'way'); }; });
     [].forEach.call($('way').querySelectorAll('input'), function (b) { b.onchange = function () {
       var k = b.getAttribute('data-w'), ch = k[1];
       if (k[0] === 'e') ME.noMail = b.checked ? ME.noMail.replace(ch, '') : ME.noMail + ch; else ME.push = b.checked ? (ME.push.indexOf(ch) < 0 ? ME.push + ch : ME.push) : ME.push.replace(ch, '');
@@ -832,7 +841,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else show('new');
   if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
   if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
-  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } else if (!ME || !ME.e) show('new'); });
+  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off. Phone alerts and this app carry on; turn emails back on under 📲 How you get each alert.'; } else if (!ME || !ME.e) show('new'); });
 })();
 </script>
 </body></html>
