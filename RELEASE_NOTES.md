@@ -2,20 +2,26 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.208.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.208.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.208.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.208.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.210.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.210.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.210.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.210.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.99 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.00 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (🎰 Bet Board) · Club Kit 1.210.0 · Hold the Hill 4.00
+
+- 🎰 **Bet Board** (smallball.club/hill/bets/): every Hold the Hill bet on one page: 🎯 Prop of the Hour, 🎲 today's props, 🌙 Ace at midnight, 🥊 live charges, 🔮 matchups, 🏆 tournament matches and ♠️ futures. Pick a stake once (or your 🎟️ free bet), then tap any odds: one tap, one bet, with 3 seconds to undo. Your wallet, biggest bet and open bets are right there. Same sign-in as the alerts app and the 🛒 Hill Shop. If the odds move before your tap lands, nothing is bet and you get the new price to take or leave. The Master Form and `/bet` still take bets too.
+- 💰 "Need more Brawl Bucks?" links to the Bet Board: one quiet line on the alerts app's Hill card, and on any 🛒 Shop item you can't afford yet.
+- Club Kit: 🎰 Bet on My SBTC and the Hill page's sportsbook open the Bet Board (the Master Form link stays beside it).
 
 ## December 15, 2026 (📅 Today's leaders) · Club Kit 1.209.0
 

@@ -67,7 +67,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
 #toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
 </style></head><body>
 <header><div class="top">
-  <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><h1>🛒 Hill Shop</h1></div>
+  <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a> <a class="back" href="../bets/" style="margin-left:12px">🎰 Bet Board</a><h1>🛒 Hill Shop</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
 </div></header>
 <div id="wbar" aria-live="polite"><div><small id="wb-who">Your Brawl Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-bag"></div></div>
@@ -141,7 +141,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
       var gold = it.k === 'golden', p = price(it), m = mine(it.k), pn = pendN(it.k), held = (m ? m.n : 0) + pn, bal = MY ? MY.bank - pendBB() : null;
       var foot = gold ? '<div class="lock">Earned on Farm promotion</div>'
         : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + n(p) + ' BB</button>'
-        : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB</div>'
+        : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB · <a href="../bets/" style="color:#C8102E;font-weight:600">🎰 win some on the Bet Board</a></div>'
         : '<button class="buy" data-k="' + it.k + '">Buy · ' + n(p) + ' BB</button>';
       return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
         '<h3>' + esc(it.name) + '</h3><div class="kd">' + esc(it.kind) + '</div><p>' + esc(it.what) + '.</p>' +

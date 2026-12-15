@@ -1,0 +1,320 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E">
+<title>Bet Board · Hold the Hill · SmallBall</title>
+<meta name="description" content="Bet your Brawl Bucks on the Hill in one tap.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 🎰 Bet Board (Slip, Dec 15, 2026: "For brawl bucks betting, could we have a board like the new shop? One touch betting").
+     Every line comes from ../board.json betOpts (the same list the Master Form and /bet use). Your wallet, biggest bet, free
+     bet and open bets come from the bot (do:'hbetme'); a bet sends do:'hbet' with the exact line shown. Both check the
+     SmallBall alerts sign-in (localStorage sbx-alerts-me, shared with /alerts/ and the 🛒 Hill Shop), then the Hill runs its
+     normal bet step (Hold the Hill 4.00). One touch: pick a stake once, then tap any odds; a 3-second Undo comes first.
+     If the odds moved since the page loaded, the Hill bets nothing and sends the new line back to take or leave. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+button:disabled{opacity:.6;cursor:progress}
+header{background:#C8102E;padding:16px 18px}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font:400 36px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.back{color:#fff;font-size:14px}.back+.back{margin-left:12px}
+.wal{background:#0E1B33;border-radius:999px;padding:6px 16px;text-align:right}
+.wal small{display:block;font-size:12px}.wal b{font:400 24px/1 Anton,sans-serif;color:#ffd166}
+main{max-width:1240px;margin:0 auto;padding:18px;display:flex;flex-wrap:wrap;gap:22px}
+aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 6px;font:400 20px/1.1 Anton,sans-serif;color:#fff}
+.muted{color:#9fb0d0;font-size:13px}
+.board{flex:999 1 560px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;border:1px solid #2a3d66;background:transparent;color:#F4EBD9}
+.tabs button.on{background:#ffd166;border-color:#ffd166;color:#1b1300}
+.tabs button i{font-style:normal;opacity:.65;font-size:12px;margin-left:4px}
+#stake{position:sticky;top:0;z-index:7;background:#0E1B33;padding:8px 0;border-bottom:1px solid #2a3d66;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#stake .l{font-size:13px;color:#9fb0d0;margin-right:2px}
+#stake button{min-height:40px;min-width:52px;padding:0 12px;border-radius:999px;border:1px solid #2a3d66;background:#16264a;color:#F4EBD9;font-size:15px;font-weight:600}
+#stake button.on{background:#ffd166;border-color:#ffd166;color:#1b1300}
+#stake button.fb{border-color:#4ade80;color:#4ade80}#stake button.fb.on{background:#4ade80;color:#06260f}
+#stake button[disabled]{opacity:.35;cursor:not-allowed}
+#stake .hint{flex-basis:100%;font-size:12.5px;color:#9fb0d0}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec>h3{margin:8px 0 0;font:400 22px/1.1 Anton,sans-serif;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec>h3 small{font:500 12.5px Oswald,sans-serif;color:#9fb0d0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:#F4EBD9;color:#0E1B33;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card.hot{background:linear-gradient(135deg,#ffe8a3,#F4EBD9 60%);border:2px solid #ffd166}
+.card .q{font-weight:600;font-size:15px;line-height:1.25}
+.card .q small{display:block;font-weight:500;font-size:12px;color:#3b4a66}
+.picks{display:flex;flex-direction:column;gap:6px}
+.picks.two{flex-direction:row}.picks.two .odd{flex:1}
+.odd{min-height:48px;border:0;border-radius:12px;background:#0E1B33;color:#F4EBD9;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;text-align:left}
+.odd .nm{font-size:14px;line-height:1.15;overflow:hidden;flex:1 1 auto}
+.odd .nm>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odd b{flex:none}
+.more{min-height:40px;border:1px solid #2a3d66;background:transparent;color:#ffd166;border-radius:999px;padding:0 16px;align-self:flex-start}
+.odd .nm small{display:block;font-size:11.5px;color:#ffd166;opacity:.9}
+.odd b{font:400 20px/1 Anton,sans-serif;color:#ffd166;white-space:nowrap}
+.odd.dg b{color:#7bd88f}
+.odd:hover{background:#1b2f5a}
+.odd.pend{background:#3b2a00}.odd.pend b{color:#fff}
+.odd.mine{box-shadow:inset 0 0 0 2px #4ade80}
+.card .ft{font-size:12px;color:#3b4a66}
+.empty{background:#16264a;border:1px dashed #2a3d66;border-radius:14px;padding:16px;color:#9fb0d0}
+input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
+.go{min-height:44px;width:100%;border:0;border-radius:999px;background:#ffd166;color:#1b1300;font-weight:600;font-size:15px}
+.err{color:#f87171;font-size:13px;min-height:1em}
+.ob{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ob div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;padding:6px 0;border-top:1px solid #2a3d66}
+.ob div span:last-child{color:#ffd166;text-align:right;white-space:nowrap}
+.ob i{font-style:normal;color:#fbbf24}
+#wbar{position:sticky;top:0;z-index:8;background:#0E1B33;border-bottom:2px solid #ffd166;padding:8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#wbar b{font:400 30px/1 Anton,sans-serif;color:#ffd166}#wbar small{display:block;font-size:12px;color:#c9d3e6}#wbar .bg{text-align:right;font-size:13px;color:#c9d3e6}
+@media(max-width:699px){html.me #wbar{display:flex}html.me #wal{display:none}.board{order:-1}html.me #stake{top:54px}}
+.flash{animation:fl 1s}@keyframes fl{0%{color:#fff;transform:scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+#toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#4ade80;color:#06260f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:2147483600;font-weight:600;white-space:pre-line}
+#toast.bad{background:#fde68a;color:#3b2a00}#toast.wait{background:#ffd166;color:#1b1300}#toast[hidden]{display:none}
+#toast .bt{display:flex;gap:6px;flex:none}
+#toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
+#toast.wait button,#toast.bad button{background:#1b1300}
+</style></head><body>
+<header><div class="top">
+  <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><a class="back" href="../shop/">🛒 Hill Shop</a><h1>🎰 Bet Board</h1></div>
+  <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
+</div></header>
+<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Brawl Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-sub"></div></div>
+<main>
+  <aside>
+    <div class="box" id="v-in" hidden>
+      <h2>Sign in to bet</h2>
+      <div class="muted">Use the email from the <a href="../../alerts/">SmallBall alerts app</a>. It has to be the Google email you use on the Hill.</div>
+      <div id="s1"><input id="em" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Email"><button class="go" id="b-login">Email me a code</button></div>
+      <div id="s2" hidden><div class="muted">Code sent to <b id="to"></b>.</div><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button class="go" id="b-code">Sign in</button></div>
+      <div class="err" id="e-in"></div>
+      <div class="muted">No alerts account yet? <a href="../../alerts/">Set one up</a> (a minute), then come back.</div>
+    </div>
+    <div class="box" id="v-me" hidden>
+      <h2 id="me-name"></h2>
+      <div class="muted" id="me-club"></div>
+      <div class="muted" id="me-cap" style="margin-top:6px"></div>
+      <div style="margin-top:10px;font-weight:600;color:#fff">🎟️ Your open bets</div>
+      <div class="ob" id="ob"></div>
+      <div class="err" id="e-me"></div>
+      <button class="go" id="b-out" style="background:transparent;color:#9fb0d0;border:1px solid #2a3d66;margin-top:8px">Sign out</button>
+    </div>
+    <div class="box muted" id="rules">Loading the board…</div>
+  </aside>
+  <section class="board">
+    <div class="tabs" id="tabs"></div>
+    <div id="stake"></div>
+    <div id="secs"></div>
+  </section>
+</main>
+<div id="toast" hidden role="status"><span id="t-txt"></span><span class="bt" id="t-bt"></span></div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
+  var UNDO_MS = 3000;
+  // Sections, in board order. A line belongs to the first section whose test matches its label.
+  var SECS = [
+    { k: 'hot', tn: '🎯 Hot prop', t: '🎯 Prop of the Hour', s: '25% boost, this hour only', m: /^🎯 /, list: true },
+    { k: 'gaunt', tn: '🗡️ Gauntlet', t: '🗡️ The Gauntlet', s: 'Will the Ace survive the gang?', m: /^🗡️ Gauntlet/ },
+    { k: 'live', tn: '🥊 Live charges', t: '🥊 Charges on now', s: 'Closes when the game is found', m: /^C-\d+ · / },
+    { k: 'tour', tn: '🏆 Tournaments', t: '🏆 Tournament matches', s: 'Closes when a game in the match is found', m: /^🏆 / },
+    { k: 'today', tn: '🎲 Today', t: '🎲 Today on the Hill', s: 'YES pays the moment it happens; NO pays at midnight Mountain', m: /^🎲 TODAY · / },
+    { k: 'ace', tn: '🌙 Ace at midnight', t: '🌙 Ace at midnight', s: 'Who holds the mound at midnight Mountain', m: /^🌙 TONIGHT · /, list: true },
+    { k: 'pot', tn: '🔮 Matchups', t: '🔮 Matchups', s: 'Bet a charge before it happens', m: /^🔮 / },
+    { k: 'fut', tn: '♠️ Futures', t: '♠️ Season Ace futures', s: 'Who finishes the season as the Ace', m: /^♠️ FUTURES · /, list: true }
+  ];
+  var B = null, ME = null, MY = null, tab = 'all', stake = null, chose = false, pref = 0, form = '', PEND = [], LAST = null;
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return Number(x || 0).toLocaleString(); }
+  function plain(s) { return String(s || '').replace(/\*\*|__|`/g, '').replace(/^-# /gm, '').replace(/<@!?\d+>/g, '@member'); }
+  function odds(l) { var m = /\(([−+-]?\d+)\)\s*$/.exec(l); return m ? Number(m[1].replace('−', '-')) : null; }
+  function fo(o) { return o == null ? '' : o > 0 ? '+' + o : '−' + Math.abs(o); }
+  function win(st, o) { return o == null ? 0 : Math.floor(o > 0 ? st * o / 100 : st * 100 / Math.abs(o)); }
+  function noOdds(l) { return String(l).replace(/\s*\([−+-]?\d+\)\s*$/, ''); }
+  function busy(b, on) { if (!b) return; b.disabled = !!on; if (on) { b.setAttribute('data-was', b.textContent); b.textContent = b.getAttribute('data-busy') || 'Working…'; } else if (b.getAttribute('data-was') != null) { b.textContent = b.getAttribute('data-was'); b.removeAttribute('data-was'); } }
+  function api(body, btn) {
+    busy(btn, true); body.city = 'alerts:';
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+      .then(function (o) { busy(btn, false); return o || { ok: false, error: 'That didn\'t work. Try again.' }; })
+      .catch(function () { busy(btn, false); return { ok: false, error: 'Couldn\'t reach the Hill. Try again in a minute.' }; });
+  }
+  var tBtns = [];
+  function toast(txt, kind, btns) {
+    $('t-txt').textContent = txt; $('toast').className = kind || ''; tBtns = btns || [['OK', function () { $('toast').hidden = true; }]];
+    $('t-bt').innerHTML = tBtns.map(function (b, i) { return '<button data-tb="' + i + '">' + esc(b[0]) + '</button>'; }).join(''); $('toast').hidden = false;
+  }
+  $('t-bt').onclick = function (e) { var b = e.target.closest('[data-tb]'); if (b) tBtns[+b.getAttribute('data-tb')][1](); };
+
+  // ---- the lines ------------------------------------------------------------------------------------------------------
+  // Each card = one question with its picks. Two-sided lines (matchups, charges, YES/NO) share a card.
+  function cards() {
+    var opts = (B && B.betOpts) || [], out = {}, seen = {};
+    SECS.forEach(function (s) { out[s.k] = []; });
+    opts.forEach(function (l) {
+      if (seen[l]) return; seen[l] = 1;
+      var s = SECS.filter(function (x) { return x.m.test(l); })[0]; if (!s) return;
+      var body = noOdds(l), q, pk, sub = '';
+      if (s.k === 'today') { var m = /^🎲 TODAY · (.*): (YES|NO)$/.exec(body) || []; q = m[1] || body; pk = m[2] || body; }
+      else if (s.list) { q = s.k; pk = body.replace(/^[^·]*· /, '').replace(/ is the Ace at midnight$| finishes Season as the Ace$/, ''); if (s.k === 'hot') { q = body.replace(/^🎯 PROP OF THE HOUR · /, ''); pk = 'YES'; } }
+      else { var i = body.lastIndexOf(' · '); q = body.slice(0, i); pk = body.slice(i + 3); }
+      if (s.k === 'pot') { var tt = / \(title\)$/.test(q); sub = tt ? '♠ title shot' : ''; q = q.replace(/^🔮 /, '').replace(/ \(title\)$/, ''); pk = pk.replace(/ wins$/, ''); }
+      if (s.k === 'live') { pk = pk.replace(/ to win$/, ''); var bo = ((B && B.bookOpen) || []).filter(function (x) { return x.id === q; })[0]; if (bo) { sub = q + (bo.closes ? ' · closes ' + new Date(bo.closes).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''); q = bo.away + ' @ ' + bo.home; } }
+      if (s.k === 'tour') { q = q.replace(/^🏆 /, ''); pk = pk.replace(/ wins$/, ''); }
+      if (s.k === 'gaunt') q = 'The Gauntlet';
+      var c = out[s.k].filter(function (x) { return x.q === q && !(s.k === 'pot' && x.picks.length >= 2); })[0];
+      if (!c) { c = { q: q, sub: sub, picks: [] }; out[s.k].push(c); }
+      c.picks.push({ label: l, name: pk, o: odds(l) });
+    });
+    return out;
+  }
+  function boardTotals() { var c = cards(), t = {}; SECS.forEach(function (s) { t[s.k] = c[s.k].reduce(function (a, x) { return a + x.picks.length; }, 0); }); return { c: c, t: t }; }
+  function bank() { return MY ? MY.bank - PEND.reduce(function (a, x) { return a + (x.free ? 0 : x.stake); }, 0) : null; }
+  function cap() {
+    var bb = bank(); if (bb == null) return null; var R = (B && B.betRule) || { pct: 4.2, flat: 250 };
+    return Math.max(0, Math.min(R.flat || 250, Math.min(bb, Math.max(5, Math.floor(bb * (R.pct || 4.2) / 100)))));
+  }
+  function freeReady() { return !!(MY && MY.free && !PEND.some(function (x) { return x.free; })); }
+  function stakeOpts() { var c = cap(); var L = [10, 25, 50, 100].filter(function (x) { return c == null || x < c; }); if (c) L.push(c); return L; }
+  function pickStake() {   // keep the chosen stake valid as the wallet moves
+    var c = cap(); if (stake === 'free' && !freeReady()) stake = null;
+    if (stake != null && stake !== 'free' && c != null && stake > c) stake = c || null;
+    if (stake == null) stake = freeReady() ? 'free' : (c ? Math.min(pref || 25, c) : (pref || 25));
+  }
+  function drawStake() {
+    if (!B) { $('stake').innerHTML = ''; return; }
+    pickStake(); var c = cap(), F = (B && B.freeBet) || 25;
+    var h = '<span class="l">Stake</span>';
+    if (!MY || MY.free) h += '<button class="fb' + (stake === 'free' ? ' on' : '') + '" data-st="free"' + (MY && !freeReady() ? ' disabled' : '') + ' title="Once a day, ' + F + ' BB on the house: nothing to lose">🎟️ Free</button>';
+    h += stakeOpts().map(function (x) { return '<button data-st="' + x + '"' + (stake === x ? ' class="on"' : '') + '>' + (x === c && c !== 10 && c !== 25 && c !== 50 && c !== 100 ? 'Max ' + n(x) : n(x)) + '</button>'; }).join('');
+    h += '<span class="hint">' + (MY ? 'Tap any odds to bet ' + (stake === 'free' ? 'your 🎟️ free bet (' + F + ' BB on the house)' : n(stake) + ' BB') + '. You get 3 seconds to undo.' : 'Sign in, pick a stake, then tap any odds. One tap, one bet.') + '</span>';
+    $('stake').innerHTML = h;
+  }
+  function draw() {
+    var T = boardTotals(), all = 0; SECS.forEach(function (s) { all += T.t[s.k]; });
+    var tabs = [['all', 'All', all]].concat(SECS.filter(function (s) { return T.t[s.k]; }).map(function (s) { return [s.k, s.tn, T.t[s.k]]; }));
+    if (tab !== 'all' && !T.t[tab]) tab = 'all';
+    $('tabs').innerHTML = tabs.map(function (g) { return '<button data-g="' + g[0] + '"' + (g[0] === tab ? ' class="on"' : '') + '>' + esc(g[1]) + '<i>' + g[2] + '</i></button>'; }).join('');
+    drawStake();
+    if (!B || B.bookOn === false || (MY && MY.on === false)) { $('secs').innerHTML = '<div class="empty">The sportsbook is closed right now.</div>'; return; }
+    if (!all) { $('secs').innerHTML = '<div class="empty">Nothing on the board right now. Lines open as charges come in, every hour for the daily props, and before every title shot.</div>'; return; }
+    var st = stake === 'free' ? ((B && B.freeBet) || 25) : stake, mine = {};
+    PEND.forEach(function (x) { mine[x.label] = 'pend'; });
+    $('secs').innerHTML = SECS.filter(function (s) { return T.t[s.k] && (tab === 'all' || tab === s.k); }).map(function (s) {
+      var L = T.c[s.k], hot = s.k === 'hot', cut = tab === 'all' && s.k === 'pot' && L.length > 6 ? L.length : 0; if (cut) L = L.slice(0, 6);
+      var cardsH = s.list && !hot ? '<div class="card"><div class="picks">' + L[0].picks.slice().sort(function (a, b) { return a.o - b.o; }).map(pk).join('') + '</div></div>'
+        : L.map(function (c) { return '<div class="card' + (hot ? ' hot' : '') + '"><div class="q">' + esc(c.q) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</div><div class="picks' + (c.picks.length === 2 && !hot ? ' two' : '') + '">' + c.picks.map(pk).join('') + '</div>' + (hot && B.poth ? '<div class="ft">Was ' + fo(B.poth.orig) + ' · ends ' + new Date(B.poth.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</div>' : '') + '</div>'; }).join('');
+      return '<div class="sec"><h3>' + esc(s.t) + '<small>' + esc(s.s) + '</small></h3><div class="grid"' + (s.list && !hot ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '>' + cardsH + '</div>' + (cut ? '<button class="more" data-g="pot">Show all ' + cut + ' matchups →</button>' : '') + '</div>';
+    }).join('');
+    function pk(p) {
+      return '<button class="odd' + (p.o > 0 ? ' dg' : '') + (mine[p.label] ? ' pend' : '') + '" data-l="' + esc(p.label) + '" title="' + esc(p.name) + '"><span class="nm"><span>' + esc(p.name) + '</span>' + (MY && st ? '<small>' + n(st) + ' wins ' + n(win(st, p.o)) + '</small>' : '') + '</span><b>' + fo(p.o) + '</b></button>';
+    }
+  }
+  function drawRules() {
+    var R = (B && B.betRule) || { pct: 4.2, flat: 250 };
+    $('rules').innerHTML = 'Play money from your Hill wallet. Bet up to ' + esc(R.pct) + '% of your Brawl Bucks (' + esc(R.flat) + ' BB tops), and once a day the 🎟️ free bet is on the house. You can bet on yourself to win (with a little juice), never against yourself. Odds move: if they change before your tap lands, nothing is bet and you get the new price to take or leave. Every bet posts in #sportsbook. <a href="../#book">All bets and winners on the 🎰 Sportsbook tab →</a>';
+  }
+  function drawMe() {
+    $('v-in').hidden = !!ME; $('v-me').hidden = !ME; $('wal').hidden = !MY;
+    if (!MY) { document.documentElement.classList.remove('me'); return; }
+    var bb = bank(), was = $('wb-bal').textContent, c = cap();
+    $('bal').textContent = n(bb) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    $('wb-bal').textContent = n(bb) + ' BB'; $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Brawl Bucks';
+    $('wb-sub').innerHTML = 'Biggest bet <b style="font:inherit;color:#ffd166">' + n(c) + '</b><br>' + (freeReady() ? '🎟️ free bet ready' : '🎟️ used today');
+    if (was !== '…' && was !== $('wb-bal').textContent) { [$('wb-bal'), $('bal')].forEach(function (x) { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); }); }
+    document.documentElement.classList.add('me');
+    $('me-name').textContent = MY.name || 'You'; $('me-club').textContent = MY.club || '';
+    $('me-cap').innerHTML = 'Biggest bet right now: <b style="color:#ffd166">' + n(c) + ' BB</b> · ' + (freeReady() ? '🎟️ free bet ready' : '🎟️ free bet used today (a new one after midnight Mountain)');
+    var F = (B && B.freeBet) || 25;
+    var rows = PEND.map(function (x) { return '<div><span>' + esc(noOdds(x.label)) + ' <i>(locking in…)</i></span><span>' + (x.free ? '🎟️' : n(x.stake)) + ' → +' + n(win(x.free ? F : x.stake, odds(x.label))) + '</span></div>'; })
+      .concat((MY.open || []).map(function (b) { return '<div><span>' + esc(b.what) + ' (' + fo(b.odds) + ')</span><span>' + (b.free ? '🎟️' : n(b.stake)) + ' → +' + n(b.toWin) + '</span></div>'; }));
+    $('ob').innerHTML = rows.length ? rows.join('') : '<div class="muted" style="border:0">None yet. Tap any odds.</div>';
+  }
+  function cacheMe() { try { localStorage.setItem('sbx-bets-me', JSON.stringify({ e: ME.e, me: MY })); } catch (x) { } }
+  function loadMe() {
+    if (!ME) { drawMe(); draw(); return; }
+    api({ do: 'hbetme', email: ME.e, k: ME.k }).then(function (o) {
+      if (!o.ok && MY && /reach|answer|busy/i.test(o.error || '')) return;
+      if (o.ok && o.me) { MY = o.me; $('e-me').textContent = ''; cacheMe(); if (!chose) stake = null; }
+      else { MY = null; $('e-me').innerHTML = o.form ? 'Your alerts email isn\'t the Google email you use on the Hill, so bet on the <a href="' + esc(form) + '" target="_blank" rel="noopener">Master Form</a> or with /bet in Discord for now.' : esc(o.error || 'Sign in again.'); }
+      drawMe(); draw();
+    });
+  }
+
+  // ---- one touch ------------------------------------------------------------------------------------------------------
+  // ⚡ Like the shop: a bet shows as placed the moment the undo runs out; the Hill's answer comes in the background, and if it
+  // never comes, the board's open bets are watched for it. A real "no" (odds moved, over the limit) puts everything back.
+  function myOpenCount(H) { return MY && H && H.openBets ? (H.openBets.open || []).filter(function (x) { return x.name === MY.name; }).length : null; }
+  function place(label, st) {
+    var free = st === 'free', F = (B && B.freeBet) || 25, amt = free ? F : st, o = odds(label);
+    var job = { label: label, stake: free ? 0 : st, free: free, t0: Date.now(), base: myOpenCount(B) };
+    PEND.push(job); if (free) stake = null; drawMe(); draw();
+    toast('✅ Bet placed: ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, o)) + '. Locking it in with the Hill…');
+    job.slow = setTimeout(function () { if (!job.done) toast('✅ Bet placed. The Hill is busy with its 1-minute check, so it may take up to a minute to post in #sportsbook. No need to bet again.'); }, 8000);
+    job.poll = setInterval(function () {
+      if (Date.now() - job.t0 > 180000) { clearInterval(job.poll); return; } if (job.base == null) return;
+      fetch('../board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (H) { var c = myOpenCount(H); if (c != null && c > job.base) { B = H; settle(job, true); } }).catch(function () { });
+    }, 10000);
+    var ctl = window.AbortController ? new AbortController() : null; setTimeout(function () { if (ctl) ctl.abort(); }, 120000);
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hbet', city: 'alerts:', email: ME.e, k: ME.k, pick: label, stake: free ? 0 : st }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (o) {
+        if (o && o.ok) return settle(job, true);
+        if (o && o.me && o.me.moved) return settle(job, false, '↩️ The odds moved before your bet landed, so nothing was bet. It\'s ' + fo(odds(o.me.moved)) + ' now.', o.me.moved);
+        if (o && (o.error || o.content) && !/busy|try again in a minute/i.test(o.error || o.content)) return settle(job, false, '↩️ That bet didn\'t go through, nothing was taken: ' + plain(o.error || o.content));
+      }).catch(function () { });
+  }
+  function settle(job, ok, msg, moved) {
+    if (job.done) return; job.done = true; clearTimeout(job.slow); clearInterval(job.poll);
+    PEND = PEND.filter(function (x) { return x !== job; });
+    if (ok) { if (job.free && MY) MY.free = false; toast('🎰 Locked in: ' + noOdds(job.label) + ' ' + fo(odds(job.label)) + '. Good luck!'); loadMe(); refreshBoard(); return; }
+    drawMe(); draw();
+    if (moved) {
+      if (B && B.betOpts) B.betOpts = B.betOpts.map(function (l) { return l === job.label ? moved : l; }); draw();
+      toast(msg, 'bad', [['Bet at ' + fo(odds(moved)), function () { $('toast').hidden = true; tap(moved, job.free ? 'free' : job.stake); }], ['No thanks', function () { $('toast').hidden = true; }]]);
+    } else { toast(msg, 'bad'); refreshBoard(); }
+  }
+  function tap(label, st) {
+    if (LAST) { clearTimeout(LAST.t); clearInterval(LAST.iv); LAST = null; }
+    var free = st === 'free', F = (B && B.freeBet) || 25, amt = free ? F : st, o = odds(label), left = Math.ceil(UNDO_MS / 1000);
+    if (!free && amt > cap()) { toast('Your biggest bet right now is ' + n(cap()) + ' BB.', 'bad'); return; }
+    var say = function () { toast('🎰 ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ Free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, o)) + ' · placing in ' + left + '…', 'wait', [['Undo', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; toast('Undone. Nothing was bet.'); }], ['Bet now', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; place(label, st); }]]); };
+    var job = LAST = { t: setTimeout(function () { clearInterval(job.iv); LAST = null; place(label, st); }, UNDO_MS), iv: setInterval(function () { left--; if (left > 0) $('t-txt').textContent = $('t-txt').textContent.replace(/placing in \d+/, 'placing in ' + left); }, 1000) };
+    say();
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-g]'); if (g) { tab = g.getAttribute('data-g'); draw(); return; }
+    var s = e.target.closest('[data-st]'); if (s && !s.disabled) { var v = s.getAttribute('data-st'); stake = v === 'free' ? 'free' : Number(v); chose = true; if (stake !== 'free') pref = stake; try { localStorage.setItem('sbx-bets-stake', String(stake)); } catch (x) { } draw(); return; }
+    var b = e.target.closest('.odd'); if (!b) return;
+    if (!MY) { if (!ME) { $('v-in').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('em').focus(); } else toast('Still loading your wallet. One sec.', 'bad'); return; }
+    if (b.classList.contains('pend')) { toast('That bet is already locking in.', 'bad'); return; }
+    pickStake(); tap(b.getAttribute('data-l'), stake);
+  });
+  function refreshBoard() {
+    fetch('../board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { B = d; draw(); drawRules(); }).catch(function () { });
+  }
+  setInterval(function () { if (!PEND.length && !LAST && document.visibilityState === 'visible') refreshBoard(); }, 60000);   // odds move hourly, lines open all the time
+
+  var pend = '';
+  $('b-login').onclick = function () { var em = $('em').value.trim(); if (!em) return; api({ do: 'login', email: em }, this).then(function (o) { if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } pend = em; $('e-in').textContent = ''; $('to').textContent = em; $('s1').hidden = true; $('s2').hidden = false; $('code').focus(); }); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this).then(function (o) { if (!o.ok || !o.k) { $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } loadMe(); }); };
+  $('b-out').onclick = function () { ME = null; MY = null; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-bets-me'); } catch (x) { } $('s1').hidden = false; $('s2').hidden = true; drawMe(); draw(); };
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  if (ME && !(ME.e && ME.k)) ME = null;
+  try { var sv = localStorage.getItem('sbx-bets-stake'); if (sv && sv !== 'free') pref = Number(sv) || 0; } catch (x) { }
+  // ?t=today (from the Club Kit, alerts app or a Discord link) opens on that section
+  var q = /[?&]t=(\w+)/.exec(location.search); if (q && SECS.some(function (s) { return s.k === q[1]; })) tab = q[1];
+  try { var c = JSON.parse(localStorage.getItem('sbx-bets-me') || 'null'); if (ME && c && c.e === ME.e && c.me) MY = c.me; } catch (x) { }
+  drawMe();
+  fetch('../board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { B = d; form = d.formLink || '';
+    if (MY) { var w = (d.wallet || []).filter(function (x) { return x.name === MY.name; })[0]; if (w) MY.bank = w.bank; drawMe(); }
+    draw(); drawRules(); loadMe(); })
+    .catch(function () { $('rules').textContent = 'Couldn\'t load the board. Try again in a minute.'; });
+})();
+</script>
+<script src="../../assets/sitebar.js" defer></script>
+</body></html>

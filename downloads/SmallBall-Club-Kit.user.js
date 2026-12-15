@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.209.0
+// @version      1.210.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.209.0";   // filled in by the build
+  const KIT_VERSION = "1.210.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.210.0", d: "Dec 15", k: "big", t: "🎰 THE BET BOARD", items: ["🎰 <b>Bet Board:</b> every Hold the Hill bet on one page (Prop of the Hour, today's props, Ace at midnight, live charges, matchups, tournaments, futures). Pick a stake once, then tap any odds: one tap, one bet, with 3 seconds to undo and your wallet, biggest bet and 🎟️ free bet right there. Open it from 🎰 Bet on My SBTC or 🎰 Bet Board on the Hill page. The Master Form still takes bets too."] },
     { v: "1.209.0", d: "Dec 15", k: "big", items: ["📅 <b>Today's leaders:</b> a new board in the League center (⭐ Player leaders row → 📅 Today's leaders) with today's top hitters and pitchers so far, and yesterday's in full: hits, home runs, RBI, pitcher strikeouts, fastest pitch, shutout innings and wins. 📍 My clubs shows just your men. Days run on Eastern time. Yesterday's leaders are in the ☀ Morning Round-Up too (in the 📊 Leaders pick). Switch: ⚙ → 🏠 Club page → Today's leaders."] },
     { v: "1.208.0", d: "Dec 15", k: "big", items: ["⚾ <b>Pitch line:</b> beside SmallBall's MPH in the box score above the park, each pitch now says what it was and where it crossed the plate (\"94 MPH · fastball, low and away\"). Game Center's 📈 This game adds ⚾ Pitchers: each pitcher's pitch count, top speed and how many were in the strike zone. Nothing covers the field. Switch: ⚙ → 📺 Game player → Pitch line."], mob: ["⚾ <b>Pitch line</b> (iPad): what each pitch was and where it crossed the plate, beside the MPH, and ⚾ Pitchers in Game Center."] },
     { v: "1.207.0", d: "Dec 15", k: "fix", items: ["📏 <b>Ball flight moved off the field:</b> no more pop-up over the players. The last ball's distance, speed and angle is now a line in the box score above the park (gold for a homer), under SmallBall's own MPH, and in the SBSN Channel's scoreboard."] },
@@ -15944,7 +15945,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (O.length) h += '<div class="hp-lbl"><span>⚔️ Lines on charges</span><span>' + (H.betOpts || []).length + ' bets open</span></div><div class="hp-card">' + O.map((x) => { const m = /^(.*)\(([+−-]\d+)\)\s*$/.exec(x.replace(/^🔮\s*/, "")); return '<div class="hp-kv"><span>' + esc(m ? m[1] : x) + "</span><i>" + esc(m ? m[2] : "") + "</i></div>"; }).join("") + "</div>";
     const Wg = H.wagers || {}, live = (Wg.open || []).concat(Wg.live || []);
     if (live.length) h += '<div class="hp-lbl"><span>🎟️ Bets riding</span><span>' + live.length + '</span></div><div class="hp-card">' + live.slice(0, 15).map((b) => '<div class="hp-msg">' + esc(typeof b === "string" ? b : [b.name, b.pick || b.bet, b.amt != null ? b.amt + " BB" : ""].filter(Boolean).join(" · ")) + "</div>").join("") + "</div>";
-    return h + '<div class="hp-foot"><a class="hp-btn" href="' + esc(betUrl) + '" target="_blank" rel="noopener">🎰 Place a bet</a></div><div class="hp-note">Play money only: Brawl Bucks, max ' + esc(Wg.max || "42% of your Brawl Bucks") + ".</div>";
+    // 🎰 Slip, Dec 15: the Bet Board bets in one tap; the Master Form stays as the other way (Slip: keep betting on the form).
+    return h + '<div class="hp-foot"><a class="hp-btn" href="https://smallball.club/hill/bets/" target="_blank" rel="noopener" title="Every bet, one tap each, with your wallet right there">🎰 Bet Board</a> <a href="' + esc(betUrl) + '" target="_blank" rel="noopener" style="color:inherit;font-size:12.5px;opacity:.8;margin-left:8px">or bet on the Master Form</a></div><div class="hp-note">Play money only: Brawl Bucks, max ' + esc(Wg.max || "42% of your Brawl Bucks") + ".</div>";
   }
   // 🎨 The Hill page's look: Hill-card red (Farm green), your clubs as chips in the title panel, a strip of status
   // chips, then the Charge board (everyone each of your clubs can charge), the Climb and the results side by side.
@@ -17547,7 +17549,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       chip(wag.length ? "y" : "", "🤝 " + wag.length + " wager" + (wag.length === 1 ? "" : "s")) + chip(awards.length + champs.length ? "y" : "", "🏅 " + (awards.length + champs.length) + " trophies") + "</div></div>" +
       '<div class="hh-act" style="padding:0"><a class="hh-big" href="' + esc(hillForm(H, "charge")) + '" target="_blank" rel="noopener">📝 Master Form<small>charge · shop · bet · report</small></a><a class="hh-sm" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener" style="background:rgba(255,255,255,.15)">💬 SBTC Discord</a><button type="button" class="hh-sm" data-hpx style="background:rgba(255,255,255,.15)">' + (inl ? "← Back" : "✕ Close") + "</button></div></div>" +
       '<div class="ms-chips" style="margin-top:12px">' + '<a class="ms-a r" href="#/hill">⛰️ Hill page</a><a class="ms-a" href="#/tourneys" style="background:linear-gradient(135deg,#b45309,#f59e0b)">🏆 Tournaments</a>' +
-      (H && H.items ? '<a class="ms-a o" href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" title="Buy Hill items with Brawl Bucks in one tap">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="' + esc(H.betLink.url + "?usp=pp_url&" + H.betLink.action + "=" + encodeURIComponent(H.betLink.actionVal || "")) + '" target="_blank" rel="noopener">🎰 Bet</a>' : "") +
+      (H && H.items ? '<a class="ms-a o" href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" title="Buy Hill items with Brawl Bucks in one tap">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="https://smallball.club/hill/bets/" target="_blank" rel="noopener" title="Bet Brawl Bucks in one tap (the Master Form still works too)">🎰 Bet</a>' : "") +
       (H ? '<a class="ms-a o" href="#/hill/charge" title="Every club you can charge right now, on the Hill page">🔎 Who can I charge?</a>' : "") + (H && H.prefill && H.prefill.wager ? '<a class="ms-a o" href="' + esc(hillForm(H, "wager")) + '" target="_blank" rel="noopener">🤝 Wager</a>' : "") +
       (H && H.prefill && H.prefill.discordIdAct ? '<a class="ms-a o" href="' + esc(hillForm(H, "discordIdAct")) + '" target="_blank" rel="noopener">🔔 Discord ID</a>' : "") + "</div></div>";
     // ⚠️ What needs you now
