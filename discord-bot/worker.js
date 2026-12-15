@@ -138,6 +138,7 @@ export default {
     if (url.pathname === '/mail') return mailRoute(req, env);
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
+    if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
@@ -1168,6 +1169,52 @@ async function ownersGoalsRoute(req, env) {
   const cfg = { v: 2, phases, at: Date.now() };
   await kv.put('ownersgoals', JSON.stringify(cfg));
   return out({ ok: true, cfg });
+}
+
+// 📋 Hold the Hill player feedback (Slip, Dec 15: "a Hill user feedback form": season length, rules liked/less liked and
+// why, favorite and useless items, new item ideas to vote on). The page is smallball.club/hill/feedback/; no sign-in, one
+// answer per browser (resending replaces it). Kept in KV 'hillfb' (newest 600).
+//   POST /hill/feedback { do: 'send', id, a }   saves one answer sheet (8 an hour per address)
+//   GET  /hill/feedback                         vote counts only (no names, no written answers), for "how others voted"
+//   POST /hill/feedback { key, do: 'all' }      every answer, written ones included (admin key = SHARED_SECRET)
+// Optional: set Worker variable HILLFB_CHANNEL (a channel ID) and each new answer also posts there.
+const HFB_PICKS = ['season', 'plays', 'like', 'dislike', 'fav', 'okitems', 'useless', 'newitems'];
+const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'new_idea', 'other', 'name', 'club'];
+async function hillFbRoute(req, env, ctx) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async () => { try { return JSON.parse((await kv.get('hillfb')) || '[]'); } catch (e) { return []; } };
+  if (req.method === 'GET') {
+    const all = await read(), t = {};
+    HFB_PICKS.forEach((q) => { t[q] = {}; });
+    all.forEach((r) => HFB_PICKS.forEach((q) => [].concat(r.a[q] || []).forEach((v) => { t[q][v] = (t[q][v] || 0) + 1; })));
+    return out({ n: all.length, t }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (o.do === 'all') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'hillfbadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    return out({ ok: true, all: await read() });
+  }
+  if (o.do !== 'send') return out({ error: 'Unknown action.' }, 400);
+  if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
+  if (!(await clanLimit(env, req, 'hillfb', 8))) return out({ error: 'That\'s a lot of sending for one hour. Thank you! Try again later.' }, 429);
+  const src = o.a && typeof o.a === 'object' ? o.a : {}, a = {};
+  const id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40) || ('R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  HFB_PICKS.forEach((q) => { const v = [].concat(src[q] || []).map((x) => String(x).replace(/[^\w-]/g, '').slice(0, 30)).filter(Boolean).slice(0, 25); if (v.length) a[q] = q === 'season' || q === 'plays' ? v[0] : v; });
+  HFB_TEXT.forEach((q) => { const v = String(src[q] == null ? '' : src[q]).replace(/[<>]/g, '').trim().slice(0, q === 'name' || q === 'club' ? 40 : 1200); if (v) a[q] = v; });
+  if (Object.keys(a).filter((k) => k !== 'name' && k !== 'club').length < 1) return out({ error: 'Answer at least one question first.' }, 400);
+  const all = await read(), old = all.findIndex((r) => r.id === id), row = { id, at: Date.now(), a };
+  if (old >= 0) { row.first = all[old].first || all[old].at; all.splice(old, 1); }
+  all.push(row); await kv.put('hillfb', JSON.stringify(all.slice(-600)));
+  if (env.HILLFB_CHANNEL && env.BOT_TOKEN) {
+    const txt = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'new_idea', 'other'].filter((k) => a[k]).map((k) => '**' + k.replace('_', ' ') + ':** ' + a[k]).join('\n').slice(0, 3500);
+    ctx.waitUntil(fetch(`${API}/channels/${env.HILLFB_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+      embeds: [{ title: '📋 Hill feedback' + (old >= 0 ? ' (updated)' : '') + (a.name ? ' · ' + a.name : ''), description: (txt || 'Votes only.'), color: 0xffd166, url: 'https://smallball.club/hill/feedback/results/' }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+  }
+  return out({ ok: true, updated: old >= 0 });
 }
 
 // 🌤 Diamond in the Sky (Slip, Dec 14): when a Club Kit owner uses a Rookie or Super Rookie ticket and says yes, the kit
