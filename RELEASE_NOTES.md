@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.225.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.225.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.225.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.225.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.225.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.225.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.225.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.225.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.85 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.86 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.10 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 15, 2026 (Club Kit 1.225.1 · Tournament Central 3.86 · Hold the Hill 4.10)
 - 🧪 **The Lockout League is a trial run, and it says so everywhere** (Club Kit 1.225.1 · Tournament Central 3.86): league emails, the series Discord posts, the league pages, the site banner and the Club Kit's 🏟 Leagues tab and ⚡ Game due bar all remind you: forgot to play or still getting the hang of it? That's fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.
 - ⚾ Before Opening Day (Thu Dec 17, noon ET), the league page and the Club Kit say when your team's first opponent is drawn instead of "off this series", and the first series opens right on time at noon.
 - 🧹 The Live Hold the Hill Leaderboard no longer shows the 📺 Latest from SBSN box (Hill Report and recaps): it was too much and out of date. Tournament bracket pages keep theirs.
