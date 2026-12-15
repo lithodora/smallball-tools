@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
 
 ## December 15, 2026 (📻 Shared channel radio) · Club Kit 1.212.0
 
