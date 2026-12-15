@@ -9,13 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.85 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.08 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.09 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎫 **Your main club pays too** (HoldTheHill.gs 4.09): while you have Extra Hill Clubs, 25% of what your main Hold the Hill club earns in Hill games and bounties (50% with two extras) is shared across the other owners. Homegrown clubs, streak pay and tournament winnings aren't taxed.
 - 🎫 **Extra Hill Clubs last one season** (HoldTheHill.gs 4.08): a slot is good for the season it's bought in. When the next season opens, extra clubs step off Hold the Hill and unused slots lapse; buy again to bring a club back at the bottom. (A club holding the mound stays until it loses it.)
 - 📱 **SmallBall.Club menu on phones:** one row you swipe sideways instead of four rows, with a gold › button, a gold scroll bar and a first-visit slide. Computers and iPads unchanged.
 - 🔒 **Commish charge locks** (HoldTheHill.gs 4.06): the commish can lock an owner's charges for misconduct (Config `CHARGE_LOCKS`: a Discord name, club ID or email, with an optional @YYYY-MM-DD end date; a club ID locks just that club, a name or email the whole owner). A locked owner can't charge anyone on either ladder, declare the Ace's Revenge or join the gang, but other clubs can still charge them.
