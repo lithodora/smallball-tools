@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗞 **The Lockout League Round-Up** (Tournament Central 3.87): each game day's league email is now a newspaper like the Morning Round-Up: the league's biggest result from yesterday, your team (series score, yesterday, today's games with ▶ Play, your squad), every series around the league, the stars of yesterday and your division's standings.
+- 📲 Every Lockout League email now has a card for the free **SB Alerts** app (phone and email alerts for your games, plus the Morning Round-Up), with your email and clubs filled in. Already have it on your phone? You won't see it.
 - 🏈 **No football theme for Season 2** (website): the leaderboard's 🎄 What's next tab now shows Season 2 as the classic Hill in January. Themes move to special ladders between seasons, starting with the 🎄 Holiday Ladder and a 🏈 Super Bowl week ladder (Feb 2027).
 - 🎫 **Extra Hill Clubs are turned off** (HoldTheHill.gs 4.11): one club per owner on Hold the Hill again. The 🎫 slot is gone from the 🛒 Hill Shop, the Master Form and /shop, and a slot already bought but not used is taken back with its Brawl Bucks refunded. The commish can turn them back on with Config `SLOT_PRICES` (e.g. `2000,3000`).
 - 🔓 **Jwizz's charge lock is lifted** (HoldTheHill.gs 4.11): Immortal Hostillians can charge again. The commish charge-lock tool stays for next time.
