@@ -2170,7 +2170,7 @@
   chbRead(); document.addEventListener("sbx-ch-radio", (e) => { const g0 = CHB.game; chbRead();
     if ((e && e.detail && e.detail.reset) || CHB.game !== g0) { CHB.lastSay = 0; try { if (cur) drop(); else hush(); } catch (_) {} setTimeout(() => { try { follow(); } catch (_) {} }, 400); } });
   // a booth whose radio doesn't share yet (an older kit) sends nothing: then we call it ourselves
-  const chbHear = () => CHB.role === "listen" && Date.now() - (CHB.lastSay || 0) < 30000;
+  const chbHear = () => CHB.role === "listen" && Date.now() - (CHB.lastSay || 0) < 16000;   // booth quiet 16 s: call it ourselves
   const chbDoc = () => { if (CHB.role === "off" || !CHB.game) return null; const f = document.querySelector("#sbx-chpage [data-v] iframe"); try { const d = f && f.contentDocument; return d && d.getElementById("playlog") && new URLSearchParams(d.location.search).get("watch") == String(CHB.game) ? d : null; } catch (_) { return null; } };
   document.addEventListener("sbx-ch-say", (e) => {
     const x = (e && e.detail) || {}; if (CHB.role !== "listen" || !R.on || !x.text) return;

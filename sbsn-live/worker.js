@@ -51,7 +51,7 @@ export class SbsnLive extends DurableObject {
     if (L.length >= max) { this.lim.set(k, L); return false; }
     L.push(now); this.lim.set(k, L); if (this.lim.size > 5000) this.lim.clear(); return true;
   }
-  boothOk() { return this.booth && Date.now() - this.booth.at < 25000 ? this.booth : null; }
+  boothOk() { return this.booth && Date.now() - this.booth.at < 16000 ? this.booth : null; }   // kits beat every 6 s: a booth that vanishes is replaced within ~16 s
   roomOut(since, lsince) {
     const now = Date.now();
     for (const [k, x] of this.seen) if (now - x > 40000) this.seen.delete(k);
@@ -83,6 +83,7 @@ export class SbsnLive extends DurableObject {
     if (this.mods) return;
     try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {}, pin: m.pin || null } : { b: {}, s: {}, pin: null }; } catch (e) { this.mods = { b: {}, s: {} }; }
     try { const d = this.ctx && this.ctx.storage ? await this.ctx.storage.get('cdel') : null; this.cdel = Array.isArray(d) ? d : []; } catch (e) { this.cdel = []; }
+    try { const pk = this.ctx && this.ctx.storage ? await this.ctx.storage.get('picks') : null; if (pk && typeof pk === 'object') for (const [g, P] of Object.entries(pk)) this.picks.set(Number(g), P); } catch (e) {}
   }
   async modsSave() { try { if (this.ctx && this.ctx.storage) { await this.ctx.storage.put('mods', this.mods); await this.ctx.storage.put('cdel', this.cdel); } } catch (e) {} }
   isSuper(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.s, v)); }
@@ -168,6 +169,7 @@ export class SbsnLive extends DurableObject {
       if (!this.limit('p:' + o.v, 10, 60000) || !this.limit('pi:' + ip, 60, 60000)) return J({ ok: false }, 429);
       let P = this.picks.get(g); if (!P) { P = { by: {}, at: now }; this.picks.set(g, P); if (this.picks.size > 30) this.picks.delete(this.picks.keys().next().value); }
       if (Object.keys(P.by).length < 2000 || P.by[o.v]) P.by[o.v] = o.side;
+      try { if (this.ctx && this.ctx.storage) await this.ctx.storage.put('picks', Object.fromEntries([...this.picks.entries()].slice(-10))); } catch (e) {}
       let a = 0, h = 0; for (const x of Object.values(P.by)) x === 'a' ? a++ : h++;
       return J({ ok: true, pk: { g, a, h, mine: P.by[o.v] } });
     }
