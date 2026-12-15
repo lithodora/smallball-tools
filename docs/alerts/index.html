@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SmallBall.club alerts</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap">
@@ -347,6 +347,24 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   (function () { var b = $('b-more'), t = $('club-tiles'), set = function (o) { t.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('.mv').firstChild.nodeValue = o ? 'Hide ' : '12 spots '; };
     var o = false; try { o = localStorage.getItem('sbx-dash-more') === '1'; } catch (x) { } set(o);
     b.onclick = function () { o = !o; set(o); try { localStorage.setItem('sbx-dash-more', o ? '1' : '0'); } catch (x) { } }; })();
+  // 📌 Slip, Dec 14: "Open SmallBall button floats to middle of screen sometimes". iOS leaves a fixed bar where it was when the
+  // page gets shorter under it (a section folds, a list empties) while you're scrolled near the bottom. Whenever the page
+  // changes size, pull the scroll back inside the page and nudge iOS to re-place the bar.
+  (function () {
+    var bar = document.querySelector('.openbar'), t = 0;
+    var fix = function () {
+      clearTimeout(t); t = setTimeout(function () {
+        var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (window.scrollY > max) window.scrollTo(0, max);
+        if (bar) { bar.style.transform = 'translateZ(0)'; requestAnimationFrame(function () { bar.style.transform = ''; }); }
+      }, 60);
+    };
+    try { new ResizeObserver(fix).observe(document.body); } catch (x) { }
+    window.addEventListener('resize', fix); window.addEventListener('orientationchange', fix);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fix);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fix(); });
+    window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(fix, 150); }, { passive: true });
+  })();
   // 🗂 Slip, Dec 14: every section folds and unfolds by tapping its heading, and stays the way you left it (localStorage sbx-fold).
   (function () {
     var F = {}; try { F = JSON.parse(localStorage.getItem('sbx-fold') || '{}') || {}; } catch (x) { F = {}; }
