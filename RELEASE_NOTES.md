@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **SmallBall.Club menu on phones:** one row you swipe sideways instead of four rows, with a gold › button, a gold scroll bar and a first-visit slide. Computers and iPads unchanged.
 - 🔒 **Commish charge locks** (HoldTheHill.gs 4.06): the commish can lock an owner's charges for misconduct (Config `CHARGE_LOCKS`: a Discord name, club ID or email, with an optional @YYYY-MM-DD end date; a club ID locks just that club, a name or email the whole owner). A locked owner can't charge anyone on either ladder, declare the Ace's Revenge or join the gang, but other clubs can still charge them.
 - 🎫 **Extra Hill Clubs are heavy** (HoldTheHill.gs 4.05): an extra club charges only the club right above it (one spot at a time, no Ladder Jump) and the Ace only from #1 (no open mound, Bell or Golden Knuckles). Who can I charge? and the Discord Charge buttons show only what it can charge.
 - 🎫 **Extra Hill Club tax** (HoldTheHill.gs 4.04): 75% of the Brawl Bucks an extra club earns (game pay, bounties) is taken and shared evenly across every other owner on Hold the Hill. Your first club and homegrown clubs up from the Farm aren't taxed. The result post says when a tax was shared.

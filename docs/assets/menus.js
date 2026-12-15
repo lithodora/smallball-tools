@@ -174,13 +174,87 @@
           var r = m.getBoundingClientRect(), w = window.innerWidth;
           if (r.right > w - 8) { m.style.left = 'auto'; m.style.right = '0'; r = m.getBoundingClientRect(); }
           if (r.left < 8) { var d = dd.getBoundingClientRect(); m.style.right = 'auto'; m.style.left = (8 - d.left) + 'px'; }
-        }
+          phonePlace(m, nav);
+        } else if (m.style.position === 'fixed') { m.style.position = m.style.top = m.style.maxHeight = ''; }
       }
       show.dd = dd; show.btn = b; show.isOpen = function () { return !m.hidden; };
       all.push(show);
       b.addEventListener('click', function (e) { e.stopPropagation(); show(m.hidden); });
     });
     if (spots.length) getFeat(addFeat);
+    swipe(doc, nav, styleHost);
+  }
+
+  // 📱 Phones (Slip, Dec 15: one menu row you swipe, "make it more obvious that you should swipe"): under 640px wide
+  // the menu is one row that scrolls sideways, with a gold › button on its right end (taps it along, ‹ at the end
+  // goes back), a gold bar under it showing where you are, the next button cut off at the edge, and on a browser's
+  // first visit the row slides a little and back. The SmallBall button moves up beside the logo. A drop-down opens
+  // full width under the row. Computers and iPads (wider than 640px) keep the wrapped menu exactly as it was.
+  var PHONE = '(max-width:640px)';
+  function isPhone() { return !!(window.matchMedia && matchMedia(PHONE).matches); }
+  function phonePlace(m, nav) {
+    if (!isPhone()) return;
+    var r = nav.getBoundingClientRect(), top = Math.round(r.bottom + 6);
+    m.style.position = 'fixed'; m.style.left = '10px'; m.style.right = '10px'; m.style.top = top + 'px';
+    m.style.maxHeight = Math.max(200, window.innerHeight - top - 10) + 'px';
+  }
+  function swipeCss() {
+    return '.sbm-row{display:contents}.sbm-sb2,.sbm-more,.sbm-fade,.sbm-trk{display:none}' +
+      '@media ' + PHONE + '{' +
+      '.sbm-hd{position:relative}' +
+      '.sbm-row{display:block;position:relative;flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;padding-bottom:12px}' +
+      '.sbm-row>nav{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px!important;padding:2px 64px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}' +
+      '.sbm-row>nav::-webkit-scrollbar{display:none}.sbm-row>nav>*{flex:none}' +
+      '.sbm-row>nav>a:not(.kit):not(.on):not([aria-current]),.sbm-row>nav .ddb:not(.kit):not(.on):not([aria-current]){background:#15264a}' +
+      '.sbm-row>nav>a.sb{display:none!important}' +
+      '.sbm-sb2{display:inline-flex;align-items:center;margin-left:auto;padding:9px 12px;border-radius:6px;background:#fff;color:#c8102e;font:800 16px/1 Barlow,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;box-shadow:inset 0 -3px 0 #1d4ed8}' +
+      '.sbm-sb2 .sm{color:#c8102e}.sbm-sb2 .bl{color:#1d4ed8}' +
+      '.sbm-fade{display:block;position:absolute;right:0;top:0;bottom:12px;width:88px;background:linear-gradient(90deg,rgba(14,27,51,0),#0e1b33 58%);pointer-events:none;z-index:1}' +
+      '.sbm-more{display:grid;place-items:center;position:absolute;right:2px;top:calc(50% - 6px);transform:translateY(-50%);z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#f2b705;color:#0e1b33;font:900 26px/1 Barlow,system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 3px rgba(242,183,5,.28),0 4px 12px rgba(0,0,0,.45)}' +
+      '.sbm-more:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+      '.sbm-trk{display:block;position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:2px;background:#2a3c66;overflow:hidden}.sbm-trk i{display:block;position:relative;height:100%;border-radius:2px;background:#f2b705}' +
+      '.sbm-row.fit .sbm-more,.sbm-row.fit .sbm-fade,.sbm-row.fit .sbm-trk{display:none}.sbm-row.fit>nav{padding-right:0}.sbm-row.end .sbm-fade{opacity:0}' +
+      '@keyframes sbmPulse{0%,100%{box-shadow:0 0 0 3px rgba(242,183,5,.28),0 4px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 9px rgba(242,183,5,.12),0 4px 12px rgba(0,0,0,.45)}}' +
+      '.sbm-row.hint .sbm-more{animation:sbmPulse 1.2s ease-in-out 3}' +
+      '}';
+  }
+  function swipe(doc, nav, styleHost) {
+    if (!nav.parentNode || nav.parentNode.classList.contains('sbm-row')) return;
+    var st = doc.createElement('style'); st.textContent = swipeCss(); (styleHost || doc.head).appendChild(st);
+    var hd = nav.parentNode, row = doc.createElement('div'); row.className = 'sbm-row';
+    hd.classList.add('sbm-hd'); hd.insertBefore(row, nav); row.appendChild(nav);
+    var sb = nav.querySelector('a.sb');
+    if (sb) { var s2 = sb.cloneNode(true); s2.className = 'sbm-sb2'; hd.insertBefore(s2, row); }   // beside the logo (the header wraps the menu row under both)
+    var fade = doc.createElement('span'); fade.className = 'sbm-fade'; fade.setAttribute('aria-hidden', 'true');
+    var more = doc.createElement('button'); more.type = 'button'; more.className = 'sbm-more'; more.textContent = '›'; more.setAttribute('aria-label', 'More menus');
+    var trk = doc.createElement('span'); trk.className = 'sbm-trk'; trk.setAttribute('aria-hidden', 'true'); var ti = doc.createElement('i'); trk.appendChild(ti);
+    row.appendChild(fade); row.appendChild(more); row.appendChild(trk);
+    function paint() {
+      if (!isPhone()) return;
+      var sw = nav.scrollWidth, cw = nav.clientWidth, sl = nav.scrollLeft, fit = sw <= cw + 2, end = sl + cw >= sw - 4;
+      row.classList.toggle('fit', fit); row.classList.toggle('end', end);
+      more.textContent = end ? '‹' : '›'; more.setAttribute('aria-label', end ? 'Back to the first menus' : 'More menus');
+      if (!fit) { ti.style.width = Math.max(12, cw / sw * 100) + '%'; ti.style.left = (sl / sw * 100) + '%'; }
+    }
+    more.addEventListener('click', function (e) {
+      e.stopPropagation(); closeAll();
+      var end = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4;
+      nav.scrollTo({ left: end ? 0 : nav.scrollLeft + Math.round(nav.clientWidth * 0.7), behavior: 'smooth' });
+    });
+    nav.addEventListener('scroll', function () { paint(); if (isPhone()) closeAll(); }, { passive: true });
+    window.addEventListener('scroll', function () { if (isPhone()) closeAll(); }, { passive: true });
+    window.addEventListener('resize', paint);
+    setTimeout(function () {
+      paint(); if (!isPhone()) return;
+      var cur = nav.querySelector('[aria-current]');   // the page you're on is in view
+      if (cur) { var cr = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (cr.right > nr.right - 60) nav.scrollLeft += cr.right - nr.right + 80; paint(); }
+      var seen = false; try { seen = localStorage.getItem('sbm-swipe-hint') === '1'; } catch (e) { }
+      if (seen || row.classList.contains('fit') || nav.scrollLeft > 0) return;
+      try { localStorage.setItem('sbm-swipe-hint', '1'); } catch (e) { }
+      row.classList.add('hint');   // first visit on this browser: the row slides a little and back, the › pulses
+      setTimeout(function () { nav.scrollTo({ left: 90, behavior: 'smooth' }); }, 700);
+      setTimeout(function () { nav.scrollTo({ left: 0, behavior: 'smooth' }); }, 1500);
+    }, 300);
   }
 
   // Pages with their own menu: find the site root from the Club Kit link, then build.
