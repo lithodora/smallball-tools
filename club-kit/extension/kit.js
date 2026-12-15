@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.203.2";   // filled in by the build
+  const KIT_VERSION = "1.203.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3389,6 +3389,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.203.3", d: "Dec 15", k: "fix", items: ["👆 <b>Picking a man in the Asst. Trainer takes one click again.</b> The kit\u2019s men lists (the TP bars on the Trainer Board, the side rails, the Deluxe Trainer\u2019s 🧢 Your men and its Skill board) redraw every time a man\u2019s TP or spot changes. A redraw in the middle of your click swapped the button under your mouse and the click got lost. The lists now hold still while you press and catch up right after, and the man you pick lights up straight away."], mob: ["👆 <b>Picking a man in the Asst. Trainer takes one tap again.</b> The kit\u2019s men lists redraw every time a man\u2019s TP or spot changes, and a redraw in the middle of your tap could lose it. The lists now hold still while your finger is down, and the man you pick lights up straight away."] },
     { v: "1.203.2", d: "Dec 15", k: "fix", items: ["📺 The SBSN Community Channel shows the game again on computers (SmallBall changed its game page and the park went black), and the chat box now stays the height of the game and scrolls."] },
     { v: "1.203.1", d: "Dec 15", items: ["⚾ The SBSN Community Channel opens on the game's own chat now (no Twitch needed). 🟣 Twitch and 🌐 SmallBall are a tap away, and the one you pick is remembered."] },
     { v: "1.203.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL ON PHONES", items: [], mob: ["📺 <b>The SBSN Community Channel on your phone:</b> ▶ Watch now opens the game everyone on the channel is watching, at the same moment, with the SBSN bug on the park, Baseball only, and the 🟣 Twitch, 🌐 SmallBall and ⚾ Game chats right under it. When the channel moves to a new game, your page follows."] },
@@ -4690,6 +4691,20 @@
     return roster.slice().sort((a, b) => (up ? v(a) - v(b) : v(b) - v(a)));
   }
   const atSortBusy = (el) => { const a = document.activeElement; return !!(a && el && el.contains(a) && a.matches && a.matches("select")); };
+  // 👆 Clicks that land (Slip, Dec 15: picking men on the Asst. Trainer's bars "took a few clicks"): the kit's men lists
+  // redraw whenever a man's TP or spot changes (every half second in DT). A redraw between your press and your release
+  // swapped the button under your finger, so the browser dropped the click. While a press is down on a kit panel (and a
+  // moment after), the lists hold still; they catch up right after you let go.
+  const KPRESS = { down: 0, up: 0 };
+  const kitPressed = () => (KPRESS.down && Date.now() - KPRESS.down < 2000) || Date.now() - KPRESS.up < 350;
+  (function kitPressGuard() {
+    const inKit = (t) => !!(t && t.closest && t.closest("[id^='sbx-'],.sbx-rail,.sbx-tbs"));
+    addEventListener("pointerdown", (e) => { if (inKit(e.target)) KPRESS.down = Date.now(); }, true);
+    const up = () => { if (!KPRESS.down) return; KPRESS.down = 0; KPRESS.up = Date.now(); setTimeout(() => { try { if (isTrainer()) atRedraw(); } catch (_) {} }, 400); };
+    addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  })();
+  // Show the pick right away (the trainer confirms it on the next redraw): the man you pressed lights up, the others go dark.
+  const kitMarkPick = (el, cls) => { try { const box = el && el.closest("[id^='sbx-'],.sbx-rail,.sbx-tbs"); if (!box) return; box.querySelectorAll("." + cls).forEach((x) => { if (x !== el) x.classList.remove(cls); }); el.classList.add(cls); } catch (_) {} };
   // ↕ Sort: the kit's own pop-up menu (Slip, Dec 2: the dropdown kept closing). The board and dock redraw every second
   // or so, which shut a native <select> while it was open; this menu lives on <body>, outside anything that redraws.
   const atSortOpts = () => [["", "↕ Club order"], ["pos", "⚾ By position"], ["tpd", "TP left: most first"], ["tpa", "TP left: least first"]].concat(SKL.reduce((a, [k, , nm]) => a.concat([["s" + k, nm + ": highest first"], ["S" + k, nm + ": lowest first"]]), []));
@@ -5041,7 +5056,7 @@
       act.sched = S; const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="auto1"]')) { const act = (D.men || []).find((m) => m.act); if (!act) return; const r = await dtCmd({ op: "auto1", pid: act.pid, on: !act.au }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; setTimeout(dtRails, 300); return; }
     if (t.closest('[data-dtx="auto"]')) { const r = await dtCmd({ op: "auto", on: !D.auto }); if (!r || !r.ok) { DTU.toast = "Couldn't press AutoTrain."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; setTimeout(dtRails, 400); return; }
-    const pk = t.closest("[data-dtpick]"); if (pk) { await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
+    const pk = t.closest("[data-dtpick]"); if (pk) { kitMarkPick(pk, "act"); await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
     const sd = t.closest("[data-dtsend]"); if (sd) { const act = (D.men || []).find((m) => m.act); if (!act) { DTU.toast = "Pick a man first (left list)."; DTU.toastAt = Date.now(); dtRails(); return; }
       const r = await dtCmd({ op: "send", pid: act.pid, where: sd.dataset.dtsend }); DTU.toast = r && !r.ok ? r.msg || "Couldn't send him." : ""; DTU.toastAt = Date.now(); const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails(); }
   }
@@ -5287,7 +5302,7 @@
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
-    if (L.dataset.sig !== lsig) { L.dataset.sig = lsig;
+    if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
@@ -5310,15 +5325,15 @@
           '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>" + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); } }
     if (!dtSprOn && document.querySelector("#sbx-dtk canvas.kspr")) { dtSprOn = true; requestAnimationFrame(dtSprLoop); }
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
-      if (V.dataset.sig !== vsig) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
+      if (V.dataset.sig !== vsig && !kitPressed()) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
         V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
           return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "") + (here.length ? " · " + here.join(", ") : " · open")) + '"><span class="ic">' + ic + "</span>" + SH[id] + (here.length && cap < 99 ? "<i>" + here.length + "/" + cap + "</i>" : "") + "</button>"; }).join(""); } }
     const rsig = JSON.stringify([dock, vbar, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
-    if (R.dataset.sig !== rsig && R.classList.contains("stk")) { R.dataset.sig = rsig; R.querySelector(".tab").textContent = "";
+    if (R.dataset.sig !== rsig && !kitPressed() && R.classList.contains("stk")) { R.dataset.sig = rsig; R.querySelector(".tab").textContent = "";
       const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
       R.querySelector(".body").innerHTML = '<div class="stn8">' + DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
         return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm) + '"><span class="ic">' + ic + "</span>" + SH[id] + "</button>"; }).join("") + "</div>" + (fresh ? '<div class="msg">' + esc(fresh) + "</div>" : "");
-    } else if (R.dataset.sig !== rsig) { R.dataset.sig = rsig;
+    } else if (R.dataset.sig !== rsig && !kitPressed()) { R.dataset.sig = rsig;
       R.querySelector(".tab").textContent = DTU.openR ? "✕ Send" : "▶ Send";
       const who = (id) => D.men.filter((m) => m.w === id).map((m) => m.name);
       R.querySelector(".body").innerHTML = (vbar ? "" : act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
@@ -5472,13 +5487,13 @@
         const fr = t.closest("[data-dtfr]"); if (fr) { DTU.fr = fr.dataset.dtfr; el.dataset.sig = ""; dtBoard(true); return; }
         const tb = t.closest("[data-dttab]"); if (tb) { DTU.tab = tb.dataset.dttab; el.dataset.sig = ""; dtBoard(true); return; }
         const th = t.closest("[data-dtbs]"); if (th) { const k = th.dataset.dtbs; if (DTU.bs === k) DTU.bd = -DTU.bd; else { DTU.bs = k; DTU.bd = k === "name" ? 1 : -1; } el.dataset.sig = ""; dtBoard(true); return; }
-        const pk = t.closest("[data-dtpick]"); if (pk) { dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
+        const pk = t.closest("[data-dtpick]"); if (pk) { kitMarkPick(pk.closest("tr") || pk, "act"); dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
         const lf = t.closest("[data-lfm],[data-lfd]"); if (lf) { try { if (lf.dataset.lfm) localStorage.setItem(LF_MODE, lf.dataset.lfm); else localStorage.setItem(LF_DAYS, lf.dataset.lfd); } catch (_) {} el.dataset.sig = ""; dtBoard(true); }
       });
     }
     if (DTU.tab === "fact" && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
     const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : DTU.tab === "gain" || DTU.tab === "loss" ? [D.men.map((m) => [m.pid, m.s.map((v) => Math.round(v)), m.tp, m.sched, m.act]), Math.floor(Date.now() / 6e4)] : !!PROF[team]]);
-    if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
+    if ((el.dataset.sig === sig || kitPressed()) && !force) return; el.dataset.sig = sig;
     const tabs = '<div class="tabs"><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
     let body = "";
     if (DTU.tab === "board") {
@@ -8609,7 +8624,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   async function atSelectInTrainer(name, from, pid) {
     AT.pickPid = pid != null ? String(pid) : ""; AT.pickName = String(name || "");
     const out = await atAsk({ sbxAt: "focus", name, pid });
-    if (out && out.ok) { if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); } return; }
+    if (out && out.ok) { if (pid != null && pid !== "") document.documentElement.dataset.sbxFocus = String(pid); if (from && from.matches && !from.matches("#sbx-tbl .lg button,#sbx-tbr button")) kitMarkPick(from, "sel"); if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); } return; }
     if (out && /Couldn't find|Let go/.test(out.msg || "")) { atToast(out.msg); return; }
     const cv = document.getElementById("stage"), hv = document.getElementById("hovername");
     if (!cv || !hv) return;
@@ -8797,7 +8812,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return '<div class="sr' + (x.v === low ? " lo" : "") + (f.includes(x.k) ? " pl" : "") + '"><span class="nm">' + (f.includes(x.k) ? "🎯 " : "") + x.nm + '</span><span class="bar"><i style="width:' + Math.max(2, Math.min(100, x.v)) + '%"></i></span><b>' + x.v + "</b><em>" + (g ? "+" + g : "") + "</em></div>" +
         (B ? '<div class="tg">' + used + " / " + B + " TP planned" + (used >= B ? " ✓" : "") + "</div>" : ""); }).join("");
     const sig = selP.player_id + "|" + c.at + "|" + atBatV() + "|" + JSON.stringify(Pl) + "|" + atEv.length + "|" + spl + "|" + [...atPins()].join(",");
-    if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    if (el.dataset.sig === sig || kitPressed()) return; el.dataset.sig = sig;
     el.innerHTML = '<div class="bg-h"><b>🎯 ' + esc(selP.name) + badges(team, selP, roster) + '</b><i>' + esc(selP.position || "bench") + '</i><button type="button" class="pinb" data-selpl="' + (spl === "board" ? "float" : "board") + '" title="' + (spl === "board" ? "Float this card (drag it anywhere)" : "Pin this card beside the scoreboard") + '">' + (spl === "board" ? "🪟" : "📌") + '</button><button type="button" class="x" title="Hide until you click another man">✕</button></div>' +
       '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "no TP spent yet") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + '<div class="tpl">' + tpBar(tp) + "</div>" + rows + atBatLine(selP.player_id) +
       '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + '<span style="font-size:11px;opacity:.75;margin-left:6px">👆👆 Double-tap a spot to send him running</span><button type="button" data-atpin title="' + (atPins().has(String(selP.player_id)) ? "Unpin him" : "Pin him: a magnet won't move him") + '"' + (atPins().has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + ">📌 " + (atPins().has(String(selP.player_id)) ? "Pinned" : "Pin") + "</button></div>" +
@@ -8863,7 +8878,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     AT.railSel = selP || null;
     const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
     const pins = atPins(), sig = [hidden, selP ? selP.player_id : "", roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...pins].join(",")].join("|");
-    if (L.dataset.sig !== sig) {
+    if (L.dataset.sig !== sig && !kitPressed()) {
       L.dataset.sig = sig;
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S && S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
         return '<button type="button" class="rm' + (selP && selP.player_id === p.player_id ? " sel" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="Pick up ' + esc(p.name) + ' in the trainer">' +
@@ -9106,7 +9121,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
     const sig = [selP ? selP.player_id : "", c.at, atEv.length, atBatV(), srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
-    if (el.dataset.sig !== sig && !atSortBusy(el)) {
+    if (el.dataset.sig !== sig && !atSortBusy(el) && !kitPressed()) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
@@ -9230,7 +9245,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + JSON.stringify(cbIntent(team)) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
     if (!tbOn) mountSelBug(team, c, roster, S, plan, selP);
     try { mountBatBoard(team, roster, selP); } catch (_) {}
-    if (el.dataset.sig === dsig || atSortBusy(el)) return;
+    if (el.dataset.sig === dsig || atSortBusy(el) || kitPressed()) return;
     el.dataset.sig = dsig;
     let spent = 0, gains = 0, onPlan = 0, offPlan = 0, planned = 0;
     const I = cbIntent(team);   // 📋 what this session was set to train (DT's baseballs, or the plan taken to the ST); null = not known

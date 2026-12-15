@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 👆 Club Kit 1.203.3: picking a man on the Asst. Trainer's bars (Trainer Board, side rails, the Deluxe Trainer's men list and Skill board) takes one click again. The lists used to redraw in the middle of a click and swallow it.
 
 ## December 15, 2026 (📺 Channel game fix) · Club Kit 1.203.2
 
