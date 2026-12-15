@@ -581,6 +581,56 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
     return out;
   }
+  // 🎒 Slip, Dec 15 ("is there a way to remind users to use items more? ... Somewhere in kit or SB alerts?"): the charge confirm
+  // offers the items that fit (your bag first, then what you can buy on the spot), chips say who wears 🥊 Brass Knuckles, and a
+  // full wallet with an empty bag gets a 🛒 nudge on the Hill card (✕ = a week). Reads board.json; the Hill checks every rule.
+  // A bag: items.holders has the exact items (Hill players); the wallet's icons cover Farm-only owners too (🪜 reads as a Ladder Jump).
+  var HI_IC = { '🥊': 'knuckles', '🧽': 'eraser', '🪜': 'jump', '🔁': 'mulligan', '💰': 'bounty', '🌧️': 'rain', '🥇': 'golden' };
+  function hiHold(H, name) {
+    var I = H && H.items, y = ((I && I.holders) || []).filter(function (y) { return y.name === name; })[0]; if (y) return y;
+    var w = ((H && H.wallet) || []).filter(function (x) { return x.name === name; })[0]; if (!w || !(w.items || []).length) return null;
+    return { name: name, cool: !!w.cool, items: w.items.map(function (t) { var m = /^(.+?)(?:×(\d+))?$/.exec(String(t)) || []; return { k: HI_IC[m[1]] || '', n: Number(m[2] || 1) }; }).filter(function (t) { return t.k; }) };
+  }
+  function hiN(H, name, k) { var y = hiHold(H, name), t = y && (y.items || []).filter(function (t) { return t.k === k; })[0]; return t ? Number(t.n) || 0 : 0; }
+  function hiKn(H, name) { var y = hiHold(H, name); return !!y && !y.cool && hiN(H, name, 'knuckles') > 0; }
+  function hiBank(H, name) { var w = ((H && H.wallet) || []).filter(function (x) { return x.name === name; })[0]; return w ? Number(w.bank) || 0 : 0; }
+  function hiOpts(H, o) {
+    var I = H && H.items; if (!I || !I.prices) return null;
+    var P = I.prices, kn = hiKn(H, o.opp), bank = hiBank(H, o.me), mine = hiHold(H, o.me), list = [];
+    var add = function (k, icon, name, line) { var own = hiN(H, o.me, k), price = Number(P[k]) || 0; if (!own && !price) return; list.push({ k: k, icon: icon, name: name, line: line, own: own, price: price, poor: !own && price > bank }); };
+    if (o.title) {
+      if (!o.farm && o.hg && hiN(H, o.me, 'golden') > 0) add('golden', '🥇', 'Golden Knuckles', 'Any win takes the hill' + (kn ? ' and the Ace\'s knuckles don\'t count' : '') + '.');
+      if (kn || o.need > 1) add('eraser', '🧽', 'Margin Eraser', (kn ? 'Knocks off ' + o.opp + '\'s Brass Knuckles: ' : '') + 'any win takes the hill.');
+      add('mulligan', '🔁', 'Mulligan', 'A loss here doesn\'t count: no slide, no wait to charge again.');
+      add('knuckles', '💥', 'Knockout Punch (Brass Knuckles)', 'Take the hill by 4+ and ' + o.opp + (kn ? ' falls halfway down (their knuckles soften it)' : ' drops to the bottom') + ', no Revenge.');
+      add('bounty', '💰', 'Bounty Hunter', 'Take the hill and pocket 25% of ' + o.opp + '\'s reign points (25 BB at least).');
+    } else if (kn || o.need > 1) add('eraser', '🧽', 'Margin Eraser', 'Win by any amount' + (kn ? ', and ' + o.opp + '\'s Brass Knuckles come off.' : '.'));
+    var has = function (k) { return list.filter(function (x) { return x.k === k && !x.poor; })[0]; };
+    var ownFirst = list.filter(function (x) { return x.own && (x.k !== 'golden' || kn); })[0];
+    var sug = kn ? (has('eraser') || has('golden')) : (ownFirst || (o.title ? has('mulligan') : o.need > 1 ? has('eraser') : null));
+    return { list: list, kn: kn, bank: bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : '', pick: sug && sug.own ? sug.k : '' };
+  }
+  function hiPicker(O, pick, opp) {
+    if (!O || !O.list.length) return '';
+    if (O.cool) return '<div class="muted" style="font-size:13px;margin-top:6px">🎒 You used an item a little while ago, so this one goes in without one.</div>';
+    var tag = function (t, bg, fg) { return ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
+    var bag = O.list.filter(function (x) { return x.own; }).map(function (x) { return x.icon + ' ' + esc(x.name); }).join(' · ') || 'nothing that fits this one';
+    return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca;font-size:14px">🥊 <b>' + esc(opp) + ' has Brass Knuckles on.</b> That\'s 1 more run to win' + (O.list.some(function (x) { return x.k === 'eraser'; }) ? '. A 🧽 Margin Eraser knocks them off.' : '.') + '</div>' : '') +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + O.bank.toLocaleString() + ' BB</span></div>' +
+      '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: '', icon: '➖', name: 'No item', line: '' }]).map(function (x) {
+        var on = x.k === pick;
+        return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? ' disabled' : '') + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;opacity:' + (x.poor ? '.5' : '1') + ';padding:8px 10px;border-radius:10px;font:600 14px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid ' + (on ? '#22c55e' : '#334155') + ';background:' + (on ? '#0f2a1c' : 'rgba(15,23,42,.6)') + '"><span style="font-size:19px">' + x.icon + '</span><span><b>' + esc(x.name) + '</b>' +
+          (x.own ? tag('IN YOUR BAG' + (x.own > 1 ? ' ×' + x.own : ''), '#14532d', '#bbf7d0') : x.price ? tag(x.price + ' BB', '#3a2e07', '#fde68a') : '') + (x.k && x.k === O.sug ? tag('SUGGESTED', '#1e3a8a', '#bfdbfe') : '') +
+          (x.poor ? '<br><span style="opacity:.8;font-weight:400;font-size:12.5px">Need ' + (x.price - O.bank) + ' more BB</span>' : x.line ? '<br><span style="opacity:.75;font-weight:400;font-size:12.5px">' + esc(x.line) + '</span>' : '') + '</span></button>';
+      }).join('') + '</div>' + (O.list.some(function (x) { return !x.own && !x.poor; }) ? '<div class="muted" style="margin-top:5px;font-size:12px">Items you don\'t have are bought on the spot from your Brawl Bucks.</div>' : '');
+  }
+  function hiNudge(H, name) {
+    var bank = hiBank(H, name), y = hiHold(H, name);
+    if (!H || !H.items || bank < 150 || (y && (y.items || []).some(function (t) { return t.k !== 'golden' && t.n > 0; }))) return '';
+    try { if (Date.now() < Number(localStorage.getItem('sbx-hi-nudge') || 0)) return ''; } catch (x) { }
+    return '<div class="hinudge" style="display:flex;gap:10px;align-items:center;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#3a2e07,#1f2a44);border:1px solid #a16207;color:#f8fafc;font-size:14px"><span style="flex:1">💰 <b style="color:#fde68a">' + bank.toLocaleString() + ' Brawl Bucks</b> and an empty bag. 🥊 Brass Knuckles make your next challenger win by 1 more; a 🧽 Margin Eraser wins any close one.</span>' +
+      '<a href="../hill/shop/" style="background:#facc15;color:#1a1300;font-weight:800;border-radius:9px;padding:6px 10px;text-decoration:none;white-space:nowrap">🛒 Shop</a><button type="button" data-hinx title="Hide for a week" style="margin:0;padding:4px 6px;background:none;border:0;color:#94a3b8;font-size:16px">✕</button></div>';
+  }
   function hillTargets(V, me) {
     var r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
     var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
@@ -593,21 +643,21 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     if (r === 0) return { msg: (V.isFarm ? '🌱' : '♠') + ' You hold the mound. Defend it.' };
     if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: '🩹 Recovering from your last charge at the Ace. You can charge again ' + esc(when(me.rest)) + '.' };
     var list = [], canAce = r === 1 || (openTo && r <= openTo), need = function (g) { return V.isFarm || g <= 1 ? 1 : g + 1; };
-    if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (canAce) list.push({ p: V.ace, ace: 1, cls: 'ace', t: 'title shot · any win' }); else if (B && B.open) list.push({ p: V.ace, ace: 1, cls: 'ace', t: '🔔 Bell · win by ' + (B.margin || 3) + '+' }); }
+    if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (canAce) list.push({ p: V.ace, ace: 1, n: 1, cls: 'ace', t: 'title shot · any win' }); else if (B && B.open) list.push({ p: V.ace, ace: 1, n: Number(B.margin) || 3, cls: 'ace', t: '🔔 Bell · win by ' + (B.margin || 3) + '+' }); }
     V.ladder.filter(function (p) { var g = r - Number(p.rank); return String(p.clubId) !== String(me.clubId) && p.name !== me.name && g >= 1 && g <= reach; }).sort(function (a, b) { return a.rank - b.rank; })
-      .forEach(function (p) { var n = need(r - Number(p.rank)); list.push({ p: p, t: n > 1 ? 'win by ' + n + '+' : 'just win' }); });
+      .forEach(function (p) { var n = need(r - Number(p.rank)); list.push({ p: p, n: n, t: n > 1 ? 'win by ' + n + '+' : 'just win' }); });
     if (!V.isFarm) { var j = V.ladder.filter(function (p) { return p.name !== me.name && r - Number(p.rank) === reach + 1; })[0]; if (j) list.push({ p: j, cls: 'jump', t: '🪜 with a Ladder Jump' }); }
-    list.forEach(function (x) { var f = fightOf(x.p); if (f) { x.busy = 1; x.t = '🔒 busy vs ' + hcOpp(f, x.p); } });
+    list.forEach(function (x) { var f = fightOf(x.p); if (f) { x.busy = 1; x.t = '🔒 busy vs ' + hcOpp(f, x.p); } else if (x.cls !== 'jump' && hiKn(HB, x.p.name)) x.t = '🥊 knuckles on: +1 run · ' + x.t; });
     return { list: list, msg: list.length ? '' : 'Nobody in reach right now. Win a defense or wait for the ladder to move.' };
   }
   function hillDraw(H) {
-    var mine = {}, out = ''; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
+    var mine = {}, out = '', nudged = 0; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
     if (H) hillViews(H).forEach(function (V) {
       ((V.ace ? [V.ace] : []).concat(V.ladder)).filter(function (p) { return mine[String(p.clubId)]; }).forEach(function (me) {
         var T = hillTargets(V, me), r = Number(me.rank);
-        out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc" title="' + (V.isFarm ? 'Farm Hill' : 'Hill') + ' record this season"><small>' + (V.isFarm ? 'Farm' : 'Hill') + ' season</small>' + esc(me.w) + '–' + esc(me.l) + '</span></div>' +
+        out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc" title="' + (V.isFarm ? 'Farm Hill' : 'Hill') + ' record this season"><small>' + (V.isFarm ? 'Farm' : 'Hill') + ' season</small>' + esc(me.w) + '–' + esc(me.l) + '</span></div>' + (nudged ? '' : (nudged = 1, hiNudge(H, me.name))) +
           (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
-            return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
+            return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '" data-mn="' + esc(me.name) + '" data-on="' + esc(x.p.name) + '" data-nn="' + (x.n || 1) + '" data-tl="' + (x.ace ? 1 : 0) + '" data-fm="' + (V.isFarm ? 1 : 0) + '" data-hg="' + (me.hg ? 1 : 0) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
           (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : T.watch ? '<div class="row" style="margin-top:6px"><a class="play watch" href="' + esc(T.watch) + '" target="_blank" rel="noopener">📺 Watch it live</a></div>' : '') + '<div class="hcf" hidden></div></div>';
       });
     });
@@ -616,13 +666,19 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     // (your alerts email must be your Hill Google email; otherwise it opens the Master Form like before). Then ▶ Start the game.
     [].forEach.call($('hill-list').querySelectorAll('a[data-hc]'), function (a) {
       a.onclick = function (e) {
-        e.preventDefault(); var box = a.closest('.hcl').querySelector('.hcf'), form = a.href;
+        e.preventDefault(); var box = a.closest('.hcl').querySelector('.hcf'), form = a.href, ga = function (k) { return a.getAttribute('data-' + k) || ''; };
+        var O = ga('on') ? hiOpts(HB, { me: ga('mn'), opp: ga('on'), title: ga('tl') === '1', farm: ga('fm') === '1', need: Number(ga('nn')) || 1, hg: ga('hg') === '1' }) : null, pick = O ? O.pick : '';
         box.hidden = false;
-        box.innerHTML = '<div class="hm">Charge <b>' + esc(a.getAttribute('data-nm')) + '</b> with <b>' + esc(a.getAttribute('data-mine')) + '</b>? <span class="muted">(' + esc(a.getAttribute('data-need')) + ')</span></div>' +
-          '<div class="row" style="margin-top:6px"><button class="go" data-busy="Charging…">🥊 Charge</button><button class="sec">Cancel</button></div><div class="err"></div>';
-        var bs = box.querySelectorAll('button');
-        bs[1].onclick = function () { box.hidden = true; box.innerHTML = ''; };
-        bs[0].onclick = function () {
+        var paint = function () {
+          var it = O && pick ? O.list.filter(function (x) { return x.k === pick; })[0] : null;
+          box.innerHTML = '<div class="hm">Charge <b>' + esc(a.getAttribute('data-nm')) + '</b> with <b>' + esc(a.getAttribute('data-mine')) + '</b>? <span class="muted">(' + esc(a.getAttribute('data-need')) + ')</span></div>' + hiPicker(O, pick, ga('on')) +
+            '<div class="row" style="margin-top:6px"><button class="go" data-busy="Charging…">🥊 Charge' + (it ? ' + ' + it.icon + ' ' + esc(it.name.replace(/ \(.*\)$/, '')) : '') + '</button><button class="sec">Cancel</button></div><div class="err"></div>';
+          [].forEach.call(box.querySelectorAll('[data-hip]'), function (b) { b.onclick = function () { if (!b.disabled) { pick = b.getAttribute('data-hip'); paint(); } }; });
+          var bs = box.querySelectorAll('.row button');
+          bs[1].onclick = function () { box.hidden = true; box.innerHTML = ''; };
+          bs[0].onclick = go;
+        };
+        var go = function () {
           // ⚡ Slip, Dec 14 ("I just can't get charges via the alerts to go through. Or it times out thennnn accepts it"): answer the tap
           // right away. The Hill can take a minute or more while its 1-minute check runs, so its reply is waited for in the background
           // AND the board is watched (straight from GitHub, not the slower website copy); whichever shows the charge first wins.
@@ -639,7 +695,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
               if (c) ok('✅ Your charge is in: ' + c.ch + ' vs ' + c.df + '.', c.dfId ? hcPlay(mine, c.dfId) : '');
             }).catch(function () { });
           }, 8000);
-          fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hcharge', email: ME.e, k: ME.k, opp: a.getAttribute('data-hc'), club: mine }) })
+          fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hcharge', email: ME.e, k: ME.k, opp: a.getAttribute('data-hc'), club: mine, item: (O && !O.cool && pick) || '' }) })
             .then(function (r) { return r.json(); }).then(function (o) {
               if (done) return;
               var msg = String((o && (o.content || o.error)) || '').replace(/\*\*/g, '').split('\n')[0];
@@ -650,9 +706,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
               box.innerHTML = '<div class="hm">❌ ' + esc(msg.replace(/^❌\s*/, '') || 'That didn\'t work. Try again.') + '</div>';
             }).catch(function () { });   // lost connection: the board watch decides
         };
+        paint();
       };
     });
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hinx]'); if (!b) return; try { localStorage.setItem('sbx-hi-nudge', String(Date.now() + 7 * 864e5)); } catch (x) { } var n = b.closest('.hinudge'); if (n) n.remove(); });
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {

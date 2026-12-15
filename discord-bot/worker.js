@@ -366,7 +366,7 @@ async function leagueWeb(req, env) {
     if (!(await clanLimit(env, req, 'hcharge', 30))) return new Response(JSON.stringify({ ok: false, error: 'Too many charges from here. Wait an hour.' }), { status: 429, headers: H });
     const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
     if (!me || !me.ok || !me.email) return new Response(JSON.stringify({ ok: false, error: (me && me.error) || 'Sign in again.' }), { headers: H });
-    const h = await call(env, 'hill', { via: 'alerts', action: 'charge', email: me.email, opponent: String(b.opp || '').slice(0, 100), club: String(b.club || '').replace(/\D/g, '').slice(0, 12), no_reply: true });
+    const h = await call(env, 'hill', { via: 'alerts', action: 'charge', email: me.email, opponent: String(b.opp || '').slice(0, 100), club: String(b.club || '').replace(/\D/g, '').slice(0, 12), item: String(b.item || '').replace(/[^a-z]/gi, '').slice(0, 20), no_reply: true });
     const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.'), btn = ((((h && h.components) || [])[0] || {}).components || [])[0] || {};
     return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, play: btn.url || '', form: content.indexOf('📧') >= 0 }), { headers: H });
   }
