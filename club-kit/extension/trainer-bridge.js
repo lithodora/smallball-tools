@@ -437,7 +437,7 @@
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
   // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
   // active player) or send him to a station, the track or rest, the same way dragging him there does.
-  const DT_ST = { power: [650, 675], skill: [815, 282], contY: [775, 612], pen: [125, 512], lane: [686, 222], gun: [878, 440] }, DT_CAP = { gun: 4 };
+  const DT_ST = { power: [650, 675], skill: [815, 282], contY: [775, 612], pen: [125, 512], lane: [686, 222], gun: [878, 440] }, DT_CAP = { gun: 4, circle: 4 };
   function dtWhere(m) {
     if (m.slot && m.slot.st) return [m.slot.st.id, m.slot.st.name];
     if (m.mode === "run" || m.toTrack) return ["track", "Track"];
@@ -494,10 +494,12 @@
       }
       else if (d.op === "send") {
         const w = d.where, held = t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === w);
-        if (DT_ST[w] && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";
+        if ((DT_ST[w] || w === "circle") && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";
         else {
           if (w === "rest") t.goRest(m, null);
           else if (w === "track") t.toTrack(m);
+          // ⭕ Catch circle: DT's own "Send to" move (the same as its roster menu); older DTs: walk him into the circle and set him down
+          else if (w === "circle") { if (typeof t.sendTo === "function") t.sendTo(m, "circle"); else { t.leave(m); t.walkTo(m, 280, 642, () => { try { t.dropMan(m); } catch (_) {} }); } }
           else if (DT_ST[w]) { const [x, y] = DT_ST[w]; t.leave(m); t.walkTo(m, x, y, () => { try { t.dropMan(m); } catch (_) {} }); }
           t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true };
         }

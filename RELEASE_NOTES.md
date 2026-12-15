@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⭕ Club Kit 1.211.2: **Catch circle in the Deluxe Trainer's Send bar.** Pick a man and tap ⭕ Catch circle to send him there (DT's own Send to). Two to four men play catch: Throwing for the thrower, Catching for the catcher.
 - 🎰 **Bet Board everywhere betting is:** a 🎰 Bet Board button beside 🛒 Shop on the Hold the Hill leaderboard, Bet Board and Hill Shop in the site's User Leagues menu, a Bet Board button under Discord's 🎰 Bet and 🛒 Shop pickers, the Hill guide and the morning Today's board post (Hold the Hill 4.02).
 - ⚾ **Hold the Hill 4.01: home run total.** A daily over/under on every home run hit in today's Hill and Farm games, on the 🎰 Bet Board, the Master Form and `/bet`. The line is today's homers so far plus the games still expected (last 7 days' average) times homers per game, re-set every hour, always a half run, −110 both ways. OVER cashes the moment it's passed; UNDER pays at midnight Mountain. Counted from SmallBall box scores (a game whose box can't be read is left out).
 
