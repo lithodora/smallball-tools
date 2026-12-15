@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.203.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.203.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.203.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.203.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.203.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.203.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.203.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.203.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -15,7 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 👆 Club Kit 1.203.3: picking a man on the Asst. Trainer's bars (Trainer Board, side rails, the Deluxe Trainer's men list and Skill board) takes one click again. The lists used to redraw in the middle of a click and swallow it.
+- Nothing yet.
+
+## December 15, 2026 (👆 One-click picks) · Club Kit 1.203.3
+
+- 👆 **Picking a man in the Asst. Trainer takes one click again.** The men lists (the TP bars on the Trainer Board, the side rails, the Deluxe Trainer's 🧢 Your men and its Skill board) redraw whenever a man's TP or spot changes, and a redraw in the middle of your click lost it. They now hold still while you press, and the man you pick lights up straight away.
 
 ## December 15, 2026 (📺 Channel game fix) · Club Kit 1.203.2
 
