@@ -261,7 +261,7 @@ function startPills(m){
   if(!m.open||m.w||!m.a||!m.z||!(m.a.id>0)||!(m.z.id>0))return '';
   var lk=function(x,y){return 'https://play.smallball.com/?sbx_as='+x.id+'#/team/'+y.id},P=[];
   if(D.pace==='slowpitch'){[[m.a,m.z,'A'],[m.z,m.a,'B']].forEach(function(q){var L=(m.sp||{})[q[2]];
-      P.push(L?'<span class="pl wait">'+esc(onm(q[0]))+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(onm(q[0]))+' starts</a>')});}
+      P.push(L?'<span class="pl wait">'+esc(onm(q[0]))+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+(L.g?' · <a href="https://play.smallball.com/training?watch='+esc(L.g)+'" target="_blank">📺 watch</a>':'')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(onm(q[0]))+' starts</a>')});}
   else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(onm(m.a))+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(onm(m.z))+'</a>');}
   if(ME&&has(m,ME))P.sort(function(a,b){return (b.indexOf('sbx_as='+ME+'#')>=0?1:0)-(a.indexOf('sbx_as='+ME+'#')>=0?1:0)});
   return P.length?'<div class="pls">'+P.join('')+'</div>':'';
@@ -375,7 +375,7 @@ function fmtOf(){return D.fmt||(D.preview&&D.preview.fmt)||'double'}
 function paceChip(){return D.pace==='slowpitch'?'🐢 Slow Pitch':D.noClock?'⚡ Quick Draw':'⏱ '+(D.waveMin||60)+'-min windows'}
 function allClubs(){return (D.matches?(D.seeds||[]):(D.entrants||[])).filter(function(c){return c&&c.id>0})}
 function has(m,id){return !!id&&((m.a&&m.a.id===id)||(m.z&&m.z.id===id))}
-function legTxt(m,isA){var L=m.sp||{},x=isA?L.A:L.B;return !x?'⏳ Not played yet':x.aired?'✅ Final · '+x.ra+'–'+x.rb:'📡 Played · score posts once it airs'}
+function legTxt(m,isA){var L=m.sp||{},x=isA?L.A:L.B;return !x?'⏳ Not played yet':x.aired?'✅ Final · '+x.ra+'–'+x.rb:'📡 Played · score posts once it airs'+(x.g?' · <a href="https://play.smallball.com/training?watch='+esc(x.g)+'" target="_blank">📺 Watch it live</a>':'')}
 function mine(){
   if(!ME)return '';var me=allClubs().filter(function(c){return c.id===ME})[0];
   if(!me)return '<div class="mine"><b>That club isn’t in this one.</b> '+(D.matches?'':'Sign it up with <code>/signup</code> in Discord.')+' '+changeLink()+'</div>';
