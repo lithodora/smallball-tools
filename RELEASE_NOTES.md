@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.207.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.207.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.207.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.207.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.208.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.208.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.208.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.208.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (⚾ Pitch line) · Club Kit 1.208.0
+
+- ⚾ **What each pitch was and where it went:** beside SmallBall's MPH in the box score above the park, like "94 MPH · fastball, low and away". SmallBall throws at three efforts, shown as fastball, change-up and slow ball; the strike zone is SmallBall's own.
+- 🎛 **Game Center:** 📈 This game adds ⚾ Pitchers, with each pitcher's pitch count, top speed and share of pitches in the strike zone (hover for the average speed and fastball share).
+- Nothing covers the field. Switch: ⚙ → 📺 Game player → Pitch line. Computers and iPad.
 
 ## December 15, 2026 (📏 Ball flight off the field) · Club Kit 1.207.0
 

@@ -14,6 +14,7 @@
   let E = null, seekAt = 0, gen = 1;
   const lines = [], keys = new Set(), gems = new Map();
   const flights = [], flKeys = new Set(); let flPend = null, flSeq = 0, flLastSet = 0, flBulk = 0;   // 📏 ball flight (below)
+  const pitches = [], ptKeys = new Set(); let ptSeq = 0, ptLast = 0;   // ⚾ every pitch (below)
   const rec = (e, t) => {
     try {
       const s = String(t || ""); if (!s || /^\*\s*FIRST/i.test(s) || e.mode !== "watch") return;
@@ -29,11 +30,11 @@
     if (!e || typeof e !== "object") return; E = e;
     if (e.__sbxGc) return;
     try { Object.defineProperty(e, "__sbxGc", { value: 1 }); } catch (_) { return; }
-    flHook(e);
+    flHook(e); ptHook(e);
     const note = e.note, reset = e.reset;
     if (typeof note === "function") e.note = function (t) { rec(this, t); return note.apply(this, arguments); };
     // a new game (the page's first load, or the stock park before it) starts the list again; a rewind keeps it
-    if (typeof reset === "function") e.reset = function () { if (Date.now() - seekAt > 4000 && (this.clock || 0) < 20000) { lines.length = 0; keys.clear(); gems.clear(); flights.length = 0; flKeys.clear(); flPend = null; gen++; } return reset.apply(this, arguments); };
+    if (typeof reset === "function") e.reset = function () { if (Date.now() - seekAt > 4000 && (this.clock || 0) < 20000) { lines.length = 0; keys.clear(); gems.clear(); flights.length = 0; flKeys.clear(); flPend = null; pitches.length = 0; ptKeys.clear(); gen++; } return reset.apply(this, arguments); };
     // the iPad edition starts after SmallBall has already played up to now: take the lines it still keeps
     try { if (!lines.length && Array.isArray(e.log)) for (const l of e.log.slice().reverse()) if (l && l.text && !/^\*\s*FIRST/i.test(l.text)) { lines.push({ ck: -1, h: l.half || "", t: String(l.text), sc: null }); } } catch (_) {}
   };
@@ -110,6 +111,38 @@
       if (gone || bt >= Math.min(P.F.tl, P.v.path && P.v.path.totalTime || P.F.tl) - 30 || Date.now() - P.t0 > 12000) { flPend = null; if (!P.bulk && Date.now() - P.t0 < 15000) flPost(P.F); }
     } catch (_) {}
   }, 150);
+  // ⚾ Pitch line (Slip, Dec 15: "Pitcher: speed + pitch line"). Each pitch, at the moment SmallBall's own radar shows
+  // its speed (the engine sets smallball.radar = {mph, shown} at release): SmallBall's mph, the kind of pitch
+  // (pitch.will.type: SmallBall's POWER 1 / SPARE 0 / SHORT 2 effort levels), and where it crosses the plate
+  // (pitch.at {x, z} in feet; SmallBall's zone is |x| ≤ 0.95 ft, 2.45–3.9 ft high). Batter's side from batter.leftHanded.
+  const PT_ZX = 17 / 24 + 2.9 / 12, PT_ZLO = 2.45, PT_ZHI = 3.9;
+  function ptMeasure(e, mph) {
+    const p = e.pitch, w = (p && p.will) || {}, at = p && p.at; if (!at || !isFinite(at.x)) return null;
+    const lefty = !!(e.batter && e.batter.leftHanded), inside = lefty ? at.x > 0 : at.x < 0, ax = Math.abs(at.x);
+    const zone = ax <= PT_ZX && at.z >= PT_ZLO && at.z <= PT_ZHI;
+    const ht = at.z > PT_ZHI ? "high" : at.z < PT_ZLO ? "low" : "", side = ax <= 0.32 ? "" : ax <= PT_ZX ? (inside ? "inside corner" : "outside corner") : inside ? "inside" : "away";
+    const where = zone ? (!side ? "down the middle" : "on the " + side) : ht && side ? (ht === "high" ? "up and " + (inside ? "in" : "away") : "low and " + (inside ? "in" : "away")) : ht ? (ht === "high" ? "up high" : at.z < 1.2 ? "in the dirt" : "low") : side === "inside" ? "inside" : "outside";
+    return { ck: Math.round(e.clock || 0), p: String((e.pitcher && e.pitcher.name) || ""), side: e.fieldingTeam ? 1 : 0, b: String((e.batter && e.batter.name) || ""),
+      mph: Math.round(+mph || 0), type: w.type == null ? -1 : w.type, x: Math.round(at.x * 100) / 100, z: Math.round(at.z * 100) / 100, zone, where, bounced: !!p.bounced };
+  }
+  function ptHook(e) {
+    try {
+      let cur = e.radar;
+      Object.defineProperty(e, "radar", { configurable: true, enumerable: true, get: () => cur, set(v) {
+        cur = v;
+        try {
+          if (!v || !v.shown || e.mode !== "watch") return;
+          const P = ptMeasure(e, v.mph); if (!P) return;
+          const k = P.ck + "|" + P.p; if (!ptKeys.has(k)) { ptKeys.add(k); pitches.push(P); if (pitches.length > 900) pitches.shift(); }
+          const now = Date.now(), bulk = now - ptLast < 400; ptLast = now;
+          if (bulk) return;   // fast-forward or a jump: no live line
+          P.seq = ++ptSeq; P.at = now;
+          document.documentElement.dataset.sbxPitch = JSON.stringify(P);
+          document.dispatchEvent(new CustomEvent("sbx-gc-pitch", { detail: JSON.stringify(P) }));
+        } catch (_) {}
+      } });
+    } catch (_) {}
+  }
   const gemRead = () => {
     try {
       const all = E && E.events && typeof E.events.all === "function" ? E.events.all() : [];
@@ -123,7 +156,7 @@
     const e = E || {};
     let out;
     try {
-      out = { gen, from: from > lines.length ? 0 : from, n: lines.length, lines: lines.slice(from > lines.length ? 0 : from), gems: [...gems.values()], fl: flights.slice(-300),
+      out = { gen, from: from > lines.length ? 0 : from, n: lines.length, lines: lines.slice(from > lines.length ? 0 : from), gems: [...gems.values()], fl: flights.slice(-300), pt: pitches.slice(-600),
         clock: Math.round(e.clock || 0), sc: Array.isArray(e.score) ? e.score.slice(0, 2) : null, inn: e.inning || 0, top: !!e.top, outs: e.bso ? e.bso.out : 0,
         bases: Array.isArray(e.bases) ? e.bases.map(Boolean) : null, over: !!e.gameOver, mode: e.mode || "", hooked: !!(E && E.__sbxGc), seekable: !!document.getElementById("rv-scrub") };
     } catch (_) { out = { from: 0, n: 0, lines: [], gems: [], clock: 0 }; }
