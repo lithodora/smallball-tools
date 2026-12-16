@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.229.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.229.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.229.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.229.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.230.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.230.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.230.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.230.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.91 |
@@ -17,6 +17,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
 - ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
+
+## December 16, 2026 (Club Kit 1.230.0)
+- 👥 **Messages are owner to owner.** Every chat with the same owner (all their clubs) is one chat, in the Club Kit and the web inbox. Blocking someone blocks all their clubs.
+- 📊 **Career record and finals in the chat (Club Kit).** Your record against that owner sits on top (career, this season, last game). Finals between your clubs and theirs drop into the chat as you play, with a box score link. The big ⤢ view adds a side panel by club with your last 5 games. The web inbox shows finals from the last 2 days.
+- When either of you has more than one club, "as Aces ▾ to Dogs ▾" picks which clubs a message is from and to.
 
 ## December 16, 2026 (Club Kit 1.229.0)
 - ✉️ **Messages: easier to pick who to write to.** ✉️ New lists your recent opponents and the clubs you play most (from your games on SmallBall), and you can type an owner's name or a club ID to find anyone on the Active Owners list. Open chats show just the owner's name. The web inbox (smallball.club/inbox) gets the same search, with the clubs that played you in the last 2 days.

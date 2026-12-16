@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.229.0
+// @version      1.230.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.229.0";   // filled in by the build
+  const KIT_VERSION = "1.230.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3700,6 +3700,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.230.0", d: "Dec 16", k: "small", items: ["👥 <b>Messages are owner to owner now:</b> all your chats with one owner (every club of theirs) are one chat. Your career record against them sits on top, and the finals between your clubs and theirs drop into the chat as you play. In the big ⤢ view, a side panel breaks the record down by club and shows your last 5 games. When either of you has more than one club, pick which clubs a message is from and to."] },
     { v: "1.229.0", d: "Dec 16", k: "small", items: ["✉️ <b>Messages: easier to pick who to write to.</b> ✉️ New now lists your recent opponents and the clubs you play most, and you can type an owner's name or a club ID to find anyone. Open chats show just the owner's name."] },
     { v: "1.228.0", d: "Dec 16", items: ["🏦 <b>Donate to the Prize Vault from your Ticket inventory:</b> a gold reminder at the top of 🎟 Ticket inventory. Press 🏦 Donate a ticket, tap the ticket, confirm, done. Every ticket goes to a tournament or league winner. ✕ hides the reminder."] },
     { v: "1.227.0", d: "Dec 16", items: ["📦 <b>Send everything from a club:</b> on the 🎟 Ticket inventory page, 🧢 By club, open a club and press 📦 Send everything to gift or donate every ticket on it, every kind, in one go (same two confirms as Send all). Handy for moving a whole tray to another club.", "🏦 <b>The Prize Vault has moved</b> to club <b>1552</b> (SmallBall.club Prize Vault). 🏦 Donate now sends tickets there."] },
@@ -18962,6 +18963,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       "#sbx-cchat .pm-b{all:unset;cursor:pointer;display:inline-block;padding:9px 14px;border-radius:999px;background:#3b82f6;color:#fff;font:900 13px/1 system-ui,sans-serif;margin:0 0 10px}#sbx-cchat .pm-b.sm{padding:6px 11px;margin:0;font-size:12.5px}" +
       "#sbx-cchat .pm-l,#sbx-cchat .pm-lk{all:unset;cursor:pointer;color:#bfdbfe;font-weight:800;font-size:13px;padding:2px 6px}#sbx-cchat .pm-lk{padding:0;color:#fde68a}" +
       "#sbx-cchat .pm-top{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b;flex:none}#sbx-cchat .pm-sp{flex:1}" +
+      "#sbx-cchat .pm-rec{margin:0 10px 6px;padding:6px 10px;border-radius:12px;background:#16213a;border:1px solid #23314f;font:12.5px/1.35 system-ui,sans-serif;flex:none}#sbx-cchat .pm-rb{font:900 16px system-ui,sans-serif;color:#fff}#sbx-cchat .pm-rec .w,#sbx-cchat .pm-sg .w{color:#4ade80}#sbx-cchat .pm-rec .l,#sbx-cchat .pm-sg .l{color:#f87171}#sbx-cchat .pm-rm{color:#94a3b8}" +
+      "#sbx-cchat .pm-fin{align-self:stretch;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#132a1c,#0f1d2f);border:1px solid #1f4a30;font:12.5px/1.3 system-ui,sans-serif;color:#e2e8f0}#sbx-cchat .pm-fin.lost{background:linear-gradient(90deg,#2a1414,#0f1d2f);border-color:#4a1f1f}#sbx-cchat .pm-ft{font:900 10.5px system-ui,sans-serif;letter-spacing:.06em;color:#4ade80}#sbx-cchat .pm-fin.lost .pm-ft{color:#f87171}#sbx-cchat .pm-fs{font-weight:800;color:#fff}#sbx-cchat .pm-fin .pm-lk{margin-left:auto}" +
+      "#sbx-cchat .pm-as{padding:4px 12px 0;font:11.5px system-ui,sans-serif;color:#94a3b8;flex:none}#sbx-cchat .pm-as select{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;font:700 11.5px system-ui,sans-serif;padding:1px 4px;max-width:40%}" +
+      "#sbx-cchat .pm-2.pm-3{grid-template-columns:minmax(220px,26%) 1fr minmax(200px,22%)}#sbx-cchat .pm-c3{border-left:1px solid #1e293b;overflow:auto}#sbx-cchat .pm-side{padding:8px 10px;font:12.5px/1.35 system-ui,sans-serif;color:#e2e8f0}#sbx-cchat .pm-side .pm-rec{margin:0 0 8px}#sbx-cchat .pm-sg{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #1e293b}" +
       "#sbx-cchat .pm-sug{max-height:260px;overflow:auto;border-bottom:1px solid #1e293b;padding:2px 0 6px}#sbx-cchat .pm-sh{padding:6px 12px 2px;color:#94a3b8;font:800 11px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}" +
       "#sbx-cchat .pm-pick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:6px;width:100%;padding:6px 12px;color:#e2e8f0;font:13px/1.3 system-ui,sans-serif}#sbx-cchat .pm-pick:hover{background:#1e293b}#sbx-cchat .pm-pick b{white-space:nowrap}#sbx-cchat .pm-pick small{color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}#sbx-cchat .pm-pick em{color:#f2b705;font-style:normal;font-size:11px;white-space:nowrap}" +
       "#sbx-cchat .pm-new{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1e293b}#sbx-cchat .pm-cid{flex:1;min-width:0;padding:7px 10px;border-radius:999px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif}" +
@@ -19023,7 +19028,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const pmWho = (club, nm, ow) => tOwn({ o: ow || "", n: nm || "" }) || "#" + club;
   const pmAgo = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? "now" : s < 3600 ? Math.round(s / 60) + "m" : s < 86400 ? Math.round(s / 3600) + "h" : new Date(t).toLocaleDateString([], { month: "short", day: "numeric" }); };
   async function pmOpen(tk, quiet) {
-    PM.tk = tk; PM.to = null; if (!quiet) { PM.th = null; pmPaint(); }
+    PM.tk = tk; PM.to = null; if (!quiet) { PM.th = null; PM.pair = null; pmPaint(); }
     try { const j = await pmCall({ do: "read", tk }); PM.th = j; const r = (PM.rows || []).find((x) => x.tk === tk); if (r && r.n) { PM.unread = Math.max(0, PM.unread - r.n); r.n = 0; } }
     catch (e) { PM.err = e.message; }
     pmPaint(); mountLive(); pmComTab();
@@ -19038,7 +19043,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   async function pmSend(text, ctx) {
     await pmHi();
-    const c = ctx || (PM.th ? { from: PM.th.me, id: PM.th.oth } : PM.to); if (!c) throw new Error("Pick who to write to.");
+    const pr = PM.th && PM.pair && PM.pair.k === (PM.th.oc || []).join(",") ? PM.pair : null;
+    const c = ctx || (PM.th ? { from: pr ? pr.from : PM.th.me, id: pr ? pr.to : PM.th.oth } : PM.to); if (!c) throw new Error("Pick who to write to.");
     const fromName = (pmMyClubs().find((x) => x.id === String(c.from)) || {}).n || "";
     const j = await pmCall({ do: "send", from: c.from, to: c.id, x: text, g: c.g || 0, toName: c.n || "", toOwner: c.o || "", fromName });
     return j;
@@ -19050,7 +19056,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (PM.set) return pmSetView();
     if (PM.rep) return pmRepView();
     const list = pmListHtml(), conv = PM.th || PM.to ? pmConvHtml() : "";
-    if (PM.big) return `<div class="pm-2"><div class="pm-col">${list}</div><div class="pm-col">${conv || '<div class="pm-e">Pick a chat on the left, or ✉️ New to write to a club.</div>'}</div></div>`;
+    const side = PM.big && PM.th ? `<div class="pm-col pm-c3">${pmRecHtml(pmrGet(PM.th.oc && PM.th.oc.length ? PM.th.oc : [PM.th.oth]), true)}</div>` : "";
+    if (PM.big) return `<div class="pm-2${side ? " pm-3" : ""}"><div class="pm-col">${list}</div><div class="pm-col">${conv || '<div class="pm-e">Pick a chat on the left, or ✉️ New to write to a club.</div>'}</div>${side}</div>`;
     return conv || list;
   }
   // 🔎 ✉️ New: who to write to (Slip, Dec 15: "populate who you wanna message… last opponents or common rivals. Using owners
@@ -19111,16 +19118,79 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!rows.length) return top + `<div class="pm-e">No messages yet.<br><small>After a game, open its box score and send your opponent a 🤝 GG.</small></div>`;
     return top + `<div class="pm-list">${rows.map((r) => `<button type="button" class="pm-row${r.n ? " new" : ""}${r.tk === PM.tk ? " on" : ""}" data-pmt="${esc(r.tk)}"><span class="pm-n">${esc(pmWho(r.oth, r.nm[r.oth], r.ow[r.oth]))}${r.n ? `<i>${r.n}</i>` : ""}<em>${pmAgo(r.last.t)}</em></span><span class="pm-p">${r.last.f === r.me ? "You: " : ""}${esc(r.last.x)}</span>${(PM.me && PM.me.clubs || []).length > 1 ? `<span class="pm-c">as #${esc(r.me)}${r.nm[r.me] ? " · " + esc(r.nm[r.me]) : ""}</span>` : ""}</button>`).join("")}</div>`;
   }
+  // 👥 owner to owner (Slip, Dec 15: "Include finals between the owners two teams that happen while chatting and a career
+  // record"): every game between your clubs and theirs, read from their clubs' SmallBall game lists (last 300 each), kept on
+  // this device (localStorage sbx-pm-rec, 30 minutes). Finals after the chat began show up in it; the record sits on top.
+  const PMR_KEY = "sbx-pm-rec", PMR = {};
+  const pmrKey = (oc) => (oc || []).map(String).sort().join(",");
+  function pmrGet(oc) {
+    const k = pmrKey(oc); if (PMR[k]) return PMR[k];
+    try { const all = JSON.parse(localStorage.getItem(PMR_KEY) || "{}"); if (all[k]) PMR[k] = all[k]; } catch (_) {}
+    return PMR[k] || null;
+  }
+  async function pmrLoad(oc) {
+    const k = pmrKey(oc); if (!k) return;
+    const R = pmrGet(oc); if (R && (R.busy || Date.now() - R.at < 30 * 60000)) return;
+    PMR[k] = Object.assign(R || { g: [] }, { busy: true });
+    const mine = ownIds(), seen = {}, g = [];
+    for (const club of oc.slice(0, 6)) {
+      try {
+        const rows = await gamesSince(Number(club), 0, 300);
+        rows.forEach((x) => {
+          const a = String(x.away_team_id), h = String(x.home_team_id), me = mine.has(a) ? a : mine.has(h) ? h : "";
+          if (!me || seen[x.game_id] || x.away_runs == null || x.home_runs == null) return; seen[x.game_id] = 1;
+          const away = me === a, my = Number(away ? x.away_runs : x.home_runs), th = Number(away ? x.home_runs : x.away_runs);
+          g.push({ id: x.game_id, me, oth: away ? h : a, mn: String((away ? x.away_name : x.home_name) || ""), on: String((away ? x.home_name : x.away_name) || ""), my, th, t: Date.parse(x.finished_at) || 0, s: x.season_id || 0 });
+        });
+      } catch (_) {}
+    }
+    g.sort((x, y) => y.t - x.t);
+    PMR[k] = { g: g.slice(0, 400), at: Date.now() };
+    try { const all = JSON.parse(localStorage.getItem(PMR_KEY) || "{}"); all[k] = PMR[k]; const ks = Object.keys(all).sort((x, y) => all[y].at - all[x].at).slice(0, 40); const keep = {}; ks.forEach((x) => { keep[x] = all[x]; }); localStorage.setItem(PMR_KEY, JSON.stringify(keep)); } catch (_) {}
+    pmPaint();
+  }
+  const pmWL = (G) => { let w = 0, l = 0; G.forEach((x) => { if (x.my > x.th) w++; else if (x.my < x.th) l++; }); return [w, l]; };
+  const pmCut = (n) => String(n || "").replace(/\s*-[A-Za-z]{2,4}-\s*$/, "").replace(/^Team /, "");
+  function pmRecHtml(R, full) {
+    if (!R || !R.g) return `<div class="pm-rec"><span class="pm-rm">Reading your games against them…</span></div>`;
+    if (!R.g.length) return R.busy ? `<div class="pm-rec"><span class="pm-rm">Reading your games against them…</span></div>` : `<div class="pm-rec"><span class="pm-rm">You haven't played them yet.</span></div>`;
+    const [w, l] = pmWL(R.g), ss = Math.max(...R.g.map((x) => x.s)), [sw, sl] = pmWL(R.g.filter((x) => x.s === ss)), L = R.g[0];
+    let h = `<div class="pm-rec"><b class="pm-rb"><span class="w">${w}</span>–<span class="l">${l}</span></b> <span class="pm-rm">career · this season ${sw}–${sl} · last: ${L.my > L.th ? "W" : L.my < L.th ? "L" : "T"} ${L.my}–${L.th}</span></div>`;
+    if (!full) return h;
+    const P = {}; R.g.forEach((x) => { const k = x.me + "|" + x.oth, o = P[k] || (P[k] = { a: pmCut(x.mn) || "#" + x.me, b: pmCut(x.on) || "#" + x.oth, G: [] }); o.G.push(x); });
+    h = `<div class="pm-side"><div class="pm-sh">Career vs them</div>${h}<div class="pm-sh">By club</div>` + Object.values(P).sort((x, y) => y.G.length - x.G.length).slice(0, 8).map((o) => { const [a, b] = pmWL(o.G); return `<div class="pm-sg"><span>${esc(o.a)} vs ${esc(o.b)}</span><b>${a}–${b}</b></div>`; }).join("") +
+      `<div class="pm-sh">Last 5</div>` + R.g.slice(0, 5).map((x) => `<div class="pm-sg"><span>${esc(pmCut(x.on))} ${x.my}–${x.th}</span><b class="${x.my > x.th ? "w" : "l"}">${x.my > x.th ? "W" : x.my < x.th ? "L" : "T"}</b></div>`).join("") + `</div>`;
+    return h;
+  }
+  function pmFinHtml(x) { const won = x.my > x.th; return `<div class="pm-fin${won ? "" : " lost"}"><span class="pm-ft">FINAL</span><span class="pm-fs">${esc(pmCut(x.mn) || "#" + x.me)} ${x.my} – ${x.th} ${esc(pmCut(x.on) || "#" + x.oth)}</span><button type="button" class="pm-lk" data-boxg="${x.id}">box score ›</button></div>`; }
   function pmConvHtml() {
     const T = PM.th, P = PM.to, oth = T ? T.oth : P.id, nm = T ? T.nm[oth] : P.n, ow = T ? T.ow[oth] : P.o;
     const msgs = T ? T.msgs : [], me = T ? T.me : P.from;
-    const body = (!T && PM.tk ? '<div class="pm-e">Loading…</div>' : "") + msgs.map((m, i) => (m.g && (!i || msgs[i - 1].g !== m.g) ? `<div class="pm-ctx">📦 About game ${m.g} · <button type="button" class="pm-lk" data-boxg="${m.g}">box score</button></div>` : "") +
-      `<div class="pm-m${m.f === me ? " me" : ""}" title="${esc(new Date(m.t).toLocaleString())}">${esc(m.x)}</div>`).join("") + (!T && P && P.g ? `<div class="pm-ctx">📦 About game ${P.g}</div>` : "");
+    const oc = T && T.oc && T.oc.length ? T.oc : [String(oth)], R = pmrGet(oc); pmrLoad(oc);
+    // the timeline: messages, plus finals between your clubs and theirs since the chat began, plus "Aces ↔ Dogs" when the pair changes
+    const t0 = msgs.length ? msgs[0].t : Date.now(), fin = R && R.g ? R.g.filter((x) => x.t >= t0).map((x) => ({ fin: x, t: x.t })) : [];
+    const line = msgs.map((m) => ({ m, t: m.t })).concat(fin).sort((a, b) => a.t - b.t);
+    const many = new Set(msgs.map((m) => m.tk)).size > 1, NM = (T && T.nm) || {};
+    let lastTk = "", lastG = 0;
+    const body = (!T && PM.tk ? '<div class="pm-e">Loading…</div>' : "") + line.map((e) => {
+      if (e.fin) return pmFinHtml(e.fin);
+      const m = e.m, mine = m.me != null ? !!m.me : m.f === me; let h = "";
+      if (many && m.tk && m.tk !== lastTk) { const [a, b] = m.tk.split("-"), my = mine ? m.f : (a === m.f ? b : a), th = mine ? (a === m.f ? b : a) : m.f; h += `<div class="pm-ctx">${esc(pmCut(NM[my]) || "#" + my)} ↔ ${esc(pmCut(NM[th]) || "#" + th)}</div>`; }
+      lastTk = m.tk || lastTk;
+      if (m.g && m.g !== lastG) h += `<div class="pm-ctx">📦 About game ${m.g} · <button type="button" class="pm-lk" data-boxg="${m.g}">box score</button></div>`;
+      lastG = m.g || lastG;
+      return h + `<div class="pm-m${mine ? " me" : ""}" title="${esc(new Date(m.t).toLocaleString())}">${esc(m.x)}</div>`;
+    }).join("") + (!T && P && P.g ? `<div class="pm-ctx">📦 About game ${P.g}</div>` : "");
     const wait = T ? T.wait : false;
+    // "as Aces ▾ to Dogs ▾": only when either side has more than one club
+    const myList = (PM.me && PM.me.clubs) || [...ownIds()], pr = PM.pair && PM.pair.k === oc.join(",") ? PM.pair : { from: String(me), to: String(oth) };
+    const myName = (id) => pmCut((pmMyClubs().find((x) => x.id === String(id)) || {}).n || NM[id]) || "#" + id, thName = (id) => pmCut(NM[id] || ((PMS.ox || []).find((x) => x.id === String(id)) || {}).n) || "#" + id;
+    const as = myList.length > 1 || oc.length > 1 ? `<div class="pm-as">as <select data-pmas="from">${myList.map((c) => `<option value="${esc(c)}"${String(c) === pr.from ? " selected" : ""}>${esc(myName(c))}</option>`).join("")}</select> to <select data-pmas="to">${oc.map((c) => `<option value="${esc(c)}"${String(c) === pr.to ? " selected" : ""}>${esc(thName(c))}</option>`).join("")}</select></div>` : "";
     return `<div class="pm-h">${PM.big ? "" : '<button type="button" class="pm-l" data-pm="back" aria-label="Back to your messages">←</button>'}<b>${esc(pmWho(oth, nm, ow))}</b><span class="pm-sp"></span>${T ? '<button type="button" class="pm-l" data-pm="menu" aria-label="More">⋯</button>' : ""}</div>` +
       (PM.menu && T ? `<div class="pm-menu">${T.blocked ? '<button type="button" data-pm="unblock">✅ Unblock</button>' : '<button type="button" data-pm="block">🚫 Block (they won\'t know)</button>'}<button type="button" data-pm="report">⚑ Report to Slip and block</button><a href="#/team/${esc(oth)}">🧢 Their team page</a></div>` : "") +
+      (PM.big ? "" : pmRecHtml(R, false)) +
       `<div class="pm-ms">${body || '<div class="pm-e">Say hi 👋</div>'}${wait ? '<div class="pm-ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them (30 days), at smallball.club/inbox or in their Club Kit.</div>' : ""}</div>` +
-      `<div class="pm-q">${pmQuick.map(([l, t]) => `<button type="button" data-pmq="${esc(t)}">${l}</button>`).join("")}</div>` +
+      `<div class="pm-q">${pmQuick.map(([l, t]) => `<button type="button" data-pmq="${esc(t)}">${l}</button>`).join("")}</div>` + as +
       `<form class="pm-f"><textarea class="pm-tx" maxlength="500" rows="1" placeholder="Write a message…" enterkeyhint="send">${esc(PM.draft)}</textarea><button type="submit">Send</button></form><div class="pm-err">${esc(PM.err || "")}</div>`;
   }
   function pmSetView() {
@@ -19153,7 +19223,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     try {
       const j = await pmSend(text);
       PM.draft = "";
-      if (PM.th && PM.th.tk === j.tk) PM.th.msgs.push(j.m); else { PM.tk = j.tk; PM.to = null; await pmOpen(j.tk, true); }
+      if (PM.th && PM.th.tk === j.tk) PM.th.msgs.push(Object.assign({ me: 1, tk: j.tk }, j.m)); else if (PM.th && (PM.th.tks || []).length && PM.pair) { await pmOpen(PM.tk, true); } else { PM.tk = j.tk; PM.to = null; await pmOpen(j.tk, true); }
       PM.at = 0; pmPoll(true); PM.focus = true;
     } catch (e) { PM.err = e.message === "link" ? "Sign in first." : e.message; }
     pmPaint();
@@ -19188,6 +19258,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       else { try { const j = await pmCall({ do: k, club: T.oth }); T.blocked = k === "block"; if (PM.me) PM.me.bl = j.bl; } catch (er) { PM.err = er.message; } }
       PM.menu = false; PM.at = 0; pmPoll(true); pmPaint();
     }
+  });
+  document.addEventListener("change", (e) => {   // "as Aces ▾ to Dogs ▾"
+    const sl = e.target.closest && e.target.closest("#sbx-cchat [data-pmas]"); if (!sl || !PM.th) return;
+    const k = (PM.th.oc || []).join(","), pr = PM.pair && PM.pair.k === k ? PM.pair : { k, from: String(PM.th.me), to: String(PM.th.oth) };
+    pr[sl.dataset.pmas] = sl.value; PM.pair = pr;
   });
   document.addEventListener("change", async (e) => {
     const r = e.target.closest && e.target.closest("#sbx-cchat input[name=pmwho]"); if (!r) return;

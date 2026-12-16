@@ -334,8 +334,12 @@ export class SbsnLive extends DurableObject {
       return J({ ok: true, me: { name: U.n, clubs: U.clubs, who: U.who, bl: U.bl.length }, taken });
     }
     const myClubs = U.clubs.slice(0, 40);
-    if (o.do === 'list' || o.do === 'n') {   // your chats (newest first) and how many unread
-      let unread = 0; const rows = [], seen = new Set();
+    // 👥 owner to owner (Slip, Dec 15: "Combine multiple chats into just a single chat owner to owner, not team to team"):
+    // messages are still kept per club pair, but every chat with the same owner (all the clubs that email has claimed) shows
+    // as one chat. A club nobody has claimed is its own owner until someone does.
+    const partner = async (club) => { const C = await S.get('c:' + club); return C ? 'e:' + C.e : 'c:' + club; };
+    const mineThreads = async () => {   // every chat of yours: [{ tk, th, me, oth, pk }]
+      const out = [], seen = new Set();
       for (const c of myClubs) {
         const ix = (await S.get('ix:' + c)) || [];
         for (const tk of ix) {
@@ -343,26 +347,51 @@ export class SbsnLive extends DurableObject {
           const th = await S.get('th:' + tk); if (!th) continue;
           if (this.pmPrune(th, now)) await S.put('th:' + tk, th);
           if (!th.m.length) continue;
-          const me = mine.has(th.a) && mine.has(th.b) ? th.a : mine.has(th.a) ? th.a : th.b, oth = me === th.a ? th.b : th.a;
-          const rd = (th.r && th.r[me]) || 0, n = th.m.filter((m) => m.s > rd && m.f !== me).length;
-          if (U.bl.includes(oth)) continue;
-          let ch = false; for (const m of th.m) if (m.w && m.f !== me) { delete m.w; ch = true; }   // delivered: no longer "waiting"
-          if (ch) await S.put('th:' + tk, th);
-          unread += n;
-          if (o.do === 'list') { const L = th.m[th.m.length - 1]; rows.push({ tk, me, oth, nm: th.nm || {}, ow: th.ow || {}, n, last: { x: L.x.slice(0, 90), t: L.t, f: L.f }, wait: !(await S.get('c:' + oth)) }); }
+          const me = mine.has(th.a) ? th.a : th.b, oth = me === th.a ? th.b : th.a;
+          if (mine.has(oth) && mine.has(me) && me !== th.a) continue;
+          out.push({ tk, th, me, oth, pk: await partner(oth) });
         }
       }
+      return out;
+    };
+    const theirClubs = async (pk, oth) => { if (pk.indexOf('e:') !== 0) return [oth]; const V = await this.pmUser(pk.slice(2)); return V.clubs.length ? V.clubs.slice(0, 40) : [oth]; };
+    if (o.do === 'list' || o.do === 'n') {   // your chats (newest first, one per owner) and how many unread
+      let unread = 0; const G = new Map();
+      for (const T of await mineThreads()) {
+        const { tk, th, me, oth } = T;
+        if (U.bl.includes(oth)) continue;
+        const rd = (th.r && th.r[me]) || 0, n = th.m.filter((m) => m.s > rd && m.f !== me).length;
+        let ch = false; for (const m of th.m) if (m.w && m.f !== me) { delete m.w; ch = true; }   // delivered: no longer "waiting"
+        if (ch) await S.put('th:' + tk, th);
+        unread += n;
+        if (o.do !== 'list') continue;
+        const L = th.m[th.m.length - 1], g = G.get(T.pk);
+        const row = { tk, me, oth, nm: th.nm || {}, ow: th.ow || {}, n, last: { x: L.x.slice(0, 90), t: L.t, f: L.f }, wait: T.pk.indexOf('c:') === 0, k: T.pk.indexOf('c:') === 0 ? T.pk : 'o' + (await sha(T.pk)).slice(0, 12), tks: [tk] };
+        if (!g) { G.set(T.pk, row); continue; }
+        g.n += n; g.tks.push(tk); Object.assign(g.nm, row.nm); for (const c in row.ow) if (row.ow[c]) g.ow[c] = row.ow[c];
+        if (row.last.t > g.last.t) { g.tk = tk; g.me = me; g.oth = oth; g.last = row.last; }
+      }
       if (o.do === 'n') return J({ ok: true, unread });
-      rows.sort((x, y) => y.last.t - x.last.t);
+      const rows = [...G.values()].sort((x, y) => y.last.t - x.last.t);
       return J({ ok: true, unread, rows: rows.slice(0, 100), me: { name: U.n, clubs: myClubs, who: U.who, bl: U.bl } });
     }
-    if (o.do === 'read') {
-      const tk = String(o.tk || ''), th = await S.get('th:' + tk);
-      if (!th || !(mine.has(th.a) || mine.has(th.b))) return J({ ok: false, error: 'No such chat.' }, 404);
-      this.pmPrune(th, now);
-      const me = mine.has(th.a) ? th.a : th.b; th.r = th.r || {}; th.r[me] = th.seq || 0; for (const m of th.m) if (m.w && m.f !== me) delete m.w; await S.put('th:' + tk, th);
-      const oth = me === th.a ? th.b : th.a;
-      return J({ ok: true, tk, me, oth, nm: th.nm || {}, ow: th.ow || {}, msgs: th.m.map((m) => ({ s: m.s, f: m.f, x: m.x, t: m.t, g: m.g || 0, w: !!m.w })), wait: !(await S.get('c:' + oth)), blocked: U.bl.includes(oth) });
+    if (o.do === 'read') {   // one owner's chat: every club pair with them, merged by time
+      const tk = String(o.tk || ''), th0 = await S.get('th:' + tk);
+      if (!th0 || !(mine.has(th0.a) || mine.has(th0.b))) return J({ ok: false, error: 'No such chat.' }, 404);
+      const me0 = mine.has(th0.a) ? th0.a : th0.b, oth0 = me0 === th0.a ? th0.b : th0.a, pk = await partner(oth0);
+      const all = pk.indexOf('e:') === 0 ? (await mineThreads()).filter((T) => T.pk === pk) : [{ tk, th: th0, me: me0, oth: oth0 }];
+      if (!all.some((T) => T.tk === tk)) all.push({ tk, th: th0, me: me0, oth: oth0 });
+      const msgs = [], nm = {}, ow = {}; let last = null;
+      for (const T of all) {
+        const th = T.th; this.pmPrune(th, now);
+        th.r = th.r || {}; th.r[T.me] = th.seq || 0; for (const m of th.m) if (m.w && m.f !== T.me) delete m.w; await S.put('th:' + T.tk, th);
+        Object.assign(nm, th.nm || {}); for (const c in th.ow || {}) if (th.ow[c]) ow[c] = th.ow[c];
+        for (const m of th.m) { msgs.push({ s: m.s, f: m.f, x: m.x, t: m.t, g: m.g || 0, w: !!m.w, me: m.f === T.me ? 1 : 0, tk: T.tk }); if (!last || m.t > last.t) last = { t: m.t, T }; }
+      }
+      msgs.sort((a, b) => a.t - b.t);
+      const L = (last && last.T) || { tk, me: me0, oth: oth0 }, oc = await theirClubs(pk, L.oth);
+      return J({ ok: true, tk: L.tk, me: L.me, oth: L.oth, nm, ow, msgs: msgs.slice(-300), oc, mc: [...new Set(all.map((T) => T.me))], tks: all.map((T) => T.tk),
+        wait: pk.indexOf('c:') === 0, blocked: U.bl.includes(L.oth) });
     }
     if (o.do === 'send') {
       const from = cid(o.from), to = cid(o.to), x = clean(o.x, 500);
@@ -394,7 +423,8 @@ export class SbsnLive extends DurableObject {
     }
     if (o.do === 'block' || o.do === 'unblock') {
       const c = cid(o.club); if (c.length < 3) return J({ error: 'Bad club.' }, 400);
-      U.bl = U.bl.filter((x) => x !== c); if (o.do === 'block') U.bl.push(c); U.bl = U.bl.slice(-300);
+      const pk0 = await partner(c), cs = pk0.indexOf('e:') === 0 ? [...new Set([c].concat(await theirClubs(pk0, c)))] : [c];   // 👥 block / unblock the owner, every club they have
+      U.bl = U.bl.filter((x) => !cs.includes(x)); if (o.do === 'block') U.bl.push(...cs); U.bl = U.bl.slice(-300);
       await saveU(); return J({ ok: true, bl: U.bl });
     }
     if (o.do === 'set') { if (['any', 'none'].includes(o.who)) U.who = o.who; await saveU(); return J({ ok: true, who: U.who }); }
