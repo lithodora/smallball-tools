@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.236.1
+// @version      1.236.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.236.1";   // filled in by the build
+  const KIT_VERSION = "1.236.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3943,6 +3943,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.236.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on iPad:</b> upright or sideways, each club is a card (two across when there is room) with its full name and ▶ Play / 🏋️ Train, instead of a squeezed table. On a narrow computer window, club names no longer squeeze to a letter per line."] },
     { v: "1.236.1", d: "Dec 16", k: "fix", items: ["🧹 <b>Tidy bottom corner on the game page:</b> Multiview's 📺＋ Add this game button now sits in the bar under the game instead of floating on top of the 🧰 Club Kit button, and the 🧰 Club Kit button moves up out of the way when the bar under the game reaches it."], mob: [] },
     { v: "1.236.0", d: "Dec 16", k: "small", items: ["🏟 <b>Skins from the game page:</b> Game Center's left wing has a 🏟 Park skin box (what's on this park now, 🔀 Rotate, and ⏮ ⏭ 👍 👎 📌 while Rotate is on), and the bar under the game has a 🏟 Skins button. The 🔀 bar under the field has ⚙ for Rotate settings."], mob: [] },
     { v: "1.235.0", d: "Dec 16", k: "big", items: ["🔀 <b>Rotate skins:</b> a different Gallery skin at each game. 🏟 Skins → 🔀 Rotate: pick tags (Modern, Vintage, Crazy…), makers (just TRD, say) and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎 (never again), 📌 Keep (makes it your own skin there) and ⏹ My skins. Your own skins stay saved. <button type=\"button\" data-open-skins>🏟 Open Skins</button>", "🖼 The Gallery loads small thumbnails now, so it opens much faster, and shows each skin's 🏷 tags."] },
@@ -17996,6 +17997,56 @@ html:root #sbx-hpage[data-kind="clubs"] td[data-l]::before{content:attr(data-l);
 html:root #sbx-hpage[data-kind="clubs"] td.ac-empty{flex:1 1 100%}
 html:root #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;margin-left:8px}
 }
+/* 📱 iPads, any way up (Dec 16, Slip: names went one letter per line in landscape): the same cards, two or three across when there is room. */
+html.sbx-t #sbx-hpage[data-kind="clubs"] .ac-wrap{overflow:visible}
+html.sbx-t #sbx-hpage[data-kind="clubs"] table,html.sbx-t #sbx-hpage[data-kind="clubs"] thead,html.sbx-t #sbx-hpage[data-kind="clubs"] tbody{display:block;width:100%}
+html.sbx-t #sbx-hpage[data-kind="clubs"] thead tr{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;border-bottom:1px solid var(--line,#2b3654)}
+html.sbx-t #sbx-hpage[data-kind="clubs"] thead tr::before{content:"Sort";flex:none;font:800 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html.sbx-t #sbx-hpage[data-kind="clubs"] th{position:static;display:block;flex:none;border:1px solid var(--line,#2b3654);border-radius:999px;overflow:hidden;white-space:nowrap}
+html.sbx-t #sbx-hpage[data-kind="clubs"] th:last-child{display:none}
+html.sbx-t #sbx-hpage[data-kind="clubs"] th button{padding:6px 11px;white-space:nowrap}
+html.sbx-t #sbx-hpage[data-kind="clubs"] tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px;border-bottom:1px solid var(--line,#2b3654)}
+html.sbx-t #sbx-hpage[data-kind="clubs"] tbody tr:last-child{border-bottom:0}
+html.sbx-t #sbx-hpage[data-kind="clubs"] tbody tr:hover td{background:transparent}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td{display:block;padding:0;border:0;white-space:normal;background:transparent}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.c{position:static;order:-2;flex:1 1 calc(100% - 215px);min-width:0;max-width:none}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.c a span{white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:15px;line-height:1.25}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.ac-ac{order:-1;flex:none;width:auto;padding:0}
+html.sbx-t #sbx-hpage[data-kind="clubs"] .ac-act{flex-direction:row;gap:6px}
+html.sbx-t #sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){padding:9px 12px;font-size:13px}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.ac-tpc{flex:1 1 170px}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td[data-l]::before{content:attr(data-l);margin-right:5px;font:800 10px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.ac-empty{flex:1 1 100%}
+html.sbx-t #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;margin-left:8px}
+html.sbx-t #sbx-hpage[data-kind="clubs"] tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+html.sbx-t #sbx-hpage[data-kind="clubs"] tbody tr,html.sbx-t #sbx-hpage[data-kind="clubs"] tbody tr:last-child{border-bottom:1px solid var(--line,#2b3654);border-right:1px solid var(--line,#2b3654)}
+@media (pointer:coarse) and (min-width:641px) and (max-width:1400px){
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] .ac-wrap{overflow:visible}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] table,html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] thead,html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody{display:block;width:100%}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] thead tr{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;border-bottom:1px solid var(--line,#2b3654)}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] thead tr::before{content:"Sort";flex:none;font:800 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] th{position:static;display:block;flex:none;border:1px solid var(--line,#2b3654);border-radius:999px;overflow:hidden;white-space:nowrap}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] th:last-child{display:none}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] th button{padding:6px 11px;white-space:nowrap}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px;border-bottom:1px solid var(--line,#2b3654)}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody tr:last-child{border-bottom:0}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody tr:hover td{background:transparent}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td{display:block;padding:0;border:0;white-space:normal;background:transparent}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c{position:static;order:-2;flex:1 1 calc(100% - 215px);min-width:0;max-width:none}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:15px;line-height:1.25}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.ac-ac{order:-1;flex:none;width:auto;padding:0}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] .ac-act{flex-direction:row;gap:6px}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){padding:9px 12px;font-size:13px}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.ac-tpc{flex:1 1 170px}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td[data-l]::before{content:attr(data-l);margin-right:5px;font:800 10px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.ac-empty{flex:1 1 100%}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;margin-left:8px}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody tr,html:root:not(.sbx-m) #sbx-hpage[data-kind="clubs"] tbody tr:last-child{border-bottom:1px solid var(--line,#2b3654);border-right:1px solid var(--line,#2b3654)}
+}
+/* A narrow computer window: the name never squeezes to a letter per line; the table scrolls sideways instead. */
+html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c{min-width:150px}
+html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-wrap:break-word}
 `;
   // 📋 SmallBall's own club picker gets a "Master Team List" choice at the bottom, and a 📋 button beside it. Picking the
   // choice never reaches SmallBall: the kit catches it first, puts the picker back on your club and opens the page.
