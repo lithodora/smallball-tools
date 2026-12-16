@@ -241,7 +241,7 @@ async function playerPage(id) {
   $("#ptabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.textContent)));
   show(big[0][1] === "W-L" ? "Pitching" : "Batting");
   $("#sharebtn").addEventListener("click", () => shareCard({ kicker: ctxLine(), title: (P.n || "#" + pid) + (P.L ? " (L)" : ""), sub: clubLabel(P.t) + (topPos(m) ? " · " + topPos(m) : ""), stats: big.slice(0, 5),
-    lines: [m.ip > 0 && m.pa < m.pg * 3 + 10 ? `${m.pg} games pitched · ${n0(m.ip)} IP · ${n0(m.ka)} K · WHIP ${fmt2(m.whip)}` : `${m.g} games · ${m.h} hits · ${m.b2} 2B · ${m.b3} 3B · ${m.bb} BB · ${fmt3(m.obp)} OBP / ${fmt3(m.slg)} SLG`, "OPS+ and RA9+: 100 = average for his own star tier and park"], file: "real-stats-" + pid }));
+    n: m.ip > 0 && m.pa < m.pg * 3 + 10 ? `${m.pg} games pitched, ${n0(m.ip)} innings` : `${m.g} games, ${n0(m.pa)} plate appearances`, lines: [m.ip > 0 && m.pa < m.pg * 3 + 10 ? `${m.pg} games pitched · ${n0(m.ip)} IP · ${n0(m.ka)} K · WHIP ${fmt2(m.whip)}` : `${m.g} games · ${m.h} hits · ${m.b2} 2B · ${m.b3} 3B · ${m.bb} BB · ${fmt3(m.obp)} OBP / ${fmt3(m.slg)} SLG`, "OPS+ and RA9+: 100 = average for his own star tier and park"], file: "real-stats-" + pid }));
 }
 
 // ---------- game ----------
@@ -267,7 +267,7 @@ async function gamePage(id) {
     const hit = [g.a, g.h].flatMap((s) => s.b.map((b) => [b, s])).filter(([b]) => b[4] > 0).sort((p, q) => (q[0][5] + 3 * q[0][8] + q[0][11]) - (p[0][5] + 3 * p[0][8] + p[0][11])).slice(0, 3)
       .map(([b]) => `${b[1] || "#" + b[0]}: ${b[5]}-for-${b[4]}${b[8] ? ", " + b[8] + " HR" : ""}${b[11] ? ", " + b[11] + " RBI" : ""}`);
     const win = g.a.r > g.h.r ? g.a : g.h, lose = win === g.a ? g.h : g.a;
-    shareCard({ kicker: "Game " + g.id + " · " + tags(g).join(" · "), title: `${clubName(win.t) || win.n} ${win.r}`, sub: `${g.a.r === g.h.r ? "tied" : "beat"} ${clubName(lose.t) || lose.n} ${lose.r} · ${park(g.pk)} · ${when}${g.inn > 9 ? " · " + g.inn + " innings" : ""}`,
+    shareCard({ n: "one game", kicker: "Game " + g.id + " · " + tags(g).join(" · "), title: `${clubName(win.t) || win.n} ${win.r}`, sub: `${g.a.r === g.h.r ? "tied" : "beat"} ${clubName(lose.t) || lose.n} ${lose.r} · ${park(g.pk)} · ${when}${g.inn > 9 ? " · " + g.inn + " innings" : ""}`,
       stats: [[g.a.r + "-" + g.h.r, "Final"], [stars(g.a) + " v " + stars(g.h), "Stars"], [[g.a, g.h].reduce((t, s) => t + s.b.reduce((u, b) => u + b[5], 0), 0), "Hits"], [[g.a, g.h].reduce((t, s) => t + s.b.reduce((u, b) => u + b[8], 0), 0), "Home runs"]].concat(g.f ? [[g.f[0], "Top mph"]] : []),
       lines: ["Top bats"].concat(hit).map((t, i) => (i ? "• " + t : "Top bats")), file: "real-stats-game-" + g.id });
   });
@@ -294,13 +294,15 @@ async function drawCard(c) {
     x.fillStyle = "#9FB3D6"; x.font = "700 20px Inter, sans-serif"; x.fillText(String(l).toUpperCase(), X0 + 20, 368); });
   x.font = "400 26px Inter, sans-serif"; (c.lines || []).slice(0, 4).forEach((t, i) => { x.fillStyle = i ? "#DCE5F5" : "#F2B84B"; fit(t, "600 26px Inter, sans-serif", W - 120); x.fillText(t, 60, 448 + i * 40); });
   // a chart (search answers) or a table (leaders, parks, clubs …): fills the space under the title
-  const top = c.sub ? 236 : 196, room = H - 106 - top;
+  const top = c.sub ? 236 : 196, room = H - 150 - top;
+  let small = false;
   if (c.bars && c.bars.length) {
-    const B = c.bars.slice(0, 12), rh = Math.min(48, room / B.length), fs = Math.round(Math.max(16, Math.min(26, rh * 0.6))), lw = 330, vw = 140, bwid = W - 120 - lw - vw - 20;
+    const B = c.bars.slice(0, 12), rh = Math.min(48, room / B.length), fs = Math.round(Math.max(16, Math.min(26, rh * 0.6))), lw = 300, vw = 230, bwid = W - 120 - lw - vw - 20;
     B.forEach(([l, v, f, me], i) => { const y = top + i * rh + rh / 2;
       x.fillStyle = "#DCE5F5"; x.textBaseline = "middle"; fit(l, "600 " + fs + "px Inter, sans-serif", lw - 16); x.fillText(l, 60, y);
       x.fillStyle = me ? "#E04A3C" : "#4F7FD0"; x.beginPath(); const bw2 = Math.max(6, bwid * Math.max(0, Math.min(1, f))), bh = Math.max(8, rh * 0.38); (x.roundRect ? x.roundRect(60 + lw, y - bh / 2, bw2, bh, bh / 2) : x.rect(60 + lw, y - bh / 2, bw2, bh)); x.fill();
-      x.fillStyle = "#F6F3EA"; x.font = "900 " + fs + "px Archivo, sans-serif"; x.fillText(v, W - 60 - vw + 16, y); });
+      x.fillStyle = "#F6F3EA"; x.font = "900 " + fs + "px Archivo, sans-serif"; x.fillText(v, W - 60 - vw + 16, y);
+      if (B[i][4]) { const vwid = x.measureText(v).width, nn = parseInt(String(B[i][4]).replace(/,/g, "")) || 0, thin = /PA/.test(B[i][4]) ? nn < 500 : nn < 30; if (thin) { B[i][4] = "⚠ " + B[i][4]; small = true; } x.fillStyle = thin ? "#F2B84B" : "#9FB3D6"; x.font = "600 " + Math.round(fs * 0.62) + "px Inter, sans-serif"; x.fillText(B[i][4], W - 60 - vw + 26 + vwid, y); } });
     x.textBaseline = "alphabetic";
   } else if (c.rows && c.rows.length) {
     const hd = c.head || [], R2 = c.rows.slice(0, 10), nc = Math.min(6, Math.max(hd.length, ...R2.map((r) => r.length))), rh = Math.min(44, room / (R2.length + (hd.length ? 1 : 0))), fs = Math.round(Math.max(15, Math.min(24, rh * 0.58)));
@@ -310,12 +312,21 @@ async function drawCard(c) {
     R2.forEach((r, i) => { if (i % 2 === 0) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(52, y - rh / 2, W - 104, rh); } r.slice(0, nc).forEach((t, j) => cell(t, j, (j === nc - 1 ? "900 " : j ? "600 " : "600 ") + fs + "px " + (j === nc - 1 ? "Archivo" : "Inter") + ", sans-serif", j === nc - 1 ? "#FF7A6E" : j ? "#DCE5F5" : "#F6F3EA")); y += rh; });
     x.textBaseline = "alphabetic";
   }
+  x.textBaseline = "alphabetic";
+  if (c.note) { x.fillStyle = "#F2B84B"; fit(c.note, "600 18px Inter, sans-serif", W - 120); x.fillText(c.note, 60, H - 100); }
+  if (small) { x.fillStyle = "#F2B84B"; x.font = "600 18px Inter, sans-serif"; x.fillText("⚠ = small sample (under 500 PA or 30 games): read with care", 60, H - 126); }
   x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(60, H - 86, W - 120, 2);
   x.fillStyle = "#F6F3EA"; x.font = "900 30px Archivo, sans-serif"; x.fillText("SmallBall Real Stats", 60, H - 40);
   x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/archive"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
   return cv;
 }
+// Slip, Dec 16: "Need to give sample size for everything when we share. And any other relevant info."
+function cardNote(c) {
+  const up = IDX && IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "";
+  return ["Sample: " + (c.n || "—"), up ? "data through " + up : "", S && !S.complete ? (S.n === "all" ? "" : S.name + " ") + "still loading (" + n0(S.games) + " games of every kind read so far)" : ""].filter(Boolean).join(" · ");
+}
 async function shareCard(c) {
+  c.note = cardNote(c);
   const cv = await drawCard(c), url = location.href, name = (c.file || "smallball-real-stats") + ".png";
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   const file = new File([blob], name, { type: "image/png" });
@@ -339,9 +350,10 @@ async function shareCard(c) {
 const txt = (el) => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll(".lh").forEach((x) => { x.textContent = " (L)"; }); c.querySelectorAll(".mini-share").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
 function cardFromBox(box) {
   const h = box.querySelector("h2, h3"), sub = box.querySelector(":scope > .sub, :scope > p.sub"), q = location.hash.startsWith("#/q/") ? decodeURIComponent(location.hash.slice(4)) : "";
-  const c = { kicker: (q ? "You asked: " + q + " · " : "") + ctxLine(), title: txt(h).replace(/📸\s*$/, ""), sub: txt(sub), file: "real-stats-" + (txt(h).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "card") };
+  const T = teamSum({});
+  const c = { n: n0(T.g / 2) + " games in this view", kicker: (q ? "You asked: " + q + " · " : "") + ctxLine(), title: txt(h).replace(/📸\s*$/, ""), sub: txt(sub), file: "real-stats-" + (txt(h).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "card") };
   const cmp = box.querySelector(".cmp");
-  if (cmp) { const kids = [...cmp.children], B = []; for (let i = 0; i + 2 < kids.length + 1; i += 3) { const bar = kids[i + 1]; if (!bar) break; B.push([txt(kids[i]), txt(kids[i + 2]), (parseFloat(bar.style.width) || 0) / 100, bar.classList.contains("me")]); } c.bars = B; return c; }
+  if (cmp) { const kids = [...cmp.children], B = []; for (let i = 0; i + 2 < kids.length + 1; i += 3) { const bar = kids[i + 1]; if (!bar) break; B.push([txt(kids[i]), txt(kids[i + 2]), (parseFloat(bar.style.width) || 0) / 100, bar.classList.contains("me"), bar.dataset.n || ""]); } c.bars = B; return c; }
   const t = box.querySelector("table");
   if (t) { c.head = [...t.querySelectorAll("thead th")].map(txt); c.rows = [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(txt)).filter((r) => r.some(Boolean));
     const keep = c.head.length ? c.head.map((_, j) => j).filter((j) => j === 0 || c.rows.some((r) => r[j])) : null;   // drop empty columns, keep the first six
@@ -418,8 +430,8 @@ async function answer(q) {
     const ids = parkIds(), rows = ids.map((p) => { const t = teamSum(Object.assign({ pk: p }, f.s ? { s: f.s } : {})), b = batSum(Object.assign({ pk: p }, f.L != null ? { L: f.L } : f.rank === "lefty" ? { L: 1 } : {}, f.s ? { s: f.s } : {})); return { p, t, b, pf: parkFactor(p, f.rank === "hr" ? "hr" : "r") }; }).filter((r) => r.t.g >= 20);
     rows.sort((a, b) => (f.rank === "hr" ? b.t.hrpg - a.t.hrpg : f.rank === "lefty" ? b.b.ops - a.b.ops : b.t.both - a.t.both));
     const v = (r) => (f.rank === "hr" ? r.t.hrpg : f.rank === "lefty" ? r.b.ops : r.t.both), mx = Math.max(...rows.map(v)) || 1;
-    parts.push(`<div class="ans"><h2>${f.rank === "hr" ? "Home runs a game" : f.rank === "lefty" ? "Lefty batters' OPS" : "Runs a game"}, park by park</h2><p class="sub">${f.s ? "At " + f.s.join(", ") + "★" : tierLabel()} · ${esc(modeLabel())}</p>
-    <div class="cmp">${rows.map((r, i) => `<a href="#/park/${r.p}">${esc(park(r.p))}</a><div class="bar${i === 0 ? " me" : ""}" style="width:${(100 * v(r) / mx).toFixed(1)}%"></div><b>${f.rank === "lefty" ? fmt3(v(r)) : n1(v(r))}</b>`).join("")}</div></div>`);
+    parts.push(`<div class="ans"><h2>${f.rank === "hr" ? "Home runs a game" : f.rank === "lefty" ? "Lefty batters' OPS" : "Runs a game"}, park by park</h2><p class="sub">${f.rank === "lefty" ? n0(rows.reduce((t, r) => t + r.b.pa, 0)) + " lefty plate appearances" : n0(rows.reduce((t, r) => t + r.t.g, 0) / 2) + " games"} · ${f.s ? "At " + f.s.join(", ") + "★" : tierLabel()} · ${esc(modeLabel())} · parks with 10+ games</p>
+    <div class="cmp">${rows.map((r, i) => `<a href="#/park/${r.p}">${esc(park(r.p))}</a><div class="bar${i === 0 ? " me" : ""}" data-n="${f.rank === "lefty" ? n0(r.b.pa) + " PA" : n0(r.t.g / 2) + " G"}" title="${f.rank === "lefty" ? n0(r.b.pa) + " plate appearances" : n0(r.t.g / 2) + " games"}" style="width:${(100 * v(r) / mx).toFixed(1)}%"></div><b>${f.rank === "lefty" ? fmt3(v(r)) : n1(v(r))}</b>`).join("")}</div></div>`);
   } else if (f.ask === "runs" || f.ask === "home") {
     const t = teamSum(filt()), base = teamSum(f.s ? { s: f.s } : {});
     parts.push(`<div class="ans"><h2>${f.ask === "home" ? "Home clubs win " + pct(t.homeW) : n1(t.both) + " runs a game"}${f.pk != null ? " at " + esc(park(f.pk)) : ""}</h2><p class="sub">${n0(t.g / 2)} games · ${esc(modeLabel())}${f.s ? " at " + f.s.join(", ") + "★" : " · " + tierLabel()}</p>
@@ -431,7 +443,7 @@ async function answer(q) {
     const rows = [[where, me]].concat(other ? [[(f.L ? "Right" : "Left") + "-handed batters, same filters", other]] : []).concat(f.pk != null ? [["Everyone at " + park(f.pk), base]] : []).concat([["Everyone, all parks", lg]]);
     const mx = Math.max(...rows.map(([, z]) => z.ops || 0)) || 1;
     parts.push(`<div class="ans"><h2>${esc(where)}: ${fmt3(me.avg)} AVG, ${fmt3(me.ops)} OPS</h2><p class="sub">${n0(me.pa)} plate appearances · ${esc(modeLabel())}${f.s ? "" : " · " + tierLabel()}</p>
-    <div class="cmp">${rows.map(([l, z], i) => `<span>${esc(l)}</span><div class="bar${i === 0 ? " me" : ""}" style="width:${(100 * (z.ops || 0) / mx).toFixed(1)}%"></div><b>${fmt3(z.ops)}</b>`).join("")}</div>
+    <div class="cmp">${rows.map(([l, z], i) => `<span>${esc(l)}</span><div class="bar${i === 0 ? " me" : ""}" data-n="${n0(z.pa)} PA" title="${n0(z.pa)} plate appearances" style="width:${(100 * (z.ops || 0) / mx).toFixed(1)}%"></div><b>${fmt3(z.ops)}</b>`).join("")}</div>
     <div style="margin-top:14px">${batTable(rows)}</div></div>`);
   }
   // players and clubs by name or number
