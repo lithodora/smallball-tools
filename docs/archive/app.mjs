@@ -50,6 +50,18 @@ async function useSeason(k) {
   X = x || { bat: {}, team: {}, fld: {} }; CTX = context(X, match, league); CLUBS = (cl && cl.c) || {};
   paintTiers();
 }
+// 📊 Games read per season (Slip, Dec 16): how far the robot has got through each season. "listed" = every finished
+// game SmallBall lists for the season (the robot counts them); read = box scores saved + games with no usable box.
+function paintRead() {
+  const el = $("#readbar"); if (!el) return;
+  el.innerHTML = IDX.seasons.map((x) => {
+    const read = (x.games || 0) + (x.skipped || 0), tot = Math.max(x.listed || 0, read), pc = tot ? Math.min(100, Math.floor(read / tot * 100)) : 0;
+    const open = x.closes_at && Date.parse(x.closes_at) > Date.now();
+    const txt = x.complete ? `✓ all ${n0(read)} games read${open ? " · new games added every half hour" : ""}`
+      : tot > read ? `${n0(read)} of ${n0(tot)} games read · ${pc}%` : `${n0(read)} games read so far · still counting the season's total`;
+    return `<div class="rb${x.complete ? " done" : ""}" title="Every finished SmallBall game of the season (all leagues and exhibitions). The switches above pick which of them count."><b>${esc(x.name || "Season " + x.n)}</b><div class="rt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.complete ? 100 : pc}" aria-label="${esc((x.name || "Season " + x.n) + " games read")}"><i style="width:${x.complete ? 100 : tot > read ? pc : 0}%"></i></div><span>${txt}</span></div>`;
+  }).join("");
+}
 function paintTiers() {
   const el = $("#tiers"), md = $("#modes"), lg = $("#leagues"), se = $("#seasons");
   se.innerHTML = IDX.seasons.map((x) => `<button type="button" data-s="${x.n}" aria-pressed="${sea === String(x.n)}">${esc(x.name || "Season " + x.n)}</button>`).join("") + `<button type="button" data-s="all" aria-pressed="${sea === "all"}" title="Every season from Season 485 on, added together">All time</button>`;
@@ -58,6 +70,7 @@ function paintTiers() {
   lg.innerHTML = LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${k === "any" ? "All" : "Pro League"}</button>`).join("");
   const mt = (MATCH.find((m) => m[0] === match) || MATCH[0])[2];
   $("#fnote").innerHTML = `Counting: <b>${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</b> · <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these.`;
+  paintRead();
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   se.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => { set("rs-season", b.dataset.s); await useSeason(b.dataset.s); route(); }));
   el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tier = b.dataset.t; set("rs-tier", tier); paintTiers(); route(); }));
@@ -323,7 +336,7 @@ async function drawCard(c) {
 // Slip, Dec 16: "Need to give sample size for everything when we share. And any other relevant info."
 function cardNote(c) {
   const up = IDX && IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "";
-  return ["Sample: " + (c.n || "—"), up ? "data through " + up : "", S && !S.complete ? (S.n === "all" ? "" : S.name + " ") + "still loading (" + n0(S.games) + " games of every kind read so far)" : ""].filter(Boolean).join(" · ");
+  return ["Sample: " + (c.n || "—"), up ? "data through " + up : "", S && !S.complete ? (S.n === "all" ? "" : S.name + " ") + "still loading (" + n0((S.games || 0) + (S.skipped || 0)) + (S.listed > (S.games || 0) + (S.skipped || 0) ? " of " + n0(S.listed) : "") + " games of every kind read so far)" : ""].filter(Boolean).join(" · ");
 }
 async function shareCard(c) {
   c.note = cardNote(c);

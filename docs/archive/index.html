@@ -50,6 +50,14 @@ nav .sp{flex:1}
 .seg button:last-child{border-right:0}
 .seg button:hover{background:var(--tint)}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
+#readbar{max-width:1240px;margin:0 auto;padding:10px 20px 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute)}
+#readbar:empty{display:none}
+.rb{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
+.rb b{color:var(--ink);white-space:nowrap}
+.rb .rt{height:8px;flex:1;min-width:60px;border-radius:99px;background:var(--line);overflow:hidden}
+.rb .rt i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.rb.done .rt i{background:#2E9E5B}
+.rb span{white-space:nowrap}
 #fnote{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
 #fnote b{color:var(--ink)}
 .qwrap{flex:1;position:relative;display:flex}
@@ -139,6 +147,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
   <div class="fg"><span class="fl">Club stars</span><div class="seg" id="tiers" role="group" aria-label="Club star tier"></div></div>
   <p id="fnote"></p>
 </div></div>
+<div id="readbar" aria-live="polite"></div>
 <main id="view"><p class="loading">Loading the box scores…</p></main>
 <footer><span>Every SmallBall game since Season 485, read from the box scores every 30 minutes. Good match = both clubs at the same star rating (SmallBall's own mark); Good matches+ adds clubs within 1★, using each club's star rating in tenths when the robot read the game. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
 <script src="../assets/sitebar.js" defer></script>

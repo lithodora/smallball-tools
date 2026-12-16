@@ -248,29 +248,32 @@ async function main() {
   if (S.scope !== 2) { S.scope = 2; S.complete = false; }   // scope 2 (Dec 16, Slip): every game, so walk the whole season again
   const sk = readJ(path.join(SD, "skip.json"), { ids: [] }), skip = new Set(sk.scope === 2 ? sk.ids : []);   // listed but no usable box score
   const star = {};
-  let added = 0, authFail = null, listed = 0, todo = [];
+  let added = 0, authFail = null, listed = 0, pages = 0, todo = [];
   if (local) {
     for (const l of fs.readFileSync(local, "utf8").split("\n")) if (l) { const g = JSON.parse(l); if (!have.has(g.game_id)) todo.push({ g }); }
   } else {
     // every club's star rating now: whole stars (star10) and tenths (stars, e.g. 85 = 8.5★)
     for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) star[r.team_id] = { s: +r.star10 || st, s10: +r.stars || 0 }; } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
     const since = Date.parse(season.opened_at), topId = Math.max(0, ...have);
-    let next = null, pages = 0, reachedOld = false;
-    while (!authFail && pages < 400 && todo.length < MAX) {
+    // 📊 While the backfill runs, keep paging past the read limit (counting only, no box scores) to the season's
+    // first game, so the page's "games read" bar knows the season's total (Slip, Dec 16).
+    let next = null, reachedOld = false, atStart = false;
+    while (!authFail && pages < 700 && (todo.length < MAX || !S.complete)) {
       const d = await getJSON("/games/all" + (next ? "?before=" + next : ""), false); pages++;
       for (const r of d.rows || []) {
         if (!r.finished_at) continue;
-        if (Date.parse(r.finished_at) < since || (r.season_id && r.season_id !== season.season_id)) { reachedOld = true; break; }
+        if (Date.parse(r.finished_at) < since || (r.season_id && r.season_id !== season.season_id)) { reachedOld = atStart = true; break; }
         if (S.complete && r.game_id < topId - 400) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
         listed++;
         if (have.has(r.game_id) || skip.has(r.game_id)) continue;
-        todo.push(r); if (todo.length >= MAX) break;
+        if (todo.length < MAX) todo.push(r);
       }
-      if (!d.next) reachedOld = true;
+      if (!d.next) reachedOld = atStart = true;
       if (reachedOld) break;
       next = d.next; await sleep(150);
     }
     if (reachedOld && todo.length < MAX) S.complete = true;
+    if (atStart) S.listed = listed;   // every finished game SmallBall lists for the season so far
   }
   for (const r of todo) {
     try {
@@ -300,7 +303,9 @@ async function main() {
   writeJ(path.join(OUT, "owners.json"), OW);
   const games = Object.values(byDay).flat().sort((a, b) => a.id - b.id);
   const b = build(games, SD, OW.c);
-  S.games = games.length; S.players = b.players; S.clubs = b.clubs; S.days = Object.keys(byDay).sort();
+  S.games = games.length; S.skipped = skip.size;   // skipped = listed but no usable box score (still "read")
+  if (S.complete) S.listed = Math.max(S.listed || 0, games.length + skip.size);
+  S.players = b.players; S.clubs = b.clubs; S.days = Object.keys(byDay).sort();
   S.dayIds = S.days.map((d) => byDay[d][0] ? byDay[d][0].id : 0);   // first game id of each day, to find a game's day file
   // 🏛 All time (Slip, Dec 16): every season's games in one set, same files as a season, in docs/archive/all/.
   // With one season the page just uses that season's folder (no copy), so all/ starts once a second season exists.
@@ -317,7 +322,7 @@ async function main() {
   writeJ(path.join(OUT, "tidbits.json"), tidbits(games, OW.c, PARKS));   // ☀ for the Morning Round-Up
   if (added || wrote) index.updated_at = new Date().toISOString();
   writeJ(path.join(OUT, "index.json"), index);
-  console.log(`Season ${sn}: ${listed} listed, ${todo.length} to read, ${added} added, ${games.length} kept, ${b.players} players, ${b.clubs} clubs, ${wrote} files changed${S.complete ? "" : " (backfill still going)"}.`);
+  console.log(`Season ${sn}: ${listed} listed (${pages} pages${S.listed ? ", season total " + S.listed : ""}), ${todo.length} to read, ${added} added, ${games.length} kept, ${b.players} players, ${b.clubs} clubs, ${wrote} files changed${S.complete ? "" : " (backfill still going)"}.`);
   if (authFail) { console.log(authFail.message); process.exitCode = 1; }
 }
 if (import.meta.url === "file://" + process.argv[1]) main().catch((e) => { console.error(e); process.exit(1); });
