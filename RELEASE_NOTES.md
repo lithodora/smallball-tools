@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.227.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.89 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.90 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📋 **⚔ Challenged final emails carry the full box score** (Tournament Central 3.90): every player's batting line and the pitching, same as SB Alerts' 📰 Box.
 - 📋 **SB Alerts 📰 Box is a full box score** (Tournament Central 3.89): every player's batting line (AB H 2B 3B HR RBI BB K, errors), team totals and the pitching lines, under the line score.
 
 ## December 16, 2026 (Club Kit 1.227.0 · Tournament Central 3.88 · Hold the Hill 4.14)
