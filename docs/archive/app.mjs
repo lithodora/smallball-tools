@@ -39,13 +39,15 @@ async function boot() {
   addEventListener("hashchange", route);
 }
 function paintTiers() {
-  const el = $("#tiers"), md = $("#modes");
-  el.innerHTML = TIERS.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tier}">${l}</button>`).join("");
-  md.innerHTML = MATCH.map(([k, l, t]) => `<button type="button" data-m="${k}" title="${esc(t)}" aria-pressed="${k === match}">${l}</button>`).join("") + '<span class="gap"></span>' + LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${l}</button>`).join("");
-  $("#tagline").textContent = match === "good" ? "Good on good: only evenly matched clubs count. No stat padding." : match === "near" ? "Good matches+: good matches plus clubs within one star (e.g. 8.5★ vs 7.5★)." : "Every SmallBall game, exhibitions too.";
+  const el = $("#tiers"), md = $("#modes"), lg = $("#leagues");
+  el.innerHTML = TIERS.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tier}">${k === "all" ? "All" : l}</button>`).join("");
+  md.innerHTML = MATCH.map(([k, l, t]) => `<button type="button" data-m="${k}" title="${esc(t)}" aria-pressed="${k === match}">${l}</button>`).join("");
+  lg.innerHTML = LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${k === "any" ? "All" : "Pro League"}</button>`).join("");
+  const mt = (MATCH.find((m) => m[0] === match) || MATCH[0])[2];
+  $("#fnote").innerHTML = `Counting: <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these.`;
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tier = b.dataset.t; set("rs-tier", tier); paintTiers(); route(); }));
-  md.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.m) { match = b.dataset.m; set("rs-match", match); } else { league = b.dataset.l; set("rs-league", league); } CTX = context(X, match, league); paintTiers(); route(); }));
+  [md, lg].forEach((g) => g.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.m) { match = b.dataset.m; set("rs-match", match); } else { league = b.dataset.l; set("rs-league", league); } CTX = context(X, match, league); paintTiers(); route(); })));
 }
 function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
@@ -53,6 +55,8 @@ function route() {
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
   const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, records, glossary, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
+  $("#qx").style.display = $("#q").value ? "block" : "none";
+  $("#ex").style.display = !k ? "" : "none";
   view.innerHTML = '<p class="loading">Loading…</p>';
   Promise.resolve(go(a ?? h.slice(2))).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
   scrollTo(0, 0);
@@ -126,6 +130,7 @@ async function leaders() {
 // ---------- parks ----------
 function parkTable(limit) {
   const ids = parkIds().slice(0, limit || 99);
+  if (!ids.length) return `<section class="card"><h2>Parks</h2><p class="sub">Park numbers show up once the robot has added up enough games for these switches.</p></section>`;
   return `<section class="card"><h2>Parks</h2><p class="sub">${tierLabel()} · PF 100 = neutral. Above 100 = more runs (or homers) than the same tiers score elsewhere.</p><div class="scroll"><table><thead><tr>${th("Park", 1)}<th>Games</th>${th("Runs/G")}${th("PF")}<th title="Park factor for home runs">HR PF</th><th>HR/G</th><th>Home W%</th><th title="Left-handed batters' OPS here">Lefty OPS</th><th title="Right-handed batters' OPS here">Righty OPS</th></tr></thead><tbody>
   ${ids.map((p) => { const t = teamSum({ pk: p }), l = batSum({ pk: p, L: 1 }), r = batSum({ pk: p, L: 0 }), pf = parkFactor(p, "r"), hf = parkFactor(p, "hr");
     return `<tr><td class="l"><a href="#/park/${p}">${esc(park(p))}</a></td><td>${n0(t.g / 2)}</td><td>${n1(t.both)}</td><td class="${pf >= 105 ? "hi" : ""}">${pf ?? "—"}</td><td class="${hf >= 110 ? "hi" : ""}">${hf ?? "—"}</td><td>${n1(t.hrpg)}</td><td>${pct(t.homeW)}</td><td>${fmt3(l.ops)}</td><td>${fmt3(r.ops)}</td></tr>`; }).join("")}
@@ -291,7 +296,7 @@ export function parse(q) {
   return f;
 }
 async function answer(q) {
-  q = q || ""; $("#q").value = q;
+  q = q || ""; $("#q").value = q; $("#qx").style.display = q ? "block" : "none";
   const f = parse(q), parts = [];
   const filt = (o) => Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {}, o || {});
   const where = [f.L === 1 ? "Left-handed batters" : f.L === 0 ? "Right-handed batters" : "All batters", f.oL === 1 ? "vs left-handed pitchers" : f.oL === 0 ? "vs right-handed pitchers" : "", f.pk != null ? "at " + park(f.pk) : "", f.s ? "at " + (f.s.length > 1 ? f.s[0] + "–" + f.s[f.s.length - 1] : f.s[0]) + "★" : tier !== "all" ? "at " + tierLabel() : ""].filter(Boolean).join(" ");
@@ -331,7 +336,11 @@ async function answer(q) {
   const q = $("#q"), sug = $("#sug"); let t = null;
   $("#askf").addEventListener("submit", (e) => { e.preventDefault(); sug.style.display = "none"; const v = q.value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
   $("#ex").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { location.hash = "#/q/" + encodeURIComponent(b.textContent); }));
-  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
+  const qx = $("#qx");
+  const clear = () => { q.value = ""; qx.style.display = "none"; sug.style.display = "none"; if (/^#\/?q\//.test(location.hash)) location.hash = "#/"; q.focus(); };
+  qx.addEventListener("click", clear);
+  q.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); clear(); } });
+  q.addEventListener("input", () => { qx.style.display = q.value ? "block" : "none"; clearTimeout(t); t = setTimeout(async () => {
     const v = q.value.trim().toLowerCase(); if (v.length < 3 || !S) { sug.style.display = "none"; return; }
     const nm = await names(), ps = nm.list.filter((r) => String(r[1]).toLowerCase().includes(v)).slice(0, 6), cs = Object.entries(CLUBS).filter(([id, c]) => id.startsWith(v) || String(c[0]).toLowerCase().includes(v)).slice(0, 4);
     const items = ps.map((r) => `<a href="#/p/${r[0]}"><span>${esc(r[1])}${lefty(r[3])}</span><small>player · #${r[2]}</small></a>`).concat(cs.map(([id, c]) => `<a href="#/c/${id}"><span>${esc(c[0])}</span><small>club · #${id}</small></a>`));

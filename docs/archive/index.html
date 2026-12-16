@@ -27,7 +27,7 @@ header{background:var(--navy);color:var(--chalk)}
 .ask{max-width:1240px;margin:0 auto;padding:6px 20px 16px;position:relative}
 .ask form{display:flex;gap:8px}
 .ask input{flex:1;min-height:52px;border-radius:12px;border:0;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#121A2B}
-.ask button{min-height:52px;border:0;border-radius:12px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.ask button[type=submit]{min-height:52px;border:0;border-radius:12px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;font-size:16px}
 .ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ex button{border:1px solid #3B5A93;background:transparent;color:#DCE5F5;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
 .ex button:hover{background:#163A78}
@@ -41,13 +41,23 @@ nav a{flex:none;color:#D5DEEE;padding:12px;font-weight:600;font-size:15px;border
 nav a:hover{text-decoration:none;color:#fff}
 nav a[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
 nav .sp{flex:1}
-.modebar{background:var(--navy2);border-top:1px solid #1E3A70}
-.modebar .tiers{max-width:1240px;margin:0 auto;padding:6px 12px;overflow-x:auto}
-.modebar .gap{flex:none;width:14px}
-.modebar button{flex:none}
-.tiers{display:flex;gap:4px;padding:6px 0}
-.tiers button{border:0;border-radius:8px;padding:6px 10px;background:transparent;color:#C5D3EC;font-size:14px;min-height:36px}
-.tiers button[aria-pressed=true]{background:var(--chalk);color:var(--navy);font-weight:700}
+.filters{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.fwrap{max-width:1240px;margin:0 auto;padding:10px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.fg{display:flex;align-items:center;gap:8px}
+.fl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-right:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;font-size:14px;min-height:38px}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--tint)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
+#fnote{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+#fnote b{color:var(--ink)}
+.qwrap{flex:1;position:relative;display:flex}
+.qwrap input{padding-right:52px}
+.ask input::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:40px;width:40px;padding:0;border-radius:50%;background:#E4E9F2;color:#121A2B;font-size:18px;font-weight:700;display:none}
+#qx:hover{background:#CBD5E6}
+.ex .lbl{color:#9FB3D6;font-size:13px;align-self:center}
 main{max-width:1240px;margin:0 auto;padding:24px 20px 56px;display:flex;flex-direction:column;gap:26px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
@@ -81,6 +91,7 @@ td.hi{color:var(--red);font-weight:700}
 .muted{color:var(--mute)}
 .loading{color:var(--mute);padding:30px 0}
 footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;border-top:1px solid var(--line)}
+@media(max-width:700px){.filters{position:static}.fwrap{gap:8px 14px;padding:10px 14px}.fg{width:100%;justify-content:space-between}.fl{width:6.5em;flex:none}.seg{flex-wrap:nowrap;overflow-x:auto;flex:1}.seg button{flex:1 0 auto;white-space:nowrap;padding:6px 10px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.ask form{flex-direction:column}.cmp{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4em}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
 </style>
@@ -93,11 +104,12 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
   <div class="ask">
     <form id="askf" role="search">
       <label for="q" class="sr" style="position:absolute;left:-9999px">Ask a stats question or find a player or club</label>
-      <input id="q" type="search" autocomplete="off" placeholder="Ask anything: lefties at BrickYard, runs at Centennial, a player, a club ID…">
+      <span class="qwrap"><input id="q" type="search" autocomplete="off" placeholder="Ask anything: lefties at BrickYard, runs at Centennial, a player, a club ID…"><button type="button" id="qx" aria-label="Clear the search" title="Clear (Esc)">✕</button></span>
       <button type="submit">Ask</button>
     </form>
     <div id="sug" role="listbox"></div>
     <div class="ex" id="ex">
+      <span class="lbl">Try:</span>
       <button type="button">How do lefties hit at BrickYard?</button>
       <button type="button">Average runs at Centennial</button>
       <button type="button">Best park for home runs</button>
@@ -107,11 +119,14 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
   </div>
   <nav><div>
     <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/records">Records</a><a href="#/glossary">Glossary</a><a href="../records/">Record Book 21–484</a>
-    <span class="sp"></span>
-    <span class="tiers" id="tiers" aria-label="Star tier"></span>
   </div></nav>
-  <div class="modebar"><div class="tiers" id="modes" aria-label="Which games count"></div></div>
 </header>
+<div class="filters"><div class="fwrap">
+  <div class="fg"><span class="fl">Games</span><div class="seg" id="modes" role="group" aria-label="Which games count"></div></div>
+  <div class="fg"><span class="fl">League</span><div class="seg" id="leagues" role="group" aria-label="League"></div></div>
+  <div class="fg"><span class="fl">Club stars</span><div class="seg" id="tiers" role="group" aria-label="Club star tier"></div></div>
+  <p id="fnote"></p>
+</div></div>
 <main id="view"><p class="loading">Loading the box scores…</p></main>
 <footer><span>Every SmallBall game since Season 485, read from the box scores every 30 minutes. Good match = both clubs at the same star rating (SmallBall's own mark); Good matches+ adds clubs within 1★, using each club's star rating in tenths when the robot read the game. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
 <script src="../assets/sitebar.js" defer></script>
