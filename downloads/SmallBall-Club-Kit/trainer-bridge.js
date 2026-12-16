@@ -922,7 +922,9 @@
         if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
         else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
         else {
-          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && !pins.has(String(m.pid))); pinKit();
+          // Bench men stay on the bench (Slip, Dec 16: bench players vanished): the bench is already their rest spot (2× rest),
+          // and SmallBall's own Rest All skips them too.
+          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && m.spot !== "BENCH" && !pins.has(String(m.pid))); pinKit();
           let n = 0, i = 0;
           for (const man of men) {
             const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
@@ -931,7 +933,7 @@
             if (man.sat || man.spot === "REST") n++;
           }
           D.dirty = true;
-          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST").length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && pins.has(String(m.pid))).length;
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && m.spot !== "BENCH").length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && m.spot !== "BENCH" && pins.has(String(m.pid))).length;
           out = { ok: n > 0 || !men.length, n, left, pinned, msg: men.length ? "" : pinned ? "Everyone's resting except your 📌 pinned men." : "Everyone's already resting." };
         }
       } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
