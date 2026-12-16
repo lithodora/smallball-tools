@@ -46,6 +46,8 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
 .err{color:#ffb3b3;font-size:13px;padding:0 12px 8px}.err:empty{display:none}
 .sug{border-bottom:1px solid #2a3d66;max-height:300px;overflow:auto;padding-bottom:6px}.sug .sh{padding:8px 14px 2px;color:#9fb0d0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .pick{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;color:#F4EBD9;padding:7px 14px;font-size:14px;cursor:pointer}.pick:hover{background:#16284d}.pick small{color:#9fb0d0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick em{font-style:normal;color:#f2b705;font-size:12px;white-space:nowrap}
+.fin{align-self:stretch;padding:7px 12px;border-radius:10px;background:linear-gradient(90deg,#123622,#0e1b33);border:1px solid #1f5a34;font-size:14px}.fin b{color:#4ade80;font-size:11px;letter-spacing:.06em;margin-right:4px}.fin.lost{background:linear-gradient(90deg,#3a1414,#0e1b33);border-color:#5a1f1f}.fin.lost b{color:#f87171}.fin a{float:right;color:#f2b705;font-size:12px}
+.as{padding:2px 14px 0;font-size:12px;color:#9fb0d0}.as select{background:#16284d;color:#F4EBD9;border:1px solid #2a3d66;border-radius:6px;font-size:12px}
 .newf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #2a3d66}
 @media (max-width:700px){main{padding:0}.app{border-radius:0;border:0;grid-template-columns:1fr}.app.in .col.l{display:none}.app:not(.in) .col.c{display:none}.col.l{border-right:0}}
 </style></head><body>
@@ -95,19 +97,20 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     call({ do: 'hi', kit: false }).then(function (j) {
       S.me = j.me; S.taken = j.taken || [];
       return hello(j.me.clubs || []).then(function (n) { if (n && n !== j.me.name) return call({ do: 'hi', kit: false, name: n }); });
-    }).then(load).then(function () { if (TO) { try { sessionStorage.removeItem('sbx-inbox-to'); history.replaceState(null, '', location.pathname); } catch (x) { } if ((S.me && S.me.clubs || []).indexOf(TO) < 0) startTo(TO); TO = ''; } }).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
+    }).then(load).then(function () { sugLoad(); if (TO) { try { sessionStorage.removeItem('sbx-inbox-to'); history.replaceState(null, '', location.pathname); } catch (x) { } if ((S.me && S.me.clubs || []).indexOf(TO) < 0) startTo(TO); TO = ''; } }).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
   }
   function load() { return call({ do: 'list' }).then(function (j) { S.rows = j.rows; S.unread = j.unread; S.me = j.me; S.err = ''; paint(); document.title = (S.unread ? '(' + S.unread + ') ' : '') + 'Your SmallBall inbox · SmallBall.club'; }).catch(function (e) { S.err = e.message; paint(); }); }
-  function open(tk) { S.tk = tk; S.to = null; S.menu = false; return call({ do: 'read', tk: tk }).then(function (j) { S.th = j; paint(); load(); }).catch(function (e) { S.err = e.message; paint(); }); }
+  document.addEventListener('change', function (e) { var sl = e.target.closest && e.target.closest('[data-as]'); if (!sl || !S.th) return; var k = (S.th.oc || []).join(','), p = S.pair && S.pair.k === k ? S.pair : { k: k, from: String(S.th.me), to: String(S.th.oth) }; p[sl.getAttribute('data-as')] = sl.value; S.pair = p; });
+  function open(tk) { if (tk !== S.tk) S.pair = null; S.tk = tk; S.to = null; S.menu = false; return call({ do: 'read', tk: tk }).then(function (j) { S.th = j; paint(); load(); }).catch(function (e) { S.err = e.message; paint(); }); }
   // 🔎 ✉️ New: who to write to (Slip, Dec 15). Search = owner name, club name or club ID from the Active Owners list;
   // suggestions = opponents from your clubs' games in the last 2 days (SB Alerts' recent results).
-  var OX = null, OPP = null;
+  var OX = null, OPP = null, RES = null;
   function sugLoad() {
     if (!OX) fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       OX = []; (d.owners || []).forEach(function (w) { (w.teams || []).forEach(function (t) { OX.push({ id: String(t.id), n: String(t.n || ''), o: String(w.n || '') }); }); }); sugPaint();
     }).catch(function () { OX = []; sugPaint(); });
     if (!OPP) { OPP = []; fetch('https://smallball-bot.bamafan425.workers.dev/league/web', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'results', city: 'alerts:', email: ME.e, k: ME.k }) })
-      .then(function (r) { return r.json(); }).then(function (o) { var by = {}; ((o && o.results) || []).forEach(function (g) { var x = by[g.oid] || (by[g.oid] = { id: String(g.oid), n: String(g.opp || ''), from: String(g.me), t: g.at, c: 0 }); x.c++; }); OPP = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.t - a.t; }); sugPaint(); }).catch(function () { }); }
+      .then(function (r) { return r.json(); }).then(function (o) { RES = (o && o.results) || []; if (S.th) paint(); var by = {}; ((o && o.results) || []).forEach(function (g) { var x = by[g.oid] || (by[g.oid] = { id: String(g.oid), n: String(g.opp || ''), from: String(g.me), t: g.at, c: 0 }); x.c++; }); OPP = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.t - a.t; }); sugPaint(); }).catch(function () { }); }
   }
   function ownerOf(id) { var x = (OX || []).filter(function (y) { return y.id === String(id); })[0]; return x ? x.o : ''; }
   function pick(x, tag) {
@@ -141,9 +144,23 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     var oth = T ? T.oth : P.id, me = T ? T.me : P.from, msgs = T ? T.msgs : [];
     var h = '<div class="bar"><button class="lk" data-a="back">←</button><b>' + esc(who(oth, T ? T.nm[oth] : P.n, T ? T.ow[oth] : P.o)) + '</b><span class="sp"></span>' + (T ? '<button class="lk" data-a="menu">⋯</button>' : '') + '</div>';
     if (S.menu && T) h += '<div class="menu">' + (T.blocked ? '<button class="btn sm sec" data-a="unblock">✅ Unblock</button>' : '<button class="btn sm sec" data-a="block">🚫 Block (they won\'t know)</button>') + '<button class="btn sm sec" data-a="report">⚑ Report to Slip and block</button></div>';
-    h += '<div class="ms" id="ms">' + (msgs.length ? msgs.map(function (m, i) { return (m.g && (!i || msgs[i - 1].g !== m.g) ? '<div class="ctx">📦 About game ' + m.g + '</div>' : '') + '<div class="m' + (m.f === me ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x) + '</div>'; }).join('') : '<div class="empty">Say hi 👋</div>') +
+    // 👥 one chat per owner (all their clubs): finals between your clubs and theirs from the last 2 days drop in (SB Alerts' recent results)
+    var oc = T && T.oc && T.oc.length ? T.oc : [String(oth)], mc = (S.me && S.me.clubs) || [], t0 = msgs.length ? msgs[0].t : Date.now(), NM = (T && T.nm) || {};
+    var fin = (RES || []).filter(function (g) { return oc.indexOf(String(g.oid)) >= 0 && mc.indexOf(String(g.me)) >= 0 && g.at >= t0; }).map(function (g) { return { f: g, t: g.at }; });
+    var line = msgs.map(function (m) { return { m: m, t: m.t }; }).concat(fin).sort(function (a, b) { return a.t - b.t; }), many = {}, lastTk = '', lastG = 0;
+    msgs.forEach(function (m) { many[m.tk] = 1; }); many = Object.keys(many).length > 1;
+    h += '<div class="ms" id="ms">' + (line.length ? line.map(function (e) {
+      if (e.f) { var g = e.f; return '<div class="fin' + (g.won ? '' : ' lost') + '"><b>FINAL</b> ' + esc(g.my || '#' + g.me) + ' ' + g.r + ' – ' + g.ra + ' ' + esc(g.opp || '#' + g.oid) + (g.url ? ' <a href="' + esc(g.url) + '" target="_blank" rel="noopener">watch replay ›</a>' : '') + '</div>'; }
+      var m = e.m, mine = m.me != null ? !!m.me : m.f === me, x = '';
+      if (many && m.tk && m.tk !== lastTk) { var ab = m.tk.split('-'), o2 = ab[0] === m.f ? ab[1] : ab[0], my = mine ? m.f : o2, th = mine ? o2 : m.f; x += '<div class="ctx">' + esc(NM[my] || '#' + my) + ' ↔ ' + esc(NM[th] || '#' + th) + '</div>'; }
+      lastTk = m.tk || lastTk;
+      if (m.g && m.g !== lastG) x += '<div class="ctx">📦 About game ' + m.g + '</div>'; lastG = m.g || lastG;
+      return x + '<div class="m' + (mine ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x) + '</div>';
+    }).join('') : '<div class="empty">Say hi 👋</div>') +
       (T && T.wait ? '<div class="ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them for 30 days.</div>' : '') + '</div>';
-    h += '<div class="q">' + QUICK.map(function (q) { return '<button data-q="' + esc(q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>' +
+    var pr = S.pair && T && S.pair.k === oc.join(',') ? S.pair : { from: String(me), to: String(oth) };
+    var as = T && (mc.length > 1 || oc.length > 1) ? '<div class="as">as <select data-as="from">' + mc.map(function (c) { return '<option value="' + esc(c) + '"' + (c === pr.from ? ' selected' : '') + '>' + esc(NM[c] || '#' + c) + '</option>'; }).join('') + '</select> to <select data-as="to">' + oc.map(function (c) { return '<option value="' + esc(c) + '"' + (c === pr.to ? ' selected' : '') + '>' + esc(NM[c] || ((OX || []).filter(function (y) { return y.id === c; })[0] || {}).n || '#' + c) + '</option>'; }).join('') + '</select></div>' : '';
+    h += '<div class="q">' + QUICK.map(function (q) { return '<button data-q="' + esc(q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>' + as +
       '<form class="f" id="sf"><textarea id="tx" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn">Send</button></form><div class="err">' + esc(S.err || '') + '</div>';
     return h;
   }
@@ -176,7 +193,8 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
   }
   function send(text) {
     text = String(text || '').trim(); if (!text) return;
-    var c = S.th ? { from: S.th.me, to: S.th.oth } : S.to ? { from: S.to.from, to: S.to.id, toName: S.to.n || '', toOwner: S.to.o || '' } : null; if (!c) return;
+    var pr = S.th && S.pair && S.pair.k === (S.th.oc || []).join(',') ? S.pair : null;
+    var c = S.th ? { from: pr ? pr.from : S.th.me, to: pr ? pr.to : S.th.oth } : S.to ? { from: S.to.from, to: S.to.id, toName: S.to.n || '', toOwner: S.to.o || '' } : null; if (!c) return;
     if (!c.from) { S.err = 'Add your club to SB Alerts first, so messages know which club they\'re from.'; paint(); return; }
     S.err = '';
     call({ do: 'send', from: c.from, to: c.to, x: text, toName: c.toName || '', toOwner: c.toOwner || '' }).then(function (j) { var t = $('tx'); if (t) t.value = ''; S.focus = true; return open(j.tk); }).catch(function (e) { S.err = e.message; paint(); });
