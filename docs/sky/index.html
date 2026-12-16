@@ -60,6 +60,7 @@ h2{font-size:30px;margin-bottom:6px}
 .hall .rk{font:400 26px/1 "Alfa Slab One",serif;color:var(--gold)}
 .hall .sc{font-weight:800;font-size:20px}
 .hall small{color:var(--ink2);font-size:13px;display:block}
+.rb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.rb h3{margin:0 0 8px;font-size:16px}.rb .hall .sc{font-size:17px}.rb .tag2{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
 .empty{color:var(--ink2);padding:12px 0}
 /* card */
 .veil{position:fixed;inset:0;background:rgba(7,13,43,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
@@ -137,6 +138,11 @@ dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
       <h2 id="cloudsTitle">The clouds</h2>
       <p class="sub" id="cloudsSub">Everyone else up here, newest first.</p>
       <div class="grid" id="clouds"></div>
+    </section>
+    <section>
+      <h2>🌱 Rookie board</h2>
+      <p class="sub">Rookie vs rookie: men whose owners shared their skills, by average skill when they went up, compared only with men from clubs of the same star level. Top of each list is the toughest cut, bottom the clearest call.</p>
+      <div class="rb" id="rb"></div>
     </section>
     <section>
       <h2>Sky Hall</h2>
@@ -239,6 +245,9 @@ function draw(){
   $("cloudsTitle").textContent=S.pos?"Everyone at "+(S.pos==="Bench"?"the bench":S.pos):"The clouds";
   $("cloudsSub").textContent=S.pos?"The man on the diamond has the best Sky Score at this spot. The rest wait in the clouds.":"Everyone not on the diamond right now, newest first. Until every spot is taken, the first men up fill in anywhere.";
   $("clouds").innerHTML=rest.length?rest.map(m=>`<button class="mini" data-id="${esc(m.pid)}">${mini(m)}<span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${num(m.st)}★ · up ${fmtD(m.at)}</small></span></button>`).join(""):`<div class="empty">Nobody else matches.</div>`;
+  const T=[["1–3★ clubs",0,3.5],["4–6★ clubs",3.5,6.5],["7–9★ clubs",6.5,99]],sav=m=>m.sk.reduce((a,v)=>a+(+v||0),0)/7;
+  $("rb").innerHTML=T.map(([t,lo,hi])=>{const R=L.filter(m=>m.sk&&+m.cst>=lo&&+m.cst<hi&&(lo>0||+m.cst>0)).sort((a,b)=>sav(b)-sav(a));
+    return `<div><h3>${t}</h3><ol class="hall">${R.map((m,i)=>`<li><button data-id="${esc(m.pid)}"><span class="rk">${i+1}</span><span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · club ${(+m.cst).toFixed(1)}★</small>${R.length>1&&i===0?'<span class="tag2">Toughest cut</span>':R.length>1&&i===R.length-1?'<span class="tag2">Clearest call</span>':""}</span><span class="sc">${sav(m).toFixed(1)}</span></button></li>`).join("")||'<li class="empty">Nobody yet.</li>'}</ol></div>`}).join("");
   $("hall").innerHTML=[...L].sort((a,b)=>b.sc-a.sc).slice(0,5).map((m,i)=>`<li><button data-id="${esc(m.pid)}"><span class="rk">${i+1}</span><span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${statLine(m)}</small></span><span class="sc">${m.sc}</span></button></li>`).join("")||`<li class="empty">Nobody yet.</li>`;
 }
 function openBefore(){

@@ -102,6 +102,12 @@ function png(w, h, rgba) {
 
 // Men added by hand (scripts/sky-manual.json): the owner asked in chat because the kit missed him.
 // His player ID comes from the club's newest game in the last 14 days: a man in that lineup, named as asked, no longer on the roster.
+// A club's star level = its men's average stars, leaving out the player ID that just went up (his new rookie).
+function clubStars(P, pid) {
+  const r = ((P && P.roster) || []).filter((x) => String(x.player_id) !== String(pid)).map((x) => Number(x.overall) || 0).filter((v) => v > 0);
+  return r.length ? Math.round(r.reduce((a, v) => a + v, 0) / r.length * 10) / 10 : 0;
+}
+
 async function byHand(have, doc) {
   let L = []; try { L = JSON.parse(fs.readFileSync(arg("manual", "scripts/sky-manual.json"), "utf8")).men || []; } catch (_) { return []; }
   const out = [];
@@ -167,10 +173,15 @@ async function main() {
     const man = { pid: String(m.pid), n: m.n, pos: m.pos, st: m.st, tix: m.tix, at: m.at, own: ownerName(P.owner_nick), cid: Number(m.cid), cn: m.cn || String(P.name || ""),
       hat: m.hat, uni: m.uni, skin: m.skin, lefty: m.lefty, why: m.why || "", note: m.note || "", c: m.c || {} };
     if (m.pub && Array.isArray(m.sk)) man.sk = m.sk;
+    man.cst = clubStars(P, man.pid);
     const R = await reels();
     if (R) { try { const s = strip(R, man.pos, +man.hat || 0, +man.uni || 0, +man.skin || 0); if (s) { fs.mkdirSync(ANIM, { recursive: true }); fs.writeFileSync(path.join(ANIM, man.pid.replace(/\D/g, "") + ".png"), s.png); man.anim = { w: s.w, h: s.h, n: s.n }; } } catch (e) { console.log("animation for " + man.pid + ": " + e.message); } }
     doc.men.unshift(man); have.add(key(man)); added++;
     console.log("🌤 " + man.n + " (" + man.pos + ", club " + man.cid + ") is up");
+  }
+  // Rookie board (Slip, Dec 15): each man's club star level, so rookies are compared within their club's tier.
+  for (const m of doc.men.filter((x) => x.cst == null).slice(0, 20)) {
+    try { const P = await sb("/teams/" + Number(m.cid) + "/profile"); await sleep(400); const c = clubStars(P, m.pid); if (c) { m.cst = c; fixed++; console.log(m.n + ": club " + m.cid + " is " + c + "★"); } } catch (e) { console.log("club stars for " + m.n + ": " + e.message); }
   }
   const before = doc.men.length;
   doc.men = doc.men.filter((m) => !hide.has(m.pid) && !hide.has("c" + m.cid));
