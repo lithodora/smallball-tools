@@ -18,6 +18,7 @@
       ['📧', 'Email alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
+      ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'archive/'],
       ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/'],
       ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]]] },
     'hill/': { label: 'User Leagues', groups: [
