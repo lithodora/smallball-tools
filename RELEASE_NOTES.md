@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.228.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.228.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.228.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.228.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.229.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.229.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.229.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.229.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.91 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
 - ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
+
+## December 16, 2026 (Club Kit 1.229.0)
+- ✉️ **Messages: easier to pick who to write to.** ✉️ New lists your recent opponents and the clubs you play most (from your games on SmallBall), and you can type an owner's name or a club ID to find anyone on the Active Owners list. Open chats show just the owner's name. The web inbox (smallball.club/inbox) gets the same search, with the clubs that played you in the last 2 days.
 
 ## December 16, 2026 (Club Kit 1.228.0 · Tournament Central 3.90)
 - 🏦 **Donate to the Prize Vault right from your Ticket inventory** (Club Kit 1.228.0): a gold reminder at the top of 🎟 Ticket inventory; press 🏦 Donate a ticket, tap the ticket, confirm. ✕ hides it.
