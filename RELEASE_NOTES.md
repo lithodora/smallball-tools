@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.231.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.93 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.94 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗂 **Desk report twice a day** (Tournament Central 3.94): 6 AM and 6 PM ET (script property DESK_HOUR2 moves or turns off the evening one).
 - 📊 **Desk report counts SB Alerts users** (Tournament Central 3.93): your daily 🗂 desk report email now shows how many have phone alerts on, how many opened the SB Alerts app today and in the last 7 days, and how many iPhone widgets refreshed (counted from Dec 16).
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
