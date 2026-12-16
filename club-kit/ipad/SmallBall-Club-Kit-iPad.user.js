@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.232.2
+// @version      1.232.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.232.2";   // filled in by the build
+  const KIT_VERSION = "1.232.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3702,6 +3702,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.232.3", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List:</b> a club that just got SmallBall’s Deluxe Trainer shows as DT within 15 minutes (it used to wait a day). ↻ Refresh checks right away."] },
     { v: "1.232.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on phones:</b> each club is now its own card: the full club name with ▶ Play and 🏋️ Train beside it, then stars, TP, train time, good matches, ProLeague and SBPR underneath. The column headings become a row of sort buttons you can swipe. Computers keep the table."] },
     { v: "1.232.1", d: "Dec 16", k: "fix", items: ["📺 <b>Community Channel:</b> it’s just the Community Channel now (no SBSN in front), and its chats are all SmallBall: 📺 Channel, ⚾ Game and 🌐 SmallBall. The 🟣 Twitch tab only shows while SBSN is live on Twitch."] },
     { v: "1.232.0", d: "Dec 16", k: "small", items: ["📺 <b>Community Channel nudges:</b> the 📺 Watch Together chip shows how many Club Kit fans are watching (👀), a small card slides in by the chips when someone is driving the bus, and now and then an invite to take the wheel. Never on game or trainer pages; “Not now” quiets it for the day (⚙ Settings: Community Channel nudges)."] },
@@ -17558,7 +17559,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   let ACDT = {}; try { ACDT = JSON.parse(localStorage.getItem(ACDT_KEY) || "{}") || {}; } catch (_) {}
   const acDt = (id) => { const e = ACDT[id]; return e ? !!e.d : null; };
   async function acDtLoad(id, force) {
-    const e = ACDT[id]; if (!force && e && Date.now() - e.at < 864e5) return false;
+    const e = ACDT[id]; if (!force && e && Date.now() - e.at < (e.d ? 864e5 : 9e5)) return false;   // a club with DT stays DT a day; "No DT" is checked again after 15 minutes so a new DT shows up (Slip, Dec 16)
     try { const r = await fetch("/teams/" + id + "/inventory", { credentials: "same-origin", headers: { "x-account-id": "1" } }); if (!r.ok) return false;
       const j = await r.json(); ACDT[id] = { d: !!(j && j.deluxe), at: Date.now() }; try { localStorage.setItem(ACDT_KEY, JSON.stringify(ACDT)); } catch (_) {} return true; } catch (_) { return false; }
   }

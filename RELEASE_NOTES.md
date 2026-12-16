@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📋 **Master Team List DT fix** (Club Kit 1.232.3): a club that just got the Deluxe Trainer shows as DT within 15 minutes instead of a day.
 - 🗂 **Desk report twice a day** (Tournament Central 3.94): 6 AM and 6 PM ET (script property DESK_HOUR2 moves or turns off the evening one).
 - 📊 **Desk report counts SB Alerts users** (Tournament Central 3.93): your daily 🗂 desk report email now shows how many have phone alerts on, how many opened the SB Alerts app today and in the last 7 days, and how many iPhone widgets refreshed (counted from Dec 16).
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).
