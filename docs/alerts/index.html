@@ -465,7 +465,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function pmAgo(t) { var s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
   function pmCall(o) { o.e = ME.e; o.k = ME.k; return fetch(PM_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
   function pmDraw(j) {
-    var rows = (j && j.rows) || [], n = (j && j.unread) || 0; $('c-pm').hidden = false; $('pm-n').hidden = !n; $('pm-n').textContent = n;
+    var rows = (j && j.rows) || [], n = (j && j.unread) || 0; $('c-pm').hidden = false; if (PMA.lastN !== n) { $('c-pm').classList.toggle('folded', !n); PMA.lastN = n; }   // Slip, Dec 15: folded unless there's a new message (you can still tap it open) $('pm-n').hidden = !n; $('pm-n').textContent = n;
     $('pm-list').innerHTML = rows.length ? rows.slice(0, 4).map(function (r) {
       var who = pmFirst(r.ow && r.ow[r.oth]) || String((r.nm && r.nm[r.oth]) || '').replace(/^Team /, '') || '#' + r.oth;
       return '<div class="due pmr' + (r.n ? ' new' : '') + '" data-pmtk="' + esc(r.tk) + '"><div class="ic">✉️</div><div class="t"><div class="ev">' + esc(who) + (r.n ? '<i class="u">' + r.n + '</i>' : '') + ' · ' + pmAgo(r.last.t) + '</div><div class="ln">' + (r.last.f === r.me ? 'You: ' : '') + esc(r.last.x) + '</div></div></div>';
