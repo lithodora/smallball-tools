@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.227.0
+// @version      1.228.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.227.0";   // filled in by the build
+  const KIT_VERSION = "1.228.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3701,6 +3701,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.228.0", d: "Dec 16", items: ["🏦 <b>Donate to the Prize Vault from your Ticket inventory:</b> a gold reminder at the top of 🎟 Ticket inventory. Press 🏦 Donate a ticket, tap the ticket, confirm, done. Every ticket goes to a tournament or league winner. ✕ hides the reminder."] },
     { v: "1.227.0", d: "Dec 16", items: ["📦 <b>Send everything from a club:</b> on the 🎟 Ticket inventory page, 🧢 By club, open a club and press 📦 Send everything to gift or donate every ticket on it, every kind, in one go (same two confirms as Send all). Handy for moving a whole tray to another club.", "🏦 <b>The Prize Vault has moved</b> to club <b>1552</b> (SmallBall.club Prize Vault). 🏦 Donate now sends tickets there."] },
     { v: "1.226.0", d: "Dec 16", items: ["🏈 <b>The CFB Playoff is in My SBTC and Tournament Central:</b> live games with the score and quarters played, a ⭐ on your clubs, ▶ Play under Needs you now when your club still has games to start, and a 🏈 CFB Playoff card under Open now."] },
     { v: "1.225.3", d: "Dec 16", k: "fix", items: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too, so the bench looked empty and they lost the bench's 2× rest. They now stay put on the bench, like SmallBall's own Rest All.", "👀 <b>Nothing covers the rest area now:</b> the right rail stops above SmallBall's rest area (past first base), and the 🏏 At Bat card moved to the top right of the field, over the stands. Resting men aren't hidden under them anymore."], mob: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too. They now stay put on the bench and keep its 2× rest."] },
@@ -17847,6 +17848,14 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
 #sbx-hpage[data-kind="tix"] .tx-act a.use{background:#16a34a;border-color:#16a34a;color:#fff}
 #sbx-hpage[data-kind="tix"] .tx-act button[data-txa="gift"]{background:#c8352b;border-color:#c8352b;color:#fff}
 #sbx-hpage[data-kind="tix"] .tx-none,#sbx-hpage[data-kind="tix"] .tx-empty{padding:12px;color:var(--ink-3,#8791ab);font-size:13px}
+#sbx-hpage[data-kind="tix"] .tx-vault{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0;padding:10px 14px;border-radius:12px;border:1px solid #d4a017;background:rgba(212,160,23,.12);color:var(--ink,#fff)}
+#sbx-hpage[data-kind="tix"] .tx-vault.on{background:rgba(212,160,23,.28);box-shadow:0 0 0 2px #d4a017 inset}
+#sbx-hpage[data-kind="tix"] .tx-vault .ic{font-size:24px;line-height:1}
+#sbx-hpage[data-kind="tix"] .tx-vault .tx{flex:1 1 220px;min-width:0}
+#sbx-hpage[data-kind="tix"] .tx-vault .tx small{display:block;font-size:12px;color:var(--ink-2,#b3bcd3);margin-top:2px}
+#sbx-hpage[data-kind="tix"] .tx-vault .b{background:#d4a017;color:#1a1200;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+#sbx-hpage[data-kind="tix"] .tx-vault a{color:#f5d77a;font-size:12px;text-decoration:none}
+#sbx-hpage[data-kind="tix"] .tx-vault .x{background:none;border:0;color:var(--ink-3,#8791ab);cursor:pointer;font-size:14px;padding:2px 4px}
 #sbx-hpage[data-kind="tix"] .tx-note{margin:10px 2px 0;font-size:12px;color:var(--ink-3,#8791ab)}
 html.sbx-m #sbx-hpage[data-kind="tix"] .tx-top h1{font-size:28px}
 html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
@@ -17926,6 +17935,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let h = '<div class="tx-top"><h1>🎟 Ticket inventory<small>Every ticket on every club you own. Tap a line to see which clubs have it, then tap a club to 🎁 gift, 🏦 donate or 🏋️ use it (nothing is sent until you confirm).</small></h1>' +
       '<span class="st">' + (TX.busy ? "Reading " + loaded + " of " + ids.length + " clubs…" : TX.at ? "Updated " + new Date(TX.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + "</span>" +
       (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + '<button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
+    // 🏦 Prize Vault reminder (Slip, Dec 16: "Inventory would be a good spot to remind and make it easy"): 🏦 Donate a ticket
+    // puts the page in donate mode, so the next ticket tapped opens the Donate confirm straight away. ✕ hides the banner.
+    if (localStorage.getItem("sbx-tx-vault-x") !== "1") h += '<div class="tx-vault' + (TX.dm ? " on" : "") + '"><span class="ic">🏦</span><span class="tx"><b>' + (TX.dm ? "Tap the ticket you want to donate" : "Spare ticket? Donate it to the Prize Vault") + "</b><small>" + (TX.dm ? "It opens the 🏦 Donate box (nothing is sent until you confirm)." : "Club #" + TX_VAULT + " · every ticket goes to a tournament or league winner.") + '</small></span><button type="button" class="b" data-txdm="1">' + (TX.dm ? "Cancel" : "🏦 Donate a ticket") + '</button><a href="https://smallball.club/vault/" target="_blank" rel="noopener">What\'s in the vault ›</a>' + (TX.dm ? "" : '<button type="button" class="x" data-txvx="1" title="Hide this reminder">✕</button>') + "</div>";
     h += '<div class="tx-bar"><span class="tx-seg"><button type="button" data-txv="ticket" class="' + (TX.view === "ticket" ? "on" : "") + '">🎟 By ticket</button><button type="button" data-txv="club" class="' + (TX.view === "club" ? "on" : "") + '">🧢 By club</button></span><input type="search" class="tx-q" data-txq placeholder="🔍 Search tickets or clubs" value="' + esc(TX.q) + '">' +
       (TX.view === "ticket" ? '<span class="tx-chips">' + chip("all", "All", all.length) + groups.map((g) => chip(g.k, g.ic + " " + esc(g.nm), g.n)).join("") + "</span>" : "") + "</div>";
     const clubChips = (s) => [...s.clubs].sort((a, b) => b[1].length - a[1].length || txClub(a[0]).localeCompare(txClub(b[0]))).map(([id, L]) =>
@@ -17967,7 +17979,11 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
         if (v) { TX.view = v.dataset.txv; try { localStorage.setItem("sbx-tix-view", TX.view); } catch (_) {} txRender(); return; }
         if (rf) { txLoad(true); return; }
         if (o) { const k = o.dataset.txo; if (TX.open.has(k)) TX.open.delete(k); else TX.open.add(k); txRender(); return; }
-        if (pk) { const id = pk.dataset.txpick, t = ((TX.inv[id] || {}).t || []).find((x) => String(x.ticket_id) === pk.dataset.tid); if (t) txPick(id, t); }
+        const dm = e.target.closest("[data-txdm]"), vx = e.target.closest("[data-txvx]");
+        if (dm) { TX.dm = !TX.dm; if (TX.dm && TX.view === "ticket") TX.f = "all"; txRender(); return; }
+        if (vx) { localStorage.setItem("sbx-tx-vault-x", "1"); TX.dm = false; txRender(); return; }
+        if (pk) { const id = pk.dataset.txpick, t = ((TX.inv[id] || {}).t || []).find((x) => String(x.ticket_id) === pk.dataset.tid); if (!t) return;
+          if (TX.dm && !TX_TRAYONLY.includes(t.kind) && String(id) !== String(TX_VAULT)) { TX.dm = false; txRender(); txAct("vault", id, t); } else txPick(id, t); }
       });
     }
   }

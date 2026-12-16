@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.227.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.227.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.227.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.227.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.228.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.228.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.228.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.228.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.90 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 16, 2026 (Club Kit 1.228.0 · Tournament Central 3.90)
+- 🏦 **Donate to the Prize Vault right from your Ticket inventory** (Club Kit 1.228.0): a gold reminder at the top of 🎟 Ticket inventory; press 🏦 Donate a ticket, tap the ticket, confirm. ✕ hides it.
 - 📋 **⚔ Challenged final emails carry the full box score** (Tournament Central 3.90): every player's batting line and the pitching, same as SB Alerts' 📰 Box.
 - 📋 **SB Alerts 📰 Box is a full box score** (Tournament Central 3.89): every player's batting line (AB H 2B 3B HR RBI BB K, errors), team totals and the pitching lines, under the line score.
 
