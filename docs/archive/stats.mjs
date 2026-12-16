@@ -9,8 +9,14 @@ export const TIERS = [["all", "All tiers"], ["1-4", "1–4★"], ["5-7", "5–7�
 export const tierOf = (s) => (s >= 8 ? "8+" : s >= 5 ? "5-7" : s >= 1 ? "1-4" : "");
 export const inTier = (s, t) => t === "all" || tierOf(s) === t;
 
-// game log columns (the robot's GL): index by name
-export const GL = ["g", "d", "t", "o", "home", "pos", "spot", "oL", "pk", "os", "w", "ab", "h", "b2", "b3", "hr", "bb", "k", "rbi", "po", "a", "e", "dp", "ip", "ha", "ra", "bba", "ka", "hra"];
+// Which games count. Each game carries flags f: 1 = good match (SmallBall's flag: same star rating),
+// 2 = Pro League game, 4 = clubs within 1 star of each other (by tenths, e.g. 8.5★ vs 7.5★), 8 = exhibition.
+export const MATCH = [["good", "Good matches", "Both clubs at the same star rating (SmallBall's good match)"], ["near", "Within 1★", "Clubs within one star of each other, e.g. 8.5★ vs 7.5★"], ["all", "All games", "Every finished game, exhibitions too"]];
+export const LEAGUE = [["any", "All leagues"], ["pl", "Pro League only"]];
+export const modeOK = (f, match, lg) => (match === "good" ? f & 1 : match === "near" ? f & 4 : true) && (lg !== "pl" || f & 2);
+
+// game log columns (the robot's GL): index by name. s = his club's star, os = the other club's, f = flags above
+export const GL = ["g", "d", "t", "o", "home", "pos", "spot", "oL", "pk", "os", "s", "f", "w", "ab", "h", "b2", "b3", "hr", "bb", "k", "rbi", "po", "a", "e", "dp", "ip", "ha", "ra", "bba", "ka", "hra"];
 export const C = Object.fromEntries(GL.map((k, i) => [k, i]));
 const SUM = GL.slice(C.ab);
 
@@ -28,14 +34,15 @@ export function totals(rows) {
 }
 
 // league context from explore.json: averages per park|star cell, run values, FIP constant
-export function context(X) {
+export function context(X, match = "good", league = "any") {
+  const ok = (f) => f === undefined || modeOK(+f, match, league);
   const bat = {}, team = {}, all = { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0 }, pit = { r: 0, ip: 0, hr: 0, bb: 0, k: 0, h: 0 };
   for (const [key, c] of Object.entries(X.bat || {})) {
-    const [pk, , , s] = key.split("|"), k = pk + "|" + s, b = bat[k] = bat[k] || { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0 };
+    const [pk, , , s, fl] = key.split("|"); if (!ok(fl)) continue; const k = pk + "|" + s, b = bat[k] = bat[k] || { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0 };
     ["ab", "h", "b2", "b3", "hr", "bb", "k"].forEach((f, i) => { b[f] += c[i + 1]; all[f] += c[i + 1]; });
   }
   for (const [key, c] of Object.entries(X.team || {})) {
-    const [pk, s] = key.split("|"), k = pk + "|" + s, t = team[k] = team[k] || { g: 0, r: 0, ip: 0 };
+    const [pk, s, , fl] = key.split("|"); if (!ok(fl)) continue; const k = pk + "|" + s, t = team[k] = team[k] || { g: 0, r: 0, ip: 0 };
     t.g += c[0]; t.r += c[1]; t.ip += c[5] || 0;
     pit.r += c[1]; pit.ip += c[5] || 0; pit.hr += c[3]; pit.bb += c[7] || 0; pit.k += c[8] || 0; pit.h += c[6] || 0;
   }
@@ -67,9 +74,9 @@ export function line(rows, X) {
     // expected OBP/SLG at his parks and tiers, weighted by where he batted
     let po = 0, ps = 0, wa = 0, wb = 0, rx = 0, ri = 0;
     for (const r of rows) {
-      const k = r[C.pk] + "|" + r[C.os], c = X.cellB[k] || X.tierB[r[C.os]] || X.lg, pa = r[C.ab] + r[C.bb];
+      const k = r[C.pk] + "|" + r[C.s], c = X.cellB[k] || X.tierB[r[C.s]] || X.lg, pa = r[C.ab] + r[C.bb];
       po += c.obp * pa; wa += pa; ps += c.slg * r[C.ab]; wb += r[C.ab];
-      if (r[C.ip] > 0) { const ra = X.cellR[k] ?? X.tierR[r[C.os]] ?? X.lgRA9; rx += ra * r[C.ip]; ri += r[C.ip]; }
+      if (r[C.ip] > 0) { const ra = X.cellR[k] ?? X.tierR[r[C.s]] ?? X.lgRA9; rx += ra * r[C.ip]; ri += r[C.ip]; }
     }
     m.opsPlus = wa && wb && m.obp != null ? Math.round(100 * (m.obp / (po / wa) + m.slg / (ps / wb) - 1)) : null;
     if (m.ip > 0) {

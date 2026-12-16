@@ -1,6 +1,7 @@
-// 📚 SmallBall Real Stats robot (smallball.club/archive/): keeps every GOOD-MATCH league game from Season 485
-// on (both clubs at the same star rating, SmallBall's own good_match flag), with each game's box score, so the
-// website can show player and club stats that count only evenly matched games. Slip's ask, Dec 16 2026.
+// 📚 SmallBall Real Stats robot (smallball.club/archive/): keeps EVERY finished SmallBall game from Season 485 on
+// (BigLeague, Pro League and exhibitions), with each game's box score, flagged so the website can count only
+// good matches (SmallBall's own good_match flag: same star rating), clubs within 1 star (by tenths, star rating
+// when the robot read the game), or Pro League games. Slip's asks, Dec 16 2026.
 //
 // What it saves, per game: score, innings, park, fastest pitch, line score, pitch counts, and for each man in
 // the batting order his name, position, a lefty mark and his batting/fielding line (plus innings pitched).
@@ -14,7 +15,7 @@
 //   <season>/players/<pid % 128>.json  each player's game log (splits and totals are worked out on the page)
 //   <season>/clubs/<club % 32>.json    each club's good-match record and game list
 //   <season>/clubs.json                every club's record, one line each
-//   <season>/leaders.json              top 25 of each list (season), single-game records
+//   <season>/leaders/<match>-<league>.json  top 25 of each list per star tier, single-game records, per mode
 //   <season>/names.json                [player id, name, club id] for the search box
 //
 // Runs in GitHub Actions (.github/workflows/archive.yml) every 30 minutes. Read-only on SmallBall: the game list
@@ -23,7 +24,7 @@
 //   node scripts/archive.mjs [--out docs/archive] [--max 700] [--pause 350] [--from-ndjson file]   (--from-ndjson: local test only)
 import fs from "fs";
 import path from "path";
-import { context, line, TIERS, inTier } from "../docs/archive/stats.mjs";
+import { context, line, TIERS, inTier, GL, C, MATCH, LEAGUE, modeOK } from "../docs/archive/stats.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -72,104 +73,109 @@ export function recordOf(g, star) {
         num(L.ab), num(L.h), num(L.b2), num(L.b3), num(L.hr), num(L.bb), num(L.k), num(L.rbi), num(L.po), num(L.a), num(L.e), num(L.dp), num(L.ip)]; });
     const ln = R.line && Array.isArray(R.line[sd]) ? R.line[sd].map(num) : null;
     const pc = R.pitches && R.pitches[sd] != null && typeof R.pitches[sd] !== "object" ? num(R.pitches[sd]) : null;
-    return { t: num(x.team_id), n: String(g[sd + "_name"] || x.name || ""), r: num(g[sd + "_runs"] ?? R[sd + "_runs"]), s: star[x.team_id] || 0, ln, pc, b };
+    const st = star[x.team_id] || {};
+    return { t: num(x.team_id), n: String(g[sd + "_name"] || x.name || ""), r: num(g[sd + "_runs"] ?? R[sd + "_runs"]), s: st.s || 0, s10: st.s10 || 0, ln, pc, b };
   };
   const f = R.fastest && R.fastest.mph ? [R.fastest.mph, num(R.fastest.player_id)] : null;
-  return { id: g.game_id, at: g.finished_at, inn: num(R.innings) || 9, pk: g.park_id ?? null, f, a: side("away"), h: side("home") };
+  return { id: g.game_id, at: g.finished_at, k: String(g.kind || ""), gm: g.good_match === true, inn: num(R.innings) || 9, pk: g.park_id ?? null, f, a: side("away"), h: side("home") };
 }
 
-// Each player's game log row (the page works out totals and splits from these):
-// [game, day (index into the file's days list), club, opp club, home 1/0, pos, spot, opp pitcher lefty 1/0, park, opp star, won 1/0,
+// Which games count: flags f on every game (see MATCH in docs/archive/stats.mjs).
+// 1 = good match (SmallBall's flag), 2 = Pro League, 4 = clubs within 1 star (by tenths), 8 = exhibition.
+export function flagsOf(g) {
+  let f = 0; if (g.gm) f |= 1 | 4; if (g.k === "pro") f |= 2; if (g.k === "exhibition") f |= 8;
+  if (g.a.s10 && g.h.s10 && Math.abs(g.a.s10 - g.h.s10) <= 10) f |= 4;
+  return f;
+}
+// Each player's game log row (the page works out totals and splits from these): columns = GL in stats.mjs
+// [game, day (index into the file's days list), club, opp club, home, pos, spot, opp pitcher lefty, park, opp star, own star, flags, won,
 //  ab, h, b2, b3, hr, bb, k, rbi, po, a, e, dp, ip, (pitcher only:) ha, ra, bba, ka, hra]
-export const GL = ["g", "d", "t", "o", "home", "pos", "spot", "oL", "pk", "os", "w", "ab", "h", "b2", "b3", "hr", "bb", "k", "rbi", "po", "a", "e", "dp", "ip", "ha", "ra", "bba", "ka", "hra"];
 function build(games, seasonDir, owners) {
   const X = { bat: {}, team: {}, fld: {} };
   const DAYS = [...new Set(games.map((g) => etDay(g.at)))].sort(), DI = Object.fromEntries(DAYS.map((d, i) => [d, i]));
-  const P = {}, C = {}, single = { h: [], hr: [], rbi: [], ka: [], runs: [], fast: [] };
-  const push = (arr, v, row) => { if (v > 0) arr.push([v].concat(row)); };
+  const P = {}, CL = {}, singles = [];
   for (const g of games) {
-    const d = etDay(g.at);
+    const d = etDay(g.at), f = flagsOf(g);
     for (const [me, op, home] of [[g.a, g.h, 0], [g.h, g.a, 1]]) {
       const won = me.r > op.r ? 1 : 0, oP = op.b.find((x) => x[2] === "P" || x[16] > 0), oL = oP ? oP[3] : 0;
-      const tot = (k) => op.b.reduce((s, x) => s + x[k], 0);
-      const c = C[me.t] = C[me.t] || { t: me.t, n: me.n, s: 0, w: 0, l: 0, rs: 0, ra: 0, last: "", g: [] };
-      if (g.at >= c.last) { c.last = g.at; c.n = me.n || c.n; c.s = me.s || c.s; }
-      c.w += won; c.l += 1 - won; c.rs += me.r; c.ra += op.r; c.g.push([g.id, DI[d], op.t, home, me.r, op.r]);
+      const tot = (k) => op.b.reduce((s, x) => s + x[k], 0), bt = (i) => me.b.reduce((s, x) => s + x[i], 0);
+      const c = CL[me.t] = CL[me.t] || { t: me.t, n: me.n, s: 0, s10: 0, last: "", g: [] };
+      if (g.at >= c.last) { c.last = g.at; c.n = me.n || c.n; c.s = me.s || c.s; c.s10 = me.s10 || c.s10; }
+      c.g.push([g.id, DI[d], op.t, home, me.r, op.r, f]);
       me.b.forEach((x, i) => {
         const p = P[x[0]] = P[x[0]] || { n: x[1], t: me.t, L: x[3], last: "", gl: [] };
         if (g.at >= p.last) { p.last = g.at; p.n = x[1] || p.n; p.t = me.t; p.L = x[3]; }
-        const row = [g.id, DI[d], me.t, op.t, home, x[2], i + 1, oL, g.pk, op.s, won].concat(x.slice(4, 17));
+        const row = [g.id, DI[d], me.t, op.t, home, x[2], i + 1, oL, g.pk, op.s, me.s, f, won].concat(x.slice(4, 17));
         if (x[16] > 0) row.push(tot(5), op.r, tot(9), tot(10), tot(8));
         p.gl.push(row);
-        push(single.h, x[5], [x[0], g.id, d]); push(single.hr, x[8], [x[0], g.id, d]); push(single.rbi, x[11], [x[0], g.id, d]);
-        if (x[16] > 0) push(single.ka, tot(10), [x[0], g.id, d]);
+        singles.push(["h", x[5], x[0], g.id, d, f], ["hr", x[8], x[0], g.id, d, f], ["rbi", x[11], x[0], g.id, d, f]);
+        if (x[16] > 0) singles.push(["ka", tot(10), x[0], g.id, d, f]);
       });
+      // 🔎 the stats search's summary: batting by park × batter hand × pitcher hand × own star × flags, scoring by park × star × home × flags
+      for (const x of me.b) { const k = [g.pk, x[3], oL, me.s, f].join("|"), c2 = X.bat[k] = X.bat[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        c2[0]++; for (let i = 4; i <= 11; i++) c2[i - 3] += x[i]; }
+      const k = [g.pk, me.s, home, f].join("|"), c3 = X.team[k] = X.team[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      c3[0]++; c3[1] += me.r; c3[2] += won; c3[3] += bt(8); c3[4] += op.r; c3[5] += oP ? oP[16] : 0; c3[6] += bt(5); c3[7] += bt(9); c3[8] += bt(10); c3[9] += bt(4);
+      for (const x of me.b) { const kf = [x[2], me.s, f].join("|"), fl = X.fld[kf] = X.fld[kf] || [0, 0, 0, 0, 0]; fl[0]++; fl[1] += x[12]; fl[2] += x[13]; fl[3] += x[14]; fl[4] += x[15]; }
     }
-    // 🔎 the stats search's summary: batting by park × batter hand × pitcher hand × star, scoring by park × star × home
-    for (const [me, op, home] of [[g.a, g.h, 0], [g.h, g.a, 1]]) {
-      const oP = op.b.find((x) => x[2] === "P" || x[16] > 0), oL = oP ? oP[3] : 0;
-      for (const x of me.b) { const k = [g.pk, x[3], oL, me.s].join("|"), c = X.bat[k] = X.bat[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0];
-        c[0]++; for (let i = 4; i <= 11; i++) c[i - 3] += x[i]; }
-      const k = [g.pk, me.s, home].join("|"), c = X.team[k] = X.team[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], bt = (i) => me.b.reduce((s, x) => s + x[i], 0);
-      c[0]++; c[1] += me.r; c[2] += me.r > op.r ? 1 : 0; c[3] += bt(8); c[4] += op.r; c[5] += oP ? oP[16] : 0; c[6] += bt(5); c[7] += bt(9); c[8] += bt(10); c[9] += bt(4);
-      for (const x of me.b) { const kf = [x[2], me.s].join("|"), f = X.fld[kf] = X.fld[kf] || [0, 0, 0, 0, 0]; f[0]++; f[1] += x[12]; f[2] += x[13]; f[3] += x[14]; f[4] += x[15]; }
-    }
-    single.runs.push([g.a.r + g.h.r, g.id, d]);
-    if (g.f) single.fast.push([g.f[0], g.f[1], g.id, d]);
+    singles.push(["runs", g.a.r + g.h.r, 0, g.id, d, f]);
+    if (g.f) singles.push(["fast", g.f[0], g.f[1], g.id, d, f]);
   }
-  // Run values fit to SmallBall's own scoring (least squares over every side-game):
+  // Run values fit to SmallBall's own scoring (least squares over every side-game of good matches):
   // runs = c + w1*1B + w2*2B + w3*3B + w4*HR + w5*BB (outs are ~27 a game, so they ride in c). The page builds Real wOBA from these.
   const rows = [];
-  for (const g of games) for (const me of [g.a, g.h]) { const t = (i) => me.b.reduce((s, x) => s + x[i], 0);
+  for (const g of games) if (g.gm) for (const me of [g.a, g.h]) { const t = (i) => me.b.reduce((s, x) => s + x[i], 0);
     const h = t(5), b2 = t(6), b3 = t(7), hr = t(8); rows.push([1, h - b2 - b3 - hr, b2, b3, hr, t(9), me.r]); }
   const lw = fitLS(rows);
-  const XF = { lw: lw && { c: lw[0], b1: lw[1], b2: lw[2], b3: lw[3], hr: lw[4], bb: lw[5], n: rows.length }, v: 1, keys: { bat: "park|lefty|opp pitcher lefty|star", team: "park|star|home", fld: "pos|star" },
+  const XF = { v: 2, lw: lw && { c: lw[0], b1: lw[1], b2: lw[2], b3: lw[3], hr: lw[4], bb: lw[5], n: rows.length }, keys: { bat: "park|lefty|opp pitcher lefty|star|flags", team: "park|star|home|flags", fld: "pos|star|flags" },
     cols: { bat: ["lines", "ab", "h", "b2", "b3", "hr", "bb", "k", "rbi"], team: ["games", "runs", "wins", "hr", "ra", "ip against", "h", "bb", "k", "ab"], fld: ["games", "po", "a", "e", "dp"] }, bat: X.bat, team: X.team, fld: X.fld };
   writeJ(path.join(seasonDir, "explore.json"), XF);
   // players: shards by id
   const shards = {};
   for (const [id, p] of Object.entries(P)) { const k = id % PSH; (shards[k] = shards[k] || {})[id] = { n: p.n, t: p.t, L: p.L, gl: p.gl }; }
-  for (let k = 0; k < PSH; k++) writeJ(path.join(seasonDir, "players", k + ".json"), { v: 1, cols: GL, days: DAYS, p: shards[k] || {} });
-  // clubs
+  for (let k = 0; k < PSH; k++) writeJ(path.join(seasonDir, "players", k + ".json"), { v: 2, cols: GL, days: DAYS, p: shards[k] || {} });
+  // clubs: record per mode ("good-any", "near-pl", …) = [w, l, rs, ra]
+  const modes = []; for (const [m] of MATCH) for (const [lg] of LEAGUE) modes.push([m, lg]);
   const cs = {}, sum = {};
-  for (const [t, c] of Object.entries(C)) {
-    const o = owners[t] || {};
-    sum[t] = [c.n, o.o || "", c.s, c.w, c.l, c.rs, c.ra];
-    (cs[t % CSH] = cs[t % CSH] || {})[t] = { n: c.n, o: o.o || "", s: c.s, w: c.w, l: c.l, rs: c.rs, ra: c.ra, g: c.g, roster: Object.entries(P).filter(([, p]) => p.t === +t).map(([id]) => +id) };
+  for (const [t, c] of Object.entries(CL)) {
+    const o = owners[t] || {}, rec = {};
+    for (const [m, lg] of modes) { const gs = c.g.filter((x) => modeOK(x[6], m, lg)); if (gs.length) rec[m + "-" + lg] = [gs.filter((x) => x[4] > x[5]).length, gs.filter((x) => x[4] <= x[5]).length, gs.reduce((a, x) => a + x[4], 0), gs.reduce((a, x) => a + x[5], 0)]; }
+    sum[t] = [c.n, o.o || "", c.s, c.s10, rec];
+    (cs[t % CSH] = cs[t % CSH] || {})[t] = { n: c.n, o: o.o || "", s: c.s, s10: c.s10, g: c.g, roster: Object.entries(P).filter(([, p]) => p.t === +t).map(([id]) => +id) };
   }
-  for (let k = 0; k < CSH; k++) writeJ(path.join(seasonDir, "clubs", k + ".json"), { v: 1, gcols: ["g", "d", "o", "home", "r", "ra"], days: DAYS, c: cs[k] || {} });
-  writeJ(path.join(seasonDir, "clubs.json"), { v: 1, cols: ["n", "o", "s", "w", "l", "rs", "ra"], c: sum });
+  for (let k = 0; k < CSH; k++) writeJ(path.join(seasonDir, "clubs", k + ".json"), { v: 2, gcols: ["g", "d", "o", "home", "r", "ra", "f"], days: DAYS, c: cs[k] || {} });
+  writeJ(path.join(seasonDir, "clubs.json"), { v: 2, cols: ["n", "o", "s", "s10", "rec {mode: [w, l, rs, ra]}"], c: sum });
   writeJ(path.join(seasonDir, "names.json"), { v: 1, p: Object.entries(P).map(([id, p]) => [+id, p.n, p.t, p.L]) });
-  // leaders
-  const ctx = context(XF);
+  // leaders: one file per mode, each with the four star tiers
   const MINPA = 150, MINIP = 135;   // qualifiers for rate stats (about 30 games for a hitter, 15 starts for a pitcher)
   const r3 = (v) => Math.round(v * 1000) / 1000, r2 = (v) => Math.round(v * 100) / 100;
-  const tiers = {}; let nPlayers = 0;
-  for (const [tk] of TIERS) {
-    const tot = [];
-    for (const [id, p] of Object.entries(P)) {
-      const rows = tk === "all" ? p.gl : p.gl.filter((r) => inTier(r[9], tk)); if (!rows.length) continue;
-      const m = line(rows, ctx); m.id = +id; m.n = p.n; m.t = p.t; m.L = p.L; tot.push(m);
+  let nPlayers = 0;
+  for (const [m, lg] of modes) {
+    const ctx = context(XF, m, lg), tiers = {}, ok = (r) => modeOK(r[C.f], m, lg);
+    for (const [tk] of TIERS) {
+      const tot = [];
+      for (const [id, p] of Object.entries(P)) {
+        const rows = p.gl.filter((r) => ok(r) && inTier(r[C.s], tk)); if (!rows.length) continue;
+        const z = line(rows, ctx); z.id = +id; z.n = p.n; z.t = p.t; z.L = p.L; tot.push(z);
+      }
+      if (tk === "all" && m === "all" && lg === "any") nPlayers = tot.length;
+      const top = (list, f, low) => list.map((z) => [f(z), z]).filter(([v]) => v != null && isFinite(v) && (low || v > 0)).sort((a, b) => (low ? a[0] - b[0] : b[0] - a[0])).slice(0, 25).map(([v, z]) => [z.id, z.n, z.t, z.L, v, z.g]);
+      const bq = tot.filter((z) => z.pa >= MINPA), pit = tot.filter((z) => z.pg > 0), pq = pit.filter((z) => z.ip >= MINIP);
+      const q = "at least " + MINPA + " PA", qi = "at least " + MINIP + " IP";
+      tiers[tk] = {
+        hr: ["Home runs", top(tot, (z) => z.hr)], h: ["Hits", top(tot, (z) => z.h)], rbi: ["RBI", top(tot, (z) => z.rbi)],
+        b2: ["Doubles", top(tot, (z) => z.b2)], b3: ["Triples", top(tot, (z) => z.b3)], bb: ["Walks", top(tot, (z) => z.bb)],
+        avg: ["AVG", top(bq, (z) => r3(z.avg)), q], obp: ["OBP", top(bq, (z) => r3(z.obp)), q], slg: ["SLG", top(bq, (z) => r3(z.slg)), q], ops: ["OPS", top(bq, (z) => r3(z.ops)), q],
+        opsPlus: ["OPS+", top(bq, (z) => z.opsPlus), q], woba: ["wOBA", top(bq, (z) => r3(z.woba)), q], iso: ["ISO", top(bq, (z) => r3(z.iso)), q],
+        w: ["Wins", top(pit, (z) => z.pw)], ka: ["Strikeouts", top(pit, (z) => z.ka)], ip: ["Innings", top(pit, (z) => z.ip)],
+        ra9: ["RA/9", top(pq, (z) => r2(z.ra9), true), qi], ra9Plus: ["RA9+", top(pq, (z) => z.ra9Plus), qi], fip: ["FIP", top(pq, (z) => r2(z.fip), true), qi],
+        whip: ["WHIP", top(pq, (z) => r2(z.whip), true), qi], k9: ["K/9", top(pq, (z) => r2(z.k9)), qi],
+      };
     }
-    if (tk === "all") nPlayers = tot.length;
-    const top = (list, f, low) => list.map((m) => [f(m), m]).filter(([v]) => v != null && isFinite(v) && (low || v > 0)).sort((a, b) => (low ? a[0] - b[0] : b[0] - a[0])).slice(0, 25).map(([v, m]) => [m.id, m.n, m.t, m.L, v, m.g]);
-    const bq = tot.filter((m) => m.pa >= MINPA), pit = tot.filter((m) => m.pg > 0), pq = pit.filter((m) => m.ip >= MINIP);
-    const q = "at least " + MINPA + " PA", qi = "at least " + MINIP + " IP";
-    tiers[tk] = {
-      hr: ["Home runs", top(tot, (m) => m.hr)], h: ["Hits", top(tot, (m) => m.h)], rbi: ["RBI", top(tot, (m) => m.rbi)],
-      b2: ["Doubles", top(tot, (m) => m.b2)], b3: ["Triples", top(tot, (m) => m.b3)], bb: ["Walks", top(tot, (m) => m.bb)],
-      avg: ["AVG", top(bq, (m) => r3(m.avg)), q], obp: ["OBP", top(bq, (m) => r3(m.obp)), q], slg: ["SLG", top(bq, (m) => r3(m.slg)), q], ops: ["OPS", top(bq, (m) => r3(m.ops)), q],
-      opsPlus: ["OPS+", top(bq, (m) => m.opsPlus), q], woba: ["wOBA", top(bq, (m) => r3(m.woba)), q], iso: ["ISO", top(bq, (m) => r3(m.iso)), q],
-      w: ["Wins", top(pit, (m) => m.pw)], ka: ["Strikeouts", top(pit, (m) => m.ka)], ip: ["Innings", top(pit, (m) => m.ip)],
-      ra9: ["RA/9", top(pq, (m) => r2(m.ra9), true), qi], ra9Plus: ["RA9+", top(pq, (m) => m.ra9Plus), qi], fip: ["FIP", top(pq, (m) => r2(m.fip), true), qi],
-      whip: ["WHIP", top(pq, (m) => r2(m.whip), true), qi], k9: ["K/9", top(pq, (m) => r2(m.k9)), qi],
-    };
+    const sg = {}; for (const k of ["h", "hr", "rbi", "ka", "runs", "fast"]) sg[k] = singles.filter((x) => x[0] === k && x[1] > 0 && modeOK(x[5], m, lg)).sort((a, b) => b[1] - a[1]).slice(0, 10).map((x) => x.slice(1, 5));
+    writeJ(path.join(seasonDir, "leaders", m + "-" + lg + ".json"), { v: 2, cols: ["id", "n", "t", "L", "v", "g"], tiers, single: sg, games: games.filter((g) => modeOK(flagsOf(g), m, lg)).length });
   }
-  const best = (arr) => arr.sort((a, b) => b[0] - a[0]).slice(0, 10);
-  writeJ(path.join(seasonDir, "leaders.json"), { v: 1, cols: ["id", "n", "t", "L", "v", "g"], tiers,
-    single: { h: best(single.h), hr: best(single.hr), rbi: best(single.rbi), ka: best(single.ka), runs: best(single.runs), fast: best(single.fast) },
-    players: nPlayers, clubs: Object.keys(C).length, games: games.length });
-  return { players: nPlayers, clubs: Object.keys(C).length };
+  return { players: nPlayers, clubs: Object.keys(CL).length };
 }
 
 // least squares by the normal equations, Gauss-Jordan with partial pivoting
@@ -198,14 +204,17 @@ async function main() {
   // what we already have
   const byDay = {};
   if (fs.existsSync(DD)) for (const f of fs.readdirSync(DD)) if (f.endsWith(".json")) { const d = readJ(path.join(DD, f), null); if (d && Array.isArray(d.games)) byDay[f.slice(0, -5)] = d.games; }
+  for (const gs of Object.values(byDay)) for (const g of gs) { if (g.gm === undefined) g.gm = true; if (!g.k) g.k = "big"; }   // the first runs kept good matches only
   const have = new Set(Object.values(byDay).flat().map((g) => g.id));
-  const skip = new Set(readJ(path.join(SD, "skip.json"), { ids: [] }).ids);   // listed but the box score said not a good match
+  if (S.scope !== 2) { S.scope = 2; S.complete = false; }   // scope 2 (Dec 16, Slip): every game, so walk the whole season again
+  const sk = readJ(path.join(SD, "skip.json"), { ids: [] }), skip = new Set(sk.scope === 2 ? sk.ids : []);   // listed but no usable box score
   const star = {};
   let added = 0, authFail = null, listed = 0, todo = [];
   if (local) {
     for (const l of fs.readFileSync(local, "utf8").split("\n")) if (l) { const g = JSON.parse(l); if (!have.has(g.game_id)) todo.push({ g }); }
   } else {
-    try { for (const lg of [0, 1]) for (const r of (await getJSON("/season/standings?league=" + lg, true)).rows || []) if (r.star10) star[r.team_id] = +r.star10; } catch (e) { if (e.auth) authFail = e; }
+    // every club's star rating now: whole stars (star10) and tenths (stars, e.g. 85 = 8.5★)
+    for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) star[r.team_id] = { s: +r.star10 || st, s10: +r.stars || 0 }; } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
     const since = Date.parse(season.opened_at), topId = Math.max(0, ...have);
     let next = null, pages = 0, reachedOld = false;
     while (!authFail && pages < 400 && todo.length < MAX) {
@@ -214,7 +223,6 @@ async function main() {
         if (!r.finished_at) continue;
         if (Date.parse(r.finished_at) < since || (r.season_id && r.season_id !== season.season_id)) { reachedOld = true; break; }
         if (S.complete && r.game_id < topId - 400) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
-        if (r.kind === "exhibition" || r.good_match === false) continue;
         listed++;
         if (have.has(r.game_id) || skip.has(r.game_id)) continue;
         todo.push(r); if (todo.length >= MAX) break;
@@ -229,7 +237,7 @@ async function main() {
     try {
       const g = r.g || await getJSON("/games/" + r.game_id, true);
       if (g.status && g.status !== "final") continue;
-      if (g.good_match !== true || g.kind === "exhibition" || !g.rosters || !g.rosters.away || !g.rosters.home) { skip.add(g.game_id); continue; }
+      if (!g.rosters || !g.rosters.away || !g.rosters.home) { skip.add(g.game_id); continue; }
       const rec = recordOf(g, star), d = etDay(rec.at);
       (byDay[d] = byDay[d] || []).push(rec); have.add(rec.id); added++;
     } catch (e) { if (e.auth) { authFail = e; break; } }
@@ -249,7 +257,7 @@ async function main() {
   }
   // write
   for (const [d, gs] of Object.entries(byDay)) { gs.sort((a, b) => a.id - b.id); writeJ(path.join(DD, d + ".json"), { v: 1, day: d, games: gs }); }
-  writeJ(path.join(SD, "skip.json"), { v: 1, ids: [...skip].sort((a, b) => a - b) });
+  writeJ(path.join(SD, "skip.json"), { v: 1, scope: 2, ids: [...skip].sort((a, b) => a - b) });
   writeJ(path.join(OUT, "owners.json"), OW);
   const games = Object.values(byDay).flat().sort((a, b) => a.id - b.id);
   const b = build(games, SD, OW.c);

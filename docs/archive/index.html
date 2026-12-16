@@ -41,6 +41,10 @@ nav a{flex:none;color:#D5DEEE;padding:12px;font-weight:600;font-size:15px;border
 nav a:hover{text-decoration:none;color:#fff}
 nav a[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
 nav .sp{flex:1}
+.modebar{background:var(--navy2);border-top:1px solid #1E3A70}
+.modebar .tiers{max-width:1240px;margin:0 auto;padding:6px 12px;overflow-x:auto}
+.modebar .gap{flex:none;width:14px}
+.modebar button{flex:none}
 .tiers{display:flex;gap:4px;padding:6px 0}
 .tiers button{border:0;border-radius:8px;padding:6px 10px;background:transparent;color:#C5D3EC;font-size:14px;min-height:36px}
 .tiers button[aria-pressed=true]{background:var(--chalk);color:var(--navy);font-weight:700}
@@ -84,7 +88,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
 <body>
 <header>
   <div class="top">
-    <a class="brand" href="#/"><b>SmallBall Real Stats</b><span>Good on good: only evenly matched clubs count. No stat padding.</span></a>
+    <a class="brand" href="#/"><b>SmallBall Real Stats</b><span id="tagline">Good on good: only evenly matched clubs count. No stat padding.</span></a>
   </div>
   <div class="ask">
     <form id="askf" role="search">
@@ -106,9 +110,10 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
     <span class="sp"></span>
     <span class="tiers" id="tiers" aria-label="Star tier"></span>
   </div></nav>
+  <div class="modebar"><div class="tiers" id="modes" aria-label="Which games count"></div></div>
 </header>
 <main id="view"><p class="loading">Loading the box scores…</p></main>
-<footer><span>Every good-match BigLeague and ProLeague game (both clubs at the same star rating) since Season 485, read from SmallBall's box scores every 30 minutes. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
+<footer><span>Every SmallBall game since Season 485, read from the box scores every 30 minutes. Good match = both clubs at the same star rating (SmallBall's own mark); within 1★ uses each club's star rating in tenths when the robot read the game. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
 <script src="../assets/sitebar.js" defer></script>
 <script type="module" src="app.mjs"></script>
 </body>
