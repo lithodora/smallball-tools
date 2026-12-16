@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.231.0";   // filled in by the build
+  const KIT_VERSION = "1.232.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -62,6 +62,7 @@
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
+    ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages)"],
     ["sbsnch", "📺 SBSN Community Channel: an always-on SBSN page inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
@@ -3406,6 +3407,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.232.0", d: "Dec 16", k: "small", items: ["📺 <b>Community Channel nudges:</b> the 📺 Watch Together chip shows how many Club Kit fans are watching (👀), a small card slides in by the chips when someone is driving the bus, and now and then an invite to take the wheel. Never on game or trainer pages; “Not now” quiets it for the day (⚙ Settings: Community Channel nudges)."] },
     { v: "1.231.0", d: "Dec 16", k: "small", items: ["🚌 <b>Community Channel:</b> the driver’s button is now “🚌 Pick a game”: a list of live games to pick from, Hill games first, then tournament games, then every other live game. The pick goes on for everyone."] },
     { v: "1.230.0", d: "Dec 16", k: "small", items: ["👥 <b>Messages are owner to owner now:</b> all your chats with one owner (every club of theirs) are one chat. Your career record against them sits on top, and the finals between your clubs and theirs drop into the chat as you play. In the big ⤢ view, a side panel breaks the record down by club and shows your last 5 games. When either of you has more than one club, pick which clubs a message is from and to."] },
     { v: "1.229.0", d: "Dec 16", k: "small", items: ["✉️ <b>Messages: easier to pick who to write to.</b> ✉️ New now lists your recent opponents and the clubs you play most, and you can type an owner's name or a club ID to find anyone. Open chats show just the owner's name."] },
@@ -4062,7 +4064,7 @@
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge"], POP = { k: "" };
   function popTurn(k, live) {
     if (POP_IDS.some((id) => document.getElementById(id))) return false;
     if (POP.k && POP.k !== k && !live) return false;
@@ -12290,6 +12292,68 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
+  // 📣 Community Channel nudges (Slip, Dec 16: "some sort of nudge for folks to check out the community channel? Especially if
+  // someone is here and driving the bus" + "a slide in promo every now and then even when no one is driving the bus"):
+  // every 2 min while a SmallBall tab is in view (never on game or trainer pages) the kit peeks at the room (count + driver,
+  // without joining it). 👀 N goes on the Watch Together chip; a card slides in by the bottom chips when someone is driving
+  // (at most every 2 h), or an invite to take the wheel (at most every 8 h). "Not now" = nothing more today. Computers only.
+  const CHN = { n: 0, drv: null, at: 0, busy: false }, CHN_DRV_GAP = 2 * 3600e3, CHN_PROMO_GAP = 8 * 3600e3;
+  const chnDay = () => new Date().toDateString();
+  const chnLS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, String(v)); } catch (_) {} return ""; };
+  const chnHere = () => !MOBILE && on("chnudge") && on("sbsnch") && location.pathname.indexOf("/training") !== 0;
+  function chnChip() {
+    document.querySelectorAll("[data-chch]").forEach((a) => { let b = a.querySelector("[data-chn]");
+      if (CHN.n > 0 && chnHere()) { if (!b) { b = document.createElement("b"); b.dataset.chn = "1"; b.style.cssText = "margin-left:6px;background:rgba(0,0,0,.28);border-radius:999px;padding:1px 7px;font-size:12px;font-weight:800"; a.appendChild(b); }
+        const t = "👀 " + CHN.n; if (b.textContent !== t) b.textContent = t; a.title = CHN.n + " Club Kit fan" + (CHN.n === 1 ? " is" : "s are") + " watching the SBSN Community Channel together" + (CHN.drv ? " · 🚌 " + (CHN.drv.name || "a fan") + " is driving" : ""); }
+      else if (b) b.remove(); });
+  }
+  async function chnPoll() {
+    if (!chnHere() || document.hidden || CHN.busy || Date.now() - CHN.at < 120000) return;
+    CHN.busy = true; CHN.at = Date.now();
+    try { const j = await fetch(CH_ROOM + "?peek=1", { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (j && typeof j === "object") { CHN.n = Number(j.n) || 0; CHN.drv = j.driver && CHN.n > 0 ? j.driver : null; chnChip(); await chnMaybe(); } }
+    finally { CHN.busy = false; }
+  }
+  async function chnMaybe() {
+    if (/^#\/sbsn/.test(location.hash) || document.getElementById("sbx-chcorner") || (on("sbsn") && SBSN.live) || innerWidth < 760) return;
+    if (chnLS("sbx-chn-off") === chnDay()) return;
+    const now = Date.now(), drv = !!CHN.drv, last = Number(chnLS(drv ? "sbx-chn-drv" : "sbx-chn-promo")) || 0;
+    if (now - last < (drv ? CHN_DRV_GAP : CHN_PROMO_GAP) || now - (Number(chnLS("sbx-chn-any")) || 0) < 30 * 60000) return;
+    if (!popTurn("chn", drv)) return;
+    const k = await fetch(CH_BOT, { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null), pk = k && k.pick;
+    const live = !!(pk && pk.id && pk.live && Number(pk.until) > Date.now() + 3 * 60000);
+    if (drv && !live && !(pk && pk.id && Number(pk.until) > Date.now())) return;
+    chnLS(drv ? "sbx-chn-drv" : "sbx-chn-promo", now); chnLS("sbx-chn-any", now); chnShow(drv, pk && pk.id && Number(pk.until) > Date.now() ? pk : null);
+  }
+  function chnShow(drv, pk) {
+    if (document.getElementById("sbx-chnudge")) return;
+    const tag = pk ? String(pk.tag || "").replace(/^⏭\s*/, "") : "", game = pk ? (tag ? tag + ": " : "") + (pk.away || "") + " at " + (pk.home || "") : "";
+    const fans = CHN.n + " Club Kit fan" + (CHN.n === 1 ? "" : "s") + " watching together";
+    const box = document.createElement("div"); box.id = "sbx-chnudge"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "SBSN Community Channel");
+    box.innerHTML = "<style>#sbx-chnudge{position:fixed;right:14px;bottom:64px;z-index:2147483400;width:330px;background:#0f1b33;color:#e2e8f0;border:1px solid #14b8a6;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:13px/1.35 system-ui,sans-serif;animation:sbxChnIn .45s cubic-bezier(.2,.9,.3,1.2)}" +
+      "@keyframes sbxChnIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}#sbx-chnudge.out{transition:transform .35s,opacity .35s;transform:translateX(120%);opacity:0}" +
+      "#sbx-chnudge .h{display:flex;align-items:center;gap:6px;font:900 12px/1.2 system-ui,sans-serif;color:#5eead4;letter-spacing:.04em}#sbx-chnudge .h i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}" +
+      "#sbx-chnudge .x{all:unset;cursor:pointer;margin-left:auto;color:#94a3b8;padding:0 2px}#sbx-chnudge .g{margin:8px 0 2px;font-weight:800;font-size:15px;color:#fff}#sbx-chnudge .s{color:#94a3b8;font-size:12px}" +
+      "#sbx-chnudge .d{margin-top:8px;display:inline-block;background:#fbbf24;color:#1a1200;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px}" +
+      "#sbx-chnudge .b{display:flex;gap:8px;margin-top:12px}#sbx-chnudge .b button{all:unset;cursor:pointer;border-radius:999px;padding:8px 14px;font-weight:800}#sbx-chnudge .b .go{background:#14857a;color:#fff}#sbx-chnudge .b .go:hover{filter:brightness(1.15)}#sbx-chnudge .b .no{color:#94a3b8}</style>" +
+      (drv
+        ? '<div class="h"><i></i>📺 SBSN COMMUNITY CHANNEL · LIVE NOW<button type="button" class="x" data-chnx aria-label="Close">✕</button></div>' + (game ? '<div class="g">' + esc(game) + "</div>" : '<div class="g">Watch SmallBall together</div>') + '<div class="s">' + esc(fans) + "</div>" +
+          '<span class="d">🚌 ' + esc((CHN.drv && CHN.drv.name) || "A fan") + " is driving the bus</span>" + '<div class="b"><button type="button" class="go" data-chngo>▶ Hop on</button><button type="button" class="no" data-chnno>Not now</button></div>'
+        : '<div class="h"><i></i>📺 SBSN COMMUNITY CHANNEL<button type="button" class="x" data-chnx aria-label="Close">✕</button></div><div class="g">Watch SmallBall together</div>' +
+          '<div class="s">One game for every Club Kit fan at the same time, with chat, crowd reactions and the radio.' + (game ? " On now: " + esc(game) + "." : "") + "</div>" +
+          '<span class="d">🚌 Nobody\u2019s driving the bus yet: take the wheel and pick the games</span>' + '<div class="b"><button type="button" class="go" data-chngo>▶ Take the wheel</button><button type="button" class="no" data-chnno>Not now</button></div>');
+    document.body.appendChild(box);
+    let hold = false; box.addEventListener("mouseenter", () => { hold = true; });
+    const close = () => { box.classList.add("out"); setTimeout(() => box.remove(), 400); };
+    setTimeout(() => { if (!hold && box.isConnected) close(); }, 25000);
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("[data-chngo]")) { box.remove(); location.hash = "#/sbsn"; }
+      else if (e.target.closest("[data-chnno]")) { chnLS("sbx-chn-off", chnDay()); close(); }
+      else if (e.target.closest("[data-chnx]")) close(); });
+  }
+  setTimeout(() => { try { chnPoll(); } catch (_) {} }, 15000);
+  setInterval(() => { try { chnPoll(); chnChip(); } catch (_) {} }, 10000);
+  addEventListener("hashchange", () => { if (/^#\/sbsn/.test(location.hash)) document.getElementById("sbx-chnudge")?.remove(); });
   // 📺 The SBSN Community Channel chip at the front of the bottom chips (a tab in the phone's bottom bar), whenever SBSN
   // isn't live on Twitch (then the red LIVE chip opens the channel instead). Slip, Dec 14: "needs to be in a more obvious spot".
   function chChip(pill, mob) {

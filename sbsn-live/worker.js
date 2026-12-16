@@ -103,6 +103,10 @@ export class SbsnLive extends DurableObject {
     const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
     if (req.method === 'GET') {
       const v = url.searchParams.get('v') || '';
+      if (url.searchParams.get('peek') === '1') {   // 📣 the kit's nudge outside the channel: how many are watching and who drives, without joining the room
+        const o = this.roomOut(0, null), d = o.driver || null;
+        return J({ n: o.n || 0, driver: d ? { name: d.name || '' } : null }, 200);
+      }
       if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) {
         this.seen.set(v, now);   // 👀 who's watching: the name the kit sends (its SmallBall owner name), or none = "a fan"
         const nm = String(url.searchParams.get('nm') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
