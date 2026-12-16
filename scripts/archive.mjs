@@ -1,4 +1,4 @@
-// 📚 SmallBall Real Stats robot (smallball.club/archive/): keeps EVERY finished SmallBall game from Season 485 on
+// 📚 SmallBall Real Stats robot (smallball.club/realstats/): keeps EVERY finished SmallBall game from Season 485 on
 // (BigLeague, Pro League and exhibitions), with each game's box score, flagged so the website can count only
 // good matches (SmallBall's own good_match flag: same star rating), clubs within 1 star (by tenths, star rating
 // when the robot read the game), or Pro League games. Slip's asks, Dec 16 2026.
@@ -8,7 +8,7 @@
 // What it NEVER saves: skills, mood, fit or anything else from the roster cards (Slip's private research).
 // Only card.name and card.leftHanded are read from the cards.
 //
-// Files (docs/archive/):
+// Files (docs/realstats/):
 //   index.json                         seasons kept, parks, when updated
 //   owners.json                        club id -> owner name as shown (first-name rule), club name
 //   <season>/days/<YYYY-MM-DD>.json    every game of that Eastern day (the raw record; never rewritten once the day is old)
@@ -21,14 +21,14 @@
 // Runs in GitHub Actions (.github/workflows/archive.yml) every 30 minutes. Read-only on SmallBall: the game list
 // is public; a box score needs the logged-in SB_COOKIE (same secret as Player leaders). Goes slow, capped per run;
 // the first runs of a season backfill the games already played.
-//   node scripts/archive.mjs [--out docs/archive] [--max 700] [--pause 350] [--from-ndjson file]   (--from-ndjson: local test only)
+//   node scripts/archive.mjs [--out docs/realstats] [--max 700] [--pause 350] [--from-ndjson file]   (--from-ndjson: local test only)
 import fs from "fs";
 import path from "path";
-import { context, line, TIERS, inTier, GL, C, MATCH, LEAGUE, modeOK } from "../docs/archive/stats.mjs";
+import { context, line, TIERS, inTier, GL, C, MATCH, LEAGUE, modeOK } from "../docs/realstats/stats.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
-const OUT = arg("out", "docs/archive");
+const OUT = arg("out", "docs/realstats");
 const MAX = Number(arg("max", 700));
 const PAUSE = Number(arg("pause", 350));
 const FIRST = 485;   // the archive starts with Season 485 (the season after the Nov 2026 reboot's first full one)
@@ -80,7 +80,7 @@ export function recordOf(g, star) {
   return { id: g.game_id, at: g.finished_at, k: String(g.kind || ""), gm: g.good_match === true, inn: num(R.innings) || 9, pk: g.park_id ?? null, f, a: side("away"), h: side("home") };
 }
 
-// Which games count: flags f on every game (see MATCH in docs/archive/stats.mjs).
+// Which games count: flags f on every game (see MATCH in docs/realstats/stats.mjs).
 // 1 = good match (SmallBall's flag), 2 = Pro League, 4 = clubs within 1 star (by tenths), 8 = exhibition.
 export function flagsOf(g) {
   let f = 0; if (g.gm) f |= 1 | 4; if (g.k === "pro") f |= 2; if (g.k === "exhibition") f |= 8;
@@ -193,11 +193,11 @@ function fitLS(rows) {
 
 // ☀ Real Stats tidbits for the Morning Round-Up (Slip, Dec 16: "start folding some of these findings into the morning round up").
 // Facts only, no "because": what happened yesterday (Eastern) in good matches, plus one season fact that rotates by day.
-// Clubs show as owner · #id (Slip's owner-name rule). Written to docs/archive/tidbits.json; Tournament Central reads it.
+// Clubs show as owner · #id (Slip's owner-name rule). Written to docs/realstats/tidbits.json; Tournament Central reads it.
 export function tidbits(games, owners, parks) {
   const G = games.filter((g) => g.gm), who = (t) => ((owners[t] && owners[t].o) || "Club") + " · #" + t;
   const yd = etDay(new Date(Date.now() - 864e5).toISOString()), Y = G.filter((g) => etDay(g.at) === yd), out = { v: 1, day: yd, yesterday: [], season: null, games: Y.length };
-  const pk = (id) => parks[id] || "Park " + id, url = (id) => "https://smallball.club/archive/#/g/" + id;
+  const pk = (id) => parks[id] || "Park " + id, url = (id) => "https://smallball.club/realstats/#/g/" + id;
   if (Y.length) {
     const w = Y.reduce((a, g) => (g.a.r + g.h.r > a.a.r + a.h.r ? g : a));
     out.yesterday.push({ k: "🔥 Wildest game", h: `${who(w.a.t)} ${w.a.r}, ${who(w.h.t)} ${w.h.r}`, d: `${w.a.r + w.h.r} runs at ${pk(w.pk)}${w.inn > 9 ? " in " + w.inn + " innings" : ""}.`, u: url(w.id) });
@@ -206,7 +206,7 @@ export function tidbits(games, owners, parks) {
     const ex = Y.filter((g) => g.inn > 9).sort((a, b) => b.inn - a.inn)[0];
     if (ex) out.yesterday.push({ k: "⏱ Longest game", h: `${ex.inn} innings`, d: `${who(ex.a.t)} ${ex.a.r}, ${who(ex.h.t)} ${ex.h.r}.`, u: url(ex.id) });
     const one = Y.filter((g) => Math.abs(g.a.r - g.h.r) === 1).length;
-    out.yesterday.push({ k: "📏 By the numbers", h: `${Y.length} good matches`, d: `${one} decided by one run, ${(Y.reduce((t, g) => t + g.a.r + g.h.r, 0) / Y.length).toFixed(1)} runs a game.`, u: "https://smallball.club/archive/" });
+    out.yesterday.push({ k: "📏 By the numbers", h: `${Y.length} good matches`, d: `${one} decided by one run, ${(Y.reduce((t, g) => t + g.a.r + g.h.r, 0) / Y.length).toFixed(1)} runs a game.`, u: "https://smallball.club/realstats/" });
   }
   if (G.length >= 200) {
     const n = G.length, F = [], sum = (f) => G.reduce((t, g) => t + f(g), 0), bats = (f) => G.reduce((t, g) => t + [g.a, g.h].reduce((u, s) => u + s.b.reduce((v, b) => v + f(b), 0), 0), 0);
@@ -217,14 +217,14 @@ export function tidbits(games, owners, parks) {
     F.push({ k: "😬 Nerd stat", h: "One run or a beatdown", d: `${Math.round(100 * one / n)}% of good matches are decided by one run, and ${Math.round(100 * blow / n)}% by 10 or more.` });
     const byP = {}; for (const g of G) { const x = byP[g.pk] = byP[g.pk] || [0, 0]; x[0]++; x[1] += g.a.r + g.h.r; }
     const P = Object.entries(byP).filter(([, x]) => x[0] >= 30).map(([p, x]) => [p, x[1] / x[0], x[0]]).sort((a, b) => b[1] - a[1]);
-    if (P.length >= 2) F.push({ k: "🏟 Nerd stat", h: `${pk(P[0][0])} plays biggest`, d: `${P[0][1].toFixed(1)} runs a game there this season so far, vs ${P[P.length - 1][1].toFixed(1)} at ${pk(P[P.length - 1][0])}, the stingiest park.`, u: "https://smallball.club/archive/#/parks" });
+    if (P.length >= 2) F.push({ k: "🏟 Nerd stat", h: `${pk(P[0][0])} plays biggest`, d: `${P[0][1].toFixed(1)} runs a game there this season so far, vs ${P[P.length - 1][1].toFixed(1)} at ${pk(P[P.length - 1][0])}, the stingiest park.`, u: "https://smallball.club/realstats/#/parks" });
     const e = {}; for (const g of G) for (const s of [g.a, g.h]) for (const b of s.b) { const x = e[b[2]] = e[b[2]] || [0, 0]; x[0] += b[14]; x[1]++; }
     const E = Object.entries(e).filter(([, x]) => x[1] > 100).map(([p, x]) => [p, x[0] / x[1]]).sort((a, b) => b[1] - a[1]);
     if (E.length > 2) F.push({ k: "🧤 Nerd stat", h: `${E[0][0]} is where the errors happen`, d: `${E[0][0]} averages ${E[0][1].toFixed(2)} errors a game, ${E[1][0]} ${E[1][1].toFixed(2)}. ${E[E.length - 1][0]}: ${E[E.length - 1][1].toFixed(2)}.` });
     const so = sum((g) => (g.a.r === 0 ? 1 : 0) + (g.h.r === 0 ? 1 : 0));
     F.push({ k: "🧱 Nerd stat", h: `${(100 * so / (2 * n)).toFixed(1)}% shutouts`, d: `Clubs got blanked ${so.toLocaleString("en-US")} times in ${n.toLocaleString("en-US")} good matches this season so far.` });
     const di = Math.floor(Date.parse(yd + "T12:00:00Z") / 864e5);
-    out.season = Object.assign({ u: "https://smallball.club/archive/" }, F[di % F.length]);
+    out.season = Object.assign({ u: "https://smallball.club/realstats/" }, F[di % F.length]);
     out.season.n = n;
   }
   return out;
@@ -307,7 +307,7 @@ async function main() {
   if (S.complete) S.listed = Math.max(S.listed || 0, games.length + skip.size);
   S.players = b.players; S.clubs = b.clubs; S.days = Object.keys(byDay).sort();
   S.dayIds = S.days.map((d) => byDay[d][0] ? byDay[d][0].id : 0);   // first game id of each day, to find a game's day file
-  // 🏛 All time (Slip, Dec 16): every season's games in one set, same files as a season, in docs/archive/all/.
+  // 🏛 All time (Slip, Dec 16): every season's games in one set, same files as a season, in docs/realstats/all/.
   // With one season the page just uses that season's folder (no copy), so all/ starts once a second season exists.
   const seasonDirs = index.seasons.map((x) => path.join(OUT, String(x.n))).filter((d) => fs.existsSync(path.join(d, "days")));
   if (seasonDirs.length > 1) {

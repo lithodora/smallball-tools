@@ -1,4 +1,4 @@
-// 📚 SmallBall Real Stats: the stat formulas, shared by the website (docs/archive/) and the robot
+// 📚 SmallBall Real Stats: the stat formulas, shared by the website (docs/realstats/) and the robot
 // (scripts/archive.mjs; ES module, .mjs so Node runs it too), so a number on a leader board and on a player page are always worked out the same way.
 // Everything here uses only box-score numbers (never skills).
 //
@@ -101,16 +101,57 @@ export const fmt2 = (v) => (v == null || !isFinite(v) ? "—" : v.toFixed(2));
 export const pct = (v) => (v == null || !isFinite(v) ? "—" : (100 * v).toFixed(1) + "%");
 export const ipFmt = (v) => (v == null ? "—" : String(Math.round(v)));
 
-// plain-words meaning of each stat (hover titles and the glossary)
+// plain-words meaning of each stat: tap-to-explain on the page, hover titles, and the Glossary (Slip, Dec 16:
+// "I'm a baseball nerd noobie and don't know the words and initials"). Each one: the name spelled out, what it
+// counts, and which way is good. GLOSS_GROUPS orders them on the Glossary page.
 export const GLOSS = {
-  AVG: "Batting average: hits per at-bat.", OBP: "On-base %: times on base (hits + walks) per plate appearance.",
-  SLG: "Slugging: total bases per at-bat.", OPS: "OBP + SLG.", "OPS+": "OPS compared with the average at his star tier and parks. 100 = average, 120 = 20% better.",
-  ISO: "Isolated power: SLG minus AVG. Extra bases per at-bat.", BABIP: "Batting average on balls in play (no homers, no strikeouts). Very high or low often means luck.",
-  "K%": "Strikeouts per plate appearance.", "BB%": "Walks per plate appearance.", wOBA: "Real wOBA: each way of reaching base valued by how many runs it is worth in SmallBall good matches, on the OBP scale.",
-  "RA/9": "Runs allowed per 9 innings (SmallBall box scores don't mark earned runs).", "RA9+": "RA/9 compared with the average at his tier and parks. 100 = average, higher is better.",
-  FIP: "Real FIP: runs per 9 judged only on homers, walks and strikeouts (what the pitcher controls), on the RA/9 scale.",
-  WHIP: "Walks + hits allowed per inning.", "K/9": "Strikeouts per 9 innings.", "BB/9": "Walks per 9 innings.", "K-BB%": "Strikeouts minus walks, per batter faced.",
-  RF: "Range factor: putouts + assists per game.", "FLD%": "Fielding %: plays made without an error.",
-  "Pyth": "Pythagorean record: the record the runs scored and allowed say a club should have.", "Luck": "Wins above (or below) the Pythagorean record.",
-  "PF": "Park factor: runs (or homers) at this park compared with the same star tiers elsewhere. 100 = neutral.",
+  // the basics
+  G: "Games played.", GS: "Games started (as the pitcher).", Pos: "Position on the field: P pitcher, C catcher, 1B first base, 2B second base, 3B third base, SS shortstop, LF/CF/RF left, center and right field.",
+  Spot: "Batting order spot: 1 bats first, 9 bats last.", Inn: "Innings the game lasted (more than 9 means extra innings).", R: "Runs.", "★": "The club's star rating (SmallBall's 1–10 club level).",
+  L: "Bats left-handed. Lefties and righties often hit differently, so Real Stats shows them apart.",
+  // batting counts
+  PA: "Plate appearances: every time a batter comes up, whatever happens.", AB: "At-bats: plate appearances that don't count walks (a walk isn't an at-bat).",
+  H: "Hits.", "2B": "Doubles: hits where the batter reaches second base.", "3B": "Triples: hits where the batter reaches third base.", HR: "Home runs.",
+  RBI: "Runs batted in: runs that scored because of this batter's hit, walk or out.", BB: "Walks (\u201Cbase on balls\u201D): four balls, the batter goes to first.", K: "Strikeouts.",
+  // batting rates
+  AVG: "Batting average: hits ÷ at-bats. .300 means 3 hits every 10 at-bats. Higher is better.",
+  OBP: "On-base percentage: how often a batter gets on base by a hit or a walk. Higher is better.",
+  SLG: "Slugging: bases per at-bat (single 1, double 2, triple 3, homer 4), so it rewards power. Higher is better.",
+  OPS: "On-base plus slugging (OBP + SLG): one quick number for a hitter. Higher is better.",
+  "OPS+": "OPS compared with other hitters at the same star tier and parks. 100 = average, 120 = 20% better, 80 = 20% worse. The fairest way to compare hitters.",
+  ISO: "Isolated power: slugging minus average, so only the extra bases from doubles, triples and homers. Higher = more power.",
+  BABIP: "Batting average on balls in play: average leaving out homers and strikeouts. A very high or low number often swings back toward normal.",
+  wOBA: "Weighted on-base average: like OBP, but each way of reaching base counts by how many runs it's worth in SmallBall (a homer counts far more than a walk). Higher is better.",
+  "K%": "Strikeout rate: strikeouts per plate appearance. For a batter lower is better; for a pitcher higher is better.",
+  "BB%": "Walk rate: walks per plate appearance. For a batter higher is better; for a pitcher lower is better.",
+  "HR/100": "Home runs per 100 at-bats.", "HR per PA": "Home runs per plate appearance.",
+  "Lefty OPS": "OPS of left-handed batters.", "Righty OPS": "OPS of right-handed batters.",
+  // pitching
+  W: "Wins.", "W-L": "Win-loss record.", IP: "Innings pitched: 3 outs = 1 inning.", "K (P)": "Strikeouts by the pitcher.",
+  "RA/9": "Runs allowed per 9 innings (a full game). Lower is better. SmallBall box scores don't mark earned runs, so this counts every run.",
+  "RA9+": "RA/9 compared with other pitchers at the same star tier and parks. 100 = average, higher is better (120 = allows 20% fewer runs).",
+  FIP: "Fielding-independent pitching: runs per 9 innings judged only on homers, walks and strikeouts, the things a pitcher controls without his fielders. Same scale as RA/9; lower is better.",
+  WHIP: "Walks + hits per inning pitched: how many batters reach base against him each inning. Lower is better.",
+  "K/9": "Strikeouts per 9 innings. Higher is better.", "BB/9": "Walks per 9 innings. Lower is better.",
+  "K-BB%": "Strikeout rate minus walk rate for a pitcher. Higher is better.",
+  // fielding
+  PO: "Putouts: outs a fielder made himself (a catch, or stepping on the base / tagging the runner).",
+  A: "Assists: throws that helped get an out.", E: "Errors: plays a fielder should have made but didn't.", DP: "Double plays: two outs on one play.",
+  RF: "Range factor: putouts + assists per game, how many plays a fielder makes. Higher = more plays.",
+  "FLD%": "Fielding percentage: plays made without an error. Higher is better.",
+  // clubs and parks
+  "W%": "Winning percentage: wins ÷ games.", "Home W%": "How often the home club wins.",
+  "Runs/G": "Runs a game, both clubs added together.", "RS/G": "Runs scored a game.", "RA/G": "Runs allowed a game.", "HR/G": "Home runs a game.",
+  Pyth: "Pythagorean record: the record a club's runs scored and allowed say it should have.",
+  Luck: "Wins above (+) or below (−) the Pythagorean record. Usually close games going one way.",
+  PF: "Park factor: runs at this park compared with the same star tiers at other parks. 100 = normal, 150 = 50% more runs, 70 = 30% fewer.",
+  "HR PF": "Park factor for home runs: 100 = normal, 300 = three times the homers.",
 };
+export const GLOSS_GROUPS = [
+  ["The basics", ["G", "GS", "PA", "AB", "Pos", "Spot", "Inn", "R", "★", "L"]],
+  ["Batting counts", ["H", "2B", "3B", "HR", "RBI", "BB", "K"]],
+  ["Batting rates", ["AVG", "OBP", "SLG", "OPS", "OPS+", "ISO", "BABIP", "wOBA", "K%", "BB%", "HR/100", "HR per PA", "Lefty OPS", "Righty OPS"]],
+  ["Pitching", ["W", "W-L", "IP", "K (P)", "RA/9", "RA9+", "FIP", "WHIP", "K/9", "BB/9", "K-BB%"]],
+  ["Fielding", ["PO", "A", "E", "DP", "RF", "FLD%"]],
+  ["Clubs and parks", ["W%", "Home W%", "Runs/G", "RS/G", "RA/G", "HR/G", "Pyth", "Luck", "PF", "HR PF"]],
+];

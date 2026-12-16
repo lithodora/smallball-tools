@@ -1,7 +1,7 @@
-// 📚 SmallBall Real Stats page (smallball.club/archive/). Reads the files the Real Stats robot (scripts/archive.mjs)
+// 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
 // #/g/<game> · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
-import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, MATCH, LEAGUE, modeOK } from "./stats.mjs";
+import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK } from "./stats.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
@@ -69,7 +69,7 @@ function paintTiers() {
   md.innerHTML = MATCH.map(([k, l, t]) => `<button type="button" data-m="${k}" title="${esc(t)}" aria-pressed="${k === match}">${l}</button>`).join("");
   lg.innerHTML = LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${k === "any" ? "All" : "Pro League"}</button>`).join("");
   const mt = (MATCH.find((m) => m[0] === match) || MATCH[0])[2];
-  $("#fnote").innerHTML = `Counting: <b>${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</b> · <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these.`;
+  $("#fnote").innerHTML = `Counting: <b>${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</b> · <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these. Tap a stat name with a dotted underline for what it means.`;
   paintRead();
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   se.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => { set("rs-season", b.dataset.s); await useSeason(b.dataset.s); route(); }));
@@ -150,7 +150,7 @@ const fmtV = (key, v) => (["avg", "obp", "slg", "ops", "woba", "iso"].includes(k
 async function leaders() {
   const L = await J(LF()); const lt = (L && L.tiers && L.tiers[tier]) || {};
   const groups = [["Hitting", ["opsPlus", "woba", "ops", "avg", "obp", "slg", "iso", "hr", "h", "rbi", "b2", "b3", "bb"]], ["Pitching", ["ra9Plus", "fip", "ra9", "whip", "k9", "w", "ka", "ip"]]];
-  view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()} · stats at a tier count only the games played at that tier. Hover a stat name for what it means.</p></div></section>
+  view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()} · stats at a tier count only the games played at that tier. Tap a stat name for what it means.</p></div></section>
   ${groups.map(([gname, keys]) => `<h2>${gname}</h2><section class="grid">${keys.filter((k) => lt[k]).map((k) => { const l = lt[k]; return `<div class="card"><h3 title="${esc(GLOSS[l[0]] || "")}">${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 10).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])} <span class="who">#${r[2]}</span></td><td class="muted">${r[5]} G</td><td class="hi">${fmtV(k, r[4])}</td></tr>`).join("")}</tbody></table></div></div>`; }).join("")}</section>`).join("")}`;
 }
 
@@ -330,7 +330,7 @@ async function drawCard(c) {
   if (small) { x.fillStyle = "#F2B84B"; x.font = "600 18px Inter, sans-serif"; x.fillText("⚠ = small sample (under 500 PA or 30 games): read with care", 60, H - 126); }
   x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(60, H - 86, W - 120, 2);
   x.fillStyle = "#F6F3EA"; x.font = "900 30px Archivo, sans-serif"; x.fillText("SmallBall Real Stats", 60, H - 40);
-  x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/archive"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
+  x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/realstats"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
   return cv;
 }
 // Slip, Dec 16: "Need to give sample size for everything when we share. And any other relevant info."
@@ -375,6 +375,31 @@ function cardFromBox(box) {
     return c; }
   c.lines = [...box.querySelectorAll("p")].map(txt).filter(Boolean).slice(0, 4); return c;
 }
+// ❓ Tap any stat name for what it means (Slip, Dec 16: "I'm a baseball nerd noobie and don't know the words and
+// initials"). Works by tap on phones, where hover titles don't. Stat names in table headers, the big numbers and
+// leader boxes get a dotted underline; the bubble links to the Glossary.
+const GL_ALIAS = { "Pythagorean record": "Pyth", "park factor, runs": "PF", "park factor, homers": "HR PF", "league AVG": "AVG", "strikeouts": "K", "innings": "IP", "homers a game": "HR/G", "runs a game": "Runs/G", "home clubs win": "Home W%" };
+const glKey = (el) => { const t = (el.textContent || "").trim(); return GLOSS[t] ? t : GL_ALIAS[t] || (el.classList.contains("lh") ? "L" : null); };
+function markHelp(root) {
+  root.querySelectorAll("th, .kpi span, .card > h3, .lh").forEach((el) => {
+    if (el.dataset.g !== undefined) return; const k = glKey(el); el.dataset.g = k || "";
+    if (!k) return; el.classList.add("gl"); el.tabIndex = 0; el.setAttribute("role", "button"); el.removeAttribute("title"); el.setAttribute("aria-label", el.textContent.trim() + ": what it means");
+  });
+}
+function showHelp(el) {
+  const k = el.dataset.g; let pop = $("#gpop");
+  if (!pop) { pop = document.createElement("div"); pop.id = "gpop"; pop.setAttribute("role", "dialog"); document.body.appendChild(pop); }
+  if (pop.dataset.for === k && !pop.hidden) { pop.hidden = true; return; }
+  pop.dataset.for = k; pop.innerHTML = `<b>${esc(k)}</b><p>${esc(GLOSS[k])}</p><a href="#/glossary">Every stat explained →</a>`; pop.hidden = false;
+  const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 24); pop.style.width = w + "px";
+  pop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+  const below = r.bottom + 8 + pop.offsetHeight < innerHeight; pop.style.top = scrollY + (below ? r.bottom + 8 : Math.max(8, r.top - pop.offsetHeight - 8)) + "px"; pop.style.left = scrollX + parseFloat(pop.style.left) + "px";
+}
+const hideHelp = () => { const p = $("#gpop"); if (p) p.hidden = true; };
+document.addEventListener("click", (e) => { const el = e.target.closest && e.target.closest(".gl"); if (el) { e.preventDefault(); e.stopPropagation(); showHelp(el); return; } if (!e.target.closest || !e.target.closest("#gpop")) hideHelp(); }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideHelp(); else if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("gl")) { e.preventDefault(); showHelp(e.target); } });
+addEventListener("hashchange", hideHelp);
+new MutationObserver(() => markHelp(view)).observe(view, { childList: true, subtree: true });
 function addShareIcons() {
   view.querySelectorAll(".ans, .card").forEach((box) => {
     if (box.querySelector(":scope > .mini-share") || !box.querySelector("h2, h3") || box.closest(".sharedlg")) return;
@@ -398,8 +423,11 @@ async function records() {
 }
 
 async function glossary() {
-  view.innerHTML = `<section class="hero"><div><h1>Glossary</h1><p class="sub">What every stat means, in plain words.</p></div></section><section class="card"><div class="scroll"><table><tbody>${Object.entries(GLOSS).map(([k, v]) => `<tr><td class="l"><b>${esc(k)}</b></td><td class="l" style="white-space:normal">${esc(v)}</td></tr>`).join("")}</tbody></table></div>
-  <p class="sub">Pick which games count at the top: good matches (both clubs at the same star rating, as SmallBall marks them; the default), Good matches+ (good matches plus clubs within 1★, star ratings in tenths, e.g. 8.5★ vs 7.5★, as the robot read them), or all games, and Pro League only. Box scores don't record stolen bases, runs scored per batter, earned runs or where a ball was hit, so those aren't here. Real wOBA's run values this season: single ${X.lw ? X.lw.b1 : "—"}, double ${X.lw ? X.lw.b2 : "—"}, triple ${X.lw ? X.lw.b3 : "—"}, home run ${X.lw ? X.lw.hr : "—"}, walk ${X.lw ? X.lw.bb : "—"} runs.</p></section>`;
+  const sec = ([g, keys]) => `<section class="card"><h2>${esc(g)}</h2><dl class="gloss">${keys.map((k) => `<div><dt>${esc(k)}</dt><dd>${esc(GLOSS[k])}</dd></div>`).join("")}</dl></section>`;
+  view.innerHTML = `<section class="hero"><div><h1>What the stats mean</h1><p class="sub">Every stat on Real Stats in plain words. Anywhere on the site, tap a stat name with a dotted underline to see what it means.</p></div></section>
+  <section class="card"><h2>New to baseball stats? Start here</h2><dl class="gloss"><div><dt>Hitters</dt><dd>Look at <b>OPS+</b> first: 100 is average for his star tier and parks, above 100 is better. Then <b>AVG</b> (how often he gets a hit), <b>HR</b> (home runs) and <b>RBI</b> (runs he drove in).</dd></div><div><dt>Pitchers</dt><dd>Look at <b>RA9+</b> first: 100 is average, above 100 is better. <b>RA/9</b> is the runs he allows in a full game (lower is better).</dd></div><div><dt>Parks</dt><dd><b>PF</b> (park factor): 100 is a normal park, above 100 gives up more runs, below 100 fewer.</dd></div><div><dt>Lefties</dt><dd>An <span class="lh">L</span> next to a name means he bats left-handed.</dd></div><div><dt>The "+" stats</dt><dd>OPS+ and RA9+ compare a player with others at the same star tier and parks, so an 8★ hitter isn't flattered by playing 5★ clubs. That's the "no stat padding" part.</dd></div></dl></section>
+  <div class="glgrid">${GLOSS_GROUPS.map(sec).join("")}</div>
+  <section class="card"><h2>Which games count</h2><p>Pick at the top: Good matches (both clubs at the same star rating, as SmallBall marks them; the default), Good matches+ (good matches plus clubs within 1★, star ratings in tenths, e.g. 8.5★ vs 7.5★), or All games, and Pro League only. Box scores don't record stolen bases, runs scored per batter, earned runs or where a ball was hit, so those aren't here.</p><p class="sub">wOBA's run values this season: single ${X.lw ? X.lw.b1 : "—"}, double ${X.lw ? X.lw.b2 : "—"}, triple ${X.lw ? X.lw.b3 : "—"}, home run ${X.lw ? X.lw.hr : "—"}, walk ${X.lw ? X.lw.bb : "—"} runs.</p></section>`;
 }
 
 // ---------- names (search) ----------
