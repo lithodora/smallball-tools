@@ -2,19 +2,23 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.226.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.226.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.226.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.226.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.227.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.227.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.227.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.227.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.88 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 16, 2026 (Club Kit 1.227.0 · Tournament Central 3.88 · Hold the Hill 4.14)
+- 📦 **Send everything from a club** (Club Kit 1.227.0): 🎟 Ticket inventory → 🧢 By club → open a club → 📦 Send everything gifts or donates every ticket on that club, every kind, behind the usual two confirms.
+- 🏦 **The Prize Vault moved to club 1552, SmallBall.club Prize Vault** (Club Kit 1.227.0 · Tournament Central 3.88). 🏦 Donate in the Club Kit, the Prize Vault page and the Discord panel now point there; every donor keeps their credit.
 - 🎫 **Extra Hill Club fix** (HoldTheHill.gs 4.14): one slot was bought in the minute before Extra Hill Clubs were switched off. The buyer was already refunded; the Brawl Bucks shared out for it are now taken back.
 
 ## December 16, 2026 (Club Kit 1.226.0)
