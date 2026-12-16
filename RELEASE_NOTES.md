@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.234.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.94 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.95 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 📋 **iPhone widget Master Team List sorts by last active:** the clubs you played most recently are at the top (it used to sort by stars). Updates by itself, no need to re-copy the widget script.
 - 📊 **SmallBall Real Stats** (website, smallball.club/archive/): every SmallBall game from Season 485 on, with switches at the top for Good matches (both clubs at the same star rating, the default), Good matches+ (good matches plus clubs within 1★, e.g. 8.5★ vs 7.5★), All games and Pro League only, with box scores, player pages (batting, advanced stats like OPS+, wOBA and FIP, splits vs lefties and righties, by park and tier, game logs), club pages (Pythagorean record, one-run and blowout records), park factors, leaders by star tier and single-game records. Ask the search bar questions like "How do lefties hit at BrickYard?" A new robot fills it every 30 minutes. Good on good: no stat padding. 📸 Share card on player and game pages: a ready-to-post picture for Discord (save, copy or share from your phone).
+- 📊 **SmallBall Real Stats in the Morning Round-Up** (Tournament Central 3.95): a Real Stats box after Yesterday's leaders with yesterday's good-match highlights (wildest game, best day at the plate, longest game) and a Nerd stat of the day, with a link to smallball.club/archive/.
 - 🗂 **Desk report twice a day** (Tournament Central 3.94): 6 AM and 6 PM ET (script property DESK_HOUR2 moves or turns off the evening one).
 - 📊 **Desk report counts SB Alerts users** (Tournament Central 3.93): your daily 🗂 desk report email now shows how many have phone alerts on, how many opened the SB Alerts app today and in the last 7 days, and how many iPhone widgets refreshed (counted from Dec 16).
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).

@@ -191,6 +191,45 @@ function fitLS(rows) {
   return A.map((r, i) => Math.round(r[k] / r[i] * 1000) / 1000);
 }
 
+// ☀ Real Stats tidbits for the Morning Round-Up (Slip, Dec 16: "start folding some of these findings into the morning round up").
+// Facts only, no "because": what happened yesterday (Eastern) in good matches, plus one season fact that rotates by day.
+// Clubs show as owner · #id (Slip's owner-name rule). Written to docs/archive/tidbits.json; Tournament Central reads it.
+export function tidbits(games, owners, parks) {
+  const G = games.filter((g) => g.gm), who = (t) => ((owners[t] && owners[t].o) || "Club") + " · #" + t;
+  const yd = etDay(new Date(Date.now() - 864e5).toISOString()), Y = G.filter((g) => etDay(g.at) === yd), out = { v: 1, day: yd, yesterday: [], season: null, games: Y.length };
+  const pk = (id) => parks[id] || "Park " + id, url = (id) => "https://smallball.club/archive/#/g/" + id;
+  if (Y.length) {
+    const w = Y.reduce((a, g) => (g.a.r + g.h.r > a.a.r + a.h.r ? g : a));
+    out.yesterday.push({ k: "🔥 Wildest game", h: `${who(w.a.t)} ${w.a.r}, ${who(w.h.t)} ${w.h.r}`, d: `${w.a.r + w.h.r} runs at ${pk(w.pk)}${w.inn > 9 ? " in " + w.inn + " innings" : ""}.`, u: url(w.id) });
+    let best = null; for (const g of Y) for (const s of [g.a, g.h]) for (const b of s.b) { const sc = b[5] + 3 * b[8] + b[11]; if (b[4] && (!best || sc > best.sc)) best = { sc, b, t: s.t, g }; }
+    if (best) { const b = best.b; out.yesterday.push({ k: "⚾ Best day at the plate", h: `${b[1] || "#" + b[0]} (${who(best.t)})`, d: `${b[5]}-for-${b[4]}${b[8] ? ", " + b[8] + " HR" : ""}${b[11] ? ", " + b[11] + " RBI" : ""}.`, u: url(best.g.id) }); }
+    const ex = Y.filter((g) => g.inn > 9).sort((a, b) => b.inn - a.inn)[0];
+    if (ex) out.yesterday.push({ k: "⏱ Longest game", h: `${ex.inn} innings`, d: `${who(ex.a.t)} ${ex.a.r}, ${who(ex.h.t)} ${ex.h.r}.`, u: url(ex.id) });
+    const one = Y.filter((g) => Math.abs(g.a.r - g.h.r) === 1).length;
+    out.yesterday.push({ k: "📏 By the numbers", h: `${Y.length} good matches`, d: `${one} decided by one run, ${(Y.reduce((t, g) => t + g.a.r + g.h.r, 0) / Y.length).toFixed(1)} runs a game.`, u: "https://smallball.club/archive/" });
+  }
+  if (G.length >= 200) {
+    const n = G.length, F = [], sum = (f) => G.reduce((t, g) => t + f(g), 0), bats = (f) => G.reduce((t, g) => t + [g.a, g.h].reduce((u, s) => u + s.b.reduce((v, b) => v + f(b), 0), 0), 0);
+    const tr = bats((b) => b[7]), hr = bats((b) => b[8]);
+    F.push({ k: "🏃 Nerd stat", h: "Triples are everywhere", d: `${tr.toLocaleString("en-US")} triples and ${hr.toLocaleString("en-US")} home runs in good matches this season so far. In MLB it's about 1 triple for every 6 homers.` });
+    F.push({ k: "🏟 Nerd stat", h: `Home clubs win ${Math.round(100 * sum((g) => (g.h.r > g.a.r ? 1 : 0)) / n)}%`, d: `Across ${n.toLocaleString("en-US")} good matches this season so far, the home club hasn't had an edge.` });
+    const one = sum((g) => (Math.abs(g.a.r - g.h.r) === 1 ? 1 : 0)), blow = sum((g) => (Math.abs(g.a.r - g.h.r) >= 10 ? 1 : 0));
+    F.push({ k: "😬 Nerd stat", h: "One run or a beatdown", d: `${Math.round(100 * one / n)}% of good matches are decided by one run, and ${Math.round(100 * blow / n)}% by 10 or more.` });
+    const byP = {}; for (const g of G) { const x = byP[g.pk] = byP[g.pk] || [0, 0]; x[0]++; x[1] += g.a.r + g.h.r; }
+    const P = Object.entries(byP).filter(([, x]) => x[0] >= 30).map(([p, x]) => [p, x[1] / x[0], x[0]]).sort((a, b) => b[1] - a[1]);
+    if (P.length >= 2) F.push({ k: "🏟 Nerd stat", h: `${pk(P[0][0])} plays biggest`, d: `${P[0][1].toFixed(1)} runs a game there this season so far, vs ${P[P.length - 1][1].toFixed(1)} at ${pk(P[P.length - 1][0])}, the stingiest park.`, u: "https://smallball.club/archive/#/parks" });
+    const e = {}; for (const g of G) for (const s of [g.a, g.h]) for (const b of s.b) { const x = e[b[2]] = e[b[2]] || [0, 0]; x[0] += b[14]; x[1]++; }
+    const E = Object.entries(e).filter(([, x]) => x[1] > 100).map(([p, x]) => [p, x[0] / x[1]]).sort((a, b) => b[1] - a[1]);
+    if (E.length > 2) F.push({ k: "🧤 Nerd stat", h: `${E[0][0]} is where the errors happen`, d: `${E[0][0]} averages ${E[0][1].toFixed(2)} errors a game, ${E[1][0]} ${E[1][1].toFixed(2)}. ${E[E.length - 1][0]}: ${E[E.length - 1][1].toFixed(2)}.` });
+    const so = sum((g) => (g.a.r === 0 ? 1 : 0) + (g.h.r === 0 ? 1 : 0));
+    F.push({ k: "🧱 Nerd stat", h: `${(100 * so / (2 * n)).toFixed(1)}% shutouts`, d: `Clubs got blanked ${so.toLocaleString("en-US")} times in ${n.toLocaleString("en-US")} good matches this season so far.` });
+    const di = Math.floor(Date.parse(yd + "T12:00:00Z") / 864e5);
+    out.season = Object.assign({ u: "https://smallball.club/archive/" }, F[di % F.length]);
+    out.season.n = n;
+  }
+  return out;
+}
+
 async function main() {
   const local = arg("from-ndjson", null);   // local test: build from a saved file instead of SmallBall
   const meta = local ? { season: { season_id: 487, name: "Season 485", opened_at: "2026-12-05T02:23:21.847Z" } } : await getJSON("/season", true);
@@ -275,6 +314,7 @@ async function main() {
     index.all = { n: "all", name: "All time", games: all.length, players: ab.players, clubs: ab.clubs, seasons: index.seasons.map((x) => x.n) };
   } else delete index.all;
   index.parks = PARKS;
+  writeJ(path.join(OUT, "tidbits.json"), tidbits(games, OW.c, PARKS));   // ☀ for the Morning Round-Up
   if (added || wrote) index.updated_at = new Date().toISOString();
   writeJ(path.join(OUT, "index.json"), index);
   console.log(`Season ${sn}: ${listed} listed, ${todo.length} to read, ${added} added, ${games.length} kept, ${b.players} players, ${b.clubs} clubs, ${wrote} files changed${S.complete ? "" : " (backfill still going)"}.`);
