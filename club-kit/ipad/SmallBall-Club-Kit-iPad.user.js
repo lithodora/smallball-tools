@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.232.3
+// @version      1.232.4
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.232.3";   // filled in by the build
+  const KIT_VERSION = "1.232.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -998,7 +998,7 @@ const SBX_TABLET = true;
     document.querySelectorAll("img.sbx-logo-head").forEach((el) => el.remove());
     const bar = document.getElementById("sbx-tabs"); if (bar) bar.dataset.key = "";
     dashState.at = 0;
-    try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
+    try { sessionStorage.removeItem("sbx-dash-cache"); localStorage.removeItem("sbx-dash-cache"); } catch (_) {}
     if (document.getElementById("sbx-dash") && !document.getElementById("sbx-dash-wrap")?.classList.contains("collapsed")) buildDash(true);
     setTimeout(tick, 0);
   }
@@ -3482,7 +3482,7 @@ const SBX_TABLET = true;
       savePicks(list);
       pop.remove();
       bar.dataset.key = "";
-      dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
+      dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); localStorage.removeItem("sbx-dash-cache"); } catch (_) {}
       document.getElementById("sbx-dash-wrap")?.remove();
       if (changed) { setTimeout(() => location.reload(), 50); return; }
       setTimeout(tick, 0);
@@ -3689,7 +3689,7 @@ const SBX_TABLET = true;
       PICKED = list;
       savePicks(list);
       const bar = document.getElementById("sbx-tabs"); if (bar) bar.dataset.key = "";
-      dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
+      dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); localStorage.removeItem("sbx-dash-cache"); } catch (_) {}
       document.getElementById("sbx-dash-wrap")?.remove();
       box.innerHTML = setClubsHtml(); wireSetClubs(box); setTimeout(tick, 0);
     };
@@ -3702,6 +3702,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.232.4", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier club cards:</b> your club cards show straight away with what you saw last, then update in place. Clubs load three at a time, and after the first read only your newest games are fetched, so ↻ Refresh takes a few seconds instead of a long wait."] },
     { v: "1.232.3", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List:</b> a club that just got SmallBall’s Deluxe Trainer shows as DT within 15 minutes (it used to wait a day). ↻ Refresh checks right away."] },
     { v: "1.232.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on phones:</b> each club is now its own card: the full club name with ▶ Play and 🏋️ Train beside it, then stars, TP, train time, good matches, ProLeague and SBPR underneath. The column headings become a row of sort buttons you can swipe. Computers keep the table."] },
     { v: "1.232.1", d: "Dec 16", k: "fix", items: ["📺 <b>Community Channel:</b> it’s just the Community Channel now (no SBSN in front), and its chats are all SmallBall: 📺 Channel, ⚾ Game and 🌐 SmallBall. The 🟣 Twitch tab only shows while SBSN is live on Twitch."] },
@@ -10068,21 +10069,31 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 
   // 4. Dashboard for your chosen clubs at the top of every page.
   const dashState = { at: 0, html: "", busy: false };
+  // ⚡ Each club's season games are kept (this page only), so a refresh reads just the newest page or two: it stops at
+  // the first page that reaches a finished game it already has and keeps the older ones from last time.
+  const SGC = {};
   async function seasonGames(team) {
-    const rows = [];
-    let next = null, pages = 0, season = 0;
+    const c = SGC[team];
+    if (c && Date.now() - c.at < 15000) return c.rows.slice();
+    const known = c ? new Set(c.rows.filter((g) => g.finished_at).map((g) => g.game_id)) : null;
+    const rows = [], seen = new Set();
+    let next = null, pages = 0, season = 0, joined = false;
     do {
       const qs = new URLSearchParams({ club: String(team) });
       if (next) qs.set("before", next);
       const d = await getJSON("/games/all?" + qs.toString());
       const mine = (d.rows || []).filter((g) => g.home_team_id === team || g.away_team_id === team);
       if (!season) season = mine.reduce((m, g) => Math.max(m, g.season_id || 0), 0);
-      rows.push(...mine.filter((g) => g.season_id === season));
+      const cur = mine.filter((g) => g.season_id === season);
+      rows.push(...cur); cur.forEach((g) => seen.add(g.game_id));
       next = mine.some((g) => g.season_id != null && g.season_id < season) ? null : d.next;
       pages++;
-      await sleep(100);
+      if (next && known && c.season === season && cur.some((g) => g.finished_at && known.has(g.game_id)) && c.rows.every((g) => g.finished_at || seen.has(g.game_id))) { joined = true; break; }
+      if (next) await sleep(100);
     } while (next && pages < 100);
-    return rows;
+    if (joined) for (const g of c.rows) if (!seen.has(g.game_id)) rows.push(g);
+    SGC[team] = { at: Date.now(), season, rows };
+    return rows.slice();
   }
 
   // TP refill by design: a starter refills 100 TP in 48 hours, a bench man in 24.
@@ -10533,9 +10544,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       warn: /class="pwarn"/.test(card) };
   }
   async function clubCard(team) {
-    const prof = await profileOf(team, 0);
+    const [prof, games] = await Promise.all([profileOf(team, 0), seasonGames(team)]);   // ⚡ both at once
     if (prof.mine === false) throw new Error("not your club");
-    const games = await seasonGames(team);
     await cdLatest(team, on("freeze") ? null : games);   // frozen lists leave out the airing game; the countdown needs it
     const res = (g) => { const h = g.home_team_id === team; const a = h ? g.home_runs : g.away_runs, b = h ? g.away_runs : g.home_runs; return a > b ? "w" : a < b ? "l" : "t"; };
     const good = games.filter((g) => g.good_match === true && g.kind === "big");
@@ -10631,29 +10641,54 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return html;
   }
 
+  // ⚡ Snappy club cards (Slip, Dec 16: "We like snappy"): the last cards you saw show at once (this tab's, or this
+  // browser's from the last 12 hours) and are refreshed behind them; clubs load 3 at a time and each card fills in
+  // as it lands, instead of a row of "Loading…" while every club is read one after another.
+  const dashSlot = (id) => `<div class="card"><h3><span>Loading…</span><span class="id">${id}</span></h3></div>`;
+  function dashOld(key) { const k = dashState.key || "", C = dashState.cards; return C && k.endsWith("|good") === key.endsWith("|good") ? C : {}; }
+  function dashPaint(ids, key) {
+    const el = document.getElementById("sbx-dash"); if (!el) return;
+    const L = dashState.live || {}, C = dashOld(key);
+    const h = ids.map((id) => L[id] || C[id] || dashSlot(id)).join("");
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; wireDash(el); applyExp(); }
+  }
   async function buildDash(force) {
     const box = document.getElementById("sbx-dash");
-    if (!box || dashState.busy) return;
-    const key = clubList().join(",") + (goodOnly() ? "|good" : "");
-    if (!force && dashState.html && dashState.key === key && Date.now() - dashState.at < 120000) { box.innerHTML = dashState.html; wireDash(box); applyExp(); return; }
-    dashState.busy = true;
-    box.innerHTML = clubList().map((id) => `<div class="card"><h3><span>Loading…</span><span class="id">${id}</span></h3></div>`).join("");
+    if (!box) return;
+    const ids = clubList(), key = ids.join(",") + (goodOnly() ? "|good" : "");
+    if (dashState.busy) { box.dataset.h = ""; dashPaint(ids, key); if (force) dashState.again = true; return; }
+    if (!force && dashState.html && dashState.key === key && Date.now() - dashState.at < DASH_TTL) { box.dataset.h = ""; box.innerHTML = dashState.html; wireDash(box); applyExp(); return; }
+    dashState.busy = true; dashState.live = {};
+    box.dataset.h = ""; dashPaint(ids, key);
+    const btn = () => document.getElementById("sbx-dash-refresh");
+    { const b = btn(); if (b) b.textContent = "↻ Updating…"; }
+    let tm = 0; const soon = () => { if (!tm) tm = setTimeout(() => { tm = 0; if (dashState.busy) dashPaint(ids, key); }, 200); };
     try {
-      const cards = [], byId = {};
-      for (const id of clubList()) {
-        let h;
-        try { h = await clubCard(id); }
-        catch (e) { h = `<div class="card"><h3><span>Club ${id}</span></h3><div class="sub">Could not load (${esc(e.message || e)})</div></div>`; }
-        cards.push(h); byId[id] = h;
-      }
-      dashState.html = cards.join(""); dashState.cards = byId; dashState.at = Date.now(); dashState.key = key;
+      const live = dashState.live, old = dashOld(key), queue = ids.slice();
+      const worker = async () => {
+        while (queue.length) {
+          const id = queue.shift();
+          try { live[id] = await clubCard(id); }
+          catch (e) { live[id] = old[id] || `<div class="card"><h3><span>Club ${id}</span></h3><div class="sub">Could not load (${esc(e.message || e)})</div></div>`; }
+          soon();
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, ids.length) }, worker));
+      clearTimeout(tm); tm = 0;
+      const byId = {}; ids.forEach((id) => (byId[id] = live[id]));
+      dashState.html = ids.map((id) => live[id]).join(""); dashState.cards = byId; dashState.at = Date.now(); dashState.key = key;
       try { sessionStorage.setItem("sbx-dash-cache", JSON.stringify({ html: dashState.html, cards: byId, at: dashState.at, key })); sessionStorage.setItem("sbx-ready", JSON.stringify(READY)); } catch (_) {}
+      try { localStorage.setItem("sbx-dash-cache", JSON.stringify({ cards: byId, at: dashState.at, key })); } catch (_) {}
       paintTitle();
       const b2 = document.getElementById("sbx-dash");
-      if (b2) { b2.innerHTML = dashState.html; wireDash(b2); }
+      if (b2) { b2.dataset.h = ""; b2.innerHTML = dashState.html; wireDash(b2); }
       const tb = document.getElementById("sbx-tabs"); if (tb) tb.dataset.key = "";
       applyExp();
-    } finally { dashState.busy = false; }
+    } finally {
+      dashState.busy = false; dashState.live = null; clearTimeout(tm);
+      { const b = btn(); if (b) b.textContent = "↻ Refresh"; }
+      if (dashState.again) { dashState.again = false; setTimeout(() => buildDash(true), 0); }
+    }
   }
   // Play: pick the club with the site's own club switcher, then open its Games page. You still choose the
   // opponent and press the site's own Play button there.
@@ -10860,8 +10895,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 
   const DASH_KEY = "sbx-dash-cache", DASH_FOLD = "sbx-dash-collapsed", DASH_TTL = 120000;
   try {
-    const c = JSON.parse(sessionStorage.getItem(DASH_KEY) || "null");
-    if (c && c.html && Date.now() - c.at < DASH_TTL) { dashState.html = c.html; dashState.cards = c.cards || null; dashState.at = c.at; dashState.key = c.key; }
+    let c = JSON.parse(sessionStorage.getItem(DASH_KEY) || "null");
+    if (!(c && c.html)) { c = JSON.parse(localStorage.getItem(DASH_KEY) || "null"); if (c && c.cards && c.key) c.html = String(c.key).split("|")[0].split(",").map((id) => c.cards[id] || "").join(""); }
+    if (c && c.html && Date.now() - c.at < 12 * 3600e3) { dashState.html = c.html; dashState.cards = c.cards || null; dashState.at = c.at; dashState.key = c.key; }
   } catch (_) {}
   window.addEventListener("hashchange", () => { if (expCtx() !== EXP_CTX) { EXP = null; applyExp(); } });
   // ⭐ Star lists: SmallBall's Season page ranks the clubs of each star league (the top 100 of each) by exact
@@ -20212,7 +20248,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     document.querySelectorAll(".sbx-good input").forEach((x) => { x.checked = v; });
     document.querySelectorAll('[data-k="kind"]').forEach((x) => { x.value = v ? "good" : "all"; });
     // Rebuild everything that counts games.
-    dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
+    dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); localStorage.removeItem("sbx-dash-cache"); } catch (_) {}
     document.getElementById("sbx-dash-wrap")?.remove();
     GSUM.at = 0; GSUM.team = null;
     PR.kind = v ? "good" : "all";
@@ -20232,7 +20268,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const team = Number((location.hash.match(/^#\/team\/(\d+)/) || [])[1]); if (!team) return;
     const want = ev.target.checked;
     const redraw = () => {
-      dashState.at = 0; dashState.cards = null; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
+      dashState.at = 0; dashState.cards = null; try { sessionStorage.removeItem("sbx-dash-cache"); localStorage.removeItem("sbx-dash-cache"); } catch (_) {}
       const tb = document.getElementById("sbx-tabs"); if (tb) tb.dataset.key = "";
       buildDash(true);
     };
