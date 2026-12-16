@@ -44,6 +44,8 @@ form.f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + e
 textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid #2a3d66;background:#0E1B33;color:#fff;padding:10px 12px;font:16px system-ui,sans-serif;max-height:140px}
 .menu{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #2a3d66;flex:none}
 .err{color:#ffb3b3;font-size:13px;padding:0 12px 8px}.err:empty{display:none}
+.sug{border-bottom:1px solid #2a3d66;max-height:300px;overflow:auto;padding-bottom:6px}.sug .sh{padding:8px 14px 2px;color:#9fb0d0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.pick{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;color:#F4EBD9;padding:7px 14px;font-size:14px;cursor:pointer}.pick:hover{background:#16284d}.pick small{color:#9fb0d0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick em{font-style:normal;color:#f2b705;font-size:12px;white-space:nowrap}
 .newf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #2a3d66}
 @media (max-width:700px){main{padding:0}.app{border-radius:0;border:0;grid-template-columns:1fr}.app.in .col.l{display:none}.app:not(.in) .col.c{display:none}.col.l{border-right:0}}
 </style></head><body>
@@ -57,7 +59,8 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function first(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); var w = n.split(' '); return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.-]*$/.test(x); }) && !/^(the|el|la|le|da|de|del|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|coach|team|club|uncle|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : n; }
-  function who(c, nm, ow) { var o = first(ow); return (o ? o + ' · ' : '') + '#' + c + (nm && !o ? ' · ' + nm : ''); }
+  // once you're messaging, just the owner's name (Slip, Dec 15); no owner known = the club's name, else its number
+  function who(c, nm, ow) { return first(ow) || String(nm || '').replace(/^Team /, '') || '#' + c; }
   function ago(t) { var s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
   function call(o) {
     o.e = ME.e; o.k = ME.k;
@@ -96,9 +99,36 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
   }
   function load() { return call({ do: 'list' }).then(function (j) { S.rows = j.rows; S.unread = j.unread; S.me = j.me; S.err = ''; paint(); document.title = (S.unread ? '(' + S.unread + ') ' : '') + 'Your SmallBall inbox · SmallBall.club'; }).catch(function (e) { S.err = e.message; paint(); }); }
   function open(tk) { S.tk = tk; S.to = null; S.menu = false; return call({ do: 'read', tk: tk }).then(function (j) { S.th = j; paint(); load(); }).catch(function (e) { S.err = e.message; paint(); }); }
+  // 🔎 ✉️ New: who to write to (Slip, Dec 15). Search = owner name, club name or club ID from the Active Owners list;
+  // suggestions = opponents from your clubs' games in the last 2 days (SB Alerts' recent results).
+  var OX = null, OPP = null;
+  function sugLoad() {
+    if (!OX) fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      OX = []; (d.owners || []).forEach(function (w) { (w.teams || []).forEach(function (t) { OX.push({ id: String(t.id), n: String(t.n || ''), o: String(w.n || '') }); }); }); sugPaint();
+    }).catch(function () { OX = []; sugPaint(); });
+    if (!OPP) { OPP = []; fetch('https://smallball-bot.bamafan425.workers.dev/league/web', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'results', city: 'alerts:', email: ME.e, k: ME.k }) })
+      .then(function (r) { return r.json(); }).then(function (o) { var by = {}; ((o && o.results) || []).forEach(function (g) { var x = by[g.oid] || (by[g.oid] = { id: String(g.oid), n: String(g.opp || ''), from: String(g.me), t: g.at, c: 0 }); x.c++; }); OPP = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.t - a.t; }); sugPaint(); }).catch(function () { }); }
+  }
+  function ownerOf(id) { var x = (OX || []).filter(function (y) { return y.id === String(id); })[0]; return x ? x.o : ''; }
+  function pick(x, tag) {
+    var o = x.o || ownerOf(x.id), nm = String(x.n || '').replace(/\s*-[A-Za-z]{2,4}-\s*$/, '');
+    return '<button class="pick" data-pk="' + esc(x.id) + '" data-pn="' + esc(x.n || '') + '" data-po="' + esc(o) + '" data-pf="' + esc(x.from || '') + '"><b>' + esc(first(o) || nm || '#' + x.id) + '</b><small>' + (o && nm ? esc(nm) + ' · ' : '') + (o || nm ? '#' + esc(x.id) : '') + '</small>' + (tag ? '<em>' + tag + '</em>' : '') + '</button>';
+  }
+  function sugHtml() {
+    var q = String(S.q || '').trim().toLowerCase(), mine = (S.me && S.me.clubs) || [];
+    if (q) {
+      var dig = q.replace(/\D/g, ''), isId = /^\d+$/.test(q);
+      var hit = (OX || []).filter(function (x) { return mine.indexOf(x.id) < 0 && (isId ? x.id.indexOf(dig) === 0 : (x.o + ' ' + x.n).toLowerCase().indexOf(q) >= 0); }).slice(0, 8);
+      return (isId && dig.length >= 3 && !hit.some(function (x) { return x.id === dig; }) ? pick({ id: dig }, 'write to this club ID') : '') + hit.map(function (x) { return pick(x, ''); }).join('') +
+        (!hit.length && !isId ? '<div class="sh">' + (OX ? 'No owner by that name in the Active Owners list. Try their club ID.' : 'Loading owners…') + '</div>' : '');
+    }
+    if (!OPP || !OPP.length) return '<div class="sh">Type an owner\'s name or a club ID</div>';
+    return '<div class="sh">⚾ Played you in the last 2 days</div>' + OPP.slice(0, 8).map(function (x) { return pick(x, x.c > 1 ? x.c + ' games' : ago(x.t)); }).join('');
+  }
+  function sugPaint() { var el = $('sug'); if (el) el.innerHTML = sugHtml(); }
   function listHtml() {
     var h = '<div class="bar"><button class="btn sm" data-a="new">✉️ New</button><span class="sp"></span><button class="lk" data-a="set" title="Settings">⚙</button></div>' +
-      (S.newOpen ? '<form class="newf" id="nf"><input type="text" id="cid" inputmode="numeric" maxlength="9" placeholder="Club ID to write to"><button class="btn sm">Write</button></form>' : '');
+      (S.newOpen ? '<form class="newf" id="nf"><input type="text" id="cid" maxlength="40" autocomplete="off" placeholder="Owner name or club ID" value="' + esc(S.q || '') + '"><button class="btn sm">Write</button></form><div class="sug" id="sug">' + sugHtml() + '</div>' : '');
     if (!S.rows) return h + '<div class="empty">' + (S.err ? esc(S.err) : 'Loading…') + '</div>';
     if (!S.rows.length) return h + '<div class="empty">No messages yet.<br><span class="muted">Clubs: ' + (S.me && S.me.clubs || []).map(function (c) { return '#' + esc(c); }).join(', ') + '</span></div>';
     return h + '<div class="list">' + S.rows.map(function (r) {
@@ -109,7 +139,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     if (S.set) return setHtml();
     var T = S.th, P = S.to; if (!T && !P) return '<div class="empty">Pick a chat, or ✉️ New to write to a club.</div>';
     var oth = T ? T.oth : P.id, me = T ? T.me : P.from, msgs = T ? T.msgs : [];
-    var h = '<div class="bar"><button class="lk" data-a="back">←</button><b>' + esc(who(oth, T ? T.nm[oth] : '', T ? T.ow[oth] : '')) + '</b><span class="sp"></span>' + (T ? '<button class="lk" data-a="menu">⋯</button>' : '') + '</div>';
+    var h = '<div class="bar"><button class="lk" data-a="back">←</button><b>' + esc(who(oth, T ? T.nm[oth] : P.n, T ? T.ow[oth] : P.o)) + '</b><span class="sp"></span>' + (T ? '<button class="lk" data-a="menu">⋯</button>' : '') + '</div>';
     if (S.menu && T) h += '<div class="menu">' + (T.blocked ? '<button class="btn sm sec" data-a="unblock">✅ Unblock</button>' : '<button class="btn sm sec" data-a="block">🚫 Block (they won\'t know)</button>') + '<button class="btn sm sec" data-a="report">⚑ Report to Slip and block</button></div>';
     h += '<div class="ms" id="ms">' + (msgs.length ? msgs.map(function (m, i) { return (m.g && (!i || msgs[i - 1].g !== m.g) ? '<div class="ctx">📦 About game ' + m.g + '</div>' : '') + '<div class="m' + (m.f === me ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x) + '</div>'; }).join('') : '<div class="empty">Say hi 👋</div>') +
       (T && T.wait ? '<div class="ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them for 30 days.</div>' : '') + '</div>';
@@ -135,27 +165,29 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     var ms = $('ms'); if (ms) ms.scrollTop = ms.scrollHeight;
     var t2 = $('tx'); if (t2) { t2.value = draft; if (foc || S.focus) { t2.focus(); S.focus = false; } t2.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t2.value); } }; }
     var sf = $('sf'); if (sf) sf.onsubmit = function (e) { e.preventDefault(); send($('tx').value); };
-    var nf = $('nf'); if (nf) { $('cid').focus(); nf.onsubmit = function (e) { e.preventDefault(); var id = $('cid').value.replace(/\D/g, ''); if (id.length < 3) return; S.newOpen = false; startTo(id); }; }
+    var nf = $('nf'); if (nf) { var ci = $('cid'); ci.focus(); ci.setSelectionRange(ci.value.length, ci.value.length); ci.oninput = function () { S.q = ci.value; sugPaint(); }; nf.onsubmit = function (e) { e.preventDefault(); var b = document.querySelector('#sug [data-pk]'); if (b) b.click(); }; }
     [].forEach.call(document.querySelectorAll('input[name=who]'), function (r) { r.onchange = function () { call({ do: 'set', who: r.value }).then(function (j) { S.me.who = j.who; }).catch(function (e) { S.err = e.message; paint(); }); }; });
   }
-  function startTo(id) {
+  function startTo(id, info) {
+    info = info || {};
     var ex = (S.rows || []).filter(function (r) { return r.oth === id; })[0];
     if (ex) { open(ex.tk); return; }
-    S.th = null; S.tk = ''; S.to = { id: id, from: (S.me && S.me.clubs || [])[0] || '' }; S.focus = true; paint();
+    S.th = null; S.tk = ''; S.to = { id: id, n: info.n || '', o: info.o || ownerOf(id), from: (info.from && (S.me && S.me.clubs || []).indexOf(info.from) >= 0 ? info.from : '') || (S.me && S.me.clubs || [])[0] || '' }; S.focus = true; paint();
   }
   function send(text) {
     text = String(text || '').trim(); if (!text) return;
-    var c = S.th ? { from: S.th.me, to: S.th.oth } : S.to ? { from: S.to.from, to: S.to.id } : null; if (!c) return;
+    var c = S.th ? { from: S.th.me, to: S.th.oth } : S.to ? { from: S.to.from, to: S.to.id, toName: S.to.n || '', toOwner: S.to.o || '' } : null; if (!c) return;
     if (!c.from) { S.err = 'Add your club to SB Alerts first, so messages know which club they\'re from.'; paint(); return; }
     S.err = '';
-    call({ do: 'send', from: c.from, to: c.to, x: text }).then(function (j) { var t = $('tx'); if (t) t.value = ''; S.focus = true; return open(j.tk); }).catch(function (e) { S.err = e.message; paint(); });
+    call({ do: 'send', from: c.from, to: c.to, x: text, toName: c.toName || '', toOwner: c.toOwner || '' }).then(function (j) { var t = $('tx'); if (t) t.value = ''; S.focus = true; return open(j.tk); }).catch(function (e) { S.err = e.message; paint(); });
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-t]'); if (t) { S.set = false; open(t.getAttribute('data-t')); return; }
+    var pk = e.target.closest('[data-pk]'); if (pk) { S.newOpen = false; S.q = ''; startTo(pk.getAttribute('data-pk'), { n: pk.getAttribute('data-pn'), o: pk.getAttribute('data-po'), from: pk.getAttribute('data-pf') }); return; }
     var q = e.target.closest('[data-q]'); if (q) { send(q.getAttribute('data-q')); return; }
     var ub = e.target.closest('[data-ub]'); if (ub) { call({ do: 'unblock', club: ub.getAttribute('data-ub') }).then(function (j) { S.me.bl = j.bl; paint(); }); return; }
     var a = e.target.closest('[data-a]'); if (!a) return; var k = a.getAttribute('data-a');
-    if (k === 'new') { S.newOpen = !S.newOpen; paint(); }
+    if (k === 'new') { S.newOpen = !S.newOpen; S.q = ''; if (S.newOpen) sugLoad(); paint(); }
     else if (k === 'back') { S.th = null; S.to = null; S.tk = ''; S.menu = false; paint(); }
     else if (k === 'menu') { S.menu = !S.menu; paint(); }
     else if (k === 'set') { S.set = true; paint(); }
