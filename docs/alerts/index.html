@@ -56,6 +56,8 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
 .due .t{flex:1;min-width:0}
+.due.pmr{cursor:pointer;border-left-color:#f2b705}.due.pmr.new{background:#1d1a0b}.due.pmr .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due.pmr i.u{font-style:normal;background:#c8102e;color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:6px}
+#pm-sheet{position:fixed;inset:0;z-index:9999;background:#0b1428;display:flex;flex-direction:column}#pm-sheet .bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--edge);font:800 17px Barlow,system-ui,sans-serif}#pm-sheet .bar button{background:none;border:0;color:#f2b705;font:800 16px Barlow,system-ui,sans-serif;padding:4px 0;cursor:pointer;width:auto;margin:0}#pm-sheet iframe{flex:1;border:0;width:100%;background:#0E1B33}
 .due .ev{font:700 11px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 2px}
 .due .ln{font-weight:700;font-size:15px;line-height:1.25;margin:0;overflow-wrap:anywhere}
 .due .ln small{display:block;font-weight:500;color:var(--muted);font-size:13px}
@@ -163,6 +165,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 <div id="v-me" hidden>
   <div class="card" id="c-ru" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card" id="c-res" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
+  <div class="card" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
@@ -326,7 +329,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); }
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -455,6 +458,35 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
     }).join('');
   }
+  // ✉️ Messages in the app (Slip, Dec 15: "Include our private message system in the sb alerts web app"): your latest chats
+  // with other owners (same sign-in as the inbox), and the full inbox opens right here in a sheet (smallball.club/inbox, embedded).
+  var PM_API = 'https://sbsn-live.bamafan425.workers.dev/pm', PMA = { hi: 0 };
+  function pmFirst(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); var w = n.split(' '); return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.-]*$/.test(x); }) && !/^(the|el|la|le|da|de|del|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|coach|team|club|uncle|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : n; }
+  function pmAgo(t) { var s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
+  function pmCall(o) { o.e = ME.e; o.k = ME.k; return fetch(PM_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function pmDraw(j) {
+    var rows = (j && j.rows) || [], n = (j && j.unread) || 0; $('c-pm').hidden = false; $('pm-n').hidden = !n; $('pm-n').textContent = n;
+    $('pm-list').innerHTML = rows.length ? rows.slice(0, 4).map(function (r) {
+      var who = pmFirst(r.ow && r.ow[r.oth]) || String((r.nm && r.nm[r.oth]) || '').replace(/^Team /, '') || '#' + r.oth;
+      return '<div class="due pmr' + (r.n ? ' new' : '') + '" data-pmtk="' + esc(r.tk) + '"><div class="ic">✉️</div><div class="t"><div class="ev">' + esc(who) + (r.n ? '<i class="u">' + r.n + '</i>' : '') + ' · ' + pmAgo(r.last.t) + '</div><div class="ln">' + (r.last.f === r.me ? 'You: ' : '') + esc(r.last.x) + '</div></div></div>';
+    }).join('') + (rows.length > 4 ? '<p class="mut" style="margin:6px 0 0;font-size:13px">' + (rows.length - 4) + ' more in your inbox</p>' : '') : '<p class="mut" style="margin:0;font-size:14px">No messages yet. Send another owner a 🤝 GG: Open inbox → ✉️ New.</p>';
+  }
+  function loadPm() {
+    if (!ME || !ME.e || !ME.k || document.hidden || $('pm-sheet')) return;
+    (PMA.hi ? Promise.resolve() : pmCall({ do: 'hi', kit: false }).then(function () { PMA.hi = 1; })).then(function () { return pmCall({ do: 'list' }); })
+      .then(function (j) { if (j && j.ok) { cput('pm', { e: ME.e, j: j }); pmDraw(j); } }).catch(function () { });
+  }
+  function pmSheet(tk) {
+    if ($('pm-sheet')) return;
+    var d = document.createElement('div'); d.id = 'pm-sheet';
+    d.innerHTML = '<div class="bar"><button type="button" id="pm-x">← SB Alerts</button><span style="flex:1;text-align:center">✉️ Messages</span><span style="width:90px"></span></div><iframe title="Messages" src="../inbox/?embed=1' + (tk ? '#t=' + encodeURIComponent(tk) : '') + '"></iframe>';
+    document.body.appendChild(d);
+    $('pm-x').onclick = function () { d.remove(); try { if (/msgs/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (x) { } loadPm(); };
+  }
+  $('pm-open').onclick = function () { pmSheet(''); };
+  $('pm-list').onclick = function (e) { var r = e.target.closest('[data-pmtk]'); if (r) pmSheet(r.getAttribute('data-pmtk')); };
+  setInterval(function () { if (ME && ME.e && ME.loaded) loadPm(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) loadPm(); });
   function loadLive() {
     var c = cget('live'); if (c && c.e === ME.e && !ME.liveDrawn) liveDraw(c.o);
     api({ do: 'live', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; ME.liveDrawn = 1; cput('live', { e: ME.e, o: o }); liveDraw(o); });

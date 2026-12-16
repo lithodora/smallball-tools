@@ -14,6 +14,7 @@ body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial 
 a{color:#ffd166}button{font:inherit;cursor:pointer}button:disabled{opacity:.6}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 header{background:#C8102E;padding:12px 16px;flex:none}
+html.embed header{display:none}
 .top{max-width:1100px;margin:0 auto;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 h1{margin:0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
 .top .r{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px}
@@ -79,6 +80,10 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
       '<p class="muted">Have the Club Kit? Your messages are also in SmallBall: 💬 Chat → ✉️ Messages. <a href="../club-kit/">Get the Club Kit</a></p></div>';
   }
   // ✉️ Message buttons elsewhere (Active Owners page, links) open #to=<club ID>: kept through the SB Alerts sign-in
+  // 📲 inside the SB Alerts app (Slip, Dec 15: "Include our private message system in the sb alerts web app"): ?embed=1 drops the
+  // site header (the app has its own ← bar); #t=<chat> opens one chat straight away
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
+  var TK0 = (location.hash.match(/(?:^#|&)t=(\d{3,12}-\d{3,12})/) || [])[1] || '';
   var TO = (location.hash.match(/(?:^#|&)to=(\d{3,9})/) || [])[1] || '';
   try { if (TO) sessionStorage.setItem('sbx-inbox-to', TO); else TO = sessionStorage.getItem('sbx-inbox-to') || ''; } catch (x) { }
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
@@ -97,7 +102,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     call({ do: 'hi', kit: false }).then(function (j) {
       S.me = j.me; S.taken = j.taken || [];
       return hello(j.me.clubs || []).then(function (n) { if (n && n !== j.me.name) return call({ do: 'hi', kit: false, name: n }); });
-    }).then(load).then(function () { sugLoad(); if (TO) { try { sessionStorage.removeItem('sbx-inbox-to'); history.replaceState(null, '', location.pathname); } catch (x) { } if ((S.me && S.me.clubs || []).indexOf(TO) < 0) startTo(TO); TO = ''; } }).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
+    }).then(load).then(function () { sugLoad(); if (TO) { try { sessionStorage.removeItem('sbx-inbox-to'); history.replaceState(null, '', location.pathname); } catch (x) { } if ((S.me && S.me.clubs || []).indexOf(TO) < 0) startTo(TO); TO = ''; } if (TK0) { open(TK0); TK0 = ''; } }).catch(function (e) { S.err = e.message; paint(); if (/sign in/i.test(e.message)) signedOut(); });
   }
   function load() { return call({ do: 'list' }).then(function (j) { S.rows = j.rows; S.unread = j.unread; S.me = j.me; S.err = ''; paint(); document.title = (S.unread ? '(' + S.unread + ') ' : '') + 'Your SmallBall inbox · SmallBall.club'; }).catch(function (e) { S.err = e.message; paint(); }); }
   document.addEventListener('change', function (e) { var sl = e.target.closest && e.target.closest('[data-as]'); if (!sl || !S.th) return; var k = (S.th.oc || []).join(','), p = S.pair && S.pair.k === k ? S.pair : { k: k, from: String(S.th.me), to: String(S.th.oth) }; p[sl.getAttribute('data-as')] = sl.value; S.pair = p; });
