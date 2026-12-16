@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.234.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.234.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.234.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.234.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.235.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.235.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.235.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.235.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.96 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏟 **Skin Gallery built to last + 🏷 tags** (website + bot): every new skin needs 1 to 4 tags (Modern, Classic, Vintage, Fun, Crazy and more), with a tag filter on the Gallery; makers and mods can tag older skins. Small thumbnails load instead of full pictures, and the Gallery shows 48 skins at a time (Show more). Fixed a rare bug where a like or a use at the same moment as a share or delete could drop a skin or bring a deleted one back; the bot now rebuilds the list hourly from each skin's own record. New skins are stored in the bot's R2 storage, with a daily cap (12 per person, 80 for the whole Gallery).
 - 📋 **iPhone widget Master Team List sorts by last active:** the clubs you played most recently are at the top (it used to sort by stars). Updates by itself, no need to re-copy the widget script.
 - 📊 **SmallBall Real Stats** (website, smallball.club/realstats/): every SmallBall game from Season 485 on, with switches at the top for Good matches (both clubs at the same star rating, the default), Good matches+ (good matches plus clubs within 1★, e.g. 8.5★ vs 7.5★), All games and Pro League only, with box scores, player pages (batting, advanced stats like OPS+, wOBA and FIP, splits vs lefties and righties, by park and tier, game logs), club pages (Pythagorean record, one-run and blowout records), park factors, leaders by star tier and single-game records. Ask the search bar questions like "How do lefties hit at BrickYard?" A new robot fills it every 30 minutes. Good on good: no stat padding. 📸 Share card on player and game pages: a ready-to-post picture for Discord (save, copy or share from your phone). A games-read bar under the switches shows how far each season has been read (e.g. 4,990 of 8,312 games). ❓ Tap any stat name with a dotted underline (AVG, OPS+, RA/9, PF…) for what it means in plain words, and the new **What stats mean** page explains every stat, with a "New to baseball stats? Start here" section. Old smallball.club/archive/ links still work.
 - 📊 **SmallBall Real Stats in the Morning Round-Up** (Tournament Central 3.95, link updated to /realstats/ in 3.96): a Real Stats box after Yesterday's leaders with yesterday's good-match highlights (wildest game, best day at the plate, longest game) and a Nerd stat of the day, with a link to smallball.club/realstats/.
@@ -24,6 +23,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
 - ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
+
+## December 16, 2026 (Club Kit 1.235.0)
+- 🔀 Rotate skins: a different Gallery skin at each game (🏟 Skins → 🔀 Rotate). Pick tags, makers and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎, 📌 Keep and ⏹ My skins. Your own skins stay saved.
+- 🖼 The kit's Gallery tab loads small thumbnails and shows each skin's 🏷 tags.
+- 🏟 **Skin Gallery built to last + 🏷 tags** (website + bot): every new skin needs 1 to 4 tags (Modern, Classic, Vintage, Fun, Crazy and more), with a tag filter on the Gallery; makers and mods can tag older skins. Small thumbnails load instead of full pictures, and the Gallery shows 48 skins at a time (Show more). Fixed a rare bug where a like or a use at the same moment as a share or delete could drop a skin or bring a deleted one back; the bot now rebuilds the list hourly from each skin's own record. New skins are stored in the bot's R2 storage, with a daily cap (12 per person, 80 for the whole Gallery).
 
 ## December 16, 2026 (Club Kit 1.234.0)
 - ⚡ Snappier, part two: box scores live in your browser's own database (about 10,000 games remembered instead of 1,500, nothing big unpacked on every page); the kit tidies the page once per screen refresh instead of after every little change; page-only timers rest while the tab is hidden.

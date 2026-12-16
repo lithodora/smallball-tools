@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.234.0";   // filled in by the build
+  const KIT_VERSION = "1.235.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -933,6 +933,28 @@
       #sbx-skins .sktabs { display: flex; gap: 6px; margin: 2px 0 12px; }
       #sbx-skins .sktabs button { font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 1px solid #334155; background: #111a2e; color: #cbd5e1; cursor: pointer; }
       #sbx-skins .sktabs button.on { background: #166534; border-color: #22c55e; color: #fff; }
+#sbx-skins .rgrp { margin: 0 0 12px; line-height: 1.9; }
+#sbx-skins .rgrp small, #sbx-skins .rsum { opacity: .8; }
+#sbx-skins .rchip, #sbx-skins .rdeck, #sbx-skins .rlink { font: inherit; font-size: 13px; font-weight: 700; padding: 3px 11px; margin: 0 4px 4px 0; border-radius: 999px; border: 1px solid #334155; background: #111a2e; color: #cbd5e1; cursor: pointer; }
+#sbx-skins .rchip.on { background: #a16207; border-color: #facc15; color: #fff; }
+#sbx-skins .rdeck { background: #1e3a8a; border-color: #60a5fa; color: #fff; margin-left: 6px; }
+#sbx-rdeck { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,23,.86); display: flex; align-items: center; justify-content: center; font: 15px/1.35 system-ui, sans-serif; color: #e2e8f0; }
+#sbx-rdeck .dk { width: min(94vw, 560px); background: #0b1220; border: 1px solid #334155; border-radius: 16px; padding: 14px; }
+#sbx-rdeck .dh { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; } #sbx-rdeck .dh span { opacity: .8; flex: 1; }
+#sbx-rdeck .dh .x, #sbx-rdeck .btns button { font: inherit; font-weight: 800; border-radius: 999px; border: 1px solid #334155; background: #111a2e; color: #fff; padding: 8px 16px; cursor: pointer; }
+#sbx-rdeck .card { position: relative; border-radius: 12px; overflow: hidden; background: #000; touch-action: pan-y; user-select: none; transform: translateX(var(--dx)) rotate(var(--rot, 0deg)); transition: transform .2s; cursor: grab; }
+#sbx-rdeck .card.drag { transition: none; cursor: grabbing; }
+#sbx-rdeck .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; pointer-events: none; }
+#sbx-rdeck .cap { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: #111a2e; } #sbx-rdeck .cap span { opacity: .8; font-size: 13px; }
+#sbx-rdeck .card i { position: absolute; top: 14px; font-style: normal; font-size: 46px; opacity: 0; transition: opacity .15s; } #sbx-rdeck .card .yes { left: 14px; } #sbx-rdeck .card .no { right: 14px; }
+#sbx-rdeck .card.ly .yes, #sbx-rdeck .card.ln .no { opacity: 1; }
+#sbx-rdeck .btns { display: flex; gap: 10px; justify-content: center; margin: 12px 0 4px; } #sbx-rdeck .btns button { flex: 1; padding: 12px; font-size: 16px; }
+#sbx-rdeck [data-dyes] { background: #166534; border-color: #22c55e; } #sbx-rdeck [data-dno] { background: #7f1d1d; border-color: #f87171; }
+#sbx-rdeck .end { text-align: center; padding: 30px 10px; } #sbx-rdeck .muted { text-align: center; opacity: .7; font-size: 13px; margin: 6px 0 0; }
+#sbx-rotbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px auto; padding: 6px 10px; max-width: 100%; box-sizing: border-box; background: #0b1220; border: 1px solid #334155; border-radius: 12px; color: #e2e8f0; font: 13px/1.3 system-ui, sans-serif; }
+#sbx-rotbar .nm { flex: 1 1 160px; } #sbx-rotbar .m { flex-basis: 100%; opacity: .8; }
+#sbx-rotbar button { font: inherit; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111a2e; color: #fff; cursor: pointer; }
+#sbx-rotbar button.on { background: #166534; border-color: #22c55e; } #sbx-rotbar button:disabled { opacity: .4; cursor: default; }
       #sbx-skins .galbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
       #sbx-skins .galbar button { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111827; color: #e5e7eb; cursor: pointer; }
       #sbx-skins .galbar button.on { background: #1e3a8a; border-color: #60a5fa; }
@@ -2942,7 +2964,7 @@
           const c = await fetch(SKIN_BOT + "index.json", { cache: "no-store" });
           if (c.ok) ((await c.json()).skins || []).filter((k) => PARKS[k.park] && /^[a-z0-9-]{4,60}$/.test(k.id)).forEach((k) => {
             const u = SKIN_BOT + k.id + "." + (k.type === "png" ? "png" : "jpg");
-            L.push(Object.assign({}, k, { community: true, img: u, thumb: u }));
+            L.push(Object.assign({}, k, { community: true, img: u, thumb: k.th ? SKIN_BOT + k.id + ".th.jpg" : u }));   // 🖼 small thumbnail when the bot has one (Dec 16)
           });
         } catch (_) {}
         L.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.at || 0) - (a.at || 0));
@@ -2972,7 +2994,7 @@
       <div class="skins">${list.length ? list.map((k) => { const mine = sk[k.park], using = mine && (mine.gal === k.id || (k.alt && mine.gal === k.alt.id));
         return `<div class="skrow"><div class="thumb"><img src="${esc(k.thumb)}" alt="" loading="lazy"></div>
           <span class="nm">${esc(k.name)} ${galBadges(k)}</span><span class="sz">${esc(PARKS[k.park])}</span>
-          <span class="gby">by ${esc(k.by || "Classic")}${k.from ? " · shared by " + esc(k.from) : ""}</span>${galLinkHtml(k)}
+          <span class="gby">by ${esc(k.by || "Classic")}${k.from ? " · shared by " + esc(k.from) : ""}${(k.tags || []).length ? " · " + k.tags.map(rotTag).map(esc).join(" ") : ""}</span>${galLinkHtml(k)}
           <span class="acts">${using ? `<span class="inuse">✓ In use${k.alt && mine.gal === k.alt.id ? " (remastered)" : ""}</span><button type="button" data-unskin="${k.park}">Remove</button>`
             : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>${k.alt ? `<button type="button" data-gal="${esc(k.alt.id)}">✨ Use remastered</button>` : ""}`}</span></div>`; }).join("")
         : `<p class="muted">Nothing here yet.</p>`}
@@ -3071,6 +3093,174 @@
     }));
   }
 
+  // 🔀 Rotate skins (Slip, Dec 16: "new skins for a park for each game with options to skip to next or go back to picked
+  // skins", customizable by maker and tag, plus a 👍/👎 swipe deck to build your own list). Your picked skins
+  // ("sbx-skins") are never touched: the skin showing this game sits in "sbx-skins-rot" {park: packed skin}, which
+  // skins.js uses instead while Rotate is on, and it leaves "sbx-skin-rot-used" {park, id, at} behind on each game page.
+  // The kit then lines up the next skin for that park. Settings + lists: "sbx-skin-rot".
+  const ROT_KEY = "sbx-skin-rot", ROT_SKINS = "sbx-skins-rot", ROT_USED = "sbx-skin-rot-used";
+  const ROT_TAGN = { modern: "✨ Modern", classic: "🏛 Classic", vintage: "🕰 Vintage", retro: "📼 Retro", realistic: "📷 Realistic", cartoon: "🎨 Cartoon", pixel: "👾 Pixel", night: "🌙 Night", holiday: "🎄 Holiday", fun: "⛳ Fun", crazy: "🤪 Crazy", nature: "🌲 Nature", space: "🚀 Space" };
+  const rotTag = (t) => ROT_TAGN[t] || String(t).replace(/^./, (c) => c.toUpperCase());
+  const rotGet = () => { let v = null; try { v = JSON.parse(localStorage.getItem(ROT_KEY) || "null"); } catch (_) {} v = v && typeof v === "object" ? v : {};
+    for (const k of ["tags", "makers", "skip", "yes", "no"]) if (!Array.isArray(v[k])) v[k] = [];
+    for (const k of ["seen", "cur", "hist"]) if (!v[k] || typeof v[k] !== "object") v[k] = {};
+    return v; };
+  const rotSet = (v) => { try { localStorage.setItem(ROT_KEY, JSON.stringify(v)); } catch (_) {} };
+  const rotSkinsGet = () => { try { return JSON.parse(localStorage.getItem(ROT_SKINS) || "{}") || {}; } catch (_) { return {}; } };
+  const rotMk = (k) => String(k.by || "Classic").split(" · ")[0].trim() || "Classic";   // "SB Devils · remastered by …" → SB Devils
+  const rotAll = () => (galList || []).flatMap((k) => (k.alt ? [k, Object.assign({}, k.alt, { tags: k.alt.tags || k.tags })] : [k]));
+  // the skins in your rotation for one park (or every park with park = 0)
+  function rotPool(st, park) {
+    return rotAll().filter((k) => (!park || k.park === park) && !st.skip.includes(k.park) && !st.no.includes(k.id) &&
+      (st.only ? st.yes.includes(k.id) : (!st.tags.length || (k.tags || []).some((t) => st.tags.includes(t))) && (!st.makers.length || st.makers.includes(rotMk(k)))));
+  }
+  // next one for a park: not seen yet first (newest first), and once every one has shown, start over
+  function rotPick(st, park, avoid) {
+    const pool = rotPool(st, park); if (!pool.length) return null;
+    const seen = st.seen[park] || [], fresh = pool.filter((k) => !seen.includes(k.id) && k.id !== avoid);
+    if (!fresh.length) { st.seen[park] = []; return pool.find((k) => k.id !== avoid) || pool[0]; }
+    return fresh.sort((a, b) => (b.at || 0) - (a.at || 0))[Math.random() < 0.5 ? 0 : Math.floor(Math.random() * fresh.length)];
+  }
+  // put one gallery skin in a park's rotation slot (lighter pictures than your own skins: phones keep up to 11 of these)
+  async function rotLoad(park, k) {
+    const e = await galEntry(k), all = rotSkinsGet();
+    if (MOBILE || TABLET) { try { e.src = await skinShrink(e.src, 0.5); if (e.wide) e.wide = await skinShrink(e.wide, 0.45); } catch (_) {} }
+    all[park] = e;
+    try { localStorage.setItem(ROT_SKINS, JSON.stringify(all)); }
+    catch (err) { for (const p of Object.keys(all)) if (Number(p) !== park) delete all[p]; localStorage.setItem(ROT_SKINS, JSON.stringify(all)); }   // full: keep just this park
+    const st = rotGet(); st.cur[park] = k.id; st.seen[park] = [...new Set([...(st.seen[park] || []), k.id])].slice(-400); rotSet(st);
+    return e;
+  }
+  // fill every park's slot (when Rotate is switched on or the picks change)
+  async function rotFill(note) {
+    if (!(await galLoad())) throw new Error("gallery");
+    const st = rotGet(), parks = [...new Set(rotPool(st, 0).map((k) => k.park))];
+    const all = rotSkinsGet(); for (const p of Object.keys(all)) if (!parks.includes(Number(p))) delete all[p];
+    try { localStorage.setItem(ROT_SKINS, JSON.stringify(all)); } catch (_) {}
+    let n = 0;
+    for (const p of parks) { const cur = rotAll().find((k) => k.id === st.cur[p]); if (cur && rotPool(st, p).includes(cur) && all[p]) { n++; continue; }
+      const k = rotPick(rotGet(), p); if (!k) continue; if (note) note(`Lining up skins… ${++n} of ${parks.length}`); try { await rotLoad(p, k); } catch (_) {} }
+    return parks.length;
+  }
+  // a game used a park's rotation skin: line up a different one for the next game there
+  async function rotAdvance(park, shown) {
+    if (!(await galLoad())) return;
+    const st = rotGet(); st.hist[park] = [...(st.hist[park] || []), shown].filter(Boolean).slice(-20); rotSet(st);
+    const k = rotPick(rotGet(), park, shown); if (k) await rotLoad(park, k);
+  }
+  // swap the picture in the game that's open now (skins.js does it; SmallBall may keep the old one until the next game)
+  function rotSwap(e) { try { window.postMessage({ sbxSkinSwap: 1, src: e.src, wide: e.wide || "" }, location.origin); } catch (_) {} }
+
+  // 🔀 the Rotate tab in the Skins window
+  async function paintRotate(ov) {
+    const box = ov.querySelector(".rot"); if (!box) return;
+    if (!(await galLoad())) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
+    const st = rotGet(), pool = rotPool(st, 0), parks = [...new Set(pool.map((k) => k.park))].sort((a, b) => a - b);
+    const tags = Object.keys(ROT_TAGN).filter((t) => rotAll().some((k) => (k.tags || []).includes(t)));
+    const mk = {}; rotAll().forEach((k) => { const b = rotMk(k); mk[b] = (mk[b] || 0) + 1; });
+    const makers = Object.entries(mk).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([b]) => b);
+    for (const m of st.makers) if (!makers.includes(m)) makers.push(m);
+    const chip = (attr, v, onn, label) => `<button type="button" class="rchip${onn ? " on" : ""}" ${attr}="${esc(v)}" aria-pressed="${onn}">${label}</button>`;
+    const allParks = Object.keys(PARKS).map(Number).filter((p) => p >= 2 && p <= 13);
+    box.innerHTML = `<label class="skon"><input type="checkbox" data-rot-on ${st.on ? "checked" : ""}> 🔀 <b>Rotate skins:</b> a different Gallery skin each game</label>
+      <p class="muted">Your own skins stay saved. Turn this off and they're back. In a game, the bar under the field has ⏮ Back, ⏭ Next, 👍, 👎 and 📌 Keep.</p>
+      <div class="rgrp"><b>Which skins</b>
+        ${chip("data-rot-only", "0", !st.only, "All that match below")}${chip("data-rot-only", "1", !!st.only, `Only my 👍 list (${st.yes.length})`)}
+        <button type="button" class="rdeck" data-rot-deck>👍👎 Swipe to pick</button></div>
+      <div class="rgrp"${st.only ? " hidden" : ""}><b>Tags</b> <small>(any of them; none = every tag)</small><br>${tags.map((t) => chip("data-rot-tag", t, st.tags.includes(t), esc(rotTag(t)))).join("")}</div>
+      <div class="rgrp"${st.only ? " hidden" : ""}><b>Makers</b> <small>(any of them; none = everyone)</small><br>${makers.map((m) => chip("data-rot-mk", m, st.makers.includes(m), esc(m))).join("")}</div>
+      <div class="rgrp"><b>Parks</b> <small>(off = keeps your own skin there)</small><br>${allParks.map((p) => chip("data-rot-park", p, !st.skip.includes(p), esc(PARKS[p]))).join("")}</div>
+      <p class="rsum"><b>${pool.length}</b> skin${pool.length === 1 ? "" : "s"} in your rotation across <b>${parks.length}</b> park${parks.length === 1 ? "" : "s"} · 👍 ${st.yes.length} · 👎 ${st.no.length}${st.yes.length || st.no.length ? ` <button type="button" class="rlink" data-rot-clear>Clear 👍/👎</button>` : ""}</p>
+      <p class="muted rmsg" role="status"></p>`;
+    const msg = (t) => { const m = box.querySelector(".rmsg"); if (m) m.textContent = t; };
+    const save = async (f, refill) => { const s = rotGet(); f(s); rotSet(s); if (refill && s.on) { msg("Lining up skins…"); try { await rotFill(msg); } catch (_) {} } paintRotate(ov); };
+    const tog = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat(v));
+    box.querySelector("[data-rot-on]").onchange = async (e) => {
+      const onn = e.target.checked, s = rotGet(); s.on = onn; rotSet(s);
+      if (onn) { msg("Lining up skins…"); try { const n = await rotFill(msg); msg(n ? `🔀 Rotate is on for ${n} park${n === 1 ? "" : "s"}. Open a game to see it.` : "Nothing matches your picks yet. Try fewer tags or makers."); } catch (err) { msg(err && err.name === "QuotaExceededError" ? "Couldn't save: this browser's storage is full. Remove a skin and try again." : "Couldn't reach the gallery right now. Try again in a minute."); } }
+      else { try { localStorage.removeItem(ROT_SKINS); } catch (_) {} msg("Rotate is off. Your own skins are back."); }
+      try { localStorage.setItem(SKIN_OFF, "0"); } catch (_) {}
+      setTimeout(() => paintRotate(ov), 1200);
+    };
+    box.querySelectorAll("[data-rot-only]").forEach((b) => (b.onclick = () => save((s) => { s.only = b.dataset.rotOnly === "1"; }, true)));
+    box.querySelectorAll("[data-rot-tag]").forEach((b) => (b.onclick = () => save((s) => { s.tags = tog(s.tags, b.dataset.rotTag); }, true)));
+    box.querySelectorAll("[data-rot-mk]").forEach((b) => (b.onclick = () => save((s) => { s.makers = tog(s.makers, b.dataset.rotMk); }, true)));
+    box.querySelectorAll("[data-rot-park]").forEach((b) => (b.onclick = () => save((s) => { s.skip = tog(s.skip, Number(b.dataset.rotPark)); }, true)));
+    const cl = box.querySelector("[data-rot-clear]"); if (cl) cl.onclick = () => { if (confirm("Clear your 👍 and 👎 lists?")) save((s) => { s.yes = []; s.no = []; }, true); };
+    box.querySelector("[data-rot-deck]").onclick = () => rotDeck(() => paintRotate(ov));
+  }
+  // 👍👎 the swipe deck: one skin at a time, swipe (or tap) right for yes and left for no. Skips ones you've already judged.
+  function rotDeck(done) {
+    const st0 = rotGet(), L = rotAll().filter((k) => !st0.yes.includes(k.id) && !st0.no.includes(k.id)).sort((a, b) => (b.at || 0) - (a.at || 0));
+    document.getElementById("sbx-rdeck")?.remove();
+    const d = document.createElement("div"); d.id = "sbx-rdeck"; document.body.appendChild(d);
+    let i = 0, x0 = null, dx = 0;
+    const close = () => { d.remove(); document.removeEventListener("keydown", key, true); const s = rotGet(); if (s.on) rotFill().catch(() => {}); done && done(); };
+    const paint = () => {
+      const k = L[i], s = rotGet();
+      d.innerHTML = `<div class="dk"><div class="dh"><b>👍👎 Pick your rotation</b><span>${k ? `${i + 1} of ${L.length}` : ""} · 👍 ${s.yes.length}</span><button type="button" class="x" data-dx aria-label="Done">Done</button></div>` +
+        (k ? `<div class="card" style="--dx:0px"><img src="${esc(k.img)}" alt=""><div class="cap"><b>${esc(k.name)}</b><span>${esc(PARKS[k.park] || "")} · by ${esc(k.by || "Classic")}</span><span>${(k.tags || []).map(rotTag).map(esc).join(" · ")}</span></div><i class="yes">👍</i><i class="no">👎</i></div>
+          <div class="btns"><button type="button" data-dno>👎 Not for me</button><button type="button" data-dyes>👍 Add it</button></div><p class="muted">Swipe right to add, left to skip. Keys: ← →.</p>`
+          : `<p class="end">That's every skin in the Gallery. 👍 ${s.yes.length} in your list.</p><div class="btns"><button type="button" data-dx>Done</button></div>`) + `</div>`;
+      d.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = close));
+      const y = d.querySelector("[data-dyes]"), n = d.querySelector("[data-dno]"); if (y) y.onclick = () => vote(true); if (n) n.onclick = () => vote(false);
+      const c = d.querySelector(".card"); if (!c) return;
+      c.onpointerdown = (e) => { x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.classList.add("drag"); };
+      c.onpointermove = (e) => { if (x0 === null) return; dx = e.clientX - x0; c.style.setProperty("--dx", dx + "px"); c.style.setProperty("--rot", (dx / 30).toFixed(1) + "deg"); c.classList.toggle("ly", dx > 40); c.classList.toggle("ln", dx < -40); };
+      c.onpointerup = c.onpointercancel = () => { if (x0 === null) return; x0 = null; c.classList.remove("drag"); if (Math.abs(dx) > 90) vote(dx > 0); else { c.style.setProperty("--dx", "0px"); c.style.setProperty("--rot", "0deg"); c.classList.remove("ly", "ln"); } };
+    };
+    const vote = (yes) => { const k = L[i]; if (!k) return; const s = rotGet();
+      if (yes) { s.yes = [...new Set(s.yes.concat(k.id))]; fetch(SKIN_BOT + "like", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: k.id }) }).catch(() => {}); }
+      else s.no = [...new Set(s.no.concat(k.id))];
+      rotSet(s); i++; paint(); };
+    const key = (e) => { if (!d.isConnected) return; if (e.key === "ArrowRight") { e.preventDefault(); vote(true); } else if (e.key === "ArrowLeft") { e.preventDefault(); vote(false); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+    document.addEventListener("keydown", key, true); paint();
+  }
+  // 🔀 In a game: a slim bar under the field (never over it) with the skin's name and ⏮ ⏭ 👍 👎 📌 ⏹
+  if (/^\/training/.test(location.pathname)) {
+    let used = null; try { used = JSON.parse(localStorage.getItem(ROT_USED) || "null"); } catch (_) {}
+    const st = rotGet();
+    if (st.on && used && used.id && Date.now() - (used.at || 0) < 120000) {
+      const park = Number(used.park); let showing = used.id;
+      let advT = 0; const advance = (ms) => { clearTimeout(advT); advT = setTimeout(() => rotAdvance(park, showing).catch(() => {}), ms); };
+      advance(4000);   // next game here gets a different one (again after ⏭ / ⏮, once you've settled)
+      const bar = document.createElement("div"); bar.id = "sbx-rotbar";
+      const find = (id) => rotAll().find((k) => k.id === id);
+      const paint = (t) => { const k = find(showing), s = rotGet();
+        bar.innerHTML = `<span class="nm">🔀 ${k ? `<b>${esc(k.name)}</b> by ${esc(k.by || "Classic")}` : "Rotating skin"}</span>` +
+          `<button type="button" data-rb="back" title="The skin before this one"${(s.hist[park] || []).filter((x) => x !== showing).length ? "" : " disabled"}>⏮</button><button type="button" data-rb="next" title="Another skin">⏭</button>` +
+          `<button type="button" data-rb="yes" title="Add to my 👍 list"${s.yes.includes(showing) ? ' class="on"' : ""}>👍</button><button type="button" data-rb="no" title="Never show this one again">👎</button>` +
+          `<button type="button" data-rb="keep" title="Make it my own skin for this park (this park stops rotating)">📌 Keep</button><button type="button" data-rb="off" title="Turn Rotate off: my own skins come back">⏹ My skins</button>` +
+          (t ? `<span class="m">${esc(t)}</span>` : "");
+      };
+      const show = async (k, t) => { clearTimeout(advT); const e = await rotLoad(park, k); showing = k.id; rotSwap(e); paint(t); advance(5000); };
+      bar.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-rb]"); if (!b || b.disabled) return; const a = b.dataset.rb, s = rotGet();
+        try {
+          await galLoad();
+          if (a === "next" || a === "no") {
+            if (a === "no") { s.no = [...new Set(s.no.concat(showing))]; s.yes = s.yes.filter((x) => x !== showing); }
+            s.hist[park] = [...(s.hist[park] || []), showing].slice(-20); rotSet(s);
+            const k = rotPick(rotGet(), park, showing); if (!k) return paint("No other skins match your picks for this park.");
+            paint("Loading…"); await show(k, a === "no" ? "👎 Won't show that one again." : "");
+          } else if (a === "back") {
+            const h = (s.hist[park] || []).filter((x) => x !== showing), id = h.pop(); s.hist[park] = h; rotSet(s);
+            const k = id && find(id); if (!k) return paint(); paint("Loading…"); await show(k, "");
+          } else if (a === "yes") { if (!s.yes.includes(showing)) { s.yes.push(showing); rotSet(s); fetch(SKIN_BOT + "like", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: showing }) }).catch(() => {}); } paint("👍 Added to your list.");
+          } else if (a === "keep") {
+            const k = find(showing); if (!k) return; const all = skinsGet(); all[park] = await galEntry(k);   // full quality, as Use this saves it
+            await skinsPut(all); s.skip = [...new Set(s.skip.concat(park))]; rotSet(s);
+            fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: showing }) }).catch(() => {});
+            paint(`📌 Kept as your ${PARKS[park] || "park"} skin.`);
+          } else if (a === "off") { s.on = false; rotSet(s); try { localStorage.removeItem(ROT_SKINS); } catch (_) {} const mine = skinsGet()[park]; if (mine) rotSwap(mine); bar.innerHTML = `<span class="nm">🔀 Rotate is off. Your own skins are back${mine ? "" : " from the next game"}.</span>`; }
+        } catch (err) { paint(err && err.name === "QuotaExceededError" ? "Storage is full." : "Couldn't reach the gallery. Try again."); }
+      });
+      // under the field: right after the game's stage box, so nothing covers the players
+      const mount = () => { if (bar.isConnected) return; const sw = document.querySelector(".stage-wrap") || document.querySelector("canvas#stage")?.parentElement; if (sw) sw.insertAdjacentElement("afterend", bar); };
+      galLoad().then(() => paint()); paint(); mount(); setInterval(mount, 2000);
+    }
+  }
+
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
@@ -3084,15 +3274,15 @@
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
       <label class="skon bonly" title="Hides SmallBall's scoreboard on the wall while you watch a game, so the whole stadium shows. The score isn't shown there while this is on."><input type="checkbox" data-bonly ${bonlyOn() ? "checked" : ""}> ⚾ Baseball only <small>no scoreboard, pitch calls or SmallCast over the park</small></label>
       <div class="sksets"></div>
-      <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
-      <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
+      <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button><button type="button" data-skt="rot">🔀 Rotate${rotGet().on ? " ✓" : ""}</button></div>
+      <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div><div class="rot" hidden></div></div>`;
     document.body.appendChild(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x")) ov.remove(); });
     ov.querySelectorAll("[data-skt]").forEach((b) => (b.onclick = () => {
-      const gal = b.dataset.skt === "gal";
+      const t = b.dataset.skt;
       ov.querySelectorAll("[data-skt]").forEach((x) => x.classList.toggle("on", x === b));
-      ov.querySelector(".mine").hidden = gal; ov.querySelector(".gal").hidden = !gal;
-      if (gal) paintGallery(ov); else paintSkins(ov);
+      ov.querySelector(".mine").hidden = t !== "mine"; ov.querySelector(".gal").hidden = t !== "gal"; ov.querySelector(".rot").hidden = t !== "rot";
+      if (t === "gal") paintGallery(ov); else if (t === "rot") paintRotate(ov); else paintSkins(ov);
     }));
     paintSkins(ov); paintSets(ov);
     const bo = ov.querySelector("input[data-bonly]"); if (bo) bo.onchange = () => { try { localStorage.setItem(BONLY, bo.checked ? "1" : "0"); } catch (_) {} bonlyApply(); try { bonlyBtn(); } catch (_) {} };
@@ -3425,6 +3615,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.235.0", d: "Dec 16", k: "big", items: ["🔀 <b>Rotate skins:</b> a different Gallery skin at each game. 🏟 Skins → 🔀 Rotate: pick tags (Modern, Vintage, Crazy…), makers (just TRD, say) and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎 (never again), 📌 Keep (makes it your own skin there) and ⏹ My skins. Your own skins stay saved. <button type=\"button\" data-open-skins>🏟 Open Skins</button>", "🖼 The Gallery loads small thumbnails now, so it opens much faster, and shows each skin's 🏷 tags."] },
     { v: "1.234.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier, part two:</b> box scores now live in your browser’s own database, so the kit remembers about 10,000 games instead of 1,500 and doesn’t unpack them on every page. The kit also tidies the page once per screen refresh instead of after every little change, and its page-only timers rest while the tab is hidden."] },
     { v: "1.233.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier all over:</b> your 📋 Master Team List and 🎟 Ticket inventory show what you saw last straight away, then update three clubs at a time. Box scores load three at a time too, so 🔥🧊 hot and cold, ⭐ player of the game, pitching and the stat tabs fill in about three times faster, and parts of the kit that need the same club now share one read."] },
     { v: "1.232.4", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier club cards:</b> your club cards show straight away with what you saw last, then update in place. Clubs load three at a time, and after the first read only your newest games are fetched, so ↻ Refresh takes a few seconds instead of a long wait."] },

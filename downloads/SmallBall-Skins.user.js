@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.234.0
+// @version      1.235.0
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start
@@ -18,13 +18,17 @@
 // The old Fun-mode skins (The Range, Long Range, Jurassic Darts) used to show only in exhibitions; since the game-player
 // Fun modes were retired (Dec 1, 2026) they're ordinary skins that show in every game, like any other.
 (() => {
-  let skins = {};
+  let skins = {}, rot = {};
   try { localStorage.setItem("sbx-skins-js", "1"); } catch (_) {}   // lets the phone/iPad kit know the SmallBall Skins script is installed
   try {
     if (localStorage.getItem("sbx-skins-off") === "1") return;
     skins = JSON.parse(localStorage.getItem("sbx-skins") || "{}") || {};
+    // 🔀 Rotate skins (Dec 16): while it's on, the kit keeps this game's Gallery skin for each park in "sbx-skins-rot";
+    // it wins over your own skin for that park, and "sbx-skin-rot-used" tells the kit which one showed (it lines up the next)
+    const r = JSON.parse(localStorage.getItem("sbx-skin-rot") || "null");
+    if (r && r.on) rot = JSON.parse(localStorage.getItem("sbx-skins-rot") || "{}") || {};
   } catch (_) { return; }
-  if (!Object.keys(skins).length) return;
+  if (!Object.keys(skins).length && !Object.keys(rot).length) return;
   const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
   if (!desc || !desc.set) return;
   let txt = null;
@@ -52,8 +56,9 @@
         const m = /\/parks\/(\d{1,2})\/art\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.exec(v) || /(?:^|\/)park(\d{1,2})(?:-hi)?\.jpe?g(?:[?#].*)?$/i.exec(v);
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
-        const s = id && skins[id];
-        if (s && s.src) { v = s.src; skinImg = this; skinSrc = v; skinWide = typeof s.wide === "string" ? s.wide : ""; sides(); }
+        const r = id && rot[id], s = (r && r.src && r) || (id && skins[id]);
+        if (s && s.src) { v = s.src; skinImg = this; skinSrc = v; skinWide = typeof s.wide === "string" ? s.wide : ""; sides();
+          if (s === r) try { localStorage.setItem("sbx-skin-rot-used", JSON.stringify({ park: id, id: r.gal || "", at: Date.now() })); } catch (_) {} }
       }
       desc.set.call(this, v);
     }
@@ -67,6 +72,14 @@
   // 🌫 Dec 15 (Slip): the strips had gone plain black (the blur only softened whatever SmallBall drew there, and that's
   // black now), so the blur is painted from the skin's own picture: the park stretched across the whole player, blurred
   // and darkened, showing only in the strips. A full art (wide) skin still lays in its own edges instead.
+  // 🔀 the kit's ⏭ Next / ⏮ Back during a game: hand the open game the new picture (SmallBall may keep drawing the one it
+  // already has until the next game; the kit says so)
+  addEventListener("message", (e) => {
+    const d = e.data; if (e.source !== window || !d || d.sbxSkinSwap !== 1 || typeof d.src !== "string" || !/^data:image\/(jpeg|png);/.test(d.src)) return;
+    if (!skinImg) return; skinSrc = d.src; skinWide = typeof d.wide === "string" && /^data:image\//.test(d.wide) ? d.wide : "";
+    try { desc.set.call(skinImg, d.src); } catch (_) {}
+    if (sideBox) { sideBox.dataset.wd = "x"; sideBox.dataset.bl = "x"; } sides(); try { place(); } catch (_) {}
+  });
   let skinSrc = "", skinImg = null, skinWide = "", wideAR = 0, wideFor = "", sideBox = null, sideCv = null;
   function sides() {
     try { if (localStorage.getItem("sbx-skin-sides") === "off" && !skinWide) return; } catch (_) {}
