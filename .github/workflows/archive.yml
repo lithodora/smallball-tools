@@ -19,7 +19,7 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
           SB_COOKIE: ${{ secrets.SB_COOKIE }}
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
-          node scripts/archive.mjs --max 700 --pause 350
+          node scripts/archive.mjs --max 1500 --pause 350
       - name: Commit the archive
         run: |
           git add docs/archive/ 2>/dev/null || true
