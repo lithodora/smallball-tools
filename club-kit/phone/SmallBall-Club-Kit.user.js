@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.236.0
+// @version      1.236.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.236.0";   // filled in by the build
+  const KIT_VERSION = "1.236.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1196,6 +1196,7 @@ const SBX_MOBILE = true;
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
       #sbx-wbar #sbx-fit { position: static !important; inset: auto !important; display: inline-flex !important; align-items: center; border-radius: 999px; padding: 7px 14px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+      #sbx-wbar #tk-qthis { position: static !important; left: auto !important; bottom: auto !important; z-index: auto !important; box-shadow: none !important; padding: 7px 12px !important; white-space: nowrap; }
       #sbx-wbar #sbx-fit.on { border-color: #facc15; color: #fde68a; }   /* 📺 View does their job now */
       #sbx-wview { position: fixed; z-index: 2147483000; width: min(560px, calc(100vw - 20px)); background: #fff; color: #111a2e; border-radius: 14px; box-shadow: 0 14px 40px rgba(15,23,42,.3); padding: 14px 16px; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; box-sizing: border-box; }
       #sbx-wview h3 { margin: 0 0 2px; font-size: 18px; display: flex; align-items: center; } #sbx-wview h3 button { margin-left: auto; border: 0; background: #e5e7eb; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; }
@@ -2957,6 +2958,7 @@ const SBX_MOBILE = true;
       }
       let seen = false; try { seen = localStorage.getItem("sbx-wview-seen") === "1"; } catch (_) {} vb.classList.toggle("new", !seen);
     }
+    const mq = document.getElementById("tk-qthis"); if (mq && mq.parentNode !== bar) bar.appendChild(mq);   // 📺＋ Multiview's "Add this game" chip lives in the bar (it floated over the 🧰 Club Kit chip)
     document.documentElement.classList.add("sbx-wbar-on");
   }
   // 📺 View: every SmallCast layout in one picker with pictures (Slip: "make the layout settings more obvious").
@@ -3626,10 +3628,14 @@ const SBX_MOBILE = true;
     kb.onclick = (e) => { if (!e.isTrusted || !kb.getClientRects().length) { document.getElementById("sbx-kitmenu")?.remove(); return openSettings(); } kitMenu(kb); };
     const lift = () => {
       if (!kb.isConnected) document.body.appendChild(kb);
-      let y = 16 + Math.round(kb.getBoundingClientRect().height || 34) + 10;
+      // 🎛 never on top of the watch bar under the game: when the bar reaches under the chip, the chip stack sits just above it
+      let base = 16; const wb = document.getElementById("sbx-wbar"), br = wb && wb.getClientRects().length ? wb.getBoundingClientRect() : null, kh = Math.round(kb.getBoundingClientRect().height || 34);
+      if (br && br.left < 16 + Math.max(kb.getBoundingClientRect().width || 0, 140) + 8 && br.top < innerHeight - 16 && br.bottom > innerHeight - 16 - kh - 8) base = Math.max(16, Math.round(innerHeight - br.top + 8));
+      if (kb.style.bottom !== base + "px") kb.style.bottom = base + "px";
+      let y = base + kh + 10;
       for (const id of ["tk-launch", "tt-launch"]) { const e = document.getElementById(id); if (!e) continue; const want = y + "px"; if (e.style.bottom !== want) e.style.bottom = want; y += Math.round(e.getBoundingClientRect().height || 34) + 10; }
     };
-    lift(); setInterval(lift, 2000);
+    lift(); setInterval(lift, 2000); addEventListener("scroll", lift, { passive: true }); addEventListener("resize", lift);
   }
   // 🧰 The Club Kit menu (opens above the button): the things that used to be their own floating buttons, plus settings
   function kitMenu(kb) {
@@ -3936,6 +3942,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.236.1", d: "Dec 16", k: "fix", items: ["🧹 <b>Tidy bottom corner on the game page:</b> Multiview's 📺＋ Add this game button now sits in the bar under the game instead of floating on top of the 🧰 Club Kit button, and the 🧰 Club Kit button moves up out of the way when the bar under the game reaches it."], mob: [] },
     { v: "1.236.0", d: "Dec 16", k: "small", items: ["🏟 <b>Skins from the game page:</b> Game Center's left wing has a 🏟 Park skin box (what's on this park now, 🔀 Rotate, and ⏮ ⏭ 👍 👎 📌 while Rotate is on), and the bar under the game has a 🏟 Skins button. The 🔀 bar under the field has ⚙ for Rotate settings."], mob: [] },
     { v: "1.235.0", d: "Dec 16", k: "big", items: ["🔀 <b>Rotate skins:</b> a different Gallery skin at each game. 🏟 Skins → 🔀 Rotate: pick tags (Modern, Vintage, Crazy…), makers (just TRD, say) and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎 (never again), 📌 Keep (makes it your own skin there) and ⏹ My skins. Your own skins stay saved. <button type=\"button\" data-open-skins>🏟 Open Skins</button>", "🖼 The Gallery loads small thumbnails now, so it opens much faster, and shows each skin's 🏷 tags."] },
     { v: "1.234.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier, part two:</b> box scores now live in your browser’s own database, so the kit remembers about 10,000 games instead of 1,500 and doesn’t unpack them on every page. The kit also tidies the page once per screen refresh instead of after every little change, and its page-only timers rest while the tab is hidden."] },
