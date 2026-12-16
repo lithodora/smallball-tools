@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.225.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.225.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.225.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.225.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.226.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.226.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.226.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.226.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 16, 2026 (Club Kit 1.226.0)
 - 🏈 **The CFB Playoff shows up in the Club Kit's My SBTC and Tournament Central** (Club Kit 1.226.0): live games with scores, your clubs starred, ▶ Play when your club has games to start, and a CFB Playoff card under Open now.
 ## December 16, 2026 (Club Kit 1.225.3)
 - 🪑 **Bench men stay on the bench in the trainer** (Club Kit 1.225.3): 😴 Send all to rest area no longer walks your bench men off the bench, and the right rail and 🏏 At Bat card no longer cover the rest area past first base.

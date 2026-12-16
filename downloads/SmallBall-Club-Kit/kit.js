@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.225.3";   // filled in by the build
+  const KIT_VERSION = "1.226.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3406,6 +3406,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.226.0", d: "Dec 16", items: ["🏈 <b>The CFB Playoff is in My SBTC and Tournament Central:</b> live games with the score and quarters played, a ⭐ on your clubs, ▶ Play under Needs you now when your club still has games to start, and a 🏈 CFB Playoff card under Open now."] },
     { v: "1.225.3", d: "Dec 16", k: "fix", items: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too, so the bench looked empty and they lost the bench's 2× rest. They now stay put on the bench, like SmallBall's own Rest All.", "👀 <b>Nothing covers the rest area now:</b> the right rail stops above SmallBall's rest area (past first base), and the 🏏 At Bat card moved to the top right of the field, over the stands. Resting men aren't hidden under them anymore."], mob: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too. They now stay put on the bench and keep its 2× rest."] },
     { v: "1.225.2", d: "Dec 15", k: "fix", items: ["🔗 <b>Kit buttons work while you watch a game:</b> links like 📋 Master Team List, 📺 SBSN Channel, 🎟 Ticket inventory, the Hill and team pages used to just add #/… to the game's address and do nothing. From a game page (or the trainer or Explorer) they now open the right page on SmallBall."] },
     { v: "1.225.1", d: "Dec 15", k: "small", items: ["⚾ <b>Lockout League is a trial run:</b> the 🏟 Leagues tab and the ⚡ Game due bar say so. Forgot to play, or still learning the ropes? That's fine: play when you remember and ask questions anytime. Before Opening Day (Thu Dec 17, noon ET) your team now shows when its first opponent is drawn instead of \"off this series\"."] },
@@ -8560,7 +8561,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ads.push({ c: "ad-tour", url: T.url || SBX_SITE + "tournaments/", t: "🏆 " + esc(T.name), l: T.status === "live" ? "🔴 <b>Live now</b>: follow every match on the bracket" : `Starts <b>${esc(when(T.start))}</b>${T.signupClose ? ` · sign-ups close ${esc(when(T.signupClose))}` : ""}${T.clubs ? ` · ${T.clubs} clubs in` : ""}`,
         s: [T.stars, T.kinds, T.fmt === "double" ? "double elimination" : T.fmt === "single" ? "single elimination" : T.fmt].filter(Boolean).map(esc).join(" · ") + (T.prizes ? "<br>🎁 " + esc(String(T.prizes).slice(0, 110)) + (String(T.prizes).length > 110 ? "…" : "") : " · pays Brawl Bucks"),
         b: T.status === "live" ? "🗂️ Live bracket" : "🗂️ Tournament page", b2: T.status !== "live" && T.form ? ["✍️ Sign up", T.form] : ["💬 SBTC Discord", SBTC_DISCORD] });
-    ads.push({ c: "ad-cfb", url: SBX_SITE + "playoff/", t: "🏈 THE SMALLBALL COLLEGE FOOTBALL PLAYOFF", l: "4-club squads play on real playoff game days. Real fans get first dibs on their school.", s: "Type <b>/fan</b> in the SBTC Discord to claim yours", b: "🏈 Preview", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
+    ads.push({ c: "ad-cfb", url: SBX_SITE + "playoff/", t: "🏈 THE SMALLBALL COLLEGE FOOTBALL PLAYOFF", l: "One club per school, 4 games = 4 quarters, total runs wins. Every quarter and final posts live in the SBTC Discord.", s: "The first round is on now", b: "🏈 Bracket", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-forum", url: FORUMS, t: "🗣️ THE SMALLBALL FORUMS", l: "A new home for the whole SmallBall community: strategy, training tips, club stories, trades of ideas and questions for the Commish.", s: "Brand new and getting off the ground · come say hi", b: "🗣️ Visit the forums", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-dc", url: SBTC_DISCORD, t: "💬 THE SBTC DISCORD", l: "Where SmallBall's tool club hangs out: the Hill, tournaments, the sportsbook and the CFB Playoff, all run by slash commands.", s: "<b>/join</b> the Hill · <b>/fan</b> your school · <b>/challenges</b> · <b>/bracket</b> · live game calls and Bell alerts", b: "💬 Join the server" });
     ads.push({ c: "ad-kit", url: SBX_SITE + "club-kit/", t: "🧰 TELL A FRIEND: THE CLUB KIT", l: "Club cards, squad colors, box scores, SmallCast and all of this, free.", s: "Chrome, phone and iPad editions", b: "🧰 Get the Club Kit", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
@@ -17023,6 +17024,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   }
   // 🏆 Tournament Central home: what's open now (sign-ups and live brackets) and the ones already played
   function tpHome(el, inl) {
+    cfbEnsure(() => { const e2 = document.getElementById("sbx-hpage"); if (e2 && e2.dataset.kind === "tour" && TP.home) tpHome(e2, inl); });
     const all = (TP.idx && TP.idx.list) || [], short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
     const open = all.filter((t) => t.status !== "done").sort((a, b) => (a.start || 0) - (b.start || 0)), past = all.filter((t) => t.status === "done").sort((a, b) => (b.finished || 0) - (a.finished || 0));
     const fmtOf = (t) => (t.fmt === "double" ? "Double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt === "single" ? "Single elimination" : t.fmt || "");
@@ -17031,9 +17033,13 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       return '<a class="th-card ' + st + '" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '" style="--c1:' + col[0] + '"><div class="th-top"><b>' + esc(short(t.name)) + '</b><span class="th-st">' + (st === "signups" ? "✍️ Sign-ups" : "🔴 Live") + "</span></div>" +
         '<div class="th-meta">' + esc([fmtOf(t), t.stars, t.clubs ? t.clubs + " clubs in" : ""].filter(Boolean).join(" · ")) + '</div><div class="th-when">' + when + '</div><span class="th-go">' + (st === "signups" ? "See who's in ▸" : "Open the bracket ▸") + "</span></a>"; };
     const row = (t) => '<a class="th-row" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '"><b>🏁 ' + esc(short(t.name)) + "</b><span>" + (t.champ && t.champ.n ? "👑 " + esc(String(t.champ.n).replace(/^Team /, "")) : "Final") + (t.finished ? "<br>" + esc(new Date(t.finished).toLocaleDateString([], { month: "short", day: "numeric" })) : "") + "</span></a>";
+    const cg = cfbNow(), cl = cg.filter((g) => g.status === "open"), cn = cg.filter((g) => g.status === "signups")[0], cDue = cl.map((g) => g.air).sort((a, b) => a - b)[0];
+    const cfbCard = cg.length ? '<a class="th-card ' + (cl.length ? "live" : "signups") + '" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="--c1:#c8102e"><div class="th-top"><b>🏈 CFB Playoff</b><span class="th-st">' + (cl.length ? "🔴 Live" : "🗓️ Soon") + "</span></div>" +
+      '<div class="th-meta">SmallBall College Football Playoff · 1 club per school · 4 games = 4 quarters</div><div class="th-when">' + (cl.length ? "🔴 " + cl.length + " game" + (cl.length === 1 ? "" : "s") + " live · next deadline " + esc(liveWhen(cDue)) : cn ? "🗓️ Next window opens " + esc(liveWhen(cn.open)) : "🏁 Recent finals") +
+      '</div><span class="th-go">Open the bracket ▸</span></a>' : "";
     sbCss();
-    el.innerHTML = '<div class="tl-hero" style="--c1:#1e3a8a;--c2:#60a5fa"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>Tournament Central</h1><div class="tl-sub">' + (TP.idx ? open.length + " open now · " + past.length + " played" : "Loading…") + "</div></div></div></div>" +
-      '<div class="hp-body th-wrap">' + (open.length ? '<div class="th-sec">🔴 Open now</div><div class="th-grid">' + open.map(card).join("") + "</div>" : TP.idx ? '<div class="tl-empty">Nothing open right now. Watch the SBTC Discord for the next one.</div>' : "") +
+    el.innerHTML = '<div class="tl-hero" style="--c1:#1e3a8a;--c2:#60a5fa"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>Tournament Central</h1><div class="tl-sub">' + (TP.idx ? (open.length + (cfbCard ? 1 : 0)) + " open now · " + past.length + " played" : "Loading…") + "</div></div></div></div>" +
+      '<div class="hp-body th-wrap">' + (open.length || cfbCard ? '<div class="th-sec">🔴 Open now</div><div class="th-grid">' + cfbCard + open.map(card).join("") + "</div>" : TP.idx ? '<div class="tl-empty">Nothing open right now. Watch the SBTC Discord for the next one.</div>' : "") +
       (past.length ? '<div class="th-sec">🏁 Played</div><div class="th-past">' + past.map(row).join("") + "</div>" : "") + sbFoot() + "</div>";
     el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; tpRender(); tpLoad(); el.scrollTop = 0; }; });
     paintCdn();
@@ -18141,7 +18147,12 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
           alerts.push('<div class="ms-alert"><span>🔁 <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + (D.seasonal ? "</b>: new season! <b>" : "</b>: sign-ups are open! <b>") + esc(c.name) + "</b> played last time" + (D.seasonal ? " and isn't signed up automatically any more." : ".") + (t.signupClose ? " Closes" + cdn(new Date(t.signupClose).toISOString()) : "") +
             '</span><a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="' + (D && D.pf ? "The sign-up form opens filled in. " : "") + 'Or tap 🏆 Sign me up in the Slow Pitch Discord channel">🔁 Sign up again</a></div>')); });
     } catch (_) {}
+    cfbEnsure(msRender);
+    dueCfb(mine).filter((x) => x.due).forEach((x) => alerts.push('<div class="ms-alert"><span>🏈 <b>CFB Playoff · ' + esc(x.school) + " vs " + esc(x.oppSchool) + "</b>: " + esc(dueNm(x.me)) + " has started " + x.starts + " of " + x.need + " games · play by " + esc(liveWhen(x.g.air)) +
+      '</span><a class="ms-a g" href="' + esc(liveStart(x.me, String(x.opp.id))) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>'));
+    const cfbH = cfbRows(mine);
     if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
+    if (cfbH) h += '<div class="hh-h">🏈 CFB Playoff <span><a href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="color:inherit">Bracket ›</a></span></div>' + cfbH;
     // 🧢 one card per club
     h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
     if (!clubs.length) h += '<div class="tl-empty">Reading your clubs from SmallBall…</div>';
@@ -18263,6 +18274,27 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       out.push({ me: String(me.id), g, school: S.school, oppSchool: O.school, opp, starts, need, due: g.status === "open" && !!opp && starts < need });
     }));
     return out;
+  }
+  // 🏈 The CFB Playoff on My SBTC and Tournament Central (Slip, Dec 15: "CFB playoff should be showing up in SBTC").
+  // Reads playoff/cfb.json (the same file as the Game due bar), at most every 2 minutes, then repaints the page.
+  let CFBS_AT = 0;
+  function cfbEnsure(re) {
+    if (Date.now() - CFBS_AT < 120000) return; CFBS_AT = Date.now();
+    liveGet("docs/playoff/cfb.json").then((C) => { if (C) { DUE.cfb = C; try { re(); } catch (_) {} } }).catch(() => {});
+  }
+  // The playoff games worth showing now: open windows, ones opening in the next 3 days, finals from the last 3 days.
+  function cfbNow() {
+    const C = DUE.cfb, now = Date.now(); if (!C || !C.games) return [];
+    return C.games.filter((g) => g.event === "playoff" && (g.status === "open" || (g.status === "final" && now - (g.air || 0) < 3 * 864e5) || (g.status === "signups" && g.open && g.open - now < 3 * 864e5)))
+      .sort((a, b) => (a.status === "open" ? 0 : a.status === "signups" ? 1 : 2) - (b.status === "open" ? 0 : b.status === "signups" ? 1 : 2) || (a.air || 0) - (b.air || 0));
+  }
+  function cfbRows(mine) {
+    return cfbNow().map((g) => {
+      const side = (k) => { const S = g[k] || {}, c = (S.clubs || [])[0], me = c && mine.has(String(c.id)), sc = g.status !== "signups" && g.ta != null ? " " + (k === "a" ? g.ta : g.tb) : "";
+        return (me ? "⭐ " : "") + (g.status === "final" && g.w === k ? "🏆 " : "") + "<b>" + esc(S.school || "TBD") + sc + "</b>" + (c ? ' <small style="opacity:.75">' + esc(tOwn(c)) + "</small>" : ""); };
+      const st = g.status === "open" ? "🔴 Live · " + (g.played || 0) + " of 4 quarters · play by " + esc(liveWhen(g.air)) : g.status === "final" ? "🏁 Final" : "🗓️ Window opens " + esc(liveWhen(g.open));
+      return '<a class="ms-alert" style="text-decoration:none;color:inherit;background:linear-gradient(90deg,rgba(200,16,46,.22),transparent);border-color:rgba(200,16,46,.55)" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener"><span>🏈 ' + esc(String(g.label || "").replace(/ · .*/, "")) + ": " + side("a") + " vs " + side("b") + '<br><small style="opacity:.8">' + st + "</small></span></a>";
+    }).join("");
   }
   function dueList() {
     const mine = ownIds(), out = [], seen = new Set();
