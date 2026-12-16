@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.232.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.232.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.232.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.232.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.232.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.232.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.232.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.232.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.94 |
@@ -15,12 +15,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📋 **Master Team List on phones** (Club Kit 1.232.2): one card per club with the full name and ▶ Play / 🏋️ Train on top, the rest underneath; column headings become swipeable sort buttons. Computers keep the table.
 - 🗂 **Desk report twice a day** (Tournament Central 3.94): 6 AM and 6 PM ET (script property DESK_HOUR2 moves or turns off the evening one).
 - 📊 **Desk report counts SB Alerts users** (Tournament Central 3.93): your daily 🗂 desk report email now shows how many have phone alerts on, how many opened the SB Alerts app today and in the last 7 days, and how many iPhone widgets refreshed (counted from Dec 16).
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
 - ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
+
+## December 16, 2026 (Club Kit 1.232.2)
+- 📋 Master Team List on phones: one card per club (full name, ▶ Play / 🏋️ Train on top, the rest underneath) and swipeable sort buttons. Computers keep the table.
 
 ## December 16, 2026 (Club Kit 1.232.1)
 - 📺 Community Channel: named just "Community Channel" (no SBSN in front); its chats are SmallBall-only, with the 🟣 Twitch tab only while SBSN is live on Twitch.

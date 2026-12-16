@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.232.1";   // filled in by the build
+  const KIT_VERSION = "1.232.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3407,6 +3407,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.232.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on phones:</b> each club is now its own card: the full club name with ▶ Play and 🏋️ Train beside it, then stars, TP, train time, good matches, ProLeague and SBPR underneath. The column headings become a row of sort buttons you can swipe. Computers keep the table."] },
     { v: "1.232.1", d: "Dec 16", k: "fix", items: ["📺 <b>Community Channel:</b> it’s just the Community Channel now (no SBSN in front), and its chats are all SmallBall: 📺 Channel, ⚾ Game and 🌐 SmallBall. The 🟣 Twitch tab only shows while SBSN is live on Twitch."] },
     { v: "1.232.0", d: "Dec 16", k: "small", items: ["📺 <b>Community Channel nudges:</b> the 📺 Watch Together chip shows how many Club Kit fans are watching (👀), a small card slides in by the chips when someone is driving the bus, and now and then an invite to take the wheel. Never on game or trainer pages; “Not now” quiets it for the day (⚙ Settings: Community Channel nudges)."] },
     { v: "1.231.0", d: "Dec 16", k: "small", items: ["🚌 <b>Community Channel:</b> the driver’s button is now “🚌 Pick a game”: a list of live games to pick from, Hill games first, then tournament games, then every other live game. The pick goes on for everyone."] },
@@ -17329,9 +17330,31 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] .ac-top h1{font-size:28px}
 #sbx-gmsel a.gms-mtl,#sbx-tclubs a.mtl{display:block;margin-top:6px;padding:9px 12px;border-radius:12px;border-top:1px solid var(--line,rgba(255,255,255,.15));color:var(--ink,#e5e7eb);text-decoration:none;font:700 14px system-ui,sans-serif}
 #sbx-tclubs a.mtl{color:#e5e7eb;min-height:44px;font-size:15px}
 #sbx-mdock .hd a.mtl{margin-left:auto;margin-right:8px;font:700 12px system-ui,sans-serif;color:inherit;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
-html.sbx-m #sbx-hpage[data-kind="clubs"] td.c{max-width:150px}
 html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clubs"] th button{padding:7px 8px}
 #sbx-dash-all{margin-right:6px}
+/* 📱 Phones (Dec 16, Slip): the table turns into one card per club. Name + Play/Train on top, the rest wraps under it; column headers become a swipe row of sort pills. */
+@media (max-width:640px){
+html:root #sbx-hpage[data-kind="clubs"] .ac-wrap{overflow:visible}
+html:root #sbx-hpage[data-kind="clubs"] table,html:root #sbx-hpage[data-kind="clubs"] thead,html:root #sbx-hpage[data-kind="clubs"] tbody{display:block;width:100%}
+html:root #sbx-hpage[data-kind="clubs"] thead tr{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;border-bottom:1px solid var(--line,#2b3654)}
+html:root #sbx-hpage[data-kind="clubs"] thead tr::before{content:"Sort";flex:none;font:800 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html:root #sbx-hpage[data-kind="clubs"] th{position:static;display:block;flex:none;border:1px solid var(--line,#2b3654);border-radius:999px;overflow:hidden;white-space:nowrap}
+html:root #sbx-hpage[data-kind="clubs"] th:last-child{display:none}
+html:root #sbx-hpage[data-kind="clubs"] th button{padding:6px 11px;white-space:nowrap}
+html:root #sbx-hpage[data-kind="clubs"] tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px;border-bottom:1px solid var(--line,#2b3654)}
+html:root #sbx-hpage[data-kind="clubs"] tbody tr:last-child{border-bottom:0}
+html:root #sbx-hpage[data-kind="clubs"] tbody tr:hover td{background:transparent}
+html:root #sbx-hpage[data-kind="clubs"] td{display:block;padding:0;border:0;white-space:normal;background:transparent}
+html:root #sbx-hpage[data-kind="clubs"] td.c{position:static;order:-2;flex:1 1 calc(100% - 215px);min-width:0;max-width:none}
+html:root #sbx-hpage[data-kind="clubs"] td.c a span{white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:15px;line-height:1.25}
+html:root #sbx-hpage[data-kind="clubs"] td.ac-ac{order:-1;flex:none;width:auto;padding:0}
+html:root #sbx-hpage[data-kind="clubs"] .ac-act{flex-direction:row;gap:6px}
+html:root #sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){padding:9px 12px;font-size:13px}
+html:root #sbx-hpage[data-kind="clubs"] td.ac-tpc{flex:1 1 170px}
+html:root #sbx-hpage[data-kind="clubs"] td[data-l]::before{content:attr(data-l);margin-right:5px;font:800 10px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
+html:root #sbx-hpage[data-kind="clubs"] td.ac-empty{flex:1 1 100%}
+html:root #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;margin-left:8px}
+}
 `;
   // 📋 SmallBall's own club picker gets a "Master Team List" choice at the bottom, and a 📋 button beside it. Picking the
   // choice never reaches SmallBall: the kit catches it first, puts the picker back on your club and opens the page.
@@ -17418,13 +17441,13 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
       '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
-      '<td><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
-      '<td class="ac-tr">' + train(r) + "</td>" +
-      "<td>" + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
+      '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
+      '<td class="ac-tr" data-l="Train">' + train(r) + "</td>" +
+      '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
       '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + "</span></td>" +
-      (HRD ? '<td class="ac-hn">' + (r.sb != null ? (r.sbt ? HMED[r.sbt] + " " : "") + "<b>" + r.sb + "</b>" + (r.sbk ? '<small class="g">#' + r.sbk + "</small>" : '<small class="g">' + r.sbg + " g</small>") : "—") +
+      (HRD ? '<td class="ac-hn" data-l="SBPR">' + (r.sb != null ? (r.sbt ? HMED[r.sbt] + " " : "") + "<b>" + r.sb + "</b>" + (r.sbk ? '<small class="g">#' + r.sbk + "</small>" : '<small class="g">' + r.sbg + " g</small>") : "—") +
         "<small>" + (r.hon != null ? "Honor <b>" + r.hon.toFixed(1) + "</b>" : r.hw ? "Honor: " + r.hw + " wins" : "") + "</small></td>" : "") +
-      '<td><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td></tr>').join("");
+      '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td></tr>').join("");
     if (!rows.length) h += '<tr><td colspan="' + (HRD ? 9 : 8) + '" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
     h += "</tbody></table></div>";
     const errs = Object.keys(AC.err).length;
