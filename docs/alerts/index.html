@@ -465,9 +465,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // tapped ✓), that game is seen and drops off next time. Seen games are kept on this device (sbx-res-seen) for 3 days.
   function resSeen() { var o = {}; try { o = JSON.parse(localStorage.getItem('sbx-res-seen') || '{}') || {}; } catch (x) { } var t = Date.now(); Object.keys(o).forEach(function (k) { if (t - o[k] > 3 * 864e5) delete o[k]; }); return o; }
   function resMark(ids) { var o = resSeen(); ids.forEach(function (g) { o[g] = Date.now(); }); try { localStorage.setItem('sbx-res-seen', JSON.stringify(o)); } catch (x) { } }
-  function resDraw(o) {
+  function resDraw(o, fresh) {
     if (o) ME.resO = o; o = ME.resO; if (!o) return;
-    var seen = resSeen(), L = (o.results || []).filter(function (g) { return !seen[g.gid]; });
+    // 🐞 Slip, Dec 16 ("Clicking box … just closes/clears the game"): opening a box marked the game seen, and the next results refresh
+    // (on app open or every return to the app) redrew the list without it. Games opened this visit (ME.resKeep) stay until ✓ Got it
+    // or the next visit, and a refresh never redraws over an open box score.
+    var keep = ME.resKeep || (ME.resKeep = {});
+    if (!fresh && [].some.call(document.querySelectorAll('#res-list .rbox'), function (x) { return !x.hidden; })) return;
+    var seen = resSeen(), L = (o.results || []).filter(function (g) { return !seen[g.gid] || keep[g.gid]; });
     $('c-res').hidden = !L.length; $('res-n').textContent = L.length;
     $('res-list').innerHTML = L.map(function (g) {
       var ago = Math.max(1, Math.round((Date.now() - g.at) / 60000)), when = ago < 60 ? ago + ' min ago' : ago < 1440 ? Math.round(ago / 60) + ' h ago' : new Date(g.at).toLocaleDateString([], { weekday: 'short' });
@@ -479,11 +484,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       b.onclick = function () {
         var gid = b.getAttribute('data-box'), box = $('rb-' + gid), g = (ME.resO.results || []).filter(function (x) { return String(x.gid) === gid; })[0] || {};
         if (!box.hidden) { box.hidden = true; return; }
-        box.hidden = false; box.innerHTML = '<p class="muted" style="margin:6px 0">Loading the box score…</p>'; resMark([gid]);
+        box.hidden = false; box.innerHTML = '<p class="muted" style="margin:6px 0">Loading the box score…</p>'; resMark([gid]); (ME.resKeep || (ME.resKeep = {}))[gid] = 1;
         var foot = '<div class="row" style="margin-top:8px;gap:8px;align-items:center"><a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Replay</a><button class="sec" data-done="1">✓ Got it</button></div>';
         api({ do: 'box', email: ME.e, k: ME.k, gid: gid }, b, null).then(function (o) {
           box.innerHTML = (o && o.html ? o.html : '<p class="muted" style="margin:6px 0">The box score isn\'t available right now. The replay has the whole game.</p>') + foot;   // html is built and escaped by Tournament Central (chBox_)
-          var d = box.querySelector('[data-done]'); if (d) d.onclick = function () { resDraw(); };
+          var d = box.querySelector('[data-done]'); if (d) d.onclick = function () { delete ME.resKeep[gid]; box.hidden = true; resDraw(null, true); };
         });
       };
     });
@@ -518,7 +523,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   $('ru-day').onchange = function () { var d = this.value; if (d) loadRu(d); else { ME.ruOpen = 0; ruDraw(ME.ruO); } };
   if (/(^#|&)ru(&|$)/.test(location.hash)) ME_RU_OPEN = 1;
-  $('res-all').onclick = function () { resMark(((ME.resO && ME.resO.results) || []).map(function (g) { return String(g.gid); })); resDraw(); };
+  $('res-all').onclick = function () { ME.resKeep = {}; resMark(((ME.resO && ME.resO.results) || []).map(function (g) { return String(g.gid); })); resDraw(null, true); };
   // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
   function spDraw(o) {

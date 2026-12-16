@@ -24,6 +24,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## December 16, 2026 (Club Kit 1.226.0)
 - 🏈 **The CFB Playoff shows up in the Club Kit's My SBTC and Tournament Central** (Club Kit 1.226.0): live games with scores, your clubs starred, ▶ Play when your club has games to start, and a CFB Playoff card under Open now.
 ## December 16, 2026 (Club Kit 1.225.3)
+- 🐞 SB Alerts: 📰 Box on a New results game opens the box score again (a results refresh was clearing the game as soon as you tapped it).
 - 🪑 **Bench men stay on the bench in the trainer** (Club Kit 1.225.3): 😴 Send all to rest area no longer walks your bench men off the bench, and the right rail and 🏏 At Bat card no longer cover the rest area past first base.
 
 ## December 15, 2026 (Club Kit 1.225.2 · Hold the Hill 4.13)
