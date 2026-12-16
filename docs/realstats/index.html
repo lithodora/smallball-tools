@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--navy:#0E2A5C;--navy2:#0A1F46;--blue:light-dark(#1B4F9C,#7FA8EA);--red:light-dark(#C8281F,#FF7A6E);--chalk:#F6F3EA;--tint:light-dark(#EAF0F9,#1A2640);--gold:#F2B84B}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--navy:#0E2A5C;--navy2:#0A1F46;--blue:light-dark(#1B4F9C,#7FA8EA);--red:light-dark(#C8281F,#FF7A6E);--chalk:#F6F3EA;--tint:light-dark(#EAF0F9,#1A2640);--gold:#F2B84B;--good:#22A35A;--bad:#E0463C;--hot:#F28C28;--cool:#3B82F6;--grass:#2F6B34;--grass2:#3C8441}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -121,6 +121,43 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
 @media(max-width:700px){.filters{position:static}.fwrap{gap:8px 14px;padding:10px 14px}.fg{width:100%;justify-content:space-between}.fl{width:6.5em;flex:none}.seg{flex-wrap:nowrap;overflow-x:auto;flex:1}.seg button{flex:1 0 auto;white-space:nowrap;padding:6px 10px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.ask form{flex-direction:column}.cmp{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4em}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+
+/* 🎨 the look: sprites, park pictures, leader cards, spreadsheet colors */
+.spr{image-rendering:pixelated;height:70px;width:auto;max-width:76px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.spr.big{height:110px;max-width:120px}
+h2.sect{font-size:26px;margin:4px 0 -10px;display:flex;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 16px 12px 8px;color:#fff;background:repeating-linear-gradient(90deg,var(--grass) 0 26px,var(--grass2) 26px 52px);border:2px solid #24502A;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.tile .kpi{min-width:0}.tile .kpi b{font-size:clamp(26px,2.6vw,36px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}.tile .kpi span{color:#DDEFD9}.tile.hot .kpi b{color:var(--gold)}
+.tile .gl{text-decoration-color:#DDEFD9}
+.lcard{display:flex;flex-direction:column;gap:10px}
+.lhead{display:flex;align-items:center;gap:12px;margin:-6px 0 0 -6px}.lhead h3{font-size:20px;margin:0}
+.lone{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 28%,transparent),transparent);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:12px;padding:10px 14px}
+.lone .medal{font-size:30px}.lone b{display:block;font-size:17px}.lone strong{font-family:Archivo,sans-serif;font-stretch:112%;font-size:30px;color:var(--red)}
+.lrest{list-style:none;margin:0;padding:0;font-size:14px}
+.lrest li{display:grid;grid-template-columns:2em 1fr auto;gap:8px;align-items:baseline;padding:6px 6px;border-radius:8px}
+.lrest li:nth-child(odd){background:var(--tint)}
+.lrest .rk{color:var(--mute);font-weight:700;text-align:center}.lrest .v{font-weight:700;font-variant-numeric:tabular-nums}
+.lrest .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.pimg,.pbanner{position:relative;background-size:cover;background-position:center 60%;aspect-ratio:16/8}
+.pbanner{aspect-ratio:auto;height:clamp(150px,24vw,260px);border-radius:16px;margin-bottom:-6px}.pbanner.short{height:clamp(110px,14vw,160px)}
+.pkind{position:absolute;left:10px;bottom:10px;background:rgba(10,18,36,.82);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 11px}
+.pcard.hot .pkind{background:rgba(190,70,20,.92)}.pcard.cold .pkind{background:rgba(30,70,150,.92)}.pcard.warm .pkind{background:rgba(150,100,10,.92)}
+.pbody{padding:12px 16px 14px}.pbody h3{font-size:20px;margin:0}
+.pnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 10px;text-align:center}
+.pnums div{background:var(--tint);border-radius:10px;padding:8px 2px}.pnums b{display:block;font-family:Archivo,sans-serif;font-size:20px}.pnums span{font-size:11px;color:var(--mute)}
+.lr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px}
+.lr i{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--blue) var(--l),var(--red) var(--l))}
+.lrcap{font-size:11px;text-align:center;margin:2px 0 0}
+details.card summary{cursor:pointer;font-size:16px;padding:4px 0}details.card[open] summary{margin-bottom:10px}details.card>.card{border:0;padding:0}
+.phead{display:flex;align-items:flex-end;gap:16px}
+tbody tr:nth-child(even) td:not(.heat){background:color-mix(in srgb,var(--tint) 55%,transparent)}
+td.heat{font-weight:600}td.heat.hi{color:inherit;font-weight:800}
+thead th{position:sticky;top:0;background:var(--card)}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{padding:8px 10px 8px 4px;gap:6px}.tile:first-child{grid-column:1/-1}.tile .kpi b{font-size:24px}.tile .spr{height:48px}.spr{height:56px}.spr.big{height:84px}.pnums b{font-size:17px}.lone strong{font-size:24px}}
 </style>
 </head>
 <body>

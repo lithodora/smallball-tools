@@ -128,21 +128,80 @@ const parkIds = () => [...new Set(Object.keys(X.team).filter((k) => ok(k.split("
 const gFlags = (g) => { let f = 0; const gm = g.gm !== false; if (gm) f |= 5; if (g.k === "pro") f |= 2; if (g.k === "exhibition") f |= 8; if (g.a.s10 && g.h.s10 && Math.abs(g.a.s10 - g.h.s10) <= 10) f |= 4; return f; };
 const tags = (g) => { const f = gFlags(g); return [f & 1 ? "Good match" : f & 4 ? "Within 1★" : "Mismatch", f & 2 ? "Pro League" : f & 8 ? "Exhibition" : "BigLeague"]; };
 
+// 🎨 The look (Slip, Dec 16: "presentation is hard to follow, just a long list … act like a professional spreadsheet
+// designer … and like you've played SmallBall since 1999: sprites for the stat, pictures of the stadium").
+// Sprites: SmallBall's own player poses (img/s/<pose>.png). Parks: SmallBall's park pictures (img/p/<id>.jpg).
+const SPR = { opsPlus: "stance", woba: "stance", ops: "stance", obp: "loosen", avg: "swing", slg: "swing", iso: "swing", hr: "swing", h: "swing", rbi: "clap", b2: "sprint", b3: "slide", bb: "loosen",
+  ra9Plus: "windup", fip: "windup", ra9: "stretch", whip: "stretch", k9: "windup", w: "cap", ka: "windup", ip: "breather" };
+const sprite = (pose, alt, cls) => `<img class="spr${cls ? " " + cls : ""}" src="img/s/${pose}.png" alt="${esc(alt || "")}" loading="lazy" width="66" height="70">`;
+const POS_SPR = { P: "windup", C: "catcher", SS: "gun", "2B": "gun", LF: "flyball", CF: "flyball", RF: "flyball" };
+const parkImg = (p) => (+p >= 2 && +p <= 13 ? `img/p/${+p}.jpg` : "");
+// a park's personality, from its own numbers (labels only: what it does, not why)
+function parkKind(pf, hf, lo, ro) {
+  const k = hf >= 200 ? ["💥", "Homer haven", "hot"] : hf != null && hf <= 40 && pf >= 95 ? ["🏃", "Gap park: few homers, lots of running", "warm"] : pf >= 115 ? ["🔥", "Launch pad", "hot"] : pf != null && pf <= 80 ? ["🧱", "Pitcher's park", "cold"] : ["⚖️", "Plays fair", "even"];
+  const side = lo != null && ro != null ? (lo - ro >= 0.1 ? "Lefties hit better here" : ro - lo >= 0.1 ? "Righties hit better here" : "") : "";
+  return { icon: k[0], label: k[1], tone: k[2], side };
+}
+// 📊 Spreadsheet colors: every number column with a good/bad direction gets a soft green (good) to red (bad) tint,
+// centred on 100 for the "+" stats and park factors, else on the column's middle value. Park columns (runs, homers)
+// get warm (more) / cool (fewer) instead, since more runs isn't good or bad.
+const DIR = { AVG: 1, OBP: 1, SLG: 1, OPS: 1, "OPS+": 1, ISO: 1, wOBA: 1, BABIP: 0, "HR/100": 1, "HR per PA": 1, "Lefty OPS": 1, "Righty OPS": 1, H: 1, HR: 1, RBI: 1, "2B": 1, "3B": 1,
+  "RA/9": -1, "RA9+": 1, FIP: -1, WHIP: -1, "K/9": 1, "BB/9": -1, "K-BB%": 1, W: 1, "W%": 1, "FLD%": 1, E: -1, "RS/G": 1, "RA/G": -1, Luck: 1,
+  "Runs/G": "park", PF: "park", "HR PF": "park", "HR/G": "park", "Home W%": "park" };
+const CENTER = { "OPS+": 100, "RA9+": 100, PF: 100, "HR PF": 100, Luck: 0, "Home W%": 50 };
+const numOf = (td) => { const t = (td.textContent || "").replace(/[,%+]/g, "").replace("−", "-").trim(); if (!t || t === "—") return null; const v = parseFloat(t); return isFinite(v) ? v : null; };
+function paintHeat(root) {
+  root.querySelectorAll("table").forEach((tb) => {
+    if (tb.dataset.heat) return; tb.dataset.heat = 1;
+    const heads = [...tb.querySelectorAll("thead th")]; if (!heads.length) return;
+    const rows = [...tb.querySelectorAll("tbody tr")].filter((r) => !r.classList.contains("tot")); if (rows.length < 3) return;
+    heads.forEach((h, ci) => {
+      const lab = (h.textContent || "").trim(), d = DIR[lab] !== undefined ? DIR[lab] : DIR[glKey(h) || ""]; if (!d) return;
+      const cells = rows.map((r) => r.children[ci]).filter(Boolean), vals = cells.map(numOf), ok = vals.filter((v) => v != null); if (ok.length < 3) return;
+      const srt = [...ok].sort((a, b) => a - b), mid = CENTER[lab] ?? srt[Math.floor(srt.length / 2)], span = Math.max(...ok.map((v) => Math.abs(v - mid))) || 1;
+      cells.forEach((td, i) => { const v = vals[i]; if (v == null) return; let z = (v - mid) / span; if (d === -1) z = -z;
+        const a = Math.round(Math.min(1, Math.abs(z)) * 42); if (a < 5) return;
+        const col = d === "park" ? (z > 0 ? "var(--hot)" : "var(--cool)") : z > 0 ? "var(--good)" : "var(--bad)";
+        td.style.background = `color-mix(in srgb, ${col} ${a}%, transparent)`; td.classList.add("heat"); });
+    });
+  });
+}
+new MutationObserver(() => paintHeat(view)).observe(view, { childList: true, subtree: true });
+// 🏆 a leader board card: sprite + title, a big #1, then the chasing pack
+function leaderCard(key, l, n, extra) {
+  const rows = l[1].slice(0, n), top = rows[0]; if (!top) return "";
+  const medal = ["🥇", "🥈", "🥉"];
+  return `<div class="card lcard"><div class="lhead">${sprite(SPR[key] || "stance", "")}<div><h3>${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}</div></div>
+  <div class="lone"><span class="medal">🥇</span><div><b>${pname(top[0], top[1], top[3])}</b><span class="who">${club(top[2])}${top[5] ? " · " + top[5] + " G" : ""}</span></div><strong>${fmtV(key, top[4])}</strong></div>
+  <ol class="lrest">${rows.slice(1).map((r, i) => `<li><span class="rk">${medal[i + 1] || i + 2}</span><span class="nm">${pname(r[0], r[1], r[3])} <span class="who">${club(r[2])}</span></span><span class="v">${fmtV(key, r[4])}</span></li>`).join("")}</ol>${extra || ""}</div>`;
+}
+// 🏟 a park card: picture, personality, four numbers
+function parkCard(p) {
+  const t = teamSum({ pk: p }), l = batSum({ pk: p, L: 1 }), r = batSum({ pk: p, L: 0 }), pf = parkFactor(p, "r"), hf = parkFactor(p, "hr"), k = parkKind(pf, hf, l.ops, r.ops), img = parkImg(p);
+  const few = t.g / 2 < 30;
+  return `<a class="pcard ${k.tone}" href="#/park/${p}">${img ? `<div class="pimg" style="background-image:url(${img})"><span class="pkind">${k.icon} ${esc(k.label)}</span></div>` : ""}
+  <div class="pbody"><h3>${esc(park(p))}</h3><p class="sub">${n0(t.g / 2)} games${few ? " · ⚠ small sample" : ""}${k.side ? " · " + esc(k.side) : ""}</p>
+  <div class="pnums"><div><b>${n1(t.both)}</b><span>runs a game</span></div><div><b>${pf ?? "—"}</b><span>park factor</span></div><div><b>${n1(t.hrpg)}</b><span>homers a game</span></div><div><b>${pct(t.homeW)}</b><span>home wins</span></div></div>
+  <div class="lr"><span>Lefties <b>${fmt3(l.ops)}</b></span><i style="--l:${l.ops && r.ops ? Math.round(l.ops / (l.ops + r.ops) * 100) : 50}%"></i><span><b>${fmt3(r.ops)}</b> Righties</span></div><p class="sub lrcap">OPS by batting side</p></div></a>`;
+}
+
 // ---------- home ----------
 async function home() {
   const T = teamSum({}), B = batSum({}), L = await J(LF());
   const NS = IDX.seasons[0], day = NS.days && NS.days[NS.days.length - 1], D = day ? await J(NS.n + "/days/" + day + ".json") : null;
   const latest = D ? D.games.filter((g) => ok(gFlags(g))).slice(-12).reverse() : [];
   const lt = (L && L.tiers && L.tiers[tier]) || {};
-  const mini = (key) => { const l = lt[key]; if (!l) return ""; return `<div class="card"><h3>${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 5).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])}<br><span class="who">${club(r[2])}</span></td><td class="hi">${fmtV(key, r[4])}</td></tr>`).join("")}</tbody></table></div><p class="sub"><a href="#/leaders">All leaders →</a></p></div>`; };
   view.innerHTML = `
   <section class="hero"><div><h1>${S.n === "all" ? "All time" : esc(S.name)}: ${n0(L ? L.games : S.games)} ${match === "good" ? "good matches" : match === "near" ? "good matches+ games" : "games"}${league === "pl" ? " in the Pro League" : ""}</h1><p class="sub">${tier === "all" ? "Every star tier" : tierLabel()} · updated ${IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "soon"}${S.complete ? "" : " · still filling in the season's early games"}</p></div>
-  <div class="kpis"><div class="kpi hot"><b>${n1(T.both)}</b><span>runs a game</span></div><div class="kpi"><b>${fmt3(B.avg)}</b><span>league AVG</span></div><div class="kpi"><b>${n1(T.hrpg)}</b><span>homers a game</span></div><div class="kpi"><b>${pct(T.homeW)}</b><span>home clubs win</span></div><div class="kpi"><b>${n0(S.players)}</b><span>players</span></div></div></section>
-  <section class="grid">${mini("opsPlus")}${mini("hr")}${mini("ra9Plus")}${mini("w")}</section>
+</section>
+  <section class="tiles">${[["sprint", n1(T.both), "runs a game", "Runs/G"], ["swing", fmt3(B.avg), "league AVG", "AVG"], ["high", n1(T.hrpg), "homers a game", "HR/G"], ["clap", pct(T.homeW), "home clubs win", "Home W%"], ["cap", n0(S.players), "players", ""]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <h2 class="sect">🏆 Leaders</h2>
+  <section class="grid">${["opsPlus", "hr", "ra9Plus", "w"].map((k) => lt[k] ? leaderCard(k, lt[k], 5, '<p class="sub"><a href="#/leaders">All leaders →</a></p>') : "").join("")}</section>
   <section class="card"><h2>Latest games</h2><p class="sub">${esc(day || "")} (Eastern)</p><div class="scroll"><table><thead><tr>${th("Game", 1)}<th class="l">Away</th><th>R</th><th class="l">Home</th><th>R</th><th>Inn</th><th class="l">Park</th></tr></thead><tbody>
   ${latest.map((g) => `<tr><td class="l"><a href="#/g/${g.id}">${g.id}</a></td><td class="l">${club(g.a.t)} <span class="who">${g.a.s ? g.a.s + "★" : ""}</span></td><td class="${g.a.r > g.h.r ? "hi" : ""}">${g.a.r}</td><td class="l">${club(g.h.t)}</td><td class="${g.h.r > g.a.r ? "hi" : ""}">${g.h.r}</td><td>${g.inn}</td><td class="l">${esc(park(g.pk))}</td></tr>`).join("")}
   </tbody></table></div></section>
-  ${parkTable(6)}`;
+  <h2 class="sect">🏟 Parks</h2>
+  <section class="pgrid">${parkIds().slice(0, 6).map(parkCard).join("")}</section><p class="sub"><a href="#/parks">Every park →</a></p>`;
 }
 const fmtV = (key, v) => (["avg", "obp", "slg", "ops", "woba", "iso"].includes(key) ? fmt3(v) : ["ra9", "fip", "whip", "k9"].includes(key) ? fmt2(v) : n0(v));
 
@@ -151,7 +210,7 @@ async function leaders() {
   const L = await J(LF()); const lt = (L && L.tiers && L.tiers[tier]) || {};
   const groups = [["Hitting", ["opsPlus", "woba", "ops", "avg", "obp", "slg", "iso", "hr", "h", "rbi", "b2", "b3", "bb"]], ["Pitching", ["ra9Plus", "fip", "ra9", "whip", "k9", "w", "ka", "ip"]]];
   view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()} · stats at a tier count only the games played at that tier. Tap a stat name for what it means.</p></div></section>
-  ${groups.map(([gname, keys]) => `<h2>${gname}</h2><section class="grid">${keys.filter((k) => lt[k]).map((k) => { const l = lt[k]; return `<div class="card"><h3 title="${esc(GLOSS[l[0]] || "")}">${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 10).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])} <span class="who">#${r[2]}</span></td><td class="muted">${r[5]} G</td><td class="hi">${fmtV(k, r[4])}</td></tr>`).join("")}</tbody></table></div></div>`; }).join("")}</section>`).join("")}`;
+  ${groups.map(([gname, keys]) => `<h2 class="sect">${gname === "Hitting" ? "⚾" : "🎯"} ${gname}</h2><section class="grid">${keys.filter((k) => lt[k]).map((k) => leaderCard(k, lt[k], 10)).join("")}</section>`).join("")}`;
 }
 
 // ---------- parks ----------
@@ -163,11 +222,14 @@ function parkTable(limit) {
     return `<tr><td class="l"><a href="#/park/${p}">${esc(park(p))}</a></td><td>${n0(t.g / 2)}</td><td>${n1(t.both)}</td><td class="${pf >= 105 ? "hi" : ""}">${pf ?? "—"}</td><td class="${hf >= 110 ? "hi" : ""}">${hf ?? "—"}</td><td>${n1(t.hrpg)}</td><td>${pct(t.homeW)}</td><td>${fmt3(l.ops)}</td><td>${fmt3(r.ops)}</td></tr>`; }).join("")}
   </tbody></table></div>${limit ? '<p class="sub"><a href="#/parks">Every park →</a></p>' : ""}</section>`;
 }
-async function parks() { view.innerHTML = `<section class="hero"><div><h1>Parks</h1><p class="sub">How each SmallBall park plays · ${esc(modeLabel())}</p></div></section>${parkTable()}`; }
+async function parks() { view.innerHTML = `<section class="hero"><div><h1>Parks</h1><p class="sub">How each SmallBall park plays · ${esc(modeLabel())} · ${tierLabel()}. Park factor 100 = a normal park; above 100 = more runs than the same star tiers score elsewhere.</p></div></section>
+  <section class="pgrid">${parkIds().map(parkCard).join("")}</section>
+  <details class="card"><summary><b>📊 Every park in one table</b></summary>${parkTable()}</details>`; }
 async function parkPage(id) {
   const p = +id, T = teamSum({ pk: p });
   const rows = [["Everyone", {}], ["Left-handed batters", { L: 1 }], ["Right-handed batters", { L: 0 }], ["Lefty vs lefty pitcher", { L: 1, oL: 1 }], ["Lefty vs righty pitcher", { L: 1, oL: 0 }], ["Righty vs lefty pitcher", { L: 0, oL: 1 }], ["Righty vs righty pitcher", { L: 0, oL: 0 }]];
-  view.innerHTML = `<section class="hero"><div><h1>${esc(park(p))}</h1><p class="sub">${tierLabel()} · ${n0(T.g / 2)} games here · ${esc(modeLabel())}</p></div>
+  const kk = parkKind(parkFactor(p, "r"), parkFactor(p, "hr"), batSum({ pk: p, L: 1 }).ops, batSum({ pk: p, L: 0 }).ops);
+  view.innerHTML = `${parkImg(p) ? `<div class="pbanner" style="background-image:url(${parkImg(p)})"><span class="pkind">${kk.icon} ${esc(kk.label)}${kk.side ? " · " + esc(kk.side) : ""}</span></div>` : ""}<section class="hero"><div><h1>${esc(park(p))}</h1><p class="sub">${tierLabel()} · ${n0(T.g / 2)} games here · ${esc(modeLabel())}</p></div>
   <div class="kpis"><div class="kpi hot"><b>${parkFactor(p, "r") ?? "—"}</b><span>park factor, runs</span></div><div class="kpi"><b>${parkFactor(p, "hr") ?? "—"}</b><span>park factor, homers</span></div><div class="kpi"><b>${n1(T.both)}</b><span>runs a game</span></div><div class="kpi"><b>${pct(T.homeW)}</b><span>home clubs win</span></div></div></section>
   <section class="card"><h2>Who hits here</h2>${batTable(rows.map(([l, f]) => [l, batSum(Object.assign({ pk: p }, f))]))}</section>
   <section class="card"><h2>By star tier</h2><div class="scroll"><table><thead><tr><th class="l">Tier</th><th>Games</th><th>Runs/G</th><th>HR/G</th><th>Home W%</th></tr></thead><tbody>
@@ -237,7 +299,8 @@ async function playerPage(id) {
   const big = m.ip > 0 && m.pa < m.pg * 3 + 10
     ? [[m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA/9"], [m.ra9Plus ?? "—", "RA9+"], [fmt2(m.fip), "FIP"], [n0(m.ka), "strikeouts"], [n0(m.ip), "innings"]]
     : [[fmt3(m.avg), "AVG"], [m.opsPlus ?? "—", "OPS+"], [fmt3(m.ops), "OPS"], [m.hr, "HR"], [m.rbi, "RBI"], [fmt3(m.woba), "wOBA"]];
-  view.innerHTML = `<section class="hero"><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div>
+  const pose = big.length && m.ip > 0 && m.pa < m.pg * 3 + 10 ? "windup" : POS_SPR[(topPos(m) || "").split(",")[0]] || "stance";
+  view.innerHTML = `<section class="hero"><div class="phead">${sprite(pose, "", "big")}<div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div></div>
   <div class="kpis">${big.map(([v, l], i) => `<div class="kpi${i === 1 ? " hot" : ""}"><b>${v}</b><span title="${esc(GLOSS[l] || "")}">${l}</span></div>`).join("")}</div></section>
   <div class="tabs" id="ptabs">${["Batting", "Advanced", "Splits", "Fielding", m.ip ? "Pitching" : "", "Game log"].filter(Boolean).map((t, i) => `<button type="button" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
   <section class="card" id="pbody"></section>`;
@@ -273,7 +336,7 @@ async function gamePage(id) {
   const inn = Math.max(g.inn || 9, (g.a.ln || []).length, (g.h.ln || []).length);
   const ls = g.a.ln && g.h.ln ? `<div class="card scroll"><table><thead><tr><th class="l"></th>${Array.from({ length: inn }, (_, i) => `<th>${i + 1}</th>`).join("")}<th>R</th></tr></thead><tbody>${[g.a, g.h].map((s) => `<tr><td class="l">#${s.t}</td>${Array.from({ length: inn }, (_, i) => `<td>${s.ln[i] ?? ""}</td>`).join("")}<td class="hi">${s.r}</td></tr>`).join("")}</tbody></table></div>` : "";
   const when = new Date(g.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-  view.innerHTML = `<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
+  view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
   ${ls}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
   $("#sharebtn").addEventListener("click", () => {
     const stars = (s) => (s.s10 ? (s.s10 / 10).toFixed(1) + "★" : s.s ? s.s + "★" : "");
