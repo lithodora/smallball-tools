@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.232.4
+// @version      1.233.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.232.4";   // filled in by the build
+  const KIT_VERSION = "1.233.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -555,18 +555,32 @@ const SBX_MOBILE = true;
   // 🛟 Safety net: if any one address gets asked for more than 12 times in 10 seconds (a part of the kit stuck
   // retrying, say while SmallBall is down or busy), the kit stops asking it for a minute instead of flooding the
   // site and the browser (that is what crashed Safari on iPhone).
-  const GJ = {};
+  const GJ = {}, GJP = {};
+  // ⚡ Snappy (Dec 16): when several parts of the kit ask SmallBall for the same address at the same moment (a club's
+  // profile, its game list), it is read once and shared; profiles and game lists are reused for 3 seconds after.
+  // Each part gets its own copy, so one part changing what it got never touches another's.
+  const gjCopy = (d) => { try { return typeof structuredClone === "function" ? structuredClone(d) : JSON.parse(JSON.stringify(d)); } catch (_) { return d; } };
   async function getJSON(url, raw) {
+    let p = GJP[url];
+    if (!p) {
+      p = GJP[url] = gjRead(url);
+      const keep = /^\/teams\/\d+\/profile|^\/games\/all\b/.test(url) ? 3000 : 0;
+      p.then(() => setTimeout(() => { if (GJP[url] === p) delete GJP[url]; }, keep), () => { if (GJP[url] === p) delete GJP[url]; });
+    }
+    let d = gjCopy(await p);
+    if (!raw) d = await frozen(url, d);
+    return d;
+  }
+  async function gjRead(url) {
     const now = Date.now(), g = GJ[url] || (GJ[url] = { t: now, n: 0, stop: 0 });
     if (g.stop > now) throw new Error("slowed");
     if (now - g.t > 10000) { g.t = now; g.n = 0; }
     if (++g.n > 12) { g.stop = now + 60000; try { console.warn("[Club Kit] too many asks for " + url + "; pausing it for a minute"); } catch (_) {} throw new Error("slowed"); }
     const r = await fetch(url, { credentials: "include" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    let d = await r.json();
+    const d = await r.json();
     const pm = /^\/teams\/(\d+)\/profile/.exec(url);
     if (pm && d && d.mine) { try { if (!isTrainer()) tpLog(Number(pm[1]), d); } catch (_) {} try { trainTrack(Number(pm[1]), d); } catch (_) {} }
-    if (!raw) d = await frozen(url, d);
     return d;
   }
   // Freeze (off to start, freeze.js): while a game is still on the air, the kit's own cards and views leave
@@ -3701,6 +3715,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.233.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier all over:</b> your 📋 Master Team List and 🎟 Ticket inventory show what you saw last straight away, then update three clubs at a time. Box scores load three at a time too, so 🔥🧊 hot and cold, ⭐ player of the game, pitching and the stat tabs fill in about three times faster, and parts of the kit that need the same club now share one read."] },
     { v: "1.232.4", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier club cards:</b> your club cards show straight away with what you saw last, then update in place. Clubs load three at a time, and after the first read only your newest games are fetched, so ↻ Refresh takes a few seconds instead of a long wait."] },
     { v: "1.232.3", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List:</b> a club that just got SmallBall’s Deluxe Trainer shows as DT within 15 minutes (it used to wait a day). ↻ Refresh checks right away."] },
     { v: "1.232.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on phones:</b> each club is now its own card: the full club name with ▶ Play and 🏋️ Train beside it, then stars, TP, train time, good matches, ProLeague and SBPR underneath. The column headings become a row of sort buttons you can swipe. Computers keep the table."] },
@@ -4758,7 +4773,7 @@ const SBX_MOBILE = true;
     P.busy = true;
     (async () => {
       try {
-        const games = await gamesSince(team, since, 600);
+        const games = (await seasonGames(team)).filter((g) => g.finished_at && Date.parse(g.finished_at) >= since).sort((a, b) => Date.parse(b.finished_at) - Date.parse(a.finished_at)).slice(0, 600);
         await fillBoxes(games.filter((g) => !BOX[g.game_id] || !BOX[g.game_id].pg), () => location.hash.indexOf("/team/" + team) >= 0, null);
         const map = {}; let n = 0;
         for (const g of games) { const b = BOX[g.game_id]; let pg = b && b.pg; const r = potgRow(g.game_id); if (!pg && r) pg = [r.t, r.p, r.h];
@@ -10070,8 +10085,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const dashState = { at: 0, html: "", busy: false };
   // ⚡ Each club's season games are kept (this page only), so a refresh reads just the newest page or two: it stops at
   // the first page that reaches a finished game it already has and keeps the older ones from last time.
-  const SGC = {};
-  async function seasonGames(team) {
+  const SGC = {}, SGP = {};
+  // ⚡ Parts that want the same club's season at the same moment share one read.
+  function seasonGames(team) {
+    if (!SGP[team]) SGP[team] = seasonRead(team).finally(() => { delete SGP[team]; });
+    return SGP[team].then((r) => r.slice());
+  }
+  async function seasonRead(team) {
     const c = SGC[team];
     if (c && Date.now() - c.at < 15000) return c.rows.slice();
     const known = c ? new Set(c.rows.filter((g) => g.finished_at).map((g) => g.game_id)) : null;
@@ -11247,19 +11267,32 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return rows.filter((g) => Date.parse(g.finished_at) >= sinceMs).slice(0, cap);
   }
   // Fetch box scores we don't have yet, gently; onTick(done, total) reports progress.
+  // ⚡ Snappy (Dec 16): 3 box scores at a time instead of one (still gentle: one limit of 3 for the whole kit, a short
+  // pause after each read), so hot and cold, player of the game, pitching and the stat tabs fill in about 3x faster.
+  const BOXQ = { n: 0, w: [] };
+  const boxSlot = () => new Promise((r) => { if (BOXQ.n < 3) { BOXQ.n++; r(); } else BOXQ.w.push(r); });
+  const boxFree = () => { const r = BOXQ.w.shift(); if (r) r(); else BOXQ.n--; };
   async function fillBoxes(games, isCurrent, onTick) {
-    let i = 0;
-    for (const g of games) {
-      if (!isCurrent()) return false;
-      const b = BOX[g.game_id];
-      if (!b) {
-        try { BOX[g.game_id] = boxOf(await getJSON(`/games/${g.game_id}`)); boxSave(); } catch (_) {}
-        await sleep(120);
+    let i = 0, k = 0, stop = false;
+    const worker = async () => {
+      while (!stop && k < games.length) {
+        const g = games[k++];
+        if (!isCurrent()) { stop = true; break; }
+        if (!BOX[g.game_id]) {
+          await boxSlot();
+          try {
+            if (!BOX[g.game_id] && isCurrent()) {
+              try { BOX[g.game_id] = boxOf(await getJSON(`/games/${g.game_id}`)); boxSave(); } catch (_) {}
+              await sleep(120);
+            }
+          } finally { boxFree(); }
+        }
+        if (++i % 10 === 0 && onTick) onTick(i, games.length);
       }
-      if (++i % 10 === 0 && onTick) onTick(i, games.length);
-    }
+    };
+    await Promise.all([worker(), worker(), worker()]);
     boxSave(true);
-    return true;
+    return !stop;
   }
 
   // Season pitching, built from the public box scores of the club's games this season.
@@ -17728,22 +17761,49 @@ html:root #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;ma
     else { pc = "yes"; pt = "▲ Going up"; }
     return { id: String(id), dt: acDt(String(id)), nm, st, avg: d.stars != null ? +d.stars / 10 : null, tp, tpMax, pct, sH, bH, tH, w, l, rk: big && big.rank ? +big.rank : 0, pc, pt };
   }
+  // ⚡ Snappy (Dec 16): the table you saw last shows at once (a small copy kept in this browser, training points moved
+  // on by the refill since), then each club is read again, 3 at a time, and its row updates as it comes in.
+  const AC_SNAP = "sbx-ac-snap";
+  AC.snap = (() => { try { return JSON.parse(localStorage.getItem(AC_SNAP) || "{}") || {}; } catch (_) { return {}; } })();
+  function acSnapSave() {
+    try {
+      const o = {};
+      for (const id of ownIds()) {
+        const c = PROF[id], d = c && c.data;
+        if (!d) { if (AC.snap[id]) o[id] = AC.snap[id]; continue; }
+        o[id] = { at: c.at, d: { name: d.name, star10: d.star10, stars: d.stars, team_tp: d.team_tp, team_tp_max: d.team_tp_max, league_id: d.league_id, league_name: d.league_name, record: d.record, roster: (d.roster || []).map((m) => ({ tp: m.tp, position: m.position })) } };
+      }
+      AC.snap = o; localStorage.setItem(AC_SNAP, JSON.stringify(o));
+    } catch (_) {}
+  }
+  function acSnapData(id) {
+    const s = AC.snap[id]; if (!s || !s.d) return null;
+    const h = Math.max(0, (Date.now() - (s.at || 0)) / 36e5), rates = tpRates(); let add = 0;
+    const roster = (s.d.roster || []).map((m) => { const was = +m.tp || 0, now = Math.min(100, was + h * (m.position ? rates.s.rate : rates.b.rate)); add += now - was; return { tp: now, position: m.position }; });
+    return Object.assign({}, s.d, { roster, team_tp: Math.min(+s.d.team_tp_max || 1e9, (+s.d.team_tp || 0) + add) });
+  }
   function acRows() {
     const out = [];
-    for (const id of ownIds()) { const c = PROF[id], d = c && c.data; out.push(d ? acRow(id, d) : { id: String(id), wait: true }); }
+    for (const id of ownIds()) {
+      const c = PROF[id], d = c && c.data;
+      if (d) { out.push(acRow(id, d)); continue; }
+      const sd = acSnapData(id); out.push(sd ? Object.assign(acRow(id, sd), { old: true }) : { id: String(id), wait: true });
+    }
     return out;
   }
+  // run fn over a list, 3 at a time, while ok() holds
+  async function pool3(list, ok, fn) { let k = 0; const w = async () => { while (k < list.length && ok()) await fn(list[k++]); }; await Promise.all([w(), w(), w()]); }
   async function acLoad(force) {
     if (AC.busy) return; AC.busy = true;
     try {
-      for (const id of [...ownIds()]) {
-        if (SBXR.kind !== "clubs") break;
-        const c = PROF[id];
-        if (!force && c && c.data && Date.now() - c.at < 600000) continue;
+      const ids = [...ownIds()], here = () => SBXR.kind === "clubs";
+      const todo = ids.filter((id) => { const c = PROF[id]; return force || !(c && c.data && Date.now() - c.at < 600000); });
+      await pool3(todo, here, async (id) => {
         try { await profileOf(id, force ? 0 : 600000); delete AC.err[id]; } catch (e) { AC.err[id] = String((e && e.message) || e); }
-        acRender(); await sleep(350);   // one at a time, gently
-      }
-      for (const id of [...ownIds()]) { if (SBXR.kind !== "clubs") break; if (await acDtLoad(id, force)) { acRender(); await sleep(350); } }
+        acRender(); await sleep(150);
+      });
+      acSnapSave();
+      await pool3(ids, here, async (id) => { if (await acDtLoad(id, force)) { acRender(); await sleep(150); } });
       AC.at = Date.now();
     } finally { AC.busy = false; acRender(); }
   }
@@ -17766,7 +17826,7 @@ html:root #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;ma
     const train = (r) => r.tH <= 0.05 ? '<span class="ac-rd">⚡ Full team ready</span>' : r.bH <= 0.05 ? '<span class="ac-rd">⚡ Bench ready</span><small class="g" style="display:block;margin:2px 0 0">all ' + esc(whenAt(r.tH, true)) + "</small>" : esc(whenAt(r.tH, true));
     const chip = (k, t) => '<button type="button" data-acf="' + k + '" class="' + (AC.f === k ? "on" : "") + '">' + t + "<b>" + cnt[k] + "</b></button>";
     let h = '<div class="ac-top"><div class="ac-tl"><h1>Master Team List<small>Every club you own on one page. Click a column to sort, a row to open the club. Read-only: nothing is played or trained for you.</small></h1></div>' +
-      '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Loading " + ok.length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span>' + (on("tixinv") ? '<a class="ac-rf" href="#/tickets" style="text-decoration:none">🎟 Ticket inventory</a>' : "") + '<button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
+      '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Updating " + ok.filter((r) => !r.old).length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span>' + (on("tixinv") ? '<a class="ac-rf" href="#/tickets" style="text-decoration:none">🎟 Ticket inventory</a>' : "") + '<button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
     h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + chip("dt", "🏋️ DT") + chip("nodt", "No DT") + "</div>";
     h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
     h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
@@ -17965,19 +18025,21 @@ html:root #sbx-hpage[data-kind="clubs"] td.ac-hn small:not(.g){display:inline;ma
     if (!r.ok) throw new Error((j && (j.error || j.message)) || "SmallBall said no (" + r.status + ")");
     return j;
   }
+  // ⚡ Snappy (Dec 16): the tickets you saw last show at once (kept in this browser), then every club is read again,
+  // 3 at a time.
+  const TX_SNAP = "sbx-tx-snap";
+  try { const o = JSON.parse(localStorage.getItem(TX_SNAP) || "{}") || {}; for (const id of Object.keys(o)) if (o[id] && Array.isArray(o[id].t)) TX.inv[id] = { at: +o[id].at || 0, t: o[id].t, old: true }; } catch (_) {}
+  function txSnapSave() { try { const o = {}; for (const id of ownIds()) { const c = TX.inv[id]; if (c && Array.isArray(c.t) && !c.err) o[id] = { at: c.at, t: c.t }; } localStorage.setItem(TX_SNAP, JSON.stringify(o)); } catch (_) {} }
   async function txLoadOne(id) {
     try { const j = await txCall("/teams/" + id + "/inventory"); TX.inv[id] = { at: Date.now(), t: (j && j.tickets) || [] }; }
-    catch (e) { TX.inv[id] = Object.assign(TX.inv[id] || {}, { at: Date.now(), err: String((e && e.message) || e) }); }
+    catch (e) { TX.inv[id] = Object.assign(TX.inv[id] || {}, { at: Date.now(), old: false, err: String((e && e.message) || e) }); }
   }
   async function txLoad(force) {
     if (TX.busy) return; TX.busy = true; txRender();
     try {
-      for (const id of [...ownIds()]) {
-        if (SBXR.kind !== "tix") break;
-        const c = TX.inv[id]; if (!force && c && !c.err && Date.now() - c.at < 300000) continue;
-        await txLoadOne(id); txRender(); await sleep(300);   // one club at a time, gently
-      }
-      TX.at = Date.now();
+      const todo = [...ownIds()].filter((id) => { const c = TX.inv[id]; return force || !(c && !c.err && !c.old && Date.now() - c.at < 300000); });
+      await pool3(todo, () => SBXR.kind === "tix", async (id) => { await txLoadOne(id); txRender(); await sleep(150); });
+      TX.at = Date.now(); txSnapSave();
     } finally { TX.busy = false; txRender(); }
   }
   const TX_CSS = `
@@ -18094,7 +18156,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     }
     const groups = [...G.values()].sort((a, b) => b.n - a.n || a.nm.localeCompare(b.nm));
     if (TX.f !== "all" && !G.has(TX.f)) TX.f = "all";
-    const loaded = ids.filter((id) => TX.inv[id]).length, nmOf = (id) => esc(txClub(id));
+    const loaded = ids.filter((id) => TX.inv[id] && !TX.inv[id].old).length, nmOf = (id) => esc(txClub(id));
     const chip = (k, t, n) => '<button type="button" data-txf="' + esc(k) + '" class="' + (TX.f === k ? "on" : "") + '">' + t + "<b>" + n + "</b></button>";
     let h = '<div class="tx-top"><h1>🎟 Ticket inventory<small>Every ticket on every club you own. Tap a line to see which clubs have it, then tap a club to 🎁 gift, 🏦 donate or 🏋️ use it (nothing is sent until you confirm).</small></h1>' +
       '<span class="st">' + (TX.busy ? "Reading " + loaded + " of " + ids.length + " clubs…" : TX.at ? "Updated " + new Date(TX.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + "</span>" +
@@ -18675,10 +18737,10 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
     try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
     msRender();
-    for (const t of ((TP.idx && TP.idx.list) || []).filter((x) => x.status !== "done" || (x.finished && Date.now() - x.finished < 3 * 864e5))) {
-      const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || ""); if (!m) continue;
+    await Promise.all(((TP.idx && TP.idx.list) || []).filter((x) => x.status !== "done" || (x.finished && Date.now() - x.finished < 3 * 864e5)).map(async (t) => {   // ⚡ side by side
+      const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || ""); if (!m) return;
       try { const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (D) TP.D[t.slug] = D; } catch (_) {}
-    }
+    }));
     await myClubs(); msRender();
   }
 
