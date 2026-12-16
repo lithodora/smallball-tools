@@ -1,0 +1,41 @@
+# 📚 SmallBall Real Stats robot: every 30 minutes, saves each new GOOD-MATCH league game (both clubs at the same
+# star rating) from SmallBall into docs/archive/ (box scores, player game logs, clubs, leaders, the stats-search
+# summary) for smallball.club/archive/. Never saves skills, mood or fit. Needs the repo secret SB_COOKIE (the
+# Player leaders robot's). Read-only on SmallBall. Commits only docs/archive/, as "Real Stats update", when it changed.
+name: Real Stats
+
+on:
+  schedule:
+    - cron: "22,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-stats
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read new good-match games
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
+          node scripts/archive.mjs --max 700 --pause 350
+      - name: Commit the archive
+        run: |
+          git add docs/archive/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          git commit -q -m "Real Stats update"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

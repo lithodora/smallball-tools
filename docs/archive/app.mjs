@@ -1,0 +1,329 @@
+// 📚 SmallBall Real Stats page (smallball.club/archive/). Reads the files the Real Stats robot (scripts/archive.mjs)
+// writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
+// #/g/<game> · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+import { TIERS, tierOf, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS } from "./stats.mjs";
+
+const $ = (s, el = document) => el.querySelector(s);
+const view = $("#view");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = (v) => (v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US"));
+const n1 = (v) => (v == null || !isFinite(v) ? "—" : v.toFixed(1));
+const cache = {};
+async function J(p) {
+  if (!cache[p]) cache[p] = fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return cache[p];
+}
+let IDX = null, S = null, SD = "", X = null, CTX = null, CLUBS = {}, OWN = {}, NAMES = null, PARKS = {};
+let tier = "all";
+try { tier = localStorage.getItem("rs-tier") || "all"; } catch (_) {}
+
+const th = (label, l) => `<th${l ? ' class="l"' : ""}${GLOSS[label] ? ` title="${esc(GLOSS[label])}"` : ""}>${esc(label)}</th>`;
+const lefty = (L) => (L ? '<span class="lh" title="Left-handed">L</span>' : "");
+const club = (t) => { const c = CLUBS[t], o = (OWN[t] && OWN[t].o) || (c && c[1]) || ""; return `<a href="#/c/${t}">${esc(o || (c && c[0]) || "Club")} · #${t}</a>`; };
+const clubName = (t) => (CLUBS[t] ? CLUBS[t][0] : "");
+const pname = (id, n, L) => `<a href="#/p/${id}">${esc(n || "#" + id)}</a>${lefty(L)}`;
+const park = (id) => PARKS[id] || (id == null ? "—" : "Park " + id);
+const tierLabel = () => (TIERS.find((t) => t[0] === tier) || TIERS[0])[1];
+
+// ---------- boot ----------
+async function boot() {
+  IDX = await J("index.json");
+  if (!IDX || !IDX.seasons || !IDX.seasons.length) { view.innerHTML = `<div class="card"><h2>The first box scores are on their way</h2><p class="sub">The Real Stats robot reads SmallBall every 30 minutes. Check back soon.</p></div>`; return; }
+  S = IDX.seasons[0]; SD = S.n + "/"; PARKS = IDX.parks || {};
+  const [x, cl, ow] = await Promise.all([J(SD + "explore.json"), J(SD + "clubs.json"), J("owners.json")]);
+  X = x || { bat: {}, team: {}, fld: {} }; CTX = context(X); CLUBS = (cl && cl.c) || {}; OWN = (ow && ow.c) || {};
+  paintTiers(); route();
+  addEventListener("hashchange", route);
+}
+function paintTiers() {
+  const el = $("#tiers");
+  el.innerHTML = TIERS.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tier}">${l}</button>`).join("");
+  el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tier = b.dataset.t; try { localStorage.setItem("rs-tier", tier); } catch (_) {} paintTiers(); route(); }));
+}
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
+  document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
+  const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, records, glossary, q: (s) => answer(s) }[k || ""] || home;
+  if (k !== "q") $("#q").value = "";
+  view.innerHTML = '<p class="loading">Loading…</p>';
+  Promise.resolve(go(a ?? h.slice(2))).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
+  scrollTo(0, 0);
+}
+
+// ---------- the cube (explore.json) ----------
+// batting lines filtered by park / batter hand / pitcher hand / star
+function batSum(f) {
+  const z = { lines: 0, ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0, rbi: 0 };
+  for (const [key, c] of Object.entries(X.bat)) {
+    const [pk, L, oL, s] = key.split("|").map(Number);
+    if ((f.pk != null && pk !== f.pk) || (f.L != null && L !== f.L) || (f.oL != null && oL !== f.oL) || (f.s != null && !f.s.includes(s)) || (f.s == null && !inTier(s, tier))) continue;
+    ["lines", "ab", "h", "b2", "b3", "hr", "bb", "k", "rbi"].forEach((k, i) => { z[k] += c[i]; });
+  }
+  const pa = z.ab + z.bb;
+  return Object.assign(z, { pa, avg: z.ab ? z.h / z.ab : null, obp: pa ? (z.h + z.bb) / pa : null, slg: z.ab ? (z.h + z.b2 + 2 * z.b3 + 3 * z.hr) / z.ab : null,
+    hr100: z.ab ? 100 * z.hr / z.ab : null, kp: pa ? z.k / pa : null, bbp: pa ? z.bb / pa : null, ops: pa && z.ab ? (z.h + z.bb) / pa + (z.h + z.b2 + 2 * z.b3 + 3 * z.hr) / z.ab : null });
+}
+function teamSum(f) {
+  const z = { g: 0, r: 0, w: 0, hr: 0, ra: 0, ip: 0, hg: 0, hw: 0 };
+  for (const [key, c] of Object.entries(X.team)) {
+    const [pk, s, home] = key.split("|").map(Number);
+    if ((f.pk != null && pk !== f.pk) || (f.s != null && !f.s.includes(s)) || (f.s == null && !inTier(s, tier))) continue;
+    z.g += c[0]; z.r += c[1]; z.w += c[2]; z.hr += c[3]; z.ra += c[4]; z.ip += c[5] || 0; if (home) { z.hg += c[0]; z.hw += c[2]; }
+  }
+  return Object.assign(z, { rpg: z.g ? z.r / z.g : null, both: z.g ? 2 * z.r / z.g : null, hrpg: z.g ? 2 * z.hr / z.g : null, homeW: z.hg ? z.hw / z.hg : null });
+}
+// park factor: runs (or HR) at this park vs what the same star tiers score everywhere
+function parkFactor(pk, what) {
+  const byS = {}, all = {};
+  for (const [key, c] of Object.entries(X.team)) {
+    const [p, s] = key.split("|").map(Number); if (!inTier(s, tier)) continue;
+    const v = what === "hr" ? c[3] : c[1], a = all[s] = all[s] || { g: 0, v: 0 }; a.g += c[0]; a.v += v;
+    if (p === pk) { const b = byS[s] = byS[s] || { g: 0, v: 0 }; b.g += c[0]; b.v += v; }
+  }
+  let act = 0, exp = 0, g = 0; for (const [s, b] of Object.entries(byS)) { act += b.v; exp += b.g * (all[s].v / all[s].g); g += b.g; }
+  return exp > 0 && g >= 20 ? Math.round(100 * act / exp) : null;
+}
+const parkIds = () => [...new Set(Object.keys(X.team).map((k) => +k.split("|")[0]))].filter((p) => !isNaN(p)).sort((a, b) => teamSum({ pk: b }).g - teamSum({ pk: a }).g);
+
+// ---------- home ----------
+async function home() {
+  const T = teamSum({}), B = batSum({}), L = await J(SD + "leaders.json");
+  const day = S.days && S.days[S.days.length - 1], D = day ? await J(SD + "days/" + day + ".json") : null;
+  const latest = D ? D.games.slice(-12).reverse() : [];
+  const lt = (L && L.tiers && L.tiers[tier]) || {};
+  const mini = (key) => { const l = lt[key]; if (!l) return ""; return `<div class="card"><h3>${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 5).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])}<br><span class="who">${club(r[2])}</span></td><td class="hi">${fmtV(key, r[4])}</td></tr>`).join("")}</tbody></table></div><p class="sub"><a href="#/leaders">All leaders →</a></p></div>`; };
+  view.innerHTML = `
+  <section class="hero"><div><h1>${esc(S.name)}: ${n0(S.games)} good matches</h1><p class="sub">${tier === "all" ? "Every star tier" : tierLabel()} · updated ${IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "soon"}${S.complete ? "" : " · still filling in the season's early games"}</p></div>
+  <div class="kpis"><div class="kpi hot"><b>${n1(T.both)}</b><span>runs a game</span></div><div class="kpi"><b>${fmt3(B.avg)}</b><span>league AVG</span></div><div class="kpi"><b>${n1(T.hrpg)}</b><span>homers a game</span></div><div class="kpi"><b>${pct(T.homeW)}</b><span>home clubs win</span></div><div class="kpi"><b>${n0(S.players)}</b><span>players</span></div></div></section>
+  <section class="grid">${mini("opsPlus")}${mini("hr")}${mini("ra9Plus")}${mini("w")}</section>
+  <section class="card"><h2>Latest good matches</h2><p class="sub">${esc(day || "")} (Eastern)</p><div class="scroll"><table><thead><tr>${th("Game", 1)}<th class="l">Away</th><th>R</th><th class="l">Home</th><th>R</th><th>Inn</th><th class="l">Park</th></tr></thead><tbody>
+  ${latest.map((g) => `<tr><td class="l"><a href="#/g/${g.id}">${g.id}</a></td><td class="l">${club(g.a.t)} <span class="who">${g.a.s ? g.a.s + "★" : ""}</span></td><td class="${g.a.r > g.h.r ? "hi" : ""}">${g.a.r}</td><td class="l">${club(g.h.t)}</td><td class="${g.h.r > g.a.r ? "hi" : ""}">${g.h.r}</td><td>${g.inn}</td><td class="l">${esc(park(g.pk))}</td></tr>`).join("")}
+  </tbody></table></div></section>
+  ${parkTable(6)}`;
+}
+const fmtV = (key, v) => (["avg", "obp", "slg", "ops", "woba", "iso"].includes(key) ? fmt3(v) : ["ra9", "fip", "whip", "k9"].includes(key) ? fmt2(v) : n0(v));
+
+// ---------- leaders ----------
+async function leaders() {
+  const L = await J(SD + "leaders.json"); const lt = (L && L.tiers && L.tiers[tier]) || {};
+  const groups = [["Hitting", ["opsPlus", "woba", "ops", "avg", "obp", "slg", "iso", "hr", "h", "rbi", "b2", "b3", "bb"]], ["Pitching", ["ra9Plus", "fip", "ra9", "whip", "k9", "w", "ka", "ip"]]];
+  view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${tierLabel()} · stats at a tier count only the games played at that tier. Hover a stat name for what it means.</p></div></section>
+  ${groups.map(([gname, keys]) => `<h2>${gname}</h2><section class="grid">${keys.filter((k) => lt[k]).map((k) => { const l = lt[k]; return `<div class="card"><h3 title="${esc(GLOSS[l[0]] || "")}">${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 10).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])} <span class="who">#${r[2]}</span></td><td class="muted">${r[5]} G</td><td class="hi">${fmtV(k, r[4])}</td></tr>`).join("")}</tbody></table></div></div>`; }).join("")}</section>`).join("")}`;
+}
+
+// ---------- parks ----------
+function parkTable(limit) {
+  const ids = parkIds().slice(0, limit || 99);
+  return `<section class="card"><h2>Parks</h2><p class="sub">${tierLabel()} · PF 100 = neutral. Above 100 = more runs (or homers) than the same tiers score elsewhere.</p><div class="scroll"><table><thead><tr>${th("Park", 1)}<th>Games</th>${th("Runs/G")}${th("PF")}<th title="Park factor for home runs">HR PF</th><th>HR/G</th><th>Home W%</th><th title="Left-handed batters' OPS here">Lefty OPS</th><th title="Right-handed batters' OPS here">Righty OPS</th></tr></thead><tbody>
+  ${ids.map((p) => { const t = teamSum({ pk: p }), l = batSum({ pk: p, L: 1 }), r = batSum({ pk: p, L: 0 }), pf = parkFactor(p, "r"), hf = parkFactor(p, "hr");
+    return `<tr><td class="l"><a href="#/park/${p}">${esc(park(p))}</a></td><td>${n0(t.g / 2)}</td><td>${n1(t.both)}</td><td class="${pf >= 105 ? "hi" : ""}">${pf ?? "—"}</td><td class="${hf >= 110 ? "hi" : ""}">${hf ?? "—"}</td><td>${n1(t.hrpg)}</td><td>${pct(t.homeW)}</td><td>${fmt3(l.ops)}</td><td>${fmt3(r.ops)}</td></tr>`; }).join("")}
+  </tbody></table></div>${limit ? '<p class="sub"><a href="#/parks">Every park →</a></p>' : ""}</section>`;
+}
+async function parks() { view.innerHTML = `<section class="hero"><div><h1>Parks</h1><p class="sub">How each SmallBall park plays in good matches.</p></div></section>${parkTable()}`; }
+async function parkPage(id) {
+  const p = +id, T = teamSum({ pk: p });
+  const rows = [["Everyone", {}], ["Left-handed batters", { L: 1 }], ["Right-handed batters", { L: 0 }], ["Lefty vs lefty pitcher", { L: 1, oL: 1 }], ["Lefty vs righty pitcher", { L: 1, oL: 0 }], ["Righty vs lefty pitcher", { L: 0, oL: 1 }], ["Righty vs righty pitcher", { L: 0, oL: 0 }]];
+  view.innerHTML = `<section class="hero"><div><h1>${esc(park(p))}</h1><p class="sub">${tierLabel()} · ${n0(T.g / 2)} good matches here</p></div>
+  <div class="kpis"><div class="kpi hot"><b>${parkFactor(p, "r") ?? "—"}</b><span>park factor, runs</span></div><div class="kpi"><b>${parkFactor(p, "hr") ?? "—"}</b><span>park factor, homers</span></div><div class="kpi"><b>${n1(T.both)}</b><span>runs a game</span></div><div class="kpi"><b>${pct(T.homeW)}</b><span>home clubs win</span></div></div></section>
+  <section class="card"><h2>Who hits here</h2>${batTable(rows.map(([l, f]) => [l, batSum(Object.assign({ pk: p }, f))]))}</section>
+  <section class="card"><h2>By star tier</h2><div class="scroll"><table><thead><tr><th class="l">Tier</th><th>Games</th><th>Runs/G</th><th>HR/G</th><th>Home W%</th></tr></thead><tbody>
+  ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => { const t = teamSum({ pk: p, s: [s] }); return t.g ? `<tr><td class="l">${s}★</td><td>${n0(t.g / 2)}</td><td>${n1(t.both)}</td><td>${n1(t.hrpg)}</td><td>${pct(t.homeW)}</td></tr>` : ""; }).join("")}
+  </tbody></table></div></section>`;
+}
+function batTable(rows) {
+  return `<div class="scroll"><table><thead><tr><th class="l">Who</th><th>PA</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}<th title="Home runs per 100 at-bats">HR/100</th>${th("K%")}${th("BB%")}</tr></thead><tbody>
+  ${rows.map(([l, z]) => `<tr><td class="l">${esc(l)}</td><td>${n0(z.pa)}</td><td>${fmt3(z.avg)}</td><td>${fmt3(z.obp)}</td><td>${fmt3(z.slg)}</td><td class="hi">${fmt3(z.ops)}</td><td>${n1(z.hr100)}</td><td>${pct(z.kp)}</td><td>${pct(z.bbp)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---------- clubs ----------
+async function clubs() {
+  let rows = Object.entries(CLUBS).map(([t, c]) => ({ t: +t, n: c[0], s: c[2], w: c[3], l: c[4], rs: c[5], ra: c[6] })).filter((c) => inTier(c.s, tier) && c.w + c.l > 0);
+  rows.forEach((c) => { c.g = c.w + c.l; c.p = pythag(c.rs, c.ra, c.g); c.luck = c.p == null ? null : c.w - c.p * c.g; });
+  rows.sort((a, b) => b.w - a.w || b.w / b.g - a.w / a.g);
+  view.innerHTML = `<section class="hero"><div><h1>Clubs</h1><p class="sub">${tierLabel()} · good matches only · star = the club's star rating now</p></div></section>
+  <section class="card"><div class="scroll"><table><thead><tr><th class="l">Club</th><th>★</th><th>W</th><th>L</th><th>W%</th><th>RS/G</th><th>RA/G</th>${th("Pyth")}${th("Luck")}</tr></thead><tbody>
+  ${rows.slice(0, 400).map((c) => `<tr><td class="l">${club(c.t)} <span class="who">${esc(c.n)}</span></td><td>${c.s || "—"}</td><td>${c.w}</td><td>${c.l}</td><td>${fmt3(c.w / c.g)}</td><td>${n1(c.rs / c.g)}</td><td>${n1(c.ra / c.g)}</td><td>${c.p == null ? "—" : Math.round(c.p * c.g) + "-" + (c.g - Math.round(c.p * c.g))}</td><td class="${c.luck >= 3 ? "hi" : ""}">${c.luck == null ? "—" : (c.luck > 0 ? "+" : "") + c.luck.toFixed(1)}</td></tr>`).join("")}
+  </tbody></table></div>${rows.length > 400 ? `<p class="sub">Showing the top 400 of ${rows.length}. Search for any club by its ID.</p>` : ""}</section>`;
+}
+async function clubPage(id) {
+  const t = +id, sh = await J(SD + "clubs/" + (t % 32) + ".json"), c = sh && sh.c[t];
+  if (!c) { view.innerHTML = `<div class="card"><h2>Club #${t}</h2><p class="sub">No good matches for this club in ${esc(S.name)} yet.</p></div>`; return; }
+  const days = sh.days || [], g = c.w + c.l, p = pythag(c.rs, c.ra, g);
+  const one = c.g.filter((x) => Math.abs(x[4] - x[5]) === 1), oneW = one.filter((x) => x[4] > x[5]).length;
+  const blow = c.g.filter((x) => Math.abs(x[4] - x[5]) >= 10), blowW = blow.filter((x) => x[4] > x[5]).length;
+  const hm = c.g.filter((x) => x[3]), hmW = hm.filter((x) => x[4] > x[5]).length;
+  // roster lines from the player files
+  const shards = [...new Set(c.roster.map((pid) => pid % 128))];
+  const files = await Promise.all(shards.map((k) => J(SD + "players/" + k + ".json")));
+  const ros = [];
+  for (const f of files) if (f) for (const pid of c.roster) { const P = f.p[pid]; if (P) ros.push({ id: pid, n: P.n, L: P.L, m: line(P.gl.filter((r) => r[C.t] === t && inTier(r[C.os], tier)), CTX) }); }
+  ros.sort((a, b) => b.m.pa - a.m.pa);
+  const owner = (OWN[t] && OWN[t].o) || "";
+  view.innerHTML = `<section class="hero"><div><p class="sub">${owner ? esc(owner) + " · " : ""}#${t}${c.s ? " · " + c.s + "★" : ""}</p><h1>${esc(c.n)}</h1></div>
+  <div class="kpis"><div class="kpi hot"><b>${c.w}-${c.l}</b><span>good-match record</span></div><div class="kpi"><b>${p == null ? "—" : Math.round(p * g) + "-" + (g - Math.round(p * g))}</b><span title="${esc(GLOSS.Pyth)}">Pythagorean record</span></div><div class="kpi"><b>${n1(c.rs / g)}</b><span>runs scored a game</span></div><div class="kpi"><b>${n1(c.ra / g)}</b><span>runs allowed a game</span></div></div></section>
+  <section class="chips"><span class="chip">One-run games ${oneW}-${one.length - oneW}</span><span class="chip">Blowouts (10+) ${blowW}-${blow.length - blowW}</span><span class="chip">Home ${hmW}-${hm.length - hmW}</span><span class="chip">Away ${c.w - hmW}-${c.l - (hm.length - hmW)}</span></section>
+  <section class="card"><h2>Hitters</h2><div class="scroll"><table><thead><tr><th class="l">Player</th><th>G</th><th>PA</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS+")}${th("wOBA")}<th>HR</th><th>RBI</th>${th("RF")}<th class="l">Pos</th></tr></thead><tbody>
+  ${ros.filter((r) => r.m.pa).map((r) => `<tr><td class="l">${pname(r.id, r.n, r.L)}</td><td>${r.m.g}</td><td>${r.m.pa}</td><td>${fmt3(r.m.avg)}</td><td>${fmt3(r.m.obp)}</td><td>${fmt3(r.m.slg)}</td><td class="hi">${r.m.opsPlus ?? "—"}</td><td>${fmt3(r.m.woba)}</td><td>${r.m.hr}</td><td>${r.m.rbi}</td><td>${n1(r.m.rf)}</td><td class="l">${esc(topPos(r.m))}</td></tr>`).join("")}
+  </tbody></table></div></section>
+  ${ros.some((r) => r.m.ip) ? `<section class="card"><h2>Pitchers</h2>${pitTable(ros.filter((r) => r.m.ip).map((r) => [pname(r.id, r.n, r.L), r.m]))}</section>` : ""}
+  <section class="card"><h2>Games</h2><div class="scroll"><table><thead><tr><th class="l">Game</th><th class="l">Day</th><th class="l">Opponent</th><th></th><th>Score</th></tr></thead><tbody>
+  ${c.g.slice(-60).reverse().map((x) => `<tr><td class="l"><a href="#/g/${x[0]}">${x[0]}</a></td><td class="l">${esc(days[x[1]] || "")}</td><td class="l">${x[3] ? "vs" : "at"} ${club(x[2])}</td><td class="${x[4] > x[5] ? "hi" : ""}">${x[4] > x[5] ? "W" : "L"}</td><td>${x[4]}-${x[5]}</td></tr>`).join("")}
+  </tbody></table></div>${c.g.length > 60 ? `<p class="sub">Last 60 of ${c.g.length} games.</p>` : ""}</section>`;
+}
+const topPos = (m) => Object.entries(m.gs || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([p]) => p).join(", ");
+function pitTable(rows) {
+  return `<div class="scroll"><table><thead><tr><th class="l">Pitcher</th><th>GS</th><th>W-L</th><th>IP</th>${th("RA/9")}${th("RA9+")}${th("FIP")}${th("WHIP")}${th("K/9")}${th("BB/9")}${th("K-BB%")}</tr></thead><tbody>
+  ${rows.map(([l, m]) => `<tr><td class="l">${l}</td><td>${m.pg}</td><td>${m.pw}-${m.pl}</td><td>${n0(m.ip)}</td><td>${fmt2(m.ra9)}</td><td class="hi">${m.ra9Plus ?? "—"}</td><td>${fmt2(m.fip)}</td><td>${fmt2(m.whip)}</td><td>${fmt2(m.k9)}</td><td>${fmt2(m.bb9)}</td><td>${pct(m.kbb)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---------- player ----------
+async function playerPage(id) {
+  const pid = +id, f = await J(SD + "players/" + (pid % 128) + ".json"), P = f && f.p[pid];
+  if (!P) { view.innerHTML = `<div class="card"><h2>Player #${pid}</h2><p class="sub">No good-match games for this player in ${esc(S.name)} yet.</p></div>`; return; }
+  const days = f.days || [], all = P.gl.filter((r) => inTier(r[C.os], tier)), m = line(all, CTX);
+  const split = (label, fn) => { const rows = all.filter(fn); return rows.length ? [label, line(rows, CTX)] : null; };
+  const sp = [split("Home", (r) => r[C.home]), split("Away", (r) => !r[C.home]), split("vs left-handed pitchers", (r) => r[C.oL]), split("vs right-handed pitchers", (r) => !r[C.oL])]
+    .concat([...new Set(all.map((r) => r[C.pk]))].map((p) => split("At " + park(p), (r) => r[C.pk] === p)))
+    .concat([...new Set(all.map((r) => r[C.os]))].sort((a, b) => a - b).map((s) => split("At " + s + "★", (r) => r[C.os] === s)))
+    .concat([...new Set(all.map((r) => r[C.pos]))].map((p) => split("Playing " + p, (r) => r[C.pos] === p)))
+    .concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => split("Batting " + s + (s === 1 ? "st" : s === 2 ? "nd" : s === 3 ? "rd" : "th"), (r) => r[C.spot] === s))).filter(Boolean);
+  const big = m.ip > 0 && m.pa < m.pg * 3 + 10
+    ? [[m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA/9"], [m.ra9Plus ?? "—", "RA9+"], [fmt2(m.fip), "FIP"], [n0(m.ka), "strikeouts"], [n0(m.ip), "innings"]]
+    : [[fmt3(m.avg), "AVG"], [m.opsPlus ?? "—", "OPS+"], [fmt3(m.ops), "OPS"], [m.hr, "HR"], [m.rbi, "RBI"], [fmt3(m.woba), "wOBA"]];
+  view.innerHTML = `<section class="hero"><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1></div>
+  <div class="kpis">${big.map(([v, l], i) => `<div class="kpi${i === 1 ? " hot" : ""}"><b>${v}</b><span title="${esc(GLOSS[l] || "")}">${l}</span></div>`).join("")}</div></section>
+  <div class="tabs" id="ptabs">${["Batting", "Advanced", "Splits", "Fielding", m.ip ? "Pitching" : "", "Game log"].filter(Boolean).map((t, i) => `<button type="button" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+  <section class="card" id="pbody"></section>`;
+  const body = $("#pbody");
+  const tabs = {
+    Batting: () => `<div class="scroll"><table><thead><tr><th class="l">${esc(S.name)}</th><th>G</th><th>PA</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}</tr></thead><tbody><tr><td class="l">${tierLabel()}</td><td>${m.g}</td><td>${m.pa}</td><td>${m.ab}</td><td>${m.h}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.hr}</td><td>${m.rbi}</td><td>${m.bb}</td><td>${m.k}</td><td>${fmt3(m.avg)}</td><td>${fmt3(m.obp)}</td><td>${fmt3(m.slg)}</td><td class="hi">${fmt3(m.ops)}</td></tr></tbody></table></div><p class="sub">Career lines (Season 485 on) add up here as new seasons come.</p>`,
+    Advanced: () => `<div class="scroll"><table><thead><tr><th class="l">Stat</th><th>Value</th><th class="l">What it means</th></tr></thead><tbody>${[["OPS+", m.opsPlus ?? "—"], ["wOBA", fmt3(m.woba)], ["ISO", fmt3(m.iso)], ["BABIP", fmt3(m.babip)], ["K%", pct(m.kp)], ["BB%", pct(m.bbp)], ["HR per PA", pct(m.hrp)], ["Extra-base hits per hit", pct(m.xbh)]].map(([k, v]) => `<tr><td class="l"><b>${k}</b></td><td class="hi">${v}</td><td class="l" style="white-space:normal">${esc(GLOSS[k] || "")}</td></tr>`).join("")}</tbody></table></div>`,
+    Splits: () => `<div class="scroll"><table><thead><tr><th class="l">Split</th><th>G</th><th>PA</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}${th("OPS+")}<th>HR</th><th>RBI</th>${th("K%")}</tr></thead><tbody>${sp.map(([l, z]) => `<tr><td class="l">${esc(l)}</td><td>${z.g}</td><td>${z.pa}</td><td>${fmt3(z.avg)}</td><td>${fmt3(z.obp)}</td><td>${fmt3(z.slg)}</td><td>${fmt3(z.ops)}</td><td class="hi">${z.opsPlus ?? "—"}</td><td>${z.hr}</td><td>${z.rbi}</td><td>${pct(z.kp)}</td></tr>`).join("")}</tbody></table></div>`,
+    Fielding: () => { const ps = [...new Set(all.map((r) => r[C.pos]))]; return `<div class="scroll"><table><thead><tr><th class="l">Position</th><th>G</th><th>PO</th><th>A</th><th>E</th><th>DP</th>${th("FLD%")}${th("RF")}</tr></thead><tbody>${ps.map((p) => { const z = line(all.filter((r) => r[C.pos] === p)); return `<tr><td class="l">${esc(p)}</td><td>${z.g}</td><td>${z.po}</td><td>${z.a}</td><td>${z.e}</td><td>${z.dp}</td><td>${fmt3(z.fpct)}</td><td class="hi">${n1(z.rf)}</td></tr>`; }).join("")}</tbody></table></div>`; },
+    Pitching: () => pitTable([[esc(tierLabel()), m]].concat([...new Set(all.filter((r) => r[C.ip]).map((r) => r[C.pk]))].map((p) => ["At " + esc(park(p)), line(all.filter((r) => r[C.pk] === p && r[C.ip]), CTX)]))),
+    "Game log": () => `<div class="scroll"><table><thead><tr><th class="l">Game</th><th class="l">Day</th><th class="l">Opponent</th><th></th><th class="l">Pos</th><th>Spot</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th>${m.ip ? "<th>IP</th><th>R</th><th>K (P)</th>" : ""}</tr></thead><tbody>${all.slice(-80).reverse().map((r) => `<tr><td class="l"><a href="#/g/${r[C.g]}">${r[C.g]}</a></td><td class="l">${esc(days[r[C.d]] || "")}</td><td class="l">${r[C.home] ? "vs" : "at"} ${club(r[C.o])}</td><td class="${r[C.w] ? "hi" : ""}">${r[C.w] ? "W" : "L"}</td><td class="l">${esc(r[C.pos])}</td><td>${r[C.spot]}</td><td>${r[C.ab]}</td><td>${r[C.h]}</td><td>${r[C.hr]}</td><td>${r[C.rbi]}</td><td>${r[C.bb]}</td><td>${r[C.k]}</td>${m.ip ? `<td>${r[C.ip] || ""}</td><td>${r[C.ip] ? r[C.ra] : ""}</td><td>${r[C.ip] ? r[C.ka] : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>${all.length > 80 ? `<p class="sub">Last 80 of ${all.length} games.</p>` : ""}`,
+  };
+  const show = (name) => { body.innerHTML = tabs[name](); $("#ptabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === name)); };
+  $("#ptabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.textContent)));
+  show(big[0][1] === "W-L" ? "Pitching" : "Batting");
+}
+
+// ---------- game ----------
+async function gamePage(id) {
+  const gid = +id; let g = null;
+  const ids = S.dayIds || [];
+  let i = ids.length - 1; while (i > 0 && ids[i] > gid) i--;
+  for (const k of [i, i + 1, i - 1, i + 2, i - 2]) { if (k < 0 || k >= S.days.length) continue; const D = await J(SD + "days/" + S.days[k] + ".json"); g = D && D.games.find((x) => x.id === gid); if (g) break; }
+  if (!g) { view.innerHTML = `<div class="card"><h2>Game ${gid}</h2><p class="sub">Not in Real Stats: only good matches (both clubs at the same star rating) from ${esc(S.name)} on are kept. <a href="https://play.smallball.com/games/${gid}">Open it on SmallBall</a>.</p></div>`; return; }
+  const side = (me, op, where) => { const pit = me.b.find((x) => x[2] === "P" || x[16] > 0), tot = (i) => op.b.reduce((s, x) => s + x[i], 0), mt = (i) => me.b.reduce((s, x) => s + x[i], 0);
+    return `<div class="card"><h3>${club(me.t)} <span class="who">${esc(me.n)} · ${where}${me.s ? " · " + me.s + "★" : ""}</span></h3><div class="scroll"><table><thead><tr><th class="l">Batter</th><th class="l">Pos</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>BB</th><th>K</th><th>RBI</th><th>PO</th><th>A</th><th>E</th></tr></thead><tbody>
+    ${me.b.map((x) => `<tr><td class="l">${pname(x[0], x[1], x[3])}</td><td class="l">${esc(x[2])}</td>${[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((i) => `<td class="${i === 8 && x[i] ? "hi" : ""}">${x[i]}</td>`).join("")}</tr>`).join("")}
+    <tr class="tot"><td class="l">Totals</td><td></td>${[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((i) => `<td>${mt(i)}</td>`).join("")}</tr></tbody></table></div>
+    ${pit ? `<p class="sub">Pitcher ${pname(pit[0], pit[1], pit[3])}: ${pit[16]} IP, ${tot(5)} H, ${op.r} R, ${tot(9)} BB, ${tot(10)} K, ${tot(8)} HR${me.pc ? ", " + me.pc + " pitches" : ""}</p>` : ""}</div>`; };
+  const inn = Math.max(g.inn || 9, (g.a.ln || []).length, (g.h.ln || []).length);
+  const ls = g.a.ln && g.h.ln ? `<div class="card scroll"><table><thead><tr><th class="l"></th>${Array.from({ length: inn }, (_, i) => `<th>${i + 1}</th>`).join("")}<th>R</th></tr></thead><tbody>${[g.a, g.h].map((s) => `<tr><td class="l">#${s.t}</td>${Array.from({ length: inn }, (_, i) => `<td>${s.ln[i] ?? ""}</td>`).join("")}<td class="hi">${s.r}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const when = new Date(g.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+  view.innerHTML = `<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}</div></section>
+  ${ls}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
+}
+
+// ---------- records ----------
+async function records() {
+  const L = await J(SD + "leaders.json"), s = (L && L.single) || {};
+  const box = (title, arr, fmt) => `<div class="card"><h3>${title}</h3><div class="scroll"><table><tbody>${(arr || []).map((r, i) => `<tr><td class="l">${i + 1}. ${fmt(r)}</td><td class="hi">${r[0]}</td></tr>`).join("")}</tbody></table></div></div>`;
+  const pl = (r) => `<a href="#/p/${r[1]}">Player #${r[1]}</a> · <a href="#/g/${r[2]}">game ${r[2]}</a> <span class="who">${esc(r[3])}</span>`;
+  view.innerHTML = `<section class="hero"><div><h1>Single-game records</h1><p class="sub">${esc(S.name)}, good matches only. Streaks, cycles and comebacks come next.</p></div></section>
+  <section class="grid">${box("Most hits", s.h, pl)}${box("Most home runs", s.hr, pl)}${box("Most RBI", s.rbi, pl)}${box("Most strikeouts by a pitcher", s.ka, pl)}${box("Most runs in a game (both clubs)", s.runs, (r) => `<a href="#/g/${r[1]}">game ${r[1]}</a> <span class="who">${esc(r[2])}</span>`)}${box("Fastest pitches (mph)", s.fast, (r) => `<a href="#/p/${r[1]}">Player #${r[1]}</a> · <a href="#/g/${r[2]}">game ${r[2]}</a>`)}</section>`;
+  // put names on the player links
+  const nm = await names(); view.querySelectorAll('a[href^="#/p/"]').forEach((a) => { const id = +a.getAttribute("href").slice(4), n = nm.byId[id]; if (n) a.textContent = n[1]; });
+}
+
+async function glossary() {
+  view.innerHTML = `<section class="hero"><div><h1>Glossary</h1><p class="sub">What every stat means, in plain words.</p></div></section><section class="card"><div class="scroll"><table><tbody>${Object.entries(GLOSS).map(([k, v]) => `<tr><td class="l"><b>${esc(k)}</b></td><td class="l" style="white-space:normal">${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="sub">Real Stats counts only good matches: both clubs at the same star rating, as SmallBall marks them. Box scores don't record stolen bases, runs scored per batter, earned runs or where a ball was hit, so those aren't here. Real wOBA's run values this season: single ${X.lw ? X.lw.b1 : "—"}, double ${X.lw ? X.lw.b2 : "—"}, triple ${X.lw ? X.lw.b3 : "—"}, home run ${X.lw ? X.lw.hr : "—"}, walk ${X.lw ? X.lw.bb : "—"} runs.</p></section>`;
+}
+
+// ---------- names (search) ----------
+async function names() {
+  if (NAMES) return NAMES;
+  const f = await J(SD + "names.json"); const list = (f && f.p) || [];
+  NAMES = { list, byId: Object.fromEntries(list.map((r) => [r[0], r])) }; return NAMES;
+}
+
+// ---------- the question box ----------
+const PARK_WORDS = () => Object.entries(PARKS).map(([id, n]) => [+id, n.toLowerCase().replace(/[^a-z ]/g, "")]);
+export function parse(q) {
+  const s = " " + q.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9★\- ]/g, " ").replace(/\s+/g, " ") + " ";
+  const f = {};
+  // park: a word that starts a park's name (4+ letters), e.g. "cent", "brick", "jurassic"
+  for (const [id, n] of PARK_WORDS()) {
+    const words = n.split(" ").filter((w) => !["park", "field", "stadium"].includes(w)); const whole = n.replace(/ /g, "");
+    if (s.includes(" " + whole) || words.some((w) => s.split(" ").some((t) => t.length >= 4 && w.startsWith(t)))) { f.pk = id; break; }
+  }
+  const vsL = /(vs|versus|against|facing|off)( a| the)? (lefty|lefties|left handed|left-handed|lhp|southpaw)/.test(s) || /\blhp\b|lefty pitch|left handed pitch|left-handed pitch|southpaws?\b/.test(s);
+  const vsR = /(vs|versus|against|facing|off)( a| the)? (righty|righties|right handed|right-handed|rhp)/.test(s) || /\brhp\b|righty pitch|right handed pitch|right-handed pitch/.test(s);
+  if (vsL) f.oL = 1; else if (vsR) f.oL = 0;
+  const s2 = s.replace(/(vs|versus|against|facing|off)( a| the)? (lefty|lefties|left handed|left-handed|lhp|southpaws?|righty|righties|right handed|right-handed|rhp)( pitchers?| pitching)?/g, " ");
+  if (/\b(lefties|lefty|left handed|left-handed|lhb)\b/.test(s2)) f.L = 1; else if (/\b(righties|righty|right handed|right-handed|rhb)\b/.test(s2)) f.L = 0;
+  const st = s.match(/(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*(?:★|stars?|\*)/) || s.match(/(\d{1,2})\s*(?:★|stars?|\*)/);
+  if (st) { const a = +st[1], b = st[2] ? +st[2] : a; f.s = []; for (let i = Math.min(a, b); i <= Math.max(a, b); i++) f.s.push(i); }
+  if (/\b(home win|home field|home team|home clubs?)\b/.test(s)) f.ask = "home";
+  else if (/\b(runs?|scor)/.test(s)) f.ask = "runs";
+  if (/\b(best|worst|which|rank|most|fewest)\b.*\bparks?\b|\bparks?\b.*\b(best|worst|most)\b/.test(s)) f.rank = /home run|homer|\bhr\b|dinger/.test(s) ? "hr" : /lefty|lefties/.test(s) ? "lefty" : "runs";
+  if (/home run|homer|\bhr\b|dinger/.test(s) && !f.ask) f.ask = "hr";
+  f.ids = (q.match(/\b\d{3,8}\b/g) || []).map(Number);
+  f.any = f.pk != null || f.L != null || f.oL != null || f.s || f.ask || f.rank;
+  return f;
+}
+async function answer(q) {
+  q = q || ""; $("#q").value = q;
+  const f = parse(q), parts = [];
+  const filt = (o) => Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {}, o || {});
+  const where = [f.L === 1 ? "Left-handed batters" : f.L === 0 ? "Right-handed batters" : "All batters", f.oL === 1 ? "vs left-handed pitchers" : f.oL === 0 ? "vs right-handed pitchers" : "", f.pk != null ? "at " + park(f.pk) : "", f.s ? "at " + (f.s.length > 1 ? f.s[0] + "–" + f.s[f.s.length - 1] : f.s[0]) + "★" : tier !== "all" ? "at " + tierLabel() : ""].filter(Boolean).join(" ");
+  if (f.rank) {
+    const ids = parkIds(), rows = ids.map((p) => { const t = teamSum(Object.assign({ pk: p }, f.s ? { s: f.s } : {})), b = batSum(Object.assign({ pk: p }, f.L != null ? { L: f.L } : f.rank === "lefty" ? { L: 1 } : {}, f.s ? { s: f.s } : {})); return { p, t, b, pf: parkFactor(p, f.rank === "hr" ? "hr" : "r") }; }).filter((r) => r.t.g >= 20);
+    rows.sort((a, b) => (f.rank === "hr" ? b.t.hrpg - a.t.hrpg : f.rank === "lefty" ? b.b.ops - a.b.ops : b.t.both - a.t.both));
+    const v = (r) => (f.rank === "hr" ? r.t.hrpg : f.rank === "lefty" ? r.b.ops : r.t.both), mx = Math.max(...rows.map(v)) || 1;
+    parts.push(`<div class="ans"><h2>${f.rank === "hr" ? "Home runs a game" : f.rank === "lefty" ? "Lefty batters' OPS" : "Runs a game"}, park by park</h2><p class="sub">${f.s ? "At " + f.s.join(", ") + "★" : tierLabel()} · good matches</p>
+    <div class="cmp">${rows.map((r, i) => `<a href="#/park/${r.p}">${esc(park(r.p))}</a><div class="bar${i === 0 ? " me" : ""}" style="width:${(100 * v(r) / mx).toFixed(1)}%"></div><b>${f.rank === "lefty" ? fmt3(v(r)) : n1(v(r))}</b>`).join("")}</div></div>`);
+  } else if (f.ask === "runs" || f.ask === "home") {
+    const t = teamSum(filt()), base = teamSum(f.s ? { s: f.s } : {});
+    parts.push(`<div class="ans"><h2>${f.ask === "home" ? "Home clubs win " + pct(t.homeW) : n1(t.both) + " runs a game"}${f.pk != null ? " at " + esc(park(f.pk)) : ""}</h2><p class="sub">${n0(t.g / 2)} good matches${f.s ? " at " + f.s.join(", ") + "★" : " · " + tierLabel()}</p>
+    <div class="kpis" style="margin-top:12px"><div class="kpi hot"><b>${n1(t.both)}</b><span>runs a game (both clubs)</span></div><div class="kpi"><b>${n1(t.rpg)}</b><span>runs per club</span></div><div class="kpi"><b>${n1(t.hrpg)}</b><span>homers a game</span></div><div class="kpi"><b>${pct(t.homeW)}</b><span>home clubs win</span></div>${f.pk != null ? `<div class="kpi"><b>${parkFactor(f.pk, "r") ?? "—"}</b><span>park factor</span></div>` : ""}</div>
+    ${f.pk != null ? `<p class="sub">Everywhere at the same tiers: ${n1(base.both)} runs a game, home clubs win ${pct(base.homeW)}. <a href="#/park/${f.pk}">More about ${esc(park(f.pk))} →</a></p>` : ""}</div>`);
+  } else if (f.any) {
+    const me = batSum(filt()), base = batSum(Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.s ? { s: f.s } : {})), lg = batSum(f.s ? { s: f.s } : {});
+    const other = f.L != null ? batSum(Object.assign(filt(), { L: 1 - f.L })) : null;
+    const rows = [[where, me]].concat(other ? [[(f.L ? "Right" : "Left") + "-handed batters, same filters", other]] : []).concat(f.pk != null ? [["Everyone at " + park(f.pk), base]] : []).concat([["Everyone, all parks", lg]]);
+    const mx = Math.max(...rows.map(([, z]) => z.ops || 0)) || 1;
+    parts.push(`<div class="ans"><h2>${esc(where)}: ${fmt3(me.avg)} AVG, ${fmt3(me.ops)} OPS</h2><p class="sub">${n0(me.pa)} plate appearances in good matches${f.s ? "" : " · " + tierLabel()}</p>
+    <div class="cmp">${rows.map(([l, z], i) => `<span>${esc(l)}</span><div class="bar${i === 0 ? " me" : ""}" style="width:${(100 * (z.ops || 0) / mx).toFixed(1)}%"></div><b>${fmt3(z.ops)}</b>`).join("")}</div>
+    <div style="margin-top:14px">${batTable(rows)}</div></div>`);
+  }
+  // players and clubs by name or number
+  const nm = await names(), words = q.toLowerCase().trim();
+  if (words.length >= 3) {
+    const hitsP = nm.list.filter((r) => String(r[1]).toLowerCase().includes(words) || f.ids.includes(r[0])).slice(0, 12);
+    const hitsC = Object.entries(CLUBS).filter(([t, c]) => f.ids.includes(+t) || String(c[0]).toLowerCase().includes(words) || String((OWN[t] && OWN[t].o) || "").toLowerCase() === words).slice(0, 12);
+    if (hitsP.length || hitsC.length) parts.push(`<div class="grid">${hitsP.length ? `<div class="card"><h3>Players</h3><div class="scroll"><table><tbody>${hitsP.map((r) => `<tr><td class="l">${pname(r[0], r[1], r[3])}</td><td class="l">${club(r[2])}</td></tr>`).join("")}</tbody></table></div></div>` : ""}${hitsC.length ? `<div class="card"><h3>Clubs</h3><div class="scroll"><table><tbody>${hitsC.map(([t, c]) => `<tr><td class="l">${club(t)}</td><td class="l who">${esc(c[0])}</td><td>${c[3]}-${c[4]}</td></tr>`).join("")}</tbody></table></div></div>` : ""}</div>`);
+  }
+  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "home win %", "best park for…", or a player's name or club ID.</p></div>`);
+  view.innerHTML = `<section class="hero"><div><p class="sub">You asked</p><h1>${esc(q)}</h1></div></section>${parts.join("")}`;
+}
+
+// suggestions while typing (players and clubs), Enter = ask
+{
+  const q = $("#q"), sug = $("#sug"); let t = null;
+  $("#askf").addEventListener("submit", (e) => { e.preventDefault(); sug.style.display = "none"; const v = q.value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
+  $("#ex").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { location.hash = "#/q/" + encodeURIComponent(b.textContent); }));
+  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
+    const v = q.value.trim().toLowerCase(); if (v.length < 3 || !S) { sug.style.display = "none"; return; }
+    const nm = await names(), ps = nm.list.filter((r) => String(r[1]).toLowerCase().includes(v)).slice(0, 6), cs = Object.entries(CLUBS).filter(([id, c]) => id.startsWith(v) || String(c[0]).toLowerCase().includes(v)).slice(0, 4);
+    const items = ps.map((r) => `<a href="#/p/${r[0]}"><span>${esc(r[1])}${lefty(r[3])}</span><small>player · #${r[2]}</small></a>`).concat(cs.map(([id, c]) => `<a href="#/c/${id}"><span>${esc(c[0])}</span><small>club · #${id}</small></a>`));
+    sug.innerHTML = items.join("") + `<a href="#/q/${encodeURIComponent(q.value.trim())}"><span>Ask: “${esc(q.value.trim())}”</span><small>stats</small></a>`; sug.style.display = "block";
+  }, 150); });
+  sug.addEventListener("click", () => { sug.style.display = "none"; });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".ask")) sug.style.display = "none"; });
+}
+boot();

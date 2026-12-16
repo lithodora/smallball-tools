@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<title>SmallBall Real Stats</title>
+<meta name="claude:search" content="SmallBall Real Stats: box scores and player, club and park stats from every good-match SmallBall game (both clubs at the same star rating) since Season 485. Ask the search bar questions like how lefties hit at a park, browse leaders, splits and advanced stats.">
+<meta property="og:title" content="SmallBall Real Stats"><meta property="og:description" content="Good on good: only evenly matched SmallBall games count. No stat padding. Box scores, players, clubs, parks, leaders and nerd stats from Season 485 on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--navy:#0E2A5C;--navy2:#0A1F46;--blue:light-dark(#1B4F9C,#7FA8EA);--red:light-dark(#C8281F,#FF7A6E);--chalk:#F6F3EA;--tint:light-dark(#EAF0F9,#1A2640);--gold:#F2B84B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:112%;line-height:1.05;margin:0}
+h2{font-size:28px}h3{font-size:18px;font-stretch:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:var(--chalk)}
+.top{max-width:1240px;margin:0 auto;padding:18px 20px 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+.brand{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;color:var(--chalk)}
+.brand b{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:900;font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+.brand span{color:#C5D3EC;font-size:15px}
+.ask{max-width:1240px;margin:0 auto;padding:6px 20px 16px;position:relative}
+.ask form{display:flex;gap:8px}
+.ask input{flex:1;min-height:52px;border-radius:12px;border:0;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#121A2B}
+.ask button{min-height:52px;border:0;border-radius:12px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ex button{border:1px solid #3B5A93;background:transparent;color:#DCE5F5;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.ex button:hover{background:#163A78}
+#sug{position:absolute;left:20px;right:20px;top:62px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.3);z-index:9;max-height:60vh;overflow:auto;display:none}
+#sug a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;color:inherit;border-bottom:1px solid var(--line)}
+#sug a:hover,#sug a.on{background:var(--tint);text-decoration:none}
+#sug small{color:var(--mute)}
+nav{background:var(--navy2)}
+nav div{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;align-items:center}
+nav a{flex:none;color:#D5DEEE;padding:12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{text-decoration:none;color:#fff}
+nav a[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
+nav .sp{flex:1}
+.tiers{display:flex;gap:4px;padding:6px 0}
+.tiers button{border:0;border-radius:8px;padding:6px 10px;background:transparent;color:#C5D3EC;font-size:14px;min-height:36px}
+.tiers button[aria-pressed=true]{background:var(--chalk);color:var(--navy);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 56px;display:flex;flex-direction:column;gap:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.kpis{display:flex;flex-wrap:wrap;gap:14px 40px}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:clamp(30px,4vw,44px);line-height:1}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hot b{color:var(--red)}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;font-size:12px;color:var(--mute);text-align:right;padding:7px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th[title]{text-decoration:underline dotted;cursor:help}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+td.hi{color:var(--red);font-weight:700}
+.lh{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:5px;background:var(--tint);color:var(--blue);vertical-align:1px}
+.who{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ans{border-left:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ans h2{font-size:24px}
+.cmp{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5em;gap:8px 12px;align-items:center;font-size:14px;margin-top:12px}
+.bar{height:10px;border-radius:5px;background:var(--blue)}
+.bar.me{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--tint);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px}
+.hero{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.muted{color:var(--mute)}
+.loading{color:var(--mute);padding:30px 0}
+footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.ask form{flex-direction:column}.cmp{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="brand" href="#/"><b>SmallBall Real Stats</b><span>Good on good: only evenly matched clubs count. No stat padding.</span></a>
+  </div>
+  <div class="ask">
+    <form id="askf" role="search">
+      <label for="q" class="sr" style="position:absolute;left:-9999px">Ask a stats question or find a player or club</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Ask anything: lefties at BrickYard, runs at Centennial, a player, a club ID…">
+      <button type="submit">Ask</button>
+    </form>
+    <div id="sug" role="listbox"></div>
+    <div class="ex" id="ex">
+      <button type="button">How do lefties hit at BrickYard?</button>
+      <button type="button">Average runs at Centennial</button>
+      <button type="button">Best park for home runs</button>
+      <button type="button">Lefties vs left-handed pitchers</button>
+      <button type="button">Home win % at 9 stars</button>
+    </div>
+  </div>
+  <nav><div>
+    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/records">Records</a><a href="#/glossary">Glossary</a><a href="../records/">Record Book 21–484</a>
+    <span class="sp"></span>
+    <span class="tiers" id="tiers" aria-label="Star tier"></span>
+  </div></nav>
+</header>
+<main id="view"><p class="loading">Loading the box scores…</p></main>
+<footer><span>Every good-match BigLeague and ProLeague game (both clubs at the same star rating) since Season 485, read from SmallBall's box scores every 30 minutes. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
+<script src="../assets/sitebar.js" defer></script>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
