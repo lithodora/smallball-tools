@@ -72,7 +72,7 @@ function route() {
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
   view.innerHTML = '<p class="loading">Loading…</p>';
-  Promise.resolve(go(a ?? h.slice(2))).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
+  Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
   scrollTo(0, 0);
 }
 
@@ -281,17 +281,35 @@ async function drawCard(c) {
   const W = 1200, H = 675, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0E2A5C"); g.addColorStop(1, "#0A1F46"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = "#C8281F"; x.fillRect(0, 0, W, 10);
-  const fit = (t, font, max) => { let sz = parseInt(font.match(/(\d+)px/)[1]); for (; sz > 20; sz -= 2) { x.font = font.replace(/\d+px/, sz + "px"); if (x.measureText(t).width <= max) break; } return t; };
+  const fit = (t, font, max) => { let sz = Math.round(parseFloat(font.match(/([\d.]+)px/)[1])); for (; sz > 12; sz -= 1) { x.font = font.replace(/[\d.]+px/, sz + "px"); if (x.measureText(t).width <= max) break; } return t; };
   x.textBaseline = "alphabetic";
   x.fillStyle = "#9FB3D6"; x.font = "700 24px Inter, sans-serif"; x.fillText(c.kicker.toUpperCase(), 60, 72);
   x.fillStyle = "#F6F3EA"; fit(c.title, "900 72px Archivo, sans-serif", W - 120); x.fillText(c.title, 60, 158);
-  x.fillStyle = "#C5D3EC"; fit(c.sub, "400 28px Inter, sans-serif", W - 120); x.fillText(c.sub, 60, 204);
+  if (c.sub) { x.fillStyle = "#C5D3EC"; fit(c.sub, "400 28px Inter, sans-serif", W - 120); x.fillText(c.sub, 60, 204); }
+  if (c.bars || c.rows) c.stats = [];
   const st = c.stats || [], bw = (W - 120) / Math.max(1, st.length);
   st.forEach(([v, l], i) => { const X0 = 60 + i * bw;
     x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); (x.roundRect ? x.roundRect(X0, 240, bw - 16, 150, 16) : x.rect(X0, 240, bw - 16, 150)); x.fill();
     x.fillStyle = i === 1 ? "#FF7A6E" : "#F6F3EA"; fit(String(v), "900 60px Archivo, sans-serif", bw - 40); x.fillText(String(v), X0 + 20, 330);
     x.fillStyle = "#9FB3D6"; x.font = "700 20px Inter, sans-serif"; x.fillText(String(l).toUpperCase(), X0 + 20, 368); });
   x.font = "400 26px Inter, sans-serif"; (c.lines || []).slice(0, 4).forEach((t, i) => { x.fillStyle = i ? "#DCE5F5" : "#F2B84B"; fit(t, "600 26px Inter, sans-serif", W - 120); x.fillText(t, 60, 448 + i * 40); });
+  // a chart (search answers) or a table (leaders, parks, clubs …): fills the space under the title
+  const top = c.sub ? 236 : 196, room = H - 106 - top;
+  if (c.bars && c.bars.length) {
+    const B = c.bars.slice(0, 12), rh = Math.min(48, room / B.length), fs = Math.round(Math.max(16, Math.min(26, rh * 0.6))), lw = 330, vw = 140, bwid = W - 120 - lw - vw - 20;
+    B.forEach(([l, v, f, me], i) => { const y = top + i * rh + rh / 2;
+      x.fillStyle = "#DCE5F5"; x.textBaseline = "middle"; fit(l, "600 " + fs + "px Inter, sans-serif", lw - 16); x.fillText(l, 60, y);
+      x.fillStyle = me ? "#E04A3C" : "#4F7FD0"; x.beginPath(); const bw2 = Math.max(6, bwid * Math.max(0, Math.min(1, f))), bh = Math.max(8, rh * 0.38); (x.roundRect ? x.roundRect(60 + lw, y - bh / 2, bw2, bh, bh / 2) : x.rect(60 + lw, y - bh / 2, bw2, bh)); x.fill();
+      x.fillStyle = "#F6F3EA"; x.font = "900 " + fs + "px Archivo, sans-serif"; x.fillText(v, W - 60 - vw + 16, y); });
+    x.textBaseline = "alphabetic";
+  } else if (c.rows && c.rows.length) {
+    const hd = c.head || [], R2 = c.rows.slice(0, 10), nc = Math.min(6, Math.max(hd.length, ...R2.map((r) => r.length))), rh = Math.min(44, room / (R2.length + (hd.length ? 1 : 0))), fs = Math.round(Math.max(15, Math.min(24, rh * 0.58)));
+    const lw = nc > 1 ? Math.min(520, (W - 120) * 0.46) : W - 120, cw = nc > 1 ? (W - 120 - lw) / (nc - 1) : 0; let y = top + rh / 2; x.textBaseline = "middle";
+    const cell = (t, j, font, col) => { x.fillStyle = col; t = String(t || ""); if (!j) { fit(t, font, lw - 12); x.fillText(t, 60, y); } else { fit(t, font, cw - 8); x.fillText(t, 60 + lw + j * cw - x.measureText(t).width, y); } };
+    if (hd.length) { hd.slice(0, nc).forEach((t, j) => cell(t.toUpperCase(), j, "700 " + Math.round(fs * 0.7) + "px Inter, sans-serif", "#9FB3D6")); y += rh; }
+    R2.forEach((r, i) => { if (i % 2 === 0) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(52, y - rh / 2, W - 104, rh); } r.slice(0, nc).forEach((t, j) => cell(t, j, (j === nc - 1 ? "900 " : j ? "600 " : "600 ") + fs + "px " + (j === nc - 1 ? "Archivo" : "Inter") + ", sans-serif", j === nc - 1 ? "#FF7A6E" : j ? "#DCE5F5" : "#F6F3EA")); y += rh; });
+    x.textBaseline = "alphabetic";
+  }
   x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(60, H - 86, W - 120, 2);
   x.fillStyle = "#F6F3EA"; x.font = "900 30px Archivo, sans-serif"; x.fillText("SmallBall Real Stats", 60, H - 40);
   x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/archive"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
@@ -315,6 +333,29 @@ async function shareCard(c) {
       if (a === "link") { await navigator.clipboard.writeText(url); msg("Link copied."); }
       if (a === "share") await navigator.share({ files: [file], title: c.title, text: c.title + " · SmallBall Real Stats", url });
     } catch (err) { if (err && err.name !== "AbortError") msg("Couldn't do that here. Try Save image."); }
+  });
+}
+// 📸 on every answer and box (Slip, Dec 16: "Can share whatever. ESP search results"): reads the box as it is on screen
+const txt = (el) => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll(".lh").forEach((x) => { x.textContent = " (L)"; }); c.querySelectorAll(".mini-share").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+function cardFromBox(box) {
+  const h = box.querySelector("h2, h3"), sub = box.querySelector(":scope > .sub, :scope > p.sub"), q = location.hash.startsWith("#/q/") ? decodeURIComponent(location.hash.slice(4)) : "";
+  const c = { kicker: (q ? "You asked: " + q + " · " : "") + ctxLine(), title: txt(h).replace(/📸\s*$/, ""), sub: txt(sub), file: "real-stats-" + (txt(h).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "card") };
+  const cmp = box.querySelector(".cmp");
+  if (cmp) { const kids = [...cmp.children], B = []; for (let i = 0; i + 2 < kids.length + 1; i += 3) { const bar = kids[i + 1]; if (!bar) break; B.push([txt(kids[i]), txt(kids[i + 2]), (parseFloat(bar.style.width) || 0) / 100, bar.classList.contains("me")]); } c.bars = B; return c; }
+  const t = box.querySelector("table");
+  if (t) { c.head = [...t.querySelectorAll("thead th")].map(txt); c.rows = [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(txt)).filter((r) => r.some(Boolean));
+    const keep = c.head.length ? c.head.map((_, j) => j).filter((j) => j === 0 || c.rows.some((r) => r[j])) : null;   // drop empty columns, keep the first six
+    if (keep) { let k = keep; if (k.length > 6) k = k.slice(0, 6); c.head = k.map((j) => c.head[j]); c.rows = c.rows.map((r) => k.map((j) => r[j])); }
+    else c.rows = c.rows.map((r) => r.slice(0, 6));
+    return c; }
+  c.lines = [...box.querySelectorAll("p")].map(txt).filter(Boolean).slice(0, 4); return c;
+}
+function addShareIcons() {
+  view.querySelectorAll(".ans, .card").forEach((box) => {
+    if (box.querySelector(":scope > .mini-share") || !box.querySelector("h2, h3") || box.closest(".sharedlg")) return;
+    if (!box.querySelector(".cmp, table")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "mini-share"; b.title = "Share this as a picture"; b.setAttribute("aria-label", "Share this as a picture"); b.textContent = "📸";
+    b.addEventListener("click", () => shareCard(cardFromBox(box))); box.style.position = "relative"; box.prepend(b);
   });
 }
 const shareBtn = '<button type="button" class="sharebtn" id="sharebtn">📸 Share card</button>';
