@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.232.0";   // filled in by the build
+  const KIT_VERSION = "1.232.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -63,7 +63,7 @@
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
     ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages)"],
-    ["sbsnch", "📺 SBSN Community Channel: an always-on SBSN page inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
+    ["sbsnch", "📺 Community Channel: an always-on watch-together page inside SmallBall (SmallBall.club ▾ → 📺 Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -98,7 +98,7 @@
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the SBSN Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the SBSN Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
@@ -3407,6 +3407,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.232.1", d: "Dec 16", k: "fix", items: ["📺 <b>Community Channel:</b> it’s just the Community Channel now (no SBSN in front), and its chats are all SmallBall: 📺 Channel, ⚾ Game and 🌐 SmallBall. The 🟣 Twitch tab only shows while SBSN is live on Twitch."] },
     { v: "1.232.0", d: "Dec 16", k: "small", items: ["📺 <b>Community Channel nudges:</b> the 📺 Watch Together chip shows how many Club Kit fans are watching (👀), a small card slides in by the chips when someone is driving the bus, and now and then an invite to take the wheel. Never on game or trainer pages; “Not now” quiets it for the day (⚙ Settings: Community Channel nudges)."] },
     { v: "1.231.0", d: "Dec 16", k: "small", items: ["🚌 <b>Community Channel:</b> the driver’s button is now “🚌 Pick a game”: a list of live games to pick from, Hill games first, then tournament games, then every other live game. The pick goes on for everyone."] },
     { v: "1.230.0", d: "Dec 16", k: "small", items: ["👥 <b>Messages are owner to owner now:</b> all your chats with one owner (every club of theirs) are one chat. Your career record against them sits on top, and the finals between your clubs and theirs drop into the chat as you play. In the big ⤢ view, a side panel breaks the record down by club and shows your last 5 games. When either of you has more than one club, pick which clubs a message is from and to."] },
@@ -12288,7 +12289,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const hl = chipsCfg().hide.live; if (hl && hl === sbsnKey(st)) return "";
     const tw = sbsnGo(/^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_TW);
     sbsnCss();
-    if (on("sbsnch")) return '<a data-sbsn href="#/sbsn" title="SBSN is live on Twitch. Click to watch on the 📺 SBSN Community Channel (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
+    if (on("sbsnch")) return '<a data-sbsn href="#/sbsn" title="SBSN is live on Twitch. Click to watch on the 📺 Community Channel (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
@@ -12304,7 +12305,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function chnChip() {
     document.querySelectorAll("[data-chch]").forEach((a) => { let b = a.querySelector("[data-chn]");
       if (CHN.n > 0 && chnHere()) { if (!b) { b = document.createElement("b"); b.dataset.chn = "1"; b.style.cssText = "margin-left:6px;background:rgba(0,0,0,.28);border-radius:999px;padding:1px 7px;font-size:12px;font-weight:800"; a.appendChild(b); }
-        const t = "👀 " + CHN.n; if (b.textContent !== t) b.textContent = t; a.title = CHN.n + " Club Kit fan" + (CHN.n === 1 ? " is" : "s are") + " watching the SBSN Community Channel together" + (CHN.drv ? " · 🚌 " + (CHN.drv.name || "a fan") + " is driving" : ""); }
+        const t = "👀 " + CHN.n; if (b.textContent !== t) b.textContent = t; a.title = CHN.n + " Club Kit fan" + (CHN.n === 1 ? " is" : "s are") + " watching the Community Channel together" + (CHN.drv ? " · 🚌 " + (CHN.drv.name || "a fan") + " is driving" : ""); }
       else if (b) b.remove(); });
   }
   async function chnPoll() {
@@ -12329,7 +12330,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (document.getElementById("sbx-chnudge")) return;
     const tag = pk ? String(pk.tag || "").replace(/^⏭\s*/, "") : "", game = pk ? (tag ? tag + ": " : "") + (pk.away || "") + " at " + (pk.home || "") : "";
     const fans = CHN.n + " Club Kit fan" + (CHN.n === 1 ? "" : "s") + " watching together";
-    const box = document.createElement("div"); box.id = "sbx-chnudge"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "SBSN Community Channel");
+    const box = document.createElement("div"); box.id = "sbx-chnudge"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Community Channel");
     box.innerHTML = "<style>#sbx-chnudge{position:fixed;right:14px;bottom:64px;z-index:2147483400;width:330px;background:#0f1b33;color:#e2e8f0;border:1px solid #14b8a6;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:13px/1.35 system-ui,sans-serif;animation:sbxChnIn .45s cubic-bezier(.2,.9,.3,1.2)}" +
       "@keyframes sbxChnIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}#sbx-chnudge.out{transition:transform .35s,opacity .35s;transform:translateX(120%);opacity:0}" +
       "#sbx-chnudge .h{display:flex;align-items:center;gap:6px;font:900 12px/1.2 system-ui,sans-serif;color:#5eead4;letter-spacing:.04em}#sbx-chnudge .h i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}" +
@@ -12337,9 +12338,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chnudge .d{margin-top:8px;display:inline-block;background:#fbbf24;color:#1a1200;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px}" +
       "#sbx-chnudge .b{display:flex;gap:8px;margin-top:12px}#sbx-chnudge .b button{all:unset;cursor:pointer;border-radius:999px;padding:8px 14px;font-weight:800}#sbx-chnudge .b .go{background:#14857a;color:#fff}#sbx-chnudge .b .go:hover{filter:brightness(1.15)}#sbx-chnudge .b .no{color:#94a3b8}</style>" +
       (drv
-        ? '<div class="h"><i></i>📺 SBSN COMMUNITY CHANNEL · LIVE NOW<button type="button" class="x" data-chnx aria-label="Close">✕</button></div>' + (game ? '<div class="g">' + esc(game) + "</div>" : '<div class="g">Watch SmallBall together</div>') + '<div class="s">' + esc(fans) + "</div>" +
+        ? '<div class="h"><i></i>📺 COMMUNITY CHANNEL · LIVE NOW<button type="button" class="x" data-chnx aria-label="Close">✕</button></div>' + (game ? '<div class="g">' + esc(game) + "</div>" : '<div class="g">Watch SmallBall together</div>') + '<div class="s">' + esc(fans) + "</div>" +
           '<span class="d">🚌 ' + esc((CHN.drv && CHN.drv.name) || "A fan") + " is driving the bus</span>" + '<div class="b"><button type="button" class="go" data-chngo>▶ Hop on</button><button type="button" class="no" data-chnno>Not now</button></div>'
-        : '<div class="h"><i></i>📺 SBSN COMMUNITY CHANNEL<button type="button" class="x" data-chnx aria-label="Close">✕</button></div><div class="g">Watch SmallBall together</div>' +
+        : '<div class="h"><i></i>📺 COMMUNITY CHANNEL<button type="button" class="x" data-chnx aria-label="Close">✕</button></div><div class="g">Watch SmallBall together</div>' +
           '<div class="s">One game for every Club Kit fan at the same time, with chat, crowd reactions and the radio.' + (game ? " On now: " + esc(game) + "." : "") + "</div>" +
           '<span class="d">🚌 Nobody\u2019s driving the bus yet: take the wheel and pick the games</span>' + '<div class="b"><button type="button" class="go" data-chngo>▶ Take the wheel</button><button type="button" class="no" data-chnno>Not now</button></div>');
     document.body.appendChild(box);
@@ -12360,7 +12361,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!on("sbsnch") || (on("sbsn") && SBSN.live)) return "";
     // Slip, Dec 14: "SBSN doesn't scream what it is": the chip says what it does (a shared watch-along), with a live dot
     try { sbsnCss(); } catch (_) {}
-    return '<a data-chch href="#/sbsn" title="📺 Watch SmallBall together: the SBSN Community Channel plays one game for every kit user at the same time, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : ' Watch Together <i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-left:2px;vertical-align:1px;animation:sbxSbsnDot 1.2s infinite"></i>') + "</a>";
+    return '<a data-chch href="#/sbsn" title="📺 Watch SmallBall together: the Community Channel plays one game for every kit user at the same time, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : ' Watch Together <i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-left:2px;vertical-align:1px;animation:sbxSbsnDot 1.2s infinite"></i>') + "</a>";
   }
   // 📣 "Watch SmallBall Together!" banner for the channel at the top of SmallBall's Games page (where people go to find
   // a game to watch). ✕ hides it for 7 days (localStorage sbx-chban-x). Slip, Dec 14: "a small banner… Watch SmallBall Together!"
@@ -12369,9 +12370,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let el = document.getElementById("sbx-chban"), x = 0; try { x = +(localStorage.getItem("sbx-chban-x") || 0); } catch (_) {}
     if (!on("sbsnch") || !acts || Date.now() - x < 7 * 864e5) { el?.remove(); return; }
     if (!el) {
-      el = document.createElement("div"); el.id = "sbx-chban"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "SBSN Community Channel");
+      el = document.createElement("div"); el.id = "sbx-chban"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Community Channel");
       el.style.cssText = "box-sizing:border-box;max-width:820px;margin:0 0 10px;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:12px;background:linear-gradient(100deg,#0b1d2a,#14857a);color:#fff;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18)";
-      el.innerHTML = '<span style="font-size:26px;line-height:1" aria-hidden="true">📺</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Watch SmallBall Together!</b><span style="opacity:.85">The SBSN Community Channel plays one game for everyone at once, with chat.</span></span>' +
+      el.innerHTML = '<span style="font-size:26px;line-height:1" aria-hidden="true">📺</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Watch SmallBall Together!</b><span style="opacity:.85">The Community Channel plays one game for everyone at once, with chat.</span></span>' +
         '<a href="#/sbsn" style="flex:none;background:#facc15;color:#1b1300;font-weight:800;text-decoration:none;border-radius:999px;padding:9px 14px;white-space:nowrap">▶ Tune in</a><button type="button" aria-label="Hide for a week" title="Hide for a week" style="all:unset;cursor:pointer;padding:6px 8px;opacity:.75">✕</button>';
       el.querySelector("button").addEventListener("click", () => { try { localStorage.setItem("sbx-chban-x", String(Date.now())); } catch (_) {} el.remove(); });
     }
@@ -12477,7 +12478,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const key = n.id + "|" + n.t0;
     if (f && f.dataset.key === key) return;
     if (f) f.remove();
-    f = document.createElement("iframe"); f.dataset.key = key; f.title = "SBSN Community Channel: " + (n.away && n.home ? n.away + " at " + n.home : "game #" + n.id);
+    f = document.createElement("iframe"); f.dataset.key = key; f.title = "Community Channel: " + (n.away && n.home ? n.away + " at " + n.home : "game #" + n.id);
     f.setAttribute("allow", "autoplay; fullscreen"); f.setAttribute("scrolling", "no");
     f.style.cssText = scale ? "border:0;position:absolute;left:0;top:0;width:820px;height:560px;transform-origin:0 0;transform:scale(" + scale + ");background:#0b1d2a" : "border:0;width:100%;height:100%;display:block;background:#0b1d2a";
     f.addEventListener("load", () => {
@@ -12603,7 +12604,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i,#sbx-chpage .ch-xl i{animation:none}}";
     (document.head || document.documentElement).appendChild(st);
   }
-  const chBug = () => (CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 SBSN COMMUNITY CHANNEL <small>AUTO</small></span>');
+  const chBug = () => (CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 COMMUNITY CHANNEL <small>AUTO</small></span>');
   const chGameLine = (n) => (n ? (n.away && n.home ? esc(n.away) + " at " + esc(n.home) : "Game #" + n.id) + (n.live ? " · live game" : " · ⟲ replay") : "");
   // The channel page (#/sbsn), drawn into the kit's page box inside SmallBall
   function chRender() {
@@ -12616,9 +12617,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.innerHTML = '<div class="ch-ban" hidden>🎙 Slip\'s in the booth<span>SBSN is live on Twitch, and this channel is following the stream.</span><a class="ch-b" style="background:#fff;color:#a8121f" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '">▶ Watch on Twitch</a></div>' +
         '<div class="ch-top"><span data-bug></span><span class="ch-n" data-n hidden></span><div class="ch-g" data-g></div><button type="button" class="ch-b" data-corner title="Keep this channel playing in a small box you can drag, on every SmallBall page">📌 Corner box</button></div>' +
         '<div class="ch-body"><div class="ch-col"><div class="ch-xl" aria-hidden="true"></div><div class="ch-sb" data-sb hidden></div><div class="ch-v" data-v></div></div>' + CH_CHAT_HTML + '</div>' + '<div class="ch-hr" data-hr hidden></div>' +
-        '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. 📺 Channel chat is everyone watching here; 🟣 Twitch chat needs a free Twitch account, and bets are there while SBSN is live on Twitch.</div>';
+        '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. 📺 Channel chat is everyone watching here, as you on SmallBall. When SBSN goes live on Twitch, its chat (and bets) show up as a 🟣 Twitch tab.</div>';
       host.appendChild(el);
-      if (CH_LITE) { el.querySelector("[data-corner]")?.remove(); const tip = el.querySelector(".ch-tip"); if (tip) tip.textContent = "Typing in Twitch chat needs a free Twitch account (Log in inside the chat). 🌐 SmallBall and ⚾ Game chat work as you, no Twitch needed."; }
+      if (CH_LITE) { el.querySelector("[data-corner]")?.remove(); const tip = el.querySelector(".ch-tip"); if (tip) tip.textContent = "📺 Channel, ⚾ Game and 🌐 SmallBall chat all work as you on SmallBall."; }
       chWire(el);
     }
     chanPaint();
@@ -12853,10 +12854,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const CHC_KEY = "sbx-chan-chat", CHC = { ch: new Map(), chLast: 0, chOk: false, sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
   // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
   try { if (localStorage.getItem("sbx-chan-chat-v2") !== "1") { localStorage.setItem("sbx-chan-chat-v2", "1"); localStorage.removeItem(CHC_KEY); } } catch (_) {}
-  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" || v === "tw" ? v : "ch"; } catch (_) { return "ch"; } };   // 📺 the channel's own chat first (Slip, Dec 15)
+  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" || (v === "tw" && CH.tw) ? v : "ch"; } catch (_) { return "ch"; } };   // 🟣 Twitch only while SBSN is live there (Slip, Dec 16: "no twitch needed")   // 📺 the channel's own chat first (Slip, Dec 15)
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
     const m = chChatCur();
+    el.querySelectorAll('[data-cm="tw"], .ch-ch [data-pop]').forEach((b) => { b.hidden = !CH.tw; });
     el.querySelectorAll("[data-cm]").forEach((b) => { b.classList.toggle("on", b.dataset.cm === m); b.setAttribute("aria-selected", String(b.dataset.cm === m)); });
     const tw = el.querySelector(".ch-c iframe, .ch-c .ch-lines"); if (tw) tw.hidden = m !== "tw";
     const own = el.querySelector(".ch-own"); own.hidden = m === "tw";
@@ -12910,11 +12912,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📣 "This game is LIVE on the SBSN Community Channel" (Slip, Dec 15): on the ⚾ Game tab, the kit driving the channel offers
   // to put that line in the game's chat box, once per game. Nothing is sent by itself: the person presses Send (the kit stays
   // read-only on SmallBall), and it isn't offered if the game's chat already has a channel line.
-  const CH_ANN_TXT = "📺 This game is LIVE on the SBSN Community Channel! Watch with everyone: play.smallball.com/#/sbsn (Club Kit needed: smallball.club/club-kit)";
+  const CH_ANN_TXT = "📺 This game is LIVE on the Community Channel! Watch with everyone: play.smallball.com/#/sbsn (Club Kit needed: smallball.club/club-kit)";
   const chAnnDone = () => { try { return JSON.parse(localStorage.getItem("sbx-ch-ann") || "[]"); } catch (_) { return []; } };
   function chAnnPaint(own, m) {
     const n = chNow(), D = chAnnDone();
-    const want = m === "gm" && n && n.live && !CH.tw && CHC.gid === n.id && CR.driver && CR.driver.v === CR.vid && !D.includes(n.id) && ![...CHC.gm.values()].some((x) => /SBSN Community Channel/i.test(x.text || ""));
+    const want = m === "gm" && n && n.live && !CH.tw && CHC.gid === n.id && CR.driver && CR.driver.v === CR.vid && !D.includes(n.id) && ![...CHC.gm.values()].some((x) => /Community Channel/i.test(x.text || ""));
     let a = own.querySelector("[data-ann]");
     if (!want) { if (a) a.remove(); return; }
     if (a) return;
@@ -13010,7 +13012,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     chCss();
     const W = () => Math.min(MOBILE ? 300 : 380, window.innerWidth - 12), H = () => Math.round(W() * 560 / 820);
     if (!box) {
-      box = document.createElement("div"); box.id = "sbx-chcorner"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "SBSN Community Channel corner box");
+      box = document.createElement("div"); box.id = "sbx-chcorner"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Community Channel corner box");
       box.innerHTML = '<div class="bar"><span data-bug></span><span class="sp"></span><a href="#/sbsn" title="Open the full channel page" aria-label="Open the channel page">⤢</a><button type="button" data-x title="Close the corner box" aria-label="Close the corner box">✕</button></div><div class="v"></div>';
       const place = (x, y) => {
         const w = W(); box.style.width = w + "px"; box.querySelector(".v").style.height = H() + "px";
@@ -13031,7 +13033,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.body.appendChild(box);
     }
     box.classList.toggle("tw", CH.tw);
-    const bug = box.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 SBSN CHANNEL</span>'; }
+    const bug = box.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 COMMUNITY CHANNEL</span>'; }
     const v = box.querySelector(".v");
     if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, W() / 820); }
     else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off">📺 No games on right now. The channel picks the next one by itself.</div>'); }
@@ -13043,7 +13045,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (!v) return; let s = v.querySelector(".ch-sting");
       if (!on2) { if (s) s.remove(); return; }
       if (!s) { s = document.createElement("div"); s.className = "ch-sting"; s.setAttribute("role", "status"); v.appendChild(s); }
-      s.classList.toggle("back", !CH.tw); s.textContent = CH.tw ? "🔴 We're going LIVE on Twitch" : "Thanks for watching! Back to the SBSN Community Channel";
+      s.classList.toggle("back", !CH.tw); s.textContent = CH.tw ? "🔴 We're going LIVE on Twitch" : "Thanks for watching! Back to the Community Channel";
     });
   }
   // 🎬 The kits' own director (Phase 3, no On Air tab needed): when the relay has no game and the shared pick is empty or
@@ -13314,7 +13316,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function crLayout(el) {
     if (!el) return;
     const body = el.querySelector(".ch-body"), sb = el.querySelector("[data-sb]");
-    if (!CH_WATCH && body && sb && !sb.parentElement.matches("[data-sbw]")) { const w = document.createElement("div"); w.className = "ch-sbw"; w.dataset.sbw = "1"; w.innerHTML = '<div class="ch-sbi">📺 SBSN Community Channel · the scoreboard comes up with the first pitch</div>'; body.before(w); w.prepend(sb); }
+    if (!CH_WATCH && body && sb && !sb.parentElement.matches("[data-sbw]")) { const w = document.createElement("div"); w.className = "ch-sbw"; w.dataset.sbw = "1"; w.innerHTML = '<div class="ch-sbi">📺 Community Channel · the scoreboard comes up with the first pitch</div>'; body.before(w); w.prepend(sb); }
     let sp = el.querySelector("[data-strip]");
     if (!sp) { sp = document.createElement("div"); sp.className = "ch-strip"; sp.dataset.strip = "1"; sp.innerHTML = '<div class="ch-vb lv" aria-hidden="true"><span><i></i>LIVE</span></div><div class="ch-wps" data-wps></div><div class="ch-vt" data-vt></div>';
       if (body && !CH_WATCH) body.before(sp); else el.querySelector(".ch-top")?.after(sp); }
@@ -13437,7 +13439,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let nb = el.querySelector("[data-drvn]"), seen = false; try { seen = sessionStorage.getItem("sbx-ch-drvok") === "1"; } catch (_) {}
     const want = !!(d && d.v === CR.vid) && !seen && !(CR.me && CR.me.b);
     if (want && !nb) { nb = document.createElement("div"); nb.className = "ch-drvn"; nb.dataset.drvn = "1"; nb.setAttribute("role", "status");
-      nb.innerHTML = "<b>🚌 You're driving the SBSN Community Channel</b><p>With great honor comes great responsibility. Your kit picks the next game for everyone watching, so keep this tab open, skip only for good reasons, and pick games people will want to see. If you leave, the next viewer takes the wheel by themselves.</p><button type=\"button\" data-drvok>Got it, I'll drive safe</button>";
+      nb.innerHTML = "<b>🚌 You're driving the Community Channel</b><p>With great honor comes great responsibility. Your kit picks the next game for everyone watching, so keep this tab open, skip only for good reasons, and pick games people will want to see. If you leave, the next viewer takes the wheel by themselves.</p><button type=\"button\" data-drvok>Got it, I'll drive safe</button>";
       nb.addEventListener("click", (e) => { if (!e.target.closest("[data-drvok]")) return; try { sessionStorage.setItem("sbx-ch-drvok", "1"); } catch (_) {} nb.remove(); });
       b.after(nb); }
     if (nb) { if (!want) nb.remove(); else { nb.style.left = b.offsetLeft + "px"; nb.style.top = b.offsetTop + b.offsetHeight + 6 + "px"; } }
@@ -13872,7 +13874,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sb2 = bar.querySelector("[data-snd]"), sn = crSndOn() ? "🔊" : "🔇"; if (sb2.textContent !== sn) { sb2.textContent = sn; sb2.title = crSndOn() ? "Channel sound is on (crowd on big plays). Tap to turn it off" : "Turn on channel sound: a crowd roar on big plays and a sting between games"; }
     crWp(el, n);
     const tr = bar.querySelector(".tr"), tks = CR.tk.join("");
-    if (tr.dataset.k !== tks) { tr.dataset.k = tks; tr.innerHTML = tks || '<span class="hd">SBSN COMMUNITY CHANNEL</span><span>Watch SmallBall together. Tap a reaction and everyone watching sees it.</span>'; tr.style.setProperty("--dur", Math.max(25, Math.round(tr.textContent.length / 7)) + "s"); }
+    if (tr.dataset.k !== tks) { tr.dataset.k = tks; tr.innerHTML = tks || '<span class="hd">COMMUNITY CHANNEL</span><span>Watch SmallBall together. Tap a reaction and everyone watching sees it.</span>'; tr.style.setProperty("--dur", Math.max(25, Math.round(tr.textContent.length / 7)) + "s"); }
     // 🗳 the vote box
     let vb = el.querySelector("[data-vote]");
     if (!vb) { vb = document.createElement("div"); vb.className = "ch-vote"; vb.dataset.vote = "1"; vb.hidden = true; bar.after(vb);
@@ -13920,8 +13922,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sig = mode + "|" + key + "|" + (mode === "slate" ? Math.ceil((CR.slate - now) / 1000) : "");
     if (card.dataset.sig === sig) return; card.dataset.sig = sig;
     card.className = "sbx-chcard " + mode; card.style.setProperty("--k", F ? F[2] : "#14857a");
-    if (mode === "intro") card.innerHTML = '<div class="in"><small>' + (F ? esc(F[0].toUpperCase()) + " · " : "") + (n.live ? "NOW ON THE SBSN COMMUNITY CHANNEL" : "⟲ REPLAY · SBSN COMMUNITY CHANNEL") + '</small><div class="m">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + "</div>";
-    else card.innerHTML = '<div class="in"><small>SBSN COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
+    if (mode === "intro") card.innerHTML = '<div class="in"><small>' + (F ? esc(F[0].toUpperCase()) + " · " : "") + (n.live ? "NOW ON THE COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL") + '</small><div class="m">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + "</div>";
+    else card.innerHTML = '<div class="in"><small>COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
       (CR.tk.length ? '<div class="ar">' + CR.tk.filter((x) => !/class="hd"/.test(x)).slice(0, 3).join(" &nbsp;·&nbsp; ") + "</div>" : "") + (CR.n > 1 ? '<div class="ar">👀 ' + CR.n + " watching with you</div>" : "") + "</div>";
   }
   setInterval(() => { try { if (chOnPage() && !document.hidden) { crDrive(); crPoll(); crTicker(); if (CR.skip && CR.skip.pass && !CR.skip.done) crPaint(); } } catch (_) {} }, 1000);
@@ -18064,7 +18066,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
       kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "🔔", "Alerts", "Games due, challenges, finals, TP · email or 📲 phone")); }
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); kit.push(row(ext(mem ? clanMeUrl(st) : CLAN_HQ), "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new")); }
-    if (on("sbsnch")) kit.push(row('href="#/sbsn"', "📺", "SBSN Community Channel", "Always-on SBSN, chat and a 📌 corner box", false, SBSN.live ? "live" : ""));
+    if (on("sbsnch")) kit.push(row('href="#/sbsn"', "📺", "Community Channel", "Watch together, chat and a 📌 corner box", false, SBSN.live ? "live" : ""));
     const sa = document.getElementById("sbx-sbsn");
     if (on("sbsn") && sa && sa.href) kit.push(SBSN.live ? row(ext(sa.href), "🔴", "SBSN is LIVE", "Watch on Twitch", false, "live") : row(ext(sa.href), "📺", "SBSN", String(sa.textContent || "").replace(/^📺\s*SBSN\s*/, "Next show: ")));
     return kit;
@@ -18114,7 +18116,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "ch" ? "SBSN Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
