@@ -513,6 +513,21 @@ async function names() {
 }
 
 // ---------- the question box ----------
+// 🔎 stats the search box knows by name (Slip, Dec 16: "I asked walks per park and nothing came up"). Counting stats
+// show per game (both clubs) plus a rate; rate stats show the rate. [key, words, name, per-game?, rate name, rate fn, fmt]
+const MET = [
+  ["bb", /\bwalks?\b|\bbbs?\b|base on balls|\bwalked\b/, "Walks", 1, "of plate appearances (BB%)", (b) => b.bbp, pct],
+  ["k", /strike ?outs?|\bks\b|\bk\b|whiffs?|punch ?outs?/, "Strikeouts", 1, "of plate appearances (K%)", (b) => b.kp, pct],
+  ["b3", /triples?\b|\b3bs?\b/, "Triples", 1, "per 100 at-bats", (b) => (b.ab ? 100 * b.b3 / b.ab : null), n1],
+  ["b2", /doubles?\b|\b2bs?\b/, "Doubles", 1, "per 100 at-bats", (b) => (b.ab ? 100 * b.b2 / b.ab : null), n1],
+  ["h", /\bhits\b/, "Hits", 1, "batting average (AVG)", (b) => b.avg, fmt3],
+  ["ops", /\bops\b/, "OPS", 0, "", (b) => b.ops, fmt3],
+  ["obp", /\bobp\b|on.base/, "On-base % (OBP)", 0, "", (b) => b.obp, fmt3],
+  ["slg", /\bslg\b|slugging/, "Slugging (SLG)", 0, "", (b) => b.slg, fmt3],
+  ["avg", /batting average|\bavg\b|\bbatting avg\b/, "Batting average (AVG)", 0, "", (b) => b.avg, fmt3],
+];
+const metOf = (s) => MET.find((m) => m[1].test(s));
+const metVal = (m, b, t) => (m[3] ? (t.g ? b[m[0]] / (t.g / 2) : null) : m[5](b));
 const PARK_WORDS = () => Object.entries(PARKS).map(([id, n]) => [+id, n.toLowerCase().replace(/[^a-z ]/g, "")]);
 export function parse(q) {
   const s = " " + q.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9★\- ]/g, " ").replace(/\s+/g, " ") + " ";
@@ -533,8 +548,10 @@ export function parse(q) {
   else if (/\b(runs?|scor)/.test(s)) f.ask = "runs";
   if (/\b(best|worst|which|rank|most|fewest)\b.*\bparks?\b|\bparks?\b.*\b(best|worst|most)\b/.test(s)) f.rank = /home run|homer|\bhr\b|dinger/.test(s) ? "hr" : /lefty|lefties/.test(s) ? "lefty" : "runs";
   if (/home run|homer|\bhr\b|dinger/.test(s) && !f.ask) f.ask = "hr";
+  const mt = !/home run|homer|\bhr\b|dinger/.test(s) && !(f.ask === "runs" && /\baverage\b/.test(s)) && metOf(s);
+  if (mt) { f.m = mt; if (f.ask === "runs" && !/\bruns\b/.test(s)) f.ask = null; if (f.pk == null && /\bparks?\b|\bballparks?\b|\bstadiums?\b|\bwhere\b/.test(s)) { f.rank = "m"; } }
   f.ids = (q.match(/\b\d{3,8}\b/g) || []).map(Number);
-  f.any = f.pk != null || f.L != null || f.oL != null || f.s || f.ask || f.rank;
+  f.any = f.pk != null || f.L != null || f.oL != null || f.s || f.ask || f.rank || f.m;
   return f;
 }
 async function answer(q) {
@@ -542,7 +559,16 @@ async function answer(q) {
   const f = parse(q), parts = [];
   const filt = (o) => Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {}, o || {});
   const where = [f.L === 1 ? "Left-handed batters" : f.L === 0 ? "Right-handed batters" : "All batters", f.oL === 1 ? "vs left-handed pitchers" : f.oL === 0 ? "vs right-handed pitchers" : "", f.pk != null ? "at " + park(f.pk) : "", f.s ? "at " + (f.s.length > 1 ? f.s[0] + "–" + f.s[f.s.length - 1] : f.s[0]) + "★" : tier !== "all" ? "at " + tierLabel() : ""].filter(Boolean).join(" ");
-  if (f.rank) {
+  if (f.rank === "m") {
+    const m = f.m, rows = parkIds().map((p) => { const t = teamSum(Object.assign({ pk: p }, f.s ? { s: f.s } : {})), b = batSum(Object.assign({ pk: p }, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {})); return { p, t, b, v: metVal(m, b, t), r: m[3] ? m[5](b) : null }; }).filter((r) => r.t.g >= 20 && r.v != null);
+    const most = !/\b(fewest|least|lowest|worst)\b/.test(q.toLowerCase()); rows.sort((a, b) => (most ? b.v - a.v : a.v - b.v));
+    const mx = Math.max(...rows.map((r) => r.v)) || 1, fm = m[3] ? n1 : m[6], who = f.L === 1 ? "lefty batters" : f.L === 0 ? "righty batters" : "";
+    const lg = batSum(Object.assign({}, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {})), lt = teamSum(f.s ? { s: f.s } : {});
+    parts.push(`<div class="ans"><h2>${esc(m[2])}${m[3] ? " a game" : ""}${who ? " by " + who : ""}, park by park</h2><p class="sub">${n0(rows.reduce((t, r) => t + r.t.g, 0) / 2)} games · ${n0(rows.reduce((t, r) => t + r.b.pa, 0))} plate appearances · ${f.s ? "At " + f.s.join(", ") + "★" : tierLabel()} · ${esc(modeLabel())} · parks with 10+ games${m[3] ? " · per game = both clubs together" : ""}</p>
+    <div class="cmp">${rows.map((r, i) => `<a href="#/park/${r.p}">${esc(park(r.p))}</a><div class="bar${i === 0 ? " me" : ""}" data-n="${n0(r.t.g / 2)} G" title="${n0(r.t.g / 2)} games, ${n0(r.b.pa)} plate appearances" style="width:${(100 * r.v / mx).toFixed(1)}%"></div><b>${fm(r.v)}</b>`).join("")}</div>
+    <p class="sub">Every park together: <b>${fm(metVal(m, lg, lt))}</b>${m[3] ? " a game" : ""}${m[3] && m[4] ? ` · ${m[6](m[5](lg))} ${esc(m[4])}` : ""}.</p>
+    ${m[3] && m[4] ? `<div style="margin-top:10px" class="scroll"><table><thead><tr><th class="l">Park</th><th>Games</th><th>${esc(m[2])} a game</th><th class="l">${esc(m[4])}</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="l"><a href="#/park/${r.p}">${esc(park(r.p))}</a></td><td>${n0(r.t.g / 2)}</td><td>${n1(r.v)}</td><td class="l">${m[6](r.r)}</td></tr>`).join("")}</tbody></table></div>` : ""}</div>`);
+  } else if (f.rank) {
     const ids = parkIds(), rows = ids.map((p) => { const t = teamSum(Object.assign({ pk: p }, f.s ? { s: f.s } : {})), b = batSum(Object.assign({ pk: p }, f.L != null ? { L: f.L } : f.rank === "lefty" ? { L: 1 } : {}, f.s ? { s: f.s } : {})); return { p, t, b, pf: parkFactor(p, f.rank === "hr" ? "hr" : "r") }; }).filter((r) => r.t.g >= 20);
     rows.sort((a, b) => (f.rank === "hr" ? b.t.hrpg - a.t.hrpg : f.rank === "lefty" ? b.b.ops - a.b.ops : b.t.both - a.t.both));
     const v = (r) => (f.rank === "hr" ? r.t.hrpg : f.rank === "lefty" ? r.b.ops : r.t.both), mx = Math.max(...rows.map(v)) || 1;
@@ -558,7 +584,9 @@ async function answer(q) {
     const other = f.L != null ? batSum(Object.assign(filt(), { L: 1 - f.L })) : null;
     const rows = [[where, me]].concat(other ? [[(f.L ? "Right" : "Left") + "-handed batters, same filters", other]] : []).concat(f.pk != null ? [["Everyone at " + park(f.pk), base]] : []).concat([["Everyone, all parks", lg]]);
     const mx = Math.max(...rows.map(([, z]) => z.ops || 0)) || 1;
-    parts.push(`<div class="ans"><h2>${esc(where)}: ${fmt3(me.avg)} AVG, ${fmt3(me.ops)} OPS</h2><p class="sub">${n0(me.pa)} plate appearances · ${esc(modeLabel())}${f.s ? "" : " · " + tierLabel()}</p>
+    const mt = f.m, mtT = mt ? teamSum(Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.s ? { s: f.s } : {})) : null;
+    const head = mt ? (mt[3] ? `${esc(mt[2])}: ${n1(metVal(mt, me, mtT))} a game${f.pk != null ? " at " + esc(park(f.pk)) : ""}${mt[4] ? `, ${mt[6](mt[5](me))} ${esc(mt[4])}` : ""}` : `${esc(where)}: ${mt[6](mt[5](me))} ${esc(mt[2])}`) : `${esc(where)}: ${fmt3(me.avg)} AVG, ${fmt3(me.ops)} OPS`;
+    parts.push(`<div class="ans"><h2>${head}</h2>${mt && mt[3] ? `<p class="sub">${esc(where)} · per game = both clubs together</p>` : ""}<p class="sub">${n0(me.pa)} plate appearances · ${esc(modeLabel())}${f.s ? "" : " · " + tierLabel()}</p>
     <div class="cmp">${rows.map(([l, z], i) => `<span>${esc(l)}</span><div class="bar${i === 0 ? " me" : ""}" data-n="${n0(z.pa)} PA" title="${n0(z.pa)} plate appearances" style="width:${(100 * (z.ops || 0) / mx).toFixed(1)}%"></div><b>${fmt3(z.ops)}</b>`).join("")}</div>
     <div style="margin-top:14px">${batTable(rows)}</div></div>`);
   }
@@ -569,7 +597,7 @@ async function answer(q) {
     const hitsC = Object.entries(CLUBS).filter(([t, c]) => f.ids.includes(+t) || String(c[0]).toLowerCase().includes(words) || String((OWN[t] && OWN[t].o) || "").toLowerCase() === words).slice(0, 12);
     if (hitsP.length || hitsC.length) parts.push(`<div class="grid">${hitsP.length ? `<div class="card"><h3>Players</h3><div class="scroll"><table><tbody>${hitsP.map((r) => `<tr><td class="l">${pname(r[0], r[1], r[3])}</td><td class="l">${club(r[2])}</td></tr>`).join("")}</tbody></table></div></div>` : ""}${hitsC.length ? `<div class="card"><h3>Clubs</h3><div class="scroll"><table><tbody>${hitsC.map(([t, c]) => `<tr><td class="l">${club(t)}</td><td class="l who">${esc(c[0])}</td><td>${c[3]}-${c[4]}</td></tr>`).join("")}</tbody></table></div></div>` : ""}</div>`);
   }
-  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "home win %", "best park for…", or a player's name or club ID.</p></div>`);
+  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "walks", "strikeouts", "triples", "home win %", "walks per park", "best park for…", or a player's name or club ID.</p></div>`);
   view.innerHTML = `<section class="hero"><div><p class="sub">You asked</p><h1>${esc(q)}</h1></div></section>${parts.join("")}`;
 }
 
