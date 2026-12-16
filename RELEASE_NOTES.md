@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.13 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎫 **Extra Hill Club fix** (HoldTheHill.gs 4.14): one slot was bought in the minute before Extra Hill Clubs were switched off. The buyer was already refunded; the Brawl Bucks shared out for it are now taken back.
 
 ## December 16, 2026 (Club Kit 1.226.0)
 - 🏈 **The CFB Playoff shows up in the Club Kit's My SBTC and Tournament Central** (Club Kit 1.226.0): live games with scores, your clubs starred, ▶ Play when your club has games to start, and a CFB Playoff card under Open now.
