@@ -103,7 +103,7 @@ const COMMANDS = [
 const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -707,25 +707,40 @@ async function logoButton(i, env, id) {
 }
 
 // ── 🏟 Community skins ────────────────────────────────────────────────────────────────────────────────────────
-// Anyone can share a stadium skin from the Skin Gallery page or the Skin Builder. Like shared logos, it goes live
-// right away and the bot posts it to SKIN_CHANNEL (or LOGO_CHANNEL) with 🗑️ Remove and ⭐ Feature buttons for mods.
-// Players can ❤️ like a skin, and the Club Kit counts a use when someone picks one, so makers see their skins land.
-// Storage: KV binding SKINS if there is one, otherwise the LOGOS namespace (keys start with "skin").
-//   GET  /skins/index.json   { skins: [{ id, park, name, by, w, h, at, likes, uses, featured, type }] }
+// Anyone can share a stadium skin from the Skin Gallery page or the Skin Builder. It goes live right away. Players can
+// ❤️ like a skin, and the Club Kit counts a use when someone picks one, so makers see their skins land.
+//   GET  /skins/index.json   { tags: [...], skins: [{ id, park, name, by, w, h, at, likes, uses, featured, type, th, tags }] }
 //   GET  /skins/<id>.jpg     the skin (or .png; same picture, whatever type was shared), cached at Cloudflare's edge
-//   POST /skins/submit       { park, name, by, image: "data:image/jpeg|png;base64,…", vintage?, era?, from? }  → live + a post
-//                            vintage = an old skin from back in the day (era = "2005", "the forum days"…; from = who's sharing it)
+//   GET  /skins/<id>.th.jpg  its small thumbnail (rows with th: 1 have one)
+//   POST /skins/submit       { park, name, by, image: "data:image/jpeg|png;base64,…", thumb?: "data:image/jpeg;base64,…",
+//                              vintage?, era?, from?, tags: [...] }  → live (1–4 tags required). vintage = an old skin from back in the day
 //   POST /skins/like         { id }   one like per player (by network address) per skin
-//   POST /skins/use          { id }   counted at most once a month per player per skin
+//   POST /skins/use          { id } or { ids: [...] }   counted at most once a month per player per skin
+//   POST /skins/tags         { id, tags: [...], key | token }   🏷 1–4 of SKIN_TAGS (mods, or the maker)
+//   POST /skins/thumb        { id, thumb, key | token }   add a missing thumbnail (mods with the bot key, or the maker)
 //   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal (the Gallery's ?mod mode uses this)
+//   GET  /skins/rebuild?key=<SHARED_SECRET>            rebuild the list from the per-skin records (also runs hourly)
 //   POST /skins/delete       { id, token }   the maker deletes their own skin. submit answers with a one-time token
 //                            the sharer's browser keeps (sbx-skin-mine); only its SHA-256 is stored, under skin:own:<id>
+// 🧱 Built to last (Dec 16, 2026 audit):
+//   - Every skin has its own record, skin:row:<id> (the row rides in the key's metadata). That record is the truth; the
+//     list skin:index is only a quick copy rebuilt from the records, so two changes at once can never lose a skin or
+//     bring a deleted one back (the old way rewrote the whole list on every like and use).
+//   - Likes and uses live in skin:stats for every skin (old rows keep the counts they had; the two add up).
+//   - New pictures and thumbnails go to the R2 bucket (CLIPVIDS, under skins/) when it's bound; older ones stay in KV
+//     (skin:img:<id>) and are read from there. KV is shared with logos and clans, so this keeps skins from filling it.
+//   - Caps: SKIN_PER_HOUR and SKIN_PER_DAY per address, SKIN_ALL_DAY for the whole Gallery in one day.
 const SKIN_SIZE = { 2: [800, 600], 3: [671, 561], 4: [700, 600], 5: [800, 600], 6: [800, 600], 7: [800, 600], 8: [800, 600],
   9: [800, 600], 10: [800, 450], 11: [714, 600], 12: [800, 600], 13: [800, 600] };
 const SKIN_PARKS = { 2: 'League field', 3: 'Training field', 4: 'Homerun stadium', 5: 'World Park', 6: 'Monster Park', 7: 'BrickYard',
   8: "Alice's Park", 9: 'Field of Dreams', 10: 'Letterbox Park', 11: 'Jurassic Park', 12: 'Ocean Park', 13: 'Centennial Field' };
-const SKIN_MAX = 1500 * 1024, SKIN_PER_HOUR = 4;
+const SKIN_MAX = 1500 * 1024, SKIN_PER_HOUR = 4, SKIN_PER_DAY = 12, SKIN_ALL_DAY = 80, SKIN_THUMB_MAX = 80 * 1024;
+// 🏷 Tags (Slip, Dec 16): every new share needs at least one, so players can pick skins by style (🔀 Rotate skins in the
+// Club Kit, the Gallery's tag filter). Older skins get theirs from a mod or their maker (POST /skins/tags).
+const SKIN_TAGS = ['modern', 'classic', 'vintage', 'retro', 'realistic', 'cartoon', 'pixel', 'night', 'holiday', 'fun', 'crazy', 'nature', 'space'];
+const skinTagList = (v) => [...new Set((Array.isArray(v) ? v : String(v || '').split(',')).map((t) => String(t).trim().toLowerCase()).filter((t) => SKIN_TAGS.includes(t)))].slice(0, 4);
 const skinKV = (env) => env.SKINS || env.LOGOS;
+const skinR2 = (env) => env.CLIPVIDS || null;
 
 // Width × height from a PNG or JPEG header (no decoding needed).
 function imgSize(b) {
@@ -753,25 +768,86 @@ async function skinWho(req) {   // a short, one-way tag for the player's network
 const skinClean = (s, n) => String(s || '').replace(/[\r\n`*_~|<>@#[\]()]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 async function skinHash(t) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sbx-skin-own:' + t)))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function skinIndex(env) { try { return JSON.parse((await skinKV(env).get('skin:index')) || '[]'); } catch (e) { return []; } }
-async function skinSave(env, list) { await skinKV(env).put('skin:index', JSON.stringify(list)); }
+async function skinStats(env) { try { return JSON.parse((await skinKV(env).get('skin:stats')) || '{}') || {}; } catch (e) { return {}; } }
+const skinB64 = (s, re) => { const b64 = String(s || '').replace(re, ''); return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); };
+// the parts of a row worth keeping (and small enough for a key's 1 KB of metadata)
+const SKIN_ROW_KEYS = ['id', 'park', 'name', 'by', 'w', 'h', 'at', 'type', 'likes', 'uses', 'featured', 'vintage', 'era', 'from', 'th', 'r2', 'hidden', 'tags'];
+function skinRowPack(r) {
+  const o = {}; for (const k of SKIN_ROW_KEYS) if (r[k] !== undefined && r[k] !== '' && r[k] !== false && !(Array.isArray(r[k]) && !r[k].length)) o[k] = r[k];
+  while (JSON.stringify(o).length > 1000 && o.name && o.name.length > 8) o.name = o.name.slice(0, -4);   // a key's metadata holds 1 KB
+  return o;
+}
+async function skinRowPut(env, row) { await skinKV(env).put('skin:row:' + row.id, '1', { metadata: skinRowPack(row) }); }
+async function skinRows(env) {   // every skin's own record, newest first
+  const kv = skinKV(env), rows = []; let cursor;
+  do { const l = await kv.list({ prefix: 'skin:row:', cursor }); for (const k of l.keys) if (k.metadata && k.metadata.id) rows.push(k.metadata); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  return rows;
+}
+// Rebuild skin:index from the records. `put` / `drop` are this request's own change (a fresh write can take a minute to
+// show up in a listing, so it's merged in by hand). The first run after Dec 16 copies the old list into records.
+async function skinRebuild(env, put, drop) {
+  const kv = skinKV(env);
+  if (!(await kv.get('skin:migrated'))) {
+    const old = await skinIndex(env);
+    for (const r of old) if (r && r.id && r.id !== drop) await skinRowPut(env, r);
+    await kv.put('skin:migrated', String(Date.now()));
+    const have = await skinRows(env), ids = new Set(have.map((r) => r.id)), add = old.filter((r) => r && r.id && !ids.has(r.id));
+    var rows = have.concat(add.map(skinRowPack));
+  } else var rows = await skinRows(env);
+  rows = rows.filter((r) => r.id !== drop && (!put || r.id !== put.id)); if (put) rows.push(skinRowPack(put));
+  rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+  const txt = JSON.stringify(rows);
+  if (txt !== (await kv.get('skin:index'))) await kv.put('skin:index', txt);
+  return rows;
+}
+async function skinHeal(env) {   // hourly from the cron: puts back anything a clash of two changes dropped
+  const kv = skinKV(env); if (!kv || (await kv.get('skin:healed'))) return;
+  await kv.put('skin:healed', '1', { expirationTtl: 3600 });
+  try { await skinRebuild(env); } catch (e) { /* next hour */ }
+}
+// pictures: R2 (skins/<id>, skins/<id>.th) for new ones, KV (skin:img:<id>, skin:th:<id>) for the older ones
+async function skinFilePut(env, name, bytes, type) {
+  const R2 = skinR2(env), ct = type === 'png' ? 'image/png' : 'image/jpeg';
+  if (R2) { await R2.put('skins/' + name, bytes, { httpMetadata: { contentType: ct } }); return true; }
+  await skinKV(env).put('skin:' + (name.endsWith('.th') ? 'th:' + name.slice(0, -3) : 'img:' + name), bytes.buffer || bytes, { metadata: { type } });
+  return false;
+}
+async function skinFileGet(env, name) {
+  const R2 = skinR2(env);
+  if (R2) { const o = await R2.get('skins/' + name); if (o) return { body: await o.arrayBuffer(), type: (o.httpMetadata && o.httpMetadata.contentType) || 'image/jpeg' }; }
+  const r = await skinKV(env).getWithMetadata('skin:' + (name.endsWith('.th') ? 'th:' + name.slice(0, -3) : 'img:' + name), { type: 'arrayBuffer', cacheTtl: 21600 });
+  return r.value ? { body: r.value, type: (r.metadata && r.metadata.type) === 'png' ? 'image/png' : 'image/jpeg' } : null;
+}
+async function skinFileDel(env, id) {
+  const R2 = skinR2(env), kv = skinKV(env);
+  if (R2) { try { await R2.delete(['skins/' + id, 'skins/' + id + '.th']); } catch (e) { /* gone */ } }
+  await kv.delete('skin:img:' + id); await kv.delete('skin:th:' + id);
+}
+// a thumbnail: a real JPEG, no more than 480 wide, small
+function skinThumb(s) {
+  let b; try { b = skinB64(s, /^data:image\/jpeg;base64,/); } catch (e) { return null; }
+  const sz = imgSize(b);
+  return sz && sz.type === 'jpg' && sz.w >= 80 && sz.w <= 480 && sz.h >= 40 && sz.h <= 360 && b.length <= SKIN_THUMB_MAX ? b : null;
+}
 
 async function skinRoute(req, env, ctx, url) {
   const p = url.pathname, kv = skinKV(env);
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   if (!kv) return out({ error: 'Skin sharing is not set up yet.' }, 503);
+  const boss = () => !!env.SHARED_SECRET && url.searchParams.get('key') === env.SHARED_SECRET;
   if (req.method === 'GET' && p === '/skins/index.json') {
-    const list = await skinIndex(env);
-    return new Response(JSON.stringify({ updated: Date.now(), skins: list }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+    const [list, st] = await Promise.all([skinIndex(env), skinStats(env)]);
+    const skins = list.filter((r) => !r.hidden).map((r) => { const s = st[r.id]; return s ? Object.assign({}, r, { likes: (r.likes || 0) + (s.likes || 0), uses: (r.uses || 0) + (s.uses || 0) }) : r; });
+    return new Response(JSON.stringify({ updated: Date.now(), tags: SKIN_TAGS, skins }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
   }
-  const m = /^\/skins\/([a-z0-9-]{4,60})\.(jpg|png)$/.exec(p);
+  const m = /^\/skins\/([a-z0-9-]{4,60})(\.th)?\.(jpg|png)$/.exec(p);
   if (req.method === 'GET' && m) {
     const cache = typeof caches !== 'undefined' ? caches.default : null, hit = cache && (await cache.match(req));
     if (hit) return hit;
-    const r = await kv.getWithMetadata('skin:img:' + m[1], 'arrayBuffer');
-    if (!r.value) return new Response('no skin', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=60' } });
-    const type = (r.metadata && r.metadata.type) === 'png' ? 'image/png' : 'image/jpeg';
-    const res = new Response(r.value, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': type, 'cache-control': 'public, max-age=604800' } });
+    const f = await skinFileGet(env, m[1] + (m[2] || ''));
+    if (!f) return new Response('no skin', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=60' } });
+    const res = new Response(f.body, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': f.type, 'cache-control': 'public, max-age=604800' } });
     if (cache) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   }
@@ -782,6 +858,8 @@ async function skinRoute(req, env, ctx, url) {
     if (!SKIN_SIZE[park]) return out({ error: 'Which park is this skin for?' }, 400);
     if (name.length < 2) return out({ error: 'Give your skin a name.' }, 400);
     if (by.length < 2) return out({ error: vintage ? 'Who made it back then? A name, club or clan (or "Unknown").' : 'Put your name (or club / clan) as the maker.' }, 400);
+    const tags = skinTagList(o.tags); if (vintage && !tags.includes('vintage')) tags.unshift('vintage');
+    if (!tags.length) return out({ error: 'Pick at least one tag (Modern, Classic, Fun…) so players can find your skin.' }, 400);
     const b64 = String(o.image || '').replace(/^data:image\/(jpeg|png);base64,/, '');
     if (b64.length > SKIN_MAX * 1.4) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
     let bytes; try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'That picture could not be read.' }, 400); }
@@ -791,20 +869,26 @@ async function skinRoute(req, env, ctx, url) {
     // 🖼 Full art (wide) skins: the game player's own shape (1160:730) at the park's height also fills the strips beside the park.
     const WW = Math.round(H * 1160 / 730), wideOk = WW > W + 8 && sz.w === WW && sz.h === H;
     if ((sz.w !== W || sz.h !== H) && !wideOk) return out({ error: `A ${SKIN_PARKS[park]} skin has to be exactly ${W}×${H}${WW > W + 8 ? ` (or ${WW}×${H} for a full art skin)` : ''}. This one is ${sz.w}×${sz.h}.` }, 400);
-    const me = await skinWho(req), rk = 'skin:rl:' + me, n = Number(await kv.get(rk)) || 0;
+    const me = await skinWho(req), day = new Date().toISOString().slice(0, 10);
+    const rk = 'skin:rl:' + me, dk = 'skin:rd:' + day + ':' + me, ak = 'skin:ad:' + day;
+    const [n, nd, na] = (await Promise.all([kv.get(rk), kv.get(dk), kv.get(ak)])).map((v) => Number(v) || 0);
     if (n >= SKIN_PER_HOUR) return out({ error: 'That\'s a lot of skins for one hour. Try again later.' }, 429);
-    await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
+    if (nd >= SKIN_PER_DAY) return out({ error: `That's ${SKIN_PER_DAY} skins today, the most for one day. Come back tomorrow.` }, 429);
+    if (na >= SKIN_ALL_DAY) return out({ error: 'The Gallery has taken all the skins it can for today. Try again tomorrow.' }, 429);
+    await Promise.all([kv.put(rk, String(n + 1), { expirationTtl: 3600 }), kv.put(dk, String(nd + 1), { expirationTtl: 2 * 86400 }), kv.put(ak, String(na + 1), { expirationTtl: 2 * 86400 })]);
     const at = Date.now();
     const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skin').slice(0, 28);
     const id = 'c' + String(park).padStart(2, '0') + '-' + slug + '-' + at.toString(36).slice(-5);
-    await kv.put('skin:img:' + id, bytes.buffer, { metadata: { type: sz.type } });
+    const r2 = await skinFilePut(env, id, bytes, sz.type);
+    const th = o.thumb ? skinThumb(o.thumb) : null;
+    if (th) await skinFilePut(env, id + '.th', th, 'jpg');
     const token = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
     await kv.put('skin:own:' + id, await skinHash(token));
-    const list = await skinIndex(env);
-    const row = { id, park, name, by, w: W, h: H, at, type: sz.type, likes: 0, uses: 0, featured: false };
+    const row = { id, park, name, by, w: W, h: H, at, type: sz.type, likes: 0, uses: 0, featured: false, tags: tags.slice(0, 4) };
     if (vintage) Object.assign(row, { vintage: true, era, from });
-    list.unshift(row);
-    await skinSave(env, list);
+    if (th) row.th = 1; if (r2) row.r2 = 1;
+    await skinRowPut(env, row);
+    await skinRebuild(env, row);
     const ch = env.SKIN_CHANNEL || env.LOGO_CHANNEL;
     if (ch && env.BOT_TOKEN) {
       const fd = new FormData(), file = 'skin.' + sz.type;
@@ -822,19 +906,45 @@ async function skinRoute(req, env, ctx, url) {
     return out({ ok: true, id, live: true, token, url: SITE + 'skins/?skin=' + id });
   }
   if (req.method === 'POST' && (p === '/skins/like' || p === '/skins/use')) {
-    const o = await req.json().catch(() => ({})), id = String(o.id || '');
-    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
-    const like = p === '/skins/like', me = await skinWho(req), k = (like ? 'skin:lk:' : 'skin:us:') + id + ':' + me;
-    if (await kv.get(k)) return out({ ok: true, again: true });
-    await kv.put(k, '1', { expirationTtl: like ? 365 * 86400 : 30 * 86400 });
-    // Gallery skins (docs/skins/skins.json) aren't in the community list: their counts live in skin:stats.
-    const list = await skinIndex(env), s = list.find((x) => x.id === id), f = like ? 'likes' : 'uses';
-    if (s) { s[f] = (s[f] || 0) + 1; await skinSave(env, list); return out({ ok: true, [f]: s[f] }); }
-    const st = JSON.parse((await kv.get('skin:stats')) || '{}'); st[id] = st[id] || {}; st[id][f] = (st[id][f] || 0) + 1;
-    await kv.put('skin:stats', JSON.stringify(st)); return out({ ok: true, [f]: st[id][f] });
+    const o = await req.json().catch(() => ({})), like = p === '/skins/like', f = like ? 'likes' : 'uses';
+    const ids = [...new Set((Array.isArray(o.ids) && !like ? o.ids : [o.id]).map(String))].filter((x) => /^[a-z0-9-]{4,60}$/.test(x)).slice(0, 14);
+    if (!ids.length) return out({ error: 'Which skin?' }, 400);
+    const me = await skinWho(req), fresh = [];
+    for (const id of ids) {
+      const k = (like ? 'skin:lk:' : 'skin:us:') + id + ':' + me;
+      if (await kv.get(k)) continue;
+      await kv.put(k, '1', { expirationTtl: like ? 365 * 86400 : 30 * 86400 }); fresh.push(id);
+    }
+    if (!fresh.length) return out({ ok: true, again: true });
+    // one count record for every skin (gallery and player-made); the skin list itself is never touched here
+    const st = await skinStats(env);
+    for (const id of fresh) { st[id] = st[id] || {}; st[id][f] = (st[id][f] || 0) + 1; }
+    try { await kv.put('skin:stats', JSON.stringify(st)); } catch (e) { /* two at the same second: this count is skipped */ }
+    return out({ ok: true, [f]: ids.length === 1 ? st[ids[0]][f] : undefined, counted: fresh.length });
   }
-  if (req.method === 'GET' && p === '/skins/stats.json') {   // likes and uses for the curated gallery skins
+  if (req.method === 'GET' && p === '/skins/stats.json') {   // likes and uses for every skin (the gallery page adds them to its own)
     return new Response((await kv.get('skin:stats')) || '{}', { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+  }
+  if (req.method === 'POST' && p === '/skins/thumb') {   // 🖼 a missing thumbnail, from the Gallery's mod mode or the maker's browser
+    const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');
+    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
+    const mod = !!env.SHARED_SECRET && String(o.key || '') === env.SHARED_SECRET;
+    if (!mod) { const want = /^[0-9a-f]{36}$/.test(tok) && (await kv.get('skin:own:' + id)); if (!want || want !== await skinHash(tok)) return out({ error: 'not allowed' }, 403); }
+    const th = skinThumb(o.thumb); if (!th) return out({ error: 'That thumbnail isn\'t a small JPG.' }, 400);
+    const row = (await skinIndex(env)).find((r) => r.id === id); if (!row) return out({ error: 'No such skin.' }, 404);
+    await skinFilePut(env, id + '.th', th, 'jpg');
+    const next = Object.assign({}, row, { th: 1 }); await skinRowPut(env, next); await skinRebuild(env, next);
+    return out({ ok: true });
+  }
+  if (req.method === 'POST' && p === '/skins/tags') {   // 🏷 set a skin's tags: mods with the bot key, or the maker's browser
+    const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');
+    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
+    const mod = !!env.SHARED_SECRET && String(o.key || '') === env.SHARED_SECRET;
+    if (!mod) { const want = /^[0-9a-f]{36}$/.test(tok) && (await kv.get('skin:own:' + id)); if (!want || want !== await skinHash(tok)) return out({ error: 'Only a mod or the browser that shared this skin can tag it.' }, 403); }
+    const tags = skinTagList(o.tags); if (!tags.length) return out({ error: 'Pick at least one tag.' }, 400);
+    const row = (await skinIndex(env)).find((r) => r.id === id); if (!row) return out({ error: 'No such skin.' }, 404);
+    const next = Object.assign({}, row, { tags }); await skinRowPut(env, next); await skinRebuild(env, next);
+    return out({ ok: true, tags });
   }
   if (req.method === 'POST' && p === '/skins/delete') {   // 🗑 Delete mine: only with the token handed back at share time
     const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');
@@ -844,15 +954,20 @@ async function skinRoute(req, env, ctx, url) {
     return out({ ok: true, result: await removeSkin(env, id) });
   }
   if (req.method === 'GET' && p === '/skins/remove') {
-    if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
+    if (!boss()) return out({ error: 'not allowed' }, 403);
     return out({ ok: true, result: await removeSkin(env, String(url.searchParams.get('id') || '')) });
+  }
+  if (req.method === 'GET' && p === '/skins/rebuild') {
+    if (!boss()) return out({ error: 'not allowed' }, 403);
+    const rows = await skinRebuild(env); return out({ ok: true, skins: rows.length, thumbs: rows.filter((r) => r.th).length, inR2: rows.filter((r) => r.r2).length });
   }
   return out({ error: 'Not found' }, 404);
 }
 async function removeSkin(env, id) {
-  const list = await skinIndex(env), i = list.findIndex((x) => x.id === id);
-  if (i < 0) return 'gone';
-  list.splice(i, 1); await skinSave(env, list); await skinKV(env).delete('skin:img:' + id); await skinKV(env).delete('skin:own:' + id);
+  if (!/^[a-z0-9-]{4,60}$/.test(id)) return 'gone';
+  const kv = skinKV(env), had = (await kv.get('skin:row:' + id)) !== null || (await skinIndex(env)).some((x) => x.id === id);
+  if (!had) return 'gone';
+  await kv.delete('skin:row:' + id); await skinRebuild(env, null, id); await skinFileDel(env, id); await kv.delete('skin:own:' + id);
   return 'removed';
 }
 // 🗑️ / ⭐ on a skin post. Mods only (Manage Messages, Manage Server or Admin).
@@ -869,11 +984,11 @@ async function skinButton(i, env, id) {
     return keep(r === 'removed' ? '🗑️ Removed by ' + name : 'Already removed.', 0x64748b, []);
   }
   if (act === 'skin_ft') {
-    const list = await skinIndex(env), s = list.find((x) => x.id === sid);
+    const s = (await skinIndex(env)).find((x) => x.id === sid);
     if (!s) return keep('Already removed.', 0x64748b, []);
-    s.featured = !s.featured; await skinSave(env, list);
-    return keep(s.featured ? '⭐ Featured by ' + name : 'Unfeatured by ' + name, s.featured ? 0xf2c94c : 0x22c55e, [{ type: 1, components: [
-      { type: 2, style: s.featured ? 2 : 3, label: s.featured ? 'Unfeature' : 'Feature', emoji: { name: '⭐' }, custom_id: `skin_ft:${sid}` },
+    const next = Object.assign({}, s, { featured: !s.featured }); await skinRowPut(env, next); await skinRebuild(env, next);
+    return keep(next.featured ? '⭐ Featured by ' + name : 'Unfeatured by ' + name, next.featured ? 0xf2c94c : 0x22c55e, [{ type: 1, components: [
+      { type: 2, style: next.featured ? 2 : 3, label: next.featured ? 'Unfeature' : 'Feature', emoji: { name: '⭐' }, custom_id: `skin_ft:${sid}` },
       { type: 2, style: 4, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `skin_rm:${sid}` }] }]);
   }
   return say('This button is from an older version. Nothing changed.');

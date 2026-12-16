@@ -33,6 +33,10 @@ h2.row small{font:500 15px Barlow,sans-serif;color:var(--muted);text-transform:n
 .bd{font:700 12px Barlow,sans-serif;padding:3px 8px;border-radius:999px;background:rgba(10,14,24,.82);color:#fff;border:1px solid rgba(255,255,255,.18)}
 .bd.ft{background:#f2c94c;color:#1a1400;border-color:#f2c94c}.bd.vt{background:#7c2d12;border-color:#b45309;color:#fde68a}
 .bd.fa{background:#6d28d9;border-color:#a78bfa}.bd.fun{background:#14532d;border-color:#22c55e}.bd.cm{background:#1e3a8a;border-color:#3b82f6}.bd.nw{background:#be123c;border-color:#fb7185}
+.tgs{color:var(--muted);font-size:13px;font-weight:600}
+.tgpick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tgpick .chip{min-height:34px;padding:0 11px;font-size:13px}
+.tged{border-top:1px solid var(--edge);margin-top:6px;padding-top:6px}.tged p{margin:4px 0;font-size:13px;color:var(--muted)}
+.more{display:block;margin:0 auto 30px}
 .card .tx{padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .card h3{font:800 23px/1 "Barlow Condensed",sans-serif;margin:0}
 .card .park{color:var(--gold);font-weight:700;font-size:14px}
@@ -99,6 +103,7 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 <input id="q" type="search" placeholder="Search name or maker" aria-label="Search">
 </div>
 <div class="grid" id="grid"><p class="note">Loading…</p></div>
+<button class="chip more" type="button" id="more" hidden>Show more</button>
 <h2 class="row">🏅 Top skin makers <small>by how many players use their skins</small></h2>
 <div class="makers" id="makers"></div>
 
@@ -116,10 +121,11 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 <label for="s-from">Shared by</label><input type="text" id="s-from" maxlength="30" placeholder="Your name (if someone else made it)">
 <p class="rules">Old skins are SmallBall history. Put the original maker or clan under Made by (or "Unknown").</p>
 </div>
+<label>🏷 Tags <small>(pick 1 to 4, so players can find it and add it to their 🔀 rotation)</small></label><div class="tgpick" id="s-tags" role="group" aria-label="Tags"></div>
 <label class="ck"><input type="checkbox" id="s-ok"> It's original art, or a vintage skin, with no real team names, sponsor logos or famous characters.</label>
 <p style="margin:14px 0 0"><button class="btn gold" id="s-go" type="button">📤 Share it</button></p>
 <p class="msg" id="s-msg" role="status"></p>
-<p class="rules">Mods can feature or take down any skin. Up to 4 shares an hour. Made in the Skin Builder? Use its 📤 Share button.</p>
+<p class="rules">Mods can feature or take down any skin. Up to 4 shares an hour and 12 a day. Every share needs at least one 🏷 tag. Made in the Skin Builder? Use its 📤 Share button.</p>
 </div>
 <div>
 <div class="prev" id="s-prev">Your skin shows here, with the park's lines on top so you can check it fits.</div>
@@ -158,6 +164,10 @@ const LIKED="sbx-skin-likes"; let liked={}; try{liked=JSON.parse(localStorage.ge
 const MINE="sbx-skin-mine"; let mine={}; try{mine=JSON.parse(localStorage.getItem(MINE))||{}}catch(_){}
 const saveMine=()=>{try{localStorage.setItem(MINE,JSON.stringify(mine))}catch(_){}};
 const MODK="sbx-skin-modkey"; let modKey=""; try{modKey=localStorage.getItem(MODK)||""}catch(_){}
+// 🏷 Tags (Dec 16): every new share has 1–4; the bot's list (index.json "tags") wins over this one
+const TAGN={modern:"✨ Modern",classic:"🏛 Classic",vintage:"🕰 Vintage",retro:"📼 Retro",realistic:"📷 Realistic",cartoon:"🎨 Cartoon",pixel:"👾 Pixel",night:"🌙 Night",holiday:"🎄 Holiday",fun:"⛳ Fun",crazy:"🤪 Crazy",nature:"🌲 Nature",space:"🚀 Space"};
+let TAGS=Object.keys(TAGN), tagF="", shown=48;
+const tagName=t=>TAGN[t]||t.replace(/^./,c=>c.toUpperCase());
 let all=[], kind="all", maker="", openId=new URLSearchParams(location.search).get("skin");
 const DAY=864e5, isNew=k=>k.at&&Date.now()-k.at<14*DAY;
 // one list for both sources: gallery skins (skins.json) and shared ones (the bot); remasters ride on their original's card
@@ -165,7 +175,7 @@ function merge(gal,stats,com){
   const byId={}, out=[];
   gal.forEach((k,i)=>{const s=stats[k.id]||{}; const r=Object.assign({},k,{src:k.file,thumb:"thumbs/"+encodeURIComponent(k.file),full:encodeURIComponent(k.file),likes:s.likes||0,uses:s.uses||0,order:i,at:k.at||0}); byId[k.id]=r;});
   gal.forEach(k=>{const r=byId[k.id]; if(k.remasterOf&&byId[k.remasterOf]){(byId[k.remasterOf].alts=byId[k.remasterOf].alts||[]).push(r)} else out.push(r)});
-  com.forEach(k=>out.push(Object.assign({},k,{community:true,thumb:BOT+k.id+"."+(k.type==="png"?"png":"jpg"),full:BOT+k.id+"."+(k.type==="png"?"png":"jpg")})));
+  com.forEach(k=>{const full=BOT+k.id+"."+(k.type==="png"?"png":"jpg"); out.push(Object.assign({},k,{community:true,thumb:k.th?BOT+k.id+".th.jpg":full,full}))});   // 🖼 small thumbnail when the bot has one
   out.forEach(r=>{(r.alts||[]).forEach(a=>{r.likes+=a.likes;r.uses+=a.uses})});
   return out;
 }
@@ -182,9 +192,9 @@ function card(k){
   return `<div class="card" data-id="${esc(id)}"><button class="pic" type="button" data-open="${esc(id)}" aria-label="View ${esc(k.name)}"><img src="${k.thumb}" alt="${esc(k.name)}" loading="lazy" data-park="${k.park}"></button>
    <div class="badges">${badges(k)}</div>
    <div class="tx"><h3>${esc(k.name)}</h3><span class="park">${esc(PARKS[k.park])}</span>
-   <span class="by">by <button type="button" data-maker="${esc(k.by)}">${esc(k.by||"Classic")}</button>${k.from?` · shared by ${esc(k.from)}`:""}</span>
+   <span class="by">by <button type="button" data-maker="${esc(k.by)}">${esc(k.by||"Classic")}</button>${k.from?` · shared by ${esc(k.from)}`:""}</span>${(k.tags||[]).length?`<span class="tgs">${k.tags.map(tagName).map(esc).join(" · ")}</span>`:""}
    <div class="foot">${k.alts?`<span class="vers" role="group" aria-label="Version"><button type="button" aria-pressed="true" data-ver="${esc(id)}">Original</button>${k.alts.map(a=>`<button type="button" aria-pressed="false" data-ver="${esc(a.id)}">Remastered</button>`).join("")}</span>`:""}
-   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${k.community&&(modKey||mine[id])?`<button class="del" type="button" data-del="${esc(id)}">🗑 ${modKey?"Delete":"Delete mine"}</button>`:""}</div></div></div>`;}
+   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${k.community&&(modKey||mine[id])?`<button class="del" type="button" data-tagset="${esc(id)}">🏷 Tags</button><button class="del" type="button" data-del="${esc(id)}">🗑 ${modKey?"Delete":"Delete mine"}</button>`:""}</div></div></div>`;}
 function rows(){
   const R=[]; const take=(f,n)=>all.filter(f).slice(0,n);
   const feat=all.filter(k=>k.featured).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -196,12 +206,15 @@ function rows(){
   $("rows").innerHTML=R.join("");}
 function grid(){
   const KINDS=[["all","All"],["community","👥 Player-made"],["vintage","🕰 Vintage"],["fun","⛳ Fun modes"],["featured","⭐ Featured"]];
-  $("kinds").innerHTML=KINDS.map(([v,t])=>`<button class="chip" type="button" data-kind="${v}" aria-pressed="${kind===v}">${t}</button>`).join(" ")+(maker?` <button class="chip" type="button" data-maker="" aria-pressed="true">by ${esc(maker)} ✕</button>`:"");
+  $("kinds").innerHTML=KINDS.map(([v,t])=>`<button class="chip" type="button" data-kind="${v}" aria-pressed="${kind===v}">${t}</button>`).join(" ")+(maker?` <button class="chip" type="button" data-maker="" aria-pressed="true">by ${esc(maker)} ✕</button>`:"")
+    +`<br><span class="tgpick" role="group" aria-label="Tag">${TAGS.filter(t=>all.some(k=>(k.tags||[]).includes(t))).map(t=>`<button class="chip" type="button" data-tag="${t}" aria-pressed="${tagF===t}">${esc(tagName(t))}</button>`).join("")}${modKey?`<button class="chip" type="button" data-tag="-none" aria-pressed="${tagF==="-none"}">🏷 No tags yet (${all.filter(k=>k.community&&!(k.tags||[]).length).length})</button>`:""}</span>`;
   const p=+$("park").value, q=$("q").value.trim().toLowerCase(), so=$("sort").value;
-  let L=all.filter(k=>(!p||k.park===p)&&(kind==="all"||k[kind])&&(!maker||k.by===maker)&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
+  let L=all.filter(k=>(!p||k.park===p)&&(kind==="all"||k[kind])&&(!maker||k.by===maker)&&(!tagF||(tagF==="-none"?k.community&&!(k.tags||[]).length:(k.tags||[]).includes(tagF)))&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
   L.sort(so==="used"?(a,b)=>b.uses-a.uses:so==="liked"?(a,b)=>b.likes-a.likes:so==="name"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>(b.at||0)-(a.at||0)||(a.order??1e9)-(b.order??1e9));
   $("count").textContent=L.length+" of "+all.length;
-  $("grid").innerHTML=L.length?L.map(card).join(""):'<p class="note">Nothing matches. Try another park or clear the search.</p>';}
+  // 48 at a time, so a big gallery still opens fast (Show more adds the next 48)
+  $("grid").innerHTML=L.length?L.slice(0,shown).map(card).join(""):'<p class="note">Nothing matches. Try another park or clear the search.</p>';
+  $("more").hidden=L.length<=shown; $("more").textContent=`Show more (${L.length-shown} left)`;}
 function makers(){
   const m={}; all.forEach(k=>{const n=k.by||"Classic"; m[n]=m[n]||{n,skins:0,uses:0,likes:0}; m[n].skins+=1+(k.alts||[]).length; m[n].uses+=k.uses; m[n].likes+=k.likes;});
   const L=Object.values(m).sort((a,b)=>b.uses-a.uses||b.likes-a.likes||b.skins-a.skins).slice(0,12);
@@ -214,11 +227,13 @@ document.addEventListener("load",e=>{const im=e.target; if(!(im instanceof HTMLI
   const b=im.closest(".card")?.querySelector(".badges"); if(b&&!b.querySelector(".fa")) b.insertAdjacentHTML("afterbegin",'<span class="bd fa">🖼 Full art</span>');},true);
 // clicks: open, like, version switch, maker filter, kind filter, share links
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-open],[data-like],[data-ver],[data-maker],[data-kind],[data-share],[data-del]"); if(!t)return;
+  const t=e.target.closest("[data-open],[data-like],[data-ver],[data-maker],[data-kind],[data-share],[data-del],[data-tag],[data-tagset]"); if(!t)return;
+  if(t.dataset.tag!==undefined){tagF=tagF===t.dataset.tag?"":t.dataset.tag; shown=48; grid(); return;}
+  if(t.dataset.tagset){tagEdit(t.dataset.tagset,t); return;}
   if(t.dataset.del){delSkin(t.dataset.del,t);return;}
   if(t.dataset.share!==undefined){e.preventDefault(); $("s-vint").checked=t.dataset.share==="vintage"; $("s-vbox").hidden=!$("s-vint").checked; $("share").scrollIntoView({behavior:"smooth"}); return;}
-  if(t.dataset.kind){kind=t.dataset.kind;grid();return;}
-  if(t.dataset.maker!==undefined){maker=t.dataset.maker;kind="all";grid();$("all").scrollIntoView({behavior:"smooth"});return;}
+  if(t.dataset.kind){kind=t.dataset.kind;shown=48;grid();return;}
+  if(t.dataset.maker!==undefined){maker=t.dataset.maker;kind="all";shown=48;grid();$("all").scrollIntoView({behavior:"smooth"});return;}
   if(t.dataset.open){openSkin(t.dataset.open);return;}
   if(t.dataset.ver){const c=t.closest(".card"), base=all.find(k=>k.id===c.dataset.id), v=[base].concat(base.alts||[]).find(k=>k.id===t.dataset.ver);
     c.querySelectorAll("[data-ver]").forEach(b=>b.setAttribute("aria-pressed",b===t)); c.querySelector(".pic img").src=v.thumb; c.querySelector(".pic").dataset.open=v.id; return;}
@@ -232,14 +247,16 @@ function openSkin(id){const k=findAny(id); if(!k)return; $("lb-img").src=k.full;
 $("lb-x").onclick=()=>$("lb").close(); $("lb").addEventListener("close",()=>history.replaceState(null,"",location.pathname));
 $("lb").addEventListener("click",e=>{if(e.target===$("lb"))$("lb").close()});
 $("lb-copy").onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+"?skin="+encodeURIComponent($("lb").dataset.id));$("lb-copy").textContent="✓ Copied"}catch(_){$("lb-copy").textContent="Link is in the address bar"} setTimeout(()=>$("lb-copy").textContent="🔗 Copy link",2000)};
-["park","sort","q"].forEach(id=>$(id).addEventListener("input",grid));
+["park","sort","q"].forEach(id=>$(id).addEventListener("input",()=>{shown=48;grid()}));
+$("more").onclick=()=>{shown+=48;grid()};
 $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
 // load: the gallery list always; the shared skins and counts when the bot answers
 (async()=>{
   let gal=[],stats={},com=[],botUp=true;
   try{gal=(await (await fetch("skins.json",{cache:"no-store"})).json()).skins||[]}catch(_){$("grid").innerHTML='<p class="note">Couldn\'t load the gallery. Try again in a minute.</p>';return}
-  try{const [a,b]=await Promise.all([fetch(BOT+"index.json"),fetch(BOT+"stats.json")]); if(!a.ok)throw 0; com=(await a.json()).skins||[]; stats=b.ok?await b.json():{};}catch(_){botUp=false}
+  try{const [a,b]=await Promise.all([fetch(BOT+"index.json"),fetch(BOT+"stats.json")]); if(!a.ok)throw 0; const ix=await a.json(); com=ix.skins||[]; if(Array.isArray(ix.tags)&&ix.tags.length)TAGS=ix.tags; stats=b.ok?await b.json():{};}catch(_){botUp=false}
   all=merge(gal,stats,com); draw(); window.__botUp=botUp;
+  tagPick();
   if(!botUp){$("s-msg").textContent="Sharing opens very soon. In the meantime, post your skin in the 🏟 Skin Submissions thread on the SmallBall Discord.";}
   if(openId)openSkin(openId);
 })();
@@ -248,9 +265,10 @@ $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS)
 // browser only, and every player-made card gets 🗑 Delete. Gallery skins (skins.json) are taken out with a pull request.
 function modBar(){const b=$("modbar"); if(!modKey&&!new URLSearchParams(location.search).has("mod")){b.hidden=true;return}
   b.hidden=false;
-  b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has a 🗑 Delete button. Gallery skins can't be deleted here.</span><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
+  b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has 🏷 Tags and 🗑 Delete buttons. Gallery skins can't be changed here.</span><button class="like" type="button" id="mod-th">🖼 Make missing thumbnails</button><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
     :`<b>🗑 Mod mode</b><label for="mod-key">Bot key</label><input id="mod-key" type="password" autocomplete="off" placeholder="Paste the bot key"><button class="like" type="button" id="mod-on">Turn on</button><span id="mod-msg" role="status"></span>`;
   if($("mod-on"))$("mod-on").onclick=()=>{const v=$("mod-key").value.trim(); if(!v)return; modKey=v; try{localStorage.setItem(MODK,v)}catch(_){} modBar(); draw();};
+  if($("mod-th"))$("mod-th").onclick=()=>makeThumbs($("mod-th"));
   if($("mod-off"))$("mod-off").onclick=()=>{modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw();};}
 async function delSkin(id,btn){const k=all.find(x=>x.id===id); if(!k)return; if(!modKey&&mine[id])return delMine(k,btn); if(!modKey)return;
   if(!confirm(`Delete "${k.name}" by ${k.by||"?"} from the gallery? This can't be undone.`))return;
@@ -267,13 +285,42 @@ async function delMine(k,btn){
     if(!r.ok||!j.ok)throw new Error(j.error||"");
     delete mine[k.id]; saveMine(); all=all.filter(x=>x.id!==k.id); draw();
   }catch(e){btn.disabled=false; btn.textContent="🗑 Delete mine"; alert(e.message||"Couldn't reach the gallery right now. Try again in a minute.");}}
+// 🖼 A small thumbnail (320 wide, about 20 KB) so the gallery, the Club Kit and the desk don't load full pictures for every card
+function thumbOf(cv){const w=320,h=Math.round(cv.height*w/cv.width),t=document.createElement("canvas"); t.width=w; t.height=h;
+  const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(cv,0,0,w,h); let q=.75,d=t.toDataURL("image/jpeg",q); while(d.length>90e3&&q>.4){q-=.1;d=t.toDataURL("image/jpeg",q)} return d;}
+async function makeThumbs(btn){   // mods: make thumbnails for player-made skins shared before Dec 16
+  const L=all.filter(k=>k.community&&!k.th); if(!L.length){$("mod-msg").textContent="✓ Every player-made skin has a thumbnail.";return}
+  btn.disabled=true; let n=0,bad=0;
+  for(const k of L){ $("mod-msg").textContent=`Making thumbnails… ${n+bad+1} of ${L.length}`;
+    try{const bl=await (await fetch(k.full,{cache:"no-store"})).blob(), u=URL.createObjectURL(bl), im=new Image(); await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+      const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); URL.revokeObjectURL(u);
+      const r=await fetch(BOT+"thumb",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:k.id,thumb:thumbOf(c),key:modKey})});
+      if(!r.ok)throw 0; k.th=1; k.thumb=BOT+k.id+".th.jpg"; n++;}catch(_){bad++}}
+  btn.disabled=false; $("mod-msg").textContent=`✓ Made ${n} thumbnail${n===1?"":"s"}${bad?`, ${bad} didn't work (try again)`:""}.`; draw();}
+// 🏷 change a player-made skin's tags (mods, or the browser that shared it)
+function tagEdit(id,btn){const k=all.find(x=>x.id===id), c=btn.closest(".card"); if(!k||!c)return; c.querySelector(".tged")?.remove();
+  const cur=new Set(k.tags||[]), d=document.createElement("div"); d.className="tged";
+  d.innerHTML=`<p>Pick 1 to 4 tags:</p><div class="tgpick">${TAGS.map(t=>`<button class="chip" type="button" data-tg="${t}" aria-pressed="${cur.has(t)}">${esc(tagName(t))}</button>`).join("")}</div><button class="like" type="button" data-tgsave>✓ Save tags</button> <span class="tgs" role="status"></span>`;
+  c.querySelector(".tx").appendChild(d);
+  d.onclick=async e=>{const b=e.target.closest("[data-tg],[data-tgsave]"); if(!b)return; e.stopPropagation();
+    if(b.dataset.tg){const on=b.getAttribute("aria-pressed")!=="true"; if(on&&d.querySelectorAll('[data-tg][aria-pressed="true"]').length>=4)return; b.setAttribute("aria-pressed",on);return;}
+    const tags=[...d.querySelectorAll('[data-tg][aria-pressed="true"]')].map(x=>x.dataset.tg), st=d.querySelector("[role=status]"); if(!tags.length){st.textContent="Pick at least one.";return}
+    b.disabled=true; st.textContent="Saving…";
+    try{const r=await fetch(BOT+"tags",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({id,tags},modKey?{key:modKey}:{token:mine[id]}))}); const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||""); k.tags=j.tags; draw();}catch(err){b.disabled=false; st.textContent=err.message||"Couldn't reach the bot. Try again in a minute."}};}
+function tagPick(){const box=$("s-tags"), on=new Set([...box.querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.st));
+  box.innerHTML=TAGS.map(t=>`<button class="chip" type="button" data-st="${t}" aria-pressed="${on.has(t)}">${esc(tagName(t))}</button>`).join("");}
+$("s-tags").onclick=e=>{const b=e.target.closest("[data-st]"); if(!b)return; const on=b.getAttribute("aria-pressed")!=="true";
+  if(on&&$("s-tags").querySelectorAll('[aria-pressed="true"]').length>=4)return say("Four tags at most.","bad"); b.setAttribute("aria-pressed",on);};
+const sTags=()=>[...$("s-tags").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.st);
+tagPick();
 modBar();
 // ---------- 📤 share ----------
 $("s-park").innerHTML=Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
 let pic=null;   // a canvas at the park's exact size
 const sizeNote=()=>{const [W,H]=SIZE[$("s-park").value], ws=WIDE($("s-park").value); $("s-size").innerHTML=`${PARKS[$("s-park").value]} skins are ${W}×${H}`+(ws?`, or <b>${ws[0]}×${ws[1]}</b> for a 🖼 <a href="#fullart">full art skin</a> that also fills the strips beside the park`:"")+`. A picture the same shape is resized to fit.`;};
 $("s-park").oninput=()=>{sizeNote(); if($("s-file").files[0])load($("s-file").files[0]); else showPrev();};
-$("s-vint").oninput=()=>{$("s-vbox").hidden=!$("s-vint").checked};
+$("s-vint").oninput=()=>{$("s-vbox").hidden=!$("s-vint").checked; const v=$("s-tags").querySelector('[data-st="vintage"]'); if(v&&$("s-vint").checked)v.setAttribute("aria-pressed","true");};
 $("s-ov").oninput=showPrev;
 function showPrev(){const p=$("s-prev"),pk=String($("s-park").value).padStart(2,"0"); p.style.aspectRatio=""; if(!pic){p.innerHTML=`<img class="ov" src="builder/stencils/park${pk}.png" alt="">`;return}
   const [W,H]=SIZE[$("s-park").value], wide=pic.width>W+8, ovs=wide?` style="left:${((pic.width-W)/2/pic.width*100).toFixed(2)}%;width:${(W/pic.width*100).toFixed(2)}%"`:"";
@@ -296,16 +343,17 @@ $("s-go").onclick=async()=>{
   if(!pic)return say("Pick a picture first.","bad");
   if($("s-name").value.trim().length<2)return say("Give your skin a name.","bad");
   if($("s-by").value.trim().length<2)return say($("s-vint").checked?"Who made it back then? A name, club or clan (or Unknown).":"Put your name, club or clan under Made by.","bad");
+  if(!sTags().length)return say("Pick at least one 🏷 tag (Modern, Classic, Fun…) so players can find it.","bad");
   if(!$("s-ok").checked)return say("Tick the box about original art first.","bad");
   let q=.9, data=pic.toDataURL("image/jpeg",q); while(data.length>1.9e6&&q>.5){q-=.1;data=pic.toDataURL("image/jpeg",q)}
   $("s-go").disabled=true; say("Sharing…");
-  try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("s-park").value,name:$("s-name").value,by:$("s-by").value,image:data,
+  try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("s-park").value,name:$("s-name").value,by:$("s-by").value,image:data,thumb:thumbOf(pic),tags:sTags(),
       vintage:$("s-vint").checked,era:$("s-era").value,from:$("s-from").value})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||("The gallery said no ("+r.status+")."));
     if(j.token){mine[j.id]=j.token; saveMine();}
     say("✓ Shared! It's in the gallery now. Tell the Discord: "+j.url+" (Made a mistake? This browser can 🗑 Delete mine on it.)","good");
-    all.unshift({id:j.id,park:+$("s-park").value,name:$("s-name").value.trim(),by:$("s-by").value.trim(),at:Date.now(),likes:0,uses:0,community:true,vintage:$("s-vint").checked||undefined,era:$("s-era").value,from:$("s-from").value,thumb:data,full:data});
+    all.unshift({id:j.id,park:+$("s-park").value,name:$("s-name").value.trim(),by:$("s-by").value.trim(),at:Date.now(),likes:0,uses:0,community:true,vintage:$("s-vint").checked||undefined,era:$("s-era").value,from:$("s-from").value,tags:sTags(),th:1,thumb:data,full:data});
     draw();
   }catch(err){say(err.message&&!/fetch/i.test(err.message)?err.message:"Couldn't reach the gallery right now. Try again in a minute.","bad")}
   $("s-go").disabled=false;

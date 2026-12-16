@@ -344,23 +344,32 @@ fontsReady.then(draw); draw();
 <p class="note" style="margin:0 0 10px">It goes live right away in the <a href="../" target="_blank" rel="noopener">Skin Gallery</a>, and other players can use it with the Club Kit.</p>
 <label style="display:block;font-weight:700;margin:8px 0 4px" for="pubname">Skin name</label><input id="pubname" type="text" maxlength="40" style="width:100%;min-height:40px">
 <label style="display:block;font-weight:700;margin:8px 0 4px" for="pubby">Made by</label><input id="pubby" type="text" maxlength="30" placeholder="Your name, club or clan" style="width:100%;min-height:40px">
+<label style="display:block;font-weight:700;margin:8px 0 4px">🏷 Tags <small style="font-weight:500">(pick 1 to 4)</small></label><div id="pubtags" role="group" aria-label="Tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-weight:600"><input id="pubok" type="checkbox" style="width:20px;height:20px;flex:none"> No real team names, sponsor logos or famous characters (your own pictures included).</label>
 <p id="pubmsg" role="status" style="min-height:22px;font-weight:600;margin:10px 0 0"></p>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="btn" value="cancel" type="submit">Cancel</button><button class="btn go" id="pubgo" type="button">📤 Share it</button></p>
 </form></dialog>
 <script>
 (()=>{const BOT="https://smallball-bot.bamafan425.workers.dev/skins/", $=id=>document.getElementById(id);
+  // 🏷 Tags (Dec 16): every share needs 1–4, so players can find it and add it to their 🔀 rotation
+  const TAGN={modern:"✨ Modern",classic:"🏛 Classic",vintage:"🕰 Vintage",retro:"📼 Retro",realistic:"📷 Realistic",cartoon:"🎨 Cartoon",pixel:"👾 Pixel",night:"🌙 Night",holiday:"🎄 Holiday",fun:"⛳ Fun",crazy:"🤪 Crazy",nature:"🌲 Nature",space:"🚀 Space"};
+  $("pubtags").innerHTML=Object.entries(TAGN).map(([t,n])=>`<button type="button" data-st="${t}" aria-pressed="false" style="min-height:34px;padding:0 11px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:700 13px Barlow,sans-serif;cursor:pointer">${n}</button>`).join("");
+  const paint=b=>{const on=b.getAttribute("aria-pressed")==="true"; b.style.background=on?"var(--gold, #f2c94c)":"transparent"; b.style.color=on?"#1a1400":"var(--ink)";};
+  $("pubtags").onclick=e=>{const b=e.target.closest("[data-st]"); if(!b)return; const on=b.getAttribute("aria-pressed")!=="true"; if(on&&tags().length>=4)return; b.setAttribute("aria-pressed",on); paint(b);};
+  const tags=()=>[...$("pubtags").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.st);
+  const thumb=cv=>{const w=320,h=Math.round(cv.height*w/cv.width),t=document.createElement("canvas"); t.width=w; t.height=h; t.getContext("2d").drawImage(cv,0,0,w,h); return t.toDataURL("image/jpeg",.75);};
   const msg=(t,ok)=>{$("pubmsg").textContent=t;$("pubmsg").style.color=ok===true?"#4ade80":ok===false?"#f87171":""};
   $("pub").onclick=()=>{const t=($("logo")&&$("logo").value)||($("preset")&&$("preset").value)||"My park"; if(!$("pubname").value)$("pubname").value=String(t).slice(0,40);
     try{$("pubby").value=$("pubby").value||localStorage.getItem("sbx-skin-maker")||""}catch(_){} msg(""); $("pubdlg").showModal();};
   $("pubgo").onclick=async()=>{
     if($("pubname").value.trim().length<2)return msg("Give your skin a name.",false);
     if($("pubby").value.trim().length<2)return msg("Put your name, club or clan under Made by.",false);
+    if(!tags().length)return msg("Pick at least one 🏷 tag.",false);
     if(!$("pubok").checked)return msg("Tick the box first.",false);
     try{localStorage.setItem("sbx-skin-maker",$("pubby").value.trim())}catch(_){}
     const cv=$("cv"); let q=.9,data=cv.toDataURL("image/jpeg",q); while(data.length>1.9e6&&q>.5){q-=.1;data=cv.toDataURL("image/jpeg",q)}
     $("pubgo").disabled=true; msg("Sharing…");
-    try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("park").value,name:$("pubname").value,by:$("pubby").value,image:data})});
+    try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("park").value,name:$("pubname").value,by:$("pubby").value,image:data,thumb:thumb(cv),tags:tags()})});
       const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok)throw new Error(j.error||"The gallery said no ("+r.status+").");
       if(j.token)try{const M=JSON.parse(localStorage.getItem("sbx-skin-mine")||"{}"); M[j.id]=j.token; localStorage.setItem("sbx-skin-mine",JSON.stringify(M))}catch(_){}   // lets this browser 🗑 Delete mine in the Gallery
       $("pubmsg").innerHTML='✓ Shared! <a href="'+j.url+'" target="_blank" rel="noopener">See it in the gallery ↗</a>'; $("pubmsg").style.color="#4ade80";
