@@ -11,7 +11,7 @@ export const inTier = (s, t) => t === "all" || tierOf(s) === t;
 
 // Which games count. Each game carries flags f: 1 = good match (SmallBall's flag: same star rating),
 // 2 = Pro League game, 4 = clubs within 1 star of each other (by tenths, e.g. 8.5★ vs 7.5★), 8 = exhibition.
-export const MATCH = [["good", "Good matches", "Both clubs at the same star rating (SmallBall's good match)"], ["near", "Within 1★", "Clubs within one star of each other, e.g. 8.5★ vs 7.5★"], ["all", "All games", "Every finished game, exhibitions too"]];
+export const MATCH = [["good", "Good matches", "Both clubs at the same star rating (SmallBall's good match)"], ["near", "Good matches+", "Good matches plus clubs within one star of each other, e.g. 8.5★ vs 7.5★"], ["all", "All games", "Every finished game, exhibitions too"]];
 export const LEAGUE = [["any", "All leagues"], ["pl", "Pro League only"]];
 export const modeOK = (f, match, lg) => (match === "good" ? f & 1 : match === "near" ? f & 4 : true) && (lg !== "pl" || f & 2);
 
