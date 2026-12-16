@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.235.0
+// @version      1.236.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.235.0";   // filled in by the build
+  const KIT_VERSION = "1.236.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2949,6 +2949,12 @@ const SBX_MOBILE = true;
       if (!vb) { vb = document.createElement("button"); vb.type = "button"; vb.className = "wb-view"; vb.title = "📺 How SmallCast sits around the game: wings, Jumbotron, below, above, floating or off"; vb.onclick = (e) => { e.preventDefault(); e.stopPropagation(); wviewOpen(vb); }; }
       const bo = document.getElementById("sbx-bonly-grp"); if (vb.parentNode !== bar || vb.nextElementSibling !== bo) { if (bo && bo.parentNode === bar) bar.insertBefore(vb, bo); else bar.appendChild(vb); }
       const lbl = "📺 View: " + WV_NAMES[wviewCur()] + " ▾"; if (vb.textContent !== lbl) vb.textContent = lbl;
+      if (on("skinbtn")) {   // 🏟 the skin manager from the bar under the game too (Slip, Dec 16)
+        let sk = bar.querySelector(".wb-skin");
+        if (!sk) { sk = document.createElement("button"); sk.type = "button"; sk.className = "wb-view wb-skin"; sk.title = "🏟 Stadium skins: yours, the Gallery and 🔀 Rotate"; sk.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openSkins(""); }; }
+        if (sk.previousElementSibling !== vb) vb.after(sk);
+        const sl = rotGet().on ? "🏟 Skins · 🔀" : "🏟 Skins"; if (sk.textContent !== sl) sk.textContent = sl;
+      }
       let seen = false; try { seen = localStorage.getItem("sbx-wview-seen") === "1"; } catch (_) {} vb.classList.toggle("new", !seen);
     }
     document.documentElement.classList.add("sbx-wbar-on");
@@ -3442,6 +3448,25 @@ const SBX_MOBILE = true;
     const st = rotGet(); st.hist[park] = [...(st.hist[park] || []), shown].filter(Boolean).slice(-20); rotSet(st);
     const k = rotPick(rotGet(), park, shown); if (k) await rotLoad(park, k);
   }
+  // 🏟 The park skin box in Game Center's left wing (Slip, Dec 16: "put an option for the skin manager there"): what's on
+  // this park now and, while Rotate is on, the same ⏮ ⏭ 👍 👎 📌 as the bar under the field (those buttons press the bar's).
+  let ROTNOW = null;   // { park, id } while a rotating skin is on screen
+  function skinWingHtml() {
+    if (!/^\/training/.test(location.pathname)) return "";
+    const st = rotGet(), find = (id) => rotAll().find((k) => k.id === id), b = (a, ic, t, x) => `<button type="button" data-skw="${a}" title="${t}"${x || ""}>${ic}</button>`;
+    let line;
+    if (st.on && ROTNOW) { const k = find(ROTNOW.id); line = `🔀 ${k ? `<b>${esc(k.name)}</b> <small>by ${esc(rotMk(k))}</small>` : "Rotating skin"}`; }
+    else { const mine = Object.values(skinsGet()).length; line = st.on ? "🔀 Rotate is on" : mine ? `🏟 Your skins are on` : `🏟 SmallBall's own parks`; }
+    return `<div class="box wp fitc skw"><h4>🏟 Park skin</h4><div class="skw-n">${line}</div><div class="skw-b">` +
+      (st.on && ROTNOW ? b("rb:back", "⏮", "The skin before this one") + b("rb:next", "⏭", "Another skin") + b("rb:yes", "👍", "Add to my 👍 list", st.yes.includes(ROTNOW.id) ? ' class="on"' : "") + b("rb:no", "👎", "Never show this one again") + b("rb:keep", "📌", "Keep it as my skin for this park") : "") +
+      b("rot", st.on ? "🔀 On" : "🔀 Rotate", st.on ? "Rotate skins: pick tags, makers, parks or your 👍 list" : "Rotate skins: a different Gallery skin each game", st.on ? ' class="on"' : "") + b("open", "🏟 Skins", "Your skins, the Gallery and Rotate") + `</div></div>`;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-skw]"); if (!t) return; e.preventDefault(); e.stopPropagation();
+    const a = t.dataset.skw;
+    if (a.startsWith("rb:")) { document.querySelector(`#sbx-rotbar [data-rb="${a.slice(3)}"]`)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 1500); return; }
+    openSkins(a === "rot" ? "rot" : "");
+  }, true);
   // swap the picture in the game that's open now (skins.js does it; SmallBall may keep the old one until the next game)
   function rotSwap(e) { try { window.postMessage({ sbxSkinSwap: 1, src: e.src, wide: e.wide || "" }, location.origin); } catch (_) {} }
 
@@ -3515,7 +3540,7 @@ const SBX_MOBILE = true;
     let used = null; try { used = JSON.parse(localStorage.getItem(ROT_USED) || "null"); } catch (_) {}
     const st = rotGet();
     if (st.on && used && used.id && Date.now() - (used.at || 0) < 120000) {
-      const park = Number(used.park); let showing = used.id;
+      const park = Number(used.park); let showing = used.id; ROTNOW = { park, id: showing };
       let advT = 0; const advance = (ms) => { clearTimeout(advT); advT = setTimeout(() => rotAdvance(park, showing).catch(() => {}), ms); };
       advance(4000);   // next game here gets a different one (again after ⏭ / ⏮, once you've settled)
       const bar = document.createElement("div"); bar.id = "sbx-rotbar";
@@ -3524,12 +3549,13 @@ const SBX_MOBILE = true;
         bar.innerHTML = `<span class="nm">🔀 ${k ? `<b>${esc(k.name)}</b> by ${esc(k.by || "Classic")}` : "Rotating skin"}</span>` +
           `<button type="button" data-rb="back" title="The skin before this one"${(s.hist[park] || []).filter((x) => x !== showing).length ? "" : " disabled"}>⏮</button><button type="button" data-rb="next" title="Another skin">⏭</button>` +
           `<button type="button" data-rb="yes" title="Add to my 👍 list"${s.yes.includes(showing) ? ' class="on"' : ""}>👍</button><button type="button" data-rb="no" title="Never show this one again">👎</button>` +
-          `<button type="button" data-rb="keep" title="Make it my own skin for this park (this park stops rotating)">📌 Keep</button><button type="button" data-rb="off" title="Turn Rotate off: my own skins come back">⏹ My skins</button>` +
+          `<button type="button" data-rb="keep" title="Make it my own skin for this park (this park stops rotating)">📌 Keep</button><button type="button" data-rb="off" title="Turn Rotate off: my own skins come back">⏹ My skins</button><button type="button" data-rb="set" title="Rotate settings: tags, makers, parks, 👍 list">⚙</button>` +
           (t ? `<span class="m">${esc(t)}</span>` : "");
       };
-      const show = async (k, t) => { clearTimeout(advT); const e = await rotLoad(park, k); showing = k.id; rotSwap(e); paint(t); advance(5000); };
+      const show = async (k, t) => { clearTimeout(advT); const e = await rotLoad(park, k); showing = k.id; ROTNOW = { park, id: showing }; rotSwap(e); paint(t); advance(5000); };
       bar.addEventListener("click", async (ev) => {
         const b = ev.target.closest("[data-rb]"); if (!b || b.disabled) return; const a = b.dataset.rb, s = rotGet();
+        if (a === "set") { openSkins("rot"); return; }
         try {
           await galLoad();
           if (a === "next" || a === "no") {
@@ -3546,7 +3572,7 @@ const SBX_MOBILE = true;
             await skinsPut(all); s.skip = [...new Set(s.skip.concat(park))]; rotSet(s);
             fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: showing }) }).catch(() => {});
             paint(`📌 Kept as your ${PARKS[park] || "park"} skin.`);
-          } else if (a === "off") { s.on = false; rotSet(s); try { localStorage.removeItem(ROT_SKINS); } catch (_) {} const mine = skinsGet()[park]; if (mine) rotSwap(mine); bar.innerHTML = `<span class="nm">🔀 Rotate is off. Your own skins are back${mine ? "" : " from the next game"}.</span>`; }
+          } else if (a === "off") { s.on = false; rotSet(s); try { localStorage.removeItem(ROT_SKINS); } catch (_) {} const mine = skinsGet()[park]; if (mine) rotSwap(mine); bar.innerHTML = `<span class="nm">🔀 Rotate is off. Your own skins are back${mine ? "" : " from the next game"}.</span>`; ROTNOW = null; }
         } catch (err) { paint(err && err.name === "QuotaExceededError" ? "Storage is full." : "Couldn't reach the gallery. Try again."); }
       });
       // under the field: right after the game's stage box, so nothing covers the players
@@ -3558,8 +3584,8 @@ const SBX_MOBILE = true;
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
-  function openSkins() {
-    let ov = document.getElementById("sbx-skins"); if (ov) { ov.remove(); return; }
+  function openSkins(tab) {
+    let ov = document.getElementById("sbx-skins"); if (ov) { ov.remove(); if (!tab) return; }
     ov = document.createElement("div"); ov.id = "sbx-skins"; if (MOBILE || TABLET) ov.className = MOBILE ? "touch phone" : "touch";
     ov.innerHTML = `<div class="win" role="dialog" aria-label="Stadium skins">
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
@@ -3580,7 +3606,8 @@ const SBX_MOBILE = true;
     }));
     paintSkins(ov); paintSets(ov);
     const bo = ov.querySelector("input[data-bonly]"); if (bo) bo.onchange = () => { try { localStorage.setItem(BONLY, bo.checked ? "1" : "0"); } catch (_) {} bonlyApply(); try { bonlyBtn(); } catch (_) {} };
-    if ((MOBILE || TABLET) && !Object.keys(skinsGet()).length) ov.querySelector('[data-skt="gal"]')?.click();   // nothing picked yet: start where the skins are
+    if (tab) ov.querySelector(`[data-skt="${tab}"]`)?.click();
+    else if ((MOBILE || TABLET) && !Object.keys(skinsGet()).length) ov.querySelector('[data-skt="gal"]')?.click();   // nothing picked yet: start where the skins are
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-open-skins]"); if (!b || !on("skinbtn")) return; e.preventDefault(); const m = b.closest("#sbx-modal"); if (m) { const ok = m.querySelector("[data-ok]"); if (ok) ok.click(); else m.remove(); } openSkins(); }, true);
@@ -3909,6 +3936,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.236.0", d: "Dec 16", k: "small", items: ["🏟 <b>Skins from the game page:</b> Game Center's left wing has a 🏟 Park skin box (what's on this park now, 🔀 Rotate, and ⏮ ⏭ 👍 👎 📌 while Rotate is on), and the bar under the game has a 🏟 Skins button. The 🔀 bar under the field has ⚙ for Rotate settings."], mob: [] },
     { v: "1.235.0", d: "Dec 16", k: "big", items: ["🔀 <b>Rotate skins:</b> a different Gallery skin at each game. 🏟 Skins → 🔀 Rotate: pick tags (Modern, Vintage, Crazy…), makers (just TRD, say) and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎 (never again), 📌 Keep (makes it your own skin there) and ⏹ My skins. Your own skins stay saved. <button type=\"button\" data-open-skins>🏟 Open Skins</button>", "🖼 The Gallery loads small thumbnails now, so it opens much faster, and shows each skin's 🏷 tags."] },
     { v: "1.234.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier, part two:</b> box scores now live in your browser’s own database, so the kit remembers about 10,000 games instead of 1,500 and doesn’t unpack them on every page. The kit also tidies the page once per screen refresh instead of after every little change, and its page-only timers rest while the tab is hidden."] },
     { v: "1.233.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier all over:</b> your 📋 Master Team List and 🎟 Ticket inventory show what you saw last straight away, then update three clubs at a time. Box scores load three at a time too, so 🔥🧊 hot and cold, ⭐ player of the game, pitching and the stat tabs fill in about three times faster, and parts of the kit that need the same club now share one read."] },
@@ -7568,7 +7596,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut .rv-last{flex:none;font-weight:800}.sbx-gut .rv-last.w{color:#4ade80}.sbx-gut .rv-last.l{color:#f87171}
 .sbx-ad.ad-forum{background:linear-gradient(135deg,#0e7490,#164e63 75%),#164e63}.sbx-ad.ad-forum .ad-s b{color:#fde68a}
 .sbx-ad.ad-dc{background:linear-gradient(135deg,#5865f2,#1e1b4b 75%),#1e1b4b}.sbx-ad.ad-dc .ad-s b{color:#fde68a}
-.sbx-dash .box.wp.fitc{flex:0 1 auto!important}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+.sbx-dash .box.wp.fitc{flex:0 1 auto!important}
+.sbx-gut .skw h4{margin:0 0 4px}.sbx-gut .skw .skw-n{font-size:12.5px;line-height:1.3;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .skw .skw-n small{opacity:.75}
+.sbx-gut .skw .skw-b{display:flex;flex-wrap:wrap;gap:4px}.sbx-gut .skw .skw-b button{all:unset;cursor:pointer;padding:4px 8px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 12px/1.1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b}
+.sbx-gut .skw .skw-b button:hover{background:#1e293b}.sbx-gut .skw .skw-b button.on{background:#166534;box-shadow:inset 0 0 0 1px #22c55e}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
 .sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
@@ -8848,7 +8879,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         w.dataset.avail = String(avail); w.dataset.side = k; w.dataset.h0 = String(H0);
         // a short wing keeps the panel first: the ad goes when there's no room for it, then the toolbar shrinks to icons
         const room = height / sc;
-        const gcBody = k === "l" ? WING_PANES.gm().replace('class="box', 'class="box wp') + wingTools(true).replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`)
+        const gcBody = k === "l" ? WING_PANES.gm().replace('class="box', 'class="box wp') + (room >= 430 && on("skinbtn") ? skinWingHtml() : "") + wingTools(true).replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`)
           : `<div class="gc-split${chatOn() || on("cchat") ? "" : " one"}">${WING_PANES.gs().replace('class="box', 'class="box wp')}${chatOn() || on("cchat") ? WING_PANES.ch() : ""}</div>`;
         const h = head + (GCW ? gcBody : wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "")) + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
         if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; gcPaint(); }

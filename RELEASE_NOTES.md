@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.235.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.235.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.235.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.235.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.236.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.236.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.236.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.236.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.96 |
@@ -23,6 +23,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ✉️ **Messages in the SB Alerts app:** a ✉️ Messages card (folded until a new message comes in) shows your latest chats and unread count, and the inbox opens right inside the app (← SB Alerts to go back). A new-message phone alert now opens it there too (Tournament Central 3.92).
 - 🧰 **The Club Kit in every Morning Round-Up** (Tournament Central 3.91): each morning's paper carries a 🔦 **Feature Spotlight**, a short newspaper article on one big feature (Diamond in the Sky, the state of SmallBall from the Active Owners page, the Honor List, the SBSN Community Channel…), and a 🏋️ **Trainer Tip** (the Gains & Loss Factory first). Big features come first, one of each a day, no repeats until each list has had its turn. The lists are on the website (club-kit/tips.json), so new ones need no script change.
 - ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
+
+## December 16, 2026 (Club Kit 1.236.0)
+- 🏟 Skins from the game page: a 🏟 Park skin box in Game Center's left wing (what's on now, 🔀 Rotate, ⏮ ⏭ 👍 👎 📌), a 🏟 Skins button on the bar under the game, and ⚙ on the 🔀 bar for Rotate settings.
 
 ## December 16, 2026 (Club Kit 1.235.0)
 - 🔀 Rotate skins: a different Gallery skin at each game (🏟 Skins → 🔀 Rotate). Pick tags, makers and parks, or swipe 👍/👎 through the Gallery to build your own list. In a game, a bar under the field has ⏮ Back, ⏭ Next, 👍, 👎, 📌 Keep and ⏹ My skins. Your own skins stay saved.
