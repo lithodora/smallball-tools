@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **SmallBall Health looks like a ballpark** (website, Active Owners page): each goal phase is a base with a runner showing how far along we are, SmallBall players jog in the outfield, the score sits on an old-time scoreboard, games a day is a line score, and finished goals get a big green ✓ DONE.
 
 ## December 16, 2026 (Club Kit 1.228.0 · Tournament Central 3.90)
 - 🏦 **Donate to the Prize Vault right from your Ticket inventory** (Club Kit 1.228.0): a gold reminder at the top of 🎟 Ticket inventory; press 🏦 Donate a ticket, tap the ticket, confirm. ✕ hides it.

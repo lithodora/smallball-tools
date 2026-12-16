@@ -85,6 +85,59 @@ details summary{cursor:pointer;font-weight:700;font-size:17px}
 details li{margin:4px 0}
 footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}footer a{margin:0 6px}
 @media (max-width:720px){.health{grid-template-columns:1fr}}
+/* 🩺 Health as a ballpark (Dec 16, Slip: "more SmallBall, less corporate dashboard", sprites running around) */
+.park{display:grid;grid-template-columns:250px 1fr;gap:14px;background:radial-gradient(120% 90% at 50% 0,#21407a 0,#132650 55%,#0c1a36 100%);border:1px solid var(--edge);border-radius:18px;padding:14px;position:relative;overflow:hidden}
+.park:before{content:"";position:absolute;inset:0 0 auto;height:70px;background:radial-gradient(40px 26px at 12% 0,rgba(255,244,200,.35),transparent),radial-gradient(40px 26px at 88% 0,rgba(255,244,200,.35),transparent);pointer-events:none}
+.board{align-self:center;background:#101511;border:4px solid #2f3b31;border-radius:12px;box-shadow:inset 0 0 0 2px #000,0 6px 0 #070b08;padding:12px 10px 10px;text-align:center;position:relative;z-index:1}
+.board .lbl{font:400 15px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2.5px;color:#e9dfc6}
+.board .big{font:400 112px/.9 "Bebas Neue",Impact,sans-serif;color:#ffc23d;text-shadow:0 0 10px rgba(255,170,30,.85),0 0 28px rgba(255,140,0,.45);margin:6px 0 2px;background:radial-gradient(circle,rgba(255,194,61,.09) 1.2px,transparent 1.6px) 0 0/7px 7px}
+.board .big small{font-size:.32em;vertical-align:.95em;margin-left:2px}
+.board .ph1{font:400 21px/1.1 "Alfa Slab One",Georgia,serif;color:#fff;margin-top:4px}
+.board .w{display:inline-block;margin-top:7px;font:700 12px Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#101511;background:#ffc23d;border-radius:4px;padding:2px 8px}
+.board .s{color:#b9c2b4;font-size:13px;margin-top:7px}
+.field{position:relative;z-index:1;min-width:0}
+.field svg{width:100%;height:auto;display:block;max-height:360px}
+.field .bn{font:700 13px Barlow,sans-serif;fill:#fff;paint-order:stroke;stroke:#0c1a36;stroke-width:4px;stroke-linejoin:round}
+.field .bp{font:400 15px "Bebas Neue",Impact,sans-serif;letter-spacing:1px;paint-order:stroke;stroke:#0c1a36;stroke-width:4px}
+.field .base{cursor:pointer}.field .base:focus{outline:none}.field .base:focus rect,.field .base:hover rect{stroke:#ffc23d}
+@keyframes lit{50%{opacity:.35}}.field .now{animation:lit 1.4s ease-in-out infinite}
+@keyframes bat{to{background-position-x:-2520px}}
+.batter{position:absolute;width:42px;height:38px;background:url(../sky/anim/6232.png) 0 0;animation:bat 6s steps(60) infinite;image-rendering:pixelated;transform:scale(1.6);transform-origin:50% 100%;pointer-events:none}
+.sb-lines{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;grid-column:1/-1;position:relative;z-index:1}
+.plate{background:#1c4630;border:3px solid #24573c;border-radius:8px;padding:8px 10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.plate b{display:inline-block;font:400 30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;color:#fff;background:#10281b;border-radius:4px;padding:3px 7px 1px;box-shadow:inset 0 2px 0 rgba(0,0,0,.4)}
+.plate span{display:block;color:#e9dfc6;font:600 12px/1.25 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.6px;margin-top:6px}
+.plate i{display:block;font-style:normal;color:#ffd970;font-size:12px;font-weight:700;margin-top:2px}
+.plate i.dn{color:#ff9f9f}
+.linescore{grid-column:1/-1;position:relative;z-index:1;background:#1c4630;border:3px solid #24573c;border-radius:8px;padding:8px 10px;overflow-x:auto}
+.linescore table{border-collapse:separate;border-spacing:3px;margin:0 auto}
+.linescore th{font:400 13px "Bebas Neue",Impact,sans-serif;letter-spacing:1px;color:#e9dfc6;font-weight:400;padding:0 2px;white-space:nowrap}
+.linescore th.rh{text-align:left;padding-right:8px}
+.linescore td{font:400 22px/1 "Bebas Neue",Impact,sans-serif;color:#fff;background:#10281b;border-radius:3px;padding:4px 6px 2px;text-align:center;min-width:38px}
+.linescore td.today{color:#ffc23d;box-shadow:0 0 0 2px #ffc23d inset}
+.linescore td.tot{background:#2b1a07;color:#ffc23d}
+.linescore .cap{font:700 12px Barlow,sans-serif;color:#e9dfc6;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+/* goals as base hits */
+.bases-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.bases-row .ph{position:relative;padding-left:40px}
+.bases-row .ph:before{content:"";position:absolute;left:12px;top:13px;width:15px;height:15px;transform:rotate(45deg);background:#22345c;border:2px solid #56627d;border-radius:2px}
+.bases-row .ph.done:before{background:#fff;border-color:#fff}
+.bases-row .ph.cur:before{background:#ffc23d;border-color:#ffc23d;box-shadow:0 0 10px #ffc23d}
+.goals2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.card{position:relative;background:#f4ebd9;color:#1d2a44;border-radius:10px;padding:10px 12px 11px;box-shadow:0 3px 0 #c9b58c,0 8px 16px rgba(0,0,0,.25);border:2px solid #fff8ea;overflow:hidden}
+.card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:400 16px/1.2 "Alfa Slab One",Georgia,serif}
+.card .t em{font:400 22px/1 "Bebas Neue",Impact,sans-serif;font-style:normal;color:#c8102e;white-space:nowrap;letter-spacing:.5px}
+.card p{margin:3px 0 0;color:#5a6477;font-size:13px}
+.path{position:relative;height:20px;margin:10px 4px 6px 4px;background:#c89b62;border-radius:10px;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.path .chalk{position:absolute;left:8px;right:8px;top:9px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px);opacity:.75}
+.path .run{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,rgba(200,16,46,.15),rgba(200,16,46,.55))}
+.path .ball{position:absolute;top:-3px;width:26px;height:26px;margin-left:-13px;font-size:20px;line-height:26px;text-align:center;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.path .bag{position:absolute;right:-4px;top:1px;width:18px;height:18px;transform:rotate(45deg);background:#fff;border:2px solid #b08a57;border-radius:2px}
+.card .left{font:700 12px Barlow,sans-serif;color:#8a6a3c;text-transform:uppercase;letter-spacing:.6px}
+.card.safe{background:#eef7ea}
+.done{display:inline-block;font:400 30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#fff;background:#16a34a;border-radius:6px;padding:4px 14px 2px;box-shadow:0 3px 0 #0f7a36}
+@media (max-width:720px){.park{grid-template-columns:1fr}.board .big{font-size:92px}.sb-lines{grid-template-columns:repeat(2,1fr)}.plate b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.batter,.field .now{animation:none}}
 .pmto{text-decoration:none;font-size:13px;opacity:.75}.pmto:hover{opacity:1}
 </style><script src="../assets/sitebar.js" defer></script></head><body><div class="wrap">
 <header><h1>👥 Active Owners</h1><p>Everyone who started a SmallBall game this season, with all their clubs, ProLeague spots, tournaments, leagues and trophies. Up top: how SmallBall is doing, and the goals we can hit together.</p></header>
@@ -156,27 +209,59 @@ function phaseProgress(cfg,val){
 function phases(){var H=D.health||{};if(GCFG&&H.val)return phaseProgress(GCFG,H.val);if(H.phases)return{phases:H.phases,phase:H.phase||0,score:H.score};return phaseProgress({goals:H.goals||[]},H.val||{})}
 
 function health(){
-  var H=D.health||{},PP=phases(),s=PP.score==null?0:PP.score,C=2*Math.PI*70,col=s>=65?'#34d399':s>=45?'#f2b705':'#ff8a8a';
+  var H=D.health||{},PP=phases(),s=PP.score==null?0:PP.score;
   var cur=PP.phases[PP.phase]||{name:'',goals:[]},sel=PSEL==null?PP.phase:PSEL,show=PP.phases[sel]||cur;
-  var ring='<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#22345c" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*s/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 85 85)"/><text x="85" y="98" text-anchor="middle" fill="#f4ebd9" font-family="Bebas Neue,Impact,sans-serif" font-size="48">'+(PP.score==null?'–':s)+'</text></svg><div class="w">'+esc(cur.name||word(s))+'</div><div class="s">SmallBall Health: '+s+'% of this phase done</div></div>';
-  var vs=H.prevPerDay?(' <i'+(H.perDay>=H.prevPerDay?'>▲':' style="color:#ff8a8a">▼')+' '+num(H.prevPerDay)+' last season</i>'):'';
-  var L14=(H.last14||[]).filter(function(x){return !D.opened_at||x[0]>=String(D.opened_at).slice(0,10)});var max=Math.max.apply(null,L14.map(function(x){return x[1]}).concat([1]));
-  var spark='<div class="spark">'+L14.map(function(x,i,a){return'<div class="'+(i===a.length-1?'today':'')+'" style="height:'+Math.max(3,Math.round(100*x[1]/max))+'%" title="'+esc(x[0])+': '+num(x[1])+' games"></div>'}).join('')+'</div>';
-  var t=function(b,s,extra){return'<div class="tile"><b>'+b+'</b><span>'+s+'</span>'+(extra||'')+'</div>'};
-  var tiles='<div class="tiles">'+
-    t(num(H.owners),'active owners','<br><i>'+num(H.ownersBack)+' old-timers · '+num(H.ownersNew)+' new</i>')+
-    t(num(H.awake),'clubs awake','<br><i>'+num(H.ownersAll)+' owners</i>')+
-    t(num(H.fresh),'new clubs since the relaunch',H.fresh7?'<br><i>+'+num(H.fresh7)+' this week</i>':'')+
-    t(num(H.legAwake),'old clubs woken up',H.woke7?'<br><i>+'+num(H.woke7)+' this week</i>':'')+
-    t(num(H.legAsleep),'old clubs still asleep','<br><i>from 2000 to 2019</i>')+
-    t(num(H.active24!=null?H.active24:act24()),'owners started a game in the last 24 h','<br><i>'+num(H.active7!=null?H.active7:act7())+' this week</i>')+
-    t(num(H.perDay),'games a day this season',vs)+
-    t(num(H.plTeams)+' / '+num(H.plCap),'ProLeague seats filled')+
-    '<div class="tile" style="grid-column:span 2"><span>Games a day this season</span>'+spark+'</div></div>';
-  var bar='<div class="phases">'+PP.phases.map(function(p,i){return'<button type="button" class="ph'+(p.done?' done':'')+(i===PP.phase?' cur':'')+(i===sel?' sel':'')+'" data-ph="'+i+'"><b>'+esc(p.name)+'</b><span>'+(p.done?'✅ Done':i===PP.phase?'Now · '+p.pct+'%':i<PP.phase?p.pct+'%':'🔒 Up next')+'</span><div class="bar"><div style="width:'+p.pct+'%"></div></div></button>'}).join('')+'</div>';
-  var goals='<div class="goals">'+(show.goals||[]).map(function(g){return'<div class="goal"><div class="t"><span>'+esc(g.icon||'🎯')+' '+esc(g.name)+'</span><em>'+num(g.now)+' / '+num(g.target)+(/pct$/.test(g.key)?'%':'')+'</em></div><div class="bar"><div style="width:'+(g.pct||0)+'%"></div></div><p>'+esc(g.what)+'</p></div>'}).join('')+'</div>';
+  // the scoreboard
+  var board='<div class="board"><div class="lbl">SmallBall Health</div><div class="big">'+(PP.score==null?'–':s)+'<small>%</small></div><div class="ph1">'+esc(cur.name||'Goals')+'</div><div class="w">'+esc(word(s))+'</div><div class="s">'+s+'% of this phase done. Finish it and the runner takes the next base.</div></div>';
+  // the diamond: each phase is a base, the runner shows how far along we are
+  var B=[[230,290],[350,180],[230,70],[110,180],[230,290]],P=PP.phases.slice(0,4),done=PP.phase+(P[PP.phase]&&P[PP.phase].done?1:s/100);
+  done=Math.max(0,Math.min(P.length,done));var seg=Math.min(3,Math.floor(done)),f=done-seg;if(done>=P.length){seg=P.length-1;f=1}
+  var rx=B[seg][0]+(B[seg+1][0]-B[seg][0])*f,ry=B[seg][1]+(B[seg+1][1]-B[seg][1])*f,trail=B.slice(0,seg+1).concat([[rx,ry]]).map(function(p){return p.join(',')}).join(' ');
+  var lab=[[0,0,''],[388,188,'start'],[230,110,'middle'],[72,188,'end'],[300,312,'start']];
+  var bases=P.map(function(p,i){var b=B[i+1],L=lab[i+1],isNow=i===PP.phase&&!p.done,col=p.done?'#fff':isNow?'#ffc23d':'#8792aa';
+    var shape=i===3?'<path d="M'+(b[0]-11)+' '+(b[1]-7)+'h22v8l-11 9l-11-9z" fill="'+(p.done?'#fff':'#e8e2d2')+'" stroke="#0c1a36" stroke-width="2"/>':'<rect x="'+(b[0]-10)+'" y="'+(b[1]-10)+'" width="20" height="20" rx="2" transform="rotate(45 '+b[0]+' '+b[1]+')" fill="'+(p.done?'#fff':isNow?'#ffc23d':'#e8e2d2')+'" stroke="#0c1a36" stroke-width="2"'+(isNow?' class="now"':'')+'/>';
+    return'<g class="base" data-ph="'+i+'" tabindex="0" role="button" aria-label="'+esc(p.name)+'">'+shape+'<text class="bn" x="'+L[0]+'" y="'+L[1]+'" text-anchor="'+L[2]+'">'+esc(p.name.replace(/^Phase \d+\s*·\s*/,''))+'</text><text class="bp" x="'+L[0]+'" y="'+(L[1]+17)+'" text-anchor="'+L[2]+'" fill="'+col+'">'+(p.done?'✓ DONE':isNow?p.pct+'% THERE':'UP NEXT')+'</text></g>'}).join('');
+  var seed=Math.floor(Date.now()/864e5);function rnd(i){var x=Math.sin(seed*99+i*7.7)*1e4;return x-Math.floor(x)}
+  function guy(id,pose,x,y,sz,hat,uni,flip,extra){ // a SmallBall sprite (from SmallBall itself), a drawn stand-in until it loads
+    var hue=Math.round((hat>>4)*22.5),uh=Math.round((uni>>4)*22.5),fl=flip?' transform="translate('+(2*x)+' 0) scale(-1 1)"':'';
+    return'<g'+fl+'><g class="fig"><line x1="'+(x-3)+'" y1="'+(y-8)+'" x2="'+(x-6)+'" y2="'+y+'" stroke="#20283a" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-25 '+x+' '+(y-9)+';25 '+x+' '+(y-9)+';-25 '+x+' '+(y-9)+'" dur=".45s" repeatCount="indefinite"/></line><line x1="'+(x+3)+'" y1="'+(y-8)+'" x2="'+(x+6)+'" y2="'+y+'" stroke="#20283a" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="25 '+x+' '+(y-9)+';-25 '+x+' '+(y-9)+';25 '+x+' '+(y-9)+'" dur=".45s" repeatCount="indefinite"/></line><rect x="'+(x-7)+'" y="'+(y-21)+'" width="14" height="14" rx="4" fill="hsl('+uh+',45%,88%)" stroke="hsl('+uh+',60%,35%)" stroke-width="2"/><circle cx="'+x+'" cy="'+(y-26)+'" r="6" fill="#f0c49c"/><path d="M'+(x-7)+' '+(y-27)+'a7 6 0 0 1 14 0h4v2h-18z" fill="hsl('+hue+',70%,45%)"/></g>'+
+      '<image href="https://play.smallball.com/sprite/'+pose+'.png?hat='+hat+'&amp;uni='+uni+'&amp;skin='+(id%4)+'&amp;z=2" x="'+(x-sz/2)+'" y="'+(y-sz+4)+'" width="'+sz+'" height="'+sz+'" style="image-rendering:pixelated" onerror="this.remove()" onload="var f=this.previousElementSibling;if(f&amp;&amp;f.classList.contains(\'fig\'))f.remove()"/>'+(extra||'')+'</g>'}
+  function jog(id,x1,y1,x2,y2,dur){ // a fielder running back and forth
+    var h=Math.floor(rnd(id)*256),u=Math.floor(rnd(id+50)*256),R=x2<x1;
+    return'<g transform="translate('+x1+' '+y1+')"><g><animateMotion dur="'+dur+'s" repeatCount="indefinite" path="M0 0L'+(x2-x1)+' '+(y2-y1)+'L0 0"/><g><animateTransform attributeName="transform" type="scale" values="'+(R?'-1 1;1 1':'1 1;-1 1')+'" keyTimes="0;.5" dur="'+dur+'s" calcMode="discrete" repeatCount="indefinite"/>'+guy(id,'sprint',0,0,40,h,u,false)+'</g></g></g>'}
+  var runFlip=seg===1||seg===2;
+  var field='<div class="field"><svg viewBox="-80 0 620 330" role="img" aria-label="The bases: each phase is a base, the runner shows how far along SmallBall is">'+
+    '<defs><pattern id="mow" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#2f7d3c"/><rect width="12" height="24" fill="#348a42"/></pattern><radialGradient id="glow"><stop offset="0" stop-color="#ffc23d" stop-opacity=".7"/><stop offset="1" stop-color="#ffc23d" stop-opacity="0"/></radialGradient></defs>'+
+    '<path d="M230 318 L10 98 A315 315 0 0 1 450 98 Z" fill="url(#mow)"/><path d="M10 98 A315 315 0 0 1 450 98" fill="none" stroke="#a87a4b" stroke-width="12"/><path d="M10 98 A315 315 0 0 1 450 98" fill="none" stroke="#1f5130" stroke-width="3" transform="translate(0 -7)"/>'+
+    '<polygon points="230,318 380,180 230,42 80,180" fill="#c08a58"/><polygon points="230,276 326,182 230,88 134,182" fill="url(#mow)"/><circle cx="230" cy="182" r="15" fill="#c08a58"/><rect x="223" y="179" width="14" height="4" fill="#fff"/>'+
+    '<line x1="230" y1="290" x2="10" y2="70" stroke="#fff" stroke-width="2" opacity=".6"/><line x1="230" y1="290" x2="450" y2="70" stroke="#fff" stroke-width="2" opacity=".6"/>'+
+    '<polyline points="'+trail+'" fill="none" stroke="#ffc23d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+
+    bases+
+    jog(1,60,92,120,62,5.5)+jog(2,195,28,265,28,6.5)+jog(3,400,92,340,62,5)+
+    '<g transform="translate(230 186)">'+guy(4,'windup',0,0,40,Math.floor(rnd(9)*256),Math.floor(rnd(10)*256),false)+'</g>'+
+    '<svg x="150" y="236" width="68" height="62" viewBox="0 0 42 38" overflow="hidden"><image href="../sky/anim/6232.png" width="2520" height="38" style="image-rendering:pixelated"><animate attributeName="x" calcMode="discrete" dur="6s" repeatCount="indefinite" values="'+Array.apply(null,{length:60}).map(function(_,i){return-42*i}).join(';')+'"/></image></svg>'+
+    '<circle cx="'+rx.toFixed(1)+'" cy="'+(ry-10).toFixed(1)+'" r="30" fill="url(#glow)"/>'+
+    '<g transform="translate('+rx.toFixed(1)+' '+ry.toFixed(1)+')"><g>'+guy(5,'sprint',0,0,46,Math.floor(rnd(11)*256),Math.floor(rnd(12)*256),runFlip)+'<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur=".5s" repeatCount="indefinite"/></g></g>'+
+    '</svg></div>';
+  // the scoreboard plates
+  var p=function(b,s,extra,cls){return'<div class="plate"><b>'+b+'</b><span>'+s+'</span>'+(extra?'<i'+(cls?' class="'+cls+'"':'')+'>'+extra+'</i>':'')+'</div>'};
+  var plates='<div class="sb-lines">'+
+    p(num(H.owners),'Active owners',num(H.ownersBack)+' old-timers · '+num(H.ownersNew)+' new')+
+    p(num(H.active24!=null?H.active24:act24()),'Started a game in 24 h',num(H.active7!=null?H.active7:act7())+' this week')+
+    p(num(H.awake),'Clubs awake',num(H.ownersAll)+' owners')+
+    p(num(H.fresh),'New clubs since the relaunch',H.fresh7?'+'+num(H.fresh7)+' this week':'')+
+    p(num(H.legAwake),'Old clubs woken up',H.woke7?'+'+num(H.woke7)+' this week':'')+
+    p(num(H.legAsleep),'Old clubs still asleep','from 2000 to 2019')+
+    p(num(H.plTeams)+'/'+num(H.plCap),'ProLeague seats filled',H.plCap?num(H.plCap-H.plTeams)+' open':'')+
+    p(num(H.perDay),'Games a day this season',H.prevPerDay?(H.perDay>=H.prevPerDay?'▲ ':'▼ ')+num(H.prevPerDay)+' last season':'',H.prevPerDay&&H.perDay<H.prevPerDay?'dn':'')+'</div>';
+  var L=(H.last14||[]).filter(function(x){return !D.opened_at||x[0]>=String(D.opened_at).slice(0,10)}).slice(-10);
+  var dn=function(d){var t=new Date(d+'T12:00:00Z');return t.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'}).slice(0,2)+' '+t.getUTCDate()};
+  var ls=L.length?'<div class="linescore"><div class="cap">⚾ Games a day, line score</div><table><tr><th></th>'+L.map(function(x,i,a){return'<th>'+(i===a.length-1?'TODAY':dn(x[0]))+'</th>'}).join('')+'<th>AVG</th>'+(H.prevPerDay?'<th>LAST SZN</th>':'')+'</tr><tr><th class="rh">GAMES</th>'+L.map(function(x,i,a){return'<td class="'+(i===a.length-1?'today':'')+'">'+num(x[1])+'</td>'}).join('')+'<td class="tot">'+num(H.perDay)+'</td>'+(H.prevPerDay?'<td class="tot">'+num(H.prevPerDay)+'</td>':'')+'</tr></table></div>':'';
+  var bar='<div class="phases bases-row">'+PP.phases.map(function(p,i){return'<button type="button" class="ph'+(p.done?' done':'')+(i===PP.phase?' cur':'')+(i===sel?' sel':'')+'" data-ph="'+i+'"><b>'+esc(p.name)+'</b><span>'+(p.done?'✅ Done':i===PP.phase?'Rounding it · '+p.pct+'%':i<PP.phase?p.pct+'%':'🔒 Up next')+'</span><div class="bar"><div style="width:'+p.pct+'%"></div></div></button>'}).join('')+'</div>';
+  var goals='<div class="goals2">'+(show.goals||[]).map(function(g){var pc=g.pct||0,sfx=/pct$/.test(g.key)?'%':'',left=g.target!=null&&g.now!=null?Math.max(0,g.target-g.now):null;
+    return'<div class="card'+(pc>=100?' safe':'')+'"><div class="t"><span>'+esc(g.icon||'🎯')+' '+esc(g.name)+'</span><em>'+num(g.now)+' / '+num(g.target)+sfx+'</em></div><div class="path"><div class="chalk"></div><div class="run" style="width:'+pc+'%"></div><div class="bag"></div><div class="ball" style="left:'+Math.min(96,Math.max(4,pc))+'%">⚾</div></div><div class="left">'+(pc>=100?'<span class="done">✓ DONE</span>':left!=null?num(left)+sfx+' to go':'')+'</div><p>'+esc(g.what)+'</p></div>'}).join('')+'</div>';
   var th=thoughts(H);
-  document.getElementById('health').innerHTML='<div class="health">'+ring+'<div>'+tiles+'</div></div><h3 style="margin:18px 0 0;font-size:19px">🎯 Community goals</h3>'+bar+(show.note?'<p class="phnote">'+esc(show.name)+': '+esc(show.note)+'</p>':'')+goals+(th.length?'<h3 style="margin:18px 0 0;font-size:19px">💭 What the numbers say</h3><ul class="thoughts">'+th.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>':'');
+  document.getElementById('health').innerHTML='<div class="park">'+board+field+plates+ls+'</div><h3 style="margin:20px 0 0;font-size:19px">🎯 Community goals: run the bases together</h3>'+bar+(show.note?'<p class="phnote">'+esc(show.name)+': '+esc(show.note)+'</p>':'')+goals+(th.length?'<h3 style="margin:18px 0 0;font-size:19px">💭 From the press box</h3><ul class="thoughts">'+th.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>':'');
 }
 function thoughts(H){
   var out=[],O=D.owners||[];
@@ -262,7 +347,7 @@ document.getElementById('app').addEventListener('click',function(e){
   var h=e.target.closest('th[data-s]');if(h){var k=h.getAttribute('data-s');if(SORT===k)DESC=!DESC;else{SORT=k;DESC=k!=='n'}render();return}
   if(e.target.closest('a'))return;
   var r=e.target.closest('tr.row');if(!r)return;var k2=r.getAttribute('data-k');OPEN[k2]=!OPEN[k2];render()});
-document.getElementById('health').addEventListener('click',function(e){var b=e.target.closest('button[data-ph]');if(!b)return;PSEL=+b.getAttribute('data-ph');health()});
+document.getElementById('health').addEventListener('click',function(e){var b=e.target.closest('[data-ph]');if(!b)return;PSEL=+b.getAttribute('data-ph');health()});
 document.getElementById('q').addEventListener('input',render);
 (function(){var m=location.search.match(/[?&]q=([^&]+)/);if(m)document.getElementById('q').value=decodeURIComponent(m[1])})();
 function loadGoals(){fetch(BOT+'/owners/goals',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(g){if(g&&g.cfg&&g.cfg.phases){GCFG=g.cfg;if(D)health()}}).catch(function(){})}
