@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.233.0";   // filled in by the build
+  const KIT_VERSION = "1.234.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -56,6 +56,10 @@
   const TIER_COLORS = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"];
   const tierColor = (n) => TIER_COLORS[Math.max(0, Math.min(10, n | 0))];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // ⚡ Snappy (Dec 16): a timer that only tidies the page rests while the tab is hidden and runs once as soon as it's back.
+  const VISF = [];
+  const everyVis = (fn, ms) => { VISF.push(fn); return setInterval(() => { if (!document.hidden) fn(); }, ms); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) for (const f of VISF) { try { f(); } catch (_) {} } });
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
@@ -3421,6 +3425,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.234.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier, part two:</b> box scores now live in your browser’s own database, so the kit remembers about 10,000 games instead of 1,500 and doesn’t unpack them on every page. The kit also tidies the page once per screen refresh instead of after every little change, and its page-only timers rest while the tab is hidden."] },
     { v: "1.233.0", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier all over:</b> your 📋 Master Team List and 🎟 Ticket inventory show what you saw last straight away, then update three clubs at a time. Box scores load three at a time too, so 🔥🧊 hot and cold, ⭐ player of the game, pitching and the stat tabs fill in about three times faster, and parts of the kit that need the same club now share one read."] },
     { v: "1.232.4", d: "Dec 16", k: "small", items: ["⚡ <b>Snappier club cards:</b> your club cards show straight away with what you saw last, then update in place. Clubs load three at a time, and after the first read only your newest games are fetched, so ↻ Refresh takes a few seconds instead of a long wait."] },
     { v: "1.232.3", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List:</b> a club that just got SmallBall’s Deluxe Trainer shows as DT within 15 minutes (it used to wait a day). ↻ Refresh checks right away."] },
@@ -4976,7 +4981,7 @@
     if (b.nextElementSibling !== c) c.before(b);
     const t = off ? "📇 Show player card ▾" : "🙈 Hide player card"; if (b.textContent !== t) { b.textContent = t; b.title = off ? "Show SmallBall's big player card again" : "Fold away SmallBall's big player card (the scoreboard above shows the same man)"; }
   }
-  setInterval(() => { try { stPcardTgl(); } catch (_) {} }, 700);
+  everyVis(() => { try { stPcardTgl(); } catch (_) {} }, 700);
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top0) { document.documentElement.classList.remove("sbx-nobigx"); if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
@@ -5711,7 +5716,7 @@
     if (!AT.sess || String(AT.sess.team) !== String(team)) AT.sess = { team, at: info.at, base: info.base };
     atWrapUp(AT.sess.team);
   }
-  setInterval(() => { try { if (document.documentElement.classList.contains("dt-open") || document.getElementById("sbx-dtbar")) dtBar(); } catch (_) {} }, 700);
+  everyVis(() => { try { if (document.documentElement.classList.contains("dt-open") || document.getElementById("sbx-dtbar")) dtBar(); } catch (_) {} }, 700);
   async function atWrapUp(team) {
     const ov = sbxModal("✅ Training wrap-up", '<div class="muted">Reading your club…</div>', true);
     let d; try { d = await profileOf(team, 0); } catch (_) { d = PROF[team] && PROF[team].data; }
@@ -10010,7 +10015,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (b && b.textContent !== txt) { b.textContent = txt; b.title = locked ? `Box score unlocks when this game's report airs (${etWhen(u - SKEW)})` : `Box score for game ${gid}`; }
     }
   }
-  setInterval(bs_listTick, 1000);
+  everyVis(() => { try { bs_listTick(); } catch (_) {} }, 1000);
   // Desktop notifications need the browser's permission: ask once when you turn the option on.
   if (on("boxnote") && typeof Notification !== "undefined" && Notification.permission === "default") {
     const ask = () => { document.removeEventListener("click", ask, true); try { Notification.requestPermission(); } catch (_) {} };
@@ -10201,8 +10206,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       });
     }
   }
-  setInterval(() => { try { if (on("gstars")) gameStars(); else { document.querySelectorAll(".sbx-gst,.sbx-gsr").forEach((x) => x.remove()); document.querySelectorAll(".sbx-gst-h").forEach((x) => x.classList.remove("sbx-gst-h")); } } catch (_) {} }, 1500);
-  setInterval(() => { try { if (on("ptags")) pitchDeco(); else document.querySelectorAll(".sbx-pcw").forEach((x) => x.remove()); } catch (_) {} }, 1500);
+  everyVis(() => { try { if (on("gstars")) gameStars(); else { document.querySelectorAll(".sbx-gst,.sbx-gsr").forEach((x) => x.remove()); document.querySelectorAll(".sbx-gst-h").forEach((x) => x.classList.remove("sbx-gst-h")); } } catch (_) {} }, 1500);
+  everyVis(() => { try { if (on("ptags")) pitchDeco(); else document.querySelectorAll(".sbx-pcw").forEach((x) => x.remove()); } catch (_) {} }, 1500);
   document.addEventListener("click", (e) => {
     const ch = e.target.closest && e.target.closest(".sbx-cdh"); if (!ch) return;
     e.preventDefault(); e.stopPropagation(); HIDE_REV.add(Number(ch.dataset.game)); hideTick();
@@ -10894,12 +10899,53 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Box scores, cached per game. For every club: each player's line (AB, H, 2B, 3B, HR, BB, K, IP) and
   // the runs. For YOUR clubs only: each man's skills as the game had them, which shows when you trained.
   // Other clubs' skills are never stored: they're their owners' business.
-  const BOX_KEY = "sbx-box-v2", BOX_MAX = 1500;
+  const BOX_KEY = "sbx-box-v2", BOX_MAX = 1500, BOXDB_MAX = 10000;
   try { localStorage.removeItem("sbx-box-v1"); } catch (_) {}
-  let BOX = {}; try { BOX = JSON.parse(localStorage.getItem(BOX_KEY) || "{}"); } catch (_) {}
-  let boxDirty = 0;
-  const boxSave = (force) => {
-    if (!force && ++boxDirty % 25) return;
+  // ⚡ Snappy (Dec 16): box scores now live in the browser's own database (IndexedDB, on SmallBall's site like before),
+  // which holds up to 10,000 games instead of 1,500 and isn't unpacked on every page load. A page loads only the games it
+  // needs. The old copy in localStorage moves across once and is then removed (that also frees room SmallBall shares).
+  // If the database can't open (some private windows), the kit keeps the old localStorage way.
+  let BOX = {}, boxLS = null; try { boxLS = localStorage.getItem(BOX_KEY); if (boxLS) BOX = JSON.parse(boxLS) || {}; } catch (_) {}
+  const BOXW = new Map(); let boxT = 0, boxPruned = 0;
+  const BOXDB = new Promise((res) => {
+    try {
+      if (typeof indexedDB === "undefined" || !indexedDB) return res(null);
+      const rq = indexedDB.open("sbx-kit-box", 1);
+      rq.onupgradeneeded = () => { try { rq.result.createObjectStore("box").createIndex("f", "f"); } catch (_) {} };
+      rq.onsuccess = () => res(rq.result.objectStoreNames.contains("box") ? rq.result : null); rq.onerror = () => res(null); rq.onblocked = () => res(null);
+      setTimeout(() => res(null), 5000);
+    } catch (_) { res(null); }
+  });
+  const boxPut = (db, list) => new Promise((res) => {
+    try { const tx = db.transaction("box", "readwrite"), st = tx.objectStore("box"); for (const [k, v] of list) if (v && typeof v === "object") st.put(v, String(k)); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (_) { res(false); }
+  });
+  async function boxLoad(ids) {
+    const db = await BOXDB; if (!db || !ids.length) return;
+    await new Promise((res) => {
+      try { const tx = db.transaction("box", "readonly"), st = tx.objectStore("box");
+        for (const id of ids) { const r = st.get(String(id)); r.onsuccess = () => { if (r.result && !BOX[id]) BOX[id] = r.result; }; }
+        tx.oncomplete = tx.onerror = tx.onabort = () => res(); } catch (_) { res(); }
+    });
+  }
+  function boxPrune(db) {
+    if (Date.now() - boxPruned < 10 * 60000) return; boxPruned = Date.now();
+    try { const tx = db.transaction("box", "readwrite"), st = tx.objectStore("box"), c = st.count();
+      c.onsuccess = () => { let extra = c.result - BOXDB_MAX; if (extra <= 0) return;
+        const cur = st.index("f").openCursor(); cur.onsuccess = () => { const k = cur.result; if (!k || extra-- <= 0) return; k.delete(); k.continue(); }; }; } catch (_) {}
+  }
+  BOXDB.then(async (db) => {   // move the old localStorage copy across once
+    if (!db || !boxLS) return;
+    if (await boxPut(db, Object.entries(BOX))) { try { localStorage.removeItem(BOX_KEY); } catch (_) {} boxLS = null; boxPrune(db); }
+  });
+  async function boxFlush() {
+    clearTimeout(boxT); if (!BOXW.size) return;
+    const list = [...BOXW]; BOXW.clear();
+    const db = await BOXDB;
+    if (db) { if (await boxPut(db, list)) boxPrune(db); return; }
+    boxSaveLS();
+  }
+  const boxSave = (force) => { if (force) { boxFlush(); return; } clearTimeout(boxT); boxT = setTimeout(boxFlush, 800); };
+  const boxSaveLS = () => {
     try {
       const ids = Object.keys(BOX);
       if (ids.length > BOX_MAX) ids.sort((a, b) => (BOX[a].f || 0) - (BOX[b].f || 0)).slice(0, ids.length - BOX_MAX).forEach((k) => delete BOX[k]);
@@ -10979,6 +11025,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const boxSlot = () => new Promise((r) => { if (BOXQ.n < 3) { BOXQ.n++; r(); } else BOXQ.w.push(r); });
   const boxFree = () => { const r = BOXQ.w.shift(); if (r) r(); else BOXQ.n--; };
   async function fillBoxes(games, isCurrent, onTick) {
+    await boxLoad(games.filter((g) => !BOX[g.game_id]).map((g) => g.game_id));   // games read before come from the database
     let i = 0, k = 0, stop = false;
     const worker = async () => {
       while (!stop && k < games.length) {
@@ -10988,7 +11035,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           await boxSlot();
           try {
             if (!BOX[g.game_id] && isCurrent()) {
-              try { BOX[g.game_id] = boxOf(await getJSON(`/games/${g.game_id}`)); boxSave(); } catch (_) {}
+              try { BOX[g.game_id] = boxOf(await getJSON(`/games/${g.game_id}`)); BOXW.set(String(g.game_id), BOX[g.game_id]); boxSave(); } catch (_) {}
               await sleep(120);
             }
           } finally { boxFree(); }
@@ -12450,7 +12497,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const due = document.getElementById("sbx-gdue"), bar = document.getElementById("sbx-gsec"), anchor = due && due.parentElement === acts.parentElement ? due : bar && bar.parentElement === acts.parentElement ? bar : acts;
     if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
   }
-  setInterval(() => { try { mountChBanner(); } catch (_) {} }, 1500);
+  everyVis(() => { try { mountChBanner(); } catch (_) {} }, 1500);
   // 📺 SBSN Community Channel (⚙ switch "sbsnch"; Slip, Dec 14: "a different way to have it always going instead of having
   // to be streaming on twitch"). A page inside SmallBall (#/sbsn) that plays the same SBSN game for every kit user, right in
   // their own browser: On Air sends the game it has on (number + when it started) to the public sbsn-live relay, and every
@@ -20004,7 +20051,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (on("scout")) safe(mountScout);
     } finally { busy = false; try { OBS.takeRecords(); } catch (_) {} }   // drop the changes the kit just made itself
   };
-  const OBS = new MutationObserver(tick);
+  // ⚡ Snappy (Dec 16): the kit used to redo its whole page upkeep (60+ checks) after every batch of page changes. Now
+  // all the changes in one screen frame mean one upkeep, still done just before the screen is drawn (no flicker). While
+  // the tab is hidden it waits a quarter second instead (hidden tabs draw no frames).
+  let tickQ = null;
+  const tickSoon = () => {
+    if (tickQ) return;
+    if (document.hidden) { const t = setTimeout(() => { tickQ = null; tick(); }, 250); tickQ = () => clearTimeout(t); }
+    else { const r = requestAnimationFrame(() => { tickQ = null; tick(); }); tickQ = () => cancelAnimationFrame(r); }
+  };
+  document.addEventListener("visibilitychange", () => { if (tickQ) { tickQ(); tickQ = null; tick(); } });
+  const OBS = new MutationObserver(tickSoon);
   OBS.observe(document.body, { childList: true, subtree: true });
   window.addEventListener("hashchange", () => setTimeout(tick, 0));
   window.addEventListener("hashchange", () => setTimeout(() => { try { if (LIVE.items) mountLive(); } catch (_) {} }, 0));   // Games page vs elsewhere: each keeps its own card setting
