@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.230.0
+// @version      1.231.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.230.0";   // filled in by the build
+  const KIT_VERSION = "1.231.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3701,6 +3701,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.231.0", d: "Dec 16", k: "small", items: ["🚌 <b>Community Channel:</b> the driver’s button is now “🚌 Pick a game”: a list of live games to pick from, Hill games first, then tournament games, then every other live game. The pick goes on for everyone."] },
     { v: "1.230.0", d: "Dec 16", k: "small", items: ["👥 <b>Messages are owner to owner now:</b> all your chats with one owner (every club of theirs) are one chat. Your career record against them sits on top, and the finals between your clubs and theirs drop into the chat as you play. In the big ⤢ view, a side panel breaks the record down by club and shows your last 5 games. When either of you has more than one club, pick which clubs a message is from and to."] },
     { v: "1.229.0", d: "Dec 16", k: "small", items: ["✉️ <b>Messages: easier to pick who to write to.</b> ✉️ New now lists your recent opponents and the clubs you play most, and you can type an owner's name or a club ID to find anyone. Open chats show just the owner's name."] },
     { v: "1.228.0", d: "Dec 16", items: ["🏦 <b>Donate to the Prize Vault from your Ticket inventory:</b> a gold reminder at the top of 🎟 Ticket inventory. Press 🏦 Donate a ticket, tap the ticket, confirm, done. Every ticket goes to a tournament or league winner. ✕ hides the reminder."] },
@@ -13489,7 +13490,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-pick{margin-top:8px;border-color:#f5b301}#sbx-chpage .ch-pick .pkx{all:unset;cursor:pointer;margin-left:8px;padding:0 4px;color:#cbd5e1}#sbx-chpage .ch-pick .pkk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}" +
       "#sbx-chpage .ch-pick .pkk>button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#14857a;color:#fff;font:800 13px/1.1 system-ui,sans-serif}#sbx-chpage .ch-pick .pkk>button:hover{filter:brightness(1.15)}#sbx-chpage .ch-pick .pkk em{font-style:normal;font-weight:600;font-size:11px;opacity:.8;margin-left:4px}" +
       "#sbx-chpage .ch-pick .pkn{display:flex;gap:4px;margin-left:auto}#sbx-chpage .ch-pick .pkn input{width:90px;background:#0b1220;color:#fff;border:1px solid var(--chL);border-radius:8px;padding:7px 8px;font:13px system-ui,sans-serif}#sbx-chpage .ch-pick .pkn button{all:unset;cursor:pointer;padding:0 12px;border-radius:8px;background:#f5b301;color:#1a1300;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center}" +
-      "#sbx-chpage .sbx-pkhide{display:none!important}#sbx-chpage .ch-pick .pkm{margin-top:8px;color:#fde68a;font:700 12px/1.3 system-ui,sans-serif}" +
+      "#sbx-chpage .sbx-pkhide{display:none!important}" +
+      "#sbx-chpage .ch-pick .pkl{max-height:340px;overflow:auto;padding-right:4px}#sbx-chpage .ch-pick .pkg{display:flex;align-items:baseline;gap:6px;margin:8px 0 6px;font:800 12px/1 system-ui,sans-serif;color:#fde68a;letter-spacing:.03em}#sbx-chpage .ch-pick .pkg:first-child{margin-top:0}#sbx-chpage .ch-pick .pkg small{color:var(--chM);font-weight:700}" +
+      "#sbx-chpage .ch-pick .pkm{margin-top:8px;color:#fde68a;font:700 12px/1.3 system-ui,sans-serif}" +
       // 📈 win chance + 🔊 switch
       "#sbx-chpage .ch-cu{all:unset;cursor:pointer;flex:none;height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(180deg,#dc2626,#991b1b);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}#sbx-chpage .ch-cu:hover{filter:brightness(1.15)}#sbx-chpage .ch-cu[hidden]{display:none}" +
       "#sbx-chpage .ch-who li.md{display:flex;align-items:center;gap:6px}#sbx-chpage .ch-who li.md span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-who li.md small{opacity:.6}#sbx-chpage .ch-who li.md button{all:unset;cursor:pointer;font:700 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;background:rgba(148,163,184,.18);color:#e2e8f0}#sbx-chpage .ch-who li.md button:hover{background:#fbbf24;color:#0b1626}#sbx-chpage .ch-who{max-width:420px}" +
@@ -13910,13 +13913,45 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const S = CR.skip; if (!S || !S.done || CRK.doneSeen === S.done) return;
     CRK.doneSeen = S.done; if (!(CH.pick && CH.pick.id === S.done)) { CH.pickAt = 0; CH.botAt = CH.botAt || 0; try { chTick(); } catch (_) {} }
   }
+  // 🚌 The driver picks from a list (Slip, Dec 15, from one of the first drivers: "A list of games for the driver to pick from…
+  // hill games. Tourney games and then any live match"): the driver's ⏭ opens the game list straight away (no skip vote);
+  // their pick goes on for everyone. Other viewers still vote to skip.
+  const crIDrive = () => !!(CR.driver && CR.driver.v === CR.vid && Date.now() - CRD.got < 30000);
   async function crSkipVote() {
     const n = chNow(); if (!n || crSkipOff() || CRK.busy) return; const S = crSkipNow();
+    if (crIDrive() && CR.n > 1 && !(S && S.pass)) { CRK.drv = !CRK.drv; if (CRK.drv) { CRK.msg = ""; crRows().then(() => crPaint()); crTags().then(() => crPaint()); } crPaint(); return; }
     if (S && S.pass) { CRK.open = true; crPaint(); return; }
     const mine = !!(S && (S.by || []).includes(CR.vid)); CRK.busy = true;
     try { const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip", v: CR.vid, g: n.id, on: !mine, k: crMod() ? CH_MODK : undefined }) }).then((r) => r.json()).catch(() => null);
       if (j && j.skip) { CR.skip = j.skip; if (j.skip.pass) CRK.open = true; } } finally { CRK.busy = false; }
     crPaint();
+  }
+  async function crTags() {
+    if (CRK.tags && Date.now() - CRK.tagsAt < 30000) return CRK.tags;
+    const T = new Map();
+    try { const B = await liveGet("docs/hill/board.json");
+      for (const [list, farm] of [[B && B.matches, false], [B && B.farm && B.farm.matches, true]]) for (const m of list || []) { const g = Number(m && m.game); if (g) T.set(g, { g: "hill", t: (farm ? "🌱 Farm Hill" : "⛰️ Hill") + (/title/i.test(m.type || "") ? " · Title shot" : ""), o: /title/i.test(m.type || "") ? 0 : farm ? 2 : 1 }); }
+      for (const c of (B && B.charges) || []) { const g = Number(c && c.game); if (g && !T.has(g)) T.set(g, { g: "hill", t: "⛰️ Hill", o: 1 }); }
+    } catch (_) {}
+    try { const X = await liveGet("docs/tournaments/index.json");
+      for (const t of ((X && X.list) || []).filter((x) => x.status === "live").slice(0, 6)) {
+        try { const b = await liveGet("docs/t/" + t.slug + "/bracket.json"), nm = "🏆 " + String((b && b.name) || t.name || "Tournament").replace(/^SBTC\s+/i, "").slice(0, 40);
+          for (const m of (b && b.matches) || []) { const ids = [], add = (v) => { const k = Number(String(v == null ? "" : v).trim()); if (Number.isInteger(k) && k >= 1000) ids.push(k); }; add(m.g); if (Array.isArray(m.games)) m.games.forEach((x) => add(x && typeof x === "object" ? x.g || x.game : x)); ids.forEach((g) => { if (!T.has(g)) T.set(g, { g: "tour", t: nm, o: 0 }); }); }
+        } catch (_) {}
+      }
+    } catch (_) {}
+    CRK.tags = T; CRK.tagsAt = Date.now(); return T;
+  }
+  // the list: ⛰️ Hill games, 🏆 tournament games, then every other live game (ProLeague, Big League, the rest)
+  function crListHtml(cur) {
+    const T = CRK.tags || new Map(), rows = (CRK.rows || []).filter((r) => Number(r.game_id) !== cur);
+    const btn = (r, tag) => '<button type="button" data-pk="' + Number(r.game_id) + '"><span>' + esc(r.away_name || "") + " at " + esc(r.home_name || "") + "</span><em>" + esc(tag) + (r.away_runs != null && r.home_runs != null ? " · " + Number(r.away_runs) + "-" + Number(r.home_runs) : "") + "</em></button>";
+    const kt = (r) => (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big League" : "📡 Live"), ko = (r) => (r.kind === "pro" ? 0 : r.kind === "big" ? 1 : 2);
+    const hill = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "hill").sort((a, b) => T.get(Number(a.game_id)).o - T.get(Number(b.game_id)).o);
+    const tour = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "tour"), rest = rows.filter((r) => !T.has(Number(r.game_id))).sort((a, b) => ko(a) - ko(b));
+    const sec = (h, L, f) => (L.length ? '<div class="pkg"><b>' + h + "</b><small>" + L.length + '</small></div><div class="vo">' + L.map(f).join("") + "</div>" : "");
+    const all = sec("⛰️ Hill games", hill, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🏆 Tournament games", tour, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("📡 Every live game", rest.slice(0, 24), (r) => btn(r, kt(r)));
+    return all ? '<div class="pkl">' + all + "</div>" : '<div class="pkm">' + (CRK.rows ? "No other live games right now." : "Loading the live games…") + "</div>";
   }
   async function crRows() {
     if (CRK.rows && Date.now() - CRK.rowsAt < 20000) return CRK.rows;
@@ -13956,11 +13991,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const n = chNow(); if (!n || CRK.busy) return; CRK.busy = true; CRK.msg = "Finding a game…"; crPaint();
     try {
       const id = Number(what);
-      const pick = Number.isInteger(id) && id >= 1000 ? (id === n.id ? null : await crPickOf(id, "", null)) : await crPickKind(what, n.id);
+      const pick = Number.isInteger(id) && id >= 1000 ? (id === n.id ? null : await crPickOf(id, ((CRK.tags && CRK.tags.get(id)) || {}).t || "", null)) : await crPickKind(what, n.id);
       if (!pick) { CRK.msg = Number.isInteger(id) && id >= 1000 ? (id === n.id ? "That's the game on now." : "Couldn't find game #" + id + ".") : what === "hill" ? "No Hill game is live right now." : what === "pro" ? "No ProLeague game is live right now." : what === "big" ? "No Big League game is live right now." : "No other live game right now."; return; }
       delete pick.good;
       const j = await fetch(CH_BOT, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ pick, prev: n.id }) }).then((r) => r.json()).catch(() => null);
-      if (j && j.pick) { CH.pick = j.pick; CH.pickAt = Date.now(); CRK.open = false; CRK.msg = "";
+      if (j && j.pick) { CH.pick = j.pick; CH.pickAt = Date.now(); CRK.open = false; CRK.drv = false; CRK.msg = "";
         fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip-done", v: CR.vid, g: n.id, pick: j.pick.id }) }).catch(() => {});
         CRK.doneSeen = j.pick.id; chanPaint(); }
       else CRK.msg = (j && j.error) || "Couldn't switch games. Try again.";
@@ -13972,24 +14007,26 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ch-snd ch-skip"; b.dataset.skip = "1"; bar.querySelector("[data-cc]")?.before(b); }
     b.hidden = off;
     const solo = CR.n <= 1, mine = !!(S && (S.by || []).includes(CR.vid));
-    const t = S && S.pass ? "⏭ Pick the next game" : solo ? "⏭ Next game" : "⏭ Next game" + (S && S.n ? " · " + S.n + "/" + S.need + " votes" : "");
+    const t = S && S.pass ? "⏭ Pick the next game" : solo ? "⏭ Next game" : crIDrive() ? "🚌 Pick a game" : "⏭ Next game" + (S && S.n ? " · " + S.n + "/" + S.need + " votes" : "");
     if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", mine);
-    b.title = solo ? "Skip this game and pick another (you're the only one watching)" : mine ? "You voted to skip. Tap to take it back" : "Vote to skip this game: when half the room agrees, anyone picks the next one";
+    b.title = crIDrive() && !solo ? "You're driving: pick the next game from a list (Hill, tournaments, every live game)" : solo ? "Skip this game and pick another (you're the only one watching)" : mine ? "You voted to skip. Tap to take it back" : "Vote to skip this game: when half the room agrees, anyone picks the next one";
     let pk = el.querySelector("[data-picknext]");
     if (!pk) { pk = document.createElement("div"); pk.className = "ch-vote ch-pick"; pk.dataset.picknext = "1"; pk.hidden = true; bar.after(pk);
-      pk.addEventListener("click", (e) => { const k = e.target.closest("[data-pk]"); if (k) crSkipGo(k.dataset.pk); if (e.target.closest("[data-pkx]")) { CRK.open = false; crPaint(); } if (e.target.closest("[data-pkgo]")) { const v = pk.querySelector("input").value.replace(/\D+/g, ""); if (v) crSkipGo(v); } });
+      pk.addEventListener("click", (e) => { const k = e.target.closest("[data-pk]"); if (k) crSkipGo(k.dataset.pk); if (e.target.closest("[data-pkx]")) { CRK.open = false; CRK.drv = false; crPaint(); } if (e.target.closest("[data-pkgo]")) { const v = pk.querySelector("input").value.replace(/\D+/g, ""); if (v) crSkipGo(v); } });
       pk.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) { const v = e.target.value.replace(/\D+/g, ""); if (v) crSkipGo(v); } }); }
     const left = S && S.pass && !S.done ? Math.max(0, 45 - Math.floor((Date.now() - S.passAt) / 1000)) : 0;
-    const show = !off && S && S.pass && !S.done && (left > 0 || CRK.busy);
+    const drv = !off && CRK.drv && crIDrive() && !(S && S.pass && !S.done); if (CRK.drv && !crIDrive()) CRK.drv = false;
+    const show = drv || (!off && S && S.pass && !S.done && (left > 0 || CRK.busy));
     el.querySelector("[data-vote]")?.classList.toggle("sbx-pkhide", !!show);   // one "pick the next game" box at a time
     if (!show) { pk.hidden = true; pk.dataset.sig = ""; }
     else {
-      const rows = (CRK.rows || []).filter((r) => Number(r.game_id) !== n.id).slice(0, 6), sig = left + "|" + CRK.msg + "|" + CRK.busy + "|" + rows.map((r) => r.game_id).join(",");
+      const rows = (CRK.rows || []).filter((r) => Number(r.game_id) !== n.id), sig = drv + "|" + (drv ? 0 : left) + "|" + CRK.msg + "|" + CRK.busy + "|" + CRK.tagsAt + "|" + rows.map((r) => r.game_id + ":" + r.away_runs + "-" + r.home_runs).join(",");
       if (!CRK.rows || Date.now() - CRK.rowsAt > 20000) crRows().then(() => crPaint());
+      if (!CRK.tags || Date.now() - CRK.tagsAt > 30000) crTags().then(() => crPaint());
       if (pk.dataset.sig !== sig) { const keep = pk.querySelector("input")?.value || "", foc = document.activeElement === pk.querySelector("input"); pk.dataset.sig = sig; pk.hidden = false;
-        pk.innerHTML = '<div class="vh"><span>⏭ Pick the next game</span><small>' + (solo ? "Your channel, your pick" : "First pick goes on for everyone") + " · auto pick in " + left + 's <button type="button" class="pkx" data-pkx title="Close (the channel picks by itself)">✕</button></small></div>' +
+        pk.innerHTML = '<div class="vh"><span>' + (drv ? "🚌 You're driving: pick the next game" : "⏭ Pick the next game") + "</span><small>" + (drv ? "Your pick goes on for everyone" : (solo ? "Your channel, your pick" : "First pick goes on for everyone") + " · auto pick in " + left + "s") + ' <button type="button" class="pkx" data-pkx title="Close">✕</button></small></div>' +
           '<div class="pkk"><button type="button" data-pk="hill">⛰️ A Hill game</button><button type="button" data-pk="pro">⭐ A ProLeague game</button><button type="button" data-pk="big">🎲 Big League <em>good matches first</em></button><span class="pkn"><input inputmode="numeric" placeholder="Game #" aria-label="Game number"><button type="button" data-pkgo>Go</button></span></div>' +
-          (rows.length ? '<div class="vo">' + rows.map((r) => '<button type="button" data-pk="' + Number(r.game_id) + '"><span>' + esc(r.away_name || "") + " at " + esc(r.home_name || "") + "</span><em>" + (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big League" : "📡 Live") + (r.away_runs != null && r.home_runs != null ? " · " + Number(r.away_runs) + "-" + Number(r.home_runs) : "") + "</em></button>").join("") + "</div>" : "") +
+          crListHtml(n.id) +
           (CRK.msg ? '<div class="pkm">' + esc(CRK.msg) + "</div>" : "");
         const inp = pk.querySelector("input"); if (inp) { inp.value = keep; if (foc) inp.focus(); } }
     }
