@@ -108,7 +108,9 @@ async function mtl(clubs) {
   if (!O) { try { O = await new Request(SITE + "owners/owners.json").loadJSON(); fm.writeString(F, JSON.stringify(O)); } catch (e) { try { O = JSON.parse(fm.readString(F)); } catch (x) { return []; } } }
   const want = {}; clubs.forEach((c) => { want[String(c)] = 1; }); const out = [], seen = {};
   ((O && O.owners) || []).filter((o) => (o.teams || []).some((t) => want[String(t.id)])).forEach((o) => (o.teams || []).forEach((t) => { if (!seen[t.id]) { seen[t.id] = 1; out.push(t); } }));
-  return out.sort((a, b) => (Number(b.st) || 0) - (Number(a.st) || 0) || String(a.n).localeCompare(String(b.n)));
+  // 🕒 Slip, Dec 16: "Sort by last active. So the most recent are at top": newest ACTIVE first (same time the row shows), then stars, then name.
+  const act = (t) => Number(t.la || t.lt) || 0;
+  return out.sort((a, b) => act(b) - act(a) || (Number(b.st) || 0) - (Number(a.st) || 0) || String(a.n).localeCompare(String(b.n)));
 }
 function panelMtl(b, D, page) {
   const L = D.mtl, per = 9, pages = Math.ceil(L.length / per), fixed = page < 0, pg = fixed ? -page - 1 : page % pages, ago = (u) => { if (!u) return ""; const h = (Date.now() / 1000 - u) / 3600; return h < 1 ? "now" : h < 24 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
