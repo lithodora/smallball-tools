@@ -144,9 +144,10 @@ function parkKind(pf, hf, lo, ro) {
 }
 // 📊 Spreadsheet colors: every number column with a good/bad direction gets a soft green (good) to red (bad) tint,
 // centred on 100 for the "+" stats and park factors, else on the column's middle value. Park columns (runs, homers)
-// get warm (more) / cool (fewer) instead, since more runs isn't good or bad.
-const DIR = { AVG: 1, OBP: 1, SLG: 1, OPS: 1, "OPS+": 1, ISO: 1, wOBA: 1, BABIP: 0, "HR/100": 1, "HR per PA": 1, "Lefty OPS": 1, "Righty OPS": 1, H: 1, HR: 1, RBI: 1, "2B": 1, "3B": 1,
-  "RA/9": -1, "RA9+": 1, FIP: -1, WHIP: -1, "K/9": 1, "BB/9": -1, "K-BB%": 1, W: 1, "W%": 1, "FLD%": 1, E: -1, "RS/G": 1, "RA/G": -1, Luck: 1,
+// get warm (more) / cool (fewer) instead, since more runs isn't good or bad. Counting stats (HR, RBI, W) aren't
+// coloured: they grow with games played, so a part-timer would look bad.
+const DIR = { AVG: 1, OBP: 1, SLG: 1, OPS: 1, "OPS+": 1, ISO: 1, wOBA: 1, BABIP: 0, "HR/100": 1, "HR per PA": 1, "Lefty OPS": 1, "Righty OPS": 1,
+  "RA/9": -1, "RA9+": 1, FIP: -1, WHIP: -1, "K/9": 1, "BB/9": -1, "K-BB%": 1, "W%": 1, "FLD%": 1, E: -1, "RS/G": 1, "RA/G": -1, Luck: 1,
   "Runs/G": "park", PF: "park", "HR PF": "park", "HR/G": "park", "Home W%": "park" };
 const CENTER = { "OPS+": 100, "RA9+": 100, PF: 100, "HR PF": 100, Luck: 0, "Home W%": 50 };
 const numOf = (td) => { const t = (td.textContent || "").replace(/[,%+]/g, "").replace("−", "-").trim(); if (!t || t === "—") return null; const v = parseFloat(t); return isFinite(v) ? v : null; };
@@ -167,6 +168,13 @@ function paintHeat(root) {
   });
 }
 new MutationObserver(() => paintHeat(view)).observe(view, { childList: true, subtree: true });
+// 📊 "How he stacks up": each stat against the average player under the same switches. The middle line is average;
+// the bar grows right (green) when he's better, left (red) when worse. ±50% fills the bar.
+function meters(rows) {
+  return `<div class="meters">${rows.filter((r) => r[1] != null && r[2]).map(([lab, v, avg, dir, fmt]) => {
+    const d = (v / avg - 1) * (dir < 0 ? -1 : 1), w = Math.min(50, Math.abs(d) * 100), good = d >= 0;
+    return `<div class="mrow"><span class="ml"><b class="gl-k">${esc(lab)}</b></span><div class="mt"><i class="${good ? "up" : "dn"}" style="${good ? "left:50%" : "right:50%"};width:${w}%"></i><em></em></div><span class="mv"><b>${fmt(v)}</b><small>avg ${fmt(avg)}</small></span></div>`; }).join("")}</div>`;
+}
 // 🏆 a leader board card: sprite + title, a big #1, then the chasing pack
 function leaderCard(key, l, n, extra) {
   const rows = l[1].slice(0, n), top = rows[0]; if (!top) return "";
@@ -269,8 +277,9 @@ async function clubPage(id) {
   ros.sort((a, b) => b.m.pa - a.m.pa);
   const owner = (OWN[t] && OWN[t].o) || "";
   view.innerHTML = `<section class="hero"><div><p class="sub">${owner ? esc(owner) + " · " : ""}#${t}${c.s10 ? " · " + (c.s10 / 10).toFixed(1) + "★" : c.s ? " · " + c.s + "★" : ""}</p><h1>${esc(c.n)}</h1></div>
-  <div class="kpis"><div class="kpi hot"><b>${c.w}-${c.l}</b><span>${esc(modeLabel())} record</span></div><div class="kpi"><b>${p == null ? "—" : Math.round(p * g) + "-" + (g - Math.round(p * g))}</b><span title="${esc(GLOSS.Pyth)}">Pythagorean record</span></div><div class="kpi"><b>${n1(c.rs / g)}</b><span>runs scored a game</span></div><div class="kpi"><b>${n1(c.ra / g)}</b><span>runs allowed a game</span></div></div></section>
-  <section class="chips"><span class="chip">One-run games ${oneW}-${one.length - oneW}</span><span class="chip">Blowouts (10+) ${blowW}-${blow.length - blowW}</span><span class="chip">Home ${hmW}-${hm.length - hmW}</span><span class="chip">Away ${c.w - hmW}-${c.l - (hm.length - hmW)}</span></section>
+</section>
+  <section class="tiles">${[["cap", c.w + "-" + c.l, esc(modeLabel()) + " record"], ["clap", p == null ? "—" : Math.round(p * g) + "-" + (g - Math.round(p * g)), "Pythagorean record"], ["sprint", n1(c.rs / g), "runs scored a game"], ["windup", n1(c.ra / g), "runs allowed a game"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <section class="recs">${[["⚖️", "One-run games", oneW, one.length - oneW], ["💥", "Blowouts (10+)", blowW, blow.length - blowW], ["🏠", "Home", hmW, hm.length - hmW], ["🚌", "Away", c.w - hmW, c.l - (hm.length - hmW)]].map(([ic, l, w, lo]) => `<div class="rec ${w > lo ? "good" : w < lo ? "bad" : ""}"><span>${ic} ${l}</span><b>${w}-${lo}</b></div>`).join("")}</section>
   <section class="card"><h2>Hitters</h2><div class="scroll"><table><thead><tr><th class="l">Player</th><th>G</th><th>PA</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS+")}${th("wOBA")}<th>HR</th><th>RBI</th>${th("RF")}<th class="l">Pos</th></tr></thead><tbody>
   ${ros.filter((r) => r.m.pa).map((r) => `<tr><td class="l">${pname(r.id, r.n, r.L)}</td><td>${r.m.g}</td><td>${r.m.pa}</td><td>${fmt3(r.m.avg)}</td><td>${fmt3(r.m.obp)}</td><td>${fmt3(r.m.slg)}</td><td class="hi">${r.m.opsPlus ?? "—"}</td><td>${fmt3(r.m.woba)}</td><td>${r.m.hr}</td><td>${r.m.rbi}</td><td>${n1(r.m.rf)}</td><td class="l">${esc(topPos(r.m))}</td></tr>`).join("")}
   </tbody></table></div></section>
@@ -300,8 +309,11 @@ async function playerPage(id) {
     ? [[m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA/9"], [m.ra9Plus ?? "—", "RA9+"], [fmt2(m.fip), "FIP"], [n0(m.ka), "strikeouts"], [n0(m.ip), "innings"]]
     : [[fmt3(m.avg), "AVG"], [m.opsPlus ?? "—", "OPS+"], [fmt3(m.ops), "OPS"], [m.hr, "HR"], [m.rbi, "RBI"], [fmt3(m.woba), "wOBA"]];
   const pose = big.length && m.ip > 0 && m.pa < m.pg * 3 + 10 ? "windup" : POS_SPR[(topPos(m) || "").split(",")[0]] || "stance";
-  view.innerHTML = `<section class="hero"><div class="phead">${sprite(pose, "", "big")}<div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div></div>
-  <div class="kpis">${big.map(([v, l], i) => `<div class="kpi${i === 1 ? " hot" : ""}"><b>${v}</b><span title="${esc(GLOSS[l] || "")}">${l}</span></div>`).join("")}</div></section>
+  view.innerHTML = `<section class="hero"><div class="phead"><div class="sprbox">${sprite(pose, "", "big")}</div><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div></div>
+  <div class="ptiles">${big.map(([v, l], i) => { const n = parseFloat(String(v)); const z = (l === "OPS+" || l === "RA9+") && isFinite(n) ? (n - 100) / 60 : 0; return `<div class="ptile${z > 0.08 ? " good" : z < -0.08 ? " bad" : ""}"${z ? ` style="--a:${Math.round(Math.min(1, Math.abs(z)) * 45)}%"` : ""}><b>${v}</b><span>${l}</span></div>`; }).join("")}</div></section>
+  ${(() => { const pit = big[0][1] === "W-L", A = batSum({}); return `<section class="card"><h2>📊 How ${pit ? "he pitches" : "he hits"} vs the average player</h2><p class="sub">Same switches as the page (${esc(modeLabel())} · ${esc(tierLabel())}). Middle line = average; green = better, red = worse.</p>${pit
+    ? meters([["RA9+", m.ra9Plus, 100, 1, (x) => String(Math.round(x))], ["RA/9", m.ra9, CTX.lgRA9, -1, fmt2], ["FIP", m.fip, CTX.lgRA9, -1, fmt2]])
+    : meters([["OPS+", m.opsPlus, 100, 1, (x) => String(Math.round(x))], ["AVG", m.avg, A.avg, 1, fmt3], ["OBP", m.obp, A.obp, 1, fmt3], ["SLG", m.slg, A.slg, 1, fmt3], ["HR/100", m.ab ? 100 * m.hr / m.ab : null, A.hr100, 1, n1], ["K%", m.kp, A.kp, -1, pct], ["BB%", m.bbp, A.bbp, 1, pct]])}</section>`; })()}
   <div class="tabs" id="ptabs">${["Batting", "Advanced", "Splits", "Fielding", m.ip ? "Pitching" : "", "Game log"].filter(Boolean).map((t, i) => `<button type="button" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
   <section class="card" id="pbody"></section>`;
   const body = $("#pbody");
@@ -444,7 +456,7 @@ function cardFromBox(box) {
 const GL_ALIAS = { "Pythagorean record": "Pyth", "park factor, runs": "PF", "park factor, homers": "HR PF", "league AVG": "AVG", "strikeouts": "K", "innings": "IP", "homers a game": "HR/G", "runs a game": "Runs/G", "home clubs win": "Home W%" };
 const glKey = (el) => { const t = (el.textContent || "").trim(); return GLOSS[t] ? t : GL_ALIAS[t] || (el.classList.contains("lh") ? "L" : null); };
 function markHelp(root) {
-  root.querySelectorAll("th, .kpi span, .card > h3, .lh").forEach((el) => {
+  root.querySelectorAll("th, .kpi span, .card > h3, .lh, .ptile span, .mrow .ml b").forEach((el) => {
     if (el.dataset.g !== undefined) return; const k = glKey(el); el.dataset.g = k || "";
     if (!k) return; el.classList.add("gl"); el.tabIndex = 0; el.setAttribute("role", "button"); el.removeAttribute("title"); el.setAttribute("aria-label", el.textContent.trim() + ": what it means");
   });
