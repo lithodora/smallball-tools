@@ -552,7 +552,7 @@ function hofPanel(idx) {
 }
 
 function vaultPanel(v) {
-  const t = (v && v.tickets) || [], tiers = {}, club = (v && v.club) || { id: 1008, name: 'Teton Sliders' };
+  const t = (v && v.tickets) || [], tiers = {}, club = (v && v.club) || { id: 1552, name: 'SmallBall.club Prize Vault' };
   t.forEach((x) => { const k = x.tier || 2; (tiers[k] = tiers[k] || {})[x.label] = (tiers[k][x.label] || 0) + 1; });
   const place = { 1: '🥇 Tier 1 · 1st place', 2: '🥈 Tier 2 · 2nd place', 3: '🥉 Tier 3 · 3rd place and specials' };
   const fields = Object.keys(tiers).sort().map((k) => ({ name: place[k] || 'Tier ' + k,

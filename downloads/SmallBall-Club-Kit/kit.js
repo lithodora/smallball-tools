@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.226.0";   // filled in by the build
+  const KIT_VERSION = "1.227.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3406,6 +3406,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.227.0", d: "Dec 16", items: ["📦 <b>Send everything from a club:</b> on the 🎟 Ticket inventory page, 🧢 By club, open a club and press 📦 Send everything to gift or donate every ticket on it, every kind, in one go (same two confirms as Send all). Handy for moving a whole tray to another club.", "🏦 <b>The Prize Vault has moved</b> to club <b>1552</b> (SmallBall.club Prize Vault). 🏦 Donate now sends tickets there."] },
     { v: "1.226.0", d: "Dec 16", items: ["🏈 <b>The CFB Playoff is in My SBTC and Tournament Central:</b> live games with the score and quarters played, a ⭐ on your clubs, ▶ Play under Needs you now when your club still has games to start, and a 🏈 CFB Playoff card under Open now."] },
     { v: "1.225.3", d: "Dec 16", k: "fix", items: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too, so the bench looked empty and they lost the bench's 2× rest. They now stay put on the bench, like SmallBall's own Rest All.", "👀 <b>Nothing covers the rest area now:</b> the right rail stops above SmallBall's rest area (past first base), and the 🏏 At Bat card moved to the top right of the field, over the stands. Resting men aren't hidden under them anymore."], mob: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too. They now stay put on the bench and keep its 2× rest."] },
     { v: "1.225.2", d: "Dec 15", k: "fix", items: ["🔗 <b>Kit buttons work while you watch a game:</b> links like 📋 Master Team List, 📺 SBSN Channel, 🎟 Ticket inventory, the Hill and team pages used to just add #/… to the game's address and do nothing. From a game page (or the trainer or Explorer) they now open the right page on SmallBall."] },
@@ -4204,7 +4205,7 @@
     { t: "📡 SmallCast", f: ["cast"], b: "When you <b>watch a game</b>, SmallCast turns the stadium scoreboard into a <b>jumbotron</b>: who's up and his day so far, the latest plays, a video board that goes wild on big plays, and K cards for home strikeouts. Its buttons move it under the board, below or above the player, or floating beside it, where the full view adds a line score that fills in inning by inning, who's at bat and how his day is going, the count and pitch count, play by play, scoring plays and each lineup's day, plus how both clubs came in. It reads the game as it plays, so it never spoils what's coming. 📻 Radio and 📺 Multiview are one click away in its header." },
     { t: "🔎 Scouting other clubs", f: ["scout", "hotcold"], go: "other", sel: ["#sbx-scout"], b: "On another club's page, the <b>🔎 Scouting report</b>: their record, a lineup card with career numbers, who's <b>🔥 hot or 🧊 cold</b>, their pitching, and your <b>⚔️ head-to-head</b> record. Just numbers; the decisions are yours." },
     { t: "⛰️ Hold the Hill & 🌱 Farm Hill", f: ["hillcard", "charge"], sel: ["#sbx-live"], b: "Bottom right: your <b>Hill cards</b> (tucked away under <b>▴ Cards</b>, with a red count). Your rank, who you can charge and <b>🥊 Charge</b> buttons that fill in the Master Form for you. Clubs at 6★ and under play on the <b>🌱 Farm Hill</b>: bring your young clubs. On another Hill club's page, a <b>⚔️ Charge</b> bar shows if you can take a shot." },
-    { t: "🏆 Tournaments & 🏦 Prize Vault", f: ["live"], sel: ["#sbx-live [data-home]"], b: "The <b>🏆 Tournaments</b> button lists what's coming up; once you're signed up, a card shows your match, its deadline and a <b>Start</b> button. Winners get tickets from the <b>🏦 Prize Vault</b>, filled by the community: gift a ticket to club 1008 to add to it." },
+    { t: "🏆 Tournaments & 🏦 Prize Vault", f: ["live"], sel: ["#sbx-live [data-home]"], b: "The <b>🏆 Tournaments</b> button lists what's coming up; once you're signed up, a card shows your match, its deadline and a <b>Start</b> button. Winners get tickets from the <b>🏦 Prize Vault</b>, filled by the community: gift a ticket to club 1552 (SmallBall.club Prize Vault) to add to it." },
     { t: "🔔 Alerts", f: ["alerts"], sel: ["#sbx-inbox"], b: "The <b>🔔</b> top right lights up when something is waiting on you: you've been charged, the Bell is ringing, a wager came in, your tournament match is open. Turn on <b>desktop pop-ups</b> in it to hear about them with SmallBall closed (Chrome)." },
     { t: "👀 Easy to miss", f: [], go: "mine", b: "<b>⬆</b> (bottom right) takes you back up to your clubs. <b>Explorer</b> in the top menu searches every club. On your club page: <b>Squad views</b> (Skills / Stats), <b>Pitching</b>, <b>Compare</b> two date ranges, <b>Training</b> effectiveness and <b>📝 Team notes</b>. In the game player: <b>📻 Radio</b> calls the game out loud. <b>🏟 Skins</b> (bottom left) put your own picture on each park." },
     { t: "⚙️ Make it yours", f: [], sel: ["#sbx-set-launch", "#sbx-tabs .gear"], b: "The gold <b>🧰 Club Kit</b> button (bottom left) holds the Radio, Skins, Multiview and My Clan; its <b>⚙️ All settings</b> (or the <b>⚙</b> beside your club tabs, which opens at the part for the page you're on) opens a full page with every feature as a switch and a search box. There's also <b>💾 Back up / restore</b> (one code moves your setup to another device), <b>🩺 Health check</b>, and <b>✨ What's new</b> for the full list of changes. Enjoy the kit! ⚾" },
@@ -17459,11 +17460,11 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   // 🎟 Ticket inventory (#/tickets; Slip, Dec 13: "a standalone ticket inventory page that takes tickets from every team
   // you own ... so you can gift, donate, use on a page not on the trainer"). Reads each club's /teams/<id>/inventory
   // (the same read SmallBall's tray does), one club at a time. Nothing is sent by itself: 🎁 Gift, 🏦 Donate (a gift to the
-  // Prize Vault, club 1008) and 📣 Drop (Community chat) each open a confirm box, and only its button sends SmallBall's
+  // Prize Vault, club 1552) and 📣 Drop (Community chat) each open a confirm box, and only its button sends SmallBall's
   // own ticket call (POST /teams/<id>/tickets/<ticket>/give | drop), exactly as the tray does. Slip's call (Dec 13):
   // using a ticket stays in the trainer, so Use opens that club's Standard trainer with SmallBall's tray.
   const TX = { inv: {}, busy: false, at: 0, f: "all", busySend: false };
-  const TX_VAULT = 1008;
+  const TX_VAULT = 1552;   // 🏦 SmallBall.club Prize Vault (moved from 1008, Dec 16)
   const txClub = (id) => { const sel = document.getElementById("who-team"); const o = sel && [...sel.options].find((x) => x.value === String(id)); return String((o && o.textContent) || (typeof PROF !== "undefined" && PROF[id] && PROF[id].data && PROF[id].data.name) || "Club " + id).replace(/\s*-XsT-\s*$/, "").trim(); };   // the club's name as SmallBall's picker shows it
   const TX_SK = { pitch_skill: "Pitching", catch_skill: "Catching", pass_power: "Throwing", run_speed: "Running", swing_skill: "Bat Skill", swing_power: "Bat Power", contact_odds: "Bat Contact" };
   const TX_K = {   // kind → [icon, name, what it does] (SmallBall's own wording, shortened)
@@ -17650,6 +17651,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
         const by = new Map(); T.forEach((t) => { const k = txIcon(t) + " " + txName(t); if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
         return '<div class="tx-crow' + (op ? " op" : "") + '"><button type="button" class="tx-sl" data-txo="c|' + id + '">' + logoImg(id, "tx-lg") + '<span class="nm">' + nmOf(id) + " <small>#" + id + '</small></span><span class="cl">' + (!c ? "reading…" : c.err && !c.t ? "couldn't read" : by.size + " kind" + (by.size === 1 ? "" : "s")) + "</span><b>" + (c && c.t ? "×" + T.length : "") + "</b><i>" + (op ? "▾" : "▸") + "</i></button>" +
           (op ? '<div class="tx-ccs">' + (T.length ? [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([k, L]) => '<button type="button" class="tx-cc" data-txpick="' + id + '" data-tid="' + L[0].ticket_id + '"><span>' + esc(k) + "</span>" + (L.length > 1 ? "<b>×" + L.length + "</b>" : "") + "</button>").join("") : '<span class="tx-none">No tickets on this club.</span>') +
+            (T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length > 1 ? '<button type="button" class="tx-cc bulk" data-txclub="' + id + '" title="Gift or donate every ticket on this club, every kind (two confirms first)">📦 Send everything ×' + T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length + "</button>" : "") +
             '<a class="tx-cc tray" href="/training?team=' + id + '&sbxst=1">🏋️ Open its tray</a></div>' : "") + "</div>"; }).join("") + "</div>";
     }
     h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. Using a ticket happens in SmallBall\'s tray in the trainer.</div>';
@@ -17662,7 +17664,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       el.addEventListener("input", (e) => { const qi = e.target.closest("[data-txq]"); if (!qi) return; clearTimeout(TX.qt); TX.qt = setTimeout(() => { TX.q = qi.value; txRender(); }, 150); });
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "tix") return;
-        const f = e.target.closest("[data-txf]"), rf = e.target.closest("[data-txr]"), v = e.target.closest("[data-txv]"), o = e.target.closest("[data-txo]"), pk = e.target.closest("[data-txpick]"), bk = e.target.closest("[data-txbulk]");
+        const f = e.target.closest("[data-txf]"), rf = e.target.closest("[data-txr]"), v = e.target.closest("[data-txv]"), o = e.target.closest("[data-txo]"), pk = e.target.closest("[data-txpick]"), bk = e.target.closest("[data-txbulk]"), ck = e.target.closest("[data-txclub]");
+        // 📦 Send everything from one club, every kind (Slip, Dec 16, for moving the Prize Vault to a new club)
+        if (ck) { const id = ck.dataset.txclub, L = ((TX.inv[id] || {}).t || []).filter((t) => !TX_TRAYONLY.includes(t.kind)); if (L.length) txBulk(L.map((t) => [id, t]), "tickets (everything on " + txClub(id) + ")"); return; }
         if (bk) { const s = TX.subs.get(bk.dataset.txbulk); if (s) txBulk([...s.clubs].flatMap(([id, L]) => L.map((t) => [id, t])), txIcon(s.t0) + " " + txName(s.t0)); return; }
         if (f) { TX.f = f.dataset.txf; txRender(); return; }
         if (v) { TX.view = v.dataset.txv; try { localStorage.setItem("sbx-tix-view", TX.view); } catch (_) {} txRender(); return; }
@@ -17697,7 +17701,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       (mine.length > 1 ? '<p class="muted" style="margin:8px 0 2px">Or one of your clubs (its own tickets stay put):</p><div class="tx-pick" data-mine>' + mine.slice(0, 40).map((x) => '<button type="button" data-team="' + x + '" data-label="' + esc(txClub(x)) + '">' + esc(txClub(x)) + "<small>#" + x + "</small></button>").join("") + "</div>" : "") +
       '<div class="tx-to" data-tobox></div><div class="msg" data-msg></div><div class="acts"><button class="b" type="button" data-no>Cancel</button><button class="b go" type="button" data-go disabled>Next ›</button></div>';
     const go = box.querySelector("[data-go]"), inp = box.querySelector("[data-to]"), sug = box.querySelector("[data-sug]"), tob = box.querySelector("[data-tobox]");
-    const sends = () => to ? list.filter(([id]) => to.vault || to.owner || String(id) !== String(to.team)) : [];
+    const sends = () => to ? list.filter(([id]) => to.owner || String(id) !== String(to.team)) : [];
     const setTo = (x) => { to = x;
       box.querySelectorAll(".tx-pick button").forEach((b) => b.classList.toggle("on", !!(x && ((x.vault && b.dataset.vault) || (x.team && !x.owner && !x.vault && b.dataset.team === String(x.team)) || (x.owner && b.dataset.owner === String(x.owner))))));
       const n = sends().length; go.disabled = !x || !n;
