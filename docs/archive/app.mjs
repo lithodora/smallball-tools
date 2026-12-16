@@ -14,8 +14,8 @@ async function J(p) {
   return cache[p];
 }
 let IDX = null, S = null, SD = "", X = null, CTX = null, CLUBS = {}, OWN = {}, NAMES = null, PARKS = {};
-let tier = "all", match = "good", league = "any";
-try { tier = localStorage.getItem("rs-tier") || "all"; match = localStorage.getItem("rs-match") || "good"; league = localStorage.getItem("rs-league") || "any"; } catch (_) {}
+let tier = "all", match = "good", league = "any", sea = "";
+try { sea = localStorage.getItem("rs-season") || ""; tier = localStorage.getItem("rs-tier") || "all"; match = localStorage.getItem("rs-match") || "good"; league = localStorage.getItem("rs-league") || "any"; } catch (_) {}
 const ok = (f) => modeOK(+f, match, league);
 const modeLabel = () => (MATCH.find((m) => m[0] === match) || MATCH[0])[1] + (league === "pl" ? " · Pro League" : "");
 const LF = () => SD + "leaders/" + match + "-" + league + ".json";
@@ -32,20 +32,34 @@ const tierLabel = () => (TIERS.find((t) => t[0] === tier) || TIERS[0])[1];
 async function boot() {
   IDX = await J("index.json");
   if (!IDX || !IDX.seasons || !IDX.seasons.length) { view.innerHTML = `<div class="card"><h2>The first box scores are on their way</h2><p class="sub">The Real Stats robot reads SmallBall every 30 minutes. Check back soon.</p></div>`; return; }
-  S = IDX.seasons[0]; SD = S.n + "/"; PARKS = IDX.parks || {};
-  const [x, cl, ow] = await Promise.all([J(SD + "explore.json"), J(SD + "clubs.json"), J("owners.json")]);
-  X = x || { bat: {}, team: {}, fld: {} }; CTX = context(X, match, league); CLUBS = (cl && cl.c) || {}; OWN = (ow && ow.c) || {};
-  paintTiers(); route();
+  PARKS = IDX.parks || {};
+  OWN = ((await J("owners.json")) || {}).c || {};
+  await useSeason(sea);
+  route();
   addEventListener("hashchange", route);
 }
+// 🏛 which season the page shows: one season, or "all" = every season (Season 485 on). With one season so far,
+// All time reads that season's own files (the robot only builds all/ once there are two).
+async function useSeason(k) {
+  const newest = IDX.seasons[0];
+  if (k === "all") { const n = IDX.seasons.length; S = Object.assign({}, n > 1 && IDX.all ? IDX.all : newest, { n: "all", name: "All time", days: newest.days, dayIds: newest.dayIds, complete: IDX.seasons.every((x) => x.complete) }); SD = n > 1 && IDX.all ? "all/" : newest.n + "/"; }
+  else { S = IDX.seasons.find((x) => String(x.n) === String(k)) || newest; SD = S.n + "/"; }
+  sea = k === "all" ? "all" : String(S.n);
+  NAMES = null;
+  const [x, cl] = await Promise.all([J(SD + "explore.json"), J(SD + "clubs.json")]);
+  X = x || { bat: {}, team: {}, fld: {} }; CTX = context(X, match, league); CLUBS = (cl && cl.c) || {};
+  paintTiers();
+}
 function paintTiers() {
-  const el = $("#tiers"), md = $("#modes"), lg = $("#leagues");
+  const el = $("#tiers"), md = $("#modes"), lg = $("#leagues"), se = $("#seasons");
+  se.innerHTML = IDX.seasons.map((x) => `<button type="button" data-s="${x.n}" aria-pressed="${sea === String(x.n)}">${esc(x.name || "Season " + x.n)}</button>`).join("") + `<button type="button" data-s="all" aria-pressed="${sea === "all"}" title="Every season from Season 485 on, added together">All time</button>`;
   el.innerHTML = TIERS.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tier}">${k === "all" ? "All" : l}</button>`).join("");
   md.innerHTML = MATCH.map(([k, l, t]) => `<button type="button" data-m="${k}" title="${esc(t)}" aria-pressed="${k === match}">${l}</button>`).join("");
   lg.innerHTML = LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${k === "any" ? "All" : "Pro League"}</button>`).join("");
   const mt = (MATCH.find((m) => m[0] === match) || MATCH[0])[2];
-  $("#fnote").innerHTML = `Counting: <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these.`;
+  $("#fnote").innerHTML = `Counting: <b>${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</b> · <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these.`;
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  se.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => { set("rs-season", b.dataset.s); await useSeason(b.dataset.s); route(); }));
   el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tier = b.dataset.t; set("rs-tier", tier); paintTiers(); route(); }));
   [md, lg].forEach((g) => g.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.m) { match = b.dataset.m; set("rs-match", match); } else { league = b.dataset.l; set("rs-league", league); } CTX = context(X, match, league); paintTiers(); route(); })));
 }
@@ -104,12 +118,12 @@ const tags = (g) => { const f = gFlags(g); return [f & 1 ? "Good match" : f & 4 
 // ---------- home ----------
 async function home() {
   const T = teamSum({}), B = batSum({}), L = await J(LF());
-  const day = S.days && S.days[S.days.length - 1], D = day ? await J(SD + "days/" + day + ".json") : null;
+  const NS = IDX.seasons[0], day = NS.days && NS.days[NS.days.length - 1], D = day ? await J(NS.n + "/days/" + day + ".json") : null;
   const latest = D ? D.games.filter((g) => ok(gFlags(g))).slice(-12).reverse() : [];
   const lt = (L && L.tiers && L.tiers[tier]) || {};
   const mini = (key) => { const l = lt[key]; if (!l) return ""; return `<div class="card"><h3>${esc(l[0])}</h3>${l[2] ? `<p class="sub">${esc(l[2])}</p>` : ""}<div class="scroll"><table><tbody>${l[1].slice(0, 5).map((r, i) => `<tr><td class="l">${i + 1}. ${pname(r[0], r[1], r[3])}<br><span class="who">${club(r[2])}</span></td><td class="hi">${fmtV(key, r[4])}</td></tr>`).join("")}</tbody></table></div><p class="sub"><a href="#/leaders">All leaders →</a></p></div>`; };
   view.innerHTML = `
-  <section class="hero"><div><h1>${esc(S.name)}: ${n0(L ? L.games : S.games)} ${match === "good" ? "good matches" : match === "near" ? "good matches+ games" : "games"}${league === "pl" ? " in the Pro League" : ""}</h1><p class="sub">${tier === "all" ? "Every star tier" : tierLabel()} · updated ${IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "soon"}${S.complete ? "" : " · still filling in the season's early games"}</p></div>
+  <section class="hero"><div><h1>${S.n === "all" ? "All time" : esc(S.name)}: ${n0(L ? L.games : S.games)} ${match === "good" ? "good matches" : match === "near" ? "good matches+ games" : "games"}${league === "pl" ? " in the Pro League" : ""}</h1><p class="sub">${tier === "all" ? "Every star tier" : tierLabel()} · updated ${IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "soon"}${S.complete ? "" : " · still filling in the season's early games"}</p></div>
   <div class="kpis"><div class="kpi hot"><b>${n1(T.both)}</b><span>runs a game</span></div><div class="kpi"><b>${fmt3(B.avg)}</b><span>league AVG</span></div><div class="kpi"><b>${n1(T.hrpg)}</b><span>homers a game</span></div><div class="kpi"><b>${pct(T.homeW)}</b><span>home clubs win</span></div><div class="kpi"><b>${n0(S.players)}</b><span>players</span></div></div></section>
   <section class="grid">${mini("opsPlus")}${mini("hr")}${mini("ra9Plus")}${mini("w")}</section>
   <section class="card"><h2>Latest games</h2><p class="sub">${esc(day || "")} (Eastern)</p><div class="scroll"><table><thead><tr>${th("Game", 1)}<th class="l">Away</th><th>R</th><th class="l">Home</th><th>R</th><th>Inn</th><th class="l">Park</th></tr></thead><tbody>
@@ -216,7 +230,7 @@ async function playerPage(id) {
   <section class="card" id="pbody"></section>`;
   const body = $("#pbody");
   const tabs = {
-    Batting: () => `<div class="scroll"><table><thead><tr><th class="l">${esc(S.name)}</th><th>G</th><th>PA</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}</tr></thead><tbody><tr><td class="l">${tierLabel()}</td><td>${m.g}</td><td>${m.pa}</td><td>${m.ab}</td><td>${m.h}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.hr}</td><td>${m.rbi}</td><td>${m.bb}</td><td>${m.k}</td><td>${fmt3(m.avg)}</td><td>${fmt3(m.obp)}</td><td>${fmt3(m.slg)}</td><td class="hi">${fmt3(m.ops)}</td></tr></tbody></table></div><p class="sub">Career lines (Season 485 on) add up here as new seasons come.</p>`,
+    Batting: () => `<div class="scroll"><table><thead><tr><th class="l">${esc(S.name)}</th><th>G</th><th>PA</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}</tr></thead><tbody><tr><td class="l">${tierLabel()}</td><td>${m.g}</td><td>${m.pa}</td><td>${m.ab}</td><td>${m.h}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.hr}</td><td>${m.rbi}</td><td>${m.bb}</td><td>${m.k}</td><td>${fmt3(m.avg)}</td><td>${fmt3(m.obp)}</td><td>${fmt3(m.slg)}</td><td class="hi">${fmt3(m.ops)}</td></tr></tbody></table></div><p class="sub">Pick <b>All time</b> at the top for career numbers (Season 485 on), or a season for just that season.</p>`,
     Advanced: () => `<div class="scroll"><table><thead><tr><th class="l">Stat</th><th>Value</th><th class="l">What it means</th></tr></thead><tbody>${[["OPS+", m.opsPlus ?? "—"], ["wOBA", fmt3(m.woba)], ["ISO", fmt3(m.iso)], ["BABIP", fmt3(m.babip)], ["K%", pct(m.kp)], ["BB%", pct(m.bbp)], ["HR per PA", pct(m.hrp)], ["Extra-base hits per hit", pct(m.xbh)]].map(([k, v]) => `<tr><td class="l"><b>${k}</b></td><td class="hi">${v}</td><td class="l" style="white-space:normal">${esc(GLOSS[k] || "")}</td></tr>`).join("")}</tbody></table></div>`,
     Splits: () => `<div class="scroll"><table><thead><tr><th class="l">Split</th><th>G</th><th>PA</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}${th("OPS+")}<th>HR</th><th>RBI</th>${th("K%")}</tr></thead><tbody>${sp.map(([l, z]) => `<tr><td class="l">${esc(l)}</td><td>${z.g}</td><td>${z.pa}</td><td>${fmt3(z.avg)}</td><td>${fmt3(z.obp)}</td><td>${fmt3(z.slg)}</td><td>${fmt3(z.ops)}</td><td class="hi">${z.opsPlus ?? "—"}</td><td>${z.hr}</td><td>${z.rbi}</td><td>${pct(z.kp)}</td></tr>`).join("")}</tbody></table></div>`,
     Fielding: () => { const ps = [...new Set(all.map((r) => r[C.pos]))]; return `<div class="scroll"><table><thead><tr><th class="l">Position</th><th>G</th><th>PO</th><th>A</th><th>E</th><th>DP</th>${th("FLD%")}${th("RF")}</tr></thead><tbody>${ps.map((p) => { const z = line(all.filter((r) => r[C.pos] === p)); return `<tr><td class="l">${esc(p)}</td><td>${z.g}</td><td>${z.po}</td><td>${z.a}</td><td>${z.e}</td><td>${z.dp}</td><td>${fmt3(z.fpct)}</td><td class="hi">${n1(z.rf)}</td></tr>`; }).join("")}</tbody></table></div>`; },
@@ -231,9 +245,10 @@ async function playerPage(id) {
 // ---------- game ----------
 async function gamePage(id) {
   const gid = +id; let g = null;
-  const ids = S.dayIds || [];
+  const GS = IDX.seasons.find((x) => x.dayIds && x.dayIds[0] && x.dayIds[0] <= gid) || IDX.seasons[IDX.seasons.length - 1], GD = GS.n + "/";
+  const ids = GS.dayIds || [];
   let i = ids.length - 1; while (i > 0 && ids[i] > gid) i--;
-  for (const k of [i, i + 1, i - 1, i + 2, i - 2]) { if (k < 0 || k >= S.days.length) continue; const D = await J(SD + "days/" + S.days[k] + ".json"); g = D && D.games.find((x) => x.id === gid); if (g) break; }
+  for (const k of [i, i + 1, i - 1, i + 2, i - 2]) { if (k < 0 || k >= GS.days.length) continue; const D = await J(GD + "days/" + GS.days[k] + ".json"); g = D && D.games.find((x) => x.id === gid); if (g) break; }
   if (!g) { view.innerHTML = `<div class="card"><h2>Game ${gid}</h2><p class="sub">Not in Real Stats yet: the robot reads new games every 30 minutes, from ${esc(S.name)} on. <a href="https://play.smallball.com/games/${gid}">Open it on SmallBall</a>.</p></div>`; return; }
   const side = (me, op, where) => { const pit = me.b.find((x) => x[2] === "P" || x[16] > 0), tot = (i) => op.b.reduce((s, x) => s + x[i], 0), mt = (i) => me.b.reduce((s, x) => s + x[i], 0);
     return `<div class="card"><h3>${club(me.t)} <span class="who">${esc(me.n)} · ${where}${me.s10 ? " · " + (me.s10 / 10).toFixed(1) + "★" : me.s ? " · " + me.s + "★" : ""}</span></h3><div class="scroll"><table><thead><tr><th class="l">Batter</th><th class="l">Pos</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>BB</th><th>K</th><th>RBI</th><th>PO</th><th>A</th><th>E</th></tr></thead><tbody>

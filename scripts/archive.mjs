@@ -263,6 +263,17 @@ async function main() {
   const b = build(games, SD, OW.c);
   S.games = games.length; S.players = b.players; S.clubs = b.clubs; S.days = Object.keys(byDay).sort();
   S.dayIds = S.days.map((d) => byDay[d][0] ? byDay[d][0].id : 0);   // first game id of each day, to find a game's day file
+  // 🏛 All time (Slip, Dec 16): every season's games in one set, same files as a season, in docs/archive/all/.
+  // With one season the page just uses that season's folder (no copy), so all/ starts once a second season exists.
+  const seasonDirs = index.seasons.map((x) => path.join(OUT, String(x.n))).filter((d) => fs.existsSync(path.join(d, "days")));
+  if (seasonDirs.length > 1) {
+    const all = [];
+    for (const d of seasonDirs) for (const f of fs.readdirSync(path.join(d, "days"))) if (f.endsWith(".json")) { const x = readJ(path.join(d, "days", f), null); if (x && Array.isArray(x.games)) all.push(...x.games); }
+    for (const g of all) { if (g.gm === undefined) g.gm = true; if (!g.k) g.k = "big"; }
+    all.sort((a, b) => a.id - b.id);
+    const ab = build(all, path.join(OUT, "all"), OW.c);
+    index.all = { n: "all", name: "All time", games: all.length, players: ab.players, clubs: ab.clubs, seasons: index.seasons.map((x) => x.n) };
+  } else delete index.all;
   index.parks = PARKS;
   if (added || wrote) index.updated_at = new Date().toISOString();
   writeJ(path.join(OUT, "index.json"), index);
