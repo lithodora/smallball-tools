@@ -444,7 +444,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function loadDue() {
     var c = cget('due'); if (c && c.e === ME.e && !ME.dueDrawn) dueDraw(c.o);
-    loadHill(); api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
+    loadHill(); api({ do: 'due', email: ME.e, k: ME.k, t: 'app' }, null, null).then(function (o) {
       if (!o && ME.dueDrawn) return;
       if (o) cput('due', { e: ME.e, o: o }); dueDraw(o);
     });
