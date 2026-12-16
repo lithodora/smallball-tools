@@ -224,7 +224,7 @@ async function playerPage(id) {
   const big = m.ip > 0 && m.pa < m.pg * 3 + 10
     ? [[m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA/9"], [m.ra9Plus ?? "—", "RA9+"], [fmt2(m.fip), "FIP"], [n0(m.ka), "strikeouts"], [n0(m.ip), "innings"]]
     : [[fmt3(m.avg), "AVG"], [m.opsPlus ?? "—", "OPS+"], [fmt3(m.ops), "OPS"], [m.hr, "HR"], [m.rbi, "RBI"], [fmt3(m.woba), "wOBA"]];
-  view.innerHTML = `<section class="hero"><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1></div>
+  view.innerHTML = `<section class="hero"><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div>
   <div class="kpis">${big.map(([v, l], i) => `<div class="kpi${i === 1 ? " hot" : ""}"><b>${v}</b><span title="${esc(GLOSS[l] || "")}">${l}</span></div>`).join("")}</div></section>
   <div class="tabs" id="ptabs">${["Batting", "Advanced", "Splits", "Fielding", m.ip ? "Pitching" : "", "Game log"].filter(Boolean).map((t, i) => `<button type="button" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
   <section class="card" id="pbody"></section>`;
@@ -240,6 +240,8 @@ async function playerPage(id) {
   const show = (name) => { body.innerHTML = tabs[name](); $("#ptabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === name)); };
   $("#ptabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.textContent)));
   show(big[0][1] === "W-L" ? "Pitching" : "Batting");
+  $("#sharebtn").addEventListener("click", () => shareCard({ kicker: ctxLine(), title: (P.n || "#" + pid) + (P.L ? " (L)" : ""), sub: clubLabel(P.t) + (topPos(m) ? " · " + topPos(m) : ""), stats: big.slice(0, 5),
+    lines: [m.ip > 0 && m.pa < m.pg * 3 + 10 ? `${m.pg} games pitched · ${n0(m.ip)} IP · ${n0(m.ka)} K · WHIP ${fmt2(m.whip)}` : `${m.g} games · ${m.h} hits · ${m.b2} 2B · ${m.b3} 3B · ${m.bb} BB · ${fmt3(m.obp)} OBP / ${fmt3(m.slg)} SLG`, "OPS+ and RA9+: 100 = average for his own star tier and park"], file: "real-stats-" + pid }));
 }
 
 // ---------- game ----------
@@ -258,9 +260,65 @@ async function gamePage(id) {
   const inn = Math.max(g.inn || 9, (g.a.ln || []).length, (g.h.ln || []).length);
   const ls = g.a.ln && g.h.ln ? `<div class="card scroll"><table><thead><tr><th class="l"></th>${Array.from({ length: inn }, (_, i) => `<th>${i + 1}</th>`).join("")}<th>R</th></tr></thead><tbody>${[g.a, g.h].map((s) => `<tr><td class="l">#${s.t}</td>${Array.from({ length: inn }, (_, i) => `<td>${s.ln[i] ?? ""}</td>`).join("")}<td class="hi">${s.r}</td></tr>`).join("")}</tbody></table></div>` : "";
   const when = new Date(g.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-  view.innerHTML = `<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}</div></section>
+  view.innerHTML = `<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
   ${ls}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
+  $("#sharebtn").addEventListener("click", () => {
+    const stars = (s) => (s.s10 ? (s.s10 / 10).toFixed(1) + "★" : s.s ? s.s + "★" : "");
+    const hit = [g.a, g.h].flatMap((s) => s.b.map((b) => [b, s])).filter(([b]) => b[4] > 0).sort((p, q) => (q[0][5] + 3 * q[0][8] + q[0][11]) - (p[0][5] + 3 * p[0][8] + p[0][11])).slice(0, 3)
+      .map(([b]) => `${b[1] || "#" + b[0]}: ${b[5]}-for-${b[4]}${b[8] ? ", " + b[8] + " HR" : ""}${b[11] ? ", " + b[11] + " RBI" : ""}`);
+    const win = g.a.r > g.h.r ? g.a : g.h, lose = win === g.a ? g.h : g.a;
+    shareCard({ kicker: "Game " + g.id + " · " + tags(g).join(" · "), title: `${clubName(win.t) || win.n} ${win.r}`, sub: `${g.a.r === g.h.r ? "tied" : "beat"} ${clubName(lose.t) || lose.n} ${lose.r} · ${park(g.pk)} · ${when}${g.inn > 9 ? " · " + g.inn + " innings" : ""}`,
+      stats: [[g.a.r + "-" + g.h.r, "Final"], [stars(g.a) + " v " + stars(g.h), "Stars"], [[g.a, g.h].reduce((t, s) => t + s.b.reduce((u, b) => u + b[5], 0), 0), "Hits"], [[g.a, g.h].reduce((t, s) => t + s.b.reduce((u, b) => u + b[8], 0), 0), "Home runs"]].concat(g.f ? [[g.f[0], "Top mph"]] : []),
+      lines: ["Top bats"].concat(hit).map((t, i) => (i ? "• " + t : "Top bats")), file: "real-stats-game-" + g.id });
+  });
 }
+
+// ---------- 📸 share cards (Slip, Dec 16): a 1200×675 picture of a player's line or a game, drawn in the browser ----------
+const ownerOf = (t) => (OWN[t] && OWN[t].o) || (CLUBS[t] && CLUBS[t][1]) || "";
+const clubLabel = (t) => { const n = clubName(t), o = ownerOf(t); return (n || "Club") + (o ? " · " + o : "") + " · #" + t; };
+async function drawCard(c) {
+  try { await Promise.all(["900 64px Archivo", "700 28px Inter", "400 24px Inter"].map((f) => document.fonts.load(f))); } catch (_) {}
+  const W = 1200, H = 675, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0E2A5C"); g.addColorStop(1, "#0A1F46"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#C8281F"; x.fillRect(0, 0, W, 10);
+  const fit = (t, font, max) => { let sz = parseInt(font.match(/(\d+)px/)[1]); for (; sz > 20; sz -= 2) { x.font = font.replace(/\d+px/, sz + "px"); if (x.measureText(t).width <= max) break; } return t; };
+  x.textBaseline = "alphabetic";
+  x.fillStyle = "#9FB3D6"; x.font = "700 24px Inter, sans-serif"; x.fillText(c.kicker.toUpperCase(), 60, 72);
+  x.fillStyle = "#F6F3EA"; fit(c.title, "900 72px Archivo, sans-serif", W - 120); x.fillText(c.title, 60, 158);
+  x.fillStyle = "#C5D3EC"; fit(c.sub, "400 28px Inter, sans-serif", W - 120); x.fillText(c.sub, 60, 204);
+  const st = c.stats || [], bw = (W - 120) / Math.max(1, st.length);
+  st.forEach(([v, l], i) => { const X0 = 60 + i * bw;
+    x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); (x.roundRect ? x.roundRect(X0, 240, bw - 16, 150, 16) : x.rect(X0, 240, bw - 16, 150)); x.fill();
+    x.fillStyle = i === 1 ? "#FF7A6E" : "#F6F3EA"; fit(String(v), "900 60px Archivo, sans-serif", bw - 40); x.fillText(String(v), X0 + 20, 330);
+    x.fillStyle = "#9FB3D6"; x.font = "700 20px Inter, sans-serif"; x.fillText(String(l).toUpperCase(), X0 + 20, 368); });
+  x.font = "400 26px Inter, sans-serif"; (c.lines || []).slice(0, 4).forEach((t, i) => { x.fillStyle = i ? "#DCE5F5" : "#F2B84B"; fit(t, "600 26px Inter, sans-serif", W - 120); x.fillText(t, 60, 448 + i * 40); });
+  x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(60, H - 86, W - 120, 2);
+  x.fillStyle = "#F6F3EA"; x.font = "900 30px Archivo, sans-serif"; x.fillText("SmallBall Real Stats", 60, H - 40);
+  x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/archive"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
+  return cv;
+}
+async function shareCard(c) {
+  const cv = await drawCard(c), url = location.href, name = (c.file || "smallball-real-stats") + ".png";
+  const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  const file = new File([blob], name, { type: "image/png" });
+  const dlg = document.createElement("dialog"); dlg.className = "sharedlg";
+  const canFile = navigator.canShare && navigator.canShare({ files: [file] });
+  dlg.innerHTML = `<img alt="Share card" src="${cv.toDataURL("image/png")}"><div class="sbtns">${canFile ? '<button type="button" data-a="share">📤 Share</button>' : ""}<button type="button" data-a="save">⬇ Save image</button>${navigator.clipboard && window.ClipboardItem ? '<button type="button" data-a="copy">📋 Copy image</button>' : ""}<button type="button" data-a="link">🔗 Copy link</button><button type="button" data-a="close">Close</button></div><p class="sub" id="smsg"></p>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  const msg = (t) => { dlg.querySelector("#smsg").textContent = t; };
+  dlg.addEventListener("close", () => dlg.remove());
+  dlg.addEventListener("click", async (e) => { const a = e.target.dataset && e.target.dataset.a; if (e.target === dlg) return dlg.close(); if (!a) return;
+    try {
+      if (a === "close") dlg.close();
+      if (a === "save") { const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); msg("Saved."); }
+      if (a === "copy") { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); msg("Copied. Paste it into Discord."); }
+      if (a === "link") { await navigator.clipboard.writeText(url); msg("Link copied."); }
+      if (a === "share") await navigator.share({ files: [file], title: c.title, text: c.title + " · SmallBall Real Stats", url });
+    } catch (err) { if (err && err.name !== "AbortError") msg("Couldn't do that here. Try Save image."); }
+  });
+}
+const shareBtn = '<button type="button" class="sharebtn" id="sharebtn">📸 Share card</button>';
+const ctxLine = () => (S.n === "all" ? "All time" : S.name) + " · " + modeLabel() + (tier === "all" ? "" : " · " + tierLabel());
 
 // ---------- records ----------
 async function records() {
