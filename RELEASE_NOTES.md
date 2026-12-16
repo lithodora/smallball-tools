@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🪑 **Bench men stay on the bench in the trainer** (Club Kit 1.225.3): 😴 Send all to rest area no longer walks your bench men off the bench, and the right rail and 🏏 At Bat card no longer cover the rest area past first base.
 
 ## December 15, 2026 (Club Kit 1.225.2 · Hold the Hill 4.13)
 - 🔗 **Kit buttons work while you watch a game** (Club Kit 1.225.2): links like 📋 Master Team List, 📺 SBSN Channel, 🎟 Ticket inventory, the Hill and team pages used to just add #/… to the game page's address and do nothing. From a game page (or the trainer or Explorer) they now open the right page.

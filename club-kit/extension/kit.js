@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.225.2";   // filled in by the build
+  const KIT_VERSION = "1.225.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3406,6 +3406,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.225.3", d: "Dec 16", k: "fix", items: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too, so the bench looked empty and they lost the bench's 2× rest. They now stay put on the bench, like SmallBall's own Rest All.", "👀 <b>Nothing covers the rest area now:</b> the right rail stops above SmallBall's rest area (past first base), and the 🏏 At Bat card moved to the top right of the field, over the stands. Resting men aren't hidden under them anymore."], mob: ["🪑 <b>Bench men stay on the bench:</b> 😴 Send all to rest area (and starting each practice in the rest area) used to walk your 3 bench men off the bench too. They now stay put on the bench and keep its 2× rest."] },
     { v: "1.225.2", d: "Dec 15", k: "fix", items: ["🔗 <b>Kit buttons work while you watch a game:</b> links like 📋 Master Team List, 📺 SBSN Channel, 🎟 Ticket inventory, the Hill and team pages used to just add #/… to the game's address and do nothing. From a game page (or the trainer or Explorer) they now open the right page on SmallBall."] },
     { v: "1.225.1", d: "Dec 15", k: "small", items: ["⚾ <b>Lockout League is a trial run:</b> the 🏟 Leagues tab and the ⚡ Game due bar say so. Forgot to play, or still learning the ropes? That's fine: play when you remember and ask questions anytime. Before Opening Day (Thu Dec 17, noon ET) your team now shows when its first opponent is drawn instead of \"off this series\"."] },
     { v: "1.225.0", d: "Dec 15", k: "big", t: "📱 SBSN CHANNEL, MADE FOR PHONES", items: [], mob: ["📺 <b>Watch and chat at the same time:</b> on the SBSN Community Channel the game now stays pinned at the top of your screen and the chat sits right under it, so you can watch and read chat together.", "💬 <b>Easy typing:</b> tap the chat box and a big typing box pops up just above your keyboard, with the last lines of chat in it. Quick lines (👋 Hi all! 🔥 Let's go!) fill the box for you; you still press Send.", "🔍 <b>No more zoom:</b> tapping a text box on your iPhone or iPad no longer zooms the page in (you can still pinch to zoom)."] },
@@ -8922,8 +8923,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function bbPlace() {
     const el = BB.el; if (!el || !el.isConnected) return;
     const fr = atFree(); if (!fr) return;
-    const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px", T = "scale(" + bbZ() + ")";
-    if (el.style.right !== R) el.style.right = R; if (el.style.bottom !== B) el.style.bottom = B; if (el.style.transform !== T) el.style.transform = T;
+    // Top right of the field (over the stands and the outfield wall), not bottom right: that is SmallBall's rest area,
+    // and the card covered resting men there (Slip, Dec 16).
+    const R = Math.max(4, innerWidth - fr.right + 8) + "px", Tp = Math.max(4, fr.top + 8) + "px", T = "scale(" + bbZ() + ")";
+    if (el.style.right !== R) el.style.right = R; if (el.style.top !== Tp) el.style.top = Tp; if (el.style.bottom !== "auto") el.style.bottom = "auto"; if (el.style.transform !== T) el.style.transform = T;
   }
   setInterval(() => { try { bbPlace(); } catch (_) {} }, 400);
   function mountBatBoard(team, roster, selP) {
@@ -8934,7 +8937,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let el = BB.el;
     if (!el || !el.isConnected) {
       el = BB.el = document.createElement("div"); el.id = "sbx-batboard";
-      el.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9989;width:250px;box-sizing:border-box;transform-origin:right bottom;font:700 11px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#e0f2fe;background:rgba(3,26,40,.95);border:2px solid #38bdf8;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
+      el.style.cssText = "position:fixed;right:8px;top:8px;z-index:9989;width:250px;box-sizing:border-box;transform-origin:right top;font:700 11px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#e0f2fe;background:rgba(3,26,40,.95);border:2px solid #38bdf8;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
       for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
       el.addEventListener("click", (e) => { const a = e.target.closest("[data-bb]"); if (!a) return; e.preventDefault(); e.stopPropagation(); if (a.dataset.bb === "fold") { BB.fold = !BB.fold; el.dataset.sig = ""; atRedraw(); } if (a.dataset.bb === "zin" || a.dataset.bb === "zout") { const z = Math.round(Math.max(0.6, Math.min(1.6, bbZ() + (a.dataset.bb === "zin" ? 0.1 : -0.1))) * 10) / 10; try { localStorage.setItem(BB_Z, String(z)); } catch (_) {} bbPlace(); } });
       document.body.appendChild(el);
@@ -9007,7 +9010,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 1160x730 shape, and the field is drawn in the middle with a dark bar of about 12.3% of the width on each side,
   // so the rails are measured as a share of #stage (page coordinates): they move, shrink and grow with the picture
   // at any window size or browser zoom, and never cover the page around it.
-  const RAIL_BAR = 0.123;
+  const RAIL_BAR = 0.123, RAIL_RMAX = 0.6;
   function railBox() {
     const st = document.getElementById("stage") || document.querySelector(".stage-wrap"); if (!st) return null;
     const r = stVis(st.getBoundingClientRect()); if (r.width < 200 || r.height < 100) return null;
@@ -9019,9 +9022,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { L.style.display = R.style.display = "none"; return; }
     const bar = b.w * RAIL_BAR, pad = Math.max(2, bar * 0.04), W = Math.round(bar - pad * 2), k = b.w / 1330;
     const fs = Math.max(7, Math.min(15, 11.5 * k)), top = Math.round(b.y + pad), mh = Math.round(b.h - pad * 2);
+    // The right rail stops above SmallBall's rest area (foul ground past first base, the lower right of the picture,
+    // about 64% down to 88% down, and it reaches into the right-hand bar), so resting men are never under it (Slip,
+    // Dec 16: nothing may cover players). Its list scrolls.
     const fit = (el, side) => {
-      const x = side === "l" ? b.x + pad : b.x + b.w - bar + pad;
-      const st = "display:;left:" + Math.round(x) + "px;top:" + top + "px;width:" + W + "px;max-height:" + mh + "px;font-size:" + fs.toFixed(1) + "px";
+      const x = side === "l" ? b.x + pad : b.x + b.w - bar + pad, h = side === "r" ? Math.round(b.h * RAIL_RMAX - pad) : mh;
+      const st = "display:;left:" + Math.round(x) + "px;top:" + top + "px;width:" + W + "px;max-height:" + h + "px;font-size:" + fs.toFixed(1) + "px";
       if (el.dataset.pos !== st) { el.dataset.pos = st; el.style.cssText = st; el.classList.remove("over"); el.classList.toggle("thin", W < 120); }
     };
     fit(L, "l"); fit(R, "r");
