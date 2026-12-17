@@ -54,10 +54,17 @@ function writeJ(f, o) {   // only when it changed, so the robot's commits stay s
   if (old === s) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); wrote++;
 }
 // Slip's owner-name rule (same as ownerName() in scripts/owners.mjs and the kits): a real full name shows as the first name only.
-export function ownerName(s) {
-  const t = String(s || "").replace(/\s+/g, " ").trim(); if (!t) return "";
+const ownerName1 = (t) => {
   const w = t.split(" ");
   return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
+};
+// A name with a note in brackets, e.g. "RDrichM (Ron Richmond)" or "Tim Etheredge (CR)": each part gets the rule, and a real
+// full name in the brackets is left out ("RDrichM", "Tim (CR)"). Running it again changes nothing.
+export function ownerName(s) {
+  const t = String(s || "").replace(/\s+/g, " ").trim(); if (!t) return "";
+  const m = t.match(/^(.+?) ?\(([^()]*)\)$/);
+  if (m) { const a = ownerName1(m[1].trim()), b = m[2].trim(); return !b ? a : ownerName1(b) !== b ? a : a + " (" + b + ")"; }
+  return ownerName1(t);
 }
 const etDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });   // YYYY-MM-DD, Eastern
 const num = (v) => Number(v) || 0;
@@ -198,9 +205,9 @@ function fitLS(rows) {
 // ☀ Real Stats tidbits for the Morning Round-Up (Slip, Dec 16: "start folding some of these findings into the morning round up").
 // Facts only, no "because": what happened yesterday (Eastern) in good matches, plus one season fact that rotates by day.
 // Clubs show as owner · #id (Slip's owner-name rule). Written to docs/realstats/tidbits.json; Tournament Central reads it.
-export function tidbits(games, owners, parks) {
+export function tidbits(games, owners, parks, day) {
   const G = games.filter((g) => g.gm), who = (t) => ((owners[t] && owners[t].o) || "Club") + " · #" + t;
-  const yd = etDay(new Date(Date.now() - 864e5).toISOString()), Y = G.filter((g) => etDay(g.at) === yd), out = { v: 1, day: yd, yesterday: [], season: null, games: Y.length };
+  const yd = day || etDay(new Date(Date.now() - 864e5).toISOString()), Y = G.filter((g) => etDay(g.at) === yd), out = { v: 1, day: yd, yesterday: [], season: null, games: Y.length };
   const pk = (id) => parks[id] || "Park " + id, url = (id) => "https://smallball.club/realstats/#/g/" + id;
   if (Y.length) {
     const w = Y.reduce((a, g) => (g.a.r + g.h.r > a.a.r + a.h.r ? g : a));
@@ -210,6 +217,19 @@ export function tidbits(games, owners, parks) {
     const ex = Y.filter((g) => g.inn > 9).sort((a, b) => b.inn - a.inn)[0];
     if (ex) out.yesterday.push({ k: "⏱ Longest game", h: `${ex.inn} innings`, d: `${who(ex.a.t)} ${ex.a.r}, ${who(ex.h.t)} ${ex.h.r}.`, u: url(ex.id) });
     const one = Y.filter((g) => Math.abs(g.a.r - g.h.r) === 1).length;
+    // 🏅 yesterday's leaders per game (Slip, Dec 16: "The round up stats should be presented by SB Real Stats where only good on
+    // good games are counted and totals normalized"): good matches only, per game, at least LMIN games yesterday, so playing the
+    // most games doesn't win it. Rows [player, owner · #club, per game, games, total]. Pitchers: the man who pitched gets the
+    // other side's strikeouts and runs (one pitcher a side).
+    const LMIN = 3, PL = {};
+    for (const g of Y) for (const [me, op] of [[g.a, g.h], [g.h, g.a]]) for (const b of me.b) {
+      const z = PL[b[0]] = PL[b[0]] || { n: b[1], t: me.t, g: 0, h: 0, hr: 0, rbi: 0, pg: 0, ka: 0, ra: 0 };
+      z.g++; z.h += b[5]; z.hr += b[8]; z.rbi += b[11]; if (b[1]) z.n = b[1];
+      if (b[16] > 0) { z.pg++; z.ka += op.b.reduce((s, x) => s + x[10], 0); z.ra += op.r; }
+    }
+    const L = Object.values(PL), r2 = (v) => Math.round(v * 100) / 100;
+    const lb = (ok, gk, vk, dir) => L.filter((z) => z[gk] >= LMIN && ok(z)).map((z) => [z.n || "Player", who(z.t), r2(z[vk] / z[gk]), z[gk], z[vk]]).sort((a, b) => dir * (b[2] - a[2]) || b[3] - a[3]).slice(0, 3);
+    out.leaders = { min: LMIN, games: Y.length, hr: lb((z) => z.hr > 0, "g", "hr", 1), h: lb((z) => z.h > 0, "g", "h", 1), rbi: lb((z) => z.rbi > 0, "g", "rbi", 1), ka: lb((z) => z.ka > 0, "pg", "ka", 1), ra: lb(() => true, "pg", "ra", -1) };
     out.yesterday.push({ k: "📏 By the numbers", h: `${Y.length} good matches`, d: `${one} decided by one run, ${(Y.reduce((t, g) => t + g.a.r + g.h.r, 0) / Y.length).toFixed(1)} runs a game.`, u: "https://smallball.club/realstats/" });
   }
   if (G.length >= 200) {
@@ -291,6 +311,7 @@ async function main() {
   }
   // owners: the Player leaders robot already keeps raw owner nicks in docs/players/honors.json; look up the rest
   const OW = readJ(path.join(OUT, "owners.json"), { v: 1, c: {} });
+  for (const x of Object.values(OW.c)) if (x && x.o) x.o = ownerName(x.o);   // names saved before a rule change get it too
   const H = readJ("docs/players/honors.json", { own: {} }).own || {};
   const clubIds = new Set(); for (const gs of Object.values(byDay)) for (const g of gs) { clubIds.add(g.a.t); clubIds.add(g.h.t); }
   let looked = 0;
