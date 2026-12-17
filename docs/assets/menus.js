@@ -57,6 +57,7 @@
       ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
       ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
       ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html'],
+      ['🔥', 'Hot Takes', 'Send a take for SBSN and the Discord hot corner', 'hottakes/'],
       ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']]]] },
     'forums/': { label: 'Forums', groups: [[null, [
       ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],

@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<title>SmallBall Hot Takes · send yours to SBSN</title>
+<meta name="description" content="Got a SmallBall hot take? Send it in. The best ones get read on SBSN and argued over in the Discord hot corner.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 🔥 SmallBall Hot Takes (Slip, Dec 16, 2026: "a SmallBall hot take form" so community takes go into the booth, radio and
+     segments; each take also goes to the Discord hot-corner channel so folks can debate). No sign-in: POST to the bot's
+     /hottakes (do:'send'). Nothing airs on SBSN until Slip presses Air it on admin/. The Discord post + thread happen in the
+     bot (Worker variable HOTTAKE_CHANNEL). Credit uses the first-name rule (a real first + last name shows as the first name). -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+button:disabled{opacity:.6;cursor:progress}
+header{background:#C8102E;padding:16px 18px}
+.top{max-width:720px;margin:0 auto}
+h1{margin:4px 0 0;font:400 36px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.back{color:#fff;font-size:14px;margin-right:12px}
+.lede{color:#fff;opacity:.92;margin:6px 0 0;max-width:600px}
+main{max-width:720px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.q{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:15px}
+.q h2{margin:0 0 4px;font:400 21px/1.1 Anton,sans-serif;color:#fff;letter-spacing:.3px}
+.q h2 i{font-style:normal;color:#ffd166;margin-right:6px}
+.muted{color:#9fb0d0;font-size:13px}
+textarea,input[type=text]{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:8px}
+textarea{min-height:92px;resize:vertical}
+.cnt{font-size:12.5px;color:#9fb0d0;text-align:right;margin-top:4px}
+.cnt.hi{color:#ffd166}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chips button{min-height:40px;border:1px solid #2a3d66;background:transparent;color:#F4EBD9;border-radius:999px;padding:0 13px;font-size:14px}
+.chips button.on{background:#ffd166;color:#1b1300;border-color:#ffd166}
+.heat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.heat button{border:2px solid #2a3d66;background:#0E1B33;color:#F4EBD9;border-radius:12px;padding:9px 4px;min-height:58px;font-size:14px;line-height:1.25}
+.heat button.on{border-color:#ff6b35;background:#3a1a0c}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 10px}
+.tog{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14.5px;background:none;border:0;color:#F4EBD9;padding:4px 0;text-align:left}
+.tog b{width:42px;height:24px;border-radius:12px;background:#2a3d66;position:relative;flex:none;transition:background .15s}
+.tog b::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-checked=true] b{background:#4ade80}.tog[aria-checked=true] b::after{left:21px}
+.send{min-height:52px;width:100%;border:0;border-radius:999px;background:#ffd166;color:#1b1300;font-weight:600;font-size:18px}
+.err{color:#f87171;font-size:14px;min-height:1em;text-align:center}
+.fine{font-size:12.5px;color:#9fb0d0;text-align:center}
+.done{background:#4ade80;color:#06260f;border-radius:14px;padding:16px;font-size:16px}
+.done h2{margin:0 0 4px;font:400 24px/1.1 Anton,sans-serif}
+.done button{margin-top:10px;min-height:42px;border:0;border-radius:999px;padding:0 16px;background:#06260f;color:#fff}
+.aired h2{margin:0 0 8px;font:400 21px/1.1 Anton,sans-serif;color:#fff}
+.tk{border-left:4px solid #ff6b35;padding:6px 10px;margin:8px 0;background:#0E1B33;border-radius:0 10px 10px 0}
+.tk q{display:block;color:#fff;font-size:15.5px}
+.tk span{font-size:12.5px;color:#9fb0d0}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:560px){h1{font-size:30px}.heat button{font-size:13px}}
+</style></head><body>
+<header><div class="top">
+  <a class="back" href="../">← SmallBall.Club</a><a class="back" href="../sbsnlive/">📺 Watch SBSN</a>
+  <h1>🔥 SmallBall Hot Takes</h1>
+  <p class="lede">Got a take? Send it in. The best ones get read on SBSN by the booth, the SmallBall Tonight crew and the Hot Corner, and every take goes up in the Discord hot corner for everyone to argue about.</p>
+</div></header>
+<main id="m">
+  <div id="form">
+  <section class="q"><h2><i>1</i>Your hot take</h2>
+    <label class="muted" for="t">Say it like you mean it. 200 characters max.</label>
+    <textarea id="t" maxlength="200" placeholder="I'm here to play SmallBall, not figure out the optimal lineup for Obtuse Park."></textarea>
+    <div class="cnt" id="cnt">0 / 200</div>
+  </section>
+  <section class="q" style="margin-top:14px"><h2><i>2</i>What's it about?</h2>
+    <div class="chips" id="topic" role="radiogroup" aria-label="What's it about?"></div>
+  </section>
+  <section class="q" style="margin-top:14px"><h2><i>3</i>How hot?</h2>
+    <div class="heat" id="heat" role="radiogroup" aria-label="How hot?">
+      <button type="button" data-v="1" role="radio">🌶<br>Warm</button>
+      <button type="button" data-v="2" role="radio" class="on" aria-checked="true">🌶🌶<br>Spicy</button>
+      <button type="button" data-v="3" role="radio">🌶🌶🌶<br>Scorching</button>
+    </div>
+  </section>
+  <section class="q" style="margin-top:14px"><h2><i>4</i>Who said it?</h2>
+    <div class="muted">Optional. A real first + last name shows as the first name only. Handles show as typed.</div>
+    <div class="row2">
+      <input type="text" id="nm" maxlength="40" placeholder="Your name or handle" autocomplete="nickname">
+      <input type="text" id="club" maxlength="9" inputmode="numeric" placeholder="Club ID (optional)">
+    </div>
+    <button type="button" class="tog" id="cred" role="switch" aria-checked="true"><b></b><span>Say my name on air (off = “a fan says…”)</span></button>
+  </section>
+  <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+  <div style="margin-top:14px"><button class="send" id="send" type="button">🔥 Send my take</button></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="fine">A person reads every take before it airs on SBSN. Keep it about the game, not about another owner.</div>
+  </div>
+  <div id="done" class="done" hidden></div>
+  <section class="q aired" id="aired" hidden><h2>📺 Lately on SBSN</h2><div id="list"></div></section>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/hottakes';
+  var TOPICS = [['game', '⚾ The game'], ['parks', '🏟 Parks'], ['trainer', '🏋 Trainer & skills'], ['hill', '⛰️ The Hill'], ['tourney', '🏆 Tournaments'], ['pro', '🌐 ProLeagues'], ['owners', '👥 Owners & community'], ['other', '🤷 Other']];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var st = { topic: 'other', heat: 2, credit: true };
+  try { var mem = JSON.parse(localStorage.getItem('sbc-hottake-me') || '{}'); if (mem.nm) $('nm').value = mem.nm; if (mem.club) $('club').value = mem.club; if (mem.credit === false) { st.credit = false; $('cred').setAttribute('aria-checked', 'false'); } } catch (e) { }
+  $('topic').innerHTML = TOPICS.map(function (x) { return '<button type="button" role="radio" data-v="' + x[0] + '"' + (x[0] === st.topic ? ' class="on" aria-checked="true"' : ' aria-checked="false"') + '>' + x[1] + '</button>'; }).join('');
+  function pick(box, key) { box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; st[key] = key === 'heat' ? Number(b.dataset.v) : b.dataset.v; [].forEach.call(box.children, function (c) { var on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); }); }); }
+  pick($('topic'), 'topic'); pick($('heat'), 'heat');
+  $('cred').addEventListener('click', function () { st.credit = !st.credit; this.setAttribute('aria-checked', st.credit ? 'true' : 'false'); });
+  $('t').addEventListener('input', function () { var n = this.value.length; $('cnt').textContent = n + ' / 200'; $('cnt').classList.toggle('hi', n > 170); });
+  $('club').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+  $('send').addEventListener('click', function () {
+    var t = $('t').value.trim(); $('err').textContent = '';
+    if (t.length < 8) { $('err').textContent = 'Write a little more of your take first.'; $('t').focus(); return; }
+    var nm = $('nm').value.trim(), club = $('club').value.trim(), btn = this; btn.disabled = true; btn.textContent = 'Sending…';
+    try { localStorage.setItem('sbc-hottake-me', JSON.stringify({ nm: nm, club: club, credit: st.credit })); } catch (e) { }
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'send', t: t, topic: st.topic, heat: st.heat, name: nm, club: club, credit: st.credit, hp: $('hp').value }) })
+      .then(function (r) { return r.json(); }).then(function (o) {
+        btn.disabled = false; btn.textContent = '🔥 Send my take';
+        if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'That didn\'t go through. Try again in a minute.'; return; }
+        $('form').hidden = true; var d = $('done'); d.hidden = false;
+        d.innerHTML = '<h2>🔥 Take received!</h2>' + (o.posted ? 'It\'s up in the Discord hot corner now, so go defend it. ' : '') + 'The SBSN producers read every take, and the best ones get read on air.<br><button type="button" id="more">Send another</button>';
+        $('more').addEventListener('click', function () { $('t').value = ''; $('cnt').textContent = '0 / 200'; d.hidden = true; $('form').hidden = false; $('t').focus(); });
+      }).catch(function () { btn.disabled = false; btn.textContent = '🔥 Send my take'; $('err').textContent = 'Couldn\'t reach the SBSN mailbag. Try again in a minute.'; });
+  });
+  fetch(API, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
+    var a = ((o && o.takes) || []).filter(function (x) { return x.aired; }).slice(0, 6); if (!a.length) return;
+    $('list').innerHTML = a.map(function (x) { return '<div class="tk"><q>' + esc(x.t) + '</q><span>— ' + esc(x.who) + '</span></div>'; }).join(''); $('aired').hidden = false;
+  }).catch(function () { });
+})();
+</script>
+<script src="../assets/sitebar.js" defer></script>
+</body></html>
