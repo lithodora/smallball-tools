@@ -132,7 +132,7 @@ const tags = (g) => { const f = gFlags(g); return [f & 1 ? "Good match" : f & 4 
 // designer … and like you've played SmallBall since 1999: sprites for the stat, pictures of the stadium").
 // Sprites: SmallBall's own player poses (img/s/<pose>.png). Parks: SmallBall's park pictures (img/p/<id>.jpg).
 const SPR = { opsPlus: "stance", woba: "stance", ops: "stance", obp: "loosen", avg: "swing", slg: "swing", iso: "swing", hr: "swing", h: "swing", rbi: "clap", b2: "sprint", b3: "slide", bb: "loosen",
-  ra9Plus: "windup", fip: "windup", ra9: "stretch", whip: "stretch", k9: "windup", w: "cap", ka: "windup", ip: "breather" };
+  ra9Plus: "windup", fip: "windup", ra9: "stretch", whip: "stretch", k9: "windup", w: "cap", ka: "windup", ip: "breather", hr10: "swing", h10: "swing", rbi10: "clap", b2_10: "sprint", b3_10: "slide", bb10: "loosen" };
 const sprite = (pose, alt, cls) => `<img class="spr${cls ? " " + cls : ""}" src="img/s/${pose}.png" alt="${esc(alt || "")}" loading="lazy" width="66" height="70">`;
 const POS_SPR = { P: "windup", C: "catcher", SS: "gun", "2B": "gun", LF: "flyball", CF: "flyball", RF: "flyball" };
 const parkImg = (p) => (+p >= 2 && +p <= 13 ? `img/p/${+p}.jpg` : "");
@@ -175,6 +175,29 @@ function meters(rows) {
     const d = (v / avg - 1) * (dir < 0 ? -1 : 1), w = Math.min(50, Math.abs(d) * 100), good = d >= 0;
     return `<div class="mrow"><span class="ml"><b class="gl-k">${esc(lab)}</b></span><div class="mt"><i class="${good ? "up" : "dn"}" style="${good ? "left:50%" : "right:50%"};width:${w}%"></i><em></em></div><span class="mv"><b>${fmt(v)}</b><small>avg ${fmt(avg)}</small></span></div>`; }).join("")}</div>`;
 }
+// ↕ Every table sorts (Slip, Dec 16: "All tables should be sortable too"): tap a column header to sort by it (numbers high
+// to low first, names A to Z), tap again to flip. Stat headers still show what the stat means as you sort. Total rows stay last.
+function sortTable(th) {
+  const tb = th.closest("table"), body = tb && tb.tBodies[0]; if (!body) return;
+  const ci = [...th.parentElement.children].indexOf(th), rows = [...body.rows], fixed = rows.filter((r) => r.classList.contains("tot")), list = rows.filter((r) => !r.classList.contains("tot"));
+  if (list.length < 2) return;
+  if (!tb.dataset.orig) { list.forEach((r, i) => { r.dataset.o = i; }); tb.dataset.orig = 1; }
+  const key = (r) => { const td = r.children[ci]; if (!td) return null; const v = numOf(td); return v != null ? v : (td.textContent || "").trim().toLowerCase(); };
+  const isNum = list.some((r) => typeof key(r) === "number");
+  const prev = th.dataset.dir, dir = prev ? (prev === "d" ? "a" : "d") : isNum ? "d" : "a";
+  th.parentElement.querySelectorAll("th").forEach((h) => { delete h.dataset.dir; h.removeAttribute("aria-sort"); });
+  th.dataset.dir = dir; th.setAttribute("aria-sort", dir === "d" ? "descending" : "ascending");
+  list.sort((a, b) => { const x = key(a), y = key(b); if (x == null || x === "" || x === "—") return 1; if (y == null || y === "" || y === "—") return -1;
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y)); return dir === "d" ? -c : c; });
+  list.concat(fixed).forEach((r) => body.appendChild(r));
+}
+function markSortable(root) {
+  root.querySelectorAll("table").forEach((tb) => { if (tb.dataset.sortable || !tb.tHead || !tb.tBodies[0] || tb.tBodies[0].rows.length < 2) return; tb.dataset.sortable = 1;
+    tb.tHead.querySelectorAll("th").forEach((h) => { if (!(h.textContent || "").trim()) return; h.classList.add("sortable"); if (!h.classList.contains("gl")) { h.tabIndex = 0; h.setAttribute("role", "button"); } }); });
+}
+document.addEventListener("click", (e) => { const th = e.target.closest && e.target.closest("th.sortable"); if (th && !e.target.closest("a")) sortTable(th); }, true);
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("th.sortable")) { e.preventDefault(); sortTable(e.target); } });
+new MutationObserver(() => markSortable(view)).observe(view, { childList: true, subtree: true });
 // 🏆 a leader board card: sprite + title, a big #1, then the chasing pack
 function leaderCard(key, l, n, extra) {
   const rows = l[1].slice(0, n), top = rows[0]; if (!top) return "";
@@ -211,14 +234,20 @@ async function home() {
   <h2 class="sect">🏟 Parks</h2>
   <section class="pgrid">${parkIds().slice(0, 6).map(parkCard).join("")}</section><p class="sub"><a href="#/parks">Every park →</a></p>`;
 }
-const fmtV = (key, v) => (["avg", "obp", "slg", "ops", "woba", "iso"].includes(key) ? fmt3(v) : ["ra9", "fip", "whip", "k9"].includes(key) ? fmt2(v) : n0(v));
+const fmtV = (key, v) => (["avg", "obp", "slg", "ops", "woba", "iso"].includes(key) ? fmt3(v) : ["ra9", "fip", "whip", "k9"].includes(key) ? fmt2(v) : /10$/.test(key) ? n1(v) : n0(v));
+// 📏 Totals or per 10 games for the counting boards (Slip, Dec 16: players have different numbers of games)
+const PER10 = { hr: "hr10", h: "h10", rbi: "rbi10", b2: "b2_10", b3: "b3_10", bb: "bb10" };
+let per = (() => { try { return localStorage.getItem("rs-per") || "tot"; } catch (_) { return "tot"; } })();
 
 // ---------- leaders ----------
 async function leaders() {
   const L = await J(LF()); const lt = (L && L.tiers && L.tiers[tier]) || {};
-  const groups = [["Hitting", ["opsPlus", "woba", "ops", "avg", "obp", "slg", "iso", "hr", "h", "rbi", "b2", "b3", "bb"]], ["Pitching", ["ra9Plus", "fip", "ra9", "whip", "k9", "w", "ka", "ip"]]];
-  view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()} · stats at a tier count only the games played at that tier. Tap a stat name for what it means.</p></div></section>
+  const has10 = !!lt.hr10, p10 = per === "p10" && has10;
+  const groups = [["Hitting", ["opsPlus", "woba", "ops", "avg", "obp", "slg", "iso"].concat(["hr", "h", "rbi", "b2", "b3", "bb"].map((k) => (p10 ? PER10[k] : k)))], ["Pitching", ["ra9Plus", "fip", "ra9", "whip", "k9", "w", "ka", "ip"]]];
+  view.innerHTML = `<section class="hero"><div><h1>Leaders</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()} · stats at a tier count only the games played at that tier. Tap a stat name for what it means.</p></div>
+  <div><span class="fl">Counting stats</span><div class="seg" id="perseg" role="group" aria-label="Totals or per 10 games"><button type="button" data-p="tot" aria-pressed="${!p10}">Totals</button><button type="button" data-p="p10" aria-pressed="${p10}"${has10 ? "" : " disabled title=\"Ready after the robot's next run\""}>Per 10 games</button></div><p class="sub" style="max-width:24em">${p10 ? "Home runs, hits, RBI, doubles, triples and walks per 10 games, for players with at least 150 PA." : "Totals: more games, bigger numbers. Per 10 games evens that out."}</p></div></section>
   ${groups.map(([gname, keys]) => `<h2 class="sect">${gname === "Hitting" ? "⚾" : "🎯"} ${gname}</h2><section class="grid">${keys.filter((k) => lt[k]).map((k) => leaderCard(k, lt[k], 10)).join("")}</section>`).join("")}`;
+  $("#perseg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { per = b.dataset.p; try { localStorage.setItem("rs-per", per); } catch (_) {} leaders().then(addShareIcons); }));
 }
 
 // ---------- parks ----------

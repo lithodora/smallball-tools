@@ -167,6 +167,10 @@ function build(games, seasonDir, owners) {
         b2: ["Doubles", top(tot, (z) => z.b2)], b3: ["Triples", top(tot, (z) => z.b3)], bb: ["Walks", top(tot, (z) => z.bb)],
         avg: ["AVG", top(bq, (z) => r3(z.avg)), q], obp: ["OBP", top(bq, (z) => r3(z.obp)), q], slg: ["SLG", top(bq, (z) => r3(z.slg)), q], ops: ["OPS", top(bq, (z) => r3(z.ops)), q],
         opsPlus: ["OPS+", top(bq, (z) => z.opsPlus), q], woba: ["wOBA", top(bq, (z) => r3(z.woba)), q], iso: ["ISO", top(bq, (z) => r3(z.iso)), q],
+        // 📏 per 10 games (Slip, Dec 16): the counting boards scaled to 10 games, so a man with fewer games can still top
+        // them; same qualifier as the rate stats so a hot 3-game stretch can't lead.
+        hr10: ["Home runs per 10 games", top(bq, (z) => r2(10 * z.hr / z.g)), q], h10: ["Hits per 10 games", top(bq, (z) => r2(10 * z.h / z.g)), q], rbi10: ["RBI per 10 games", top(bq, (z) => r2(10 * z.rbi / z.g)), q],
+        b2_10: ["Doubles per 10 games", top(bq, (z) => r2(10 * z.b2 / z.g)), q], b3_10: ["Triples per 10 games", top(bq, (z) => r2(10 * z.b3 / z.g)), q], bb10: ["Walks per 10 games", top(bq, (z) => r2(10 * z.bb / z.g)), q],
         w: ["Wins", top(pit, (z) => z.pw)], ka: ["Strikeouts", top(pit, (z) => z.ka)], ip: ["Innings", top(pit, (z) => z.ip)],
         ra9: ["RA/9", top(pq, (z) => r2(z.ra9), true), qi], ra9Plus: ["RA9+", top(pq, (z) => z.ra9Plus), qi], fip: ["FIP", top(pq, (z) => r2(z.fip), true), qi],
         whip: ["WHIP", top(pq, (z) => r2(z.whip), true), qi], k9: ["K/9", top(pq, (z) => r2(z.k9)), qi],
