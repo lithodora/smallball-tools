@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 **Lockout League games on the Community Channel** (Club Kit 1.238.0): a live league game cuts in on the channel (unless a viewer picked the game on now) with a ⚾ Breaking In card in both teams' colors; the scoreboard shows each side's city and team badge, tinted to the home team; league games lead the driver's 🚌 Pick a game list.
 
 ## December 17, 2026 (website: SB Alerts League Center)
 - ⚾ **League Center in SB Alerts**: the app now has a League Center card for your Lockout League team(s): the series score, a game-by-game strip, today's game, how many of your 3 you've started, any games 🔴 playing now with 📺 Watch, and buttons to League Central, the schedule and the standings. Not in the league yet? It shows a link to join a squad. It sits right below ⚡ Due Up.
