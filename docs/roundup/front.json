@@ -1,0 +1,10 @@
+{
+  "_about": "Front-page story for the Morning Round-Up. It leads the paper only on 'day' (Eastern date). {games} {players} {clubs} {parks} are filled from realstats/index.json when the paper is made. q = an optional reader quote. Tournament Central 3.97+.",
+  "day": "2026-12-17",
+  "k": "📊 New on SmallBall.club",
+  "h": "SmallBall Real Stats is open",
+  "d": "Every SmallBall game from Season 485 on, in one place: {games} games, {players} players and {clubs} clubs so far, with box scores, leaders, all {parks} parks and a search bar that takes plain questions like \"walks at Centennial\". Good matches (both clubs at the same star rating) count by default; switches add Good matches+ (clubs within 1★), Pro League only or every game. Tap any stat name to see what it means.",
+  "u": "https://smallball.club/realstats/",
+  "ut": "Open SmallBall Real Stats",
+  "q": { "t": "Smallball Real Stats is the greatest thing ever invented!", "by": "Mo" }
+}

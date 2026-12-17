@@ -223,6 +223,8 @@ function parkCard(p) {
 }
 
 // ---------- home ----------
+// 💬 What players say (Slip, Dec 16: add Mo's words as a testimonial). Newest first; the home page shows the first.
+const QUOTES = [{ t: "Smallball Real Stats is the greatest thing ever invented!", by: "Mo" }];
 async function home() {
   const T = teamSum({}), B = batSum({}), L = await J(LF());
   const NS = IDX.seasons[0], day = NS.days && NS.days[NS.days.length - 1], D = day ? await J(NS.n + "/days/" + day + ".json") : null;
@@ -231,6 +233,7 @@ async function home() {
   view.innerHTML = `
   <section class="hero"><div><h1>${S.n === "all" ? "All time" : esc(S.name)}: ${n0(L ? L.games : S.games)} ${match === "good" ? "good matches" : match === "near" ? "good matches+ games" : "games"}${league === "pl" ? " in the Pro League" : ""}</h1><p class="sub">${tier === "all" ? "Every star tier" : tierLabel()} · updated ${IDX.updated_at ? new Date(IDX.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "soon"}${S.complete ? "" : " · still filling in the season's early games"}</p></div>
 </section>
+  ${QUOTES.length ? `<figure class="quote">${sprite("clap", "")}<div><blockquote>“${esc(QUOTES[0].t)}”</blockquote><figcaption>— ${esc(QUOTES[0].by)}</figcaption></div></figure>` : ""}
   <section class="tiles">${[["sprint", n1(T.both), "runs a game", "Runs/G"], ["swing", fmt3(B.avg), "league AVG", "AVG"], ["high", n1(T.hrpg), "homers a game", "HR/G"], ["clap", pct(T.homeW), "home clubs win", "Home W%"], ["cap", n0(S.players), "players", ""]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
   <h2 class="sect">🏆 Leaders</h2>
   <section class="grid">${["opsPlus", "hr", "ra9Plus", "w"].map((k) => lt[k] ? leaderCard(k, lt[k], 5, '<p class="sub"><a href="#/leaders">All leaders →</a></p>') : "").join("")}</section>
