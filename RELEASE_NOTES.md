@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.236.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.97 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.98 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚔ **Challenged you · LIVE in the SB Alerts app** (Tournament Central 3.98): games another club started against yours that are airing right now get their own spot above 🔴 LIVE now, with who's playing you (owner first name too), what kind of game it is (Hill charge, tournament match, Lockout League…) and 📺 Watch. 🏆 Pro League games go first, in gold with a PRO LEAGUE tag and your place in the league.
 - 🗞 **Front-page stories in the Morning Round-Up** (Tournament Central 3.97): a story set on the website can lead a day's paper (email, SB Alerts app and the Home Screen widget), with an optional reader quote. Thursday Dec 17's paper leads with SmallBall Real Stats.
 - 💬 **What players say on Real Stats:** the home page shows a reader quote, starting with Mo's.
 - 🎨 **Real Stats switches are easier to read:** the picked choice in each row (Season, Games, League, Club stars) now fills with its own color and a ✓, and the "Counting:" line under them uses the same colors.

@@ -64,7 +64,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
 .due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
 .frisky{margin:12px 0 10px}.frisky b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.frisky span{color:var(--muted);font-size:15px}.qb{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2a05;border:1px solid #f2b705;color:#fcd34d;font:800 12px/1.2 Barlow,system-ui,sans-serif}.qb.ok{background:#0b2e1a;border-color:#22c55e;color:#86efac}
-.due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}
+.due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}.due.chl{border-left-color:#f97316;background:#1f130b}.due.chl .ev{color:#fdba74}.due.chl.pl{border-left-color:#f2b705;background:#1f1a08;box-shadow:0 0 0 1px #f2b70555}.due.chl.pl .ev{color:#fde68a}.due.chl .ctx{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}.pltag{display:inline-block;background:#f2b705;color:#1a1200;font:900 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:6px;margin:0 6px 3px 0;vertical-align:1px}#c-chl .cnt{background:#f97316;animation:nudge 2.4s ease-in-out infinite}
 .due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due a.play.watch,.hcf a.play.watch,.hcl a.play.watch,a.play.watch{background:#6d28d9}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
 .due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
 .due a.play{flex:none;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
@@ -166,6 +166,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-ru" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card" id="c-res" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
+  <div class="card" id="c-chl" data-fold hidden><div class="sechead"><h2>⚔ Challenged you · LIVE</h2><span class="cnt" id="chl-n">0</span></div><div id="chl-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
@@ -450,8 +451,24 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   }
   // 🔴 LIVE now (Slip, Dec 14): your clubs' games airing right now; the card starts folded with just the count, tap for the list.
+  // ⚔ Challenged you · LIVE (Slip, Dec 16: "A spot on sb alerts web app for live games challenged against you. Special spot or tag
+  // for pro league games"): games another club started against one of yours that are airing now get their own spot above 🔴 LIVE now,
+  // with what kind of game it is (Tournament Central 3.98 ctx, same label as the ⚔ Challenged email); ProLeague games go first,
+  // in gold with a 🏆 PRO LEAGUE tag. 🔴 LIVE now keeps the games you started.
+  function chlDraw(L) {
+    L = L.filter(function (g) { return g.side === 'challenged'; }).sort(function (a, b) { return (b.ck === 'p') - (a.ck === 'p') || (a.ends || 9e15) - (b.ends || 9e15); });
+    $('c-chl').hidden = !L.length; $('chl-n').textContent = L.length;
+    $('chl-list').innerHTML = L.map(function (g) {
+      var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '', pl = g.ck === 'p', own = pmFirst(ggOwn(g.oid));
+      var ctx = String(g.ctx || '').replace(/^🏆 /, '');
+      return '<div class="due chl' + (pl ? ' pl' : '') + '"><div class="ic">' + (pl ? '🏆' : '⚔') + '</div><div class="t"><div class="ev">' + (pl ? '<span class="pltag">🏆 PRO LEAGUE</span>' : '') + 'Challenged you' + (end ? ' · ends ' + esc(end) : '') + '</div>' +
+        '<div class="ln"><b>' + esc(g.opp || '#' + g.oid) + '</b>' + (own ? ' (' + esc(own) + ')' : '') + ' vs your <b>' + esc(g.my || g.me) + '</b><span class="ctx">' + esc(ctx || g.kind || '') + '</span></div></div>' +
+        '<a class="play watch" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
+    }).join('');
+  }
   function liveDraw(o) {
-    var L = (o && o.live) || []; $('c-live').hidden = !L.length; $('live-n').textContent = L.length;
+    var A = (o && o.live) || []; chlDraw(A); if (!OWN && A.some(function (g) { return g.side === 'challenged'; })) ownLoad().then(function () { chlDraw(A); }).catch(function () { });
+    var L = A.filter(function (g) { return g.side !== 'challenged'; }); $('c-live').hidden = !L.length; $('live-n').textContent = L.length;
     $('live-list').innerHTML = L.map(function (g) {
       var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
       return '<div class="due live"><div class="ic">📺</div><div class="t"><div class="ev">' + (g.side === 'started' ? 'You started' : 'You were challenged') + (end ? ' · ends ' + esc(end) : '') + '</div><div class="ln">' + esc(g.my || g.me) + ' vs ' + esc(g.opp || 'Club') + ' · ' + esc(g.oid) + '</div></div>' +
@@ -555,9 +572,10 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       row.outerHTML = ggRow(g); loadPm();
     }).catch(function () { fail(); });
   });
+  function ownLoad() { return OWN ? Promise.resolve(OWN) : fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { OWN = OWN || d; return OWN; }); }
   function ggNames() {   // owner names come from owners.json; fill them in once it's here
-    if (OWN) return; fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-      OWN = OWN || d; [].forEach.call(document.querySelectorAll('#res-list [data-gg]'), function (r) { var g = ggGame(r.getAttribute('data-gg')), n = r.querySelector('[data-ggn]'); if (g && n) n.textContent = ggWho(g); });
+    if (OWN) return; ownLoad().then(function () {
+      [].forEach.call(document.querySelectorAll('#res-list [data-gg]'), function (r) { var g = ggGame(r.getAttribute('data-gg')), n = r.querySelector('[data-ggn]'); if (g && n) n.textContent = ggWho(g); });
     }).catch(function () { });
   }
   function loadRes() {
