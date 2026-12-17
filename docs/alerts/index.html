@@ -53,7 +53,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcf a.play,.hcl a.play,.rbox a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .rupaper{margin:8px -6px 0;border-radius:6px;overflow-x:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}.rupaper>div{max-width:none!important}.rupaper a{word-break:break-word}#ru-new{background:var(--gold);color:#1a1200}
-.rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
+.rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.gg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px;padding:0 2px}.gg button{margin:0;padding:6px 11px;font-size:14px}.gg .lb{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px}.gg.sent{font-size:14px;font-weight:700;color:#4ade80}.gg .gerr{flex-basis:100%;font-size:13px;color:#ff8a8a;font-weight:700}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
 .due .t{flex:1;min-width:0}
 .due.pmr{cursor:pointer;border-left-color:#f2b705}.due.pmr.new{background:#1d1a0b}.due.pmr .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due.pmr i.u{font-style:normal;background:#c8102e;color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:6px}
@@ -306,7 +306,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function cput(k, v) { try { localStorage.setItem('sbx-ac-' + k, JSON.stringify(v)); } catch (x) { } }
   function paint(o) {
     cput('me', o);
-    ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
+    var same = ME && ME.e === o.email; ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: same ? ME.loaded : 0, resO: same ? ME.resO : null, resKeep: same ? ME.resKeep : null };   // 🐞 keep the results drawn on screen (📰 Box read them and did nothing after a sign-in refresh) try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
     // 🔗 The Club Kit's one-tap Hill charges link this sign-in once: #kit=1 sends you back to SmallBall with it (it stays on your device).
     // ✉️ the web inbox (smallball.club/inbox/) sends you here to sign in: #inbox=1 sends you back to it
     try { if (sessionStorage.getItem('sbx-inboxlink')) { sessionStorage.removeItem('sbx-inboxlink'); location.href = '../inbox/'; return; } } catch (x) { }
@@ -473,13 +473,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function loadPm() {
     if (!ME || !ME.e || !ME.k || document.hidden || $('pm-sheet')) return;
-    (PMA.hi ? Promise.resolve() : pmCall({ do: 'hi', kit: false }).then(function () { PMA.hi = 1; })).then(function () { return pmCall({ do: 'list' }); })
+    pmHi().then(function () { return pmCall({ do: 'list' }); })
       .then(function (j) { if (j && j.ok) { cput('pm', { e: ME.e, j: j }); pmDraw(j); } }).catch(function () { });
   }
-  function pmSheet(tk) {
+  function pmHi() { return PMA.hi ? Promise.resolve() : pmCall({ do: 'hi', kit: false }).then(function (j) { if (j && j.ok) { PMA.hi = 1; PMA.me = j.me; } }); }
+  function pmSheet(tk, to) {
     if ($('pm-sheet')) return;
     var d = document.createElement('div'); d.id = 'pm-sheet';
-    d.innerHTML = '<div class="bar"><button type="button" id="pm-x">← SB Alerts</button><span style="flex:1;text-align:center">✉️ Messages</span><span style="width:90px"></span></div><iframe title="Messages" src="../inbox/?embed=1' + (tk ? '#t=' + encodeURIComponent(tk) : '') + '"></iframe>';
+    d.innerHTML = '<div class="bar"><button type="button" id="pm-x">← SB Alerts</button><span style="flex:1;text-align:center">✉️ Messages</span><span style="width:90px"></span></div><iframe title="Messages" src="../inbox/?embed=1' + (tk ? '#t=' + encodeURIComponent(tk) : to ? '#to=' + encodeURIComponent(to) : '') + '"></iframe>';
     document.body.appendChild(d);
     $('pm-x').onclick = function () { d.remove(); try { if (/msgs/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (x) { } loadPm(); };
   }
@@ -510,7 +511,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       var ago = Math.max(1, Math.round((Date.now() - g.at) / 60000)), when = ago < 60 ? ago + ' min ago' : ago < 1440 ? Math.round(ago / 60) + ' h ago' : new Date(g.at).toLocaleDateString([], { weekday: 'short' });
       return '<div class="due res ' + (g.won ? 'w' : 'l') + '" data-g="' + esc(g.gid) + '"><div class="ic">' + (g.won ? '✅' : '❌') + '</div><div class="t"><div class="ev">' + esc(g.kind) + ' · ' + (g.side === 'started' ? 'you started' : 'you were challenged') + ' · ' + esc(when) + '</div>' +
         '<div class="ln"><b>' + esc(g.my) + '</b> <span class="sc">' + esc(g.r) + '–' + esc(g.ra) + '</span> vs ' + esc(g.opp) + '</div></div>' +
-        '<button class="sec" data-box="' + esc(g.gid) + '" style="flex:none;padding:6px 10px;font-size:14px">📰 Box</button></div><div class="rbox" id="rb-' + esc(g.gid) + '" hidden></div>';
+        '<button class="sec" data-box="' + esc(g.gid) + '" style="flex:none;padding:6px 10px;font-size:14px">📰 Box</button></div>' + ggRow(g) + '<div class="rbox" id="rb-' + esc(g.gid) + '" hidden></div>';
     }).join('');
     [].forEach.call($('res-list').querySelectorAll('[data-box]'), function (b) {
       b.onclick = function () {
@@ -525,7 +526,42 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       };
     });
   }
+  // 🤝 Quick GG (Slip, Dec 17: "we need to be able to message gg easily in web alerts app"): under every new result, one tap sends
+  // that game's opponent 🤝 GG · 👏 Great game · 🔁 Rematch? through the same /pm relay as the inbox (the game ID rides along as g),
+  // ✍️ Write… opens the chat with them. Sent ones are kept on this device (sbx-gg-sent, 3 days), so the row turns into ✓ Sent.
+  var GG_Q = [['🤝 GG', '🤝 GG'], ['👏 Great game', '👏 Great game!'], ['🔁 Rematch?', '🔁 Rematch?']];
+  function ggSent() { var o = {}; try { o = JSON.parse(localStorage.getItem('sbx-gg-sent') || '{}') || {}; } catch (x) { } var t = Date.now(); Object.keys(o).forEach(function (k) { if (t - (o[k].t || 0) > 3 * 864e5) delete o[k]; }); return o; }
+  function ggOwn(id) { var r = ''; ((OWN && OWN.owners) || []).some(function (w) { return (w.teams || []).some(function (t) { return String(t.id) === String(id); }) && (r = String(w.n || '').trim()); }); return r; }
+  function ggWho(g) { return pmFirst(ggOwn(g.oid)) || String(g.opp || '').replace(/^Team /, '') || '#' + g.oid; }
+  var GG_G = {};   // the games drawn, by game ID (ME is rebuilt on every sign-in refresh, so don't lean on ME.resO here)
+  function ggRow(g) {
+    GG_G[g.gid] = g;
+    if (!g.oid || !g.me || String(g.oid) === String(g.me) || (ME.clubs || []).map(String).indexOf(String(g.oid)) >= 0) return '';   // your own clubs playing each other
+    var s = ggSent()[g.gid], id = esc(g.gid);
+    if (s) return '<div class="gg sent" data-gg="' + id + '"><span style="flex:1">✓ ' + esc(s.x) + ' sent to <span data-ggn>' + esc(ggWho(g)) + '</span></span><button class="sec" data-ggw="' + id + '">💬 Open chat</button></div>';
+    return '<div class="gg" data-gg="' + id + '"><span class="lb">Send <span data-ggn>' + esc(ggWho(g)) + '</span>:</span>' + GG_Q.map(function (q, i) { return '<button class="sec" data-ggq="' + i + '">' + q[0] + '</button>'; }).join('') + '<button class="sec" data-ggw="' + id + '">✍️ Write…</button></div>';
+  }
+  function ggGame(gid) { return GG_G[gid]; }
+  $('res-list').addEventListener('click', function (e) {
+    var w = e.target.closest('[data-ggw]'), q = e.target.closest('[data-ggq]'), row = e.target.closest('[data-gg]'); if (!row || (!w && !q)) return;
+    var g = ggGame(row.getAttribute('data-gg')); if (!g) return;
+    if (w) { var s = ggSent()[g.gid]; pmSheet(s && s.tk || '', String(g.oid)); return; }
+    var x = GG_Q[+q.getAttribute('data-ggq')][1], bs = row.querySelectorAll('button'), er = row.querySelector('.gerr');
+    [].forEach.call(bs, function (b) { b.disabled = true; }); q.classList.add('busy'); if (er) er.remove();
+    var fail = function (m) { [].forEach.call(bs, function (b) { b.disabled = false; }); q.classList.remove('busy'); row.insertAdjacentHTML('beforeend', '<span class="gerr">' + esc(m || 'That didn\'t send. Try again in a minute.') + '</span>'); };
+    pmHi().then(function () { return pmCall({ do: 'send', from: String(g.me), to: String(g.oid), x: x, g: g.gid, fromName: g.my || '', toName: g.opp || '', toOwner: ggOwn(g.oid) }); }).then(function (j) {
+      if (!j || !j.ok) return fail(j && j.error);
+      var o = ggSent(); o[g.gid] = { x: x, tk: j.tk, t: Date.now() }; try { localStorage.setItem('sbx-gg-sent', JSON.stringify(o)); } catch (z) { }
+      row.outerHTML = ggRow(g); loadPm();
+    }).catch(function () { fail(); });
+  });
+  function ggNames() {   // owner names come from owners.json; fill them in once it's here
+    if (OWN) return; fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      OWN = OWN || d; [].forEach.call(document.querySelectorAll('#res-list [data-gg]'), function (r) { var g = ggGame(r.getAttribute('data-gg')), n = r.querySelector('[data-ggn]'); if (g && n) n.textContent = ggWho(g); });
+    }).catch(function () { });
+  }
   function loadRes() {
+    ggNames();
     var c = cget('res'); if (c && c.e === ME.e && !ME.resO) resDraw(c.o);
     api({ do: 'results', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; cput('res', { e: ME.e, o: o }); resDraw(o); });
   }
