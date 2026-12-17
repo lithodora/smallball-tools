@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎨 **Real Stats switches are easier to read:** the picked choice in each row (Season, Games, League, Club stars) now fills with its own color and a ✓, and the "Counting:" line under them uses the same colors.
 - 🌐 **Refreshing a smallball.club page no longer jumps to the homepage** (once the front door file is pasted into Cloudflare). It also made Real Stats sometimes say "first box scores on their way".
 - 🤝 **Quick GG in the SB Alerts app:** under every game in 📦 New results, one tap sends your opponent 🤝 GG, 👏 Great game! or 🔁 Rematch? (✍️ Write… opens the chat with them). It goes through ✉️ Messages, so they get it in the Club Kit, the web inbox or as a phone alert, and the row turns into ✓ Sent with a 💬 Open chat button. Also fixed: 📰 Box sometimes did nothing right after the app refreshed your sign-in.
 - 🔥 **SmallBall Hot Takes** (website, smallball.club/hottakes/): send a hot take (what it's about, how hot, and your name if you want it read). Every take goes up in the Discord hot corner with its own thread to argue in, and the best ones get read on SBSN by the booth, the SmallBall Tonight crew and the Hot Corner. A person reads every take before it airs. Also in the site's SBSN menu.

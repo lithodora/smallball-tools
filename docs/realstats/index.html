@@ -50,6 +50,17 @@ nav .sp{flex:1}
 .seg button:last-child{border-right:0}
 .seg button:hover{background:var(--tint)}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
+/* Slip, Dec 16: make the picked switch obvious, a little color per group. Each group has one accent: the picked
+   button fills with it (with a ✓), the group label gets a dot, and the "Counting:" line repeats the color. */
+#seasons{--ac:#3B82F6;--acx:#fff}#modes{--ac:#22A35A;--acx:#fff}#leagues{--ac:#F2B84B;--acx:#1A1300}#tiers{--ac:#B07CE8;--acx:#fff}
+.fg:has(#seasons){--ac:#3B82F6}.fg:has(#modes){--ac:#22A35A}.fg:has(#leagues){--ac:#F2B84B}.fg:has(#tiers){--ac:#B07CE8}
+.fg .fl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac,transparent);margin-right:6px;vertical-align:1px}
+#seasons button[aria-pressed=true],#modes button[aria-pressed=true],#leagues button[aria-pressed=true],#tiers button[aria-pressed=true]{background:var(--ac);color:var(--acx);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#seasons button[aria-pressed=true]::before,#modes button[aria-pressed=true]::before,#leagues button[aria-pressed=true]::before,#tiers button[aria-pressed=true]::before{content:"✓ "}
+#seasons button[aria-pressed=false],#modes button[aria-pressed=false],#leagues button[aria-pressed=false],#tiers button[aria-pressed=false]{color:var(--mute)}
+#seasons button[aria-pressed=false]:hover,#modes button[aria-pressed=false]:hover,#leagues button[aria-pressed=false]:hover,#tiers button[aria-pressed=false]:hover{color:var(--ink)}
+#fnote .c1,#fnote .c2,#fnote .c3,#fnote .c4{font-weight:700;border-bottom:2px solid}
+#fnote .c1{border-color:#3B82F6}#fnote .c2{border-color:#22A35A}#fnote .c3{border-color:#F2B84B}#fnote .c4{border-color:#B07CE8}
 #readbar{max-width:1240px;margin:0 auto;padding:10px 20px 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute)}
 #readbar:empty{display:none}
 .rb{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}

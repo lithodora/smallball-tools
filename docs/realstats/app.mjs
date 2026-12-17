@@ -75,7 +75,7 @@ function paintTiers() {
   md.innerHTML = MATCH.map(([k, l, t]) => `<button type="button" data-m="${k}" title="${esc(t)}" aria-pressed="${k === match}">${l}</button>`).join("");
   lg.innerHTML = LEAGUE.map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${k === league}">${k === "any" ? "All" : "Pro League"}</button>`).join("");
   const mt = (MATCH.find((m) => m[0] === match) || MATCH[0])[2];
-  $("#fnote").innerHTML = `Counting: <b>${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</b> · <b>${esc(mt)}</b> · ${league === "pl" ? "<b>Pro League games only</b>" : "every league"} · ${tier === "all" ? "clubs of every star rating" : "<b>clubs rated " + esc(tierLabel()) + "</b>"}. Every number on the page follows these. Tap a stat name with a dotted underline for what it means.`;
+  $("#fnote").innerHTML = `Counting: <span class="c1">${sea === "all" ? "all time (Season 485 on)" : esc(S.name)}</span> · <span class="c2">${esc(mt)}</span> · <span class="c3">${league === "pl" ? "Pro League games only" : "every league"}</span> · <span class="c4">${tier === "all" ? "clubs of every star rating" : "clubs rated " + esc(tierLabel())}</span>. Every number on the page follows these. Tap a stat name with a dotted underline for what it means.`;
   paintRead();
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   se.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => { set("rs-season", b.dataset.s); await useSeason(b.dataset.s); route(); }));
