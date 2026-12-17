@@ -17,7 +17,7 @@
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
 Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../../clans/clans.js?v=20261206f"></script>
+<script src="../../clans/clans.js?v=20261217m"></script>
 <script>
 // The Club Kit opens this page as me/#s=<clan>&o=<owner>&t=<member token>. The token stays on this device only
 // (it's in the part of the address browsers never send), and the address bar is cleaned right away.
@@ -26,18 +26,23 @@ const keep = { get() { try { return JSON.parse(localStorage.getItem(KEYN) || 'nu
 const h = new URLSearchParams(location.hash.slice(1));
 if (h.get('t') && h.get('s')) { keep.set({ s: h.get('s'), o: h.get('o') || '', t: h.get('t') }); history.replaceState(null, '', location.pathname + location.search); }
 let ME = keep.get();
-const call = (extra) => postJ('me', Object.assign({ slug: ME.s, owner: ME.o, mt: ME.t }, extra || {}));
+// ✉️ Signed in by email ({ m: { e, k } }) or by the kit's member token ({ s, o, t })
+const call = (extra) => postJ('me', Object.assign(ME.m ? { email: ME.m.e, k: ME.m.k } : { slug: ME.s, owner: ME.o, mt: ME.t }, extra || {}));
 const when = (t) => (t ? new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
 function signedOut(note) {
   mount.replaceChildren(
     note ? el('div', { class: 'msg err', role: 'alert', text: note, style: 'margin-bottom:18px' }) : '',
     el('div', { class: 'cols' }, [
+      el('div', { class: 'box' }, [el('h3', { text: '✉️ Sign in with your email' }),
+        el('p', { text: 'If your clan spot has your email on it (you joined by email, or added it here), we\'ll email you a 6-digit code.' }),
+        mailBox({ reuse: true, button: '🪪 Open My Clan', done: async (m) => { ME = { m }; try { const r = await call(); keep.set(ME); await draw(r); } catch (e) { ME = null; throw e; } } })]),
       el('div', { class: 'box' }, [el('h3', { text: 'Open My Clan from the Club Kit' }),
         el('p', { text: 'My Clan is your clan account. The Club Kit gets you in, so it\'s always really you:' }),
         el('ol', { class: 'steps' }, [el('li', { text: 'On play.smallball.com, open ⚙ Settings (the Club Kit\'s gear).' }), el('li', { text: 'Go to 🛡️ Clan.' }), el('li', { text: 'Click 🪪 My Clan. This page opens with your clan.' })]),
         el('p', { class: 'note', text: 'Don\'t see the button? Update the Club Kit, or join your clan first (below).' })]),
       el('div', { class: 'box' }, [el('h3', { text: 'Not in a clan yet?' }),
+        el('p', { class: 'note', text: 'No Club Kit? Open your clan\'s page on Clan HQ and use ✉️ Join by email with the invite code.' }),
         el('ol', { class: 'steps' }, [el('li', {}, ['Get the ', el('a', { href: KIT_PAGE, text: 'Club Kit' }), '.']), el('li', {}, ['Find a clan on ', el('a', { href: HQ, text: 'Clan HQ' }), ' and ask its leader for the invite code.']), el('li', { text: 'In the kit: ⚙ Settings → 🛡️ Clan → paste the code → 💾 Save.' })]),
         el('p', {}, [el('a', { class: 'btn sm go', href: HQ + 'apply/', text: '✨ Or start your own clan' })])])]));
 }
@@ -48,12 +53,12 @@ async function draw(r, note) {
   paint(mount, c);
   const hero = el('div', { class: 'chero' }, [el('div', { class: 'cban ' + (c.style || 'stripes') }, c.featured ? [el('span', { class: 'feat', text: c.featured })] : []),
     el('div', { class: 'top' }, [emblem(c), el('div', {}, [el('h1', { text: c.name || c.tag }), c.motto ? el('p', { class: 'motto', text: c.motto }) : null])]),
-    el('div', { class: 'row' }, [tagChip(c), el('span', { class: 'pill', text: plural(c.members, 'member') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null,
+    el('div', { class: 'row' }, [tagChip(c), el('span', { class: 'pill', text: plural(c.members, 'member') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.ev ? el('span', { class: 'pill', text: '✉️ ' + c.ev + ' by email' }) : null,
       el('a', { class: 'btn sm line', href: HQ + 'clan/?c=' + c.slug, text: 'Clan page ↗' }), c.discord ? el('a', { class: 'btn sm go', href: c.discord, target: '_blank', rel: 'noopener', text: '💬 Clan Discord' }) : null])]);
 
   const you = el('div', { class: 'box' }, [el('h3', { text: 'You' }),
-    el('div', { class: 'okline' }, [el('b', { style: 'font-size:22px', text: me.name }), el('span', { class: 'rank ' + me.rank, text: me.rank }), verBadge(!!me.linked)]),
-    el('p', { class: 'note', style: 'margin-top:8px', text: 'Joined with the Club Kit' + (me.linked ? ' · kit last checked in ' + when(me.linked) : '') + '. Your [' + c.tag + '] badge shows next to your clubs for Club Kit users.' }),
+    el('div', { class: 'okline' }, [el('b', { style: 'font-size:22px', text: me.name }), el('span', { class: 'rank ' + me.rank, text: me.rank }), memBadge(!!me.linked, !!me.ev)]),
+    el('p', { class: 'note', style: 'margin-top:8px', text: (me.linked ? 'Joined with the Club Kit · kit last checked in ' + when(me.linked) : me.ev ? 'Joined by email on ' + when(me.ev) + '. Join with the Club Kit too (⚙ → 🛡️ Clan, same invite code) to bring in all your clubs and get ✓ Club Kit Verified' : 'On the roster') + '. Your [' + c.tag + '] badge shows next to your clubs for Club Kit users.' }),
     me.lead ? el('p', {}, [el('a', { class: 'btn sm gold', href: HQ + 'edit/?c=' + c.slug, text: '🔑 Edit the clan page (leader key)' })]) : null]);
 
   const out = el('div');
@@ -61,34 +66,40 @@ async function draw(r, note) {
     const hid = me.hid.indexOf(cl.id) >= 0;
     return el('label', {}, [el('input', { type: 'checkbox', 'data-club': cl.id, checked: me.ex.indexOf(cl.id) < 0, disabled: hid ? true : null }), el('span', { text: cl.name || 'Club ' + cl.id }),
       el('small', { text: hid ? 'hidden by your leader' : '' })]);
-  }) : [el('p', { class: 'empty', text: 'No clubs came through from the kit yet.' })]);
+  }) : (me.clubs || []).length ? me.clubs.map((cl) => el('label', {}, [el('span', { text: (cl.name || 'Club') + ' · ' + cl.id })])) : [el('p', { class: 'empty', text: 'No clubs came through from the kit yet.' })]);
   const save = el('button', { type: 'button', class: 'btn gold', text: '💾 Save my clubs', onclick: async () => {
     save.disabled = true;
     try { const ex = [...pick.querySelectorAll('[data-club]')].filter((x) => !x.checked && !x.disabled).map((x) => x.dataset.club); const r2 = await call({ do: 'clubs', ex }); await draw(r2, '✅ Saved. ' + plural(r2.me.shown, 'club') + ' on your clan page.'); }
     catch (e) { msg(out, e.message); save.disabled = false; } } });
-  const clubs = el('div', { class: 'box' }, [el('h3', { text: 'My clubs in ' + c.tag }), el('p', { class: 'note', text: 'Ticked clubs show on the clan page and carry the tag badge.' }), pick, el('div', { class: 'okline', style: 'margin-top:12px' }, [save]), out,
+  const clubs = el('div', { class: 'box' }, [el('h3', { text: 'My clubs in ' + c.tag }), el('p', { class: 'note', text: me.all.length ? 'Ticked clubs show on the clan page and carry the tag badge.' : 'These are the club IDs typed in for you. Your leader can fix them on the edit page.' }), pick, me.all.length ? el('div', { class: 'okline', style: 'margin-top:12px' }, [save]) : null, out,
     el('p', { class: 'note', style: 'margin-top:12px', text: '➕ New club? The Club Kit adds it within a day. To add it now: ⚙ Settings → 🛡️ Clan → 💾 Save.' })]);
   if (note) msg(out, note, true);
 
-  const roster = el('div', { class: 'box' }, [el('h3', { text: 'Your clanmates' })].concat(c.roster.map((m) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), verBadge(!!m.v)]), el('span', { class: 'rank ' + m.rank, text: m.rank })]))));
+  const roster = el('div', { class: 'box' }, [el('h3', { text: 'Your clanmates' })].concat(c.roster.map((m) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), memBadge(!!m.v, !!m.e)]), el('span', { class: 'rank ' + m.rank, text: m.rank })]))));
 
+  const mailOut = el('div');
+  const mailSec = el('div', { class: 'box' }, [el('h3', { text: '✉️ Email sign-in' })].concat(me.ev
+    ? [el('p', { text: 'Your spot has an email on it, so My Clan opens on any device with an email code.' }), ME.m ? el('p', { class: 'note', text: 'Signed in here as ' + ME.m.e + '.' }) : null,
+      el('button', { type: 'button', class: 'btn sm line', text: 'Take my email off', onclick: async () => { try { const r2 = await call({ do: 'unmail' }); if (ME.m) { keep.set(null); ME = null; mailKeep.set(null); return signedOut('Your email is off your clan spot. Open My Clan from the Club Kit to get back in.'); } await draw(r2, 'Email taken off.'); } catch (e) { msg(mailOut, e.message); } } }), mailOut]
+    : [el('p', { text: 'Add your email to open My Clan on your phone or any computer, without the Club Kit.' }),
+      mailBox({ reuse: true, button: '✉️ Add this email', done: async (m) => { const r2 = await call({ do: 'mail', lemail: m.e, lk: m.k }); await draw(r2, '✅ Email added. Sign in with it on any device.'); } })]));
   const more = el('div', { class: 'box' }, [el('h3', { text: 'More' }),
     el('p', {}, ['💬 Clan Discord channel: in the SBTC Discord type ', el('code', { text: '/clan code:' }), ' and your clan\'s invite code (ask your leader).']),
     el('p', {}, [el('a', { href: HQ + 'feedback/?clan=' + encodeURIComponent(c.tag), text: '💬 Tell Slip what Clan HQ should do next' })]),
     el('div', { class: 'okline', style: 'margin-top:12px' }, [
-      el('button', { type: 'button', class: 'btn sm line', text: 'Sign out on this device', onclick: () => { keep.set(null); ME = null; signedOut(); } }),
+      el('button', { type: 'button', class: 'btn sm line', text: 'Sign out on this device', onclick: () => { keep.set(null); mailKeep.set(null); ME = null; signedOut(); } }),
       sure(el('button', { type: 'button', class: 'btn sm red', text: '👋 Leave ' + c.tag }), '👋 Leave ' + c.tag, async () => {
         try { await call({ do: 'leave' }); keep.set(null); ME = null; signedOut(); mount.prepend(el('div', { class: 'msg ok', role: 'status', style: 'margin-bottom:18px', text: 'You left ' + c.tag + '. In the kit, ⚙ → 🛡️ Clan will show you as not in a clan after its next check.' })); }
         catch (e) { alert(e.message); } })])]);
 
-  mount.replaceChildren(hero, el('div', { class: 'cols' }, [el('div', {}, [you, clubs]), el('div', {}, [roster, more])]));
+  mount.replaceChildren(hero, el('div', { class: 'cols' }, [el('div', {}, [you, clubs]), el('div', {}, [roster, mailSec, more])]));
 }
 function sure(btn, label, go) { btn.addEventListener('click', () => { if (btn.dataset.armed) return go(); btn.dataset.armed = 1; btn.textContent = 'Sure? ' + label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 4000); }); return btn; }
 
 (async () => {
   if (!ME) return signedOut();
   try { const r = await call(); if (!ME.o && r.me.owner) { ME.o = r.me.owner; keep.set(ME); } await draw(r); }
-  catch (e) { if (/roster|isn't current|not on/i.test(e.message)) { keep.set(null); ME = null; } signedOut(e.message); }
+  catch (e) { if (/roster|isn't current|not on|ran out/i.test(e.message)) { keep.set(null); ME = null; if (/ran out/i.test(e.message)) mailKeep.set(null); } signedOut(e.message); }
 })();
 </script>
 </body></html>

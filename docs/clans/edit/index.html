@@ -22,6 +22,7 @@
 <div id="sout"></div>
 <div><button class="btn go" type="submit">Sign in</button></div>
 <p class="note">No key yet? <a href="../apply/">Start or claim a clan</a>. Lost it? Ask Slip in Discord for a new one.</p>
+<fieldset><legend>✉️ Or sign in with your email</legend><p class="note" style="margin:0 0 8px">Works once your email is linked to your key (link it under Keys after you sign in with the key, or check your email on the apply form). Pick your clan above first.</p><div id="mailin"></div></fieldset>
 </form>
 
 <form class="form" id="ed" hidden novalidate style="max-width:none">
@@ -57,6 +58,7 @@
 <div id="keys"></div>
 <div class="line" style="display:flex;gap:8px;flex-wrap:wrap"><input id="klabel" placeholder="Who is it for?" maxlength="30" style="flex:1 1 180px"><button type="button" class="btn sm line" id="kadd">Make a key</button></div>
 <div id="knew"></div>
+<div id="kmail" style="margin-top:12px"></div>
 </fieldset>
 </div>
 <div><h3 style="margin-top:0">Preview</h3><div id="preview"></div></div>
@@ -66,11 +68,12 @@
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
 Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../../clans/clans.js?v=20261206f"></script>
+<script src="../../clans/clans.js?v=20261217m"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
 let SLUG = (new URLSearchParams(location.search).get('c') || '').toLowerCase().replace(/[^a-z0-9]/g, ''), KEY = '', CLAN = null, EMB, DIRTY = false;
+let AUTH = {};   // { key } or ✉️ { email, k }
 const RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'], MAX = { members: 50, sections: 6, history: 25, links: 4 };
 const inp = (k, v, ph, extra) => el('input', Object.assign({ 'data-k': k, value: v || '', placeholder: ph, 'aria-label': ph }, extra || {}));
 const ROW = {
@@ -79,7 +82,7 @@ const ROW = {
     m.pick ? el('div', { 'data-pick': '1', style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px' }, [el('span', { class: 'note', style: 'flex-basis:100%', text: '✓ Club Kit Verified: joined from the Club Kit, so the owner number and clubs are theirs. Ticked clubs show on your page.' })].concat(
       m.pick.map((c) => el('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:500' }, [el('input', { type: 'checkbox', 'data-club': c.id, checked: (m.hid || []).indexOf(c.id) < 0, style: 'width:auto' }), (c.name || 'Club') + ' · ' + c.id]))))
     : el('div', { style: 'flex-basis:100%;display:grid;gap:6px' }, [inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400 }),
-      el('span', { class: 'note', text: 'Not verified yet: a typed owner number isn\'t checked, and a typo hides their tag badge. Send them the invite code to join with the Club Kit and get ✓ Club Kit Verified.' })])],
+      el('span', { class: 'note', text: m.ev ? '✉️ Email verified: they joined with the invite code and an email code. Their owner number and clubs were typed, so check for typos (changing the owner number takes their email sign-in off).' : 'Not verified yet: a typed owner number isn\'t checked, and a typo hides their tag badge. Send them the invite code to join with the Club Kit (or by email on your clan page).' })])],
   sections: (s) => [inp('title', s.title, 'Title', { maxlength: 60 }), el('textarea', { 'data-k': 'text', maxlength: 1500, placeholder: 'Text', 'aria-label': 'Text', style: 'flex-basis:100%' }, [s.text || ''])],
   history: (h) => [inp('when', h.when, 'When (like Apr 2006)', { maxlength: 20, style: 'flex:0 1 160px' }), inp('text', h.text, 'What happened', { maxlength: 300 })],
   links: (l) => [inp('label', l.label, 'Label', { maxlength: 30 }), inp('url', l.url, 'https://…', { maxlength: 200, inputmode: 'url' })],
@@ -120,9 +123,14 @@ function fill(c) {
 }
 async function keys(action) {
   try {
-    const o = await postJ('keys', Object.assign({ slug: SLUG, key: KEY }, action || {}));
+    const o = await postJ('keys', Object.assign({ slug: SLUG }, AUTH, action || {}));
     $('#keys').replaceChildren(...o.keys.map((k) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: k.label + (k.me ? ' (you)' : '') }), el('small', { text: (k.role === 'leader' ? 'Leader key' : 'Organizer key') + ' · made ' + new Date(k.at).toLocaleDateString() })]),
+      k.mail ? el('span', { class: 'pill', style: 'margin-right:6px', title: 'Can sign in with an email code', text: '✉️' }) : null,
       k.role !== 'leader' ? el('button', { type: 'button', class: 'x', text: 'Remove', onclick: () => keys({ do: 'remove', id: k.id }) }) : null])));
+    const mine = o.keys.find((k) => k.me);
+    $('#kmail').replaceChildren(el('b', { text: '✉️ Sign in with email' }), mine && mine.mail
+      ? el('div', { class: 'okline' }, [el('span', { class: 'note', text: 'Your key has an email linked: you can sign in here with an email code instead of the key.' }), el('button', { type: 'button', class: 'btn sm line', text: 'Unlink my email', onclick: () => keys({ do: 'unmail' }) })])
+      : mailBox({ reuse: true, note: 'Link your email to your key, then sign in here with an email code (no key to keep).', button: '🔗 Link this email', done: (m) => keys({ do: 'mail', lemail: m.e, lk: m.k }) }));
     if (o.key) $('#knew').replaceChildren(el('p', { class: 'note', text: 'Here is the new key. Copy it now and send it privately; it won\'t be shown again:' }), el('div', { class: 'keybox', text: o.key }));
   } catch (e) { msg($('#knew'), e.message); }
 }
@@ -133,18 +141,20 @@ function invite(code) {
   const copy = el('button', { type: 'button', class: 'btn sm line', text: '📋 Copy an invite message', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the code and copy it'; } } });
   box.replaceChildren(el('div', { class: 'keybox', text: code }), el('p', { style: 'margin:8px 0 0' }, [copy]));
 }
-async function inviteDo(off) { try { const o = await postJ('invite', { slug: SLUG, key: KEY, do: off ? 'off' : 'new' }); invite(o.invite); } catch (e) { msg($('#invite'), e.message); } }
-async function signIn(slug, key, quiet) {
+async function inviteDo(off) { try { const o = await postJ('invite', Object.assign({ slug: SLUG, do: off ? 'off' : 'new' }, AUTH)); invite(o.invite); } catch (e) { msg($('#invite'), e.message); } }
+async function signIn(slug, key, quiet, mail) {
   try {
-    const o = await postJ('check', { slug, key });
-    SLUG = slug; KEY = key.trim().toUpperCase();
-    if ($('#remember').checked) store.set('sbclan:' + slug, KEY); else store.set('sbclan:' + slug, null);
+    const A = mail ? { email: mail.e, k: mail.k } : { key };
+    const o = await postJ('check', Object.assign({ slug }, A));
+    SLUG = slug; AUTH = A;
+    if (!mail) { KEY = key.trim().toUpperCase(); AUTH = { key: KEY }; if ($('#remember').checked) store.set('sbclan:' + slug, KEY); else store.set('sbclan:' + slug, null); }
     history.replaceState(null, '', '?c=' + slug);
     $('#signin').hidden = true; $('#ed').hidden = false;
     $('#who').textContent = 'Signed in to [' + o.clan.tag + '] as ' + o.label + ' (' + (o.role === 'leader' ? 'leader' : 'organizer') + ').';
     fill(o.clan); keys(); invite(o.invite);
-  } catch (e) { if (!quiet) msg($('#sout'), e.message); if (quiet) store.set('sbclan:' + slug, null); }
+  } catch (e) { if (mail) throw e; if (!quiet) msg($('#sout'), e.message); if (quiet) store.set('sbclan:' + slug, null); }
 }
+$('#mailin').append(mailBox({ reuse: true, button: '🔑 Sign in', check: () => ($('#cslug').value ? '' : 'Pick your clan first.'), done: (m) => signIn($('#cslug').value, '', false, m) }));
 (async () => {
   try {
     const open = Object.values(await getJ('index.json')).filter((c) => c.status === 'open').sort((a, b) => a.tag.localeCompare(b.tag));
@@ -173,11 +183,11 @@ $('#embrm').addEventListener('click', () => { EMB = null; $('#emb').value = ''; 
 $('#inew').addEventListener('click', () => inviteDo(false));
 $('#ioff').addEventListener('click', () => inviteDo(true));
 $('#kadd').addEventListener('click', () => keys({ do: 'add', label: $('#klabel').value }));
-$('#out').addEventListener('click', () => { store.set('sbclan:' + SLUG, null); location.href = './'; });
+$('#out').addEventListener('click', () => { store.set('sbclan:' + SLUG, null); if (AUTH.email) mailKeep.set(null); location.href = './'; });
 $('#ed').addEventListener('submit', async (e) => {
   e.preventDefault(); const b = e.submitter || $('#ed button[type=submit]'); b.disabled = true;
   try {
-    const body = { slug: SLUG, key: KEY, clan: collect() }; if (EMB !== undefined) body.emblem = EMB;
+    const body = Object.assign({ slug: SLUG, clan: collect() }, AUTH); if (EMB !== undefined) body.emblem = EMB;
     const o = await postJ('edit', body);
     fill(o.clan); msg($('#eout'), '✅ Saved. It\'s live on your clan page.', true);
   } catch (err) { msg($('#eout'), err.message); }

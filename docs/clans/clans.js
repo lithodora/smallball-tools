@@ -43,6 +43,65 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const verBadge = (on, short) => (on ? el('span', { class: 'ver', title: 'Joined with the Club Kit, which checked their SmallBall account', text: short ? '✓' : '✓ Club Kit Verified' })
   : el('span', { class: 'unver', title: 'Added by a leader by hand. Joining with the Club Kit and the invite code verifies it.', text: 'not verified yet' }));
 const KIT_PAGE = new URL('../club-kit/', HQ).href;
+// ✉️ Email verified: joined (or signed in) with a 6-digit email code. The email is theirs; the owner number was typed.
+const mailBadge = () => el('span', { class: 'ver', style: 'background:rgba(96,165,250,.16);color:#93c5fd;border-color:rgba(96,165,250,.45)', title: 'Checked their email with a code. The owner number was typed in, so it isn\'t Club Kit Verified.', text: '✉️ Email verified' });
+const memBadge = (kit, mail, short) => (kit ? verBadge(true, short) : mail ? mailBadge() : verBadge(false, short));
+
+// ✉️ Email codes (Slip, Dec 17): the same 6-digit codes the Lockout League and CFB Playoff send, from alerts@smallball.club.
+// The bot passes them to Tournament Central (city 'clan:'); a checked address comes back with its Clan HQ key { e, k },
+// kept on this device so My Clan and the edit page can sign in again without a new code.
+const MAILN = 'sbclan-mail';
+const mailKeep = { get() { try { return JSON.parse(localStorage.getItem(MAILN) || 'null'); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(MAILN, JSON.stringify(v)) : localStorage.removeItem(MAILN); } catch (e) { } } };
+async function mailCall(body) {
+  const r = await fetch(BOT + '/league/web', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ city: 'clan:' }, body)) });
+  const o = await r.json().catch(() => ({ error: 'The bot didn\'t answer. Try again in a minute.' }));
+  if (!o.ok) throw new Error(o.error || 'That didn\'t work. Try again in a minute.');
+  return o;
+}
+// A small "email → code" box. opts: { title, note, button, reuse (offer the saved address), done(m) } where m = { e, k }.
+function mailBox(opts) {
+  opts = opts || {};
+  const box = el('div', { class: 'mailbox', style: 'display:grid;gap:8px' }), out = el('div');
+  const saved = opts.reuse && mailKeep.get();
+  const ask = (pre) => {
+    const em = el('input', { type: 'email', autocomplete: 'email', placeholder: 'you@example.com', 'aria-label': 'Your email', value: pre || '' });
+    const send = el('button', { type: 'button', class: 'btn sm go', text: '✉️ Email me a code' });
+    const go = async () => {
+      const e = em.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return msg(out, 'Type your email address.');
+      const bad = opts.check && opts.check(); if (bad) return msg(out, bad);
+      send.disabled = true; msg(out, '');
+      try { await mailCall({ do: 'start', email: e }); code(e); } catch (x) { msg(out, x.message); send.disabled = false; }
+    };
+    send.addEventListener('click', go); em.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+    box.replaceChildren(...[opts.title ? el('b', { text: opts.title }) : null, opts.note ? el('p', { class: 'note', style: 'margin:0', text: opts.note }) : null, el('div', { class: 'okline' }, [em, send]), out].filter(Boolean));
+  };
+  const code = (e) => {
+    const cd = el('input', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '6-digit code', 'aria-label': 'Code from the email', style: 'max-width:160px' });
+    const ok = el('button', { type: 'button', class: 'btn sm gold', text: opts.button || '✅ Check code' });
+    const go = async () => {
+      const c = cd.value.replace(/\D/g, ''); if (c.length !== 6) return msg(out, 'Type the 6 numbers from the email.');
+      ok.disabled = true; msg(out, '');
+      let m = null;
+      try { const o = await mailCall({ do: 'verify', email: e, code: c }); m = { e: o.email, k: o.k }; mailKeep.set(m); await opts.done(m); }
+      catch (x) { if (m) { useSaved(m); msg(out, x.message); } else { msg(out, x.message); ok.disabled = false; } }
+    };
+    ok.addEventListener('click', go); cd.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+    box.replaceChildren(el('p', { class: 'note', style: 'margin:0', text: 'We sent a code to ' + e + ' from alerts@smallball.club. It works for 30 minutes (check spam too).' }),
+      el('div', { class: 'okline' }, [cd, ok, el('button', { type: 'button', class: 'btn sm line', text: 'Use another email', onclick: () => ask(e) })]), out);
+    cd.focus();
+  };
+  const useSaved = (m) => {
+    const use = el('button', { type: 'button', class: 'btn sm gold', text: opts.button || '✅ Use this email' });
+    use.addEventListener('click', async () => {
+      const bad = opts.check && opts.check(); if (bad) return msg(out, bad);
+      use.disabled = true; msg(out, '');
+      try { await opts.done(m); } catch (x) { msg(out, x.message); use.disabled = false; if (/ran out|sign in again/i.test(x.message)) { mailKeep.set(null); ask(m.e); } } });
+    box.replaceChildren(...[opts.title ? el('b', { text: opts.title }) : null, el('p', { class: 'note', style: 'margin:0', text: 'Email checked on this device: ' + m.e + '.' }),
+      el('div', { class: 'okline' }, [use, el('button', { type: 'button', class: 'btn sm line', text: 'Use another email', onclick: () => ask('') })]), out].filter(Boolean));
+  };
+  if (saved) useSaved(saved); else ask('');
+  return box;
+}
 
 // A clan's card for the HQ directory.
 function clanCard(c) {
@@ -55,7 +114,7 @@ function clanCard(c) {
     c.motto ? el('p', { text: c.motto }) : null,
     el('div', { class: 'meta' }, her
       ? [el('span', { class: 'since', text: sinceLine(c) }), el('span', { class: 'claim', text: '🏛️ Claim this clan →' })]
-      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
+      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.ev ? el('span', { class: 'pill', title: 'Joined with an email code', text: '✉️ ' + c.ev }) : null, c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
   ]));
   return a;
 }
@@ -90,7 +149,7 @@ async function renderClan(c, mount, bust) {
     const order = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
     const mem = (c.members || []).slice().sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Roster' })].concat(mem.length ? mem.map((m) => el('div', { class: 'mem' }, [
-      el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), verBadge(!!m.linked)]),
+      el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), memBadge(!!m.linked, !!m.ev)]),
       el('span', { class: 'rank ' + m.rank, text: m.rank })])) : [el('p', { class: 'empty', text: 'No members listed yet.' })])));
     side.append(el('div', { class: 'box' }, [el('h3', {}, ['🛡️ Join ', tagChip(c)]),
       c.recruiting ? el('p', { text: c.tag + ' is recruiting' + (c.recruitNote ? ' (see above).' : '.') }) : null,
@@ -98,6 +157,7 @@ async function renderClan(c, mount, bust) {
         el('li', {}, ['Get the ', el('a', { href: KIT_PAGE, text: 'Club Kit' }), ' (free, read-only on SmallBall).']),
         el('li', { text: 'Ask the ' + c.tag + ' leader for the invite code' + (c.discord ? ' (their Discord is above).' : ', in the SBTC Discord.') }),
         el('li', { text: 'In the kit: ⚙ Settings → 🛡️ Clan → paste the code → 💾 Save. Your clubs join and you get ✓ Club Kit Verified.' })]),
+      mount.id === 'preview' ? null : joinByMail(c),
       el('p', { class: 'note' }, [el('a', { href: HQ + 'me/', text: '🪪 Already in? Open My Clan' })])]));
   } else {
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Were you there?' }), el('p', { text: 'If you ran or played in ' + c.tag + ' back in the day, claim it to reopen it. Slip checks claims against the old forum archive, then you get a leader key to rebuild the page and roster.' }),
@@ -106,6 +166,28 @@ async function renderClan(c, mount, bust) {
   if ((c.links || []).length) side.append(el('div', { class: 'box' }, [el('h3', { text: 'Links' })].concat(c.links.map((l) => el('p', {}, [el('a', { href: l.url, target: '_blank', rel: 'noopener nofollow', text: l.label + ' ↗' })])))));
   mount.append(hero, el('div', { class: 'cols' }, [main, side]));
   const hist = await allTime(c); if (hist) main.append(hist);
+}
+// ✉️ No Club Kit? Join with the invite code and an email code (✉️ Email verified). Hidden on the editor's preview.
+function joinByMail(c) {
+  const det = el('details', { class: 'joinmail', style: 'margin-top:10px' }, [el('summary', { style: 'cursor:pointer;font-weight:700', text: '✉️ No Club Kit? Join by email' })]);
+  const out = el('div'), f = el('div', { style: 'display:grid;gap:8px;margin-top:8px' });
+  const code = el('input', { placeholder: 'Invite code', 'aria-label': 'Invite code', autocomplete: 'off', spellcheck: 'false' });
+  const nick = el('input', { placeholder: 'Your name in the clan', 'aria-label': 'Your name in the clan', maxlength: 30 });
+  const owner = el('input', { placeholder: 'SmallBall owner number', 'aria-label': 'SmallBall owner number', inputmode: 'numeric', maxlength: 9 });
+  const clubs = el('input', { placeholder: 'Your club IDs (optional, spaces between)', 'aria-label': 'Your club IDs', inputmode: 'numeric', maxlength: 80 });
+  const ready = () => {
+    if (!code.value.trim()) return 'Type the invite code from your leader.';
+    if (!nick.value.trim()) return 'Type the name the clan knows you by.';
+    if (!/^\d{1,9}$/.test(owner.value.trim())) return 'Type your SmallBall owner number (the number on your SmallBall profile).';
+    return '';
+  };
+  f.append(el('p', { class: 'note', style: 'margin:0', text: 'You\'ll show as ✉️ Email verified. Join with the Club Kit later to bring in all your clubs and get ✓ Club Kit Verified.' }), code, nick, owner, clubs,
+    mailBox({ reuse: true, button: '🛡️ Join ' + c.tag, check: ready, done: async (m) => {
+      const r = await postJ('join', { code: code.value, nick: nick.value, owner: owner.value.trim(), clubIds: clubs.value, email: m.e, k: m.k });
+      f.replaceChildren(el('div', { class: 'msg ok', role: 'status', text: '✅ You\'re in [' + r.tag + ']. ' }), el('p', {}, [el('a', { class: 'btn sm gold', href: HQ + 'me/', text: '🪪 Open My Clan' })]));
+    } }), out);
+  det.append(f);
+  return det;
 }
 // 📜 Every club that ever carried the clan's tag (heritage.json, gathered from SmallBall's Team Explorer).
 let HERITAGE = null;

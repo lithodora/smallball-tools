@@ -13,7 +13,7 @@
 <nav class="hqbar" aria-label="Clan HQ"><a href="../../clans/" class="hq-name">🛡️ Clan HQ</a><a href="../../clans/me/" class="">🪪 My Clan</a><a href="../../clans/apply/" class="on" aria-current="page">✨ Start or claim</a><a href="../../clans/feedback/" class="">💬 Feedback</a><a href="../../clans/edit/" class="">🔑 Leaders</a></nav></div>
 <main class="wrap">
 <section class="hq"><h1>Start or <span>claim a clan</span></h1>
-<p>Tell us about your clan. Slip reads every application and sends the leader a key to build the clan's page. Applications usually get an answer within a day or two.</p></section>
+<p>Tell us about your clan. Slip reads every application; once it's approved, the leader signs in with an email code (or a key from Slip) to build the clan's page. Applications usually get an answer within a day or two.</p></section>
 <form class="form" id="f" novalidate>
 <fieldset><legend>What are you doing?</legend>
 <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="radio" name="kind" value="new" checked style="width:auto"> 🛡️ Starting a new clan</label>
@@ -28,23 +28,28 @@
 </div>
 <div class="two">
 <label>Your name <small>What the clan calls you.</small><input name="leader" maxlength="30" required></label>
-<label>Your Discord username <small>So Slip can send you the leader key.</small><input name="contact" maxlength="40" required></label>
+<label>Your Discord username <small>So Slip can reach you. Optional if you check your email below.</small><input name="contact" maxlength="40"></label>
 <label>SmallBall owner ID <small>Optional. The number on your SmallBall profile.</small><input name="owner" inputmode="numeric" maxlength="9"></label>
 <label>Your club IDs <small>Optional, spaces between.</small><input name="clubs" inputmode="numeric" maxlength="80"></label>
 </div>
 <label>How many members so far? <input name="size" maxlength="20"></label>
 <label>About the clan <small>Who you are, what you play for.</small><textarea name="about" maxlength="600"></textarea></label>
 <label id="prooflbl">Anything else? <small>Notes for Slip.</small><textarea name="proof" maxlength="600"></textarea></label>
+<fieldset><legend>✉️ Your email (recommended)</legend><p class="note" style="margin:0 0 8px">We email you a 6-digit code. Once Slip approves, you sign in to your clan's edit page with an email code, so there's no key to wait for or lose. Your email is never shown on Clan HQ.</p><div id="mail"></div></fieldset>
 <div id="out"></div>
 <div><button class="btn go" type="submit">Send application</button></div>
 </form>
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
 Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../../clans/clans.js?v=20261206f"></script>
+<script src="../../clans/clans.js?v=20261217m"></script>
 <script>
 const f = document.getElementById('f'), out = document.getElementById('out'), sel = document.getElementById('slug');
 const want = (new URLSearchParams(location.search).get('claim') || '').toLowerCase();
+let MAIL = null;   // ✉️ { e, k } once the email code is checked
+const mailSpot = document.getElementById('mail');
+const mailDone = (m) => { MAIL = m; mailSpot.replaceChildren(el('div', { class: 'okline' }, [el('span', { class: 'ver', text: '✉️ Checked: ' + m.e }), el('button', { type: 'button', class: 'btn sm line', text: 'Change', onclick: () => { MAIL = null; mailSpot.replaceChildren(mailBox({ done: mailDone })); } })])); };
+mailSpot.append(mailBox({ reuse: true, done: mailDone }));
 function mode() {
   const claim = f.kind.value === 'claim';
   document.getElementById('newbits').hidden = claim; document.getElementById('claimbits').hidden = !claim;
@@ -65,12 +70,14 @@ f.addEventListener('submit', async (e) => {
   const d = Object.fromEntries(new FormData(f));
   if (d.kind === 'claim' && !d.slug) return msg(out, 'Pick the clan you\'re claiming.');
   if (d.kind === 'new' && String(d.tag).replace(/[^A-Za-z0-9]/g, '').length < 2) return msg(out, 'Your tag needs at least 2 letters or numbers.');
-  if (!d.leader.trim() || !d.contact.trim()) return msg(out, 'Add your name and your Discord username.');
+  if (!d.leader.trim()) return msg(out, 'Add your name.');
+  if (!d.contact.trim() && !MAIL) return msg(out, 'Add your Discord username, or check your email, so Slip can reach you.');
+  if (MAIL) { d.email = MAIL.e; d.k = MAIL.k; }
   const b = f.querySelector('button'); b.disabled = true;
   try {
     await postJ('apply', d);
     f.querySelectorAll('input,textarea,select').forEach((x) => (x.disabled = true));
-    msg(out, '✅ Sent. Slip will look at it and send your leader key on Discord (' + d.contact + ').', true);
+    msg(out, MAIL ? '✅ Sent. Once Slip approves, open the edit page, pick your clan and sign in with your email (' + MAIL.e + ').' : '✅ Sent. Slip will look at it and send your leader key on Discord (' + d.contact + ').', true);
   } catch (err) { msg(out, err.message); b.disabled = false; }
 });
 </script>

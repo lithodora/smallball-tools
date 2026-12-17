@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ✉️ **Clan HQ email codes** (website + bot + Tournament Central 4.09): no Club Kit needed to join a clan. On a clan's page, ✉️ Join by email takes the invite code, your owner number and a 6-digit code we email you (from alerts@smallball.club); you show as ✉️ Email verified. My Clan opens on any device with an email code, and kit members can add their email there. Leaders can link their email to their key and sign in to the edit page with a code, and the start/claim form checks your email so an approved leader doesn't have to wait for a key. Emails are never shown on Clan HQ.
 
 ## December 17, 2026 (Tournament Central 4.08)
 - 📣 **SBMLB update email** (Tournament Central 4.08): every Lockout League rep with a verified email gets one email on how a day works and the new Team Clubhouses (beta).

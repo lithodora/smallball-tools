@@ -31,7 +31,7 @@
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
 Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../../clans/clans.js?v=20261206f"></script>
+<script src="../../clans/clans.js?v=20261217m"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 let AK = ''; try { AK = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { }
@@ -41,7 +41,7 @@ function keyResult(app, key, r) {
   const dm = 'Your clan [' + app.tag + '] is approved on SmallBall Clan HQ! 🛡️\nLeader key: ' + key + (r.invite ? '\nInvite code for your members: ' + r.invite : '') + '\nSign in here: ' + HQ + 'edit/?c=' + app.slug + (r.discord && r.discord.ok ? '\nYour private Discord channel is ready: type /clan code:' + (r.invite || '<invite code>') + ' in the SBTC server to get in.' : '') + '\nKeep the key private: it works like a password. On the edit page you can add members, pick colors, upload an emblem and make keys for co-organizers. Members join from the Club Kit (⚙ → 🛡️ Clan) with the invite code.';
   const copy = el('button', { type: 'button', class: 'btn sm gold', text: '📋 Copy the DM', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the text and copy it'; } } });
   $('#result').replaceChildren(el('div', { class: 'box', style: { borderColor: 'var(--gold)' } }, [el('h3', { text: '✅ [' + app.tag + '] is open' }),
-    el('p', { text: 'Send this to ' + (app.contact || app.leader || 'the leader') + ' in a Discord DM. The key is shown only now.' }), el('div', { class: 'keybox', text: key }), r.invite ? el('p', { class: 'note', style: 'margin-top:8px', text: 'Invite code: ' + r.invite }) : '', r.discord ? el('p', { class: 'note', text: r.discord.note.replace(/<#\d+>/, 'the channel').replace(/\*\*/g, '') }) : '',
+    app.eh ? el('p', { class: 'msg ok', text: '✉️ They checked their email (' + (app.mail || '') + '), so they can sign in on the edit page with an email code. Send the key too if you like.' }) : '', el('p', { text: 'Send this to ' + (app.contact || app.leader || 'the leader') + ' in a Discord DM. The key is shown only now.' }), el('div', { class: 'keybox', text: key }), r.invite ? el('p', { class: 'note', style: 'margin-top:8px', text: 'Invite code: ' + r.invite }) : '', r.discord ? el('p', { class: 'note', text: r.discord.note.replace(/<#\d+>/, 'the channel').replace(/\*\*/g, '') }) : '',
     el('textarea', { readonly: true, style: 'width:100%;min-height:120px;margin-top:10px;background:#0b1120;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px;font:15px Barlow,sans-serif' }, [dm]), el('p', {}, [copy])]));
   $('#result').scrollIntoView({ behavior: 'smooth' });
 }
@@ -53,7 +53,7 @@ async function load() {
   const dl = (pairs) => el('dl', {}, pairs.filter((p) => p[1]).flatMap((p) => [el('dt', { text: p[0] }), el('dd', { text: p[1] })]));
   $('#apps').replaceChildren(...(pend.length ? pend.map((a) => el('div', { class: 'app' }, [
     el('h3', { text: (a.kind === 'claim' ? '🏛️ Claim: [' : '🛡️ New: [') + a.tag + ']' + (a.name && a.name !== a.tag ? ' ' + a.name : '') }),
-    dl([['Leader', a.leader + (a.owner ? ' · owner ' + a.owner : '')], ['Discord', a.contact], ['Size', a.size], ['Clubs', a.clubs], ['About', a.about], [a.kind === 'claim' ? 'Why it\'s theirs' : 'Notes', a.proof], ['Sent', new Date(a.at).toLocaleString()]]),
+    dl([['Leader', a.leader + (a.owner ? ' · owner ' + a.owner : '')], ['Discord', a.contact], ['Email', a.eh ? '✉️ checked: ' + (a.mail || '') : ''], ['Size', a.size], ['Clubs', a.clubs], ['About', a.about], [a.kind === 'claim' ? 'Why it\'s theirs' : 'Notes', a.proof], ['Sent', new Date(a.at).toLocaleString()]]),
     el('div', { class: 'cta', style: { margin: '6px 0 0' } }, [
       el('button', { type: 'button', class: 'btn sm go', text: '✅ Approve', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'approve', id: a.id }); await load(); keyResult(r.app, r.key, r); } catch (err) { alert(err.message); e.target.disabled = false; } } }),
       sure(el('button', { type: 'button', class: 'btn sm red', text: '✖️ Reject' }), '✖️ Reject', async () => { try { await admin({ do: 'reject', id: a.id }); load(); } catch (err) { alert(err.message); } })])])) : [el('p', { class: 'empty', text: 'Nothing waiting.' })]),
