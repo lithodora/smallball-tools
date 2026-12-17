@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.239.0
+// @version      1.239.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.239.0";   // filled in by the build
+  const KIT_VERSION = "1.239.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3955,6 +3955,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
     { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
     { v: "1.238.1", d: "Dec 17", k: "fix", items: ["⚡ <b>▶ Play as buttons are easy to read again:</b> the green Play buttons in the Game due bar and on the 🏟 Leagues tab now have white text (SmallBall's blue link color was showing through)."] },
     { v: "1.238.0", d: "Dec 17", k: "big", t: "⚾ LOCKOUT LEAGUE ON THE CHANNEL", items: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it with a ⚾ Breaking In card in both teams' colors (unless the game on now is one a viewer picked; that one plays out first). The scoreboard shows each side's city and team badge and takes on the home team's colors, and the driver's 🚌 Pick a game list puts ⚾ Lockout League games at the top."], mob: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it, and the bar under the game shows each side's city and team badge."] },
@@ -13202,7 +13203,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           "body{display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important}.sbx-k-off{display:none!important}#sbx-flmsg{display:none!important}" +
           ".sbx-k-up{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;flex:none!important}" +
           ".stage-wrap{margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.stage-wrap>*:not(canvas):not([id^=sbx]):not(#poster):not(#anthem):not(#outcome):not(.sb){display:none!important}" +
-          (scale || pop ? "" : '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}');   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
+          '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}';   // channel page: its big scoreboard; corner box + pop-out: the score strip under the picture (Slip, Dec 17)   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
         (d.head || d.documentElement).appendChild(st);
         const keep = () => { try {
           const sw = d.querySelector(".stage-wrap"); if (!sw) return;
@@ -13320,6 +13321,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chcorner .bar a,#sbx-chcorner .bar button{all:unset;cursor:pointer;color:#fff;font-weight:700;padding:8px 7px;font-size:13px}#sbx-chcorner .bar a:focus-visible,#sbx-chcorner .bar button:focus-visible{outline:2px solid #fff}" +
       "#sbx-chcorner .v{position:relative;overflow:hidden;background:#000}#sbx-chcorner .v .ch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;line-height:1.35;color:#c7d8e1}" +
       "#sbx-chcorner.mg{--chA:#1d4f91;background:#0b1322}#sbx-chcorner .bar [data-bug]{min-width:0;overflow:hidden}#sbx-chcorner.mg .bar .sbx-ch-bug{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      CSB_CSS.replace(/\.csb/g, "#sbx-chcorner .csb") +
       "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i,#sbx-chpage .ch-xl i{animation:none}}";
     (document.head || document.documentElement).appendChild(st);
   }
@@ -13727,6 +13729,36 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     chChatDraw(); setTimeout(() => chChatPoll(true), 800);
   }
   setInterval(() => { try { chChatPoll(); } catch (_) {} }, 1500);
+  // 🔢 Score strip for the corner box and the pop-out (Slip, Dec 17: "Easy to read score and inning… Cant take up much room
+  // but need to see it at a glance… The SB scoreboard is too small to read"). One line UNDER the picture, never on the field:
+  // ▲4 · CHA 3 · KIN 2 · outs. Read once a second from SmallBall's own board inside the frame (hidden there, still kept up to date).
+  function chCornerSbHtml(f) {
+    let d = null; try { d = f && f.contentDocument; } catch (_) {}
+    const sb = d && d.querySelector('.stage-wrap .sb[aria-label="Scoreboard"], .stage-wrap .sb'), t = sb && sb.querySelector(".sb-line table");
+    const tr = t ? t.querySelectorAll("tr") : []; if (tr.length < 3) return null;
+    const tx = (x) => String((x && x.textContent) || "").replace(/\s+/g, " ").trim();
+    const hd = [...tr[0].children].map(tx), ri = hd.lastIndexOf("R");
+    const side = (r) => { const c = [...r.children]; return { nm: tx(r.querySelector("th")).slice(0, 14), r: ri > 0 && c[ri] ? tx(c[ri]) : "" }; };
+    const a = side(tr[1]), h = side(tr[2]);
+    const time = tx(sb.querySelector(".sb-time")), top = /▲/.test(time), inn = parseInt(time.replace(/\D+/g, ""), 10) || 0;
+    const fin = /final|^f\b/i.test(time) || /final/i.test(tx(sb.querySelector(".sb-msg")));
+    const orow = sb.querySelectorAll(".sb-bso > div")[2], outs = orow ? [...orow.querySelectorAll("i")].filter((i) => /\bon/.test(i.className)).length : 0;
+    const tm = (x, bat) => '<span class="t' + (bat ? " bat" : "") + '"><i>' + esc(x.nm || "—") + "</i><b>" + esc(x.r || "0") + "</b></span>";
+    return '<span class="inn">' + (fin ? "FINAL" : inn ? (top ? "▲" : "▼") + inn : esc(time || "—")) + "</span>" + tm(a, inn && top && !fin) + tm(h, inn && !top && !fin) +
+      (fin || !inn ? "" : '<span class="outs" title="' + outs + (outs === 1 ? " out" : " outs") + '">' + [0, 1, 2].map((k) => "<q" + (k < outs ? ' class="on"' : "") + "></q>").join("") + "</span>");
+  }
+  function chCornerSb() {
+    const box = document.getElementById("sbx-chcorner"); if (!box) return;
+    const f = CHP.w && CHP.v ? CHP.v.querySelector("iframe") : box.querySelector(".v iframe");
+    const hs = [box.querySelector(".csb"), CHP.w && CHP.v ? CHP.v.ownerDocument.getElementById("csb") : null].filter(Boolean);
+    const html = f ? chCornerSbHtml(f) : null;
+    hs.forEach((el) => { if (html == null) { if (!f && !el.hidden) el.hidden = true; return; } if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } el.hidden = false; });
+  }
+  setInterval(() => { try { if (!document.hidden || CHP.w) chCornerSb(); } catch (_) {} }, 1000);
+  const CSB_CSS = ".csb{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;background:#0b1322;color:#fff;font:800 16px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}" +
+    ".csb[hidden]{display:none}.csb .inn{background:var(--chA,#14857a);border-radius:6px;padding:4px 7px;font-size:14px}" +
+    ".csb .t{display:inline-flex;align-items:baseline;gap:6px;min-width:0}.csb .t i{font-style:normal;font-weight:700;font-size:14px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis}.csb .t b{font-size:19px}" +
+    ".csb .t.bat i{color:#fde68a}.csb .t.bat i::before{content:'▸ ';color:#facc15}.csb .outs{margin-left:auto;display:inline-flex;gap:4px}.csb .outs q{width:9px;height:9px;border-radius:50%;background:#334155;quotes:none}.csb .outs q.on{background:#ef4444}";
   // 🪟 Pop out (Slip, Dec 17: "persist through all tabs open… a floating box no matter what site you're on"). Chrome and
   // Edge only (Document Picture-in-Picture; Firefox has nothing like it for a page, so there the button never shows). The
   // corner box's game moves into a small window of its own that stays on top of every tab and app, and keeps playing there
@@ -13736,11 +13768,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const CHP = { w: null, v: null };
   async function chPopOut() {
     if (CHP.w) { try { CHP.w.focus(); } catch (_) {} return; }
-    let w; try { w = await window.documentPictureInPicture.requestWindow({ width: 520, height: Math.round(520 * 560 / 820) }); } catch (_) { return; }
+    let w; try { w = await window.documentPictureInPicture.requestWindow({ width: 520, height: Math.round(520 * 560 / 820) + 32 }); } catch (_) { return; }
     const d = w.document; d.title = "SmallBall";
-    const st = d.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;inset:0}#v iframe{width:100%!important;height:100%!important}";
+    const st = d.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;left:0;right:0;top:0;bottom:32px}#v iframe{width:100%!important;height:100%!important}#csb{position:absolute;left:0;right:0;bottom:0}" + CSB_CSS;
     d.head.appendChild(st);
     const v = d.createElement("div"); v.id = "v"; d.body.appendChild(v);
+    const sbar = d.createElement("div"); sbar.id = "csb"; sbar.className = "csb"; sbar.hidden = true; d.body.appendChild(sbar);
     CHP.w = w; CHP.v = v;
     w.addEventListener("pagehide", () => { CHP.w = null; CHP.v = null; setTimeout(() => { try { chanPaint(); } catch (_) {} }, 50); });
     try { chanPaint(); } catch (_) {}
@@ -13754,12 +13787,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const W = () => Math.min(MOBILE ? 300 : 380, window.innerWidth - 12), H = () => Math.round(W() * 560 / 820);
     if (!box) {
       box = document.createElement("div"); box.id = "sbx-chcorner"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Community Channel corner box");
-      box.innerHTML = '<div class="bar"><span data-bug></span><span class="sp"></span><a href="#/sbsn" title="Open the full channel page" aria-label="Open the channel page">⤢</a><button type="button" data-x title="Close the corner box" aria-label="Close the corner box">✕</button></div><div class="v"></div>';
+      box.innerHTML = '<div class="bar"><span data-bug></span><span class="sp"></span><a href="#/sbsn" title="Open the full channel page" aria-label="Open the channel page">⤢</a><button type="button" data-x title="Close the corner box" aria-label="Close the corner box">✕</button></div><div class="v"></div><div class="csb" role="status" aria-label="Score" hidden></div>';
       const place = (x, y) => {
         const w = W(); box.style.width = w + "px"; box.querySelector(".v").style.height = H() + "px";
         const f = box.querySelector(".v iframe"); if (f) f.style.transform = "scale(" + w / 820 + ")";
         x = Math.max(4, Math.min(window.innerWidth - w - 4, isFinite(x) ? x : window.innerWidth - w - 16));
-        y = Math.max(4, Math.min(window.innerHeight - 38, isFinite(y) ? y : window.innerHeight - H() - (MOBILE ? 150 : 90)));
+        y = Math.max(4, Math.min(window.innerHeight - 38, isFinite(y) ? y : window.innerHeight - H() - 32 - (MOBILE ? 150 : 90)));
         box.style.left = x + "px"; box.style.top = y + "px";
       };
       box._place = place;

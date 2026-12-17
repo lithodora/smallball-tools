@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.239.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.239.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.239.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.239.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.239.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.239.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.239.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.239.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.05 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Club Kit 1.239.1)
+- 🔢 **Easy-to-read score in the corner box** (Club Kit 1.239.1, computer): the Community Channel box, the 📌 Watch while I browse box and the ⧉ pop-out show a big score line under the picture (inning, runs, who's batting, outs) in place of SmallBall's tiny scoreboard.
 
 ## December 17, 2026 (website: League Central "if it ended now")
 - 👻 **League Central scoreboard shows who's winning today**: today's game shows a grayed-out "if it ended now" result, and the leading team gets a gray +1 next to its series score.
