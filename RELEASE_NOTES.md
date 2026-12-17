@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (website: League Central "if it ended now")
 - 👻 **League Central scoreboard shows who's winning today**: today's game shows a grayed-out "if it ended now" result, and the leading team gets a gray +1 next to its series score.
 
 ## December 17, 2026 (Club Kit 1.239.0)
