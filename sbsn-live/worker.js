@@ -23,6 +23,7 @@
      POST /pm   { do:'hi'|'list'|'n'|'read'|'send'|'block'|'unblock'|'set'|'report', e, k, ... }   ✉️ owner-to-owner messages
                                          (e + k = the SB Alerts sign-in; the bot checks it with Tournament Central through the BOT
                                          service binding). { do:'reports'|'report-done', mk } = Slip's mod key: reported chats.
+     POST /club { do:'cread', sid, s }   🗣 Series HQ chirp board, public read; { do:'cme'|'chirp'|'cdel'|'crx', e, k, sid, x|s|em } = the two teams' reps
      POST /club { do:'hi'|'poll'|'send'|'del'|'pin'|'n', e, k, t: city, s, x }   🏠 Lockout League team clubhouse chat (reps only;
                                          e + k = the League Central sign-in, checked with Tournament Central through BOT).
                                          { mk, do:'teams'|'del'|'pin', t } = Slip's mod key.
@@ -484,6 +485,7 @@ export class SbsnLive extends DurableObject {
       const r = await fetch('https://slipnsliders.github.io/smallball-tools/league/league.json?t=' + Math.floor(now / 300e3));
       const d = await r.json();
       for (const c of (d && d.cities) || []) for (const x of c.reps || []) m[String(x.id)] = { n: String(x.name || ''), c: c.city, cap: x.cap ? 1 : 0, st: x.stars };
+      for (const x of ((d && d.series) || []).concat((d && d.past) || [])) if (x && x.id) m['s:' + x.id] = { h: String(x.home || ''), a: String(x.away || ''), open: x.status === 'open' || x.status === 'drawn' };
     } catch (_) { if (this.clN) return this.clN.m; }
     this.clN = { at: now, m }; return m;
   }
@@ -501,8 +503,15 @@ export class SbsnLive extends DurableObject {
     this.clSeen = this.clSeen || new Map();
     const around = (c) => { const M = this.clSeen.get(c); if (!M) return []; const L = []; for (const [id, x] of M) if (now - x.at < 10 * 60e3) L.push({ id, n: x.n, at: x.at }); else M.delete(id); return L.sort((a, b) => b.at - a.at).slice(0, 20); };
     const view = (R, since, me) => ({ seq: R.seq, msgs: R.m.filter((m) => m.s > (since || 0)).slice(-150).map((m) => ({ s: m.s, c: m.c, n: m.n, x: m.x, t: m.t, mine: me && me.e0 === m.e ? 1 : 0 })), gone: (R.gone || []).slice(-50), pin: R.pin, around: around(city), me: me && Object.assign({}, me, { e0: undefined }) });
+    // 🗣 Series HQ chirp board (Slip, Dec 17: "a Series Page that has a chirp board"): one public board per series. Anyone can
+    // read it; only the two teams' reps (League sign-in) can chirp. 280 characters, last 300, kept 60 days. Reactions 🔥😂🧂👏.
+    const sid = String(o.sid || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20);
+    const cload = async () => { const B = (await S.get('ch:' + sid)) || { seq: 0, m: [] }; B.m = B.m.filter((m) => now - m.t < 60 * 864e5); return B; };
+    const cview = (B, since, me) => ({ ok: true, seq: B.seq, msgs: B.m.filter((m) => m.s > (since || 0) || (m.rt || 0) > (o.rt || 0)).slice(-150).map((m) => ({ s: m.s, c: m.c, n: m.n, tm: m.tm, x: m.x, t: m.t, rx: Object.fromEntries(Object.entries(m.rx || {}).map(([k, v]) => [k, v.length])), my: me ? Object.keys(m.rx || {}).filter((k) => m.rx[k].includes(me.club)) : [], mine: me && m.e === me.e ? 1 : 0 })), gone: (B.gone || []).slice(-50), rt: B.rt || 0, me: me ? { club: me.club, name: me.name, team: me.team } : null });
+    if (o.do === 'cread') { if (!sid) return J({ error: 'Which series?' }, 400); return J(cview(await cload(), Number(o.s) || 0, null)); }
+    if (o.mk && o.do === 'cdel') { if (!(await modOk(o.mk))) return J({ ok: false, error: 'Not a mod.' }, 403); const B = await cload(); B.m = B.m.filter((m) => m.s !== Number(o.s)); B.gone = (B.gone || []).concat(Number(o.s)).slice(-100); await S.put('ch:' + sid, B); return J({ ok: true }); }
     // 🛡 Slip's mod key: read any team, delete any message, pin or clear the pin
-    if (o.mk) {
+    if (o.mk && o.do !== 'cdel' && o.do !== 'cread') {
       if (!(await modOk(o.mk))) return J({ ok: false, error: 'Not a mod.' }, 403);
       if (o.do === 'teams') { const L = await S.list({ prefix: 'm:' }); const out = []; for (const [key, R] of L) out.push({ t: key.slice(2), n: R.m.length, last: R.m.length ? R.m[R.m.length - 1].t : 0 }); return J({ ok: true, teams: out }); }
       if (!city) return J({ error: 'Which team?' }, 400);
@@ -513,6 +522,30 @@ export class SbsnLive extends DurableObject {
     }
     const A = await this.clubAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out }, A.out ? 401 : 200);
     const e = A.e;
+    if (o.do === 'chirp' || o.do === 'cme' || o.do === 'cdel' || o.do === 'crx') {
+      const N0 = await this.clubNames(), SR = N0['s:' + sid];
+      if (!SR) return J({ ok: false, error: 'That series isn\'t on the schedule.' }, 404);
+      const mine0 = A.reps.filter((r) => r.city === SR.h || r.city === SR.a);
+      if (!mine0.length) return J(o.do === 'cme' ? { ok: true, me: null, notRep: true } : { ok: false, error: 'Only the two teams\' reps can chirp. Everyone can read.', notRep: true }, o.do === 'cme' ? 200 : 403);
+      const r0 = mine0[0], me = { club: r0.id, name: (N0[r0.id] && N0[r0.id].n) || 'Rep', team: r0.city, e };
+      const B = await cload();
+      if (o.do === 'cme') return J(cview(B, Number(o.s) || 0, me));
+      if (o.do === 'chirp') {
+        if (!SR.open) return J({ ok: false, error: 'This series is over. The board is read-only now.' }, 403);
+        const x = clean(o.x, 280); if (!x) return J({ ok: false, error: 'Chirp something first.' }, 400);
+        if (!this.limit('cc:' + e, 6, 60000) || !this.limit('cC:' + e, 150, 864e5)) return J({ ok: false, error: 'Easy, slugger. Give it a minute.' }, 429);
+        B.m.push({ s: ++B.seq, c: me.club, n: me.name, tm: me.team, x, t: now, e, rx: {} }); if (B.m.length > 300) B.m.splice(0, B.m.length - 300);
+      } else if (o.do === 'cdel') {
+        const i = B.m.findIndex((m) => m.s === Number(o.s)); if (i >= 0) { if (B.m[i].e !== e) return J({ ok: false, error: 'You can only delete your own chirps.' }, 403); B.m.splice(i, 1); B.gone = (B.gone || []).concat(Number(o.s)).slice(-100); }
+      } else {
+        const em = ['🔥', '😂', '🧂', '👏'].find((k) => k === o.em), m = B.m.find((x) => x.s === Number(o.s));
+        if (!em || !m) return J({ ok: false, error: 'Can\'t react to that.' }, 400);
+        if (!this.limit('cr:' + e, 40, 60000)) return J({ ok: false }, 429);
+        m.rx = m.rx || {}; const L = m.rx[em] || []; m.rx[em] = L.includes(me.club) ? L.filter((c) => c !== me.club) : L.concat(me.club); m.rt = now; B.rt = now;
+      }
+      await S.put('ch:' + sid, B);
+      return J(cview(B, Number(o.s0) || 0, me));
+    }
     if (o.do === 'n') {   // unread count for each of your teams (League Central's 💬 badge)
       const rd = (await S.get('r:' + e)) || {}, out = {};
       for (const r of A.reps) { if (out[r.city] != null) continue; const R = await S.get('m:' + r.city); out[r.city] = R ? R.m.filter((m) => m.s > (rd[r.city] || 0) && m.e !== e).length : 0; }

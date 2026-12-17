@@ -142,7 +142,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
       var res = d.w === 'rain' ? '🌧️' : d.done && d.w ? (d.w === side ? '✅ W' : '❌ L') : live ? 'today' : '–';
       return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? fx(d[side]) + '–' + fx(d[oside]) : '–') + '</b>' + res + '</div>'; }).join('');
     var h = '<div class="vs"><span>' + badge(c) + esc(tname(c)) + '</span><span>' + mw + ' – ' + ow + '</span><span>' + (home ? 'vs ' : '@ ') + badge(opp) + '</span></div>' +
-      '<p class="muted" style="margin:4px 0 0">' + (open ? 'Series ' + (s.w + 1) + ', Game ' + (di + 1) + ' today, against the ' + esc(tname(opp)) + '. Days run midnight to midnight ET.' : 'Next up: the ' + esc(tname(opp)) + ', starting ' + esc(when(s.start)) + ' at midnight ET.') + '</p><div class="days">' + days + '</div>';
+      '<p class="muted" style="margin:4px 0 0">' + (open ? 'Series ' + (s.w + 1) + ', Game ' + (di + 1) + ' today, against the ' + esc(tname(opp)) + '. Days run midnight to midnight ET.' : 'Next up: the ' + esc(tname(opp)) + ', starting ' + esc(when(s.start)) + ' at midnight ET.') + '</p><div class="days">' + days + '</div>' + (s.id ? '<a class="go" style="display:inline-block;margin:0 0 6px" href="../series/#' + encodeURIComponent(s.id) + '">🗣 Series HQ + chirp board</a>' : '');
     if (open) {
       var d = (s.days || [])[di] || {}, mine = (CH.me && CH.me.clubs) || [], as = mine[0] || '', per = (D && D.perDay) || 3, oppIds = (s.rost && s.rost[oside]) || cityRec(opp).reps.map(function (r) { return String(r.id); });
       var live = (d.live || []).filter(function (g) { return g.s === side || g.s === oside; });
