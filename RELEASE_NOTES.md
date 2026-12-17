@@ -8,13 +8,15 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.237.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.04 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.05 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Tournament Central 4.05)
 - ⚾ **Every Lockout League game counts for both teams** (Tournament Central 4.05): win or lose, whoever started it, the winner's team gets a win and the loser's team a loss. The team that wins more of the day's games takes the day. Each club still starts up to 3 a day, and being challenged doesn't use them up. The ⚾ Final email now goes to both clubs' owners.
 
 ## December 17, 2026 (Tournament Central 4.04)
