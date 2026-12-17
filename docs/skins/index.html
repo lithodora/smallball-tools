@@ -125,7 +125,7 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 <label class="ck"><input type="checkbox" id="s-ok"> It's original art, or a vintage skin, with no real team names, sponsor logos or famous characters.</label>
 <p style="margin:14px 0 0"><button class="btn gold" id="s-go" type="button">📤 Share it</button></p>
 <p class="msg" id="s-msg" role="status"></p>
-<p class="rules">Mods can feature or take down any skin. Up to 4 shares an hour and 12 a day. Every share needs at least one 🏷 tag. Made in the Skin Builder? Use its 📤 Share button.</p>
+<p class="rules">Mods can take down any skin. Players can add any skin to their 🔀 Rotate list in the Club Kit. Up to 4 shares an hour and 12 a day. Every share needs at least one 🏷 tag. Made in the Skin Builder? Use its 📤 Share button.</p>
 </div>
 <div>
 <div class="prev" id="s-prev">Your skin shows here, with the park's lines on top so you can check it fits.</div>
@@ -180,7 +180,6 @@ function merge(gal,stats,com){
   return out;
 }
 function badges(k){const b=[];
-  if(k.featured)b.push('<span class="bd ft">⭐ Featured</span>');
   if(k.vintage)b.push(`<span class="bd vt">🕰 Vintage${k.era?" · "+esc(k.era):""}</span>`);
   if(k.fun)b.push('<span class="bd fun">⛳ Fun mode</span>');
   if(k.community&&!k.vintage)b.push('<span class="bd cm">👥 Player-made</span>');
@@ -197,20 +196,20 @@ function card(k){
    <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${k.community&&(modKey||mine[id])?`<button class="del" type="button" data-tagset="${esc(id)}">🏷 Tags</button><button class="del" type="button" data-del="${esc(id)}">🗑 ${modKey?"Delete":"Delete mine"}</button>`:""}</div></div></div>`;}
 function rows(){
   const R=[]; const take=(f,n)=>all.filter(f).slice(0,n);
-  const feat=all.filter(k=>k.featured).sort((a,b)=>(b.at||0)-(a.at||0));
+  const top=all.filter(k=>k.uses>0).sort((a,b)=>b.uses-a.uses||b.likes-a.likes).slice(0,12);   // 🧢 Most used (took Featured's spot, Slip Dec 16)
   const fresh=all.filter(k=>k.community&&!k.vintage).sort((a,b)=>b.at-a.at).slice(0,12);
+  if(top.length)R.push(`<h2 class="row">🧢 Most used <small>the skins players pick most in the Club Kit</small></h2><div class="strip">${top.map(card).join("")}</div>`);
   const vint=all.filter(k=>k.vintage).sort((a,b)=>(b.at||0)-(a.at||0)||(a.order||0)-(b.order||0));
-  if(feat.length)R.push(`<h2 class="row">⭐ Featured <small>picked by the mods</small></h2><div class="strip">${feat.map(card).join("")}</div>`);
   R.push(`<h2 class="row">🆕 New from players <small>${fresh.length?"fresh off the Skin Builder and the sketchbooks":"be the first: share one below"}</small></h2>`+(fresh.length?`<div class="strip">${fresh.map(card).join("")}</div>`:`<p class="note"><a href="#share" data-share>📤 Share a skin</a> or <a href="builder/">🛠 build one</a> and it shows up here.</p>`));
   R.push(`<h2 class="row">🕰 Vintage <small>clan parks from back in the day. Have one on an old hard drive? <a href="#share" data-share="vintage">Share it</a></small></h2><div class="strip">${vint.map(card).join("")}</div>`);
   $("rows").innerHTML=R.join("");}
 function grid(){
-  const KINDS=[["all","All"],["community","👥 Player-made"],["vintage","🕰 Vintage"],["fun","⛳ Fun modes"],["featured","⭐ Featured"]];
+  const KINDS=[["all","All"],["community","👥 Player-made"],["vintage","🕰 Vintage"],["fun","⛳ Fun modes"],["used","🧢 Most used"]];
   $("kinds").innerHTML=KINDS.map(([v,t])=>`<button class="chip" type="button" data-kind="${v}" aria-pressed="${kind===v}">${t}</button>`).join(" ")+(maker?` <button class="chip" type="button" data-maker="" aria-pressed="true">by ${esc(maker)} ✕</button>`:"")
     +`<br><span class="tgpick" role="group" aria-label="Tag">${TAGS.filter(t=>all.some(k=>(k.tags||[]).includes(t))).map(t=>`<button class="chip" type="button" data-tag="${t}" aria-pressed="${tagF===t}">${esc(tagName(t))}</button>`).join("")}${modKey?`<button class="chip" type="button" data-tag="-none" aria-pressed="${tagF==="-none"}">🏷 No tags yet (${all.filter(k=>k.community&&!(k.tags||[]).length).length})</button>`:""}</span>`;
   const p=+$("park").value, q=$("q").value.trim().toLowerCase(), so=$("sort").value;
-  let L=all.filter(k=>(!p||k.park===p)&&(kind==="all"||k[kind])&&(!maker||k.by===maker)&&(!tagF||(tagF==="-none"?k.community&&!(k.tags||[]).length:(k.tags||[]).includes(tagF)))&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
-  L.sort(so==="used"?(a,b)=>b.uses-a.uses:so==="liked"?(a,b)=>b.likes-a.likes:so==="name"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>(b.at||0)-(a.at||0)||(a.order??1e9)-(b.order??1e9));
+  let L=all.filter(k=>(!p||k.park===p)&&(kind==="all"||(kind==="used"?k.uses>0:k[kind]))&&(!maker||k.by===maker)&&(!tagF||(tagF==="-none"?k.community&&!(k.tags||[]).length:(k.tags||[]).includes(tagF)))&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
+  L.sort(so==="used"||kind==="used"?(a,b)=>b.uses-a.uses:so==="liked"?(a,b)=>b.likes-a.likes:so==="name"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>(b.at||0)-(a.at||0)||(a.order??1e9)-(b.order??1e9));
   $("count").textContent=L.length+" of "+all.length;
   // 48 at a time, so a big gallery still opens fast (Show more adds the next 48)
   $("grid").innerHTML=L.length?L.slice(0,shown).map(card).join(""):'<p class="note">Nothing matches. Try another park or clear the search.</p>';

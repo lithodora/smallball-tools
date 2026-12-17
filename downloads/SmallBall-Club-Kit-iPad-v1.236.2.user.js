@@ -3250,7 +3250,7 @@ const SBX_TABLET = true;
   // rides on its original's row (Use remastered). Picking one tells the bot, so makers see "🧢 N using" on the website.
   const SKIN_BOT = "https://smallball-bot.bamafan425.workers.dev/skins/";
   let galKind = "";
-  const galBadges = (k) => [k.featured && "⭐", k.vintage && `🕰${k.era ? " " + esc(k.era) : ""}`, k.fun && "⛳ Fun", k.community && !k.vintage && "👥",
+  const galBadges = (k) => [k.vintage && `🕰${k.era ? " " + esc(k.era) : ""}`, k.fun && "⛳ Fun", k.community && !k.vintage && "👥",
     k.at && Date.now() - k.at < 14 * 864e5 && "🆕"].filter(Boolean).map((t) => `<span class="gbd">${t}</span>`).join("");
   // The gallery list (ToolKits skins.json + player-made skins from the bot), loaded once per page. galLoad() is shared by
   // the 🖼 Gallery tab and the 🎨 Skin sets, so both see the same list.
@@ -3263,6 +3263,10 @@ const SBX_TABLET = true;
         raw.forEach((k) => (byId[k.id] = Object.assign({}, k, { img: GALLERY + encodeURIComponent(k.file), thumb: GALLERY + "thumbs/" + encodeURIComponent(k.file) })));
         const L = [];
         raw.forEach((k) => { const g = byId[k.id]; if (k.remasterOf && byId[k.remasterOf]) byId[k.remasterOf].alt = g; else L.push(g); });
+        try {   // 🧢 use counts for the gallery's own skins (player-made ones carry theirs), for the Most used order
+          const st = await (await fetch(SKIN_BOT + "stats.json", { cache: "no-store" })).json();
+          if (st && typeof st === "object") for (const g of L) { const n = (st[g.id] && st[g.id].uses) || 0, m = g.alt && st[g.alt.id] ? st[g.alt.id].uses || 0 : 0; g.uses = n + m; }
+        } catch (_) {}
         try {   // player-made skins (newest first); the gallery still works if the bot doesn't answer
           const c = await fetch(SKIN_BOT + "index.json", { cache: "no-store" });
           if (c.ok) ((await c.json()).skins || []).filter((k) => PARKS[k.park] && /^[a-z0-9-]{4,60}$/.test(k.id)).forEach((k) => {
@@ -3270,7 +3274,7 @@ const SBX_TABLET = true;
             L.push(Object.assign({}, k, { community: true, img: u, thumb: k.th ? SKIN_BOT + k.id + ".th.jpg" : u }));   // 🖼 small thumbnail when the bot has one (Dec 16)
           });
         } catch (_) {}
-        L.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.at || 0) - (a.at || 0));
+        L.sort((a, b) => (b.uses || 0) - (a.uses || 0) || (b.at || 0) - (a.at || 0));   // 🧢 most used first, then newest (took Featured's place: Slip, Dec 16)
         galList = L; return true;
       } catch (_) { return false; }
     })().finally(() => { galBusy = null; }));
@@ -3943,6 +3947,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.236.1", d: "Dec 16", k: "fix", items: ["🧢 The skins Gallery puts the <b>most used</b> skins first now. ⭐ Featured is gone: with 🔀 Rotate, every skin gets its turn."] },
     { v: "1.236.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on iPad:</b> upright or sideways, each club is a card (two across when there is room) with its full name and ▶ Play / 🏋️ Train, instead of a squeezed table. On a narrow computer window, club names no longer squeeze to a letter per line."] },
     { v: "1.236.1", d: "Dec 16", k: "fix", items: ["🧹 <b>Tidy bottom corner on the game page:</b> Multiview's 📺＋ Add this game button now sits in the bar under the game instead of floating on top of the 🧰 Club Kit button, and the 🧰 Club Kit button moves up out of the way when the bar under the game reaches it."], mob: [] },
     { v: "1.236.0", d: "Dec 16", k: "small", items: ["🏟 <b>Skins from the game page:</b> Game Center's left wing has a 🏟 Park skin box (what's on this park now, 🔀 Rotate, and ⏮ ⏭ 👍 👎 📌 while Rotate is on), and the bar under the game has a 🏟 Skins button. The 🔀 bar under the field has ⚙ for Rotate settings."], mob: [] },

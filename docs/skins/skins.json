@@ -42,7 +42,6 @@
    "file": "park02-crowded-bluechip.jpg",
    "w": 800,
    "h": 600,
-   "featured": true,
    "tags": ["classic"]
   },
   {
@@ -154,7 +153,6 @@
    "w": 800,
    "h": 600,
    "fun": true,
-   "featured": true,
    "tags": ["fun"]
   },
   {
@@ -219,7 +217,6 @@
    "file": "park03-training-ground.jpg",
    "w": 671,
    "h": 561,
-   "featured": true,
    "tags": ["fun"]
   },
   {
@@ -240,7 +237,6 @@
    "file": "park05-out-of-this-world.jpg",
    "w": 800,
    "h": 600,
-   "featured": true,
    "tags": ["space"]
   },
   {
@@ -405,7 +401,6 @@
    "file": "park08-wonderland-park.jpg",
    "w": 800,
    "h": 600,
-   "featured": true,
    "tags": ["crazy", "cartoon"]
   },
   {
@@ -547,7 +542,6 @@
    "file": "park12-redneck-yacht-club.jpg",
    "w": 800,
    "h": 600,
-   "featured": true,
    "tags": ["crazy"]
   },
   {
