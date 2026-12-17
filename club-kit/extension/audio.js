@@ -43,10 +43,16 @@
   async function sendSfx() {
     if (sfxSent || !onPlayer || !startSfx || !A.sfx) return;
     sfxSent = true;
-    try {
-      const files = await Promise.all(SFX.map(async (n) => ({ name: n + ".mp3", bytes: await (await fetch(chrome.runtime.getURL("sfx/" + n + ".mp3"))).arrayBuffer() })));
-      window.postMessage({ sbxSfxPack: 1, files }, location.origin, files.map((f) => f.bytes));
-    } catch (e) { sfxSent = false; console.warn("[Club Kit] SFX pack: couldn't read the sound files", e); }
+    // each file on its own, so one missing or broken file doesn't stop the rest; if none can be read (a kit folder
+    // without its sfx/ files, or the kit was updated while this page was open), game-sfx.js is told, so the
+    // settings say so instead of "Loading the crowd sounds…" for ever
+    const missing = [];
+    const files = (await Promise.all(SFX.map(async (n) => {
+      try { const r = await fetch(chrome.runtime.getURL("sfx/" + n + ".mp3")); if (!r.ok) throw new Error("HTTP " + r.status); return { name: n + ".mp3", bytes: await r.arrayBuffer() }; }
+      catch (e) { missing.push(n + ".mp3: " + ((e && e.message) || e)); return null; }
+    }))).filter(Boolean);
+    if (missing.length) console.warn("[Club Kit] SFX pack: couldn't read " + missing.length + " sound file(s)", missing);
+    try { window.postMessage({ sbxSfxPack: 1, files, missing }, location.origin, files.map((f) => f.bytes)); } catch (e) { console.warn("[Club Kit] SFX pack: couldn't hand over the sound files", e); }
   }
   document.addEventListener("sbx-sfx-ask", sendSfx);
   sendSfx();

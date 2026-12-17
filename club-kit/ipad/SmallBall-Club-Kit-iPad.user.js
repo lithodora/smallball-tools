@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.237.0
+// @version      1.237.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.237.0";   // filled in by the build
+  const KIT_VERSION = "1.237.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3947,6 +3947,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.237.1", d: "Dec 17", k: "fix", items: ["🎺 <b>SFX pack:</b> if the kit can't read its crowd recordings, ⚙ Settings → 🔊 SmallBall Audio now says so (and the game's own crowd stays) instead of showing \"Loading the crowd sounds…\" for ever. On the trainer's Practice screen the recorded murmur now goes quiet like SmallBall's own crowd does; watched games keep their crowd."], mob: [] },
     { v: "1.237.0", d: "Dec 17", k: "fix", items: ["🔇 <b>One mute for the game:</b> SmallBall's own Sound button on the trainer and the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, and ⚙ Settings → 🔊 SmallBall Audio) are now the same switch. A Mute clicked on the trainer used to keep games silent while the kit's button still said 🔊 Sound; now it says 🔇 Muted, and one click brings the sound back.", "🎺 <b>The game's sound starts by itself</b> when your browser allows it, with Original sound too (it used to wait for your first click), so you hear the national anthem before Pro League games. Firefox waits for a click on a new page unless you allow sound for play.smallball.com: click the padlock in the address bar → Autoplay → Allow Audio and Video."], mob: [] },
     { v: "1.236.3", d: "Dec 16", k: "fix", items: ["🧢 The skins Gallery puts the <b>most used</b> skins first now. ⭐ Featured is gone: with 🔀 Rotate, every skin gets its turn."] },
     { v: "1.236.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on iPad:</b> upright or sideways, each club is a card (two across when there is room) with its full name and ▶ Play / 🏋️ Train, instead of a squeezed table. On a narrow computer window, club names no longer squeeze to a letter per line."] },
