@@ -8,13 +8,16 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.239.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.05 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.08 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Tournament Central 4.08)
+- 📣 **SBMLB update email** (Tournament Central 4.08): every Lockout League rep with a verified email gets one email on how a day works and the new Team Clubhouses (beta).
 - 🔴 **SB Alerts: one LIVE now spot with the score** (website + Tournament Central 4.07): every game your clubs are playing right now shows once, in 🔴 LIVE now, with the inning and score kept in step with the broadcast and a tag for what it is (⚔ Challenged you, 🏆 Pro League, ⚾ Lockout League, ⛰️ Hill, the tournament). The separate ⚔ Challenged you spot is folded in, and Due Up, the Hill card and League Center point up to it instead of listing the game again.
 - ✓ **SB Alerts: clear new results one at a time**: each game under 📦 New results has its own ✓. ✓ All seen still clears them all.
 
