@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📋 **CFB Playoff Discord posts link the bracket** (Tournament Central 4.06).
 
 ## December 17, 2026 (Tournament Central 4.05)
 - ⚾ **Every Lockout League game counts for both teams** (Tournament Central 4.05): win or lose, whoever started it, the winner's team gets a win and the loser's team a loss. The team that wins more of the day's games takes the day. Each club still starts up to 3 a day, and being challenged doesn't use them up. The ⚾ Final email now goes to both clubs' owners.
