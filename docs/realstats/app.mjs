@@ -710,8 +710,27 @@ async function answer(q) {
     const hitsC = Object.entries(CLUBS).filter(([t, c]) => f.ids.includes(+t) || String(c[0]).toLowerCase().includes(words) || String((OWN[t] && OWN[t].o) || "").toLowerCase() === words).slice(0, 12);
     if (hitsP.length || hitsC.length) parts.push(`<div class="grid">${hitsP.length ? `<div class="card"><h3>Players</h3><div class="scroll"><table><tbody>${hitsP.map((r) => `<tr><td class="l">${pname(r[0], r[1], r[3])}</td><td class="l">${club(r[2])}</td></tr>`).join("")}</tbody></table></div></div>` : ""}${hitsC.length ? `<div class="card"><h3>Clubs</h3><div class="scroll"><table><tbody>${hitsC.map(([t, c]) => `<tr><td class="l">${club(t)}</td><td class="l who">${esc(c[0])}</td><td>${c[3]}-${c[4]}</td></tr>`).join("")}</tbody></table></div></div>` : ""}</div>`);
   }
-  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "walks", "strikeouts", "triples", "home win %", "walks per park", "best park for…", or a player's name or club ID. Or build the question yourself in <a href="#/adv/">🧪 Advanced search</a>.</p></div>`);
+  const miss = !parts.length;
+  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "walks", "strikeouts", "triples", "home win %", "walks per park", "best park for…", or a player's name or club ID. Or build the question yourself in <a href="#/adv/">🧪 Advanced search</a>.</p>
+    <form class="missf" id="missf"><p class="sub"><b>Help the search get smarter.</b> Questions that find nothing are saved (just the words, never who asked) so we can teach the search new ones. Want to add what you were looking for?</p>
+    <input id="missn" maxlength="500" placeholder="Optional: what were you hoping to see?" aria-label="What were you hoping to see"><input id="misshp" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true"><button type="submit">📨 Send this question</button><span id="missm" class="sub" role="status"></span></form></div>`);
   view.innerHTML = `<section class="hero"><div><p class="sub">You asked</p><h1>${esc(q)}</h1></div></section>${parts.join("")}`;
+  if (miss) missLog(q);
+}
+// 🔎 searches that found nothing go to the bot so they can be taught (Slip, Dec 16). Only the words and the switches, once
+// per question per visit; "Send this question" adds an optional note. Reviewed on realstats/misses/.
+const MISS_API = "https://smallball-bot.bamafan425.workers.dev/realstats/miss", missSeen = new Set();
+const missSw = () => [S && S.n === "all" ? "all" : "s" + (S && S.n), match, league, tier].join(" ");
+const missPost = (o) => fetch(MISS_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then((r) => r.json()).catch(() => ({ error: "Couldn't reach the server. Try again in a bit." }));
+function missLog(q) {
+  const k = q.toLowerCase().trim();
+  if (!missSeen.has(k)) { missSeen.add(k); missPost({ do: "miss", q, sw: missSw() }); }
+  const f = $("#missf"); if (!f) return;
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); const b = f.querySelector("button"), m = $("#missm"); b.disabled = true; m.textContent = "Sending…";
+    const r = await missPost({ do: "send", q, note: $("#missn").value, sw: missSw(), hp: $("#misshp").value });
+    if (r && r.ok) { m.textContent = "✓ Sent. Thank you! We read every one."; $("#missn").disabled = true; } else { m.textContent = (r && r.error) || "Couldn't send. Try again."; b.disabled = false; }
+  });
 }
 
 // suggestions while typing (players and clubs), Enter = ask

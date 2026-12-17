@@ -138,7 +138,8 @@ export default {
     if (url.pathname === '/mail') return mailRoute(req, env);
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
-    if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);   // 📋 Hold the Hill player feedback form (website; results with the admin key)
+    if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
+    if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
@@ -1332,6 +1333,48 @@ async function hillFbRoute(req, env, ctx) {
       embeds: [{ title: '📋 Hill feedback' + (old >= 0 ? ' (updated)' : '') + (a.name ? ' · ' + a.name : ''), description: (txt || 'Votes only.'), color: 0xffd166, url: 'https://smallball.club/hill/feedback/results/' }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
   }
   return out({ ok: true, updated: old >= 0 });
+}
+
+// 🔎 Real Stats searches that found nothing (Slip, Dec 16: "If someone searches for something on real stats and it doesn't
+// show up can we have them submit it or automatically capture them so we can review and get smarter"). Only the words
+// typed and the page's switches are kept, never who asked. One entry per question (lower-cased, spaces squeezed), newest
+// 500, in KV 'rsmiss'. The page is smallball.club/realstats/ (logs by itself); the list is realstats/misses/.
+//   POST /realstats/miss { do: 'miss', q, sw }        the page logs a search with no answer (40 an hour per address)
+//   POST /realstats/miss { do: 'send', q, note, sw }  a reader pressed "Send this question", optional note (6 an hour)
+//   POST /realstats/miss { key, do: 'all' }           every entry (admin key = SHARED_SECRET)
+//   POST /realstats/miss { key, do: 'done', q, fix? } mark one taught (kept, greyed, with what was done)
+//   POST /realstats/miss { key, do: 'drop', q }       remove one
+async function rsMissRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const o = await req.json().catch(() => ({}));
+  const read = async () => { try { return JSON.parse((await kv.get('rsmiss')) || '[]'); } catch (e) { return []; } };
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const q = clean(o.q, 160), qk = q.toLowerCase();
+  const admin = !!env.SHARED_SECRET && o.key === env.SHARED_SECRET;
+  if (o.do === 'all' || o.do === 'done' || o.do === 'drop') {
+    if (!admin) { await clanLimit(env, req, 'rsmissadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    let all = await read();
+    if (o.do === 'all') return out({ ok: true, all });
+    const i = all.findIndex((r) => r.k === qk); if (i < 0) return out({ error: 'Not found.' }, 404);
+    if (o.do === 'drop') all.splice(i, 1); else { all[i].done = Date.now(); all[i].fix = clean(o.fix, 300); }
+    await kv.put('rsmiss', JSON.stringify(all)); return out({ ok: true });
+  }
+  if (o.do !== 'miss' && o.do !== 'send') return out({ error: 'Unknown action.' }, 400);
+  if (String(o.hp || '')) return out({ ok: true });
+  if (q.length < 2) return out({ error: 'Type a question first.' }, 400);
+  if (!(await clanLimit(env, req, o.do === 'send' ? 'rsmisss' : 'rsmiss', o.do === 'send' ? 6 : 40))) return out({ error: 'That\'s a lot for one hour. Thank you! Try again later.' }, 429);
+  const all = await read(), now = Date.now(), sw = clean(o.sw, 80), note = clean(o.note, 500);
+  let r = all.find((x) => x.k === qk);
+  if (!r) { r = { k: qk, q, n: 0, sent: 0, first: now }; all.push(r); }
+  if (o.do === 'miss') r.n++; else { r.sent++; if (note) r.notes = (r.notes || []).concat([{ t: note, at: now }]).slice(-5); }
+  r.last = now; if (sw) r.sw = sw; if (r.done && o.do === 'send') delete r.done;   // asked again after a fix: back on the list
+  all.sort((a, b) => a.last - b.last);
+  await kv.put('rsmiss', JSON.stringify(all.slice(-500)));
+  return out({ ok: true });
 }
 
 // 🔥 SmallBall Hot Takes (Slip, Dec 16: "a SmallBall hot take form" whose takes go to the booth, radio and segments; each
