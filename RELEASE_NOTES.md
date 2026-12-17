@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔇 **One mute for the game** (Club Kit 1.237.0, computer): SmallBall's own Sound button on the trainer and the Club Kit's 🔊 Sound buttons are now the same switch, so a Mute clicked on the trainer no longer leaves games silent while the kit says 🔊 Sound. The game's sound also starts by itself when the browser allows it (Original sound too), so the national anthem before Pro League games plays. In Firefox, allow it once: padlock → Autoplay → Allow Audio and Video for play.smallball.com.
 - 📅 **Yesterday's leaders in the Morning Round-Up come from SmallBall Real Stats** (Tournament Central 4.01): good matches only and per game (players with 3+ games yesterday): home runs, hits and RBI a game, pitcher strikeouts a game and fewest runs allowed a game, each with the club name and ID (4.02). No more all-day totals from piling up games.
 - 🔒 Real Stats: an owner name with a real full name in brackets (like "Nick (First Last)") now shows without the full name.
 - 🏅 **Season leaders per game in the Morning Round-Up** (Tournament Central 4.00): the Real Stats box lists the top 3 in home runs, hits and RBI a game, from good matches only (at least 150 plate appearances), so playing more games doesn't win it.

@@ -1,0 +1,18 @@
+<!doctype html><html><head><title>t</title></head><body>
+<div id="pr-bar"><div class="modes" id="sound"><button id="snd-all" aria-pressed="true">Sound</button><button id="snd-crowd" aria-pressed="true">Crowd</button></div></div>
+<div id="stage-ctl"><div class="sc-grp"><button data-size="s">S</button><button data-size="m">M</button></div></div>
+<div class="stage-wrap"><canvas width=100 height=100></canvas></div>
+<script>
+(() => {
+  class Eng { constructor(){ this.allMuted=false; this.built=false; this.running=false; this.starts=0; }
+    start(){ this.starts++; if(!this.built){ this.ctx=new window.AudioContext(); const o=this.ctx.createOscillator(); this.master=this.ctx.createGain(); this.master.gain.value=this.allMuted?0:.8; o.connect(this.master); this.master.connect(this.ctx.destination); o.start(); this.built=true; } this.ctx.resume().catch(()=>{}); this.running=true; }
+    setAllMuted(t){ this.allMuted=t; if(this.built) this.master.gain.value=t?0:.8; } setCrowdMuted(){} ui(){} }
+  const s = new Eng(); window.__eng = s;
+  // copy of SmallBall's trainer branch (A1)
+  let t="smallball.sound",e={all:!0,crowd:!0};try{e={...e,...JSON.parse(localStorage.getItem(t)||"{}")}}catch{}e.crowd=!0;
+  let n=()=>{try{localStorage.setItem(t,JSON.stringify(e))}catch{}},i=document.getElementById("snd-all"),r=document.getElementById("snd-crowd"),a=()=>{i.setAttribute("aria-pressed",String(e.all)),r.setAttribute("aria-pressed",String(e.crowd)),i.textContent=e.all?"Sound":"Muted",r.textContent=e.crowd?"Crowd":"Crowd off"};
+  s.setAllMuted(!e.all),s.setCrowdMuted(!e.crowd),a();
+  i.addEventListener("click",()=>{e.all=!e.all,s.setAllMuted(!e.all),n(),a(),e.all&&(s.start(),s.ui("toggle"))});
+  let o=()=>{s.start()};window.addEventListener("pointerdown",o,{capture:!0}),window.addEventListener("keydown",o,{capture:!0});
+})();
+</script></body></html>

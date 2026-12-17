@@ -7,7 +7,8 @@
 // It only changes volumes inside this browser tab. Nothing is sent anywhere and nothing in the game is clicked.
 // 🔇 Mute (the "mute" setting) silences the game's own sound at once, in either mode; the Radio keeps talking.
 // With Original sound, the only thing installed is one volume knob at 100% in front of the speakers, so Mute
-// can work without a reload; the game's sound is otherwise untouched.
+// can work without a reload; the game's sound is otherwise untouched. In both modes the game's sound starts with
+// the page when the browser allows it (see autoStarter), so the anthem before Pro League games isn't missed.
 //
 // How it finds things without relying on the player's minified names:
 //   • The player looks up window.AudioContext when its sound starts, so a subclass installed here is what it builds on.
@@ -38,8 +39,48 @@
     try { document.documentElement.dataset.sbxAudio = JSON.stringify(status); } catch (_) {}
     try { document.dispatchEvent(new CustomEvent("sbx-audio-status")); } catch (_) {}
   };
+  // ---- The game's sound starts with the page, not with the first click (Original sound and Custom mix) ----
+  // SmallBall's player starts its sound only on the first click or key press anywhere on the page: it registers
+  // one function on window for both "pointerdown" and "keydown". On a page you only watch, that first click was
+  // often the Radio's button, so the game seemed to wait for the Radio, and anything at the start of the game
+  // (the national anthem before Pro League games) was missed: the player only plays the anthem if its sound has
+  // already started when the pregame begins. When the browser already allows this page to play sound (you've
+  // clicked on SmallBall in this tab, or the browser's autoplay setting allows it), the kit calls that same function
+  // once, so the game is heard by itself. Otherwise nothing changes: the first click or key press starts it, as
+  // SmallBall made it. Firefox blocks sound on a fresh page until you click, unless play.smallball.com is allowed
+  // to autoplay (padlock → Permissions → Autoplay → Allow Audio and Video). The listener-watch ends once found.
+  function autoStarter(started, AC, refresh) {
+    const wAdd = window.addEventListener, firstSeen = new Map();
+    let starter = null, autoDone = false;
+    const unwatch = () => { try { if (Object.prototype.hasOwnProperty.call(window, "addEventListener")) delete window.addEventListener; } catch (_) {} };
+    function soundAllowed() {
+      try { if (navigator.getAutoplayPolicy) return navigator.getAutoplayPolicy("audiocontext") === "allowed"; } catch (_) {}   // Firefox
+      try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true; } catch (_) {}
+      try { const c = new AC(); const ok = c.state === "running"; c.close().catch(() => {}); return ok; } catch (_) { return false; }   // Chrome
+    }
+    function autoStart() {
+      if (autoDone || !starter || started()) return;         // already started (a click got there first)
+      if (document.visibilityState !== "visible") { document.addEventListener("visibilitychange", autoStart, { once: true }); return; }
+      if (!soundAllowed()) { status.auto = "waiting-for-click"; refresh(); return; }
+      autoDone = true; status.auto = "started";
+      try { starter.call(window); } catch (_) { status.auto = "failed"; }
+      refresh();
+    }
+    try {
+      Object.defineProperty(window, "addEventListener", { configurable: true, writable: true, enumerable: false, value: function (type, fn, opt) {
+        try {
+          if (!starter && (this === window || this == null) && typeof fn === "function" && (type === "pointerdown" || type === "keydown") && (opt === true || (opt && opt.capture))) {
+            const t = firstSeen.get(fn);
+            if (t && t !== type) { starter = fn; unwatch(); setTimeout(autoStart, 0); } else firstSeen.set(fn, type);
+          }
+        } catch (_) {}
+        return wAdd.apply(this, arguments);
+      } });
+      setTimeout(unwatch, 120000);                            // never found: stop watching
+    } catch (_) {}
+  }
   // Original sound: the game exactly as SmallBall made it, with one volume knob (at 100%) in front of the speakers
-  // so 🔇 Mute works straight away. Nothing else is changed.
+  // so 🔇 Mute works straight away, and the sound starts with the page when the browser allows it (above).
   if (S.mode !== "custom") {
     status.why = "original";
     const AC0 = window.AudioContext, AN0 = window.AudioNode;
@@ -59,6 +100,7 @@
     const upd = () => { S = read(); status.mute = !!S.mute; for (const ctx of ctxs) { const b = BUS.get(ctx); if (b) set0(b, ctx); } publish(); };
     document.addEventListener("sbx-audio-set", (e) => { try { const d = typeof e.detail === "string" ? JSON.parse(e.detail) : null; if (d) { S = Object.assign({}, DEF, d); status.mute = !!S.mute; for (const ctx of ctxs) { const b = BUS.get(ctx); if (b) set0(b, ctx); } publish(); return; } } catch (_) {} upd(); });
     window.addEventListener("storage", (e) => { if (e.key === KEY) upd(); });
+    autoStarter(() => ctxs.size > 0, AC0, publish);
     status.hooked = "mute-only"; publish(); return;
   }
   const AC = window.AudioContext;
@@ -264,42 +306,7 @@
     }
     return disc.apply(this, a);
   };
-  // ---- The game's sound starts with the page, not with the first click ----
-  // SmallBall's player starts its sound only on the first click or key press anywhere on the page: it registers
-  // one function on window for both "pointerdown" and "keydown". On a page you only watch, that first click was
-  // often the Radio's button, so the game seemed to wait for the Radio. When the browser already allows this page
-  // to play sound (you've clicked on SmallBall in this tab, or the browser's autoplay setting allows it), the kit
-  // calls that same function once, so the game is heard by itself. Otherwise nothing changes: the first click or
-  // key press starts it, as SmallBall made it. The kit's own listener-watch ends as soon as that function is found.
-  const wAdd = window.addEventListener, firstSeen = new Map();
-  let starter = null, autoDone = false;
-  const unwatch = () => { try { if (Object.prototype.hasOwnProperty.call(window, "addEventListener")) delete window.addEventListener; } catch (_) {} };
-  try {
-    Object.defineProperty(window, "addEventListener", { configurable: true, writable: true, enumerable: false, value: function (type, fn, opt) {
-      try {
-        if (!starter && (this === window || this == null) && typeof fn === "function" && (type === "pointerdown" || type === "keydown") && (opt === true || (opt && opt.capture))) {
-          const t = firstSeen.get(fn);
-          if (t && t !== type) { starter = fn; unwatch(); setTimeout(autoStart, 0); } else firstSeen.set(fn, type);
-        }
-      } catch (_) {}
-      return wAdd.apply(this, arguments);
-    } });
-    setTimeout(unwatch, 120000);                              // never found: stop watching
-  } catch (_) {}
-  function soundAllowed() {
-    try { if (navigator.getAutoplayPolicy) return navigator.getAutoplayPolicy("audiocontext") === "allowed"; } catch (_) {}   // Firefox
-    try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true; } catch (_) {}
-    try { const c = new AC(); const ok = c.state === "running"; c.close().catch(() => {}); return ok; } catch (_) { return false; }   // Chrome
-  }
-  function autoStart() {
-    if (autoDone || !starter || live.size) return;           // already started (a click got there first)
-    if (document.visibilityState !== "visible") { document.addEventListener("visibilitychange", autoStart, { once: true }); return; }
-    if (!soundAllowed()) { status.auto = "waiting-for-click"; refresh(); return; }
-    autoDone = true; status.auto = "started";
-    try { starter.call(window); } catch (_) { status.auto = "failed"; }
-    refresh();
-  }
-
+  autoStarter(() => live.size > 0, AC, refresh);
   status.hooked = true; refresh();
   // For testing by ear and in the browser console: localStorage["sbx-audio-debug"] = "1" exposes the contexts.
   try { if (localStorage.getItem("sbx-audio-debug") === "1") window.__sbxAudioDebug = { live, settings: () => S, connect: conn }; } catch (_) {}

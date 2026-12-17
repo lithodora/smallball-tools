@@ -54,6 +54,13 @@
     try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (_) {}
     document.dispatchEvent(new CustomEvent("sbx-audio-set", { detail: JSON.stringify(A) }));
   };
+  // 🔇 Mute is one switch with SmallBall's own Sound button (its "smallball.sound" setting); kit.js flips both
+  const sbMuted = () => { const b = onPlayer ? document.getElementById("snd-all") : null; if (b && b.hasAttribute("aria-pressed")) return b.getAttribute("aria-pressed") === "false"; try { return (JSON.parse(localStorage.getItem("smallball.sound") || "{}") || {}).all === false; } catch (_) { return false; } };
+  const muted = () => !!A.mute || sbMuted();
+  document.addEventListener("sbx-audio-set", (e) => {          // kit.js changed the mute: keep this copy in step
+    try { const d = JSON.parse(e.detail); if (d && typeof d.mute === "boolean" && d.mute !== A.mute) A.mute = d.mute; } catch (_) {}
+    const mu = document.querySelector('#sbx-set [data-sbx-audio] input[type=checkbox][data-a="mute"]'); if (mu) setTimeout(() => { mu.checked = muted(); }, 0);
+  });
   const st = () => { try { return JSON.parse(document.documentElement.dataset.sbxAudio || "null"); } catch (_) { return null; } };
   const H = () => { const h = document.querySelector("#sbx-set [data-sbx-audio]"); return h && h.isConnected ? h : null; };
 
@@ -98,7 +105,7 @@
     const custom = A.mode === "custom";
     const slider = (k, label, note) => `<div class="s-row${custom ? "" : " off"}"><b class="rl">${label}</b><input type="range" min="0" max="100" step="1" value="${A[k]}" data-a="${k}" aria-label="${label}"><span class="pc" data-p="${k}">${A[k]}%</span>${note ? `<span class="muted">${note}</span>` : ""}</div>`;
     h.innerHTML =
-      `<div class="s-row"><b class="rl">🔇 Mute</b><label><input type="checkbox" data-a="mute"${A.mute ? " checked" : ""}> Mute SmallBall's game sound (bat, crowd, organ). SmallBall Radio keeps talking. Also on the game player: the 🔊 Sound button by S · M · L · XL and in the SmallCast toolbar.</label></div>` +
+      `<div class="s-row"><b class="rl">🔇 Mute</b><label><input type="checkbox" data-a="mute"${muted() ? " checked" : ""}> Mute SmallBall's game sound (bat, crowd, organ). SmallBall Radio keeps talking. The same switch as SmallBall's own Sound button on the trainer, the 🔊 Sound button by S · M · L · XL and the one in the SmallCast toolbar.</label></div>` +
       `<div class="s-row"><b class="rl">🎺 SFX pack</b><label><input type="checkbox" data-a="sfx"${A.sfx ? " checked" : ""}> SmallBall SFX pack: a wooden bat, a leather mitt, a ballpark organ and a recorded crowd (murmur, cheers, groans, boos, rhythm claps, a beer vendor) in place of the game's own</label></div>` +
       `<div class="s-row"><span class="rl"></span><span class="stat" data-sfxstat>${sfxText()}</span><span class="muted">Crowd recordings from freesound.org (Creative Commons; see the kit's sfx/CREDITS.md). Works with Original or Custom mix; in Custom mix, 🌬️ Crowd ambience sets its crowd level.</span></div>` +
       `<div class="s-row"><b class="rl">Game sound</b><span class="seg"><button type="button" data-m="original" class="${custom ? "" : "on"}">Original</button><button type="button" data-m="custom" class="${custom ? "on" : ""}">Custom mix</button></span><span class="muted">Original leaves the game's sound alone. Custom mix uses the settings below.</span></div>` +
@@ -111,7 +118,7 @@
     h.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { A.mode = b.dataset.m; save(); paint(); }));
     h.querySelectorAll("input[type=range][data-a]").forEach((r) => (r.oninput = () => { A[r.dataset.a] = +r.value; const p = h.querySelector(`[data-p="${r.dataset.a}"]`); if (p) p.textContent = r.value + "%"; save(); }));
     const d = h.querySelector('input[type=checkbox][data-a="duck"]'); if (d) d.onchange = () => { A.duck = d.checked; save(); };
-    const mu = h.querySelector('input[type=checkbox][data-a="mute"]'); if (mu) mu.onchange = () => { A.mute = mu.checked; save(); };
+    const mu = h.querySelector('input[type=checkbox][data-a="mute"]'); if (mu) mu.onchange = () => { A.mute = mu.checked; if (document.documentElement.dataset.sbxMuteBridge === "1") document.dispatchEvent(new CustomEvent("sbx-mute-set", { detail: mu.checked ? "1" : "0" })); else save(); };
     const sx = h.querySelector('input[type=checkbox][data-a="sfx"]'); if (sx) sx.onchange = () => { A.sfx = sx.checked; save(); paint(); };
     const dOn = h.querySelector('input[type=checkbox][data-diag-on]'); if (dOn) dOn.onchange = () => { A.diagOn = dOn.checked; save(); paint(); };
     h.querySelectorAll("input[type=range][data-d]").forEach((r) => (r.oninput = () => { setD(r.dataset.d, +r.value); const p = h.querySelector(`[data-dp="${r.dataset.d}"]`); if (p) p.textContent = r.value + "%"; save(); }));
