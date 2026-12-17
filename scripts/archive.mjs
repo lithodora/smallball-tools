@@ -219,16 +219,16 @@ export function tidbits(games, owners, parks, day) {
     const one = Y.filter((g) => Math.abs(g.a.r - g.h.r) === 1).length;
     // 🏅 yesterday's leaders per game (Slip, Dec 16: "The round up stats should be presented by SB Real Stats where only good on
     // good games are counted and totals normalized"): good matches only, per game, at least LMIN games yesterday, so playing the
-    // most games doesn't win it. Rows [player, owner · #club, per game, games, total]. Pitchers: the man who pitched gets the
+    // most games doesn't win it. Rows [player, club name · #club (Slip: "Put team name and ID"), per game, games, total]. Pitchers: the man who pitched gets the
     // other side's strikeouts and runs (one pitcher a side).
     const LMIN = 3, PL = {};
     for (const g of Y) for (const [me, op] of [[g.a, g.h], [g.h, g.a]]) for (const b of me.b) {
-      const z = PL[b[0]] = PL[b[0]] || { n: b[1], t: me.t, g: 0, h: 0, hr: 0, rbi: 0, pg: 0, ka: 0, ra: 0 };
-      z.g++; z.h += b[5]; z.hr += b[8]; z.rbi += b[11]; if (b[1]) z.n = b[1];
+      const z = PL[b[0]] = PL[b[0]] || { n: b[1], t: me.t, tn: me.n, g: 0, h: 0, hr: 0, rbi: 0, pg: 0, ka: 0, ra: 0 };
+      if (me.n) z.tn = me.n; z.g++; z.h += b[5]; z.hr += b[8]; z.rbi += b[11]; if (b[1]) z.n = b[1];
       if (b[16] > 0) { z.pg++; z.ka += op.b.reduce((s, x) => s + x[10], 0); z.ra += op.r; }
     }
     const L = Object.values(PL), r2 = (v) => Math.round(v * 100) / 100;
-    const lb = (ok, gk, vk, dir) => L.filter((z) => z[gk] >= LMIN && ok(z)).map((z) => [z.n || "Player", who(z.t), r2(z[vk] / z[gk]), z[gk], z[vk]]).sort((a, b) => dir * (b[2] - a[2]) || b[3] - a[3]).slice(0, 3);
+    const lb = (ok, gk, vk, dir) => L.filter((z) => z[gk] >= LMIN && ok(z)).map((z) => [z.n || "Player", (z.tn || "Club") + " · #" + z.t, r2(z[vk] / z[gk]), z[gk], z[vk]]).sort((a, b) => dir * (b[2] - a[2]) || b[3] - a[3]).slice(0, 3);
     out.leaders = { min: LMIN, games: Y.length, hr: lb((z) => z.hr > 0, "g", "hr", 1), h: lb((z) => z.h > 0, "g", "h", 1), rbi: lb((z) => z.rbi > 0, "g", "rbi", 1), ka: lb((z) => z.ka > 0, "pg", "ka", 1), ra: lb(() => true, "pg", "ra", -1) };
     out.yesterday.push({ k: "📏 By the numbers", h: `${Y.length} good matches`, d: `${one} decided by one run, ${(Y.reduce((t, g) => t + g.a.r + g.h.r, 0) / Y.length).toFixed(1)} runs a game.`, u: "https://smallball.club/realstats/" });
   }

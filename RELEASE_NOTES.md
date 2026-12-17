@@ -8,14 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.236.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.01 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.02 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📅 **Yesterday's leaders in the Morning Round-Up come from SmallBall Real Stats** (Tournament Central 4.01): good matches only and per game (players with 3+ games yesterday): home runs, hits and RBI a game, pitcher strikeouts a game and fewest runs allowed a game. No more all-day totals from piling up games.
+- 📅 **Yesterday's leaders in the Morning Round-Up come from SmallBall Real Stats** (Tournament Central 4.01): good matches only and per game (players with 3+ games yesterday): home runs, hits and RBI a game, pitcher strikeouts a game and fewest runs allowed a game, each with the club name and ID (4.02). No more all-day totals from piling up games.
 - 🔒 Real Stats: an owner name with a real full name in brackets (like "Nick (First Last)") now shows without the full name.
 - 🏅 **Season leaders per game in the Morning Round-Up** (Tournament Central 4.00): the Real Stats box lists the top 3 in home runs, hits and RBI a game, from good matches only (at least 150 plate appearances), so playing more games doesn't win it.
 - 🔎 **Real Stats learns from searches that find nothing:** when a question gets no answer, the words are saved (never who asked) so the search can be taught new questions, and there's a 📨 Send this question box to add what you were hoping to see.
