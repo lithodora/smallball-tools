@@ -38,7 +38,7 @@
 </div></section>
 <section class="sec faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions</h2>
 <details><summary>What does ✓ Club Kit Verified mean?</summary><p>The member joined with the Club Kit. The kit reads their own SmallBall owner page while they're signed in, so the clubs and owner number are really theirs. Members a leader typed in by hand show "not verified yet" until they join with the kit and the invite code.</p></details>
-<details><summary>What does ✉️ Email verified mean?</summary><p>The member joined on the clan's page with the invite code and a 6-digit code we emailed them (from alerts@smallball.club), or added their email in My Clan. The email is really theirs; the owner number was typed, so it isn't ✓ Club Kit Verified. With an email on their spot, My Clan opens on any device. Leaders can link their email to their key too and sign in to the edit page with a code. Emails are never shown on Clan HQ.</p></details>
+<details><summary>Can I get verified without the Club Kit?</summary><p>Yes. On your clan's page, use ✉️ Join by email: the invite code plus a 6-digit code we email you (from alerts@smallball.club). That counts as ✓ Verified too (the badge's hover says "email"). Kit members can add their email in My Clan. With an email on their spot, My Clan opens on any device. Leaders can link their email to their key too and sign in to the edit page with a code. Emails are never shown on Clan HQ.</p></details>
 <details><summary>How do my clan's tag badges show on team pages?</summary><p>Once you're on the roster with your owner number, Club Kit users see your clan's [tag] badge next to your clubs' names on SmallBall. Joining with the kit fills in the right number for you. A new badge can take up to 6 hours to show for people who looked recently.</p></details>
 <details><summary>How do I add a new club to my clan?</summary><p>Nothing to do: the Club Kit checks your clubs once a day and adds new ones. To add it right away: ⚙ Settings → 🛡️ Clan → 💾 Save. To leave a club out, untick it there or on My Clan.</p></details>
 <details><summary>Can I be in two clans?</summary><p>One clan per owner. Leave your clan first (on My Clan or in the kit), then join the new one with its code.</p></details>
@@ -50,7 +50,7 @@
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../guides/club-kit.html">Get the Club Kit</a><a href="../hill/">Live Hold the Hill Leaderboard</a><a href="../tournaments/">Tournaments</a><a href="../clans/">Clan HQ</a><a href="../clans/me/">My Clan</a><a href="../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../lore/">Lore</a><a href="../privacy/">Privacy</a></div>
 Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../clans/clans.js?v=20261217m"></script>
+<script src="../clans/clans.js?v=20261217n"></script>
 <script>
 (async () => {
   const open = document.getElementById('open'), her = document.getElementById('her'), stats = document.getElementById('stats');
@@ -68,7 +68,7 @@ Clan HQ is fan-made and unofficial; each clan's page is written by its own leade
     const h = idx.filter((c) => c.status === 'heritage').sort((a, b) => String(a.since || '9999').localeCompare(String(b.since || '9999')) || a.tag.localeCompare(b.tag));
     const sum = (k) => OPEN.reduce((n, c) => n + (c[k] || 0), 0);
     const st = (n, t) => el('div', { class: 'stat' }, [el('b', { text: String(n) }), el('span', { text: t })]);
-    stats.replaceChildren(st(OPEN.length, 'open clans'), st(sum('members'), 'members'), st(sum('ver'), '✓ Club Kit verified'), st(OPEN.filter((c) => c.recruiting).length, 'recruiting'), st(h.length, 'old clans to reclaim'));
+    stats.replaceChildren(st(OPEN.length, 'open clans'), st(sum('members'), 'members'), st(sum('ver'), '✓ verified'), st(OPEN.filter((c) => c.recruiting).length, 'recruiting'), st(h.length, 'old clans to reclaim'));
     draw();
     her.replaceChildren(...(h.length ? h.map(clanCard) : [el('p', { class: 'empty', text: 'Every old clan has been reclaimed.' })]));
   } catch (e) { open.replaceChildren(el('p', { class: 'empty', text: 'Couldn\'t load the clans right now (' + e.message + '). Try again in a minute.' })); }

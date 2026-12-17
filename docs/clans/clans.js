@@ -43,9 +43,9 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const verBadge = (on, short) => (on ? el('span', { class: 'ver', title: 'Joined with the Club Kit, which checked their SmallBall account', text: short ? '✓' : '✓ Club Kit Verified' })
   : el('span', { class: 'unver', title: 'Added by a leader by hand. Joining with the Club Kit and the invite code verifies it.', text: 'not verified yet' }));
 const KIT_PAGE = new URL('../club-kit/', HQ).href;
-// ✉️ Email verified: joined (or signed in) with a 6-digit email code. The email is theirs; the owner number was typed.
-const mailBadge = () => el('span', { class: 'ver', style: 'background:rgba(96,165,250,.16);color:#93c5fd;border-color:rgba(96,165,250,.45)', title: 'Checked their email with a code. The owner number was typed in, so it isn\'t Club Kit Verified.', text: '✉️ Email verified' });
-const memBadge = (kit, mail, short) => (kit ? verBadge(true, short) : mail ? mailBadge() : verBadge(false, short));
+// ✉️ Joined with a 6-digit email code: Slip (Dec 17) counts them as ✓ Verified too; the hover title says how.
+const mailBadge = (short) => el('span', { class: 'ver', title: 'Verified by email: joined with the invite code and a code sent to their email', text: short ? '✓' : '✓ Verified (email)' });
+const memBadge = (kit, mail, short) => (kit ? verBadge(true, short) : mail ? mailBadge(short) : verBadge(false, short));
 
 // ✉️ Email codes (Slip, Dec 17): the same 6-digit codes the Lockout League and CFB Playoff send, from alerts@smallball.club.
 // The bot passes them to Tournament Central (city 'clan:'); a checked address comes back with its Clan HQ key { e, k },
@@ -114,7 +114,7 @@ function clanCard(c) {
     c.motto ? el('p', { text: c.motto }) : null,
     el('div', { class: 'meta' }, her
       ? [el('span', { class: 'since', text: sinceLine(c) }), el('span', { class: 'claim', text: '🏛️ Claim this clan →' })]
-      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.ev ? el('span', { class: 'pill', title: 'Joined with an email code', text: '✉️ ' + c.ev }) : null, c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
+      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
   ]));
   return a;
 }
@@ -135,7 +135,7 @@ async function renderClan(c, mount, bust) {
     el('div', { class: 'top' }, [emblem(c, bust), el('div', {}, [el('h1', { text: c.name || c.tag }), c.motto ? el('p', { class: 'motto', text: c.motto }) : null])]),
     el('div', { class: 'row' }, [tagChip(c), el('span', { class: 'since', text: sinceLine(c) }),
       her ? el('span', { class: 'pill soon', text: 'Waiting to be claimed' }) : el('span', { class: 'pill', text: plural((c.members || []).length, 'member') }),
-      !her && (c.members || []).some((m) => m.linked) ? el('span', { class: 'pill ver', text: '✓ ' + c.members.filter((m) => m.linked).length + ' verified' }) : null,
+      !her && (c.members || []).some((m) => m.linked || m.ev) ? el('span', { class: 'pill ver', text: '✓ ' + c.members.filter((m) => m.linked || m.ev).length + ' verified' }) : null,
       c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null,
       c.discord ? el('a', { class: 'btn sm go', href: c.discord, target: '_blank', rel: 'noopener', text: '💬 Clan Discord' }) : null,
       her ? el('a', { class: 'btn sm gold', href: HQ + 'apply/?claim=' + c.slug, text: '🏛️ Claim ' + c.tag }) : null]),
@@ -167,7 +167,7 @@ async function renderClan(c, mount, bust) {
   mount.append(hero, el('div', { class: 'cols' }, [main, side]));
   const hist = await allTime(c); if (hist) main.append(hist);
 }
-// ✉️ No Club Kit? Join with the invite code and an email code (✉️ Email verified). Hidden on the editor's preview.
+// ✉️ No Club Kit? Join with the invite code and an email code (counts as ✓ Verified). Hidden on the editor's preview.
 function joinByMail(c) {
   const det = el('details', { class: 'joinmail', style: 'margin-top:10px' }, [el('summary', { style: 'cursor:pointer;font-weight:700', text: '✉️ No Club Kit? Join by email' })]);
   const out = el('div'), f = el('div', { style: 'display:grid;gap:8px;margin-top:8px' });
@@ -181,7 +181,7 @@ function joinByMail(c) {
     if (!/^\d{1,9}$/.test(owner.value.trim())) return 'Type your SmallBall owner number (the number on your SmallBall profile).';
     return '';
   };
-  f.append(el('p', { class: 'note', style: 'margin:0', text: 'You\'ll show as ✉️ Email verified. Join with the Club Kit later to bring in all your clubs and get ✓ Club Kit Verified.' }), code, nick, owner, clubs,
+  f.append(el('p', { class: 'note', style: 'margin:0', text: 'You\'ll show as ✓ Verified. Join with the Club Kit later to bring in all your clubs by itself.' }), code, nick, owner, clubs,
     mailBox({ reuse: true, button: '🛡️ Join ' + c.tag, check: ready, done: async (m) => {
       const r = await postJ('join', { code: code.value, nick: nick.value, owner: owner.value.trim(), clubIds: clubs.value, email: m.e, k: m.k });
       f.replaceChildren(el('div', { class: 'msg ok', role: 'status', text: '✅ You\'re in [' + r.tag + ']. ' }), el('p', {}, [el('a', { class: 'btn sm gold', href: HQ + 'me/', text: '🪪 Open My Clan' })]));

@@ -1014,7 +1014,7 @@ async function skinButton(i, env, id) {
 // ✉️ Email codes (Slip, Dec 17): the pages get a 6-digit code through /league/web with city 'clan:' (Tournament Central sends
 // it from alerts@smallball.club) and come back with { email, k }. We check k ourselves (clanMail) and keep only a hash of the
 // address (eh, never the address itself). An email can: join a clan without the kit (/clans/join with email + k, owner number
-// typed: ✉️ Email verified, not ✓ Club Kit Verified), open My Clan on any device (/clans/me), and sign a leader or organizer
+// typed: counts as ✓ Verified, like the kit (Slip, Dec 17)), open My Clan on any device (/clans/me), and sign a leader or organizer
 // in instead of the key (/clans/check · edit · keys · invite). Apply/claim forms can carry a checked email; the approved
 // leader's key and roster row then know it. KV 'clanem' = { email hash: clan slug } for My Clan sign-in.
 const CLAN_ADMIN_BITS = 0x8n | 0x20n;   // Administrator or Manage Server may approve clans
@@ -2159,7 +2159,7 @@ function cleanClan(o, old) {
   };
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
-  members: c.status === 'open' ? (c.members || []).length : 0, ver: c.status === 'open' ? (c.members || []).filter((m) => m.linked).length : 0, ev: c.status === 'open' ? (c.members || []).filter((m) => m.ev && !m.linked).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+  members: c.status === 'open' ? (c.members || []).length : 0, ver: c.status === 'open' ? (c.members || []).filter((m) => m.linked || m.ev).length : 0, ev: c.status === 'open' ? (c.members || []).filter((m) => m.ev && !m.linked).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
 const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
@@ -2195,7 +2195,7 @@ async function putClan(env, c) {
   await kv.put('clan:' + c.slug, JSON.stringify(c)); idx[c.slug] = clanSummary(c);
   await kv.put('clans:index', JSON.stringify(idx));
   await clanOwnersSet(env, c.slug, c.status === 'open' ? (c.members || []).map((m) => m.owner).filter(Boolean) : []);
-  await clanVerSet(env, c.slug, c.status === 'open' ? (c.members || []).filter((m) => m.linked && m.owner).map((m) => m.owner) : []);
+  await clanVerSet(env, c.slug, c.status === 'open' ? (c.members || []).filter((m) => (m.linked || m.ev) && m.owner).map((m) => m.owner) : []);   // ✉️ email joiners count as verified (Slip, Dec 17)
   await clanEmSet(env, c.slug, c.status === 'open' ? (c.members || []).filter((m) => m.eh).map((m) => m.eh) : []);
 }
 // ✓ Club Kit verified owners (joined with the kit, which read their own signed-in SmallBall owner page): owner ID → clan slug.
@@ -2358,7 +2358,7 @@ async function clanRoute(req, env, ctx, url) {
   // 🔗 From the Club Kit: join with an invite code, re-sync once a day, or leave. The kit sends the owner's own clubs
   // (read from SmallBall while they're signed in) and the ones they left out; a member token proves it's them later.
   // ✉️ Join without the Club Kit (Slip, Dec 17): invite code + a checked email + the owner number and clubs typed in.
-  // Shows as ✉️ Email verified (the email is theirs; the owner number is typed, so it isn't ✓ Club Kit Verified).
+  // Slip (Dec 17): email joiners count as ✓ Verified, same as kit joiners (the hover title says which way).
   if (p === '/clans/join' && o.email && !o.clubs) {
     if (!(await clanLimit(env, req, 'join', 20))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
     const em = await clanMail(env, o.email, o.k);
@@ -2445,7 +2445,7 @@ async function clanRoute(req, env, ctx, url) {
     }
     const pub = publicClan(c);
     return out({ ok: true, clan: { slug: c.slug, tag: c.tag, name: c.name, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style, emblem: c.emblem || 0, featured: c.featured || '', recruiting: !!c.recruiting,
-      discord: c.discord || '', members: pub.members.length, ver: pub.members.filter((x) => x.linked).length, ev: pub.members.filter((x) => x.ev && !x.linked).length, roster: pub.members.map((x) => ({ name: x.name, rank: x.rank, v: x.linked ? 1 : 0, e: x.ev ? 1 : 0 })) },
+      discord: c.discord || '', members: pub.members.length, ver: pub.members.filter((x) => x.linked || x.ev).length, ev: pub.members.filter((x) => x.ev && !x.linked).length, roster: pub.members.map((x) => ({ name: x.name, rank: x.rank, v: x.linked ? 1 : 0, e: x.ev ? 1 : 0 })) },
       me: { name: mem.name, rank: mem.rank, owner: mem.owner, linked: mem.linked || 0, ev: mem.ev || 0, all: mem.all || [], ex: mem.ex || [], hid: mem.hid || [], clubs: mem.all ? [] : (mem.clubs || []), shown: (mem.clubs || []).length, lead: mem.rank === 'Leader' || mem.rank === 'Co-leader' } });
   }
   // 💬 Feedback about Clan HQ: kept for the admin page and posted to the clan channel.

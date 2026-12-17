@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ✓ **Email joiners count as verified** (website + bot, Slip's call): members who join a clan by email get the same ✓ Verified badge and count as kit joiners (the badge says "email" when you hover it), and their clan tag shows as verified in the Club Kit.
 
 ## December 17, 2026 (Tournament Central 4.09: ✉️ Clan HQ email codes)
 - ✉️ **Clan HQ email codes** (website + bot + Tournament Central 4.09): no Club Kit needed to join a clan. On a clan's page, ✉️ Join by email takes the invite code, your owner number and a 6-digit code we email you (from alerts@smallball.club); you show as ✉️ Email verified. My Clan opens on any device with an email code, and kit members can add their email there. Leaders can link their email to their key and sign in to the edit page with a code, and the start/claim form checks your email so an approved leader doesn't have to wait for a key. Emails are never shown on Clan HQ.
