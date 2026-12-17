@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔴 **SB Alerts: one LIVE now spot with the score** (website + Tournament Central 4.07): every game your clubs are playing right now shows once, in 🔴 LIVE now, with the inning and score kept in step with the broadcast and a tag for what it is (⚔ Challenged you, 🏆 Pro League, ⚾ Lockout League, ⛰️ Hill, the tournament). The separate ⚔ Challenged you spot is folded in, and Due Up, the Hill card and League Center point up to it instead of listing the game again.
+- ✓ **SB Alerts: clear new results one at a time**: each game under 📦 New results has its own ✓. ✓ All seen still clears them all.
 
 ## December 17, 2026 (Club Kit 1.239.1)
 - 🔢 **Easy-to-read score in the corner box** (Club Kit 1.239.1, computer): the Community Channel box, the 📌 Watch while I browse box and the ⧉ pop-out show a big score line under the picture (inning, runs, who's batting, outs) in place of SmallBall's tiny scoreboard.

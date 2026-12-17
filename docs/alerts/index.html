@@ -64,7 +64,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
 .due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
 .frisky{margin:12px 0 10px}.frisky b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.frisky span{color:var(--muted);font-size:15px}.qb{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2a05;border:1px solid #f2b705;color:#fcd34d;font:800 12px/1.2 Barlow,system-ui,sans-serif}.qb.ok{background:#0b2e1a;border-color:#22c55e;color:#86efac}
-.due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}.due.chl{border-left-color:#f97316;background:#1f130b}.due.chl .ev{color:#fdba74}.due.chl.pl{border-left-color:#f2b705;background:#1f1a08;box-shadow:0 0 0 1px #f2b70555}.due.chl.pl .ev{color:#fde68a}.due.chl .ctx{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}.pltag{display:inline-block;background:#f2b705;color:#1a1200;font:900 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:6px;margin:0 6px 3px 0;vertical-align:1px}#c-chl .cnt{background:#f97316;animation:nudge 2.4s ease-in-out infinite}
+.due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}.due.chl{border-left-color:#f97316;background:#1f130b}.due.chl .ev{color:#fdba74}.due.chl.pl{border-left-color:#f2b705;background:#1f1a08;box-shadow:0 0 0 1px #f2b70555}.due.chl.pl .ev{color:#fde68a}.due.chl .ctx{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}.pltag{display:inline-block;background:#f2b705;color:#1a1200;font:900 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:6px;margin:0 6px 3px 0;vertical-align:1px}.ltag{display:inline-block;background:#3b1220;color:#fecaca;font:800 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;padding:4px 7px;border-radius:6px;margin:0 6px 3px 0;vertical-align:1px;text-transform:uppercase}.due.chl .ltag{background:#f97316;color:#1a0d00}.lsc{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.lsc .inn{flex:none;background:#0b1220;border:1px solid #334155;border-radius:7px;padding:2px 7px;font:800 13px Barlow,system-ui,sans-serif;color:#fde68a;white-space:nowrap}.lsc .r{font:900 19px Barlow,system-ui,sans-serif;color:#fff;white-space:nowrap}.golive{display:inline-block;color:#fca5a5;font-weight:700;font-size:13px;text-decoration:none;margin-top:4px}.due.res .rx{flex:none;margin:0 0 0 6px;padding:6px 10px;font-size:14px}.due.res.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
 .due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due a.play.watch,.hcf a.play.watch,.hcl a.play.watch,a.play.watch{background:#6d28d9}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
 .due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
 .due a.play{flex:none;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
@@ -169,7 +169,6 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-ru" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card" id="c-res" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
-  <div class="card" id="c-chl" data-fold hidden><div class="sechead"><h2>⚔ Challenged you · LIVE</h2><span class="cnt" id="chl-n">0</span></div><div id="chl-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
@@ -456,30 +455,56 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   }
   // 🔴 LIVE now (Slip, Dec 14): your clubs' games airing right now; the card starts folded with just the count, tap for the list.
-  // ⚔ Challenged you · LIVE (Slip, Dec 16: "A spot on sb alerts web app for live games challenged against you. Special spot or tag
-  // for pro league games"): games another club started against one of yours that are airing now get their own spot above 🔴 LIVE now,
-  // with what kind of game it is (Tournament Central 3.98 ctx, same label as the ⚔ Challenged email); ProLeague games go first,
-  // in gold with a 🏆 PRO LEAGUE tag. 🔴 LIVE now keeps the games you started.
-  function chlDraw(L) {
-    L = L.filter(function (g) { return g.side === 'challenged'; }).sort(function (a, b) { return (b.ck === 'p') - (a.ck === 'p') || (a.ends || 9e15) - (b.ends || 9e15); });
-    $('c-chl').hidden = !L.length; $('chl-n').textContent = L.length;
-    $('chl-list').innerHTML = L.map(function (g) {
-      var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '', pl = g.ck === 'p', own = pmFirst(ggOwn(g.oid));
-      var ctx = String(g.ctx || '').replace(/^🏆 /, '');
-      return '<div class="due chl' + (pl ? ' pl' : '') + '"><div class="ic">' + (pl ? '🏆' : '⚔') + '</div><div class="t"><div class="ev">' + (pl ? '<span class="pltag">🏆 PRO LEAGUE</span>' : '') + 'Challenged you' + (end ? ' · ends ' + esc(end) : '') + '</div>' +
-        '<div class="ln"><b>' + esc(g.opp || '#' + g.oid) + '</b>' + (own ? ' (' + esc(own) + ')' : '') + ' vs your <b>' + esc(g.my || g.me) + '</b><span class="ctx">' + esc(ctx || g.kind || '') + '</span></div></div>' +
-        '<a class="play watch" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
-    }).join('');
+  // 🔴 One LIVE spot (Slip, Dec 17: "a LIVE now section that includes any games going on and the live score/inning … How do we do
+  // that without getting too busy? Don't want to have duplicate live alerts"): every live game shows ONCE, here, with a tag for what
+  // it is (⚔ Challenged you, 🏆 Pro League in gold, ⚾ League, ⛰️ Hill / 🌱 Farm, 🏆 the tournament, BigLeague…), games against you
+  // first. The old ⚔ Challenged you · LIVE card (Dec 16) is folded in. Due Up, the Hill card and League Center leave a live game out
+  // and point up here instead. Score and inning: Tournament Central 4.07 sends the line score and the airing times (sc), and the app
+  // works out the half-inning on screen from the clock, adding up only the halves already played (never ahead of the stream).
+  function liveGid(u) { var m = /[?&]watch=(\d+)/.exec(String(u || '')); return m ? m[1] : ''; }
+  function liveSc(sc, now) {
+    if (!sc || !sc.t1 || !(sc.t1 > sc.t0)) return null;
+    var H = [], n = Math.max((sc.a || []).length, (sc.h || []).length), num = function (v) { return /^\d+$/.test(String(v)) ? Number(v) : 0; };
+    for (var i = 0; i < n; i++) { ['a', 'h'].forEach(function (k) { var v = (sc[k] || [])[i]; if (v == null || v === 'x' || v === '') return; H.push({ k: k, i: i + 1, r: num(v), w: 3 + 1.2 * num(v) }); }); }   // a half with runs takes longer to play
+    if (!H.length) return null;
+    var p = (now - sc.t0) / (sc.t1 - sc.t0), W = H.reduce(function (t, x) { return t + x.w; }, 0), run = 0, at = H.length, r = { a: 0, h: 0 };
+    if (p < 0) return { inn: 'Pregame', a: 0, h: 0 };
+    for (var j = 0; j < H.length; j++) { if (run + H[j].w > p * W) { at = j; break; } run += H[j].w; r[H[j].k] += H[j].r; }
+    if (at >= H.length) return { inn: 'Final', a: r.a, h: r.h };
+    var o = function (x) { return x + (x % 100 >= 11 && x % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][x % 10] || 'th'); };
+    return { inn: (H[at].k === 'a' ? '▲ ' : '▼ ') + o(H[at].i), a: r.a, h: r.h };
+  }
+  function liveTag(g) {   // what kind of game it is, from what the app already knows (league.json, the Hill board, Due Up's found rows)
+    var id = String(g.gid), hit = '';
+    if (g.side === 'challenged') return g.ck === 'p' ? '<span class="pltag">🏆 PRO LEAGUE</span>' : '<span class="ltag">⚔ Challenged you</span>';
+    if (LGD && LGD.series) LGD.series.forEach(function (s) { (s.days || []).forEach(function (d) { (d.live || []).forEach(function (x) { if (String(x.g) === id) hit = '⚾ Lockout League'; }); }); });
+    if (!hit && HB) hillViews(HB).forEach(function (V) { (V.charges || []).forEach(function (c) { if (String(c.game || '') === id) hit = V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill'; }); });
+    if (!hit && ME.dueO) (ME.dueO.found || []).forEach(function (x) { if (liveGid(x.watch) === id) hit = String(x.ev || '').replace(/^📡\s*/, '').split(' · ')[0]; });
+    if (!hit) return /pro/i.test(g.kind || '') ? '<span class="pltag">🏆 PRO LEAGUE</span>' : '<span class="ltag">▶ You started' + (g.kind ? ' · ' + esc(g.kind) : '') + '</span>';
+    return '<span class="ltag">' + esc(hit) + '</span>';
   }
   function liveDraw(o) {
-    var A = (o && o.live) || []; chlDraw(A); if (!OWN && A.some(function (g) { return g.side === 'challenged'; })) ownLoad().then(function () { chlDraw(A); }).catch(function () { });
-    var L = A.filter(function (g) { return g.side !== 'challenged'; }); $('c-live').hidden = !L.length; $('live-n').textContent = L.length;
-    $('live-list').innerHTML = L.map(function (g) {
-      var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-      return '<div class="due live"><div class="ic">📺</div><div class="t"><div class="ev">' + (g.side === 'started' ? 'You started' : 'You were challenged') + (end ? ' · ends ' + esc(end) : '') + '</div><div class="ln">' + esc(g.my || g.me) + ' vs ' + esc(g.opp || 'Club') + ' · ' + esc(g.oid) + '</div></div>' +
-        '<a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
+    if (o) ME.liveO = o; o = ME.liveO;
+    var A = ((o && o.live) || []).filter(function (g) { return !g.ends || g.ends > Date.now() - 60000; }), now = Date.now();
+    if (!OWN && A.some(function (g) { return g.side === 'challenged'; }) && !ME.ownAsk) { ME.ownAsk = 1; ownLoad().then(function () { liveDraw(); }).catch(function () { }); }
+    A = A.slice().sort(function (a, b) { var r = function (g) { return g.side === 'challenged' ? (g.ck === 'p' ? 0 : 1) : 2; }; return r(a) - r(b) || (a.ends || 9e15) - (b.ends || 9e15); });
+    var ids = {}; A.forEach(function (g) { ids[String(g.gid)] = 1; }); var sig = Object.keys(ids).sort().join(','), was = ME.liveSig; ME.live = ids; ME.liveSig = sig;
+    $('c-live').hidden = !A.length; $('live-n').textContent = A.length;
+    $('live-list').innerHTML = A.map(function (g) {
+      var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '', chl = g.side === 'challenged', pl = chl && g.ck === 'p', own = chl ? pmFirst(ggOwn(g.oid)) : '';
+      var ctx = chl ? String(g.ctx || '').replace(/^🏆 /, '') : '', S = liveSc(g.sc, now), mineA = g.side === 'started';   // you start a game as the away club
+      var my = g.my || g.me, op = (g.opp || '#' + g.oid) + (own ? ' (' + own + ')' : '');
+      var sc = S ? '<div class="lsc"><span class="inn">' + esc(S.inn) + '</span><span class="r">' + (mineA ? S.a : S.h) + '–' + (mineA ? S.h : S.a) + '</span><span class="muted" style="font-size:13px">' + (S.inn === 'Pregame' ? 'about to start' : (mineA ? S.a : S.h) > (mineA ? S.h : S.a) ? 'you lead' : (mineA ? S.a : S.h) < (mineA ? S.h : S.a) ? 'you trail' : 'tied') + '</span></div>' : '';
+      return '<div class="due live' + (chl ? ' chl' : '') + (pl ? ' pl' : '') + '"><div class="ic">' + (pl ? '🏆' : chl ? '⚔' : '📺') + '</div><div class="t"><div class="ev">' + liveTag(g) + (pl ? '⚔ vs you' + (end ? ' · ' : '') : '') + (end ? 'ends ' + esc(end) : '') + '</div>' +
+        '<div class="ln">Your <b>' + esc(my) + '</b> vs <b>' + esc(op) + '</b>' + (ctx ? '<span class="ctx">' + esc(ctx) + '</span>' : '') + '</div>' + sc + '</div>' +
+        '<a class="play watch" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
     }).join('');
+    if (was !== sig) { if (ME.dueO) dueDraw(ME.dueO); if (HB) hillDraw(HB); if (LGD) lgDraw(LGD); }   // the other cards drop games that are live now
   }
+  function liveIs(u) { var id = liveGid(u) || String(u || ''); return !!(id && ME && ME.live && ME.live[id]); }
+  var LIVE_UP = '<a href="#c-live" class="golive" data-golive="1">🔴 Live now · score in 🔴 LIVE now ↑</a>';
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-golive]'); if (!a) return; e.preventDefault(); var c = $('c-live'); c.classList.remove('folded'); c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  setInterval(function () { if (!document.hidden && ME && ME.liveO && !$('c-live').hidden) liveDraw(); }, 20000);   // the inning moves on between reads
   // ✉️ Messages in the app (Slip, Dec 15: "Include our private message system in the sb alerts web app"): your latest chats
   // with other owners (same sign-in as the inbox), and the full inbox opens right here in a sheet (smallball.club/inbox, embedded).
   var PM_API = 'https://sbsn-live.bamafan425.workers.dev/pm', PMA = { hi: 0 };
@@ -533,7 +558,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       var ago = Math.max(1, Math.round((Date.now() - g.at) / 60000)), when = ago < 60 ? ago + ' min ago' : ago < 1440 ? Math.round(ago / 60) + ' h ago' : new Date(g.at).toLocaleDateString([], { weekday: 'short' });
       return '<div class="due res ' + (g.won ? 'w' : 'l') + '" data-g="' + esc(g.gid) + '"><div class="ic">' + (g.won ? '✅' : '❌') + '</div><div class="t"><div class="ev">' + esc(g.kind) + ' · ' + (g.side === 'started' ? 'you started' : 'you were challenged') + ' · ' + esc(when) + '</div>' +
         '<div class="ln"><b>' + esc(g.my) + '</b> <span class="sc">' + esc(g.r) + '–' + esc(g.ra) + '</span> vs ' + esc(g.opp) + '</div></div>' +
-        '<button class="sec" data-box="' + esc(g.gid) + '" style="flex:none;padding:6px 10px;font-size:14px">📰 Box</button></div>' + ggRow(g) + '<div class="rbox" id="rb-' + esc(g.gid) + '" hidden></div>';
+        '<button class="sec" data-box="' + esc(g.gid) + '" style="flex:none;padding:6px 10px;font-size:14px">📰 Box</button><button class="sec rx" data-resx="' + esc(g.gid) + '" title="Seen it: clear this one" aria-label="Clear this result">✓</button></div>' + ggRow(g) + '<div class="rbox" id="rb-' + esc(g.gid) + '" hidden></div>';
     }).join('');
     [].forEach.call($('res-list').querySelectorAll('[data-box]'), function (b) {
       b.onclick = function () {
@@ -614,6 +639,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   $('ru-day').onchange = function () { var d = this.value; if (d) loadRu(d); else { ME.ruOpen = 0; ruDraw(ME.ruO); } };
   if (/(^#|&)ru(&|$)/.test(location.hash)) ME_RU_OPEN = 1;
+  // ✓ one at a time (Slip, Dec 17: "Web alerts should be able to clear game results 1 by 1. Not just all seen"): the ✓ on a row marks
+  // just that game seen; it slides away (with its GG row and box score) and the count drops. ✓ All seen still clears the lot.
+  $('res-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-resx]'); if (!b) return;
+    var gid = b.getAttribute('data-resx'), row = b.closest('.due'); resMark([gid]); if (ME.resKeep) delete ME.resKeep[gid];
+    var bits = [row, $('res-list').querySelector('[data-gg="' + gid + '"]'), $('rb-' + gid)].filter(Boolean);
+    row.classList.add('gone'); setTimeout(function () { bits.forEach(function (x) { x.remove(); }); var n = $('res-list').querySelectorAll('.due.res').length; $('res-n').textContent = n; $('c-res').hidden = !n; }, 260);
+  });
   $('res-all').onclick = function () { ME.resKeep = {}; resMark(((ME.resO && ME.resO.results) || []).map(function (g) { return String(g.gid); })); resDraw(null, true); };
   // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
@@ -784,7 +817,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc" title="' + (V.isFarm ? 'Farm Hill' : 'Hill') + ' record this season"><small>' + (V.isFarm ? 'Farm' : 'Hill') + ' season</small>' + esc(me.w) + '–' + esc(me.l) + '</span></div>' + (nudged ? '' : (nudged = 1, hiNudge(H, me.name))) +
           (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
             return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '" data-mn="' + esc(me.name) + '" data-on="' + esc(x.p.name) + '" data-nn="' + (x.n || 1) + '" data-tl="' + (x.ace ? 1 : 0) + '" data-fm="' + (V.isFarm ? 1 : 0) + '" data-hg="' + (me.hg ? 1 : 0) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
-          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : T.watch ? '<div class="row" style="margin-top:6px"><a class="play watch" href="' + esc(T.watch) + '" target="_blank" rel="noopener">📺 Watch it live</a></div>' : '') + '<div class="hcf" hidden></div></div>';
+          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : T.watch && liveIs(T.watch) ? '<div>' + LIVE_UP + '</div>' : T.watch ? '<div class="row" style="margin-top:6px"><a class="play watch" href="' + esc(T.watch) + '" target="_blank" rel="noopener">📺 Watch it live</a></div>' : '') + '<div class="hcf" hidden></div></div>';
       });
     });
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
@@ -882,7 +915,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<div class="ln muted">Series ' + (s.w + 1) + ' · ' + (home ? 'home' : 'away') + ' · ends ' + esc(lgEt(s.end)) + sr + '</div>' + dots +
         '<div class="ln">⚾ <b>Game ' + (di + 1) + ' today:</b> ' + today + '</div>' +
         '<div class="ln">' + (!inRost ? 'Your ' + esc(me) + ' joined after the draw, so it plays from the next series.' : 'Your ' + esc(me) + ': <b>' + Math.min(cap, used) + ' of ' + cap + '</b> started today' + (used < cap ? ' · <b>' + (cap - used) + ' left</b> (see ⚡ Due Up)' : ' · done for today ✅')) + '</div>' +
-        lv.map(function (g) { var mine1 = String(g.by) === me; return '<div class="ln">🔴 ' + (mine1 ? 'Your ' + esc(me) + ' vs ' + esc(who(g.vs)) : esc(who(g.by)) + ' started vs your ' + esc(me)) + ' · <a href="https://play.smallball.com/training?watch=' + encodeURIComponent(g.g) + '" target="_blank" rel="noopener" style="color:#f2b705">📺 Watch</a></div>'; }).join('') + '</div>';
+        (lv.some(function (g) { return liveIs(String(g.g)); }) ? '<div class="ln">' + LIVE_UP.replace('🔴 Live now', '🔴 ' + lv.filter(function (g) { return liveIs(String(g.g)); }).length + ' playing now') + '</div>' : '') +
+        lv.filter(function (g) { return !liveIs(String(g.g)); }).map(function (g) { var mine1 = String(g.by) === me; return '<div class="ln">🔴 ' + (mine1 ? 'Your ' + esc(me) + ' vs ' + esc(who(g.vs)) : esc(who(g.by)) + ' started vs your ' + esc(me)) + ' · <a href="https://play.smallball.com/training?watch=' + encodeURIComponent(g.g) + '" target="_blank" rel="noopener" style="color:#f2b705">📺 Watch</a></div>'; }).join('') + '</div>';
     }).join('') + (L.trial !== false ? '<p class="muted" style="margin:4px 0 0;font-size:13px">🧪 Trial run: play when you can. Every game counts for both teams.</p>' : '');
     $('lg-n').hidden = !playing; $('lg-n').textContent = playing ? '🔴 ' + playing + ' on' : '';
   }
@@ -901,7 +935,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('gm-wrap').innerHTML = !gmOn ? '' : gmOff ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' :
         '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
       [].forEach.call($('gm-wrap').querySelectorAll('[data-gm]'), function (b) { b.onclick = function (e) { e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } dueDraw(ME.dueO); }; });
-      var fd = (HB ? hillFound(HB) : []).concat((o.found || []).map(function (x) { return { ev: x.ev, line: x.line, watch: x.watch, url: x.url }; })); if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
+      // 🔴 a live game shows once, in LIVE now (Slip, Dec 17), so found rows leave out games that are live
+      var fd = (HB ? hillFound(HB) : []).concat((o.found || []).map(function (x) { return { ev: x.ev, line: x.line, watch: x.watch, url: x.url }; })).filter(function (x) { return !liveIs(x.watch); }); if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
