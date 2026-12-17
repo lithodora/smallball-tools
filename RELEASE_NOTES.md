@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📡 **Lockout League games show while they're playing** (Tournament Central 4.04): League Central has a 🔴 Playing now box with 📺 Watch links, each series card lists its games in progress, and your games today say "playing now" instead of Play. SB Alerts lists them under 📡 found. A game in progress already counts against your club's 3 a day, so nobody gets sent to play the same club twice. When the game is over, the owner who started it gets one ⚾ Final email: the score, whether it counted, your team's day so far and the box score.
 
 ## December 17, 2026 (Club Kit 1.237.1 · Tournament Central 4.03)
 - 🌙 **Lockout League days run midnight to midnight ET** (Tournament Central 4.03, Club Kit 1.237.1): series open Mondays and Thursdays at 12:00 AM ET, so you can play first thing in the morning. Series 1 counts from Thu Dec 17, 12:00 AM ET. The day's league email comes at 7 AM ET.

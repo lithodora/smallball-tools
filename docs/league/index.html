@@ -60,6 +60,11 @@ details li{margin:0 0 6px}
 .day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
 .day b{display:block;color:var(--ink);font-size:15px}
 .day.live{outline:2px solid var(--gold)}
+.onair{margin:10px 0 0;background:#2a0f16;border:1px solid var(--red);border-radius:12px;padding:8px 12px}.onair h4{margin:0 0 4px;font:800 15px/1.2 Barlow,system-ui,sans-serif}
+.onair ul{list-style:none;margin:0;padding:0;font-size:14px}.onair li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #4a2030}.onair li:first-child{border-top:0}
+.onair a.w{color:#fff;background:var(--red);text-decoration:none;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;font-size:13px}.onair small{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b3b;margin-right:6px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+.opp .lv{color:#ffb3b3;font-weight:700;white-space:nowrap}.opp .lv a{color:#fff;background:var(--red);text-decoration:none;padding:3px 10px;border-radius:999px;margin-left:6px}
 .opp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;margin:0 0 6px}
 .opp .go{background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:7px 14px;border-radius:999px;white-space:nowrap}
 .opp .done{color:var(--ok);font-weight:700;white-space:nowrap}.opp .full{color:var(--muted);white-space:nowrap}
@@ -86,6 +91,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <h3 id="live-h">Lockout League <em id="cd"></em></h3>
   <p class="ln" id="live-ln">Loading the league…</p>
   <p class="sub" id="live-sub"></p>
+  <div class="onair" id="onair" hidden></div>
   <div class="stats" id="stats"></div>
   <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play from the next series.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
 </section>
@@ -187,6 +193,11 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   var q = /[?&]club=(\d+)/.exec(location.search); if (q) ME = q[1];
   function teamOf(D, club) { var hit = null; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { if (String(r.id) === String(club)) hit = { c: c, r: r }; }); }); return hit; }
   function nm(D, city) { var c = (D.cities || []).filter(function (x) { return x.city === city; })[0]; return c ? c : { city: city, team: city, reps: [] }; }
+  function who(D, id) { var hit = String(id); (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; }
+  function liveOf(s) { var d = (s.days || [])[dayIdx(s)] || {}; return s.status === 'open' ? (d.live || []).filter(function (g) { return !g.e || g.e > Date.now() - 45 * 60000; }) : []; }
+  var WATCH = 'https://play.smallball.com/training?watch=';
+  function liveLi(D, s, g) { var by = g.s === 'h' ? s.home : s.away, vs = g.s === 'h' ? s.away : s.home;
+    return '<li><span><span class="dot"></span>' + badge(by) + esc(who(D, g.by)) + ' <small>vs</small> ' + badge(vs) + esc(who(D, g.vs)) + (g.c ? '' : ' <small>(won\'t count)</small>') + '</span><a class="w" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></li>'; }
   function nDays(s) { return (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)); }
   function dayIdx(s) { return Math.min(nDays(s) - 1, Math.floor((Date.now() - s.start) / DAY)); }
   function series(D) {
@@ -206,7 +217,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
         return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
       var who = function (T, ids) { var L = T.reps.filter(function (r) { return !ids || ids.indexOf(String(r.id)) >= 0; }); return '<div class="sq">' + (L.length ? L.map(function (r) { return '<span>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>' + esc(r.id) + '</small>' + (r.stars != null ? ' <i>' + esc(r.stars) + '★</i>' : '') + '</span>'; }).join('') : '<span>no reps</span>') + '</div>'; };
       return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' + who(A, s.rost && s.rost.a) +
-        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div></div>';
+        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div>' + (function () { var L = liveOf(s); return L.length ? '<div class="onair"><h4>🔴 ' + L.length + ' playing now</h4><ul>' + L.map(function (g) { return liveLi(D, s, g); }).join('') + '</ul></div>' : ''; })() + '</div>';
     }).join('');
   }
   function mineBox(D) {
@@ -229,7 +240,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left to start today. You can play <b>any</b> club on their squad, ' + (perPair > 1 ? 'up to <b>' + perPair + ' times</b> each today (their squad is small)' : 'once each today') + '. Only games you start count for your team.</p>' +
       opp.reps.filter(function (r) { return !lockedOpp || lockedOpp.indexOf(String(r.id)) >= 0; }).map(function (r) {
         var times = pairs.filter(function (x) { return x === ME + '-' + r.id; }).length, played = times >= perPair;
-        var act = played ? '<span class="done">✅ played today' + (perPair > 1 ? ' ×' + times : '') + '</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
+        var lv = (d.live || []).filter(function (g) { return String(g.by) === String(ME) && String(g.vs) === String(r.id); })[0];
+        var act = lv ? '<span class="lv"><span class="dot"></span>playing now<a href="' + WATCH + encodeURIComponent(lv.g) + '" target="_blank" rel="noopener">📺 Watch</a></span>' : played ? '<span class="done">✅ played today' + (perPair > 1 ? ' ×' + times : '') + '</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
         return '<div class="opp"><span>' + esc(r.name) + ' <small style="color:var(--muted)">· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</span>' + act + '</div>';
       }).join('');
   }
@@ -270,6 +282,10 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       $('live-ln').innerHTML = nextOpen ? 'Next series opens <b>' + esc(etWhen(nextOpen)) + '</b> (drawn ' + esc(etWhen(nextDraw)) + ').' : 'The next series is on the way.';
       $('live-sub').textContent = '';
     }
+    // 📡 games on right now (found by SmallBall, still airing): they count once the score shows
+    var on = []; cur.forEach(function (s) { liveOf(s).forEach(function (g) { on.push([s, g]); }); });
+    $('onair').hidden = !on.length;
+    $('onair').innerHTML = on.length ? '<h4>🔴 Playing now: ' + on.length + ' game' + (on.length > 1 ? 's' : '') + '</h4><ul>' + on.map(function (x) { return liveLi(D, x[0], x[1]); }).join('') + '</ul><small>Started club first. Each one counts once it finishes airing and the score shows.</small>' : '';
     tick();
     // when does a new sign-up play?
     var playFrom = drawnNext || cur.length ? (D.next || []).filter(function (t) { return t > now && !(D.series || []).some(function (s) { return s.status === 'drawn' && s.start === t; }); })[0] : nextOpen;
@@ -303,7 +319,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   function navFix() { [['today', 'mine-wrap'], ['scoreboard', 'series-wrap'], ['standings', 'stand-wrap']].forEach(function (x) { var a = document.querySelector('#nav a[href="#' + x[0] + '"]'); if (a) a.hidden = $(x[1]).hidden; }); }
   function paint(D) { draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); navFix(); }
   draw(null);
-  fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { });
+  function load() { fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { }); }
+  load(); setInterval(function () { if (!document.hidden) load(); }, 120000);   // 📡 games in progress come and go: refresh every 2 minutes
 })();
 </script>
 <script src="../assets/tz.js?v=1"></script>
