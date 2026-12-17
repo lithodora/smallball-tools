@@ -17,7 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 ## December 17, 2026 (website: SB Alerts League Center)
-- ⚾ **League Center in SB Alerts**: the app now has a League Center card for your Lockout League team(s): the series score, a game-by-game strip, today's game, how many of your 3 you've started, any games 🔴 playing now with 📺 Watch, and buttons to League Central, the schedule and the standings. Not in the league yet? It shows a link to join a squad.
+- ⚾ **League Center in SB Alerts**: the app now has a League Center card for your Lockout League team(s): the series score, a game-by-game strip, today's game, how many of your 3 you've started, any games 🔴 playing now with 📺 Watch, and buttons to League Central, the schedule and the standings. Not in the league yet? It shows a link to join a squad. It sits right below ⚡ Due Up.
 - 📋 **CFB Playoff Discord posts link the bracket** (Tournament Central 4.06).
 
 ## December 17, 2026 (Tournament Central 4.05)
