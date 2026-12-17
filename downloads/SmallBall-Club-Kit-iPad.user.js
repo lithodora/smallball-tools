@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.238.1
+// @version      1.239.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.238.1";   // filled in by the build
+  const KIT_VERSION = "1.239.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2958,6 +2958,15 @@ const SBX_TABLET = true;
         const sl = rotGet().on ? "🏟 Skins · 🔀" : "🏟 Skins"; if (sk.textContent !== sl) sk.textContent = sl;
       }
       let seen = false; try { seen = localStorage.getItem("sbx-wview-seen") === "1"; } catch (_) {} vb.classList.toggle("new", !seen);
+      if (!CH_LITE) {   // 📌 Watch while I browse: this game in the corner box while you go around SmallBall
+        let mb = bar.querySelector(".wb-mine");
+        if (!mb) {
+          mb = document.createElement("button"); mb.type = "button"; mb.className = "wb-view wb-mine"; mb.textContent = "📌 Watch while I browse";
+          mb.title = "Keep this game playing in a small box you can drag while you go around SmallBall (Team, Games, Season…). ⤢ brings you back here, ✕ closes it.";
+          mb.onclick = (e) => { e.preventDefault(); e.stopPropagation(); mb.disabled = true; mgGo().catch(() => {}).finally(() => { mb.disabled = false; }); };
+        }
+        if (mb.parentNode !== bar) bar.appendChild(mb);
+      }
     }
     const mq = document.getElementById("tk-qthis"); if (mq && mq.parentNode !== bar) bar.appendChild(mq);   // 📺＋ Multiview's "Add this game" chip lives in the bar (it floated over the 🧰 Club Kit chip)
     document.documentElement.classList.add("sbx-wbar-on");
@@ -3947,6 +3956,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
     { v: "1.238.1", d: "Dec 17", k: "fix", items: ["⚡ <b>▶ Play as buttons are easy to read again:</b> the green Play buttons in the Game due bar and on the 🏟 Leagues tab now have white text (SmallBall's blue link color was showing through)."] },
     { v: "1.238.0", d: "Dec 17", k: "big", t: "⚾ LOCKOUT LEAGUE ON THE CHANNEL", items: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it with a ⚾ Breaking In card in both teams' colors (unless the game on now is one a viewer picked; that one plays out first). The scoreboard shows each side's city and team badge and takes on the home team's colors, and the driver's 🚌 Pick a game list puts ⚾ Lockout League games at the top."], mob: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it, and the bar under the game shows each side's city and team badge."] },
     { v: "1.237.1", d: "Dec 17", k: "fix", items: ["⚾ <b>Lockout League days now run midnight to midnight ET</b>, so you can play first thing in the morning. The 🏟 Leagues tab says when new games start."] },
@@ -13094,7 +13104,29 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     } catch (_) {}
   }
   if (CH_LITE && CH_WGID && !CH_WATCH) { setTimeout(chAdoptCheck, 2500); setInterval(chAdoptCheck, 30000); }
-  const chCornerWanted = () => !CH_LITE && on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage();
+  // 📌 Watch while I browse (Slip, Dec 17: "watch this game while I browse Small ball… so they can watch their games while
+  // they do other stuff"): the game page's 📌 button puts THAT game in the corner box and takes you back into SmallBall.
+  // SmallBall's own pages (Team, Games, Season, Community, Shop) change in place, so the box keeps playing while you move
+  // around. A page that loads fresh (another game, the trainer, the Team Explorer) reopens it where the game is now: a live
+  // game at its live point, a replay where you'd be. localStorage "sbx-mine-corner" {id, live, t0, away, home, at}; it
+  // shares the channel box's spot; ✕ closes it; it lets go by itself after 4 hours. Read-only: it only opens the watch page.
+  const MG_KEY = "sbx-mine-corner";
+  const mgGet = () => { try { const o = JSON.parse(localStorage.getItem(MG_KEY) || "null"); return o && /^\d{1,9}$/.test(String(o.id)) && Date.now() - (Number(o.at) || 0) < 4 * 3600e3 ? o : null; } catch (_) { return null; } };
+  const mgSet = (o) => { try { if (o) localStorage.setItem(MG_KEY, JSON.stringify(o)); else localStorage.removeItem(MG_KEY); } catch (_) {} };
+  const mgOn = () => !CH_LITE && !!mgGet() && location.pathname.indexOf("/training") !== 0 && !chOnPage();
+  const mgN = () => { const o = mgGet(); return o ? { id: Number(o.id), t0: Number(o.t0) || 0, spd: 1, live: o.live === true, away: String(o.away || "").slice(0, 40), home: String(o.home || "").slice(0, 40), tag: "", title: "", mine: true } : null; };
+  async function mgGo() {
+    const id = Number((location.search.match(/[?&]watch=(\d+)/) || [])[1]) || 0; if (!id) return;
+    let j = null; try { j = await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)); } catch (_) {}
+    const now = (j && Date.parse(j.now || "")) || Date.now(), live = !!(j && j.live_until && Date.parse(j.live_until) > now + 15000);
+    const clk = GC.gid === id && GC.st && Number(GC.st.clock) > 0 ? Number(GC.st.clock) : 0;   // where you are in a replay (Game Center's feed)
+    const nm = (k) => { const v = j && (j[k + "_name"] || (j[k] && typeof j[k] === "object" ? j[k].name : "")); return typeof v === "string" ? v.slice(0, 40) : ""; };
+    mgSet({ id, live, t0: live ? 0 : Date.now() - Math.round(clk / 1.6), away: nm("away"), home: nm("home"), at: Date.now() });
+    let back = "/#/games"; try { const h = sessionStorage.getItem("sbx-mg-back") || ""; if (/^#\/[a-z]/i.test(h)) back = "/" + h; } catch (_) {}
+    location.href = back;   // back to the SmallBall page you came from (this tab), or Games
+  }
+  if (location.pathname === "/") { const mgBack = () => { if (/^#\/[a-z]/i.test(location.hash) && !/^#\/sbsn/.test(location.hash)) try { sessionStorage.setItem("sbx-mg-back", location.hash); } catch (_) {} }; mgBack(); addEventListener("hashchange", mgBack); }
+  const chCornerWanted = () => mgOn() || (!CH_LITE && on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage());
   // What's on: the game On Air has up (ch = {id, t0, spd}), or nothing (On Air is off the air or the relay is quiet)
   function chNow() {
     const s = CH.s, c = s && s.live && s.ch && typeof s.ch === "object" ? s.ch : null;
@@ -13150,12 +13182,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   addEventListener("storage", (e) => { if (e.key !== "sbx-skins" && e.key !== "sbx-skins-off") return; try { const v = document.querySelector("#sbx-chpage [data-v]"); if (v) { delete v.dataset.par; chFitPark(v, chNow()); } } catch (_) {} });   // a skin changed in another tab
   function chParkReset(v) { const pg = document.getElementById("sbx-chpage"); if (v) { v.style.aspectRatio = ""; delete v.dataset.par; } if (pg) pg.style.removeProperty("--chpf"); }
-  function chFrame(host, n, scale) {
+  function chFrame(host, n, scale, pop) {
     let f = host.querySelector("iframe");
     const key = n.id + "|" + n.t0;
     if (f && f.dataset.key === key) return;
     if (f) f.remove();
-    f = document.createElement("iframe"); f.dataset.key = key; f.title = "Community Channel: " + (n.away && n.home ? n.away + " at " + n.home : "game #" + n.id);
+    f = document.createElement("iframe"); f.dataset.key = key; if (pop) f.dataset.pop = "1"; f.title = "Community Channel: " + (n.away && n.home ? n.away + " at " + n.home : "game #" + n.id);
     f.setAttribute("allow", "autoplay; fullscreen"); f.setAttribute("scrolling", "no");
     f.style.cssText = scale ? "border:0;position:absolute;left:0;top:0;width:820px;height:560px;transform-origin:0 0;transform:scale(" + scale + ");background:#0b1d2a" : "border:0;width:100%;height:100%;display:block;background:#0b1d2a";
     f.addEventListener("load", () => {
@@ -13171,7 +13203,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           "body{display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important}.sbx-k-off{display:none!important}#sbx-flmsg{display:none!important}" +
           ".sbx-k-up{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;flex:none!important}" +
           ".stage-wrap{margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.stage-wrap>*:not(canvas):not([id^=sbx]):not(#poster):not(#anthem):not(#outcome):not(.sb){display:none!important}" +
-          (scale ? "" : '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}');   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
+          (scale || pop ? "" : '.stage-wrap .sb[aria-label="Scoreboard"],#outcome{visibility:hidden!important}');   // ⚾ Baseball only on the channel page (Slip, Dec 14): the Community Channel Scoreboard above shows the score
         (d.head || d.documentElement).appendChild(st);
         const keep = () => { try {
           const sw = d.querySelector(".stage-wrap"); if (!sw) return;
@@ -13181,11 +13213,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           }
         } catch (_) {} };
         keep(); const kt = setInterval(() => { if (!f.isConnected) clearInterval(kt); else keep(); }, 2000);
+        // ⬛ The black box (Slip, Dec 17: "black box in the corner box after a few minutes of scrolling different pages"): the
+        // browser can take a page's 3D drawing away (too many 3D pictures open at once, or the graphics card resets). SmallBall's
+        // field then stays black while its scoreboard keeps going. When that happens the game is opened again where it is now.
+        f.contentWindow.addEventListener("webglcontextlost", () => { if (f.dataset.lost) return; f.dataset.lost = "1"; setTimeout(() => chGlRedo(f, n), 1500); }, true);
         if (n.spd > 1 && !n.live) setTimeout(() => { try { const b = d.querySelector('#speeds [data-speed="' + n.spd + '"]'); if (b) b.click(); } catch (_) {} }, 3000);
       } catch (_) {}
     });
     host.appendChild(f);
     if (n.live) chSrcLive(n).then((u) => { if (f.isConnected && !f.src) f.src = u; }); else f.src = chSrc(n);
+  }
+  function chGlRedo(f, n) {
+    const host = f.parentNode; if (!f.isConnected || !host) return;
+    const pop = !!f.dataset.pop; CH_LV.delete(n.id); f.remove();
+    const cb = host.closest("#sbx-chcorner"); chFrame(host, n, cb ? host.getBoundingClientRect().width / 820 : 0, pop);
+    if (!cb && !pop) try { delete host.dataset.par; chFitPark(host, n); } catch (_) {}
   }
   // ⏩ Catch up to LIVE: reload the channel's game at the live point (the page, on a phone's game page)
   async function chCatchUp() {
@@ -13278,6 +13320,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chcorner .bar .sbx-ch-bug{background:rgba(0,0,0,.25);padding:4px 7px;font-size:12px}#sbx-chcorner .bar .sp{flex:1}" +
       "#sbx-chcorner .bar a,#sbx-chcorner .bar button{all:unset;cursor:pointer;color:#fff;font-weight:700;padding:8px 7px;font-size:13px}#sbx-chcorner .bar a:focus-visible,#sbx-chcorner .bar button:focus-visible{outline:2px solid #fff}" +
       "#sbx-chcorner .v{position:relative;overflow:hidden;background:#000}#sbx-chcorner .v .ch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;line-height:1.35;color:#c7d8e1}" +
+      "#sbx-chcorner.mg{--chA:#1d4f91;background:#0b1322}#sbx-chcorner .bar [data-bug]{min-width:0;overflow:hidden}#sbx-chcorner.mg .bar .sbx-ch-bug{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i,#sbx-chpage .ch-xl i{animation:none}}";
     (document.head || document.documentElement).appendChild(st);
   }
@@ -13685,10 +13728,29 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     chChatDraw(); setTimeout(() => chChatPoll(true), 800);
   }
   setInterval(() => { try { chChatPoll(); } catch (_) {} }, 1500);
+  // 🪟 Pop out (Slip, Dec 17: "persist through all tabs open… a floating box no matter what site you're on"). Chrome and
+  // Edge only (Document Picture-in-Picture; Firefox has nothing like it for a page, so there the button never shows). The
+  // corner box's game moves into a small window of its own that stays on top of every tab and app, and keeps playing there
+  // because that window is on screen. Chrome closes it when this SmallBall tab loads a fresh page (a game page, the
+  // trainer) or closes; then the game comes back to the corner box.
+  const PIP_OK = !!window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === "function";
+  const CHP = { w: null, v: null };
+  async function chPopOut() {
+    if (CHP.w) { try { CHP.w.focus(); } catch (_) {} return; }
+    let w; try { w = await window.documentPictureInPicture.requestWindow({ width: 520, height: Math.round(520 * 560 / 820) }); } catch (_) { return; }
+    const d = w.document; d.title = "SmallBall";
+    const st = d.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}#v{position:absolute;inset:0}#v iframe{width:100%!important;height:100%!important}";
+    d.head.appendChild(st);
+    const v = d.createElement("div"); v.id = "v"; d.body.appendChild(v);
+    CHP.w = w; CHP.v = v;
+    w.addEventListener("pagehide", () => { CHP.w = null; CHP.v = null; setTimeout(() => { try { chanPaint(); } catch (_) {} }, 50); });
+    try { chanPaint(); } catch (_) {}
+  }
   // 📌 The corner box: same game, small, draggable; ⤢ opens the channel page, ✕ turns it off
   function chCorner(n) {
     let box = document.getElementById("sbx-chcorner");
-    if (!chCornerWanted()) { if (box) box.remove(); return; }
+    if (!chCornerWanted()) { if (box) box.remove(); if (CHP.w) try { CHP.w.close(); } catch (_) {} return; }
+    const mg = mgOn() ? mgN() : null; if (mg) n = mg;   // 📌 a game you're watching while you browse beats the channel
     chCss();
     const W = () => Math.min(MOBILE ? 300 : 380, window.innerWidth - 12), H = () => Math.round(W() * 560 / 820);
     if (!box) {
@@ -13709,13 +13771,32 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const drop = () => { if (!drag) return; drag = null; const f = box.querySelector("iframe"); if (f) f.style.pointerEvents = ""; chCornerSet({ on: true, x: box.offsetLeft, y: box.offsetTop }); };
       bar.addEventListener("pointerup", drop); bar.addEventListener("pointercancel", drop);
       window.addEventListener("resize", () => { if (box.isConnected) place(box.offsetLeft, box.offsetTop); });
-      box.querySelector("[data-x]").addEventListener("click", () => { chCornerSet(null); box.remove(); });
+      box.querySelector("[data-x]").addEventListener("click", () => { chCornerSet(null); mgSet(null); box.remove(); if (CHP.w) try { CHP.w.close(); } catch (_) {} });
+      if (PIP_OK) {
+        const pb = document.createElement("button"); pb.type = "button"; pb.dataset.pop = ""; pb.textContent = "⧉";
+        pb.title = "Pop out: the game in its own small window that floats over every tab and app"; pb.setAttribute("aria-label", pb.title);
+        pb.addEventListener("click", () => { chPopOut(); }); box.querySelector(".bar a").before(pb);
+      }
+      box.querySelector(".bar a").addEventListener("click", (e) => {   // ⤢ on your own game: back to its page, where it is now
+        const m = mgOn() ? mgN() : null; if (!m) return; e.preventDefault(); mgSet(null); chSrcLive(m).then((u) => { location.href = u; });
+      });
       document.body.appendChild(box);
     }
-    box.classList.toggle("tw", CH.tw);
-    const bug = box.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 COMMUNITY CHANNEL</span>'; }
+    box.classList.toggle("tw", !mg && CH.tw); box.classList.toggle("mg", !!mg);
+    const bug = box.querySelector("[data-bug]"), bk = mg ? "mg|" + mg.id + "|" + mg.away : String(CH.tw);
+    if (bug.dataset.tw !== bk) {
+      bug.dataset.tw = bk;
+      bug.innerHTML = mg ? '<span class="sbx-ch-bug" title="Watching while you browse">📌 ' + esc(mg.away && mg.home ? mg.away + " at " + mg.home : "Game #" + mg.id) + "</span>" : CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 COMMUNITY CHANNEL</span>';
+      const a = box.querySelector(".bar a"); a.title = mg ? "Back to this game's own page" : "Open the full channel page"; a.setAttribute("aria-label", a.title);
+    }
     const v = box.querySelector(".v");
-    if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, W() / 820); }
+    if (CHP.w && CHP.v) {   // 🪟 popped out: the game plays in that window, the box just says so
+      v.querySelector("iframe")?.remove();
+      if (n) chFrame(CHP.v, n, 0, true); else CHP.v.querySelector("iframe")?.remove();
+      const t = n ? "🪟 Playing in the pop-out window" : "📺 No games on right now."; let o = v.querySelector(".ch-off");
+      if (!o) { v.insertAdjacentHTML("beforeend", '<div class="ch-off"></div>'); o = v.querySelector(".ch-off"); } if (o.textContent !== t) o.textContent = t;
+    }
+    else if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, W() / 820); }
     else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off">📺 No games on right now. The channel picks the next one by itself.</div>'); }
   }
   // 🔴 The switch-over: a 5-second card when Twitch goes live ("We're going LIVE") and when it ends ("Back to the channel")
@@ -13876,6 +13957,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     } finally { CH.busy = false; }
   }
   function chTick() {
+    if (mgOn()) { chCorner(null); return; }   // 📌 your own game in the box: nothing to ask the channel
     if (!on("sbsnch")) { document.getElementById("sbx-chcorner")?.remove(); return; }
     if (!chOnPage() && !chCornerWanted()) { document.getElementById("sbx-chcorner")?.remove(); return; }
     if (document.hidden && CH.at) return;
