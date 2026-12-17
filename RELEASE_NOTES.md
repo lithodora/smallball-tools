@@ -27,6 +27,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔴 **SB Alerts: one LIVE now spot with the score** (website + Tournament Central 4.07): every game your clubs are playing right now shows once, in 🔴 LIVE now, with the inning and score kept in step with the broadcast and a tag for what it is (⚔ Challenged you, 🏆 Pro League, ⚾ Lockout League, ⛰️ Hill, the tournament). The separate ⚔ Challenged you spot is folded in, and Due Up, the Hill card and League Center point up to it instead of listing the game again.
 - ✓ **SB Alerts: clear new results one at a time**: each game under 📦 New results has its own ✓. ✓ All seen still clears them all.
 
+## December 17, 2026 (website: 💬 League Community)
+- 💬 **League Community** (smallball.club/league/community/): one chat for the whole Lockout League. Any rep can post to everyone, and every series' 🗣 chirps show up in the same feed, tagged with their series (tap the tag for its Series HQ).
+- 🗣 **Chirp from the community page**: pick "Post to: Chirp …" to chirp into any series your team is playing. Tabs for Everything, Community only, All chirps, or one series. Anyone can read; reps sign in with their League email.
+
 ## December 17, 2026 (website: 🗣 Series HQ)
 - 🗣 **Series HQ for every Lockout League series** (smallball.club/league/series/): tap any series on League Central (or in your clubhouse) for the big scoreboard in both teams' colours, game by game, who's playing now with 📺 Watch, and both squads with their games started today.
 - 🧂 **Chirp board**: each series has a public trash-talk board. Anyone can read it; the two teams' reps (signed in with their League email) can chirp and react 🔥 😂 🧂 👏. After the series ends it stays up, read-only, for bragging rights.

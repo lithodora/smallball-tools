@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>League Community · SmallBall MLB Lockout League</title>
+<meta property="og:title" content="💬 League Community · SmallBall MLB Lockout League">
+<meta property="og:description" content="The whole Lockout League in one chat: community talk plus every series' chirp board.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+a{color:var(--gold)}
+.kick{font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:6px 0 6px}.kick a{text-decoration:none}
+h1{margin:0 0 6px;font:900 clamp(26px,5.5vw,38px)/1.05 Barlow,system-ui,sans-serif}
+.lead{color:var(--muted);margin:0 0 12px}
+.bdg{flex:none;display:inline-grid;place-items:center;width:34px;height:24px;border-radius:7px;border:2px solid;font:900 11px/1 Barlow,system-ui,sans-serif;vertical-align:middle}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}.tabs button.on{border-color:var(--gold);background:#2a1d00}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px}
+.feed{display:flex;flex-direction:column;gap:8px;min-height:200px;max-height:min(640px,64vh);overflow-y:auto;padding:2px}
+.it{display:flex;gap:10px;background:#0b1730;border:1px solid var(--edge);border-left:5px solid var(--c3);border-radius:12px;padding:8px 10px}
+.it.chirp{background:#141a33}
+.it .bd{min-width:0;flex:1}.it .hd{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.it .hd b{color:var(--ink);font-size:13px}
+.it .tx{font-size:16px;word-break:break-word;white-space:pre-wrap;margin:2px 0 4px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;text-decoration:none;color:var(--ink);background:#2a1d00;border:1px solid var(--gold);border-radius:999px;padding:0 8px;margin-left:4px}.tag .bdg{width:28px;height:18px;font-size:9px;border-width:1px}
+.rx{display:flex;gap:6px;flex-wrap:wrap}.rx button{background:#15264a;border:1px solid var(--edge);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:13px;cursor:pointer}.rx button.on{border-color:var(--gold);background:#2a1d00}.rx button:disabled{cursor:default;opacity:.85}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px}.x:hover{color:#ff8a8a}
+.say{margin-top:10px}.say .to{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;flex-wrap:wrap}.say select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;background:#15264a;color:var(--ink);border:1px solid var(--edge);max-width:100%}
+.say form{display:flex;gap:8px}
+textarea{flex:1;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:#15264a;color:var(--ink);resize:none;height:46px}
+button.b{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--red);color:#fff}button.b:disabled{opacity:.5}button.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink);width:100%}input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
+.err{color:#ff8a8a;font-weight:700;margin:8px 0 0;font-size:14px}.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:14px}.count{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+</style><script src="../../assets/sitebar.js" defer></script></head>
+<body>
+<div class="wrap">
+<p class="kick"><a href="../">⚾ League Central</a> · League Community</p>
+<h1>💬 League Community</h1>
+<p class="lead">The whole Lockout League in one chat. Talk to everyone, and every series' <b>🗣 chirps</b> show up here too. Tap a chirp's series tag to open its Series HQ.</p>
+<div class="tabs" id="tabs"></div>
+<div class="card"><div class="feed" id="feed"></div><div class="say" id="say"></div><p class="err" id="err"></p></div>
+<p class="muted" style="margin-top:14px">Anyone can read. Lockout League reps (signed in with their League email) can post to the community, and chirp into any series their team is playing. Keep it fun: trash talk the clubs, not the people. Your squad's private chat is in your <a href="../club/">🏠 Clubhouse</a>.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var TEAMS = {'Baltimore': ['Baltimore Orioles', 'BAL', '#DF4601', '#FFFFFF', '#000000'], 'Boston': ['Boston Red Sox', 'BOS', '#0C2340', '#FFFFFF', '#BD3039'], 'The Bronx': ['New York Yankees', 'NYY', '#0C2340', '#FFFFFF', '#C4CED3'], 'Tampa Bay': ['Tampa Bay Rays', 'TB', '#092C5C', '#8FBCE6', '#F5D130'], 'Toronto': ['Toronto Blue Jays', 'TOR', '#134A8E', '#FFFFFF', '#E8291C'], 'Chicago South Side': ['Chicago White Sox', 'CWS', '#27251F', '#FFFFFF', '#C4CED4'], 'Cleveland': ['Cleveland Guardians', 'CLE', '#00385D', '#FFFFFF', '#E50022'], 'Detroit': ['Detroit Tigers', 'DET', '#0C2340', '#FFFFFF', '#FA4616'], 'Kansas City': ['Kansas City Royals', 'KC', '#004687', '#FFFFFF', '#BD9B60'], 'Twin Cities': ['Minnesota Twins', 'MIN', '#002B5C', '#FFFFFF', '#D31145'], 'Anaheim': ['Los Angeles Angels', 'LAA', '#BA0021', '#FFFFFF', '#003263'], 'Arlington': ['Texas Rangers', 'TEX', '#003278', '#FFFFFF', '#C0111F'], 'Houston': ['Houston Astros', 'HOU', '#002D62', '#FFFFFF', '#EB6E1F'], 'Sacramento': ['Athletics', 'ATH', '#003831', '#EFB21E', '#EFB21E'], 'Seattle': ['Seattle Mariners', 'SEA', '#0C2C56', '#FFFFFF', '#005C5C'], 'Atlanta': ['Atlanta Braves', 'ATL', '#13274F', '#FFFFFF', '#CE1141'], 'Miami': ['Miami Marlins', 'MIA', '#000000', '#00A3E0', '#EF3340'], 'Philadelphia': ['Philadelphia Phillies', 'PHI', '#E81828', '#FFFFFF', '#002D72'], 'Queens': ['New York Mets', 'NYM', '#002D72', '#FFFFFF', '#FF5910'], 'Washington': ['Washington Nationals', 'WSH', '#AB0003', '#FFFFFF', '#14225A'], 'Chicago North Side': ['Chicago Cubs', 'CHC', '#0E3386', '#FFFFFF', '#CC3433'], 'Cincinnati': ['Cincinnati Reds', 'CIN', '#C6011F', '#FFFFFF', '#000000'], 'Milwaukee': ['Milwaukee Brewers', 'MIL', '#12284B', '#FFC52F', '#FFC52F'], 'Pittsburgh': ['Pittsburgh Pirates', 'PIT', '#27251F', '#FDB827', '#FDB827'], 'St. Louis': ['St. Louis Cardinals', 'STL', '#C41E3A', '#FFFFFF', '#0C2340'], 'Denver': ['Colorado Rockies', 'COL', '#33006F', '#FFFFFF', '#C4CED4'], 'Los Angeles': ['Los Angeles Dodgers', 'LAD', '#005A9C', '#FFFFFF', '#EF3E42'], 'Phoenix': ['Arizona Diamondbacks', 'ARI', '#A71930', '#FFFFFF', '#E3D4AD'], 'San Diego': ['San Diego Padres', 'SD', '#2F241D', '#FFC425', '#FFC425'], 'San Francisco': ['San Francisco Giants', 'SF', '#27251F', '#FD5A1E', '#FD5A1E']};
+  var LG = 'https://smallball-bot.bamafan425.workers.dev/league/web', CLUB = 'https://sbsn-live.bamafan425.workers.dev/club', RX = ['🔥', '😂', '🧂', '👏'];
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function T(c) { return TEAMS[c] || [c, '?', '#15264a', '#fff', '#f2b705']; }
+  function badge(c) { var t = T(c); return '<span class="bdg" style="background:' + t[2] + ';color:' + t[3] + ';border-color:' + t[4] + '">' + t[1] + '</span>'; }
+  var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
+  var F = { msgs: [], series: [], me: null, notRep: false }, TAB = 'all', TO = 'c', pend = '', drawn = '';
+  try { TAB = sessionStorage.getItem('sblc-tab') || 'all'; } catch (e) { }
+  function call(o) { return fetch(CLUB, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The chat didn\'t answer.' }; }); }); }
+  function auth(o) { return call(Object.assign({ e: ME && ME.e, k: ME && ME.k }, o)); }
+  function lg(o) { return fetch(LG, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function sName(id) { var s = F.series.filter(function (x) { return x.id === id; })[0]; return s ? T(s.a)[1] + ' @ ' + T(s.h)[1] : id; }
+  function tabs() {
+    var mine = F.me ? F.me.can || [] : [];
+    var L = [['all', '🌐 Everything'], ['c', '💬 Community'], ['ch', '🗣 All chirps']].concat(mine.map(function (id) { return [id, '🗣 ' + sName(id)]; }));
+    $('tabs').innerHTML = L.map(function (x) { return '<button data-t="' + esc(x[0]) + '"' + (x[0] === TAB ? ' class="on"' : '') + '>' + esc(x[1]) + '</button>'; }).join('');
+    $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; TAB = b.getAttribute('data-t'); try { sessionStorage.setItem('sblc-tab', TAB); } catch (x) { } if (TAB !== 'all' && TAB !== 'ch') TO = TAB; tabs(); drawFeed(true); say(true); };
+  }
+  function show(m) { return TAB === 'all' || (TAB === 'c' ? m.src === 'c' : TAB === 'ch' ? m.src !== 'c' : m.src === TAB); }
+  function drawFeed(force) {
+    var el = $('feed'), L = F.msgs.filter(show), me = F.me;
+    var key = TAB + '|' + L.map(function (m) { return m.k + JSON.stringify(m.rx) + (m.my || []).join(''); }).join(',') + (me ? 1 : 0);
+    if (key === drawn && !force) return; drawn = key;
+    var atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    el.innerHTML = L.length ? L.map(function (m) { var t = T(m.tm), d = new Date(m.t), ch = m.src !== 'c';
+      var can = me && (!ch || (me.can || []).indexOf(m.src) >= 0);
+      return '<div class="it' + (ch ? ' chirp' : '') + '" style="--c3:' + t[4] + '">' + badge(m.tm) + '<div class="bd"><div class="hd"><span><b>' + esc(m.n) + '</b> · ' + esc(m.c) + (ch ? '<a class="tag" href="../series/#' + encodeURIComponent(m.src) + '" title="Open this Series HQ">🗣 ' + badge(m.sa) + '@' + badge(m.sh) + '</a>' : '') + '</span><span>' + d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (m.mine ? ' <button class="x" title="Delete" data-del="' + esc(m.k) + '">✕</button>' : '') + '</span></div><div class="tx">' + esc(m.x) + '</div><div class="rx">' +
+        RX.map(function (e) { var n = (m.rx || {})[e] || 0, on = (m.my || []).indexOf(e) >= 0; return (n || can) ? '<button data-rx="' + e + '" data-k="' + esc(m.k) + '"' + (on ? ' class="on"' : '') + (can ? '' : ' disabled') + '>' + e + (n ? ' ' + n : '') + '</button>' : ''; }).join('') + '</div></div></div>'; }).join('')
+      : '<p class="muted" style="text-align:center;margin:auto">🦗 Nothing here yet. Be the first.</p>';
+    if (atBottom || force) el.scrollTop = el.scrollHeight;
+  }
+  $('feed').onclick = function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
+    var k = b.getAttribute('data-k') || b.getAttribute('data-del'), src = k.split(':')[0], s = Number(k.split(':')[1]);
+    if (b.hasAttribute('data-rx')) (src === 'c' ? auth({ do: 'lrx', s: s, em: b.getAttribute('data-rx') }) : auth({ do: 'crx', sid: src, s: s, em: b.getAttribute('data-rx') })).then(refresh);
+    if (b.hasAttribute('data-del')) (src === 'c' ? auth({ do: 'ldel', s: s }) : auth({ do: 'cdel', sid: src, s: s })).then(function (o) { if (o && o.ok) F.msgs = F.msgs.filter(function (m) { return m.k !== k; }); refresh(o); });
+  };
+  function say(force) {
+    var el = $('say'), want = !ME ? (pend ? 'code' : 'in') : F.notRep ? 'no' : F.me ? 'say' : 'wait';
+    if (!force && el.getAttribute('data-w') === want) return; el.setAttribute('data-w', want);
+    if (want === 'say') { var can = F.me.can || []; if (TO !== 'c' && can.indexOf(TO) < 0) TO = 'c';
+      el.innerHTML = '<div class="to"><label for="to">Post to:</label><select id="to"><option value="c">💬 League Community (everyone)</option>' + can.map(function (id) { return '<option value="' + esc(id) + '"' + (TO === id ? ' selected' : '') + '>🗣 Chirp: ' + esc(sName(id)) + '</option>'; }).join('') + '</select>' + (F.me.clubs && F.me.clubs.length > 1 ? '<select id="as">' + F.me.clubs.map(function (c) { return '<option value="' + esc(c.club) + '"' + (c.club === F.me.club ? ' selected' : '') + '>as ' + esc(T(c.team)[1]) + ' · ' + esc(c.club) + '</option>'; }).join('') + '</select>' : '') + '</div><form id="f"><textarea id="x" maxlength="400" placeholder="Say something to the league…"></textarea><button class="b" id="go">Post</button></form><div class="count">You\'re ' + esc(F.me.name) + ' · ' + esc(F.me.club) + ' · <a href="#" id="out">sign out</a></div>';
+      $('to').value = TO; $('to').onchange = function () { TO = this.value; $('x').placeholder = TO === 'c' ? 'Say something to the league…' : 'Chirp ' + sName(TO) + '…'; $('x').maxLength = TO === 'c' ? 400 : 280; };
+      $('to').onchange.call($('to'));
+      if ($('as')) $('as').onchange = function () { CLUBAS = this.value; load(); };
+      $('f').onsubmit = function (e) { e.preventDefault(); send(); }; $('x').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+    } else el.innerHTML = want === 'no' ? '<p class="muted">You\'re signed in, but you don\'t rep a Lockout League team yet. <a href="../join/">Join up with a squad</a> to post. <a href="#" id="out">Sign out</a></p>'
+      : want === 'wait' ? '<p class="muted">Checking your sign-in…</p>'
+      : want === 'code' ? '<p class="muted">We sent a 6-digit code to <b>' + esc(pend) + '</b>.</p><input class="code" id="code" inputmode="numeric" maxlength="6" placeholder="••••••"><div class="row"><button class="b" id="verify">Sign in</button><button class="b sec" id="back">Use another email</button></div>'
+      : '<p class="muted" style="margin:4px 0">Rep a Lockout League team? Sign in with your League email to post and chirp.</p><div class="row" style="margin-top:0"><input id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:180px"><button class="b" id="send">Email me a code</button></div>';
+    var err = function (t) { $('err').textContent = t || ''; };
+    if ($('out')) $('out').onclick = function (e) { e.preventDefault(); ME = null; try { localStorage.removeItem('sblg_me'); } catch (x) { } F.me = null; F.notRep = false; tabs(); say(); drawFeed(true); };
+    if ($('send')) $('send').onclick = function () { var e = $('email').value.trim().toLowerCase(), b = this; if (!e) return err('Type your email.'); b.disabled = true;
+      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; say(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('verify')) $('verify').onclick = function () { var b = this; b.disabled = true;
+      lg({ do: 'verify', email: pend, code: $('code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; say(); load(); } else err((o && o.error) || 'That code isn\'t right.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('back')) $('back').onclick = function () { pend = ''; say(); };
+  }
+  var CLUBAS = '';
+  function send() { var t = $('x'), x = t.value.trim(), b = $('go'); if (!x || b.disabled) return; b.disabled = true;
+    (TO === 'c' ? auth({ do: 'lpost', x: x, club: CLUBAS }) : auth({ do: 'chirp', sid: TO, x: x })).then(function (o) { b.disabled = false; if (o && o.ok) { t.value = ''; $('err').textContent = ''; } else $('err').textContent = (o && o.error) || 'Couldn\'t post.'; refresh(o, true); t.focus(); }, function () { b.disabled = false; $('err').textContent = 'Couldn\'t post. Check your connection.'; }); }
+  function take(o, force) {
+    if (!o) return;
+    if (!o.ok && o.out) { ME = null; try { localStorage.removeItem('sblg_me'); } catch (x) { } }
+    if (o.msgs && o.series) { F.msgs = o.msgs; F.series = o.series; }
+    if (o.ok && 'me' in o) { F.me = o.me; F.notRep = !!o.notRep; }
+    tabs(); say(); drawFeed(force);
+  }
+  function load(force) { (ME ? auth({ do: 'lme', club: CLUBAS }) : call({ do: 'lread' })).then(function (o) { take(o, force); }); }
+  function refresh(o, force) { if (o && !o.ok && o.error) $('err').textContent = o.error; load(force); }
+  load(true); setInterval(function () { if (!document.hidden) load(); }, 12000); document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+})();
+</script>
+<script src="../../assets/tz.js?v=1"></script>
+</body></html>
