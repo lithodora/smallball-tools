@@ -60,6 +60,7 @@ details li{margin:0 0 6px}
 .day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
 .day b{display:block;color:var(--ink);font-size:15px}
 .day.live{outline:2px solid var(--gold)}
+.day .ghost{display:block;color:#8a96b3;font-style:italic;font-size:12px;opacity:.85}.ghost1{color:#8a96b3;font:700 14px/1 Barlow,system-ui,sans-serif;opacity:.8;margin-left:4px}
 .onair{margin:10px 0 0;background:#2a0f16;border:1px solid var(--red);border-radius:12px;padding:8px 12px}.onair h4{margin:0 0 4px;font:800 15px/1.2 Barlow,system-ui,sans-serif}
 .onair ul{list-style:none;margin:0;padding:0;font-size:14px}.onair li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #4a2030}.onair li:first-child{border-top:0}
 .onair a.w{color:#fff;background:var(--red);text-decoration:none;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;font-size:13px}.onair small{color:var(--muted)}
@@ -215,10 +216,12 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var isMe = mine && (mine.c.city === s.home || mine.c.city === s.away);
       var days = Array.apply(null, { length: nDays(s) }).map(function (_, i) { var d = (s.days || [])[i] || {}; var live = s.status === 'open' && i === di;
         var pc = function (p, g) { return g ? (p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3)) : '–'; };
-        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
+        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' + (d.n && (d.w === 'h' || d.w === 'a') ? '<span class="ghost">if it ended now: ' + (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win</span>' : '<span class="ghost">no games yet</span>') : '') + '</div>'; }).join('');
+      // 👻 Slip, Dec 17: today's game as a grayed-out "if it ended now" result, so it's easy to see who's winning the day
+      var td = s.status === 'open' ? (s.days || [])[di] || {} : {}, lead = td.n && !td.done ? td.w : '', ghost = function (k) { return lead === k ? '<span class="ghost1" title="If today ended now">+1</span>' : ''; };
       var who = function (T, ids) { var L = T.reps.filter(function (r) { return !ids || ids.indexOf(String(r.id)) >= 0; }); return '<div class="sq">' + (L.length ? L.map(function (r) { return '<span>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>' + esc(r.id) + '</small>' + (r.stars != null ? ' <i>' + esc(r.stars) + '★</i>' : '') + '</span>'; }).join('') : '<span>no reps</span>') + '</div>'; };
-      return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' + who(A, s.rost && s.rost.a) +
-        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div>' + (function () { var L = liveOf(s); return L.length ? '<div class="onair"><h4>🔴 ' + L.length + ' playing now</h4><ul>' + L.map(function (g) { return liveLi(D, s, g); }).join('') + '</ul></div>' : ''; })() + '</div>';
+      return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + ghost('a') + '</span></div>' + who(A, s.rost && s.rost.a) +
+        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + ghost('h') + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div>' + (function () { var L = liveOf(s); return L.length ? '<div class="onair"><h4>🔴 ' + L.length + ' playing now</h4><ul>' + L.map(function (g) { return liveLi(D, s, g); }).join('') + '</ul></div>' : ''; })() + '</div>';
     }).join('');
   }
   function mineBox(D) {

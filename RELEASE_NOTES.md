@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👻 **League Central scoreboard shows who's winning today**: today's game shows a grayed-out "if it ended now" result, and the leading team gets a gray +1 next to its series score.
 
 ## December 17, 2026 (Club Kit 1.239.0)
 - 📌 **Watch a game while you browse SmallBall** (Club Kit 1.239.0, computer): 📌 Watch while I browse on a game page keeps that game playing in the corner box while you move around Team, Games, Season and the rest. ⤢ goes back to the game, ✕ closes it. On Chrome and Edge, ⧉ pops the box out into its own window that floats over every tab and app.
