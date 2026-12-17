@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>Team Clubhouse · SmallBall MLB Lockout League</title>
+<meta property="og:title" content="🏠 Team Clubhouse · SmallBall MLB Lockout League">
+<meta property="og:description" content="Your squad's home: roster, this series, schedule and a private team chat for the team's reps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e;--t1:#15264a;--t2:#fff;--t3:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 40px}
+a{color:var(--gold)}
+.kick{font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:6px 0 6px}
+.kick a{text-decoration:none}
+h2{font:800 20px/1.2 Barlow,system-ui,sans-serif;margin:0 0 10px}
+.hero{position:relative;overflow:hidden;border-radius:16px;padding:18px;background:var(--t1);color:var(--t2);border:3px solid var(--t3);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px);pointer-events:none}
+.hero .big{flex:none;display:grid;place-items:center;width:92px;height:64px;border-radius:14px;border:4px solid var(--t3);background:var(--t1);color:var(--t2);font:900 28px/1 Barlow,system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hero h1{margin:0;font:900 clamp(26px,5.5vw,40px)/1.05 Barlow,system-ui,sans-serif}
+.hero .sub{opacity:.9;font-weight:700;margin-top:4px}
+.hero .rec{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hero .rec span{background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.pick{margin:12px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick select{font:inherit;padding:6px 8px;border-radius:8px;background:#15264a;color:var(--ink);border:1px solid var(--edge);max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px;margin:0 0 14px}
+.bdg{flex:none;display:inline-grid;place-items:center;width:38px;height:26px;border-radius:7px;border:2px solid;font:900 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.02em;vertical-align:middle}
+.muted{color:var(--muted);font-size:14px}
+.rep{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed #22345c}.rep:first-of-type{border-top:0}
+.rep .who{min-width:0}.rep small{color:var(--muted)}.st{display:inline-block;background:#3a2a00;color:#ffd75e;border-radius:6px;padding:0 5px;font-size:12px;font-weight:700;margin-left:4px}
+.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.used{font-size:13px;color:var(--muted);white-space:nowrap}.used b{color:var(--ink)}
+.days{display:flex;gap:6px;margin:8px 0}
+.day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}.day b{display:block;color:var(--ink);font-size:15px}.day.live{outline:2px solid var(--gold)}
+.vs{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 18px/1.2 Barlow,system-ui,sans-serif}.vs span{display:flex;align-items:center;gap:8px}
+.opp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1730;border:1px solid var(--edge);border-radius:10px;padding:7px 10px;margin:6px 0 0;font-size:14px}
+.go{background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;font-size:13px}
+.lv{color:#ffb3b3;font-weight:700}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b3b;margin-right:6px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+.sch{list-style:none;margin:0;padding:0;font-size:14px}.sch li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed #22345c}.sch li:first-child{border-top:0}
+/* 💬 team chat */
+.chat{display:flex;flex-direction:column;height:min(560px,70vh)}
+.chat .pin{background:#2a1d00;border:1px solid var(--gold);color:#ffe9a8;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14px;white-space:pre-wrap;word-break:break-word}.chat .pin b{color:#fff}
+.chat .msgs{flex:1;overflow-y:auto;background:#0b1730;border:1px solid var(--edge);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:85%;align-self:flex-start;background:#15264a;border-radius:12px 12px 12px 4px;padding:6px 10px;word-break:break-word;white-space:pre-wrap;position:relative}
+.m.mine{align-self:flex-end;background:color-mix(in srgb,var(--t1) 70%,#15264a);border:1px solid var(--t3);border-radius:12px 12px 4px 12px}
+.m .h{font-size:12px;color:var(--muted);margin-bottom:2px;display:flex;gap:8px;justify-content:space-between}.m .h b{color:var(--ink)}
+.m .x{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px;font-size:12px}
+.m .x:hover{color:#ff8a8a}
+.daysep{align-self:center;font-size:12px;color:var(--muted);margin:4px 0}
+.chat form{display:flex;gap:8px;margin-top:8px}
+.chat textarea{flex:1;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:#15264a;color:var(--ink);resize:none;height:44px;max-height:120px}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--red);color:#fff}
+button.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}button:disabled{opacity:.5;cursor:default}
+.around{font-size:13px;color:var(--muted);margin:6px 0 0}
+input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink);width:100%}
+input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
+.err{color:#ff8a8a;font-weight:700;margin:8px 0 0;font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.tile{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;color:var(--ink);text-decoration:none;font-weight:700}.tile small{color:var(--muted);font-weight:400;margin-left:auto;white-space:nowrap}
+.tile.has{border-color:#3d5a99}
+.capbar{display:flex;gap:6px;margin:0 0 8px}.capbar input{flex:1;padding:6px 10px;font-size:14px}.capbar button{padding:6px 12px;font-size:13px}
+</style><script src="../../assets/sitebar.js" defer></script></head>
+<body>
+<div class="wrap">
+<p class="kick"><a href="../">⚾ League Central</a> · Team Clubhouse</p>
+<div id="pickwrap" class="pick"><label for="pick">🏠 Clubhouse:</label><select id="pick"></select><span id="myteams" class="muted"></span></div>
+<div id="lobby" hidden><h2>🏠 Pick a clubhouse</h2><p class="muted">Every team has a home: its squad, its series, and a private chat just for its reps.</p><div class="tiles" id="tiles"></div></div>
+<div id="team" hidden>
+<div class="hero" id="hero"></div>
+<div class="grid">
+  <div>
+    <div class="card"><h2>💬 Team chat <span class="muted" id="chat-sub">· reps only</span></h2><div id="chatbox"></div></div>
+  </div>
+  <div>
+    <div class="card" id="ser-card"><h2>⚾ This series</h2><div id="ser"></div></div>
+    <div class="card"><h2>🧢 The squad</h2><div id="squad"></div></div>
+    <div class="card"><h2>📅 Schedule</h2><div id="sched"></div></div>
+  </div>
+</div>
+</div>
+<p class="muted" style="margin-top:18px">🏠 The clubhouse chat is private to the team's reps (signed in with their League email). Be good teammates: plan your games, cheer each other on, help the newer owners. Questions? <a href="../feedback/">Feedback page</a> or our <a href="https://discord.gg/DH6KxXHgR">Discord</a>.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CITIES = [['Baltimore','J','East'],['Boston','J','East'],['The Bronx','J','East'],['Tampa Bay','J','East'],['Toronto','J','East'],
+    ['Chicago South Side','J','Central'],['Cleveland','J','Central'],['Detroit','J','Central'],['Kansas City','J','Central'],['Twin Cities','J','Central'],
+    ['Anaheim','J','West'],['Arlington','J','West'],['Houston','J','West'],['Sacramento','J','West'],['Seattle','J','West'],
+    ['Atlanta','S','East'],['Miami','S','East'],['Philadelphia','S','East'],['Queens','S','East'],['Washington','S','East'],
+    ['Chicago North Side','S','Central'],['Cincinnati','S','Central'],['Milwaukee','S','Central'],['Pittsburgh','S','Central'],['St. Louis','S','Central'],
+    ['Denver','S','West'],['Los Angeles','S','West'],['Phoenix','S','West'],['San Diego','S','West'],['San Francisco','S','West']];
+  var TEAMS = {'Baltimore': ['Baltimore Orioles', 'BAL', '#DF4601', '#FFFFFF', '#000000'], 'Boston': ['Boston Red Sox', 'BOS', '#0C2340', '#FFFFFF', '#BD3039'], 'The Bronx': ['New York Yankees', 'NYY', '#0C2340', '#FFFFFF', '#C4CED3'], 'Tampa Bay': ['Tampa Bay Rays', 'TB', '#092C5C', '#8FBCE6', '#F5D130'], 'Toronto': ['Toronto Blue Jays', 'TOR', '#134A8E', '#FFFFFF', '#E8291C'], 'Chicago South Side': ['Chicago White Sox', 'CWS', '#27251F', '#FFFFFF', '#C4CED4'], 'Cleveland': ['Cleveland Guardians', 'CLE', '#00385D', '#FFFFFF', '#E50022'], 'Detroit': ['Detroit Tigers', 'DET', '#0C2340', '#FFFFFF', '#FA4616'], 'Kansas City': ['Kansas City Royals', 'KC', '#004687', '#FFFFFF', '#BD9B60'], 'Twin Cities': ['Minnesota Twins', 'MIN', '#002B5C', '#FFFFFF', '#D31145'], 'Anaheim': ['Los Angeles Angels', 'LAA', '#BA0021', '#FFFFFF', '#003263'], 'Arlington': ['Texas Rangers', 'TEX', '#003278', '#FFFFFF', '#C0111F'], 'Houston': ['Houston Astros', 'HOU', '#002D62', '#FFFFFF', '#EB6E1F'], 'Sacramento': ['Athletics', 'ATH', '#003831', '#EFB21E', '#EFB21E'], 'Seattle': ['Seattle Mariners', 'SEA', '#0C2C56', '#FFFFFF', '#005C5C'], 'Atlanta': ['Atlanta Braves', 'ATL', '#13274F', '#FFFFFF', '#CE1141'], 'Miami': ['Miami Marlins', 'MIA', '#000000', '#00A3E0', '#EF3340'], 'Philadelphia': ['Philadelphia Phillies', 'PHI', '#E81828', '#FFFFFF', '#002D72'], 'Queens': ['New York Mets', 'NYM', '#002D72', '#FFFFFF', '#FF5910'], 'Washington': ['Washington Nationals', 'WSH', '#AB0003', '#FFFFFF', '#14225A'], 'Chicago North Side': ['Chicago Cubs', 'CHC', '#0E3386', '#FFFFFF', '#CC3433'], 'Cincinnati': ['Cincinnati Reds', 'CIN', '#C6011F', '#FFFFFF', '#000000'], 'Milwaukee': ['Milwaukee Brewers', 'MIL', '#12284B', '#FFC52F', '#FFC52F'], 'Pittsburgh': ['Pittsburgh Pirates', 'PIT', '#27251F', '#FDB827', '#FDB827'], 'St. Louis': ['St. Louis Cardinals', 'STL', '#C41E3A', '#FFFFFF', '#0C2340'], 'Denver': ['Colorado Rockies', 'COL', '#33006F', '#FFFFFF', '#C4CED4'], 'Los Angeles': ['Los Angeles Dodgers', 'LAD', '#005A9C', '#FFFFFF', '#EF3E42'], 'Phoenix': ['Arizona Diamondbacks', 'ARI', '#A71930', '#FFFFFF', '#E3D4AD'], 'San Diego': ['San Diego Padres', 'SD', '#2F241D', '#FFC425', '#FFC425'], 'San Francisco': ['San Francisco Giants', 'SF', '#27251F', '#FD5A1E', '#FD5A1E']};
+  var LG = 'https://smallball-bot.bamafan425.workers.dev/league/web', CLUB = 'https://sbsn-live.bamafan425.workers.dev/club';
+  var WATCH = 'https://play.smallball.com/training?watch=', DAY = 864e5;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function badge(c) { var t = TEAMS[c]; return t ? '<span class="bdg" style="background:' + t[2] + ';color:' + t[3] + ';border-color:' + t[4] + '">' + t[1] + '</span>' : ''; }
+  function tname(c) { return TEAMS[c] ? TEAMS[c][0] : c; }
+  var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
+  var D = null, CITY = '', MY = [], CH = { seq: 0, msgs: [], pin: null, me: null, busy: 0, err: '' };
+  function cityOf(h) { h = decodeURIComponent(String(h || '').replace(/^#/, '')).toLowerCase(); if (!h) return ''; var hit = ''; ((D && D.cities) || []).forEach(function (c) { if (c.id === h || c.city.toLowerCase() === h || (TEAMS[c.city] && TEAMS[c.city][1].toLowerCase() === h)) hit = c.city; }); if (!hit) CITIES.forEach(function (c) { if (c[0].toLowerCase() === h || (TEAMS[c[0]] && TEAMS[c[0]][1].toLowerCase() === h)) hit = c[0]; }); return hit; }
+  function cityRec(c) { return ((D && D.cities) || []).filter(function (x) { return x.city === c; })[0] || { city: c, team: tname(c), reps: [], n: 0 }; }
+  function hashOf(c) { var r = cityRec(c); return r.id || (TEAMS[c] ? TEAMS[c][1].toLowerCase() : c); }
+  function who(id) { var hit = '#' + id; ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; }
+  function nDays(s) { return (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)); }
+  function dayIdx(s) { return Math.max(0, Math.min(nDays(s) - 1, Math.floor((Date.now() - s.start) / DAY))); }
+  function when(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }); }
+
+  // ---------- the page ----------
+  function picker() {
+    var sel = $('pick'); sel.innerHTML = '<option value="">All 30 clubhouses…</option>' + CITIES.map(function (c) { var r = cityRec(c[0]); return '<option value="' + esc(hashOf(c[0])) + '"' + (c[0] === CITY ? ' selected' : '') + '>' + esc(tname(c[0])) + (r.n ? ' · ' + r.n + ' rep' + (r.n > 1 ? 's' : '') : '') + (MY.indexOf(c[0]) >= 0 ? ' ★' : '') + '</option>'; }).join('');
+    sel.onchange = function () { location.hash = sel.value; };
+    $('myteams').innerHTML = MY.length ? 'Yours: ' + MY.map(function (c) { return '<a href="#' + esc(hashOf(c)) + '">' + esc(tname(c)) + '</a>'; }).join(' · ') : '';
+  }
+  function lobby() {
+    $('tiles').innerHTML = CITIES.map(function (c) { var r = cityRec(c[0]); return '<a class="tile' + (r.n ? ' has' : '') + '" href="#' + esc(hashOf(c[0])) + '">' + badge(c[0]) + '<span>' + esc(tname(c[0])) + '</span><small>' + (MY.indexOf(c[0]) >= 0 ? '★ yours' : r.n ? r.n + ' rep' + (r.n > 1 ? 's' : '') : 'open') + '</small></a>'; }).join('');
+  }
+  function hero(c) {
+    var t = TEAMS[c] || ['', '?', '#15264a', '#fff', '#f2b705'], r = cityRec(c), S = (D && D.standings && D.standings[c]) || { w: 0, l: 0, sw: 0, sl: 0 };
+    var el = document.documentElement.style; el.setProperty('--t1', t[2]); el.setProperty('--t2', t[3]); el.setProperty('--t3', t[4]);
+    var div = r.tdiv || ((D && D.circuits && D.circuits[r.circuit]) || '') + (r.div ? ' ' + r.div : '');
+    $('hero').innerHTML = '<div class="big">' + esc(t[1]) + '</div><div><h1>' + esc(t[0]) + ' Clubhouse</h1><div class="sub">' + esc(div || 'SmallBall MLB Lockout League') + '</div><div class="rec"><span>' + S.w + '–' + S.l + ' in games</span><span>' + (S.sw || 0) + '–' + (S.sl || 0) + ' in series</span><span>' + (r.n || 0) + (D ? '/' + (D.cap || 8) : '') + ' reps</span></div></div>';
+    document.title = t[0] + ' Clubhouse · SmallBall MLB Lockout League';
+  }
+  function curSeries(c) { return ((D && D.series) || []).filter(function (s) { return (s.status === 'open' || s.status === 'drawn') && (s.home === c || s.away === c); }).sort(function (a, b) { return a.start - b.start; }); }
+  function squad(c) {
+    var r = cityRec(c), s = curSeries(c).filter(function (x) { return x.status === 'open'; })[0], d = s ? (s.days || [])[dayIdx(s)] || {} : null, per = (D && D.perDay) || 3;
+    var on = {}; (CH.around || []).forEach(function (a) { on[a.id] = a; });
+    $('squad').innerHTML = r.reps.length ? r.reps.map(function (x) { var u = d ? (d.used || {})[x.id] || 0 : null;
+      return '<div class="rep"><span class="who">' + (on[x.id] ? '<span class="on" title="In the clubhouse in the last 10 minutes"></span>' : '') + (x.cap ? '🧢 ' : '') + esc(x.name) + ' <small>· ' + esc(x.id) + '</small>' + (x.stars != null ? '<span class="st">' + esc(x.stars) + '★</span>' : '') + '</span>' +
+        (u != null ? '<span class="used">today <b>' + u + '/' + per + '</b></span>' : '') + '</div>'; }).join('') + '<p class="muted" style="margin:8px 0 0">' + (r.reps.length < ((D && D.cap) || 8) ? '<a href="../join/#team=' + encodeURIComponent(c) + '">🤝 Know an owner who should join? Send them here.</a>' : 'Squad is full.') + '</p>'
+      : '<p class="muted">No reps yet. <a href="../join/#team=' + encodeURIComponent(c) + '">⚾ Start this squad</a></p>';
+  }
+  function series(c) {
+    var L = curSeries(c), s = L[0];
+    if (!s) { $('ser').innerHTML = '<p class="muted">' + (cityRec(c).n ? 'No series right now (an odd number of teams means one sits out, and it rotates). Check the schedule below.' : 'This team needs a rep before it gets a series.') + '</p>'; return; }
+    var home = s.home === c, opp = home ? s.away : s.home, side = home ? 'h' : 'a', oside = home ? 'a' : 'h', di = dayIdx(s), open = s.status === 'open';
+    var fx = function (v) { v = Number(v) || 0; return v % 1 ? v.toFixed(1) : String(v); };
+    var mw = 0, ow = 0; (s.days || []).forEach(function (d) { if (d.done && d.w === side) mw++; if (d.done && d.w === oside) ow++; });
+    var days = Array.apply(null, { length: nDays(s) }).map(function (_, i) { var d = (s.days || [])[i] || {}, live = open && i === di;
+      var res = d.w === 'rain' ? '🌧️' : d.done && d.w ? (d.w === side ? '✅ W' : '❌ L') : live ? 'today' : '–';
+      return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? fx(d[side]) + '–' + fx(d[oside]) : '–') + '</b>' + res + '</div>'; }).join('');
+    var h = '<div class="vs"><span>' + badge(c) + esc(tname(c)) + '</span><span>' + mw + ' – ' + ow + '</span><span>' + (home ? 'vs ' : '@ ') + badge(opp) + '</span></div>' +
+      '<p class="muted" style="margin:4px 0 0">' + (open ? 'Series ' + (s.w + 1) + ', Game ' + (di + 1) + ' today, against the ' + esc(tname(opp)) + '. Days run midnight to midnight ET.' : 'Next up: the ' + esc(tname(opp)) + ', starting ' + esc(when(s.start)) + ' at midnight ET.') + '</p><div class="days">' + days + '</div>';
+    if (open) {
+      var d = (s.days || [])[di] || {}, mine = (CH.me && CH.me.clubs) || [], as = mine[0] || '', per = (D && D.perDay) || 3, oppIds = (s.rost && s.rost[oside]) || cityRec(opp).reps.map(function (r) { return String(r.id); });
+      var live = (d.live || []).filter(function (g) { return g.s === side || g.s === oside; });
+      if (live.length) h += live.map(function (g) { return '<div class="opp"><span class="lv"><span class="dot"></span>' + esc(who(g.by)) + ' vs ' + esc(who(g.vs)) + '</span><a class="go" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
+      h += '<p class="muted" style="margin:10px 0 2px"><b>Their squad today</b>' + (as ? ' (▶ Play starts a game from your club ' + esc(as) + ')' : '') + ':</p>' + oppIds.map(function (id) {
+        var played = as && (d.pairs || []).indexOf(as + '-' + id) >= 0, left = as && ((d.used || {})[as] || 0) < per;
+        return '<div class="opp"><span>' + esc(who(id)) + '</span>' + (as ? played ? '<span class="muted">✅ played</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(as) + '#/team/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="muted">you\'re done today</span>' : '') + '</div>'; }).join('');
+    }
+    $('ser').innerHTML = h;
+  }
+  function sched(c) {
+    var past = ((D && D.past) || []).filter(function (s) { return s.home === c || s.away === c; }).slice(-5).map(function (s) { var home = s.home === c, opp = home ? s.away : s.home, a = home ? s.hw : s.aw, b = home ? s.aw : s.hw;
+      return '<li><span>' + badge(opp) + ' ' + (home ? 'vs ' : '@ ') + esc(tname(opp)) + '</span><b>' + (a > b ? 'W ' : a < b ? 'L ' : 'T ') + a + '–' + b + '</b></li>'; });
+    var next = curSeries(c).map(function (s) { var home = s.home === c, opp = home ? s.away : s.home; return '<li><span>' + badge(opp) + ' ' + (home ? 'vs ' : '@ ') + esc(tname(opp)) + '</span><span class="muted">' + (s.status === 'open' ? 'now' : esc(when(s.start))) + '</span></li>'; });
+    var nx = ((D && D.next) || []).filter(function (t) { return t > Date.now(); }).slice(0, 2);
+    $('sched').innerHTML = (past.length || next.length ? '<ul class="sch">' + past.concat(next).join('') + '</ul>' : '<p class="muted">Nothing yet.</p>') + (nx.length ? '<p class="muted" style="margin:8px 0 0">Next series open ' + nx.map(when).join(' and ') + ' (midnight ET). Opponents are drawn at noon ET the day before.</p>' : '');
+  }
+  function paint() {
+    picker();
+    if (!CITY) { $('lobby').hidden = false; $('team').hidden = true; lobby(); document.documentElement.style.removeProperty('--t1'); return; }
+    $('lobby').hidden = true; $('team').hidden = false;
+    hero(CITY); squad(CITY); series(CITY); sched(CITY); chatPaint();
+  }
+
+  // ---------- 💬 the team chat ----------
+  function call(o) { var b = Object.assign({ e: ME && ME.e, k: ME && ME.k, t: CITY }, o); return fetch(CLUB, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The chat didn\'t answer.' }; }); }); }
+  function lg(o) { return fetch(LG, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function signOut() { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } MY = []; CH = { seq: 0, msgs: [], pin: null, me: null }; paint(); }
+  var pend = '';
+  function signInBox() {
+    return '<p>The team chat is just for the <b>' + esc(tname(CITY)) + '</b> reps. Sign in with the email you use for the League (the same sign-in as your team page).</p>' +
+      (pend ? '<p class="muted">We sent a 6-digit code to <b>' + esc(pend) + '</b>.</p><input class="code" id="c-code" inputmode="numeric" maxlength="6" placeholder="••••••"><div class="row"><button id="c-verify">Sign in</button><button class="sec" id="c-back">Use another email</button></div>'
+        : '<input id="c-email" type="email" placeholder="you@example.com" autocomplete="email"><div class="row"><button id="c-send">Email me a code</button></div><p class="muted">Not a rep yet? <a href="../join/#team=' + encodeURIComponent(CITY) + '">Join up with this squad</a>. Repping only through Discord? Type <code>/league email:</code> there to add your email.</p>') + '<p class="err" id="c-err"></p>';
+  }
+  function chatPaint() {
+    var box = $('chatbox');
+    if (!ME) { box.innerHTML = signInBox(); wireSignIn(); return; }
+    if (CH.notRep) { box.innerHTML = '<p>This chat is just for the <b>' + esc(tname(CITY)) + '</b> reps, and you\'re signed in as a rep of ' + (MY.length ? MY.map(function (c) { return '<a href="#' + esc(hashOf(c)) + '">' + esc(tname(c)) + '</a>'; }).join(', ') : 'another team') + '.</p><p class="muted">Want in? <a href="../join/#team=' + encodeURIComponent(CITY) + '">Join up with this squad</a> (you can rep up to 3 teams). <a href="#" id="c-out">Sign out</a></p>'; $('c-out').onclick = function (e) { e.preventDefault(); signOut(); }; return; }
+    if (!CH.me) { box.innerHTML = '<p class="muted">' + (CH.err ? esc(CH.err) : 'Opening the clubhouse…') + '</p>'; return; }
+    if (!$('c-msgs')) {
+      box.innerHTML = '<div class="chat">' + (CH.me.cap ? '<div class="capbar"><input id="c-pinx" maxlength="300" placeholder="🧢 Captain: pin a note for the squad"><button id="c-pin">📌 Pin</button></div>' : '') + '<div id="c-pinbox"></div><div class="msgs" id="c-msgs"></div><form id="c-form"><textarea id="c-x" maxlength="500" placeholder="Talk to your squad…"></textarea><button id="c-go">Send</button></form><div class="around" id="c-around"></div><p class="err" id="c-err"></p></div>';
+      $('c-form').onsubmit = function (e) { e.preventDefault(); send(); };
+      $('c-x').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+      if ($('c-pin')) $('c-pin').onclick = function () { var x = $('c-pinx').value.trim(); call({ do: 'pin', x: x, s: CH.seq }).then(take); $('c-pinx').value = ''; };
+      $('c-msgs').onclick = function (e) { var b = e.target.closest && e.target.closest('[data-del]'); if (!b) return; var s = Number(b.getAttribute('data-del')); call({ do: 'del', s: s, s0: CH.seq }).then(function (o) { if (o && o.ok) { CH.msgs = CH.msgs.filter(function (m) { return m.s !== s; }); drawMsgs(true); } else if (o && o.error) $('c-err').textContent = o.error; }); };
+    }
+    $('c-pinbox').innerHTML = CH.pin && CH.pin.x ? '<div class="pin">📌 <b>' + esc(CH.pin.n) + ':</b> ' + esc(CH.pin.x) + (CH.me.cap ? ' <button class="sec" style="padding:2px 8px;font-size:12px" id="c-unpin">Take down</button>' : '') + '</div>' : '';
+    if ($('c-unpin')) $('c-unpin').onclick = function () { call({ do: 'pin', x: '', s: CH.seq }).then(take); };
+    var A = (CH.around || []).filter(function (a) { return a.id !== CH.me.club; });
+    $('c-around').innerHTML = (A.length ? '<span class="on"></span>In the clubhouse lately: ' + A.map(function (a) { return esc(a.n); }).join(', ') + ' · ' : '') + 'You\'re ' + esc(CH.me.name) + ' · ' + esc(CH.me.club) + ' · <a href="#" id="c-out">sign out</a>';
+    $('c-out').onclick = function (e) { e.preventDefault(); signOut(); };
+    drawMsgs();
+  }
+  var drawn = '';
+  function drawMsgs(force) {
+    var el = $('c-msgs'); if (!el) return;
+    var key = CH.msgs.map(function (m) { return m.s; }).join(',') + '|' + (CH.me && CH.me.cap); if (key === drawn && !force) return; drawn = key;
+    var atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60, lastDay = '';
+    el.innerHTML = CH.msgs.length ? CH.msgs.map(function (m) {
+      var d = new Date(m.t), day = d.toDateString(), sep = day !== lastDay ? '<div class="daysep">' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + '</div>' : ''; lastDay = day;
+      return sep + '<div class="m' + (m.mine ? ' mine' : '') + '"><div class="h"><span><b>' + esc(m.n) + '</b> · ' + esc(m.c) + '</span><span>' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + (m.mine || CH.me.cap ? ' <button class="x" title="Delete" data-del="' + m.s + '">✕</button>' : '') + '</span></div>' + esc(m.x) + '</div>'; }).join('')
+      : '<p class="muted" style="text-align:center;margin:auto">👋 No messages yet. Say hi to your squad, plan who plays whom today, or pin a game plan.</p>';
+    if (atBottom || force) el.scrollTop = el.scrollHeight;
+  }
+  function take(o) {
+    if (!o) return;
+    if (!o.ok) { if (o.out) { signOut(); return; } if (o.notRep) { CH.notRep = true; MY = o.teams || MY; picker(); chatPaint(); return; } CH.err = o.error || ''; var er = $('c-err'); if (er) er.textContent = CH.err; else chatPaint(); return; }
+    if (o.me) CH.me = o.me; CH.pin = o.pin; CH.around = o.around || [];
+    var have = {}; CH.msgs.forEach(function (m) { have[m.s] = 1; });
+    (o.msgs || []).forEach(function (m) { if (!have[m.s]) CH.msgs.push(m); });
+    var gone = {}; (o.gone || []).forEach(function (s) { gone[s] = 1; }); CH.msgs = CH.msgs.filter(function (m) { return !gone[m.s]; }).sort(function (a, b) { return a.s - b.s; }).slice(-300);
+    CH.seq = Math.max(CH.seq, o.seq || 0); CH.err = '';
+    chatPaint(); squad(CITY); series(CITY);
+  }
+  function send() {
+    var t = $('c-x'), x = t.value.trim(); if (!x || CH.busy) return; CH.busy = 1; $('c-go').disabled = true;
+    call({ do: 'send', x: x, s: CH.seq }).then(function (o) { CH.busy = 0; $('c-go').disabled = false; if (o && o.ok) t.value = ''; take(o); drawMsgs(true); t.focus(); }, function () { CH.busy = 0; $('c-go').disabled = false; $('c-err').textContent = 'Couldn\'t send. Check your connection.'; });
+  }
+  function wireSignIn() {
+    var err = function (t) { $('c-err').textContent = t || ''; };
+    if ($('c-send')) $('c-send').onclick = function () { var e = $('c-email').value.trim().toLowerCase(), b = this; if (!e) return err('Type your email.'); b.disabled = true;
+      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; chatPaint(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('c-verify')) $('c-verify').onclick = function () { var b = this; b.disabled = true;
+      lg({ do: 'verify', email: pend, code: $('c-code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; hi(); } else err((o && o.error) || 'That code isn\'t right.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('c-back')) $('c-back').onclick = function () { pend = ''; chatPaint(); };
+  }
+  function hi() {
+    CH = { seq: 0, msgs: [], pin: null, me: null, around: [] }; drawn = '';
+    if (!ME || !CITY) { chatPaint(); return; }
+    var c0 = CITY; chatPaint();
+    call({ do: 'hi' }).then(function (o) { if (c0 === CITY) take(o); });
+    call({ do: 'n' }).then(function (o) { if (o && o.ok) { MY = o.teams || []; picker(); } });
+  }
+  function poll() { if (document.hidden || !ME || !CITY || !CH.me || CH.busy) return; call({ do: 'poll', s: CH.seq }).then(take); }
+  setInterval(poll, 8000); document.addEventListener('visibilitychange', poll);
+
+  // ---------- go ----------
+  function route() { CITY = cityOf(location.hash); if (!CITY && !location.hash && MY.length) { location.replace('#' + hashOf(MY[0])); return; } paint(); hi(); window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', route);
+  function load(first) { return fetch('../league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { D = d; if (first) return; paint(); } }).catch(function () { }); }
+  load(true).then(function () {
+    if (ME && !location.hash) call({ do: 'n', t: '' }).then(function (o) { if (o && o.ok) MY = o.teams || []; route(); }, route); else route();
+  });
+  setInterval(function () { if (!document.hidden) load(); }, 120000);
+})();
+</script>
+<script src="../../assets/tz.js?v=1"></script>
+</body></html>

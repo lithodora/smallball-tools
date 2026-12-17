@@ -28,6 +28,7 @@
         ['🛒', 'Hill Shop', 'Buy Hill items in one tap', 'hill/shop/'],
         ['⚾', 'Lockout League Central', 'Live series, standings, schedule, squads', 'league/'],
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/'],
+        ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/'],
         ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html']]],
       ['Other leagues', [

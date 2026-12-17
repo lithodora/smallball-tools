@@ -18,6 +18,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔴 **SB Alerts: one LIVE now spot with the score** (website + Tournament Central 4.07): every game your clubs are playing right now shows once, in 🔴 LIVE now, with the inning and score kept in step with the broadcast and a tag for what it is (⚔ Challenged you, 🏆 Pro League, ⚾ Lockout League, ⛰️ Hill, the tournament). The separate ⚔ Challenged you spot is folded in, and Due Up, the Hill card and League Center point up to it instead of listing the game again.
 - ✓ **SB Alerts: clear new results one at a time**: each game under 📦 New results has its own ✓. ✓ All seen still clears them all.
 
+## December 17, 2026 (website: 🏠 Team Clubhouses)
+- 🏠 **Every Lockout League team has a clubhouse** (smallball.club/league/club/): the team's own page in its colours with its record, the squad (who's played today), this series day by day with ▶ Play and 📺 Watch, and the schedule.
+- 💬 **Private team chat for each squad**: only the team's reps can read it, signed in with their League email. The 🧢 captain can pin a note for the squad. League Central shows 🏠 Clubhouse on every team and your unread messages on 🏠 My clubhouse. Reps who joined only through Discord type `/league email:` there to add an email first.
+
 ## December 17, 2026 (Club Kit 1.239.1)
 - 🔢 **Easy-to-read score in the corner box** (Club Kit 1.239.1, computer): the Community Channel box, the 📌 Watch while I browse box and the ⧉ pop-out show a big score line under the picture (inning, runs, who's batting, outs) in place of SmallBall's tiny scoreboard.
 
