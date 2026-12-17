@@ -8,13 +8,15 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.237.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.03 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.04 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Tournament Central 4.04)
 - 📡 **Lockout League games show while they're playing** (Tournament Central 4.04): League Central has a 🔴 Playing now box with 📺 Watch links, each series card lists its games in progress, and your games today say "playing now" instead of Play. SB Alerts lists them under 📡 found. A game in progress already counts against your club's 3 a day, so nobody gets sent to play the same club twice. When the game is over, the owner who started it gets one ⚾ Final email: the score, whether it counted, your team's day so far and the box score.
 
 ## December 17, 2026 (Club Kit 1.237.1 · Tournament Central 4.03)
