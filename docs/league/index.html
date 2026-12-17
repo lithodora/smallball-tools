@@ -33,6 +33,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .div h4{margin:0 0 6px;font:700 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .city{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .city.on{border-color:#3d5a99}
+.claim.club{background:#15264a;border:1px solid #3d5a99;color:var(--ink)}.unr{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:2px}
 .claim{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:#fff;background:#c8102e;border-radius:999px;padding:5px 12px;text-decoration:none}.claim.full{background:#15264a;color:#aab5cd}
 .city .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .city .nm{font:800 17px/1.2 Barlow,system-ui,sans-serif;display:flex;align-items:center;gap:8px;min-width:0}
@@ -86,7 +87,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <p class="kick">SmallBall MLB Lockout League</p>
 <h1>⚾ League Central</h1>
 <div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">Up to 3 games per club a day</span></div>
-<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
+<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
 <div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 <section class="now live" id="now">
   <h3 id="live-h">Lockout League <em id="cd"></em></h3>
@@ -179,7 +180,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
           var x = by[c[0]] || { n: 0, reps: [] }, n = x.n || 0; reps += n; if (n) active++;
           html += '<div class="city' + (n ? ' on' : '') + '"><div class="top"><span class="nm">' + badge(c[0]) + '<span>' + esc(TEAMS[c[0]] ? TEAMS[c[0]][0] : c[0]) + '</span></span><span class="ct' + (n ? '' : ' open') + '">' + (n ? n + '/' + cap + ' reps' : 'open') + '</span></div>' +
             (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
-            (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '🤝 Join up with ' + n + (n > 1 ? ' owners' : ' owner') : '⚾ Start this squad') + '</a>' : '<span class="claim full">Full</span>') + '</div>';
+            (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '🤝 Join up with ' + n + (n > 1 ? ' owners' : ' owner') : '⚾ Start this squad') + '</a>' : '<span class="claim full">Full</span>') + (n ? ' <a class="claim club" href="club/#' + encodeURIComponent(x.id || (TEAMS[c[0]] ? TEAMS[c[0]][1].toLowerCase() : c[0])) + '">🏠 Clubhouse' + (UNREAD[c[0]] ? ' <b class="unr">' + UNREAD[c[0]] + '</b>' : '') + '</a>' : '') + '</div>';
         });
         html += '</div>';
       });
@@ -191,6 +192,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     $('stats').innerHTML = '<div class="stat"><b>' + reps + '</b><span>reps</span></div><div class="stat"><b>' + active + '/30</b><span>teams in the rotation</span></div>';
   }
   // 📅 Series, your games, standings.
+  var UNREAD = {}, LAST = null;
   var DAY = 864e5, ME = ''; try { ME = localStorage.getItem('sblg_club') || ''; } catch (e) { }
   var q = /[?&]club=(\d+)/.exec(location.search); if (q) ME = q[1];
   function teamOf(D, club) { var hit = null; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { if (String(r.id) === String(club)) hit = { c: c, r: r }; }); }); return hit; }
@@ -321,10 +323,16 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     $('offs').textContent = cur.length && off.length ? 'Off this series (odd number of teams, it rotates): ' + off.map(function (c) { return c.team; }).join(', ') + '.' : '';
   }
   function navFix() { [['today', 'mine-wrap'], ['scoreboard', 'series-wrap'], ['standings', 'stand-wrap']].forEach(function (x) { var a = document.querySelector('#nav a[href="#' + x[0] + '"]'); if (a) a.hidden = $(x[1]).hidden; }); }
-  function paint(D) { draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); navFix(); }
+  function paint(D) { LAST = D; draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); navFix(); }
   draw(null);
+  // 🏠 Team Clubhouses (Dec 17): signed-in reps see unread team-chat messages on the nav link and their team cards
+  function clubUnread() { var me = null; try { me = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { } if (!me || !me.e || !me.k) return;
+    fetch('https://sbsn-live.bamafan425.workers.dev/club', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'n', e: me.e, k: me.k }) }).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o || !o.ok) return; UNREAD = o.unread || {}; var n = 0, first = (o.teams || [])[0]; Object.keys(UNREAD).forEach(function (k) { n += UNREAD[k] || 0; });
+      var a = $('nav-club'); if (a) { a.innerHTML = '🏠 My clubhouse' + (n ? ' <b class="unr">' + n + '</b>' : ''); if (first) a.href = 'club/#' + encodeURIComponent((TEAMS[first] || [0, first])[1].toLowerCase()); }
+      if (LAST) draw(LAST); }).catch(function () { }); }
   function load() { fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { }); }
-  load(); setInterval(function () { if (!document.hidden) load(); }, 120000);   // 📡 games in progress come and go: refresh every 2 minutes
+  load(); clubUnread(); setInterval(function () { if (!document.hidden) load(); }, 120000); setInterval(function () { if (!document.hidden) clubUnread(); }, 300000);   // 📡 games in progress come and go: refresh every 2 minutes
 })();
 </script>
 <script src="../assets/tz.js?v=1"></script>

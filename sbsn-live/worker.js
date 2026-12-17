@@ -23,6 +23,9 @@
      POST /pm   { do:'hi'|'list'|'n'|'read'|'send'|'block'|'unblock'|'set'|'report', e, k, ... }   ✉️ owner-to-owner messages
                                          (e + k = the SB Alerts sign-in; the bot checks it with Tournament Central through the BOT
                                          service binding). { do:'reports'|'report-done', mk } = Slip's mod key: reported chats.
+     POST /club { do:'hi'|'poll'|'send'|'del'|'pin'|'n', e, k, t: city, s, x }   🏠 Lockout League team clubhouse chat (reps only;
+                                         e + k = the League Central sign-in, checked with Tournament Central through BOT).
+                                         { mk, do:'teams'|'del'|'pin', t } = Slip's mod key.
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
@@ -446,9 +449,114 @@ export class SbsnLive extends DurableObject {
     }
     return J({ error: 'Unknown action.' }, 400);
   }
+  // 🏠 Lockout League team clubhouses (Slip, Dec 17: "a team clubhouse page and private chat for each mlb team to meet up and
+  // build community"): one private chat per team, its own object ("club"). Only that team's reps can read or write it. Reps
+  // sign in with their League Central email sign-in (localStorage sblg_me {e,k}); the bot asks Tournament Central who they
+  // rep ({do:'me'} on /league/web), checked again every 15 minutes so a rep who leaves loses the chat. The 🧢 captain pins a
+  // note; Slip's mod key reads any team and deletes. Text only, 500 characters, last 300 messages, kept 120 days.
+  async clubAuth(o) {
+    const e = String(o.e || '').trim().toLowerCase().slice(0, 160), k = String(o.k || '').slice(0, 160);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || k.length < 8) return { err: 'Sign in with your League email first.', out: true };
+    const h = await sha(e + '|' + k), now = Date.now();
+    this.clOk = this.clOk || new Map();
+    const hit = this.clOk.get(e);
+    if (hit && hit.h === h && now - hit.at < 15 * 60e3) return { e, reps: hit.reps };
+    if (!this.limit('ca:' + e, 20, 3600e3)) return { err: 'Too many sign-in checks. Try again in a little while.' };
+    let me = null;
+    try {
+      const body = JSON.stringify({ do: 'me', email: e, k });
+      const init = { method: 'POST', headers: { 'content-type': 'application/json' }, body };
+      const r = this.env && this.env.BOT ? await this.env.BOT.fetch('https://smallball-bot/league/web', init) : await fetch('https://smallball-bot.bamafan425.workers.dev/league/web', init);
+      me = await r.json();
+    } catch (x) { me = null; }
+    if (!me) { if (hit && hit.h === h) return { e, reps: hit.reps }; return { err: 'Couldn\'t check your sign-in just now. Try again in a minute.' }; }
+    if (!me.ok || String(me.email || '').toLowerCase() !== e) { this.clOk.delete(e); return { err: String((me && me.error) || 'That sign-in didn\'t check out.'), out: true }; }
+    const reps = (Array.isArray(me.reps) ? me.reps : []).map((r) => ({ city: String(r.city || ''), id: String(r.id || '').replace(/\D/g, ''), cap: r.cap ? 1 : 0 })).filter((r) => r.city && r.id).slice(0, 10);
+    const rec = { h, at: now, reps }; this.clOk.set(e, rec);
+    return { e, reps };
+  }
+  // owner names for the chat (League Central's league.json: owner name · club ID, the league's display rule), 5 minutes
+  async clubNames() {
+    const now = Date.now();
+    if (this.clN && now - this.clN.at < 300e3) return this.clN.m;
+    const m = {};
+    try {
+      const r = await fetch('https://slipnsliders.github.io/smallball-tools/league/league.json?t=' + Math.floor(now / 300e3));
+      const d = await r.json();
+      for (const c of (d && d.cities) || []) for (const x of c.reps || []) m[String(x.id)] = { n: String(x.name || ''), c: c.city, cap: x.cap ? 1 : 0, st: x.stars };
+    } catch (_) { if (this.clN) return this.clN.m; }
+    this.clN = { at: now, m }; return m;
+  }
+  async club(req) {
+    const now = Date.now(), ip = req.headers.get('x-ip') || '?';
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    if (req.method !== 'POST') return J({ ok: true, what: 'Lockout League clubhouse chats' });
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || typeof o !== 'object') return J({ error: 'Bad request.' }, 400);
+    if (!this.limit('ci:' + ip, 120, 60000)) return J({ ok: false, error: 'Slow down a little.' }, 429);
+    const S = this.ctx.storage;
+    const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+    const city = clean(o.t, 40);
+    const load = async (c) => { const R = (await S.get('m:' + c)) || { seq: 0, m: [], pin: null }; const n0 = R.m.length; R.m = R.m.filter((m) => now - m.t < 120 * 864e5); return { R, pruned: R.m.length !== n0 }; };
+    this.clSeen = this.clSeen || new Map();
+    const around = (c) => { const M = this.clSeen.get(c); if (!M) return []; const L = []; for (const [id, x] of M) if (now - x.at < 10 * 60e3) L.push({ id, n: x.n, at: x.at }); else M.delete(id); return L.sort((a, b) => b.at - a.at).slice(0, 20); };
+    const view = (R, since, me) => ({ seq: R.seq, msgs: R.m.filter((m) => m.s > (since || 0)).slice(-150).map((m) => ({ s: m.s, c: m.c, n: m.n, x: m.x, t: m.t, mine: me && me.e0 === m.e ? 1 : 0 })), gone: (R.gone || []).slice(-50), pin: R.pin, around: around(city), me: me && Object.assign({}, me, { e0: undefined }) });
+    // 🛡 Slip's mod key: read any team, delete any message, pin or clear the pin
+    if (o.mk) {
+      if (!(await modOk(o.mk))) return J({ ok: false, error: 'Not a mod.' }, 403);
+      if (o.do === 'teams') { const L = await S.list({ prefix: 'm:' }); const out = []; for (const [key, R] of L) out.push({ t: key.slice(2), n: R.m.length, last: R.m.length ? R.m[R.m.length - 1].t : 0 }); return J({ ok: true, teams: out }); }
+      if (!city) return J({ error: 'Which team?' }, 400);
+      const { R } = await load(city);
+      if (o.do === 'del') { R.m = R.m.filter((m) => m.s !== Number(o.s)); R.gone = (R.gone || []).concat(Number(o.s)).slice(-100); await S.put('m:' + city, R); }
+      if (o.do === 'pin') { const x = clean(o.x, 300); R.pin = x ? { x, n: 'SmallBall.Club', t: now } : null; await S.put('m:' + city, R); }
+      return J(Object.assign({ ok: true }, view(R, Number(o.s0) || 0, { mod: 1 })));
+    }
+    const A = await this.clubAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out }, A.out ? 401 : 200);
+    const e = A.e;
+    if (o.do === 'n') {   // unread count for each of your teams (League Central's 💬 badge)
+      const rd = (await S.get('r:' + e)) || {}, out = {};
+      for (const r of A.reps) { if (out[r.city] != null) continue; const R = await S.get('m:' + r.city); out[r.city] = R ? R.m.filter((m) => m.s > (rd[r.city] || 0) && m.e !== e).length : 0; }
+      return J({ ok: true, unread: out, teams: [...new Set(A.reps.map((r) => r.city))] });
+    }
+    const mine = A.reps.filter((r) => r.city === city);
+    if (!mine.length) return J({ ok: false, error: 'This chat is just for the team\'s reps.', notRep: true, teams: [...new Set(A.reps.map((r) => r.city))] }, 403);
+    const N = await this.clubNames(), club = mine.find((r) => r.id === String(o.club || '').replace(/\D/g, '')) || mine[0];
+    const name = (N[club.id] && N[club.id].n) || 'Rep', cap = mine.some((r) => r.cap || (N[r.id] && N[r.id].cap));
+    let M = this.clSeen.get(city); if (!M) { M = new Map(); this.clSeen.set(city, M); } M.set(club.id, { n: name, at: now });
+    const { R, pruned } = await load(city);
+    const me = { club: club.id, name, cap: cap ? 1 : 0, clubs: mine.map((r) => r.id), e0: e };
+    const markRead = async () => { const rd = (await S.get('r:' + e)) || {}; if (rd[city] !== R.seq) { rd[city] = R.seq; await S.put('r:' + e, rd); } };
+    if (o.do === 'hi' || o.do === 'poll') {
+      if (pruned) await S.put('m:' + city, R);
+      if (o.do === 'hi' || R.seq > (Number(o.s) || 0)) await markRead();
+      return J(Object.assign({ ok: true }, view(R, o.do === 'hi' ? 0 : Number(o.s) || 0, me)));
+    }
+    if (o.do === 'send') {
+      const x = clean(o.x, 500); if (!x) return J({ ok: false, error: 'Say something first.' }, 400);
+      if (!this.limit('cs:' + e, 12, 60000) || !this.limit('cd:' + e, 300, 864e5)) return J({ ok: false, error: 'That\'s a lot of messages. Give it a minute.' }, 429);
+      const m = { s: ++R.seq, c: club.id, n: name, x, t: now, e };
+      R.m.push(m); if (R.m.length > 300) R.m.splice(0, R.m.length - 300);
+      await S.put('m:' + city, R); await markRead();
+      return J(Object.assign({ ok: true }, view(R, Number(o.s) || 0, me)));
+    }
+    if (o.do === 'del') {   // your own message, or any message if you're the 🧢 captain
+      const i = R.m.findIndex((m) => m.s === Number(o.s));
+      if (i < 0) return J({ ok: false, error: 'Already gone.' });
+      if (R.m[i].e !== e && !cap) return J({ ok: false, error: 'Only the captain can delete other reps\' messages.' }, 403);
+      R.m.splice(i, 1); R.gone = (R.gone || []).concat(Number(o.s)).slice(-100); await S.put('m:' + city, R);
+      return J(Object.assign({ ok: true }, view(R, Number(o.s0) || 0, me)));
+    }
+    if (o.do === 'pin') {   // 📌 the 🧢 captain's note at the top of the chat (empty = take it down)
+      if (!cap) return J({ ok: false, error: 'Only the 🧢 captain can pin a note.' }, 403);
+      const x = clean(o.x, 300); R.pin = x ? { x, n: name, t: now } : null; await S.put('m:' + city, R);
+      return J(Object.assign({ ok: true }, view(R, Number(o.s) || 0, me)));
+    }
+    return J({ error: 'Unknown action.' }, 400);
+  }
   async fetch(req) {
     if (new URL(req.url).pathname === '/room') return this.room(req);
     if (new URL(req.url).pathname === '/pm') return this.pm(req);
+    if (new URL(req.url).pathname === '/club') return this.club(req);
     if (req.method === 'POST') { this.v = await req.text(); this.at = Date.now(); return new Response('ok'); }
     const fresh = this.v && Date.now() - this.at < STALE;
     return new Response(fresh ? this.v : JSON.stringify({ live: false, at: this.at || 0 }), { headers: { 'content-type': 'application/json' } });
@@ -479,6 +587,12 @@ export default {
       const stub = relay(env, 'pm'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
       if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 8192) return out({ error: 'Too big.' }, 413);
       const r = await stub.fetch('https://relay/pm', { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 8192) : undefined });
+      return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+    }
+    if (url.pathname === '/club') {   // 🏠 Lockout League clubhouse chats: their own object ("club"), never cached
+      const stub = relay(env, 'club'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
+      const r = await stub.fetch('https://relay/club', { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 4096) : undefined });
       return out(await r.text(), r.status, { 'cache-control': 'no-store' });
     }
     if (url.pathname !== '/state') return out({ error: 'Not found' }, 404);
