@@ -240,10 +240,11 @@
       boo(amount) { if (amount > 0.05) play("boo", 0, amount); },
       rhythm(secs) { return P.rhythm.length ? play("rhythm", 0, 0.7, { loopFor: secs || 9.5 }) : false; },
       // every 50 ms: st = the game's crowd state { E, cheer }, size 0..1 (0 when the game has no crowd)
-      update(st, size) {
+      // crowd = false when the game has its crowd off (Practice on the trainer, its crowd mute): the murmur fades out too
+      update(st, size, crowd = true) {
         const now = c.currentTime, ex = Math.min(1, st.E || 0), loud = shots.some((s) => s.kind === "cheer" || s.kind === "groan" || s.kind === "fly");
         if (fly && now - fly.at > 9) flyFade();
-        glide(mBus.gain, LEVEL.loops * (0.4 + 0.6 * size) * (0.45 + 0.5 * ex) * (loud ? 0.7 : 1), 0.6);
+        glide(mBus.gain, crowd ? LEVEL.loops * (0.4 + 0.6 * size) * (0.45 + 0.5 * ex) * (loud ? 0.7 : 1) : 0, crowd ? 0.6 : 0.15);
         for (const L of layers) if (now > L.next - 0.5) segment(L, Math.max(now + 0.05, L.next));
         if (P.vendor.length && now > vendorAt) {
           vendorAt = now + F(25, 70);
@@ -262,6 +263,8 @@
     const d = e.data;
     if (e.source !== window || !d || d.sbxSfxPack !== 1 || FILES || !Array.isArray(d.files)) return;
     FILES = d.files.filter((f) => f && typeof f.name === "string" && f.bytes instanceof ArrayBuffer);
+    if (Array.isArray(d.missing)) d.missing.slice(0, 5).forEach((m) => err("file", m));
+    if (!FILES.length) err("files", "the kit couldn't read its crowd recordings (sfx/*.mp3)");
     status.files = FILES.length; publish();
     engines.forEach(start);
   });
@@ -367,7 +370,7 @@
   function drive(eng) {
     const pk = packOf(eng); if (!pk) return;
     const crowd = typeof eng.crowdOn === "function" ? eng.crowdOn() : true, S = eng.S || {};
-    pk.update(crowd ? S : { cheer: 0, groan: 0, E: 0 }, crowd ? S.size || 0 : 0);
+    pk.update(crowd ? S : { cheer: 0, groan: 0, E: 0 }, crowd ? S.size || 0 : 0, crowd);
   }
   // turning the setting off works at once (back to the game's own sounds); turning it on needs a reload
   const reread = () => { const was = ON; ON = on(); engines.forEach((e) => { if (was !== ON) { if (!ON && e.__sbx && e.__sbx.pack) { e.__sbx.pack.stop(); e.__sbx.pack = null; } if (ON) start(e); } apply(e); }); status.on = ON; publish(); };

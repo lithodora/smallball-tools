@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎺 **SFX pack fixes** (Club Kit 1.237.1, computer): when the kit can't read its crowd recordings, the settings now say so instead of "Loading the crowd sounds…" for ever, and the game's own crowd stays. On the trainer's Practice screen the recorded murmur goes quiet, the same as SmallBall's own crowd (SmallBall has no crowd in Practice; watched games have one).
 - 🔇 **One mute for the game** (Club Kit 1.237.0, computer): SmallBall's own Sound button on the trainer and the Club Kit's 🔊 Sound buttons are now the same switch, so a Mute clicked on the trainer no longer leaves games silent while the kit says 🔊 Sound. The game's sound also starts by itself when the browser allows it (Original sound too), so the national anthem before Pro League games plays. In Firefox, allow it once: padlock → Autoplay → Allow Audio and Video for play.smallball.com.
 - 📅 **Yesterday's leaders in the Morning Round-Up come from SmallBall Real Stats** (Tournament Central 4.01): good matches only and per game (players with 3+ games yesterday): home runs, hits and RBI a game, pitcher strikeouts a game and fewest runs allowed a game, each with the club name and ID (4.02). No more all-day totals from piling up games.
 - 🔒 Real Stats: an owner name with a real full name in brackets (like "Nick (First Last)") now shows without the full name.

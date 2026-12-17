@@ -44,6 +44,7 @@ const fixture = `<!doctype html><html><head><title>SmallBall</title></head><body
   window.addEventListener("pointerdown", () => { if (!eng.ctx) eng.build(); eng.ctx.resume(); }, { capture: true });
 })();
 </script></body></html>`;
+let blockSfx = false;   // test 5: the kit folder has no sound files
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "sfx-"));
 const ctx = await chromium.launchPersistentContext(prof, {
   executablePath: fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined, headless: true,
@@ -53,7 +54,7 @@ await ctx.route("**/*", (r) => {
   const u = r.request().url();
   if (u.startsWith("https://play.smallball.com/training")) return r.fulfill({ contentType: "text/html", body: fixture });
   if (u.startsWith("https://play.smallball.com")) return r.fulfill({ contentType: "text/html", body: "<!doctype html><title>SmallBall</title><body>home</body>" });
-  if (u.startsWith("chrome-extension:")) return r.continue();   // the kit reading its own sound files
+  if (u.startsWith("chrome-extension:")) return blockSfx && /\/sfx\/.*\.mp3/.test(u) ? r.abort() : r.continue();   // the kit reading its own sound files
   return r.abort();
 });
 let pass = 0, fail = 0;
@@ -105,6 +106,14 @@ const peak = (p, tap, ms = 600) => p.evaluate(async ([tap, ms]) => { const a = w
   ok(fad.length === 8 && fad.every((v) => v < 0.05), "On: the game's noise beds and cheer hiss are faded out", fad);
   const murmur = await peak(p, "tapNear", 800);
   ok(murmur > 0.005, "On: the recorded murmur plays", murmur);
+  // the game's crowd off (Practice on the trainer: the player's crowdOn() is false): the recorded murmur goes quiet too
+  await p.evaluate(() => { window.__fx.crowdOn = () => false; });
+  await p.waitForTimeout(1500);
+  const quiet = await peak(p, "tapNear", 600);
+  ok(quiet < 0.002, "Crowd off (Practice): the recorded murmur fades out", quiet);
+  await p.evaluate(() => { delete window.__fx.crowdOn; });
+  await p.waitForTimeout(2500);
+  ok((await peak(p, "tapNear", 800)) > 0.005, "Crowd back on: the murmur returns");
   const log = await p.evaluate(async () => {
     const f = window.__fx, pk = window.__sbxSfxEngines[0].__sbx.pack; pk.log.length = 0;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -161,6 +170,21 @@ const peak = (p, tap, ms = 600) => p.evaluate(async ([tap, ms]) => { const a = w
     return { cb: true, saved: JSON.parse(localStorage.getItem("sbx-audio")).sfx, text: box.querySelector("[data-sfxstat]").textContent };
   });
   ok(r.cb && r.saved === true && /Reload/.test(r.text), "Setting: the SFX pack box saves and asks for a reload", r);
+  await p.close();
+}
+// 5. The sound files can't be read (a kit folder without sfx/): the settings say so instead of loading for ever
+{
+  blockSfx = true;
+  const p = await open({ sfx: true });
+  await p.waitForTimeout(1000);
+  const r = await p.evaluate(async () => {
+    const box = document.createElement("div"); box.id = "sbx-set"; box.innerHTML = "<div data-sbx-audio></div>"; document.body.appendChild(box);
+    document.dispatchEvent(new CustomEvent("sbx-audio-settings")); await new Promise((r) => setTimeout(r, 100));
+    const s = JSON.parse(document.documentElement.dataset.sbxSfx || "null");
+    return { files: s && s.files, errors: s && s.errors.length, text: box.querySelector("[data-sfxstat]").textContent, calls: (() => { const f = window.__fx; f.calls = []; f.voice(); return f.calls.join(","); })() };
+  });
+  ok(r.files === 0 && r.errors > 0 && /Couldn't load the crowd sounds/.test(r.text) && r.calls === "game-voice", "No sound files: an error is shown and the game's own crowd stays", r);
+  blockSfx = false;
   await p.close();
 }
 ok(!errors.length, "No page errors", errors);
