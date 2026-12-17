@@ -9,8 +9,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const n0 = (v) => (v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US"));
 const n1 = (v) => (v == null || !isFinite(v) ? "—" : v.toFixed(1));
 const cache = {};
+// data files sit beside this script, whatever the page address looks like (smallball.club/realstats without the
+// trailing slash made "index.json" point at the site root and the page said "first box scores are on their way")
+const BASE = new URL(".", import.meta.url);
+if (/\/realstats$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
 async function J(p) {
-  if (!cache[p]) cache[p] = fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const get = () => fetch(new URL(p, BASE), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  if (!cache[p]) cache[p] = get().catch(() => new Promise((res) => setTimeout(res, 1500)).then(get)).catch(() => { delete cache[p]; return null; });   // one retry (a site update can blink a file)
   return cache[p];
 }
 let IDX = null, S = null, SD = "", X = null, CTX = null, CLUBS = {}, OWN = {}, NAMES = null, PARKS = {};
@@ -31,7 +36,8 @@ const tierLabel = () => (TIERS.find((t) => t[0] === tier) || TIERS[0])[1];
 // ---------- boot ----------
 async function boot() {
   IDX = await J("index.json");
-  if (!IDX || !IDX.seasons || !IDX.seasons.length) { view.innerHTML = `<div class="card"><h2>The first box scores are on their way</h2><p class="sub">The Real Stats robot reads SmallBall every 30 minutes. Check back soon.</p></div>`; return; }
+  if (!IDX) { view.innerHTML = `<div class="card"><h2>Couldn't load the stats just now</h2><p class="sub">The website may be updating (it does every few minutes). <button type="button" class="sharebtn" onclick="location.reload()">↻ Try again</button></p></div>`; return; }
+  if (!IDX.seasons || !IDX.seasons.length) { view.innerHTML = `<div class="card"><h2>The first box scores are on their way</h2><p class="sub">The Real Stats robot reads SmallBall every 30 minutes. Check back soon.</p></div>`; return; }
   PARKS = IDX.parks || {};
   OWN = ((await J("owners.json")) || {}).c || {};
   await useSeason(sea);
