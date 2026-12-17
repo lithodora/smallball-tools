@@ -1,5 +1,5 @@
 {
-"version": "1.236.3",
+"version": "1.237.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -23,8 +23,8 @@
 },
 {
 "p": "audio.js",
-"h": "fbd7e69a6111395fd50215b707c9b74f9c713d39ad3f3c193df8184f9983b2c5",
-"s": 15256
+"h": "5ba43b2a6e7c0907590ec670378178acb8abb9eca7a1ebea9b6c5e94337fefd9",
+"s": 16345
 },
 {
 "p": "bigplayers.js",
@@ -53,8 +53,8 @@
 },
 {
 "p": "game-audio.js",
-"h": "57b0acedc782cfe8e698c9011fc0a9468794e43eca3ace56e370ed9e84daeb90",
-"s": 22142
+"h": "bbc75a0154c9277a60db4f751f9d22b188de6dc442d6c639acfc6654490126b7",
+"s": 22914
 },
 {
 "p": "game-sfx.js",
@@ -88,8 +88,8 @@
 },
 {
 "p": "kit.js",
-"h": "6e3ae00ac1f26797d7397ae80762d75e61cee3e58dcf0854ecff33c08f91d738",
-"s": 2506191
+"h": "082838595c10bb68d3284fd59d781deda4bb9269ffaa3e4c2f34cb590b38b82b",
+"s": 2509432
 },
 {
 "p": "kokoro/README.md",
@@ -158,7 +158,7 @@
 },
 {
 "p": "manifest.json",
-"h": "0b7c193cb592d81be46c70b0a0bd574a4e1bf0c003c3497deec29941f581860b",
+"h": "906646e174563180b277a594f8c12cf0212b9f5c59c64c66c562c5715ed8cea4",
 "s": 3674
 },
 {

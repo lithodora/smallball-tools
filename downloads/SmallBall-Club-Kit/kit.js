@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.236.3";   // filled in by the build
+  const KIT_VERSION = "1.237.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3652,6 +3652,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.237.1", d: "Dec 17", k: "fix", items: ["⚾ <b>Lockout League days now run midnight to midnight ET</b>, so you can play first thing in the morning. The 🏟 Leagues tab says when new games start."] },
+    { v: "1.237.0", d: "Dec 17", k: "fix", items: ["🔇 <b>One mute for the game:</b> SmallBall's own Sound button on the trainer and the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, and ⚙ Settings → 🔊 SmallBall Audio) are now the same switch. A Mute clicked on the trainer used to keep games silent while the kit's button still said 🔊 Sound; now it says 🔇 Muted, and one click brings the sound back.", "🎺 <b>The game's sound starts by itself</b> when your browser allows it, with Original sound too (it used to wait for your first click), so you hear the national anthem before Pro League games. Firefox waits for a click on a new page unless you allow sound for play.smallball.com: click the padlock in the address bar → Autoplay → Allow Audio and Video."], mob: [] },
     { v: "1.236.3", d: "Dec 16", k: "fix", items: ["🧢 The skins Gallery puts the <b>most used</b> skins first now. ⭐ Featured is gone: with 🔀 Rotate, every skin gets its turn."] },
     { v: "1.236.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on iPad:</b> upright or sideways, each club is a card (two across when there is room) with its full name and ▶ Play / 🏋️ Train, instead of a squeezed table. On a narrow computer window, club names no longer squeeze to a letter per line."] },
     { v: "1.236.1", d: "Dec 16", k: "fix", items: ["🧹 <b>Tidy bottom corner on the game page:</b> Multiview's 📺＋ Add this game button now sits in the bar under the game instead of floating on top of the 🧰 Club Kit button, and the 🧰 Club Kit button moves up out of the way when the bar under the game reaches it."], mob: [] },
@@ -7798,18 +7800,43 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
       `<div class="wtools">${b.filter(([id]) => has(id) && !(document.documentElement.classList.contains("sbx-wbar-on") && (id === "sbx-fit" || id === "sbx-wl-btn"))).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${gcw && document.getElementById("sbx-wbar") ? "" : wingSize()}</div>`;
   }
-  // 🔇 Mute SmallBall's own game sound (bat, crowd, organ…) with one click; SmallBall Radio keeps talking. The
-  // setting is the 🔊 SmallBall Audio one ("sbx-audio" on this site), so it stays muted from game to game until
-  // you click again. game-audio.js (in the page) does the muting. Computer only: phones and iPads don't have it.
+  // 🔇 Mute SmallBall's own game sound (bat, crowd, organ…) with one click; SmallBall Radio keeps talking.
+  // One mute everywhere: the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, ⚙ Settings → 🔊
+  // SmallBall Audio) and SmallBall's own Sound button on the trainer are the same switch. SmallBall keeps its own in
+  // localStorage "smallball.sound" ({ all: false } = muted) and reads it on every /training page, games you watch
+  // included, so a Mute clicked on the trainer used to silence games while the kit's button still said 🔊 Sound.
+  // Now the kit reads both, and flips both: on a game or trainer page it presses SmallBall's own Sound button (the
+  // only way to bring the game back without a reload), elsewhere it writes SmallBall's setting for the next game.
+  // The kit's own "mute" in "sbx-audio" (game-audio.js mutes with it at once) is kept the same. Computer only:
+  // phones and iPads don't have the kit's button.
   const MUTE_OK = !MOBILE && !TABLET;
-  const muteRead = () => { try { return !!(JSON.parse(localStorage.getItem("sbx-audio") || "{}") || {}).mute; } catch (_) { return false; } };
-  function muteSet(on) {
+  const SB_SND = "smallball.sound";
+  const sbSndBtn = () => (/^\/training/.test(location.pathname) ? document.getElementById("snd-all") : null);
+  const kitMuted = () => { try { return !!(JSON.parse(localStorage.getItem("sbx-audio") || "{}") || {}).mute; } catch (_) { return false; } };
+  const sbMuted = () => { const b = sbSndBtn(); if (b && b.hasAttribute("aria-pressed")) return b.getAttribute("aria-pressed") === "false"; try { return (JSON.parse(localStorage.getItem(SB_SND) || "{}") || {}).all === false; } catch (_) { return false; } };
+  const muteRead = () => kitMuted() || sbMuted();
+  function kitMuteSave(on) {
     let a = {}; try { a = JSON.parse(localStorage.getItem("sbx-audio") || "{}") || {}; } catch (_) {}
     a.mute = !!on;
     try { localStorage.setItem("sbx-audio", JSON.stringify(a)); } catch (_) {}
     try { document.dispatchEvent(new CustomEvent("sbx-audio-set", { detail: JSON.stringify(Object.assign({ mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} }, a)) })); } catch (_) {}
-    mountMute(); if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} }
   }
+  function muteSet(on) {
+    on = !!on;
+    kitMuteSave(on);
+    if (sbMuted() !== on) {
+      const b = sbSndBtn();
+      if (b) { try { b.click(); } catch (_) {} }                // SmallBall's own button: it mutes, saves and (unmuting) starts the sound
+      if (sbMuted() !== on) { let g = {}; try { g = JSON.parse(localStorage.getItem(SB_SND) || "{}") || {}; } catch (_) {} g.all = !on; try { localStorage.setItem(SB_SND, JSON.stringify(g)); } catch (_) {} }
+    }
+    mutePaint();
+  }
+  function mutePaint() { mountMute(); if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }
+  // SmallBall's own Sound button pressed (by you): the kit's mute follows it
+  document.addEventListener("click", (e) => { if (!MUTE_OK || !(e.target.closest && e.target.closest("#snd-all"))) return; setTimeout(() => { const m = sbMuted(); if (kitMuted() !== m) kitMuteSave(m); mutePaint(); }, 0); });
+  // ⚙ Settings → 🔊 SmallBall Audio → 🔇 Mute (audio.js) goes through the same switch
+  document.addEventListener("sbx-mute-set", (e) => { if (MUTE_OK) muteSet(e.detail === "1" || e.detail === true); });
+  document.documentElement.dataset.sbxMuteBridge = MUTE_OK ? "1" : "";
   const muteBtn = (cls) => { const m = muteRead(); return `<button type="button" class="${cls || ""}${m ? " on" : ""}" data-sbxmute title="${m ? "SmallBall's game sound is muted (the Radio still talks). Click to hear it again." : "Mute SmallBall's game sound: the bat, crowd and organ. SmallBall Radio keeps talking."}" aria-pressed="${m}">${m ? "🔇 Muted" : "🔊 Sound"}</button>`; };
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sbxmute]"); if (!b || !MUTE_OK) return; e.preventDefault(); e.stopPropagation(); muteSet(!muteRead()); }, true);
   // next to the player's own size buttons, under the field
@@ -7821,7 +7848,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (g.previousElementSibling !== sizeGrp) sizeGrp.after(g);
     const h = muteBtn(""); if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
   }
-  if (MUTE_OK) { setInterval(mountMute, 1000); window.addEventListener("storage", (e) => { if (e.key === "sbx-audio") { mountMute(); if (CAST) CAST.sig = ""; } }); }
+  if (MUTE_OK) { setInterval(mountMute, 1000); window.addEventListener("storage", (e) => { if (e.key === "sbx-audio" || e.key === SB_SND) { mountMute(); if (CAST) CAST.sig = ""; } }); }
   // 📼 Clip (Dec 10, Slip: "Anyway to submit moments from games outside one's broadcast?"). A 📼 Clip button under the
   // field of any game: pick how much (the last 20 s, 30 s, 1 min or 90 s) and the kit sends the bot the game and the
   // spot in it (game clock). Nobody types a time. On Air (SBSN) reads the pile, clips of the same play count as votes,
@@ -18950,7 +18977,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     else LG.forEach((r) => {
       h += '<div class="gl-l"><b>' + esc(dueNm(r.me)) + "</b> reps the <b>" + esc(r.team) + "</b> · " + (r.note ? esc(r.note) : "Game " + r.day + " vs the <b>" + esc(r.oppTeam) + "</b> · " + r.left + " of " + (D.perDay || 3) + " left today" + cdn(new Date(r.ends).toISOString())) + "</div>";
       if (r.opps.length) h += '<div class="gl-b">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <small>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</small>")).join("") + "</div>";
-      else if (!r.note) h += '<div class="gl-l">✅ Done for today. Back tomorrow at noon ET.</div>';
+      else if (!r.note) h += '<div class="gl-l">✅ Done for today. New games at midnight ET.</div>';
     });
     if (D && D.trial !== false) h += '<div class="gl-l" style="opacity:.9">🧪 <b>Trial run:</b> forgot to play, or still learning the ropes? That\'s fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.</div>';
     h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a></div></div>';

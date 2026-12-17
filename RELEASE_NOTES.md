@@ -2,19 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.236.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.236.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.236.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.236.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.237.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.237.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.237.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.237.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.02 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.03 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Club Kit 1.237.1 · Tournament Central 4.03)
 - 🌙 **Lockout League days run midnight to midnight ET** (Tournament Central 4.03, Club Kit 1.237.1): series open Mondays and Thursdays at 12:00 AM ET, so you can play first thing in the morning. Series 1 counts from Thu Dec 17, 12:00 AM ET. The day's league email comes at 7 AM ET.
 - 🧩 **Temporary divisions** until every team has reps: the teams with reps are grouped into divisions of about 5 (AL East/West and one NL group for now), used for rivals in the draw and the standings, with a note that they'll change as the league fills out.
 - ⚾ Series 1's open email is an Opening Day edition.
