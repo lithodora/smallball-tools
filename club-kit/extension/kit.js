@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.238.0";   // filled in by the build
+  const KIT_VERSION = "1.238.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3652,6 +3652,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.238.1", d: "Dec 17", k: "fix", items: ["⚡ <b>▶ Play as buttons are easy to read again:</b> the green Play buttons in the Game due bar and on the 🏟 Leagues tab now have white text (SmallBall's blue link color was showing through)."] },
     { v: "1.238.0", d: "Dec 17", k: "big", t: "⚾ LOCKOUT LEAGUE ON THE CHANNEL", items: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it with a ⚾ Breaking In card in both teams' colors (unless the game on now is one a viewer picked; that one plays out first). The scoreboard shows each side's city and team badge and takes on the home team's colors, and the driver's 🚌 Pick a game list puts ⚾ Lockout League games at the top."], mob: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it, and the bar under the game shows each side's city and team badge."] },
     { v: "1.237.1", d: "Dec 17", k: "fix", items: ["⚾ <b>Lockout League days now run midnight to midnight ET</b>, so you can play first thing in the morning. The 🏟 Leagues tab says when new games start."] },
     { v: "1.237.0", d: "Dec 17", k: "fix", items: ["🔇 <b>One mute for the game:</b> SmallBall's own Sound button on the trainer and the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, and ⚙ Settings → 🔊 SmallBall Audio) are now the same switch. A Mute clicked on the trainer used to keep games silent while the kit's button still said 🔊 Sound; now it says 🔇 Muted, and one click brings the sound back.", "🎺 <b>The game's sound starts by itself</b> when your browser allows it, with Original sound too (it used to wait for your first click), so you hear the national anthem before Pro League games. Firefox waits for a click on a new page unless you allow sound for play.smallball.com: click the padlock in the address bar → Autoplay → Allow Audio and Video."], mob: [] },
@@ -19026,6 +19027,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-gdue .gd-w{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#sbx-gdue .gd-w>span{opacity:.85}
 :is(#sbx-gdue,#sbx-glg) code{font:700 11px ui-monospace,monospace;opacity:.8}
 :is(#sbx-gdue,#sbx-glg) .sbx-k-btn{flex:none;background:var(--sbx-c-on)}
+:is(#sbx-gdue,#sbx-glg) a.sbx-k-btn:is(:link,:visited,:hover,:focus,:active){color:#fff !important;text-decoration:none !important;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 :is(#sbx-gdue,#sbx-glg) .sbx-k-btn small{font-weight:600;opacity:.85}
 html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
 #sbx-gsec button .sbx-gdn{display:inline-grid;place-items:center;box-sizing:border-box;min-width:17px;height:17px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--sbx-c-warn);color:#fff;font:800 11px/1 system-ui,sans-serif;font-style:normal;vertical-align:1px}
