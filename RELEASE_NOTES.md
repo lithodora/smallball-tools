@@ -8,13 +8,17 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.239.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.09 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.10 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Tournament Central 4.10: 🆕 newcomers join the series that's on)
+- 🆕 **Lockout League newcomers play right away** (Tournament Central 4.10, Slip's ask): a new rep joins their team's series from the day they sign up (earlier games never change), and a team sitting out (odd number of teams) or a brand-new team is paired up and plays the days that are left. The waiting list is placed right away too. Newcomers get a Discord shout and a "You're in" email with ▶ Play buttons. Days before a pair joined show as "not in yet".
+- 📣 **SBMLB update email report**: once the update email is done, Slip gets his own copy plus a list of who got it and which reps have no verified email (Discord-only sign-ups).
 
 ## December 17, 2026 (website: ✓ email joiners verified)
 - ✓ **Email joiners count as verified** (website + bot, Slip's call): members who join a clan by email get the same ✓ Verified badge and count as kit joiners (the badge says "email" when you hover it), and their clan tag shows as verified in the Club Kit.

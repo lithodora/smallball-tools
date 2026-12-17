@@ -96,7 +96,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <p class="sub" id="live-sub"></p>
   <div class="onair" id="onair" hidden></div>
   <div class="stats" id="stats"></div>
-  <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play from the next series.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
+  <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play in the series that's on now.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
 </section>
 
 <section id="today"><div id="mine-wrap" hidden><h2>👉 Your games today</h2>
@@ -113,7 +113,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <details open id="rules"><summary>📖 How it works</summary>
 <p style="font-weight:700;margin:10px 0 4px">Joining</p><ol class="steps">
     <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): every team is a <b>squad of SmallBall owners</b>. Tap <b>Join up</b> on a team below and bring <b>one of your clubs</b>. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
-    <li><b id="od">Opening Day</b>: the first series were drawn from every team with at least one rep. A team joins the rotation at the next draw once it has its first rep. Sign-ups never close.</li>
+    <li><b id="od">Opening Day</b>: the first series were drawn from every team with at least one rep. A new team joins right away: it's paired with the team sitting out (or another new team) and plays the days that are left. Sign-ups never close.</li>
     <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
   </ol>
 <p style="font-weight:700;margin:12px 0 4px">Playing</p>
@@ -126,7 +126,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <li><b>Winning a day.</b> The team that wins more of the day's games between the two teams takes the day (the better win %). Ties go to run difference, then the last game. A day with no games is a rainout.</li>
   <li><b>Fair for small and big teams.</b> Every game is head to head, so a 2-rep team that wins its games beats an 8-rep team that loses them.</li>
   <li><b>Pick on someone your size.</b> A win by a club <span id="gap">3</span>★ or more above the club it challenged counts as half a win. Beating a bigger club counts in full.</li>
-  <li><b>Rosters lock at the draw.</b> The draw (12 hours before a series) locks each team's reps and stars for that series. Join or switch after that and you play from the next series.</li>
+  <li><b>Newcomers play right away.</b> The draw (12 hours before a series) locks each team's reps and stars. A new rep joins the series that's on now from that day (earlier games don't change). A new team is paired with the team sitting out, or another new team, and plays the days that are left. Switching teams waits for the next series.</li>
   <li><b>Standings.</b> Every game day is a W or an L, so cities build a real-looking record: games back, division leaders, the works.</li>
   <li><b>Teamwork.</b> Teammates with challenges left take the matchups a busy teammate can't. Recruit friends: bigger cities rest easier.</li>
   <li><b>Results find themselves.</b> Finished SmallBall games between two paired cities' clubs count on their own. Nothing to report.</li>
@@ -189,7 +189,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     });
     $('cities').innerHTML = html;
     var W = (D && D.wait) || [];
-    $('wait').innerHTML = '🎲 <b>No favorite team?</b> <a href="join/#team=Waiting%20list">Join the waiting list</a> and we\'ll put your club on the squad that needs it most at the next draw.' + (W.length ? ' <b>' + W.length + '</b> waiting: ' + W.map(function (r) { return esc(r.name) + ' · ' + esc(r.id); }).join(', ') + '.' : '');
+    $('wait').innerHTML = '🎲 <b>No favorite team?</b> <a href="join/#team=Waiting%20list">Join the waiting list</a> and we\'ll put your club on the squad that needs it most within a few minutes.' + (W.length ? ' <b>' + W.length + '</b> waiting: ' + W.map(function (r) { return esc(r.name) + ' · ' + esc(r.id); }).join(', ') + '.' : '');
     $('stats').innerHTML = '<div class="stat"><b>' + reps + '</b><span>reps</span></div><div class="stat"><b>' + active + '/30</b><span>teams in the rotation</span></div>';
   }
   // 📅 Series, your games, standings.
@@ -219,7 +219,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var isMe = mine && (mine.c.city === s.home || mine.c.city === s.away);
       var days = Array.apply(null, { length: nDays(s) }).map(function (_, i) { var d = (s.days || [])[i] || {}; var live = s.status === 'open' && i === di;
         var pc = function (p, g) { return g ? (p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3)) : '–'; };
-        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' + (d.n && (d.w === 'h' || d.w === 'a') ? '<span class="ghost">if it ended now: ' + (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win</span>' : '<span class="ghost">no games yet</span>') : '') + '</div>'; }).join('');
+        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.off ? 'not in yet' : d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' + (d.n && (d.w === 'h' || d.w === 'a') ? '<span class="ghost">if it ended now: ' + (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win</span>' : '<span class="ghost">no games yet</span>') : '') + '</div>'; }).join('');
       // 👻 Slip, Dec 17: today's game as a grayed-out "if it ended now" result, so it's easy to see who's winning the day
       var td = s.status === 'open' ? (s.days || [])[di] || {} : {}, lead = td.n && !td.done ? td.w : '', ghost = function (k) { return lead === k ? '<span class="ghost1" title="If today ended now">+1</span>' : ''; };
       var who = function (T, ids) { var L = T.reps.filter(function (r) { return !ids || ids.indexOf(String(r.id)) >= 0; }); return '<div class="sq">' + (L.length ? L.map(function (r) { return '<span>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>' + esc(r.id) + '</small>' + (r.stars != null ? ' <i>' + esc(r.stars) + '★</i>' : '') + '</span>'; }).join('') : '<span>no reps</span>') + '</div>'; };
@@ -237,7 +237,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     if (!m) { box.innerHTML = '<p class="fine">Pick your club to see who to play and when.</p>'; return; }
     var s = (D.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === m.c.city || x.away === m.c.city); })[0];
     if (!s && D.opening > Date.now()) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> learn their first opponent at the draw, ' + esc(etWhen(D.opening - 12 * 36e5)) + '. Opening Day is ' + esc(etWhen(D.opening)) + ': come back then for your Play buttons.</p>'; return; }
-    if (!s) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> are off this series. Next draw: 12 hours before the next window opens.</p>'; return; }
+    if (!s) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> are off this series so far (odd number of teams). If another team joins, you\'re paired up right away. Next draw: 12 hours before the next window opens.</p>'; return; }
     var home = s.home === m.c.city, opp = nm(D, home ? s.away : s.home), di = dayIdx(s), d = (s.days || [])[di] || { used: {}, pairs: [] };
     if (s.status === 'drawn' || di < 0) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> play the <b>' + esc(opp.team) + '</b> from ' + esc(etWhen(s.start)) + '. Come back then for your Play buttons.</p>'; return; }
     if (s.rost && (s.rost.h.concat(s.rost.a)).indexOf(String(ME)) < 0) { box.innerHTML = '<p>Rosters for this series locked at the draw, so you play from the <b>next</b> series. Help your teammates scout in the meantime.</p>'; return; }
@@ -296,7 +296,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     tick();
     // when does a new sign-up play?
     var playFrom = drawnNext || cur.length ? (D.next || []).filter(function (t) { return t > now && !(D.series || []).some(function (s) { return s.status === 'drawn' && s.start === t; }); })[0] : nextOpen;
-    $('join-when').textContent = playFrom ? 'Join any time. Sign up now and you play from the series that opens ' + etWhen(playFrom) + ' (it\'s drawn 12 hours before).' : 'Join any time: you play from the next series.';
+    $('join-when').textContent = cur.length && !drawnNext ? 'Join any time. Sign up now and you play in the series that\'s on right now.' : nextOpen ? 'Join any time. Sign up now and you play from the series that opens ' + etWhen(nextOpen) + '.' : playFrom ? 'Join any time. Sign up now and you play from the series that opens ' + etWhen(playFrom) + '.' : 'Join any time: you play from the next series.';
   }
   function schedule(D) {
     var now = Date.now(), my = ME && teamOf(D, ME), myCity = my && my.c.city, html = '';
