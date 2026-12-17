@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **Every Lockout League game counts for both teams** (Tournament Central 4.05): win or lose, whoever started it, the winner's team gets a win and the loser's team a loss. The team that wins more of the day's games takes the day. Each club still starts up to 3 a day, and being challenged doesn't use them up. The ⚾ Final email now goes to both clubs' owners.
 
 ## December 17, 2026 (Tournament Central 4.04)
 - 📡 **Lockout League games show while they're playing** (Tournament Central 4.04): League Central has a 🔴 Playing now box with 📺 Watch links, each series card lists its games in progress, and your games today say "playing now" instead of Play. SB Alerts lists them under 📡 found. A game in progress already counts against your club's 3 a day, so nobody gets sent to play the same club twice. When the game is over, the owner who started it gets one ⚾ Final email: the score, whether it counted, your team's day so far and the box score.
