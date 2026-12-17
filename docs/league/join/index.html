@@ -41,6 +41,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 
 <div class="card" id="v-start">
   <h2>🤝 Pick your squad</h2>
+  <p class="muted" style="margin:0 0 10px">⚾ The season is on, and sign-ups never close. Join now and you play from the next series draw (series open Mondays and Thursdays at midnight ET).</p>
   <label for="team">The team you root for</label><select id="team"></select>
   <div id="sq1"></div>
   <label for="club">Your club's ID <small>(the number on your SmallBall club page)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
@@ -117,7 +118,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   }).catch(function () { });
   function squad(sel, box) {
     var city = $(sel).value, el = $(box); if (!city) { el.innerHTML = ''; return; }
-    if (city === 'Waiting list') { var nw = (LG && LG.wait) || []; el.innerHTML = '<div class="squad"><h3>🎲 The waiting list' + (nw.length ? ' · ' + nw.length + ' waiting' : '') + '</h3><p class="muted" style="margin:0">No favorite? At the next draw (Opening Day: Thu Dec 17, midnight ET) each club on the list joins the squad that needs it most: a thin squad, or a new one so every team has an opponent. You\'ll get a ping or email saying where you landed.</p><div class="you">➕ You, ready for any squad</div></div>'; return; }
+    if (city === 'Waiting list') { var nw = (LG && LG.wait) || []; el.innerHTML = '<div class="squad"><h3>🎲 The waiting list' + (nw.length ? ' · ' + nw.length + ' waiting' : '') + '</h3><p class="muted" style="margin:0">No favorite? At the next draw (12 hours before the next series opens) each club on the list joins the squad that needs it most: a thin squad, or a new one so every team has an opponent. You\'ll get a ping or email saying where you landed.</p><div class="you">➕ You, ready for any squad</div></div>'; return; }
     var c = LG && (LG.cities || []).filter(function (x) { return x.city === city; })[0], cap = (LG && LG.cap) || 8, reps = (c && c.reps) || [];
     var name = teamName(city);
     el.innerHTML = '<div class="squad"><h3>' + (reps.length ? '🤝 The ' + esc(name) + ' squad · ' + reps.length + '/' + cap : '⚾ Start the ' + esc(name) + ' squad') + '</h3>' +

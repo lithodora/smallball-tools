@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.237.0";   // filled in by the build
+  const KIT_VERSION = "1.237.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3652,6 +3652,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.237.1", d: "Dec 17", k: "fix", items: ["⚾ <b>Lockout League days now run midnight to midnight ET</b>, so you can play first thing in the morning. The 🏟 Leagues tab says when new games start."] },
     { v: "1.237.0", d: "Dec 17", k: "fix", items: ["🔇 <b>One mute for the game:</b> SmallBall's own Sound button on the trainer and the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, and ⚙ Settings → 🔊 SmallBall Audio) are now the same switch. A Mute clicked on the trainer used to keep games silent while the kit's button still said 🔊 Sound; now it says 🔇 Muted, and one click brings the sound back.", "🎺 <b>The game's sound starts by itself</b> when your browser allows it, with Original sound too (it used to wait for your first click), so you hear the national anthem before Pro League games. Firefox waits for a click on a new page unless you allow sound for play.smallball.com: click the padlock in the address bar → Autoplay → Allow Audio and Video."], mob: [] },
     { v: "1.236.3", d: "Dec 16", k: "fix", items: ["🧢 The skins Gallery puts the <b>most used</b> skins first now. ⭐ Featured is gone: with 🔀 Rotate, every skin gets its turn."] },
     { v: "1.236.2", d: "Dec 16", k: "fix", items: ["📋 <b>Master Team List on iPad:</b> upright or sideways, each club is a card (two across when there is room) with its full name and ▶ Play / 🏋️ Train, instead of a squeezed table. On a narrow computer window, club names no longer squeeze to a letter per line."] },
@@ -18976,7 +18977,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     else LG.forEach((r) => {
       h += '<div class="gl-l"><b>' + esc(dueNm(r.me)) + "</b> reps the <b>" + esc(r.team) + "</b> · " + (r.note ? esc(r.note) : "Game " + r.day + " vs the <b>" + esc(r.oppTeam) + "</b> · " + r.left + " of " + (D.perDay || 3) + " left today" + cdn(new Date(r.ends).toISOString())) + "</div>";
       if (r.opps.length) h += '<div class="gl-b">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <small>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</small>")).join("") + "</div>";
-      else if (!r.note) h += '<div class="gl-l">✅ Done for today. Back tomorrow at noon ET.</div>';
+      else if (!r.note) h += '<div class="gl-l">✅ Done for today. New games at midnight ET.</div>';
     });
     if (D && D.trial !== false) h += '<div class="gl-l" style="opacity:.9">🧪 <b>Trial run:</b> forgot to play, or still learning the ropes? That\'s fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.</div>';
     h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a></div></div>';

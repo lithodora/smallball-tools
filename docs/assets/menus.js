@@ -26,8 +26,8 @@
         ['⛰️', 'Hold the Hill', 'Live leaderboard, the Bell and the sportsbook', 'hill/'],
         ['🎰', 'Bet Board', 'Bet Brawl Bucks in one tap', 'hill/bets/'],
         ['🛒', 'Hill Shop', 'Buy Hill items in one tap', 'hill/shop/'],
-        ['⚾', 'MLB Lockout League', 'Rep up to 3 teams: Mon–Wed & Thu–Sun series', 'league/'],
-        ['📧', 'Lockout League sign-up', 'Join with email, link Discord, alerts', 'league/join/'],
+        ['⚾', 'Lockout League Central', 'Live series, standings, schedule, squads', 'league/'],
+        ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/'],
         ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html']]],
       ['Other leagues', [

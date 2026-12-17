@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
-<title>SmallBall MLB Lockout League</title>
-<meta property="og:title" content="⚾ SmallBall MLB Lockout League">
-<meta property="og:description" content="30 cities. One lockout. Rep your team with your SmallBall club: Mon–Wed and Thu–Sun series, every day a game, Opening Day Thu Dec 17.">
+<title>League Central · SmallBall MLB Lockout League</title>
+<meta property="og:title" content="⚾ League Central · SmallBall MLB Lockout League">
+<meta property="og:description" content="30 cities. One lockout. Rep your team with your SmallBall club: Mon–Wed and Thu–Sun series, every day a game. Live series, standings, schedule and squads, and sign-ups never close.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
@@ -66,41 +66,52 @@ details li{margin:0 0 6px}
 table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
 table.st th,table.st td{padding:6px 8px;text-align:right;border-top:1px solid #22345c}table.st th{color:var(--muted);font-weight:700;border-top:0}
 .trial{background:#10301d;border:1px solid #22c55e;border-left:5px solid #22c55e;border-radius:14px;padding:12px 16px;margin:0 0 14px;color:#e6ffe9}.trial b{color:#fff}.trial a{color:#f2b705}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 0 12px;background:var(--bg);scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}.nav a:hover{border-color:var(--gold)}
+.live h3{margin:0 0 6px}.live .ln{font-size:17px;margin:0 0 4px}.live .sub{color:var(--muted);font-size:14px}
+.joinbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#2a0f16;border:1px solid var(--red);border-radius:12px;padding:10px 14px;margin:14px 0 0}.joinbar b{color:#fff}.joinbar .btn{margin:0}
+.sch{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0 0 8px}.sch h4{margin:0 0 4px;font:800 16px/1.2 Barlow,system-ui,sans-serif}.sch .when{color:var(--muted);font-size:13px;margin:0 0 6px}
+.sch ul{list-style:none;margin:0;padding:0;font-size:14px}.sch li{padding:3px 0;border-top:1px dashed #22345c;display:flex;justify-content:space-between;gap:8px}.sch li.me{color:var(--gold);font-weight:700}
+section[id]{scroll-margin-top:56px}
 table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowrap}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
-<p class="kick">Lockout season · team vs team</p>
-<h1>⚾ SmallBall MLB Lockout League</h1>
-<div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">3 games per club a day</span></div>
-
+<p class="kick">SmallBall MLB Lockout League</p>
+<h1>⚾ League Central</h1>
+<div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">Up to 3 games per club a day</span></div>
+<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
 <div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
-<section class="now" id="now">
-  <h3>Pick your team <em id="cd"></em></h3>
-  <ol class="steps">
-    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): every team is a <b>squad of SmallBall owners</b>. Tap <b>Join up</b> on a team below and bring <b>one of your clubs</b>. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
-    <li><b id="od">Opening Day</b>: the first series are drawn from every team with at least one rep. A team joins the rotation the moment it gets its first rep.</li>
-    <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
-  </ol>
-  <a class="btn" href="join/">🤝 Join up with your squad</a> <a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 Or type /league in Discord</a> <a class="btn" style="background:#1d4ed8" href="feedback/">🗣️ Give feedback</a>
+<section class="now live" id="now">
+  <h3 id="live-h">Lockout League <em id="cd"></em></h3>
+  <p class="ln" id="live-ln">Loading the league…</p>
+  <p class="sub" id="live-sub"></p>
   <div class="stats" id="stats"></div>
+  <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play from the next series.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
 </section>
 
-<section id="mine-wrap" hidden><h2>👉 Your games today</h2>
+<section id="today"><div id="mine-wrap" hidden><h2>👉 Your games today</h2>
   <label class="pick">Your club: <select id="pick"></select></label>
-  <div id="mine"></div></section>
-<section id="series-wrap" hidden><h2 id="series-h">This series</h2>
-<p class="hint">⚔️ <b>Play any club on the other squad, once each per day.</b> Every club starts up to <span class="pd">3</span> games a day, so spread them across their squad, and come back tomorrow to do it again. Small squad on the other side? Play the same club more than once: against a 1-club squad, all 3 of your games can be against it.</p><div id="series" class="sgrid"></div></section>
-<section id="stand-wrap" hidden><h2>Standings</h2><div id="stand" class="divs"></div></section>
-<h2>The 30 teams</h2>
+  <div id="mine"></div></div></section>
+<section id="scoreboard"><div id="series-wrap" hidden><h2 id="series-h">This series</h2>
+<p class="hint">⚔️ <b>Play any club on the other squad, once each per day.</b> Every club starts up to <span class="pd">3</span> games a day, so spread them across their squad, and come back tomorrow to do it again. Small squad on the other side? Play the same club more than once: against a 1-club squad, all 3 of your games can be against it.</p><div id="series" class="sgrid"></div><p class="fine" id="offs"></p></div></section>
+<section id="standings"><div id="stand-wrap" hidden><h2>📊 Standings</h2><div id="stand" class="divs"></div></div></section>
+<section id="schedule"><h2>📅 Schedule</h2><p class="fine" style="margin:0 0 10px">Two series a week. Each is drawn 12 hours before it opens (noon ET the day before), so you know your next opponent by lunch. Pick your club under My games to highlight your team.</p><div id="sched" class="sgrid"><p class="fine">Loading…</p></div></section>
+<section id="squads"><h2>🧢 Squads: the 30 teams</h2>
 <p class="fine" id="wait"></p>
-<div id="cities"><p class="fine">Loading the teams…</p></div>
+<div id="cities"><p class="fine">Loading the teams…</p></div></section>
 
-<details open id="rules"><summary>How it works</summary>
+<details open id="rules"><summary>📖 How it works</summary>
+<p style="font-weight:700;margin:10px 0 4px">Joining</p><ol class="steps">
+    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): every team is a <b>squad of SmallBall owners</b>. Tap <b>Join up</b> on a team below and bring <b>one of your clubs</b>. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
+    <li><b id="od">Opening Day</b>: the first series were drawn from every team with at least one rep. A team joins the rotation at the next draw once it has its first rep. Sign-ups never close.</li>
+    <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
+  </ol>
+<p style="font-weight:700;margin:12px 0 4px">Playing</p>
 <ul>
   <li><b>Teams.</b> Each big-league team is repped by a crew of SmallBall owners. An owner can rep up to 3 teams, with a different club on each (games between one owner's own clubs don't count). The first rep is the team's captain 🧢. Up to <span id="cap">8</span> reps per city.</li>
   <li><b>Any stars.</b> A club of any star level can rep a team. Part of building a strong team is helping your teammates: share lineups, scout the other side, cover each other's matchups.</li>
-  <li><b>Series.</b> Two a week, like the big leagues: <b>Monday to Wednesday</b> (3 games) and <b>Thursday to Sunday</b> (4 games). Each opens at 12:00 PM ET, and each day (noon to noon ET) is one game. Opening Day is Thursday Dec 17, a full Thursday-to-Sunday series.</li>
+  <li><b>Series.</b> Two a week, like the big leagues: <b>Monday to Wednesday</b> (3 games) and <b>Thursday to Sunday</b> (4 games). Each opens at 12:00 AM ET (midnight), and each day (midnight to midnight ET) is one game, so you can play any time of day. Opening Day is Thursday Dec 17, a full Thursday-to-Sunday series.</li>
   <li><b>Your games are the ones you start.</b> Each rep's club counts its first 3 BigLeague games it <b>starts</b> each day against the other team's clubs, once per opposing club (against a small squad you can play the same club more than once: 3 times vs a 1-club squad, twice each vs a 2-club squad). Getting challenged never uses up your games, so nobody can burn your day before you wake up. Exhibitions don't count.</li>
   <li><b>Winning a day.</b> Each team's score is the win % of the games its own clubs started, with one free win and one free loss to start, so a lone 1-0 (.667) doesn't beat a 5-1 (.750). A team that started games beats one that started none. Ties go to more games started, then run difference, then the last game. A day with no games is a rainout.</li>
   <li><b>Fair for small and big teams.</b> Win %, not total wins, so a 2-rep team can beat an 8-rep team.</li>
@@ -118,7 +129,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <script>
 (function () {
   'use strict';
-  var OPEN = Date.parse('2026-12-17T17:00:00Z');
+  var OPEN = Date.parse('2026-12-17T05:00:00Z');
   var CITIES = [['Baltimore','J','East'],['Boston','J','East'],['The Bronx','J','East'],['Tampa Bay','J','East'],['Toronto','J','East'],
     ['Chicago South Side','J','Central'],['Cleveland','J','Central'],['Detroit','J','Central'],['Kansas City','J','Central'],['Twin Cities','J','Central'],
     ['Anaheim','J','West'],['Arlington','J','West'],['Houston','J','West'],['Sacramento','J','West'],['Seattle','J','West'],
@@ -142,7 +153,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   }
   function tick() {
     var ms = OPEN - Date.now();
-    if (ms <= 0) { $('cd').textContent = 'the season is on'; return; }
+    if (ms <= 0) { $('cd').textContent = ''; return; }
     var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
     $('cd').textContent = 'Opening Day in ' + (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
   }
@@ -227,16 +238,70 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var S = D.standings; if (!S || !(D.series || []).length && !(D.past || []).length) return;
     $('stand-wrap').hidden = false;
     var html = '';
-    ['J', 'S'].forEach(function (k) { ['East', 'Central', 'West'].forEach(function (dv) {
-      var L = CITIES.filter(function (c) { return c[1] === k && c[2] === dv; }).map(function (c) { var x = S[c[0]] || { w: 0, l: 0 }; return { c: c[0], w: x.w, l: x.l, sw: x.sw || 0, sl: x.sl || 0, rd: x.rd || 0 }; })
+    // 🧩 temporary divisions (only teams with reps) until the league fills out
+    var groups = [];
+    if (D.tempDivs) { var seen = {}; (D.cities || []).forEach(function (c) { if (c.tdiv && !seen[c.tdiv]) { seen[c.tdiv] = 1; groups.push({ k: c.circuit, t: c.tdiv, f: function (x) { return (D.cities.filter(function (y) { return y.city === x[0]; })[0] || {}).tdiv === c.tdiv; } }); } }); }
+    else ['J', 'S'].forEach(function (k) { ['East', 'Central', 'West'].forEach(function (dv) { groups.push({ k: k, t: CIRC[k] + ' ' + dv, f: function (x) { return x[1] === k && x[2] === dv; } }); }); });
+    groups.forEach(function (G) { var k = G.k, dv = G.t;
+      var L = CITIES.filter(G.f).map(function (c) { var x = S[c[0]] || { w: 0, l: 0 }; return { c: c[0], w: x.w, l: x.l, sw: x.sw || 0, sl: x.sl || 0, rd: x.rd || 0 }; })
         .sort(function (a, b) { return (b.w - b.l) - (a.w - a.l) || b.rd - a.rd; });
       var top = L[0], gb = function (x) { var g = ((top.w - x.w) + (x.l - top.l)) / 2; return g ? g.toFixed(1).replace('.0', '') : '–'; };
-      html += '<div><h4 style="margin:12px 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase">' + CIRC[k] + ' ' + dv + '</h4><table class="st"><tr><th>Team</th><th>W</th><th>L</th><th>GB</th><th>Series</th></tr>' +
+      html += '<div><h4 style="margin:12px 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase">' + esc(dv) + (D.tempDivs ? ' <span style="text-transform:none;letter-spacing:0">· for now</span>' : '') + '</h4><table class="st"><tr><th>Team</th><th>W</th><th>L</th><th>GB</th><th>Series</th></tr>' +
         L.map(function (x) { var t = TEAMS[x.c]; return '<tr><td>' + badge(x.c) + ' ' + esc(t ? nick(t[0]) : x.c) + '</td><td>' + x.w + '</td><td>' + x.l + '</td><td>' + gb(x) + '</td><td>' + x.sw + '-' + x.sl + '</td></tr>'; }).join('') + '</table></div>';
-    }); });
-    $('stand').innerHTML = html;
+    });
+    $('stand').innerHTML = (D.tempDivs ? '<p class="hint" style="grid-column:1/-1">🧩 ' + esc(D.tdivNote || 'Temporary divisions until the league fills out.') + '</p>' : '') + html;
   }
-  function paint(D) { draw(D); if (!D) return; $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); }
+  // 📍 League Central (Slip, Dec 17: "Where does the lock out league live while it's going? And still allow for more signups? We need a league central page")
+  function liveCard(D) {
+    var now = Date.now(), cur = (D.series || []).filter(function (s) { return s.status === 'open'; }), nx = (D.next || []).filter(function (t) { return t > now; });
+    var nextOpen = nx[0], nextDraw = nextOpen ? nextOpen - 12 * 36e5 : 0, drawnNext = (D.series || []).some(function (s) { return s.status === 'drawn'; });
+    if (cur.length) {
+      var s = cur[0], di = dayIdx(s), nd = nDays(s), ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity);
+      $('live-h').innerHTML = '🔴 Series ' + (s.w + 1) + ' is live <em id="cd"></em>';
+      $('live-ln').innerHTML = '<b>Game ' + (di + 1) + ' of ' + nd + '</b> · today\'s game ends <b>' + esc(etWhen(ends)) + '</b>. ' + cur.length + ' series on.';
+      $('live-sub').textContent = 'Series ends ' + etWhen(s.end) + '. Next series opens ' + (nextOpen ? etWhen(nextOpen) : 'soon') + '.';
+    } else if (drawnNext) {
+      var d0 = (D.series || []).filter(function (s) { return s.status === 'drawn'; })[0];
+      $('live-h').innerHTML = '📣 Series ' + (d0.w + 1) + ' is drawn <em id="cd"></em>';
+      $('live-ln').innerHTML = 'It opens <b>' + esc(etWhen(d0.start)) + '</b>. Pick your club below to see who you play.';
+      $('live-sub').textContent = '';
+    } else {
+      $('live-h').innerHTML = '⏸ Between series <em id="cd"></em>';
+      $('live-ln').innerHTML = nextOpen ? 'Next series opens <b>' + esc(etWhen(nextOpen)) + '</b> (drawn ' + esc(etWhen(nextDraw)) + ').' : 'The next series is on the way.';
+      $('live-sub').textContent = '';
+    }
+    tick();
+    // when does a new sign-up play?
+    var playFrom = drawnNext || cur.length ? (D.next || []).filter(function (t) { return t > now && !(D.series || []).some(function (s) { return s.status === 'drawn' && s.start === t; }); })[0] : nextOpen;
+    $('join-when').textContent = playFrom ? 'Join any time. Sign up now and you play from the series that opens ' + etWhen(playFrom) + ' (it\'s drawn 12 hours before).' : 'Join any time: you play from the next series.';
+  }
+  function schedule(D) {
+    var now = Date.now(), my = ME && teamOf(D, ME), myCity = my && my.c.city, html = '';
+    var byW = {}; (D.series || []).forEach(function (s) { (byW[s.w] = byW[s.w] || []).push(s); });
+    var past = {}; (D.past || []).forEach(function (s) { (past[s.w] = past[s.w] || []).push(s); });
+    var lst = function (L, fin) { return '<ul>' + L.map(function (s) { var A = nm(D, s.away), H = nm(D, s.home), me = myCity && (s.home === myCity || s.away === myCity);
+      var hw = fin ? s.hw : 0, aw = fin ? s.aw : 0; if (!fin) (s.days || []).forEach(function (d) { if (d.done && d.w === 'h') hw++; if (d.done && d.w === 'a') aw++; });
+      return '<li' + (me ? ' class="me"' : '') + '><span>' + badge(s.away) + ' ' + esc(nick(A.team)) + ' @ ' + badge(s.home) + ' ' + esc(nick(H.team)) + '</span><span>' + (fin || s.status !== 'drawn' ? aw + '–' + hw + (s.status === 'final' || fin ? ' F' : '') : '') + '</span></li>'; }).join('') + '</ul>'; };
+    Object.keys(past).map(Number).sort(function (a, b) { return b - a; }).slice(0, 4).reverse().forEach(function (w) { html += '<div class="sch"><h4>Series ' + (w + 1) + ' · final</h4>' + lst(past[w], true) + '</div>'; });
+    Object.keys(byW).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) { var L = byW[w], s0 = L[0];
+      var tag = s0.status === 'open' ? '🔴 live' : s0.status === 'drawn' ? 'drawn · opens soon' : 'final';
+      var playing = {}; L.forEach(function (s) { playing[s.home] = playing[s.away] = 1; });
+      var off = (D.cities || []).filter(function (c) { return c.n && !playing[c.city]; }).map(function (c) { return nick(c.team); });
+      html += '<div class="sch"><h4>Series ' + (w + 1) + ' · ' + tag + '</h4><div class="when">' + esc(etWhen(s0.start)) + ' to ' + esc(etWhen(s0.end)) + ' · ' + nDays(s0) + ' games</div>' + lst(L, false) + (off.length ? '<div class="when" style="margin:6px 0 0">Off this series: ' + esc(off.join(', ')) + '</div>' : '') + '</div>'; });
+    var known = Object.keys(byW).map(function (w) { return byW[w][0].start; });
+    (D.next || []).filter(function (t) { return t > now && known.indexOf(t) < 0; }).slice(0, 3).forEach(function (t) {
+      var nx = (D.next || []).filter(function (x) { return x > t; })[0], n = nx ? Math.round((nx - t) / DAY) : 0;
+      html += '<div class="sch"><h4>' + (new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) === 'Mon' ? 'Mon–Wed' : 'Thu–Sun') + ' series</h4><div class="when">Opens ' + esc(etWhen(t)) + (n ? ' · ' + n + ' games' : '') + '</div><ul><li><span>Drawn ' + esc(etWhen(t - 12 * 36e5)) + '</span><span>TBD</span></li></ul></div>'; });
+    $('sched').innerHTML = html || '<p class="fine">The schedule fills in at the first draw.</p>';
+  }
+  function offs(D) {
+    var cur = (D.series || []).filter(function (s) { return s.status === 'open'; }); if (!cur.length) cur = (D.series || []).filter(function (s) { return s.status === 'drawn'; });
+    var playing = {}; cur.forEach(function (s) { playing[s.home] = playing[s.away] = 1; });
+    var off = (D.cities || []).filter(function (c) { return c.n && !playing[c.city]; });
+    $('offs').textContent = cur.length && off.length ? 'Off this series (odd number of teams, it rotates): ' + off.map(function (c) { return c.team; }).join(', ') + '.' : '';
+  }
+  function navFix() { [['today', 'mine-wrap'], ['scoreboard', 'series-wrap'], ['standings', 'stand-wrap']].forEach(function (x) { var a = document.querySelector('#nav a[href="#' + x[0] + '"]'); if (a) a.hidden = $(x[1]).hidden; }); }
+  function paint(D) { draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); navFix(); }
   draw(null);
   fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { });
 })();
