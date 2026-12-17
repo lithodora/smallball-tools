@@ -80,7 +80,7 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, records, glossary, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
@@ -512,6 +512,74 @@ async function names() {
   NAMES = { list, byId: Object.fromEntries(list.map((r) => [r[0], r])) }; return NAMES;
 }
 
+// ---------- 🧪 Advanced search (Slip, Dec 16: "Small ballers are gonna get in the weeds … give them an advanced option") ----------
+// Pick a stat, split it one way, filter, sort. Every number comes from explore.json, so it follows the switches at the top
+// (season, which games, league, club stars). Each stat lives in one table of that file: bat (park | batter hand |
+// pitcher hand | star), team (park | star | home) or fld (position | star); the splits and filters on offer follow that.
+const POS_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+const POS_NAME = { P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base", "3B": "Third base", SS: "Shortstop", LF: "Left field", CF: "Center field", RF: "Right field" };
+// [key, label, source, value(z), fmt, higher is "more" note, sample(z) -> [n, unit]]
+const ADV_STATS = [
+  ["Batting", [
+    ["avg", "Batting average (AVG)", "bat", (z) => z.avg, fmt3], ["obp", "On-base % (OBP)", "bat", (z) => z.obp, fmt3], ["slg", "Slugging (SLG)", "bat", (z) => z.slg, fmt3], ["ops", "OPS", "bat", (z) => z.ops, fmt3],
+    ["iso", "Isolated power (ISO)", "bat", (z) => (z.slg != null ? z.slg - z.avg : null), fmt3], ["hr100", "Home runs per 100 at-bats", "bat", (z) => z.hr100, n1],
+    ["b3_100", "Triples per 100 at-bats", "bat", (z) => (z.ab ? 100 * z.b3 / z.ab : null), n1], ["b2_100", "Doubles per 100 at-bats", "bat", (z) => (z.ab ? 100 * z.b2 / z.ab : null), n1],
+    ["bbp", "Walk rate (BB%)", "bat", (z) => z.bbp, pct], ["kp", "Strikeout rate (K%)", "bat", (z) => z.kp, pct]]],
+  ["Games", [
+    ["rpg", "Runs a game (both clubs)", "team", (z) => z.both, n1], ["hrpg", "Home runs a game (both clubs)", "team", (z) => z.hrpg, n1], ["homeW", "Home clubs' win %", "team", (z) => z.homeW, pct]]],
+  ["Fielding", [
+    ["epg", "Errors a game", "fld", (z) => z.epg, fmt2], ["e100", "Errors per 100 chances", "fld", (z) => z.e100, n1], ["fpct", "Fielding % (FLD%)", "fld", (z) => z.fpct, fmt3],
+    ["popg", "Putouts a game", "fld", (z) => z.popg, n1], ["apg", "Assists a game", "fld", (z) => z.apg, n1], ["dppg", "Double plays a game", "fld", (z) => z.dppg, fmt2]]],
+];
+const ADV = Object.fromEntries(ADV_STATS.flatMap(([, l]) => l.map((s) => [s[0], s])));
+const SPLITS = { bat: [["none", "Nothing (one number)"], ["park", "Park"], ["L", "Batter's hand"], ["oL", "Pitcher's hand"], ["s", "Club star rating"]], team: [["none", "Nothing (one number)"], ["park", "Park"], ["s", "Club star rating"]], fld: [["pos", "Position"], ["s", "Club star rating"], ["none", "Nothing (one number)"]] };
+function fldSum(f) {
+  const z = { g: 0, po: 0, a: 0, e: 0, dp: 0 };
+  for (const [key, c] of Object.entries(X.fld || {})) {
+    const [pos, s, fl] = key.split("|"); if (!ok(+fl)) continue;
+    if ((f.pos && pos !== f.pos) || (f.s != null && !f.s.includes(+s)) || (f.s == null && !inTier(+s, tier))) continue;
+    z.g += c[0]; z.po += c[1]; z.a += c[2]; z.e += c[3]; z.dp += c[4];
+  }
+  const ch = z.po + z.a + z.e;
+  return Object.assign(z, { ch, epg: z.g ? z.e / z.g : null, e100: ch ? 100 * z.e / ch : null, fpct: ch ? (z.po + z.a) / ch : null, popg: z.g ? z.po / z.g : null, apg: z.g ? z.a / z.g : null, dppg: z.g ? z.dp / z.g : null });
+}
+const advSum = (src, f) => (src === "bat" ? batSum(f) : src === "team" ? teamSum(f) : fldSum(f));
+const advN = (src, z) => (src === "bat" ? [z.pa, "plate appearances", 500] : src === "team" ? [z.g / 2, "games", 30] : [z.ch, "chances", 200]);
+function advanced(qs) {
+  const P = new URLSearchParams(qs || ""), st = ADV[P.get("stat")] || ADV.ops, src = st[2];
+  const by = SPLITS[src].some((x) => x[0] === P.get("by")) ? P.get("by") : SPLITS[src][1] ? SPLITS[src][src === "fld" ? 0 : 1][0] : "none";
+  const fpk = P.get("pk") ? +P.get("pk") : null, fL = P.get("L") !== null && P.get("L") !== "" ? +P.get("L") : null, foL = P.get("oL") !== null && P.get("oL") !== "" ? +P.get("oL") : null;
+  const fpos = P.get("pos") || "", fs = P.get("s") ? P.get("s").split(",").map(Number) : null, sort = P.get("sort") || "high";
+  const base = Object.assign({}, src !== "fld" && fpk != null ? { pk: fpk } : {}, src === "bat" && fL != null ? { L: fL } : {}, src === "bat" && foL != null ? { oL: foL } : {}, src === "fld" && fpos ? { pos: fpos } : {}, fs ? { s: fs } : {});
+  const buckets = by === "park" ? parkIds().map((p) => [park(p), { pk: p }, "#/park/" + p]) : by === "L" ? [["Left-handed batters", { L: 1 }], ["Right-handed batters", { L: 0 }]] : by === "oL" ? [["vs left-handed pitchers", { oL: 1 }], ["vs right-handed pitchers", { oL: 0 }]]
+    : by === "s" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => [s + "★ clubs", { s: [s] }]) : by === "pos" ? POS_ORDER.map((p) => [POS_NAME[p] + " (" + p + ")", { pos: p }]) : [["Everything that matches", {}]];
+  let rows = buckets.map(([l, f, href]) => { const z = advSum(src, Object.assign({}, base, f)), v = st[3](z), [n, unit, small] = advN(src, z); return { l, href, v, n, unit, small: n < small }; }).filter((r) => r.n > 0 && r.v != null && isFinite(r.v));
+  if (by !== "none" && sort !== "list") rows.sort((a, b) => (sort === "low" ? a.v - b.v : b.v - a.v));
+  const all = advSum(src, base), allV = st[3](all), [allN, allU] = advN(src, all), mx = Math.max(...rows.map((r) => Math.abs(r.v))) || 1;
+  const sel = (name, opts, val) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${esc(String(v))}"${String(v) === String(val ?? "") ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  const desc = [src === "bat" && fL != null ? (fL ? "left-handed batters" : "right-handed batters") : "", src === "bat" && foL != null ? (foL ? "vs left-handed pitchers" : "vs right-handed pitchers") : "", src !== "fld" && fpk != null ? "at " + park(fpk) : "", src === "fld" && fpos ? POS_NAME[fpos] : "", fs ? fs.join(", ") + "★ clubs" : ""].filter(Boolean).join(" · ");
+  view.innerHTML = `<section class="hero"><div><h1>🧪 Advanced search</h1><p class="sub">Pick a stat, how to split it, and filters. Uses the switches at the top too (${esc(S.n === "all" ? "All time" : S.name)} · ${esc(modeLabel())} · ${esc(tierLabel())}). The link in your address bar saves this search, so you can share it.</p></div></section>
+  <form class="card advf" id="advf">
+    <label><span>Stat</span><select name="stat">${ADV_STATS.map(([g, l]) => `<optgroup label="${g}">${l.map((s) => `<option value="${s[0]}"${s === st ? " selected" : ""}>${esc(s[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
+    <label><span>Split by</span>${sel("by", SPLITS[src], by)}</label>
+    ${src !== "fld" ? `<label><span>Park</span>${sel("pk", [["", "Every park"]].concat(parkIds().map((p) => [p, park(p)])), fpk)}</label>` : `<label><span>Position</span>${sel("pos", [["", "Every position"]].concat(POS_ORDER.map((p) => [p, POS_NAME[p]])), fpos)}</label>`}
+    ${src === "bat" ? `<label><span>Batter</span>${sel("L", [["", "Lefties and righties"], [1, "Left-handed"], [0, "Right-handed"]], fL)}</label><label><span>Pitcher</span>${sel("oL", [["", "Either hand"], [1, "Left-handed"], [0, "Right-handed"]], foL)}</label>` : ""}
+    <label><span>Club stars</span>${sel("s", [["", "Use the switch at the top"]].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => [s, s + "★ only"])).concat([["1,2,3,4", "1–4★"], ["5,6,7", "5–7★"], ["8,9,10", "8★ and up"]]), fs ? fs.join(",") : "")}</label>
+    <label><span>Order</span>${sel("sort", [["high", "Highest first"], ["low", "Lowest first"], ["list", "Natural order"]], sort)}</label>
+  </form>
+  <div class="ans"><h2>${esc(st[1])}${by !== "none" ? " by " + esc((SPLITS[src].find((x) => x[0] === by) || [])[1] || "").toLowerCase() : ""}</h2>
+  <p class="sub">${desc ? esc(desc) + " · " : ""}All together: <b>${st[4](allV)}</b> · sample ${n0(allN)} ${allU}${src === "fld" ? ` · "a game" = per club per game at that position` : src === "team" ? " · per game = both clubs together" : ""}</p>
+  ${rows.length ? `<div class="cmp">${rows.map((r, i) => `<span>${r.href ? `<a href="${r.href}">${esc(r.l)}</a>` : esc(r.l)}</span><div class="bar${i === 0 && by !== "none" ? " me" : ""}" data-n="${n0(r.n)} ${r.unit === "plate appearances" ? "PA" : r.unit === "games" ? "G" : "ch"}" style="width:${(100 * Math.abs(r.v) / mx).toFixed(1)}%"></div><b>${st[4](r.v)}${r.small ? " ⚠" : ""}</b>`).join("")}</div>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th class="l">${by === "none" ? "" : esc((SPLITS[src].find((x) => x[0] === by) || [])[1] || "")}</th><th>${esc(st[1])}</th><th>Sample</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="l">${r.href ? `<a href="${r.href}">${esc(r.l)}</a>` : esc(r.l)}</td><td>${st[4](r.v)}</td><td class="${r.small ? "muted" : ""}">${n0(r.n)} ${r.unit}${r.small ? " ⚠ small" : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sub">Nothing matches those filters yet.</p>`}
+  <p class="sub">⚠ = small sample (under ${src === "bat" ? "500 plate appearances" : src === "team" ? "30 games" : "200 chances"}): treat as loose.</p></div>`;
+  $("#advf").addEventListener("change", (e) => {
+    const fd = new FormData($("#advf")), out = new URLSearchParams();
+    for (const [k, v] of fd) if (v !== "") out.set(k, v);
+    if (e.target.name === "stat") { const ns = ADV[out.get("stat")]; if (ns && ns[2] !== src) { ["by", "pk", "L", "oL", "pos"].forEach((k) => out.delete(k)); } }
+    location.hash = "#/adv/" + out.toString();
+  });
+}
+
 // ---------- the question box ----------
 // 🔎 stats the search box knows by name (Slip, Dec 16: "I asked walks per park and nothing came up"). Counting stats
 // show per game (both clubs) plus a rate; rate stats show the rate. [key, words, name, per-game?, rate name, rate fn, fmt]
@@ -526,6 +594,8 @@ const MET = [
   ["slg", /\bslg\b|slugging/, "Slugging (SLG)", 0, "", (b) => b.slg, fmt3],
   ["avg", /batting average|\bavg\b|\bbatting avg\b/, "Batting average (AVG)", 0, "", (b) => b.avg, fmt3],
 ];
+// fielding words → the Advanced search's fielding stats, split by position (fielding has no park in the data)
+const FLD_MET = [[/\bfielding\b|\bfld\b/, "fpct"], [/\berrors?\b|\bboot|\bmuffs?\b/, "epg"], [/double plays?|\bdps?\b|twin killings?/, "dppg"], [/putouts?/, "popg"], [/\bassists?\b/, "apg"]];
 const metOf = (s) => MET.find((m) => m[1].test(s));
 const metVal = (m, b, t) => (m[3] ? (t.g ? b[m[0]] / (t.g / 2) : null) : m[5](b));
 const PARK_WORDS = () => Object.entries(PARKS).map(([id, n]) => [+id, n.toLowerCase().replace(/[^a-z ]/g, "")]);
@@ -548,6 +618,7 @@ export function parse(q) {
   else if (/\b(runs?|scor)/.test(s)) f.ask = "runs";
   if (/\b(best|worst|which|rank|most|fewest)\b.*\bparks?\b|\bparks?\b.*\b(best|worst|most)\b/.test(s)) f.rank = /home run|homer|\bhr\b|dinger/.test(s) ? "hr" : /lefty|lefties/.test(s) ? "lefty" : "runs";
   if (/home run|homer|\bhr\b|dinger/.test(s) && !f.ask) f.ask = "hr";
+  const fm = FLD_MET.find((x) => x[0].test(s)); if (fm) { f.fld = fm[1]; f.any = true; return f; }
   const mt = !/home run|homer|\bhr\b|dinger/.test(s) && !(f.ask === "runs" && /\baverage\b/.test(s)) && metOf(s);
   if (mt) { f.m = mt; if (f.ask === "runs" && !/\bruns\b/.test(s)) f.ask = null; if (f.pk == null && /\bparks?\b|\bballparks?\b|\bstadiums?\b|\bwhere\b/.test(s)) { f.rank = "m"; } }
   f.ids = (q.match(/\b\d{3,8}\b/g) || []).map(Number);
@@ -559,7 +630,11 @@ async function answer(q) {
   const f = parse(q), parts = [];
   const filt = (o) => Object.assign({}, f.pk != null ? { pk: f.pk } : {}, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {}, o || {});
   const where = [f.L === 1 ? "Left-handed batters" : f.L === 0 ? "Right-handed batters" : "All batters", f.oL === 1 ? "vs left-handed pitchers" : f.oL === 0 ? "vs right-handed pitchers" : "", f.pk != null ? "at " + park(f.pk) : "", f.s ? "at " + (f.s.length > 1 ? f.s[0] + "–" + f.s[f.s.length - 1] : f.s[0]) + "★" : tier !== "all" ? "at " + tierLabel() : ""].filter(Boolean).join(" ");
-  if (f.rank === "m") {
+  if (f.fld) {
+    const qs = "stat=" + f.fld + "&by=" + (/\b(stars?|tiers?)\b/.test(q.toLowerCase()) && !/position/.test(q.toLowerCase()) ? "s" : "pos") + (f.s ? "&s=" + f.s.join(",") : "");
+    location.replace("#/adv/" + qs); return;
+  }
+    if (f.rank === "m") {
     const m = f.m, rows = parkIds().map((p) => { const t = teamSum(Object.assign({ pk: p }, f.s ? { s: f.s } : {})), b = batSum(Object.assign({ pk: p }, f.L != null ? { L: f.L } : {}, f.oL != null ? { oL: f.oL } : {}, f.s ? { s: f.s } : {})); return { p, t, b, v: metVal(m, b, t), r: m[3] ? m[5](b) : null }; }).filter((r) => r.t.g >= 20 && r.v != null);
     const most = !/\b(fewest|least|lowest|worst)\b/.test(q.toLowerCase()); rows.sort((a, b) => (most ? b.v - a.v : a.v - b.v));
     const mx = Math.max(...rows.map((r) => r.v)) || 1, fm = m[3] ? n1 : m[6], who = f.L === 1 ? "lefty batters" : f.L === 0 ? "righty batters" : "";
@@ -597,7 +672,7 @@ async function answer(q) {
     const hitsC = Object.entries(CLUBS).filter(([t, c]) => f.ids.includes(+t) || String(c[0]).toLowerCase().includes(words) || String((OWN[t] && OWN[t].o) || "").toLowerCase() === words).slice(0, 12);
     if (hitsP.length || hitsC.length) parts.push(`<div class="grid">${hitsP.length ? `<div class="card"><h3>Players</h3><div class="scroll"><table><tbody>${hitsP.map((r) => `<tr><td class="l">${pname(r[0], r[1], r[3])}</td><td class="l">${club(r[2])}</td></tr>`).join("")}</tbody></table></div></div>` : ""}${hitsC.length ? `<div class="card"><h3>Clubs</h3><div class="scroll"><table><tbody>${hitsC.map(([t, c]) => `<tr><td class="l">${club(t)}</td><td class="l who">${esc(c[0])}</td><td>${c[3]}-${c[4]}</td></tr>`).join("")}</tbody></table></div></div>` : ""}</div>`);
   }
-  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "walks", "strikeouts", "triples", "home win %", "walks per park", "best park for…", or a player's name or club ID.</p></div>`);
+  if (!parts.length) parts.push(`<div class="ans"><h2>No answer for that one yet</h2><p class="sub">Try a park (BrickYard, Centennial), lefties or righties, "vs left-handed pitchers", a star tier (9 stars, 5-7 stars), "runs", "home runs", "walks", "strikeouts", "triples", "home win %", "walks per park", "best park for…", or a player's name or club ID. Or build the question yourself in <a href="#/adv/">🧪 Advanced search</a>.</p></div>`);
   view.innerHTML = `<section class="hero"><div><p class="sub">You asked</p><h1>${esc(q)}</h1></div></section>${parts.join("")}`;
 }
 
