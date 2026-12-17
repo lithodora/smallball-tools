@@ -33,6 +33,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .div h4{margin:0 0 6px;font:700 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .city{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .city.on{border-color:#3d5a99}
+.ser a.hq{display:block;margin-top:10px;text-align:center;font-weight:800;font-size:14px;text-decoration:none;background:#15264a;border:1px solid #3d5a99;border-radius:999px;padding:6px 10px;color:var(--ink)}.ser a.hq:hover{border-color:var(--gold)}
 .claim.club{background:#15264a;border:1px solid #3d5a99;color:var(--ink)}.unr{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:2px}
 .claim{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:#fff;background:#c8102e;border-radius:999px;padding:5px 12px;text-decoration:none}.claim.full{background:#15264a;color:#aab5cd}
 .city .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -87,7 +88,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <p class="kick">SmallBall MLB Lockout League</p>
 <h1>⚾ League Central</h1>
 <div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">Up to 3 games per club a day</span></div>
-<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
+<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="series/">🗣 Series HQ</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
 <div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 <section class="now live" id="now">
   <h3 id="live-h">Lockout League <em id="cd"></em></h3>
@@ -223,7 +224,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var td = s.status === 'open' ? (s.days || [])[di] || {} : {}, lead = td.n && !td.done ? td.w : '', ghost = function (k) { return lead === k ? '<span class="ghost1" title="If today ended now">+1</span>' : ''; };
       var who = function (T, ids) { var L = T.reps.filter(function (r) { return !ids || ids.indexOf(String(r.id)) >= 0; }); return '<div class="sq">' + (L.length ? L.map(function (r) { return '<span>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>' + esc(r.id) + '</small>' + (r.stars != null ? ' <i>' + esc(r.stars) + '★</i>' : '') + '</span>'; }).join('') : '<span>no reps</span>') + '</div>'; };
       return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + ghost('a') + '</span></div>' + who(A, s.rost && s.rost.a) +
-        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + ghost('h') + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div>' + (function () { var L = liveOf(s); return L.length ? '<div class="onair"><h4>🔴 ' + L.length + ' playing now</h4><ul>' + L.map(function (g) { return liveLi(D, s, g); }).join('') + '</ul></div>' : ''; })() + '</div>';
+        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + ghost('h') + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div>' + (function () { var L = liveOf(s); return L.length ? '<div class="onair"><h4>🔴 ' + L.length + ' playing now</h4><ul>' + L.map(function (g) { return liveLi(D, s, g); }).join('') + '</ul></div>' : ''; })() + (s.id ? '<a class="hq" href="series/#' + encodeURIComponent(s.id) + '">🗣 Series HQ + chirp board</a>' : '') + '</div>';
     }).join('');
   }
   function mineBox(D) {
@@ -303,7 +304,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var past = {}; (D.past || []).forEach(function (s) { (past[s.w] = past[s.w] || []).push(s); });
     var lst = function (L, fin) { return '<ul>' + L.map(function (s) { var A = nm(D, s.away), H = nm(D, s.home), me = myCity && (s.home === myCity || s.away === myCity);
       var hw = fin ? s.hw : 0, aw = fin ? s.aw : 0; if (!fin) (s.days || []).forEach(function (d) { if (d.done && d.w === 'h') hw++; if (d.done && d.w === 'a') aw++; });
-      return '<li' + (me ? ' class="me"' : '') + '><span>' + badge(s.away) + ' ' + esc(nick(A.team)) + ' @ ' + badge(s.home) + ' ' + esc(nick(H.team)) + '</span><span>' + (fin || s.status !== 'drawn' ? aw + '–' + hw + (s.status === 'final' || fin ? ' F' : '') : '') + '</span></li>'; }).join('') + '</ul>'; };
+      return '<li' + (me ? ' class="me"' : '') + '><span>' + badge(s.away) + ' ' + esc(nick(A.team)) + ' @ ' + badge(s.home) + ' ' + esc(nick(H.team)) + '</span><span>' + (fin || s.status !== 'drawn' ? aw + '–' + hw + (s.status === 'final' || fin ? ' F' : '') : '') + (s.id ? ' <a href="series/#' + encodeURIComponent(s.id) + '" title="Series HQ">🗣</a>' : '') + '</span></li>'; }).join('') + '</ul>'; };
     Object.keys(past).map(Number).sort(function (a, b) { return b - a; }).slice(0, 4).reverse().forEach(function (w) { html += '<div class="sch"><h4>Series ' + (w + 1) + ' · final</h4>' + lst(past[w], true) + '</div>'; });
     Object.keys(byW).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) { var L = byW[w], s0 = L[0];
       var tag = s0.status === 'open' ? '🔴 live' : s0.status === 'drawn' ? 'drawn · opens soon' : 'final';
