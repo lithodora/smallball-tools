@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 17, 2026 (Club Kit 1.238.0)
 - 📺 **Lockout League games on the Community Channel** (Club Kit 1.238.0): a live league game cuts in on the channel (unless a viewer picked the game on now) with a ⚾ Breaking In card in both teams' colors; the scoreboard shows each side's city and team badge, tinted to the home team; league games lead the driver's 🚌 Pick a game list.
 
 ## December 17, 2026 (website: SB Alerts League Center)

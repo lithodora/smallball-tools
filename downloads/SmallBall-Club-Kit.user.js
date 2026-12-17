@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.237.1
+// @version      1.238.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.237.1";   // filled in by the build
+  const KIT_VERSION = "1.238.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3946,6 +3946,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.238.0", d: "Dec 17", k: "big", t: "⚾ LOCKOUT LEAGUE ON THE CHANNEL", items: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it with a ⚾ Breaking In card in both teams' colors (unless the game on now is one a viewer picked; that one plays out first). The scoreboard shows each side's city and team badge and takes on the home team's colors, and the driver's 🚌 Pick a game list puts ⚾ Lockout League games at the top."], mob: ["📺 <b>Catch live Lockout League games on the Community Channel!</b> When a league game starts, the channel cuts in to it, and the bar under the game shows each side's city and team badge."] },
     { v: "1.237.1", d: "Dec 17", k: "fix", items: ["⚾ <b>Lockout League days now run midnight to midnight ET</b>, so you can play first thing in the morning. The 🏟 Leagues tab says when new games start."] },
     { v: "1.237.0", d: "Dec 17", k: "fix", items: ["🔇 <b>One mute for the game:</b> SmallBall's own Sound button on the trainer and the kit's 🔊 Sound buttons (under the field, in the SmallCast toolbar, and ⚙ Settings → 🔊 SmallBall Audio) are now the same switch. A Mute clicked on the trainer used to keep games silent while the kit's button still said 🔊 Sound; now it says 🔇 Muted, and one click brings the sound back.", "🎺 <b>The game's sound starts by itself</b> when your browser allows it, with Original sound too (it used to wait for your first click), so you hear the national anthem before Pro League games. Firefox waits for a click on a new page unless you allow sound for play.smallball.com: click the padlock in the address bar → Autoplay → Allow Audio and Video."], mob: [] },
     { v: "1.236.3", d: "Dec 16", k: "fix", items: ["🧢 The skins Gallery puts the <b>most used</b> skins first now. ⭐ Featured is gone: with 🔀 Rotate, every skin gets its turn."] },
@@ -13470,6 +13471,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // .sb-time (▲1), .sb-bso dots, .sb-line table (every half inning so far), .sb-msg (now batting, last pitch, mph), #diamond.
   function chSbPaint() {
     const el = document.getElementById("sbx-chpage"), box = el && el.querySelector("[data-sb]"); if (!box) return;
+    const LG = lgPaintOf(chNow());   // ⚾ a Lockout League game: city badges on the board, home team's colours
+    { const T = LG && LG_T[LG.h], k = T ? T.join() : ""; if (T) lgCss();
+      if (el.dataset.lg !== k) { el.dataset.lg = k; el.classList.toggle("lgx", !!T); if (T) { el.style.setProperty("--lg1", T[1]); el.style.setProperty("--lg3", T[3]); } } }
     let d = null; try { d = el.querySelector("[data-v] iframe")?.contentDocument; } catch (_) {}
     const sb = d && d.querySelector('.stage-wrap .sb[aria-label="Scoreboard"], .stage-wrap .sb'), t = sb && sb.querySelector(".sb-line table");
     const tr = t ? t.querySelectorAll("tr") : [];
@@ -13484,13 +13488,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (F && !flMine(F)) F = null;
     let Pt = null; try { Pt = on("pitchln") ? JSON.parse(d.documentElement.dataset.sbxPitch || "null") : null; } catch (_) {}
     const mphW = mph && Pt ? mph.replace(/\s*·\s*fastest.*$/i, "") + " · " + ptWords(Pt) : mph;
-    const sig = [t.innerHTML, time, dia, bso, now, last, mphW, n.away, n.home, n.id, F && F.seq].join("|");
+    const sig = [t.innerHTML, time, dia, bso, now, last, mphW, n.away, n.home, n.id, F && F.seq, LG && LG.a].join("|");
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = false;
     const head = [...tr[0].children].slice(1).map((c) => '<th class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</th>").join("");
-    const row = (r, nm, bat) => "<tr><th title=\"" + esc(nm) + "\">" + (bat ? "<em>▶</em>" : "") + esc(nm) + "</th>" + [...r.querySelectorAll("td")].map((c) => '<td class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</td>").join("") + "</tr>";
+    const row = (r, nm, bat, cy) => "<tr><th title=\"" + esc(nm) + (cy ? " · " + esc(cy) : "") + "\">" + (bat ? "<em>▶</em>" : "") + (cy ? lgBadge(cy) : "") + esc(nm) + (cy ? '<small class="lgc">' + esc(cy) + "</small>" : "") + "</th>" + [...r.querySelectorAll("td")].map((c) => '<td class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</td>").join("") + "</tr>";
     const ord = (k) => k + (k % 100 >= 11 && k % 100 <= 13 ? "TH" : ["TH", "ST", "ND", "RD"][k % 10] || "TH");
     const dots = (lbl, L) => "<span>" + lbl + (L || []).map((c) => '<i class="' + esc(c) + '"></i>').join("") + "</span>";
-    box.innerHTML = '<div class="sb-ls"><table><thead><tr><th></th>' + head + "</tr></thead><tbody>" + row(tr[1], n.away || tx(tr[1].querySelector("th")), inn && top) + row(tr[2], n.home || tx(tr[2].querySelector("th")), inn && !top) + "</tbody></table></div>" +
+    box.innerHTML = '<div class="sb-ls"><table><thead><tr><th></th>' + head + "</tr></thead><tbody>" + row(tr[1], n.away || tx(tr[1].querySelector("th")), inn && top, LG && LG.a) + row(tr[2], n.home || tx(tr[2].querySelector("th")), inn && !top, LG && LG.h) + "</tbody></table></div>" +
       '<div class="sb-mid"><div class="sb-inn">' + (inn ? (top ? "▲" : "▼") + " " + inn + "<small>" + (top ? "TOP " : "BOT ") + ord(inn) + "</small>" : esc(time || "—")) + "</div>" +
       '<div class="sb-dia" aria-label="Bases">' + [0, 1, 2].map((k) => '<b class="' + (dia[k] ? "on" : "") + '"></b>').join("") + "</div>" +
       '<div class="sb-bso">' + dots("B", bso[0]) + dots("S", bso[1]) + dots("O", bso[2]) + "</div></div>" +
@@ -13722,6 +13726,71 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       s.classList.toggle("back", !CH.tw); s.textContent = CH.tw ? "🔴 We're going LIVE on Twitch" : "Thanks for watching! Back to the Community Channel";
     });
   }
+  // ⚾ Lockout League on the channel (Slip, Dec 17: "default to showing SBMLB games when they pop up… make sure to have the
+  // scoreboard show which MLB team they rep and maybe even switch some colors up to the home team"; "Unless it's a user
+  // picked game… the SBMLB games should always cut in", with a breakaway intro). A live league game outranks every other
+  // auto pick and cuts in over any game the channel picked by itself; a game a viewer picked (⏭ driver/skip picks, 🗳 the
+  // fans' pick) plays out first. Found two ways: SmallBall's live list matched against the open series' rosters (seconds),
+  // and League Central's own "playing now" list (league.json days[].live). The channel is a show, so it says the city and
+  // shows our own letter badge in team colours, never a team name or logo (same rule as SBSN broadcasts).
+  const LG_T = {"Baltimore": ["BAL", "#DF4601", "#FFFFFF", "#000000"], "Boston": ["BOS", "#0C2340", "#FFFFFF", "#BD3039"], "The Bronx": ["NYY", "#0C2340", "#FFFFFF", "#C4CED3"], "Tampa Bay": ["TB", "#092C5C", "#8FBCE6", "#F5D130"], "Toronto": ["TOR", "#134A8E", "#FFFFFF", "#E8291C"], "Chicago South Side": ["CWS", "#27251F", "#FFFFFF", "#C4CED4"], "Cleveland": ["CLE", "#00385D", "#FFFFFF", "#E50022"], "Detroit": ["DET", "#0C2340", "#FFFFFF", "#FA4616"], "Kansas City": ["KC", "#004687", "#FFFFFF", "#BD9B60"], "Twin Cities": ["MIN", "#002B5C", "#FFFFFF", "#D31145"], "Anaheim": ["LAA", "#BA0021", "#FFFFFF", "#003263"], "Arlington": ["TEX", "#003278", "#FFFFFF", "#C0111F"], "Houston": ["HOU", "#002D62", "#FFFFFF", "#EB6E1F"], "Sacramento": ["ATH", "#003831", "#EFB21E", "#EFB21E"], "Seattle": ["SEA", "#0C2C56", "#FFFFFF", "#005C5C"], "Atlanta": ["ATL", "#13274F", "#FFFFFF", "#CE1141"], "Miami": ["MIA", "#000000", "#00A3E0", "#EF3340"], "Philadelphia": ["PHI", "#E81828", "#FFFFFF", "#002D72"], "Queens": ["NYM", "#002D72", "#FFFFFF", "#FF5910"], "Washington": ["WSH", "#AB0003", "#FFFFFF", "#14225A"], "Chicago North Side": ["CHC", "#0E3386", "#FFFFFF", "#CC3433"], "Cincinnati": ["CIN", "#C6011F", "#FFFFFF", "#000000"], "Milwaukee": ["MIL", "#12284B", "#FFC52F", "#FFC52F"], "Pittsburgh": ["PIT", "#27251F", "#FDB827", "#FDB827"], "St. Louis": ["STL", "#C41E3A", "#FFFFFF", "#0C2340"], "Denver": ["COL", "#33006F", "#FFFFFF", "#C4CED4"], "Los Angeles": ["LAD", "#005A9C", "#FFFFFF", "#EF3E42"], "Phoenix": ["ARI", "#A71930", "#FFFFFF", "#E3D4AD"], "San Diego": ["SD", "#2F241D", "#FFC425", "#FFC425"], "San Francisco": ["SF", "#27251F", "#FD5A1E", "#FD5A1E"]};   // city → [badge letters, colour, letter colour, trim]
+  const LGC = { D: null, at: 0, side: new Map(), ask: new Set(), cutAt: 0, css: false };
+  const lgTag = (x) => ("⚾ Lockout League · " + x.a + " at " + x.h).slice(0, 60);
+  const lgBadge = (c) => { const t = LG_T[c]; return t ? '<span class="sbx-lgb" style="background:' + t[1] + ";color:" + t[2] + ";border-color:" + t[3] + '">' + t[0] + "</span>" : ""; };
+  async function lgChData() {
+    if (!LGC.D || Date.now() - LGC.at > 60000) { LGC.at = Date.now(); const D = await liveGet("docs/league/league.json").catch(() => null); if (D && Array.isArray(D.series)) LGC.D = D; }
+    return LGC.D;
+  }
+  // game id → { a: the away club's city, h: the home club's city } for the league games in `rows` (SmallBall game rows)
+  async function lgChMatch(rows) {
+    const D = await lgChData(), M = new Map(); if (!D || !rows || !rows.length) return M;
+    const ids = new Set(rows.map((r) => Number(r.game_id)));
+    for (const s of D.series) { if (s.status !== "open") continue;
+      const H = new Set(((s.rost && s.rost.h) || []).map(String)), A = new Set(((s.rost && s.rost.a) || []).map(String));
+      for (const r of rows) { const a = String(r.away_team_id || ""), h = String(r.home_team_id || ""), id = Number(r.game_id);
+        if (!a || !h || !id || (r.kind && r.kind !== "big")) continue;   // league games are Big League games (TC LEAGUE_KINDS)
+        if (H.has(a) && A.has(h)) M.set(id, { a: s.home, h: s.away }); else if (A.has(a) && H.has(h)) M.set(id, { a: s.away, h: s.home }); }
+      for (const d of s.days || []) for (const g of d.live || []) { const id = Number(g && g.g);   // the starter (g.by) plays away
+        if (id && ids.has(id) && !M.has(id)) M.set(id, g.s === "h" ? { a: s.home, h: s.away } : { a: s.away, h: s.home }); }
+    }
+    M.forEach((x, id) => LGC.side.set(id, x));
+    return M;
+  }
+  // which cities the channel's game is (drawing never waits: unknown games are looked up once, in the background)
+  function lgPaintOf(n) {
+    const id = n && Number(n.id); if (!id) return null;
+    if (LGC.side.has(id)) return LGC.side.get(id);
+    const t = /Lockout League · (.+?) at (.+)$/.exec(String(n.tag || ""));
+    if (t && LG_T[t[1]] && LG_T[t[2]]) { const x = { a: t[1], h: t[2] }; LGC.side.set(id, x); return x; }
+    if (!LGC.ask.has(id)) { LGC.ask.add(id);
+      (async () => { let g = null; try { g = await (await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" })).json(); } catch (_) {}
+        if (!g || !g.away_team_id) { setTimeout(() => LGC.ask.delete(id), 60000); return; }
+        const D = await lgChData(); if (!D) { setTimeout(() => LGC.ask.delete(id), 60000); return; }
+        const M = await lgChMatch([{ game_id: id, away_team_id: g.away_team_id, home_team_id: g.home_team_id, kind: g.kind }]);
+        if (!M.has(id)) LGC.side.set(id, null); })();
+    }
+    return null;
+  }
+  // the driving kit: a live league game cuts in unless a viewer picked what's on (checked every 30 s)
+  async function lgCutIn() {
+    const p = CH.pick; if (!p || Date.now() - LGC.cutAt < 30000) return; LGC.cutAt = Date.now();
+    if (/^\s*(⏭|🗳)/.test(String(p.tag || "")) || lgPaintOf(p)) return;
+    const M = await lgChMatch(await crRows()); if (!M.size || M.has(Number(p.id))) return;
+    CH.dirAt = 0; await chDirect(p.id);
+  }
+  function lgCss() {
+    if (LGC.css) return; LGC.css = true;
+    const st = document.createElement("style"); st.id = "sbx-ch-lgcss";
+    st.textContent = ".sbx-lgb{display:inline-block;min-width:2.5em;box-sizing:border-box;padding:1px 4px;margin-right:6px;border:2px solid;border-radius:5px;font:900 11px/1.25 system-ui,sans-serif;letter-spacing:.04em;text-align:center;vertical-align:1px;text-transform:none}" +
+      "#sbx-chpage.lgx .ch-sbw .ch-sb{background:linear-gradient(100deg,#0d1626 0%,#0d1626 52%,var(--lg1) 125%);border-color:var(--lg3);box-shadow:inset 0 3px 0 var(--lg3)}" +
+      "#sbx-chpage .ch-sbw .sb-ls tbody th small.lgc{display:block;font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-top:1px}" +
+      "#sbx-chpage.lgx .ch-strip .ch-vt{background:linear-gradient(180deg,var(--lg1),rgba(8,14,28,.9));border-left-color:var(--lg3)}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard.lgbrk{background:linear-gradient(110deg,var(--la) 0 47%,#fff 47% 48%,var(--lh) 48% 100%);animation:sbxLgWipe .5s ease-out}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard.lgbrk .in{align-items:center;text-align:center;background:rgba(0,0,0,.28)}#sbx-chpage .ch-sbw>.sbx-chcard.lgbrk small{color:#fde68a;letter-spacing:.22em}" +
+      "#sbx-chpage .ch-sbw>.sbx-chcard.lgbrk .m .sbx-lgb{font-size:.7em;vertical-align:.12em}#sbx-chpage .ch-sbw>.sbx-chcard.lgbrk .t{color:#fff}" +
+      "@keyframes sbxLgWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}";
+    document.head.appendChild(st);
+  }
   // 🎬 The kits' own director (Phase 3, no On Air tab needed): when the relay has no game and the shared pick is empty or
   // over, this kit picks one from SmallBall's game list and posts it to the bot, which keeps the first good pick for
   // everyone. Same order every kit uses: Hill title shot, Hill/Farm, live tournament games, ProLeague, big games, any live
@@ -13746,6 +13815,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         } catch (_) {}
       }
     } catch (_) {}
+    try { (await lgChMatch(live)).forEach((x, g) => { tag.set(g, lgTag(x)); score.set(g, 120); }); } catch (_) {}   // ⚾ Lockout League first
     const sc = (r) => score.get(Number(r.game_id)) || (r.kind === "pro" ? 50 : r.kind === "big" ? 40 : 10);
     const tg = (r) => tag.get(Number(r.game_id)) || (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big game" : "📡 Live");
     if (live.length) {
@@ -13798,7 +13868,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         }
         // 🚌 Only the kit driving the channel picks the next game and checks the pick is still live (the room says who); if
         // no driver has checked in for 30 s, any kit does it, as before (the bot keeps just one pick either way).
-        if (crDriving()) { if (!(CH.pick && CH.pick.until > Date.now())) await chDirect(CH.pick && CH.pick.id); else await chCheck(CH.pick); }
+        if (crDriving()) { if (!(CH.pick && CH.pick.until > Date.now())) await chDirect(CH.pick && CH.pick.id); else { await chCheck(CH.pick); try { await lgCutIn(); } catch (_) {} } }
       }
       CH.at = Date.now();
     } finally { CH.busy = false; }
@@ -14385,6 +14455,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         } catch (_) {}
       }
     } catch (_) {}
+    try { (await lgChMatch(await crRows())).forEach((x, g) => T.set(g, { g: "lg", t: lgTag(x), o: 0 })); } catch (_) {}   // ⚾ Lockout League games
     CRK.tags = T; CRK.tagsAt = Date.now(); return T;
   }
   // the list: ⛰️ Hill games, 🏆 tournament games, then every other live game (ProLeague, Big League, the rest)
@@ -14395,7 +14466,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const hill = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "hill").sort((a, b) => T.get(Number(a.game_id)).o - T.get(Number(b.game_id)).o);
     const tour = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "tour"), rest = rows.filter((r) => !T.has(Number(r.game_id))).sort((a, b) => ko(a) - ko(b));
     const sec = (h, L, f) => (L.length ? '<div class="pkg"><b>' + h + "</b><small>" + L.length + '</small></div><div class="vo">' + L.map(f).join("") + "</div>" : "");
-    const all = sec("⛰️ Hill games", hill, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🏆 Tournament games", tour, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("📡 Every live game", rest.slice(0, 24), (r) => btn(r, kt(r)));
+    const lg = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "lg");
+    const all = sec("⚾ Lockout League", lg, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("⛰️ Hill games", hill, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🏆 Tournament games", tour, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("📡 Every live game", rest.slice(0, 24), (r) => btn(r, kt(r)));
     return all ? '<div class="pkl">' + all + "</div>" : '<div class="pkm">' + (CRK.rows ? "No other live games right now." : "Loading the live games…") + "</div>";
   }
   async function crRows() {
@@ -14561,7 +14633,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         vb.innerHTML = '<div class="vh"><span>🗳 Pick the next game</span><small>' + (tot ? tot + " vote" + (tot === 1 ? "" : "s") : "Be the first to vote") + " · the winner goes on after this one</small></div>" +
           '<div class="vo">' + V.opts.map((o) => '<button type="button" data-pick="' + Number(o.id) + '"' + (mine === o.id ? ' class="me"' : "") + ' style="--p:' + (tot ? Math.round((100 * (o.n || 0)) / tot) : 0) + '%"><i></i><span>' + esc(o.away) + " at " + esc(o.home) + "</span><em>" + esc(o.tag || "") + (o.n ? " · " + o.n : "") + (mine === o.id ? " · ✓ your pick" : "") + "</em></button>").join("") + "</div>"; } }
     { const k0 = n ? crKind(n) : "", vt = el.querySelector("[data-strip] [data-vt]");   // ⛰️ the Hill tab or the game's tag, in the strip
-      if (vt) { const F0 = k0 && CR_FX[k0], h = F0 ? "<i>" + esc(F0[0]) + "</i><small>" + esc(F0[1]) + "</small>" : n ? esc(String(n.tag || "").replace(/^[^\w]+/, "")) : "", c0 = "ch-vt" + (F0 ? " hx k-" + k0 : "");
+      const L0 = !k0 && lgPaintOf(n); if (L0) lgCss();
+      if (vt) { const F0 = k0 && CR_FX[k0], h = F0 ? "<i>" + esc(F0[0]) + "</i><small>" + esc(F0[1]) + "</small>" : L0 ? "<i>⚾ Lockout League</i>" + lgBadge(L0.a) + esc(L0.a) + " <small>at</small>" + lgBadge(L0.h) + esc(L0.h) : n ? esc(String(n.tag || "").replace(/^[^\w]+/, "")) : "", c0 = "ch-vt" + (F0 ? " hx k-" + k0 : "");
         if (vt.innerHTML !== h) vt.innerHTML = h; if (vt.className !== c0) vt.className = c0; } }
     st?.querySelectorAll(":scope > .sbx-chcap, :scope > .sbx-chfl").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
     if (!st) return;
@@ -14584,18 +14657,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           tab.style.top = vb && L0 - f.tw / 2 < bR - 6 ? vb.offsetTop + vb.offsetHeight + 8 + "px" : ""; } } }
     // 🎬 Up next slate, then the matchup intro
     const key = n ? String(n.id) : "";
-    if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) { CR.slate = now + 8000; crSnd("sting"); } CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; }
+    if (key && key !== CR.key) { if ((CR.key || now - CR.gone < 600000) && !CH_WATCH) { CR.slate = now + 8000; crSnd("sting"); } CR.intro = Math.max(now, CR.slate) + 6500; CR.key = key; CR.keyAt = now; }
+    // ⚾ a Lockout League game coming on: a breakaway card in the home and away colours (over the scoreboard, never the field)
+    const LGn = n && !CH_WATCH ? lgPaintOf(n) : null;
+    if (LGn && key && CR.lgShown !== key && now - (CR.keyAt || 0) < 20000) { CR.lgShown = key; CR.lgBrk = now + 7000; CR.slate = 0; CR.intro = CR.lgBrk + 6500; crSnd("sting"); }
     if (!key && CR.key) { CR.gone = now; CR.key = ""; }
     st.querySelector(":scope > .sbx-chcard")?.remove();   // (1.212 and older put the cards on the park)
     const cH = CH_WATCH ? null : el.querySelector("[data-sbw]");   // 🎬 cards cover the scoreboard, never the game (phones: none)
     let card = cH && cH.querySelector(":scope > .sbx-chcard");
-    const mode = n && cH && now < CR.slate ? "slate" : n && cH && now < CR.intro ? "intro" : "";
+    const mode = n && cH && now < (CR.lgBrk || 0) && LGn ? "lgbrk" : n && cH && now < CR.slate ? "slate" : n && cH && now < CR.intro ? "intro" : "";
     if (!mode) { if (card) card.remove(); return; }
     if (!card) { card = document.createElement("div"); card.setAttribute("role", "status"); cH.appendChild(card); }
     const F = CR_FX[kind], m = (n.away && n.home ? esc(n.away) + "<em>at</em>" + esc(n.home) : "Game #" + n.id), tg = esc(String(n.tag || n.title || "").slice(0, 60));
     const sig = mode + "|" + key + "|" + (mode === "slate" ? Math.ceil((CR.slate - now) / 1000) : "");
     if (card.dataset.sig === sig) return; card.dataset.sig = sig;
-    card.className = "sbx-chcard " + mode; card.style.setProperty("--k", F ? F[2] : "#14857a");
+    card.className = "sbx-chcard " + mode; card.style.setProperty("--k", F ? F[2] : LGn && LG_T[LGn.h] ? LG_T[LGn.h][3] : "#14857a");
+    if (mode === "lgbrk") { lgCss(); card.style.setProperty("--la", (LG_T[LGn.a] || [])[1] || "#0b1626"); card.style.setProperty("--lh", (LG_T[LGn.h] || [])[1] || "#0b1626");
+      card.innerHTML = '<div class="in"><small>⚾ BREAKING IN · LOCKOUT LEAGUE</small><div class="m">' + lgBadge(LGn.a) + esc(LGn.a) + "<em>at</em>" + lgBadge(LGn.h) + esc(LGn.h) + '</div><div class="t">' + (n.live ? "Live now on the Community Channel" : "⟲ Replay on the Community Channel") + "</div></div>"; return; }
     if (mode === "intro") card.innerHTML = '<div class="in"><small>' + (F ? esc(F[0].toUpperCase()) + " · " : "") + (n.live ? "NOW ON THE COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL") + '</small><div class="m">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + "</div>";
     else card.innerHTML = '<div class="in"><small>COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
       (CR.tk.length ? '<div class="ar">' + CR.tk.filter((x) => !/class="hd"/.test(x)).slice(0, 3).join(" &nbsp;·&nbsp; ") + "</div>" : "") + (CR.n > 1 ? '<div class="ar">👀 ' + CR.n + " watching with you</div>" : "") + "</div>";
