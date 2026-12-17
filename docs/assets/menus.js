@@ -30,6 +30,7 @@
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/'],
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/'],
+        ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/'],
         ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html']]],
       ['Other leagues', [
