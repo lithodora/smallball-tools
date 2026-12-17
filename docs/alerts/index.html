@@ -69,6 +69,9 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
 .due a.play{flex:none;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .due a.go2{flex:none;color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none}
+.lgc{background:#0f1d3a;border:1px solid var(--edge);border-left:4px solid #f2b705;border-radius:12px;padding:10px 12px;margin:0 0 8px}.lgc .tm{font:800 17px/1.2 Barlow,system-ui,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:center}.lgc .sc{font:900 20px/1 Barlow,system-ui,sans-serif;white-space:nowrap}
+.lgc .ln{font-size:14px;margin:6px 0 0}.lgc .ln b{color:#fff}.lgd{display:flex;gap:5px;margin:8px 0 0}.lgd span{flex:1;text-align:center;background:#15264a;border-radius:7px;padding:4px 2px;font-size:12px;color:var(--muted)}.lgd span.w{background:#123f24;color:#86efac;font-weight:800}.lgd span.l{background:#3f1218;color:#fca5a5;font-weight:800}.lgd span.t{outline:2px solid #f2b705;color:#fff}
+.lglinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.lglinks a{flex:1;text-align:center;text-decoration:none;color:#fff;background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 10px;font-weight:700;font-size:14px;white-space:nowrap}.lglinks a.pri{background:#c8102e;border-color:#c8102e}
 .deckhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
 .way{width:100%;border-collapse:collapse;font-size:15px}.way td{padding:8px 4px;border-top:1px solid var(--edge)}.way td.c{text-align:center;width:64px}.way input{width:22px;height:22px}
 .way tr.h td{border-top:0;color:var(--gold);font-weight:700;font-size:14px}
@@ -168,6 +171,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
   <div class="card" id="c-chl" data-fold hidden><div class="sechead"><h2>⚔ Challenged you · LIVE</h2><span class="cnt" id="chl-n">0</span></div><div id="chl-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
+  <div class="card" id="c-lg" hidden><div class="sechead"><h2 style="flex:1">⚾ League Center</h2><span class="cnt dim" id="lg-n" hidden></span></div><div id="lg-body"></div>
+    <div class="lglinks"><a class="pri" href="../league/">League Central</a><a href="../league/#schedule">📅 Schedule</a><a href="../league/#standings">📊 Standings</a></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
     <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Charge on the Hill<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><div id="hill-bets" style="margin:2px 0 8px;font-size:13.5px"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
@@ -330,7 +335,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
+    if (!ME.loaded) { ME.loaded = 1; loadLg(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -835,6 +840,53 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hinx]'); if (!b) return; try { localStorage.setItem('sbx-hi-nudge', String(Date.now() + 7 * 864e5)); } catch (x) { } var n = b.closest('.hinudge'); if (n) n.remove(); });
+  // ⚾ Slip, Dec 17: "SB Alerts should have a league center where it shows your lockout league series status and then link
+  // to full league center and schedule": your Lockout League team(s) from league.json (read fresh through the GitHub API like
+  // the Hill board, Pages as the fallback): the series score, day by day, today's game, your club's games and links.
+  var LGD = null, LGat = 0;
+  function lgGet() {
+    if (LGD && Date.now() - LGat < 60000) return Promise.resolve(LGD);
+    return fetch('https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/league/league.json?ref=main', { cache: 'no-cache', credentials: 'omit', headers: { Accept: 'application/vnd.github.raw+json' } })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { return fetch('../league/league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.json(); }); })
+      .then(function (d) { LGD = d; LGat = Date.now(); return d; }).catch(function () { return LGD; });
+  }
+  function lgEt(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' ET'; }
+  function lgDraw(L) {
+    if (!L || !L.cities) return;
+    var mine = {}; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
+    var teams = []; L.cities.forEach(function (c) { (c.reps || []).forEach(function (r) { if (mine[String(r.id)]) teams.push({ c: c, r: r }); }); });
+    var card = $('c-lg'), body = $('lg-body'); card.hidden = false;
+    if (!teams.length) { $('lg-n').hidden = true; body.innerHTML = '<p class="muted" style="margin:0">🧪 The SmallBall MLB Lockout League is on: squads of owners rep MLB teams, every day is a game, and sign-ups never close. <a href="../league/join/" style="color:#f2b705">Join a squad</a></p>'; return; }
+    var DAY = 864e5, now = Date.now(), nm = function (city) { var c = L.cities.filter(function (x) { return x.city === city; })[0]; return c ? c.team : city; };
+    var who = function (id) { var hit = String(id); L.cities.forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; };
+    var pc = function (p, g) { return !g ? '–' : p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3); };
+    var rec = function (w, g) { w = Math.round((w || 0) * 2) / 2; return w + '-' + (Math.round(((g || 0) - w) * 2) / 2); };
+    var playing = 0;
+    body.innerHTML = teams.map(function (T) {
+      var c = T.c, me = String(T.r.id), st = (L.standings || {})[c.city] || {}, sr = (st.w || st.l) ? ' · ' + st.w + '-' + st.l + ' on the season' : '';
+      var s = (L.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === c.city || x.away === c.city); })[0];
+      var head = '<div class="tm"><span>' + esc(c.team) + ' <span class="muted" style="font-weight:600">· your ' + esc(me) + '</span></span>';
+      if (!s) return '<div class="lgc">' + head + '</div><div class="ln">Off this series' + sr + '. The next series is drawn at noon ET the day before it opens.</div></div>';
+      var home = s.home === c.city, opp = nm(home ? s.away : s.home), my = home ? 'h' : 'a', th = home ? 'a' : 'h';
+      var nd = (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)), di = Math.min(nd - 1, Math.floor((now - s.start) / DAY));
+      if (s.status === 'drawn' || di < 0) return '<div class="lgc">' + head + '</div><div class="ln">Series ' + (s.w + 1) + ' vs the <b>' + esc(opp) + '</b> starts <b>' + esc(lgEt(s.start)) + '</b>.' + sr + '</div></div>';
+      var mw = 0, tw = 0; (s.days || []).forEach(function (d) { if (d.done && d.w === my) mw++; if (d.done && d.w === th) tw++; });
+      var dots = '<div class="lgd">' + Array.apply(null, { length: nd }).map(function (_, i) { var d = (s.days || [])[i] || {}, k = d.done ? (d.w === my ? 'w' : d.w === th ? 'l' : '') : i === di ? 't' : '';
+        return '<span class="' + k + '">G' + (i + 1) + (d.done ? (d.w === my ? ' W' : d.w === th ? ' L' : d.w === 'rain' ? ' ☔' : '') : i === di ? ' today' : '') + '</span>'; }).join('') + '</div>';
+      var d = (s.days || [])[di] || {}, ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity), cap = L.perDay || 3, used = (d.used || {})[me] || 0;
+      var lv = (d.live || []).filter(function (g) { return (String(g.by) === me || String(g.vs) === me) && !(g.e && g.e < now - 45 * 60000); }); playing += lv.length;
+      var lock = s.rost ? (home ? s.rost.a : s.rost.h) : null, inRost = !s.rost || (s.rost.h || []).concat(s.rost.a || []).map(String).indexOf(me) >= 0;
+      var today = (d.n ? '<b>' + esc(c.team.split(' ').slice(-1)[0]) + ' ' + rec(d[my], d[my + 'g']) + '</b> (' + pc(d[my + 'p'], d[my + 'g']) + ') vs ' + esc(opp.split(' ').slice(-1)[0]) + ' ' + rec(d[th], d[th + 'g']) + ' (' + pc(d[th + 'p'], d[th + 'g']) + ')' : 'no games yet') + ' · ends ' + esc(lgEt(ends));
+      return '<div class="lgc"><div class="tm"><span>' + esc(c.team) + ' <span class="muted" style="font-weight:600">vs ' + esc(opp) + '</span></span><span class="sc">' + mw + '–' + tw + '</span></div>' +
+        '<div class="ln muted">Series ' + (s.w + 1) + ' · ' + (home ? 'home' : 'away') + ' · ends ' + esc(lgEt(s.end)) + sr + '</div>' + dots +
+        '<div class="ln">⚾ <b>Game ' + (di + 1) + ' today:</b> ' + today + '</div>' +
+        '<div class="ln">' + (!inRost ? 'Your ' + esc(me) + ' joined after the draw, so it plays from the next series.' : 'Your ' + esc(me) + ': <b>' + Math.min(cap, used) + ' of ' + cap + '</b> started today' + (used < cap ? ' · <b>' + (cap - used) + ' left</b> (see ⚡ Due Up)' : ' · done for today ✅')) + '</div>' +
+        lv.map(function (g) { var mine1 = String(g.by) === me; return '<div class="ln">🔴 ' + (mine1 ? 'Your ' + esc(me) + ' vs ' + esc(who(g.vs)) : esc(who(g.by)) + ' started vs your ' + esc(me)) + ' · <a href="https://play.smallball.com/training?watch=' + encodeURIComponent(g.g) + '" target="_blank" rel="noopener" style="color:#f2b705">📺 Watch</a></div>'; }).join('') + '</div>';
+    }).join('') + (L.trial !== false ? '<p class="muted" style="margin:4px 0 0;font-size:13px">🧪 Trial run: play when you can. Every game counts for both teams.</p>' : '');
+    $('lg-n').hidden = !playing; $('lg-n').textContent = playing ? '🔴 ' + playing + ' on' : '';
+  }
+  function loadLg() { lgGet().then(lgDraw); }
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {
@@ -920,7 +972,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
