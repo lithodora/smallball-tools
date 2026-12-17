@@ -35,8 +35,10 @@ export default {
     const upstream = await fetch(ORIGIN + BASE + path + url.search, { method: request.method, headers, redirect: 'manual' });
 
     // GitHub adds the closing slash with a redirect (/hill -> /smallball-tools/hill/): keep the visitor on our domain.
-    if (upstream.status >= 300 && upstream.status < 400) {
-      let loc = upstream.headers.get('location') || '/';
+    // 304 "Not Modified" (the answer to a refresh, "use your saved copy") is not a redirect: it has no location and
+    // goes back to the browser as it is. Treating it as one sent every refresh to the homepage (fixed Dec 16, 2026).
+    if (upstream.status >= 300 && upstream.status < 400 && upstream.status !== 304 && upstream.headers.get('location')) {
+      let loc = upstream.headers.get('location');
       if (loc.startsWith(ORIGIN)) loc = loc.slice(ORIGIN.length);
       if (loc === BASE || loc.startsWith(BASE + '/')) loc = loc.slice(BASE.length) || '/';
       if (/^https?:/i.test(loc)) return Response.redirect(loc, 302);
