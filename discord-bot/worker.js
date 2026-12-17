@@ -139,6 +139,7 @@ export default {
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);   // 📋 Hold the Hill player feedback form (website; results with the admin key)
+    if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
@@ -1331,6 +1332,87 @@ async function hillFbRoute(req, env, ctx) {
       embeds: [{ title: '📋 Hill feedback' + (old >= 0 ? ' (updated)' : '') + (a.name ? ' · ' + a.name : ''), description: (txt || 'Votes only.'), color: 0xffd166, url: 'https://smallball.club/hill/feedback/results/' }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
   }
   return out({ ok: true, updated: old >= 0 });
+}
+
+// 🔥 SmallBall Hot Takes (Slip, Dec 16: "a SmallBall hot take form" whose takes go to the booth, radio and segments; each
+// take also goes to a Discord hot-corner channel "so folks can debate", and the debate transcript can feed Lore and the
+// booth). The page is smallball.club/hottakes/; Slip approves on hottakes/admin/ before anything airs on SBSN.
+//   POST /hottakes { do: 'send', t, topic, heat, name, club, credit }   one take (4 an hour per address; with the admin key,
+//                                         e.g. On Air's chat !take, no limit and src 'twitch')
+//   GET  /hottakes                        approved takes only (Air it), newest first, credit already cut by the first-name rule
+//   POST /hottakes { key, do: 'all' }     every take, waiting and tossed too (admin key = SHARED_SECRET)
+//   POST /hottakes { key, do: 'set', id, st?, t?, reply?, hc?, tn? }   approve (st 'ok'), toss ('no'), back to waiting
+//                                         ('new'), aired ('aired'); fix the wording (t); booth reply line; Hot Corner / Tonight pins
+//   POST /hottakes { key, do: 'aired', id }   On Air marks a take as played
+//   POST /hottakes { key, do: 'talk', id }    pulls the take's Discord debate thread back as a transcript (kept on the take)
+// Set Worker variable HOTTAKE_CHANNEL (the hot-corner channel's ID): every new take posts there and opens its own thread.
+// Reading the thread back needs the bot's Message Content Intent switched on (Discord Developer Portal → Bot).
+const HT_TOPICS = { game: '⚾ The game', parks: '🏟 Parks', trainer: '🏋 Trainer & skills', hill: '⛰️ The Hill', tourney: '🏆 Tournaments', pro: '🌐 ProLeagues', owners: '👥 Owners & community', other: '🤷 Other' };
+const HT_HEAT = ['', '🌶 Warm', '🌶🌶 Spicy', '🌶🌶🌶 Scorching'];
+const htWho = (r) => (r.credit && r.name ? ownFirst(r.name) : 'a fan') + (r.credit && r.club ? ' · #' + r.club : '');
+async function hotTakesRoute(req, env, ctx) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async () => { try { return JSON.parse((await kv.get('hottakes')) || '[]'); } catch (e) { return []; } };
+  const save = (all) => kv.put('hottakes', JSON.stringify(all.slice(-500)));
+  const pub = (r) => ({ id: r.id, t: r.t, topic: r.topic, heat: r.heat, who: htWho(r), at: r.at, ok: r.ok || r.at, aired: r.aired || 0, n: r.n || 0, reply: r.reply || '', hc: !!r.hc, tn: !!r.tn, src: r.src });
+  if (req.method === 'GET') {
+    const all = (await read()).filter((r) => r.st === 'ok' || r.st === 'aired').sort((a, b) => (b.ok || b.at) - (a.ok || a.at)).slice(0, 60);
+    return out({ takes: all.map(pub) }, 200, { 'cache-control': 'public, max-age=30' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  const admin = !!env.SHARED_SECRET && o.key === env.SHARED_SECRET;
+  const txt = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/@(everyone|here)/gi, '@\u200b$1').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (o.do === 'send') {
+    if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
+    if (!admin && !(await clanLimit(env, req, 'hottake', 4))) return out({ error: 'That\'s a lot of takes for one hour. Save some heat for later!' }, 429);
+    const t = txt(o.t, 200); if (t.length < 8) return out({ error: 'Write a little more of your take first.' }, 400);
+    const r = { id: 'H' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), t, topic: HT_TOPICS[o.topic] ? o.topic : 'other',
+      heat: Math.min(3, Math.max(1, Number(o.heat) || 2)), name: txt(o.name, 40), club: String(o.club || '').replace(/\D/g, '').slice(0, 9), credit: o.credit !== false,
+      src: admin && o.src === 'twitch' ? 'twitch' : 'web', st: 'new' };
+    if (env.HOTTAKE_CHANNEL && env.BOT_TOKEN) {   // 🎤 the hot-corner channel: the take, then its own thread to argue in
+      const D = { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN };
+      try {
+        const m = await (await fetch(`${API}/channels/${env.HOTTAKE_CHANNEL}/messages`, { method: 'POST', headers: D, body: JSON.stringify({
+          embeds: [{ title: '🔥 New hot take', description: '> ' + t + '\n\n— ' + htWho(r) + (r.src === 'twitch' ? ' (SBSN chat)' : ''), color: 0xff6b35,
+            footer: { text: HT_TOPICS[r.topic] + ' · ' + HT_HEAT[r.heat] + ' · Hot or not? Argue it out in the thread. Send yours: smallball.club/hottakes' } }], allowed_mentions: { parse: [] } }) })).json();
+        if (m && m.id) {
+          r.msg = m.id;
+          const th = await (await fetch(`${API}/channels/${env.HOTTAKE_CHANNEL}/messages/${m.id}/threads`, { method: 'POST', headers: D, body: JSON.stringify({ name: ('🔥 ' + t).slice(0, 95), auto_archive_duration: 10080 }) })).json();
+          if (th && th.id) r.thread = th.id;
+          await fetch(`${API}/channels/${env.HOTTAKE_CHANNEL}/messages/${m.id}/reactions/${encodeURIComponent('🔥')}/@me`, { method: 'PUT', headers: D }).catch(() => {});
+          await fetch(`${API}/channels/${env.HOTTAKE_CHANNEL}/messages/${m.id}/reactions/${encodeURIComponent('🧊')}/@me`, { method: 'PUT', headers: D }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+    const all = await read(); all.push(r); await save(all);
+    return out({ ok: true, id: r.id, posted: !!r.msg });
+  }
+  if (!admin) { await clanLimit(env, req, 'hottakeadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  const all = await read();
+  if (o.do === 'all') return out({ ok: true, all: all.slice().reverse(), channel: !!env.HOTTAKE_CHANNEL });
+  const r = all.find((x) => x.id === o.id); if (!r) return out({ error: 'No take with that ID.' }, 404);
+  if (o.do === 'set') {
+    if (['new', 'ok', 'no', 'aired'].includes(o.st)) { r.st = o.st; if (o.st === 'ok' && !r.ok) r.ok = Date.now(); }
+    if (o.t != null) { const t = txt(o.t, 200); if (t.length >= 8) r.t = t; }
+    if (o.reply != null) r.reply = txt(o.reply, 240);
+    if (o.hc != null) r.hc = !!o.hc;
+    if (o.tn != null) r.tn = !!o.tn;
+    await save(all); return out({ ok: true, take: r });
+  }
+  if (o.do === 'aired') { r.st = 'aired'; r.aired = Date.now(); r.n = (r.n || 0) + 1; await save(all); return out({ ok: true }); }
+  if (o.do === 'talk') {
+    if (!r.thread || !env.BOT_TOKEN) return out({ error: 'This take has no Discord thread.' }, 400);
+    const ms = await (await fetch(`${API}/channels/${r.thread}/messages?limit=100`, { headers: { Authorization: 'Bot ' + env.BOT_TOKEN } })).json().catch(() => null);
+    if (!Array.isArray(ms)) return out({ error: 'Discord wouldn\'t share the thread (' + ((ms && ms.message) || 'no answer') + ').' }, 502);
+    const tr = ms.filter((m) => m && !(m.author && m.author.bot) && m.content).reverse().map((m) => ({ a: ownFirst((m.author && (m.author.global_name || m.author.username)) || 'someone'), c: String(m.content).replace(/<@!?\d+>/g, '@someone').slice(0, 400), at: Date.parse(m.timestamp) || 0 }));
+    r.tr = tr.slice(-80); r.trAt = Date.now(); await save(all);
+    return out({ ok: true, tr: r.tr, empty: !tr.length && ms.length > 0 });
+  }
+  return out({ error: 'Unknown action.' }, 400);
 }
 
 // 🌤 Diamond in the Sky (Slip, Dec 14): when a Club Kit owner uses a Rookie or Super Rookie ticket and says yes, the kit

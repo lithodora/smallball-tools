@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<meta name="robots" content="noindex">
+<title>Hot Takes · producer's pile · SmallBall</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 🔥 Hot Takes approval page (Slip's). Admin key = the bot's shared secret (same as Clan HQ admin, Hill Feedback results),
+     kept only in this tab's sessionStorage (sbclan-admin). Nothing airs on SBSN until a take is ✅ Air it (st 'ok'); On Air
+     reads GET /hottakes (approved only) and marks takes aired. 💬 Pull the debate reads the take's Discord thread back
+     (needs the bot's Message Content Intent); 📋 Copy puts the take + debate on the clipboard for Lore / booth lines. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+header{background:#C8102E;padding:14px 18px}
+.top,main{max-width:860px;margin:0 auto}
+h1{margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff}
+.back{color:#fff;font-size:14px;margin-right:12px}
+main{padding:16px;display:flex;flex-direction:column;gap:12px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:13px}
+input,textarea{width:100%;font:15px Oswald,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:6px}
+textarea{min-height:64px}
+.muted{color:#9fb0d0;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.btns button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid #2a3d66;background:transparent;color:#F4EBD9;font-size:14px}
+.tabs button.on{background:#ffd166;color:#1b1300;border-color:#ffd166}
+.go{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:#ffd166;color:#1b1300;font-weight:600;margin-top:8px}
+.tk q{display:block;font-size:18px;color:#fff}
+.meta{font-size:12.5px;color:#9fb0d0;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btns .ok{background:#4ade80;color:#06260f;border-color:#4ade80}
+.btns .no{color:#f87171;border-color:#f87171}
+.btns .pin{background:#3a2a0c;border-color:#ffd166}
+label.lb{display:block;margin-top:9px;font-size:13px;color:#ffd166}
+.tr{margin-top:9px;background:#0E1B33;border-radius:10px;padding:8px 10px;font-size:14px;max-height:320px;overflow:auto}
+.tr div{margin:3px 0}.tr b{color:#ffd166}
+#msg{min-height:1em;color:#ffd166}
+</style></head><body>
+<header><div class="top"><a class="back" href="../">← Hot Takes form</a><h1>🔥 Hot Takes · producer's pile</h1></div></header>
+<main>
+  <div class="box" id="login"><label>Admin key <span class="muted">(the bot's shared secret, same as Clan HQ admin)</span><input type="password" id="k" autocomplete="off"></label><button class="go" id="load">Open the pile</button></div>
+  <div class="box" id="intro" hidden><div class="muted">Nothing airs on SBSN until you press <b>✅ Air it</b>. <b>🎤 Hot Corner</b> saves a take for a full debate script; <b>📌 Tonight</b> makes it the next Take of the Night. <b>Booth reply</b> is an optional line the crew says back (leave empty and they use their own). <span id="chn"></span></div></div>
+  <div class="tabs" id="tabs" hidden></div>
+  <div id="msg"></div>
+  <div id="list"></div>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/hottakes';
+  var TOP = { game: '⚾ The game', parks: '🏟 Parks', trainer: '🏋 Trainer & skills', hill: '⛰️ The Hill', tourney: '🏆 Tournaments', pro: '🌐 ProLeagues', owners: '👥 Owners & community', other: '🤷 Other' };
+  var HEAT = ['', '🌶 Warm', '🌶🌶 Spicy', '🌶🌶🌶 Scorching'];
+  var TABS = [['new', '⏳ Waiting'], ['ok', '✅ Ready to air'], ['aired', '📺 Aired'], ['no', '🗑 Tossed']];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var key = '', all = [], tab = 'new', edit = '';
+  try { key = sessionStorage.getItem('sbclan-admin') || ''; $('k').value = key; } catch (e) { }
+  function call(body) { body.key = key; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function first(s) { var t = String(s || '').replace(/\s+/g, ' ').trim(), w = t.split(' '); return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^\p{L}[\p{L}'’.-]*$/u.test(x); }) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t; }
+  function who(r) { return (r.credit && r.name ? first(r.name) : 'a fan') + (r.credit && r.club ? ' · #' + r.club : '') + (!r.credit && r.name ? ' (sent as ' + r.name + ', asked not to be named)' : ''); }
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  function load() {
+    key = $('k').value.trim(); if (!key) return; $('msg').textContent = 'Loading…';
+    call({ do: 'all' }).then(function (o) {
+      if (!o || !o.ok) { $('msg').textContent = (o && o.error) || 'Couldn\'t open the pile.'; return; }
+      try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { }
+      all = o.all || []; $('login').hidden = true; $('intro').hidden = false; $('tabs').hidden = false; $('msg').textContent = '';
+      $('chn').textContent = o.channel ? 'New takes post to the Discord hot-corner channel by themselves.' : 'The Discord hot-corner channel isn\'t hooked up yet (Worker variable HOTTAKE_CHANNEL).';
+      paint();
+    }).catch(function () { $('msg').textContent = 'Couldn\'t reach the bot.'; });
+  }
+  function paint() {
+    $('tabs').innerHTML = TABS.map(function (x) { var n = all.filter(function (r) { return r.st === x[0]; }).length; return '<button data-tab="' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '>' + x[1] + ' ' + n + '</button>'; }).join('');
+    var rows = all.filter(function (r) { return r.st === tab; });
+    $('list').innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="box tk" data-id="' + r.id + '">' + (edit === r.id ? '<textarea data-f="t" maxlength="200">' + esc(r.t) + '</textarea>' : '<q>' + esc(r.t) + '</q>') +
+        '<div class="meta">' + esc(TOP[r.topic] || '') + ' · ' + HEAT[r.heat || 2] + ' · ' + esc(who(r)) + (r.src === 'twitch' ? ' · from SBSN chat' : '') + ' · ' + ago(r.at) + (r.n ? ' · aired ' + r.n + '×' : '') + (r.thread ? ' · 💬 Discord thread' : '') + '</div>' +
+        '<label class="lb">Booth reply (optional)<input data-f="reply" maxlength="240" value="' + esc(r.reply || '') + '" placeholder="A line the crew says back"></label>' +
+        '<div class="btns">' + (r.st !== 'ok' && r.st !== 'aired' ? '<button class="ok" data-do="ok">✅ Air it</button>' : '') + (r.st === 'aired' ? '<button data-do="ok">🔁 Air it again</button>' : '') +
+        (edit === r.id ? '<button class="ok" data-do="savet">💾 Save wording</button>' : '<button data-do="edit">✏️ Fix wording</button>') +
+        '<button data-do="hc"' + (r.hc ? ' class="pin"' : '') + '>🎤 Hot Corner' + (r.hc ? ' ✓' : '') + '</button>' +
+        '<button data-do="tn"' + (r.tn ? ' class="pin"' : '') + '>📌 Tonight' + (r.tn ? ' ✓' : '') + '</button>' +
+        (r.thread ? '<button data-do="talk">💬 Pull the debate</button>' : '') + '<button data-do="copy">📋 Copy</button>' +
+        (r.st === 'no' ? '<button data-do="new">↩ Back to waiting</button>' : r.st === 'new' ? '<button class="no" data-do="no">🗑 Toss</button>' : '<button data-do="new">⏸ Hold</button><button class="no" data-do="no">🗑 Toss</button>') + '</div>' +
+        (r.tr ? '<div class="tr">' + (r.tr.length ? r.tr.map(function (m) { return '<div><b>' + esc(m.a) + ':</b> ' + esc(m.c) + '</div>'; }).join('') : '<span class="muted">Nobody has argued yet.</span>') + '</div>' : '') + '</div>';
+    }).join('') : '<div class="box muted">Nothing here.</div>';
+  }
+  function set(r, body, note) { body.do = 'set'; body.id = r.id; $('msg').textContent = 'Saving…'; return call(body).then(function (o) { if (!o || !o.ok) { $('msg').textContent = (o && o.error) || 'Didn\'t save.'; return; } Object.assign(r, o.take); $('msg').textContent = note || 'Saved.'; paint(); }); }
+  $('load').addEventListener('click', load); $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { tab = b.dataset.tab; edit = ''; paint(); } });
+  $('list').addEventListener('change', function (e) { var f = e.target.dataset.f, box = e.target.closest('[data-id]'); if (f !== 'reply' || !box) return; var r = all.find(function (x) { return x.id === box.dataset.id; }); if (r) set(r, { reply: e.target.value }, 'Booth reply saved.'); });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-do]'), box = b && b.closest('[data-id]'); if (!box) return;
+    var r = all.find(function (x) { return x.id === box.dataset.id; }), d = b.dataset.do; if (!r) return;
+    if (d === 'ok') return set(r, { st: 'ok' }, '✅ Ready to air. On Air picks it up within a minute.');
+    if (d === 'no' || d === 'new') return set(r, { st: d });
+    if (d === 'hc') return set(r, { hc: !r.hc });
+    if (d === 'tn') return set(r, { tn: !r.tn });
+    if (d === 'edit') { edit = r.id; paint(); return; }
+    if (d === 'savet') { var v = box.querySelector('textarea').value; edit = ''; return set(r, { t: v }, 'Wording saved.'); }
+    if (d === 'talk') { $('msg').textContent = 'Reading the Discord thread…'; return call({ do: 'talk', id: r.id }).then(function (o) { if (!o || !o.ok) { $('msg').textContent = (o && o.error) || 'Couldn\'t read it.'; return; } r.tr = o.tr; $('msg').textContent = o.empty ? 'Discord hid the words: switch on the bot\'s Message Content Intent (Discord Developer Portal → Bot), then try again.' : o.tr.length + ' message' + (o.tr.length === 1 ? '' : 's') + ' pulled.'; paint(); }); }
+    if (d === 'copy') { var t = 'Hot take (' + (TOP[r.topic] || '') + ', ' + HEAT[r.heat || 2] + '): "' + r.t + '" from ' + who(r) + (r.tr && r.tr.length ? '\n\nThe debate in Discord:\n' + r.tr.map(function (m) { return '- ' + m.a + ': ' + m.c; }).join('\n') : ''); navigator.clipboard.writeText(t).then(function () { $('msg').textContent = '📋 Copied, ready for Lore or a booth script.'; }, function () { $('msg').textContent = 'Couldn\'t copy.'; }); }
+  });
+  if (key) load();
+})();
+</script>
+</body></html>
