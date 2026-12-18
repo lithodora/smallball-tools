@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Fit to screen no longer makes the game wiggle** (Club Kit 1.240.1): with ⤢ Fit on, the field and the wings beside it could shrink and grow by a pixel or two several times a second on some window sizes, because the fit followed SmallBall's rounded canvas size. It now uses the player's fixed shape, so the field holds still.
 - 📝 **Notes beside the Standard Trainer show the ClipBoard again** (Club Kit 1.240.0): the left panel shows today's ClipBoard plan, each man's balls and his ClipBoard notes, plus your club notes. Typing there saves to the ClipBoard, and the trainer's own keys no longer swallow what you type. Tap a name to open his sheet.
 
 ## December 17, 2026 (Tournament Central 4.10: 🆕 newcomers join the series that's on)

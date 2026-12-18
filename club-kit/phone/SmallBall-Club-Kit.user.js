@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.240.0
+// @version      1.240.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.240.0";   // filled in by the build
+  const KIT_VERSION = "1.240.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3130,7 +3130,7 @@ const SBX_MOBILE = true;
     let want = MOBILE && bonlyOn() && de.classList.contains("sbx-wpg") && !de.classList.contains("sbx-onair"); try { if (localStorage.getItem("sbx-bzoom") === "0") want = false; } catch (_) {}
     if (!want || !sw || !cv) { if (sw && sw.dataset.bz) { sw.style.removeProperty("height"); sw.style.removeProperty("aspect-ratio"); delete sw.dataset.bz; } de.classList.remove("sbx-bzoom"); return; }
     const park = CAST && CAST.meta && CAST.meta.park, [aw, ah] = SKIN_SIZE[park] || [800, 600];
-    const cw = cv.width || 1160, ch = cv.height || 730, k = cw / Math.min(cw, ch * aw / ah);
+    const cw = 1160, ch = 730, k = cw / Math.min(cw, ch * aw / ah);   // the player's shape, not the canvas's rounded pixels (they wobble, see fitStage)
     de.style.setProperty("--sbx-bz", k.toFixed(4)); de.classList.add("sbx-bzoom");
     const W = sw.offsetWidth, h = Math.round(W * ch / cw * k);
     if (W > 50 && sw.dataset.bz !== String(h)) { sw.dataset.bz = String(h); sw.style.setProperty("aspect-ratio", "auto", "important"); sw.style.setProperty("height", h + "px", "important"); }
@@ -3955,6 +3955,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.240.1", d: "Dec 18", items: ["🛠 <b>Fit to screen no longer makes the game wiggle:</b> with ⤢ Fit on, the field (and the wings beside it) could shrink and grow by a pixel or two several times a second on some window sizes. It holds still now."] },
     { v: "1.240.0", d: "Dec 18", items: ["📝 <b>Notes beside the Standard Trainer are the ClipBoard\u2019s notes again:</b> the panel on the left now shows today\u2019s ClipBoard plan, each man\u2019s balls under his name and his \u201cNotes on him\u201d from the Player Record, plus your club notes. Type there and it saves to the ClipBoard (the trainer\u2019s own keys no longer get in the way). Tap a man\u2019s name to open his sheet, or 📋 to open the ClipBoard."] },
     { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
     { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
@@ -20693,7 +20694,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const st = location.pathname === "/training" ? document.querySelector(".stage-wrap") : null;
     let b = document.getElementById("sbx-fit");
     if (!st || MOBILE || !on("fitscreen") || (isTrainer() && document.documentElement.classList.contains("sbx-focus"))) { b?.remove(); if (st && fitW) { st.style.maxWidth = st.style.marginLeft = st.style.marginRight = ""; fitW = 0; dispatchEvent(new Event("resize")); } return; }
-    const cv = st.querySelector("canvas"), ar = cv && cv.width > 0 && cv.height > 0 ? cv.width / cv.height : 1.589;
+    // the player's own shape (SmallBall's 1160:730), never the canvas's pixel size: SmallBall resizes the canvas to the box,
+    // rounded to whole pixels, so its ratio wobbles with every width and the fit chased it back and forth forever (a field
+    // that jiggled 1-2 px several times a second, Dec 18)
+    const ar = PLAYER_AR;
     const avail = Math.max(240, window.innerHeight - 16), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
     const need = Math.floor(avail * ar), tooTall = full / ar > avail + 4;
     let want = 0;
