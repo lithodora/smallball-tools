@@ -6395,6 +6395,8 @@ const SBX_TABLET = true;
     const C = cbClub(team), n = cbNow(), S = C.session, R = cbRoster(team), pids = R.map((p) => String(p.player_id));
     const later = C.pick && C.pick.day === n.day && (+C.pick.at || 0) > ((S && +S.at) || 0);
     if (!later && S && S.mode === "st" && S.day === n.day) return { name: S.name || "Today's plan", field: true, men: S.req || {} };
+    // Start over today = the blank sheet (and whatever you've dealt on it since), like the ClipBoard shows it
+    if (C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH) { const b = C.drafts[CB_SCRATCH] || cbBase(C, CB_SCRATCH); return { name: b.name || "Blank sheet", field: false, men: SBXCB.resolve(b, pids) }; }
     const T = cbToday(C); if (!T) return null;
     const id = T.plan.id, pre = SBXCB.isPreset(id), dr = C.drafts[id];
     const plan = dr && !(pre && dr.day !== n.day) ? dr : cbSaved(C, id) || (pre ? SBXCB.presetPlan(id.slice(7), pids, cbSkills(R)) : null);

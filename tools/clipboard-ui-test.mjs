@@ -333,6 +333,11 @@ ok(!!(await p3.evaluate(() => sessionStorage.getItem("sbx-cb-xfer"))), "…and t
   const saved = await p3.evaluate(() => JSON.parse(localStorage.getItem("sbx-trainplan"))[77][13].note);
   await p3.locator("#sbx-atnotes").screenshot({ path: path.join(os.tmpdir(), "cb-st-notes.png") });
   ok(saved === "Works on his jump and reads", "typing a note beside the trainer saves it to the ClipBoard's notes (" + saved + ")");
+  // Start over today (blank sheet) beats the weekly schedule, like the ClipBoard
+  await p3.evaluate((d) => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); const C = a[77]; C.week[d] = C.plans[0] && C.plans[0].id; C.pick = { id: "_", day: new Date().toLocaleDateString("en-CA"), at: Date.now() }; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); document.activeElement && document.activeElement.blur(); }, dow);
+  await p3.waitForTimeout(4500);
+  const blank = await p3.evaluate(() => { const el = document.getElementById("sbx-atnotes"); return el.querySelector(".nt-plan").textContent + " | " + el.querySelector('[data-pn="13"]').closest(".nt-m").textContent; });
+  ok(/Blank sheet/.test(blank) && /Not set/.test(blank), "after Start over the notes show the blank sheet, not the scheduled plan (" + blank + ")");
   await p3.locator('#sbx-atnotes [data-cbman="13"]').click(); await p3.waitForTimeout(700);
   const rec = await p3.evaluate(() => { const sr = document.getElementById("sbx-cb") && document.getElementById("sbx-cb").shadowRoot; const t = sr && sr.querySelector("[data-cbnote]"); return t ? t.value : null; });
   ok(rec === "Works on his jump and reads", "tapping his name opens his Player Record on the ClipBoard, same note");
