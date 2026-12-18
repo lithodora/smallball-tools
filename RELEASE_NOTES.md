@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📝 **Notes beside the Standard Trainer show the ClipBoard again** (Club Kit 1.240.0): the left panel shows today's ClipBoard plan, each man's balls and his ClipBoard notes, plus your club notes. Typing there saves to the ClipBoard, and the trainer's own keys no longer swallow what you type. Tap a name to open his sheet.
 
 ## December 17, 2026 (Tournament Central 4.10: 🆕 newcomers join the series that's on)
 - 🆕 **Lockout League newcomers play right away** (Tournament Central 4.10, Slip's ask): a new rep joins their team's series from the day they sign up (earlier games never change), and a team sitting out (odd number of teams) or a brand-new team is paired up and plays the days that are left. The waiting list is placed right away too. Newcomers get a Discord shout and a "You're in" email with ▶ Play buttons. Days before a pair joined show as "not in yet".
