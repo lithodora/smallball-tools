@@ -320,6 +320,28 @@ await p3.evaluate(() => sessionStorage.setItem("sbx-cb-xfer", JSON.stringify({ i
 await p3.goto("https://play.smallball.com/training?team=77"); await p3.waitForTimeout(3000);
 C = await cb(); ok(C.session && C.session.mode === "st" && C.session.req["13"].track === 6, "Standard Trainer: the plan becomes this session's guide");
 ok(!!(await p3.evaluate(() => sessionStorage.getItem("sbx-cb-xfer"))), "…and the hand-off stays for the Deluxe Trainer");
+// 📝 Training notes beside the Standard Trainer: the ClipBoard's notes, with today's ClipBoard balls under each name
+{ await p3.evaluate(() => { const a = JSON.parse(localStorage.getItem("sbx-trainplan") || "{}"); a[77] = Object.assign(a[77] || {}, { 13: Object.assign((a[77] || {})[13] || {}, { note: "Works on his jump" }), _club: { note: "Club note from the ClipBoard" } }); localStorage.setItem("sbx-trainplan", JSON.stringify(a)); });
+  await p3.waitForTimeout(4500);
+  const N = await p3.evaluate(() => { const el = document.getElementById("sbx-atnotes"); if (!el) return null; const m = el.querySelector('[data-pn="13"]'); return { head: el.querySelector(".nt-plan").textContent, club: el.querySelector("[data-club-note]").value, note: m && m.value, line: m && m.closest(".nt-m").textContent, open: !!el.querySelector("[data-cbopen]") }; });
+  ok(N && N.note === "Works on his jump" && N.club === "Club note from the ClipBoard", "Training notes beside the trainer show the ClipBoard's notes (his and the club's)");
+  ok(N && /Arms/.test(N.head) && /Running 6/.test(N.line), "…with today's ClipBoard plan on top and his balls under his name (" + (N && N.line) + ")");
+  await p3.addStyleTag({ content: "#sbx-tb,#sbx-dock,.sbx-tbs{display:none!important}" });   // the stand-in page's canvas sits at the far left, under the notes
+  // a trainer shortcut on the page that eats keys must not stop typing in the notes
+  await p3.evaluate(() => document.addEventListener("keydown", (e) => { if (e.key.length === 1) e.preventDefault(); }));
+  const ta = p3.locator('#sbx-atnotes [data-pn="13"]'); await ta.click(); await ta.press("End"); await p3.keyboard.type(" and reads"); await p3.locator("#sbx-atnotes [data-club-note]").click(); await p3.waitForTimeout(200);
+  const saved = await p3.evaluate(() => JSON.parse(localStorage.getItem("sbx-trainplan"))[77][13].note);
+  await p3.locator("#sbx-atnotes").screenshot({ path: path.join(os.tmpdir(), "cb-st-notes.png") });
+  ok(saved === "Works on his jump and reads", "typing a note beside the trainer saves it to the ClipBoard's notes (" + saved + ")");
+  // Start over today (blank sheet) beats the weekly schedule, like the ClipBoard
+  await p3.evaluate((d) => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); const C = a[77]; C.week[d] = C.plans[0] && C.plans[0].id; C.pick = { id: "_", day: new Date().toLocaleDateString("en-CA"), at: Date.now() }; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); document.activeElement && document.activeElement.blur(); }, dow);
+  await p3.waitForTimeout(4500);
+  const blank = await p3.evaluate(() => { const el = document.getElementById("sbx-atnotes"); return el.querySelector(".nt-plan").textContent + " | " + el.querySelector('[data-pn="13"]').closest(".nt-m").textContent; });
+  ok(/Blank sheet/.test(blank) && /Not set/.test(blank), "after Start over the notes show the blank sheet, not the scheduled plan (" + blank + ")");
+  await p3.locator('#sbx-atnotes [data-cbman="13"]').click(); await p3.waitForTimeout(700);
+  const rec = await p3.evaluate(() => { const sr = document.getElementById("sbx-cb") && document.getElementById("sbx-cb").shadowRoot; const t = sr && sr.querySelector("[data-cbnote]"); return t ? t.value : null; });
+  ok(rec === "Works on his jump and reads", "tapping his name opens his Player Record on the ClipBoard, same note");
+  await p3.evaluate(() => document.getElementById("sbx-cb")?.remove()); }
 // in the trainer the club is read again every few seconds: a preset follows the new skills (nothing cached from before)
 await p3.evaluate((d) => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); a[77].week[d] = "preset:weak"; a[77].pick = null; a[77].session = null; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); }, dow);
 await hidePop(p3); await p3.evaluate(() => { const a = document.createElement("a"); a.dataset.atplan = "77"; a.id = "t-open"; document.body.appendChild(a); a.click(); }); await p3.waitForTimeout(1000);
