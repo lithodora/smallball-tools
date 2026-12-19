@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.276.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.276.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.276.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.276.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.277.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.277.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.277.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.277.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.277.0: 🧪 baseball slider)
+- 🧪 **Behind the scenes** (Club Kit 1.277.0): in the hidden phone test mode, the baseball panel is a slim row of skill tabs with one big slider and a 🔒 for the picked skill (no more tiny + / −), then Clear, Even and 🤖 Auto him; the board's grip snaps between the short board and the full list, with a ⤢ Full button too. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.276.0: 🧪 per-skill baseball locks)
 - 🧪 **Behind the scenes** (Club Kit 1.276.0): in the hidden phone test mode, each skill in the baseball panel has its own 🔒: a locked skill keeps its balls when a plan, Even, Clear or the ClipBoard's Take it to the field changes them, and the ClipBoard shows the locks. Nothing changes for anyone else.
