@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.280.2";   // filled in by the build
+  const KIT_VERSION = "1.280.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3767,6 +3767,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.280.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.280.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.280.1", d: "Dec 19", items: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."],
       mob: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."] },
@@ -6470,6 +6471,8 @@
     // Slip (Dec 19, 9:55 AM): "When a man is selected this screen should pop up top scoreboard".
     const ap = ((D.men || []).find((m) => m.act) || {}).pid;
     if (LABH.apSeen && ap != null && ap !== LABH.ap && labPlace("man") === "slot") { LABH.v = "man"; LABH.touch = Date.now(); labSet("hdrv", "man"); }
+    // Slip (Dec 19, 11:38 AM): "When trainer opens with no man selected have it default to showing skill board".
+    if (!LABH.apSeen && ap == null && labPlace("board") === "slot") LABH.v = "board";
     LABH.ap = ap; LABH.apSeen = true;
     // Slip (10:56 AM): "Remove the rotate pin section on the scoreboard slider selector": 🔁 and 📌 are gone (and off).
     if (labGet("auto", "0") === "1") labSet("auto", "0"); if (labGet("pin", "0") === "1") labSet("pin", "0");

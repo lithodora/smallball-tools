@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.280.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.280.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.280.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.280.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.280.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.280.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.280.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.280.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.280.3: 🧪 Lab: Skill board first)
+- 🧪 **Behind the scenes** (Club Kit 1.280.3): Phone Lab: when the trainer opens with no man picked, the top scoreboard starts on the 📊 Skill board. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.280.2: 🧪 Lab: new trainer toolbar)
 - 🧪 **Behind the scenes** (Club Kit 1.280.2): Phone Lab: the trainer toolbar is now ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training; More opens every other trainer button. Background training starts on. Nothing changes for anyone else.
