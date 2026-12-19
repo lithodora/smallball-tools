@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.240.0
+// @version      1.240.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.240.0";   // filled in by the build
+  const KIT_VERSION = "1.240.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3955,6 +3955,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.240.1", d: "Dec 18", k: "small", items: ["🪑 <b>Bench bats in the Lineup Builder:</b> each bench card in the dugout now shows CON / BAT / POW right under THR / GLV / RUN, so you can weigh a bench man\u2019s bat without leaving the lineup screen. Same in the Deluxe Trainer\u2019s 🧩 Lineup."] },
     { v: "1.240.0", d: "Dec 18", items: ["📝 <b>Notes beside the Standard Trainer are the ClipBoard\u2019s notes again:</b> the panel on the left now shows today\u2019s ClipBoard plan, each man\u2019s balls under his name and his \u201cNotes on him\u201d from the Player Record, plus your club notes. Type there and it saves to the ClipBoard (the trainer\u2019s own keys no longer get in the way). Tap a man\u2019s name to open his sheet, or 📋 to open the ClipBoard."] },
     { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
     { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
@@ -5839,7 +5840,8 @@ const SBX_MOBILE = true;
       '<span class="xn">' + (tag ? '<span class="pt">' + tag + "</span> " : "") + (LB ? LB.hot(DLU.team, String(id)) : "") + esc(p.name) + "</span>" +
       '<span class="xs">' + (LB ? esc(LB.statLine(p, posName || (tag === "P" ? "P" : ""))) : "") + (tp ? " · TP " + tp : "") + "</span>" +
       (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
+      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
   }
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;
@@ -21503,9 +21505,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // 🔥🧊 from the Club Kit's hot & cold tags (last 10 games vs career), when it has them
   function hotMark(id) { try { const x = ((window.__sbxHot || {})[ST.team] || {}).map || {}, h = x[id]; return h ? `<span title="${esc(h.tip)}">${h.tag === "hot" ? "🔥" : "🧊"}</span> ` : ""; } catch (_) { return ""; } }
   // Skill boxes (Slip, Dec 5: "make all the lineup selectors look like the mobile lineup selector"): field and bench show
-  // THR / GLV / RUN (the pitcher PIT / GLV / THR), the batting order CON / BAT / POW / SPD, colored by level.
-  function statGrid(p, posName, tag) {
-    const F = tag ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
+  // THR / GLV / RUN (the pitcher PIT / GLV / THR), the batting order CON / BAT / POW / SPD, colored by level. Bench cards also show CON / BAT / POW
+  // under the fielding boxes (club kitter ask, Dec 18: pick bench bats from the same screen).
+  function statGrid(p, posName, tag, bat) {
+    const F = bat ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"]] : tag ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
     return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>";
   }
   function posWeights(c) {
@@ -21527,7 +21530,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const col = f == null ? "" : f >= 80 ? "#16a34a" : f >= 60 ? "#ca8a04" : "#dc2626";
     return `<div class="chip" data-id="${esc(id)}" title="${esc(p.name)} · Contact ${S(p, "contact_odds")}, Batting ${S(p, "swing_skill")}, Power ${S(p, "swing_power")}, Speed ${spd(p)}, Glove ${glove(p)}, Arm ${arm(p)}, Pitch ${S(p, "pitch_skill")} · TP ${S(p, "tp")}${f != null ? ` · ${posName} fit ${f} (${DEF_WHY[posName]})` : ""}">` +
       `<button class="lk${lock ? " on" : ""}" data-lock="${esc(id)}" title="${lock ? "Locked: Optimize leaves him where he is. Click to unlock." : "Lock him here so Optimize leaves him alone"}">${lock ? "🔒" : "🔓"}</button>` +
-      `<span class="xb-n">${tag ? `<span class="pos">${esc(tag)}</span> ` : ""}${hotMark(id)}${esc(p.name)}</span><span class="xb-s">${esc(statLine(p, posName))}${S(p, "tp") ? ` · TP ${Math.round(S(p, "tp") * 10) / 10}` : ""}</span>` + statGrid(p, posName, tag) +
+      `<span class="xb-n">${tag ? `<span class="pos">${esc(tag)}</span> ` : ""}${hotMark(id)}${esc(p.name)}</span><span class="xb-s">${esc(statLine(p, posName))}${S(p, "tp") ? ` · TP ${Math.round(S(p, "tp") * 10) / 10}` : ""}</span>` + statGrid(p, posName, tag) + (!posName && tag === undefined ? statGrid(p, null, null, true) : "") +
       (f != null ? `<div class="fit"><i style="width:${f}%;background:${col}"></i></div>` : "") + "</div>";
   }
 

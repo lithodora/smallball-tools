@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.240.0";   // filled in by the build
+  const KIT_VERSION = "1.240.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3661,6 +3661,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.240.1", d: "Dec 18", k: "small", items: ["🪑 <b>Bench bats in the Lineup Builder:</b> each bench card in the dugout now shows CON / BAT / POW right under THR / GLV / RUN, so you can weigh a bench man\u2019s bat without leaving the lineup screen. Same in the Deluxe Trainer\u2019s 🧩 Lineup."] },
     { v: "1.240.0", d: "Dec 18", items: ["📝 <b>Notes beside the Standard Trainer are the ClipBoard\u2019s notes again:</b> the panel on the left now shows today\u2019s ClipBoard plan, each man\u2019s balls under his name and his \u201cNotes on him\u201d from the Player Record, plus your club notes. Type there and it saves to the ClipBoard (the trainer\u2019s own keys no longer get in the way). Tap a man\u2019s name to open his sheet, or 📋 to open the ClipBoard."] },
     { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
     { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
@@ -5545,7 +5546,8 @@
       '<span class="xn">' + (tag ? '<span class="pt">' + tag + "</span> " : "") + (LB ? LB.hot(DLU.team, String(id)) : "") + esc(p.name) + "</span>" +
       '<span class="xs">' + (LB ? esc(LB.statLine(p, posName || (tag === "P" ? "P" : ""))) : "") + (tp ? " · TP " + tp : "") + "</span>" +
       (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
+      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
   }
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;

@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🪑 **Bench bats in the Lineup Builder** (Club Kit 1.240.1): bench cards in the dugout now show Contact, Batting and Power (CON / BAT / POW) under their fielding boxes, on computers, phones and iPads, and in the Deluxe Trainer's lineup too.
 - 👥 **Two clubs per owner means two clubs per owner** (Tournament Central 4.11, Slip's call): the Slow Pitch Major and Minor League limit now goes by who owns the club on SmallBall, not just the email it was signed up with, so signing up from Discord, the web page and email can't sneak a third club in. A third sign-up is turned away, and at the draw anyone still over keeps their first two sign-ups.
 - 🏷️ **The main Slow Pitch is now the SBTC Slow Pitch Major League** (Tournament Central 4.11), so it's clear next to the Minor League. Same bracket page address.
 - 📝 **Notes beside the Standard Trainer show the ClipBoard again** (Club Kit 1.240.0): the left panel shows today's ClipBoard plan, each man's balls and his ClipBoard notes, plus your club notes. Typing there saves to the ClipBoard, and the trainer's own keys no longer swallow what you type. Tap a name to open his sheet.
