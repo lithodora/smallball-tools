@@ -2,19 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.240.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.240.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.240.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.240.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.240.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.240.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.240.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.240.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.11 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.12 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.240.3: 🔤 easier-to-read lineup skill boxes · Tournament Central 4.12)
 - 🔤 **Easier-to-read skill boxes** (Club Kit 1.240.3): in the Lineup Builder and the Deluxe Trainer lineup, the skill letters are bigger and darker, and Bat Skill shows as SKL instead of BAT.
 - 📣 **Season 486 Slow Pitch announcements** (Tournament Central 4.12): one post in the Slow Pitch channel about the new Major League name and the two-clubs-per-owner rule, and one saying the brackets are drawn tomorrow at 9 AM Eastern, with how many clubs are in so far.
 
