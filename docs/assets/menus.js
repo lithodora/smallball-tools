@@ -16,6 +16,7 @@
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['📧', 'Email alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
+      ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
@@ -32,16 +33,18 @@
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/'],
         ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/'],
         ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
-        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html']]],
+        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html'],
+        ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/'],
+        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/']]],
       ['Other leagues', [
         ['🌐', 'Leagues around SmallBall', 'Run by other groups, picked by Slip', 'featured/?k=league'],
         ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league']]]] },
     'tournaments/': { label: 'Tournaments', groups: [
       ['SBTC tournaments', [
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets and champions', 'tournaments/'],
+        ['📝', 'Sign up', 'Enter the next SBTC tournament', 'signup/'],
         ['🏈', 'College Football Playoff', 'Claim a school · Dec 18 to Jan 25', 'playoff/'],
         ['🎓', 'How to enter', 'Sign up and play your match', 'guides/tournaments.html'],
-        ['📧', 'Email alerts', 'Morning Round-Up, On Deck, Challenged, match alerts', 'alerts/'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
         ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/'],
         ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/']]],
@@ -53,7 +56,8 @@
       ['🪪', 'My Clan', 'Your clan at a glance', 'clans/me/'],
       ['✨', 'Start or claim a clan', 'New clans and old forum clans', 'clans/apply/'],
       ['🔑', 'Leaders', 'Sign in to edit your clan', 'clans/edit/'],
-      ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html']]]] },
+      ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
+      ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]]] },
     'live/': { label: 'SBSN', sbsn: true, groups: [[null, [
       ['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
       ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
@@ -61,6 +65,7 @@
       ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
       ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html'],
       ['🔥', 'Hot Takes', 'Send a take for SBSN and the Discord hot corner', 'hottakes/'],
+      ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
       ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']]]] },
     'forums/': { label: 'Forums', groups: [[null, [
       ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
@@ -70,6 +75,8 @@
     'guides/': { label: 'Guides', groups: [[null, [
       ['📚', 'All guides', 'Start here', 'guides/'],
       ['🧰', 'Install the Club Kit', 'Every browser, phone and iPad', 'guides/club-kit.html'],
+      ['🏪', 'Move to the store version', 'From the old download kit, keeping your clubs', 'guides/store.html'],
+      ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html'],
       ['⛰️', 'Hold the Hill', 'Join the ladder, make your first charge', 'guides/hill.html'],
       ['🏆', 'Enter an SBTC tournament', 'Sign up, learn the two paces', 'guides/tournaments.html'],
       ['🛡️', 'Join or start a clan', 'Invite codes and heritage clans', 'guides/clans.html'],

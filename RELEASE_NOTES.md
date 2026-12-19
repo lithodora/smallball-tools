@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧭 **Website menus tidied** (website only): every page now has a spot in the top menus: ✉️ Messages (Club Home), 📝 Sign up (Tournaments), 📼 Send a clip (SBSN), the Hill, Lockout League and Clan feedback forms, and the store-version and iPhone widget guides. Email alerts is listed once (Club Home), and the old Hold the Hill rules page now opens the Hill guide. First step of the site-flow plan.
 
 ## December 18, 2026 (Club Kit 1.244.0: 📊 Pro League HQ player lines and new look)
 - 📊 **Pro League HQ: their players** (Club Kit 1.244.0): each opponent's report now lists every man's season line from Real Stats (hitters and pitchers, plus a team line), under the same ProLeague + BigLeague / ProLeague only / good matches switch, for this season, last season or all time. The whole HQ also got a bolder navy and gold look, with each club's last 10 results as green and red dots.
