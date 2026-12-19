@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 💬 **A friendlier chat page** (Club Kit 1.253.0): the chat sits inside the page like the kit's other pages (not over the whole window), with faces, messages grouped by person, day lines and a side panel (SBSN, drops up for grabs, Messages, who's here today). 🏷️ **Tag people** with @: pick a name as you type; a message that tags you lights up, and a new 🔔 Mentions tab lists every message that tags you.
 
 ## December 19, 2026 (Club Kit 1.252.0: 💬 full-screen chat with tabs)
 - 💬 **Full-screen chat with tabs** (Club Kit 1.252.0): Chat and Messages in the Community menu open one big chat page with tabs across the top: 🌐 Community Chat · 🎟 Ticket Drops (only the drops) · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. SmallBall's Community page has the same tabs under its heading instead of the floating pill. The Community menu also gets 📺 Community Watch-a-Long, 📰 Home Plate News (newest edition) + the 🗞️ HPN archive, and 🟣 SBSN on Twitch (red with LIVE while SBSN is on).
