@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.251.3: 🛡 kit parts keep their own look)
+- 🛡 **Kit parts keep their own look** (Club Kit 1.251.3): a few kit parts shared style names with SmallBall's page, so SmallBall's borders and boxes could leak in, like they did in the new menus. The kit now blocks that inside its own parts.
 - 📜 **Lockout League history** (Tournament Central 4.24): every series is saved in full (each day, each game and its score) to a public history file, so Matchup HQ can show the all-time story between two teams.
 - 📣 **SBMLB update report** (Tournament Central 4.23): the list of who got the SBMLB update email, and which reps have no verified email, never went out because the email had already finished sending. It goes to Slip now, with his own copy of the email.
 - 🧰 **Ecosystem report: Club Kit users spotted in the last 30 days** (Tournament Central 4.22 + Active Owners robot): the kit number no longer restarts with each SmallBall season; this season's count shows beside it.
