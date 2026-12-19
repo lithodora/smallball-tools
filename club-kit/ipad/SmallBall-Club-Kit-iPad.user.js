@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.283.0
+// @version      1.283.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.283.0";   // filled in by the build
+  const KIT_VERSION = "1.283.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4070,6 +4070,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.283.1", d: "Dec 19", k: "fix", items: ["👤 <b>Names with spaces show in full:</b> in the Community Channel chat and 👀 who's watching, a name like “The Game” no longer gets cut to “The”. Only a real first and last name still shows as the first name."] },
     { v: "1.283.0", d: "Dec 19", k: "small", mob: ["⏩ <b>Watch faster on your phone and iPad:</b> 3×, 5× and 8× are in the game player's speed buttons now, live games too (they stay LIVE and stop at the live moment). Running low on time? Press 8× five times."], items: ["⏩ <b>Watch faster on phones and iPads too:</b> the 3×, 5× and 8× speeds (live games included, still LIVE) now come with the phone and iPad editions."] },
     { v: "1.282.0", d: "Dec 19", items: ["👤 <b>Tap a man in the squad list for his details:</b> in Skills you get his skills window (0–100, star, + gained − lost and net for the range you picked, his rank on the club and the club average); in Stats you get his stats window (each stat with his club rank and the club best). Switch between them in the window; SmallBall’s own player view is one tap away."],
       mob: ["👤 <b>Tap a man in the squad list for his details:</b> in Skills you get his skills window (0–100, star, + gained − lost and net for the range you picked, his rank on the club and the club average); in Stats you get his stats window (each stat with his club rank and the club best). Switch between them in the window; SmallBall’s own player view is one tap away."] },
@@ -15641,7 +15642,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 🏷 No header name on this page and none saved yet (Slip, Dec 15: a viewer joined by name, then showed as "a fan"): ask
     // SmallBall once for the owner name of one of your clubs (/teams/<id>/profile owner_nick), and keep it on the device.
     if (!nm && !crMe.asked) { crMe.asked = true; try { const id = [...ownIds()][0]; if (id) fetch("/teams/" + id + "/profile", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).then((pr) => { const n2 = pr && String(pr.owner_nick || "").trim(); if (n2) { try { localStorage.setItem("sbx-ch-me", n2); } catch (_) {} CR.at = 0; } }).catch(() => {}); } catch (_) {} }
-    if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm)) nm = nm.split(" ")[0];   // real full name → first name
+    // Only a real first + last name is cut to the first name. Handles that read like words keep every word (Slip, Dec 19:
+    // "The Game" showed as "The"), using the same not-a-first-name list as tournament owners (tOwn).
+    if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)$/i.test(nm.split(" ")[0])) nm = nm.split(" ")[0];   // real full name → first name
     return nm.slice(0, 24);
   }
   const crNm = () => { if (crAnon()) return "&anon=1"; const m = crMe(); return m ? "&nm=" + encodeURIComponent(m) : ""; };

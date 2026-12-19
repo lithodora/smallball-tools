@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👤 **Names with spaces show in full** (Club Kit 1.283.1, Slip: “A users name with a space in it got cut off. His name is the game”): Community Channel chat and 👀 who’s watching no longer cut handles like “The Game” to “The”; only a real first + last name is shortened.
 
 ## December 19, 2026 (Club Kit 1.283.0: ⏩ watch faster on phones and iPads)
 - ⏩ **Watch faster on the go** (Club Kit 1.283.0, phone and iPad editions, Slip: “most folks with no time are on the go”): the game player's speed buttons get 3×, 5× and 8× on phones and iPads too, replays and live games alike. A live game stays LIVE and the speed stops at the live moment. Running low on time? Press 8× five times. Switch: ⚙ → 📺 Game player → ⏩ Watch faster.
