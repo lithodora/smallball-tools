@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌐 **SmallBall.club ▾ menu, cleaned up** (Club Kit 1.249.3, computer and iPad): just the website's five menus (Play, Watch, Stats, Community, Club Kit), with each menu's links in two tidy columns, names only. Watch shows LIVE when SBSN is on, and the menu always follows the website's current menus.
 
 ## December 18, 2026 (Club Kit 1.249.2: 🏠 My SmallBall fixes)
 - 🏠 **My SmallBall fixes** (Club Kit 1.249.2): play.smallball.com opens on My SmallBall every time you open or reload it, not only the first time in a visit, the ▶ Go to game buttons on ⚡ Due up are easy to read, and the My SmallBall menu link always opens your team list.
