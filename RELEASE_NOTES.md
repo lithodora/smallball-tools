@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.249.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.249.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.249.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.249.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.249.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.249.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.249.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.249.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.249.3: 🌐 SmallBall.club menu cleanup)
 - 🌐 **SmallBall.club ▾ menu, cleaned up** (Club Kit 1.249.3, computer and iPad): just the website's five menus (Play, Watch, Stats, Community, Club Kit), with each menu's links in two tidy columns, names only. Watch shows LIVE when SBSN is on, and the menu always follows the website's current menus.
 
 ## December 18, 2026 (Club Kit 1.249.2: 🏠 My SmallBall fixes)
