@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.277.1
+// @version      1.278.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.277.1";   // filled in by the build
+  const KIT_VERSION = "1.278.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4048,7 +4048,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.277.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
+    { v: "1.278.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.0", d: "Dec 19", k: "small", items: ["🎨 <b>Star colors:</b> a second pick (and vote) in the ⭐ Star Style Trial: Tier colors, Classic gold, Heat scale (cool blue to hot red), Level colors (gold rating, green + or ▲, red − or ▼) or Plain. ⚙ → 🖼️ Logos & badges → ⭐ Star style."] },
     { v: "1.277.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.276.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
