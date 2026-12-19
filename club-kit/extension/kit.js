@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.273.1";   // filled in by the build
+  const KIT_VERSION = "1.273.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3742,6 +3742,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.273.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.1", d: "Dec 19", k: "fix", mob: [], items: ["⏳ Running low on time? Many responsibilities? Press 8× five times on the game player."] },
     { v: "1.273.0", d: "Dec 19", mob: [], items: ["⏩ <b>Speeds are back on live games:</b> 2×, 3×, 4×, 5× and 8× work on a live game again, and the game stays LIVE (no more turning into a replay). Opened from the start or from your spot, it speeds you up until you reach the live moment, then drops to 1× and stays live."] },
     { v: "1.272.0", d: "Dec 19", k: "small", items: ["📶 <b>Star levels (test):</b> a new switch in ⚙ → 🖼️ Logos & badges splits each star rating in three: 7− (61–63 stars), 7 (64–67) and 7+ (68–70). Turn it on to see the level on your club cards, the Master Team List, any club's page and the star lists. Off to start."] },
@@ -6190,15 +6191,24 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT header: the kit's own board in place of SmallBall's top scoreboard (Man, Skill board, Gains, Losses, Highs & lows, History)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
   // loss factory, session highs and lows"). It sits between the zone bar and the field; in 🔭 All the field moves up so
   // SmallBall's own scoreboard strip (the top 126 of DT's 768) is out of sight. Read-only: a name tap only picks the man.
   const LABH_SK = ["⚾", "🧤", "💪", "🏃", "🎯", "💥", "🤝"], LABH_NM = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
-  const LABH_V = [["man", "👤", "Man"], ["board", "📊", "Board"], ["gain", "📈", "Gains"], ["loss", "📉", "Losses"], ["hilo", "↕️", "Highs & lows"], ["hist", "📜", "History"]];
+  // Panels (Slip, Dec 19 9:23 AM: "the upper scoreboard should focus on gains history over this sesh, 24h 3 days, 7, 14, loss
+  // history same, skill board with averages for team … Anything we pop out should try to live in that scoreboard with an
+  // efficient mini screen and option to make it a bigger screen or even float it. Some folks might want multiple float windows").
+  // Each panel lives in the scoreboard slot (one tab at a time) or in its own floating window. 👤 Man is the kit's own man card
+  // (skills + quick baseballs) moved up from below the field, floated, or left below (then no tab).
+  const LABP = [["gain", "📈", "Gains"], ["loss", "📉", "Losses"], ["board", "📊", "Skill board"], ["man", "👤", "Man card"]];
+  const LAB_RG = [["ses", "Session", 0], ["24h", "24h", 1], ["3d", "3 days", 3], ["7d", "7 days", 7], ["14d", "14 days", 14]];
   const LABH = { v: "", ses: null, menu: false };
+  const labGet = (k, d) => { try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? d : v; } catch (_) { return d; } };
+  const labSet = (k, v) => { try { localStorage.setItem("sbx-lab-" + k, v); } catch (_) {} };
+  const labPlace = (p) => labGet("pl-" + p, p === "man" ? "below" : "slot");   // slot | float | (man only) below
   function labHdrWant() { return labOn("hdr") && !atOff("dt") && dtFlow() && !!document.getElementById("sbx-dtz"); }
   function labSes(D) {   // this session's start, highs and lows per man (kept for 8 hours per club, so a reload keeps it)
     const key = "sbx-lab-ses-" + D.team; let S = LABH.ses;
@@ -6211,98 +6221,161 @@
     return S;
   }
   const labF = (v) => { v = +v || 0; return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1); };
-  const labD = (d) => (Math.abs(d) < 0.05 ? "" : (d > 0 ? "+" : "−") + labF(Math.abs(d)));
   const labNm = (n) => String(n || "").split(/\s+/).slice(-1)[0];
-  function labHdrHtml(D, S) {
-    const men = (D.men || []).filter((m) => Array.isArray(m.s)), act = men.find((m) => m.act), v = LABH.v || "man", fm = D.fm || 100;
-    const dl = (m) => { const b = S.b[String(m.pid)] || m.s; return m.s.map((x, j) => (+x || 0) - (+b[j] || 0)); };
-    const tabs = '<div class="sbx-lh-t">' + LABH_V.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === v ? " " + nm : "") + "</button>").join("") + '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button></div>';
-    let body = "";
-    const pickRow = (m, inner) => '<button type="button" class="sbx-lh-r' + (m.act ? " sbx-lh-act" : "") + '" data-lhpick="' + esc(String(m.pid)) + '"><b>' + esc(labNm(m.name)) + "</b>" + inner + "</button>";
-    if (v === "man") {
-      if (!act) body = '<div class="sbx-lh-mu">👆 Tap a man on the field or a card to see him here.</div>';
-      else { const d = dl(act), k = String(act.pid), hi = S.hi[k] || act.s, lo = S.lo[k] || act.s, stn = DT_STN.find((x) => x[0] === act.w);
-        body = '<div class="sbx-lh-mh"><b>' + esc(act.name) + "</b><span>" + esc((stn ? stn[1] + " " : "") + (act.wl || "")) + '</span><span class="sbx-lh-tp"><i><u style="width:' + Math.round(Math.min(100, (act.tp / fm) * 100)) + '%"></u></i>' + act.tp + " TP</span></div>" +
-          '<div class="sbx-lh-sk">' + act.s.map((x, j) => { const on = stn && stn[3] === j;
-            return '<span class="sbx-lh-c' + (on ? " sbx-lh-cur" : "") + '"><em>' + LABH_SK[j] + '</em><b style="color:' + dtKcol(+x || 0) + '">' + labF(x) + "</b>" + (labD(d[j]) ? '<small class="' + (d[j] > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + labD(d[j]) + "</small>" : "<small>&nbsp;</small>") +
-              '<small class="sbx-lh-mu">' + (Math.abs(hi[j] - lo[j]) >= 0.05 ? labF(lo[j]) + "–" + labF(hi[j]) : "&nbsp;") + "</small></span>"; }).join("") + "</div>"; }
-    } else if (v === "board") {
+  // Gains or losses per man per skill over a range: this session live, plus (24h+) the kit's TP log sessions in that window.
+  // Losses also count drops between two readings (skills leak while men sit).
+  function labRange(D, S, rg, sg) {
+    const out = {}, men = (D.men || []).filter((m) => Array.isArray(m.s)), days = (LAB_RG.find((x) => x[0] === rg) || LAB_RG[0])[2];
+    for (const m of men) { const k = String(m.pid), b = S.b[k] || m.s; out[k] = m.s.map((x, j) => Math.max(0, sg * ((+x || 0) - (+b[j] || 0)))); }
+    if (days) { const since = Date.now() - days * 864e5, L = (tpLogAll()[D.team] || {}).sessions || [];
+      let prev = null;
+      for (const s of L) { if (!s.before || !s.after) { prev = s; continue; }
+        if (s.at >= since) for (const id of Object.keys(out)) { const b = s.before[id], a = s.after[id]; if (!b || !a) continue;
+          a.forEach((v, j) => { out[id][j] += Math.max(0, sg * ((v || 0) - (b[j] || 0))); });
+          if (sg < 0 && prev && prev.after && prev.after[id]) prev.after[id].forEach((v, j) => { out[id][j] += Math.max(0, (v || 0) - (b[j] || 0)); }); }
+        prev = s; } }
+    return out;
+  }
+  function labPanelHtml(p, D, S) {
+    const men = (D.men || []).filter((m) => Array.isArray(m.s));
+    const pickRow = (m, inner, cls) => '<button type="button" class="sbx-lh-r' + (m.act ? " sbx-lh-act" : "") + (cls || "") + '" data-lhpick="' + esc(String(m.pid)) + '"><b>' + esc(labNm(m.name)) + "</b>" + inner + "</button>";
+    const head = (first) => '<div class="sbx-lh-hd"><b>' + (first || "") + "</b>" + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>";
+    if (p === "board") {
       const avg = LABH_SK.map((_, j) => men.reduce((a, m) => a + (+m.s[j] || 0), 0) / Math.max(1, men.length)), best = LABH_SK.map((_, j) => Math.max(...men.map((m) => +m.s[j] || 0)));
-      body = '<div class="sbx-lh-tb"><div class="sbx-lh-hd"><b></b>' + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>" +
-        men.map((m) => pickRow(m, m.s.map((x, j) => '<span style="color:' + dtKcol(+x || 0) + '"' + ((+x || 0) >= best[j] - 1e-6 ? ' class="sbx-lh-best"' : "") + ">" + labF(x) + "</span>").join(""))).join("") +
-        '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Avg</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div></div>";
-    } else if (v === "gain" || v === "loss") {
-      const sg = v === "gain" ? 1 : -1, rows = men.map((m) => { const d = dl(m), p = d.map((x, j) => [j, x * sg]).filter(([, x]) => x >= 0.05).sort((a, b) => b[1] - a[1]); return { m, p, t: p.reduce((a, [, x]) => a + x, 0) }; }).filter((r) => r.t > 0).sort((a, b) => b.t - a.t);
-      body = !rows.length ? '<div class="sbx-lh-mu">' + (v === "gain" ? "No gains yet this session." : "No losses this session. 👍") + "</div>" :
-        '<div class="sbx-lh-tb">' + rows.map((r) => pickRow(r.m, '<span class="' + (v === "gain" ? "sbx-lh-up" : "sbx-lh-dn") + ' sbx-lh-tot">' + (sg > 0 ? "+" : "−") + labF(r.t) + '</span><span class="sbx-lh-w">' + r.p.map(([j, x]) => LABH_SK[j] + (sg > 0 ? "+" : "−") + labF(x)).join(" ") + "</span>")).join("") + "</div>";
-    } else if (v === "hilo") {
-      body = '<div class="sbx-lh-tb"><div class="sbx-lh-hd"><b></b>' + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>" +
-        men.map((m) => { const k = String(m.pid), hi = S.hi[k] || m.s, lo = S.lo[k] || m.s; return pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < hi[j] - 0.05;
-          return Math.abs(hi[j] - lo[j]) < 0.05 ? '<span class="sbx-lh-mu">' + labF(hi[j]) + "</span>" : '<span class="sbx-lh-hl' + (below ? " sbx-lh-dn" : "") + '"><i>' + labF(hi[j]) + "</i><i>" + labF(lo[j]) + "</i></span>"; }).join("")); }).join("") +
-        '<div class="sbx-lh-mu">Two numbers = session high over session low (grey = no change yet). Red = he is below his high right now.</div></div>';
-    } else if (v === "hist") {
-      const L = (tpLogAll()[D.team] || {}), ses = (L.sessions || []).filter((s) => s.before && s.after).slice(-5), who = act ? String(act.pid) : null;
-      const col = (s) => LABH_SK.map((_, j) => { let t = 0; for (const id of Object.keys(s.after)) { if (who && id !== who) continue; const b = s.before[id], a = s.after[id]; if (b && a) t += Math.max(0, (a[j] || 0) - (b[j] || 0)); } return t; });
-      const now = LABH_SK.map((_, j) => men.filter((m) => !who || String(m.pid) === who).reduce((a, m) => a + Math.max(0, dl(m)[j]), 0));
-      const cols = ses.map((s) => [new Date(s.at).toLocaleDateString([], { month: "numeric", day: "numeric" }), col(s)]).concat([["Now", now]]);
-      body = '<div class="sbx-lh-mu">' + (act ? esc(act.name) : "Whole club") + " · skill points gained per session" + (ses.length ? "" : " (past sessions show once the kit has seen a few)") + "</div>" +
-        '<div class="sbx-lh-tb sbx-lh-hi"><div class="sbx-lh-hd"><b></b>' + cols.map(([n]) => "<em>" + esc(n) + "</em>").join("") + "</div>" +
-        LABH_SK.map((ic, j) => '<div class="sbx-lh-r"><b>' + ic + " " + LABH_NM[j] + "</b>" + cols.map(([, c]) => "<span" + (c[j] >= 0.05 ? ' class="sbx-lh-up"' : "") + ">" + (c[j] >= 0.05 ? "+" + labF(c[j]) : "·") + "</span>").join("") + "</div>").join("") + "</div>";
+      return '<div class="sbx-lh-tb">' + head() + '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Team</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div>" +
+        men.map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return '<span style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
+        '<div class="sbx-lh-mu">Underlined = club best. Dim = 5+ under the team average.</div></div>';
     }
-    const menu = !LABH.menu ? "" : '<div class="sbx-lh-menu"><b>🧪 Lab (only you see this)</b>' + LAB_F.map(([k, nm]) => '<label><input type="checkbox" data-labf="' + k + '"' + (labOn(k) ? " checked" : "") + "> " + esc(nm) + "</label>").join("") +
-      '<button type="button" data-lhv="laboff">Turn the Lab off</button><small>Turn it back on: open a SmallBall page with ?sbx_lab=1 on the end.</small></div>';
-    return tabs + menu + '<div class="sbx-lh-b">' + body + "</div>";
+    if (p === "gain" || p === "loss") {
+      const sg = p === "gain" ? 1 : -1, rg = labGet("rg-" + p, "ses"), R = labRange(D, S, rg, sg);
+      const rows = men.map((m) => { const v = R[String(m.pid)] || [], t = v.reduce((a, x) => a + x, 0); return { m, v, t }; }).sort((a, b) => b.t - a.t);
+      const tot = LABH_SK.map((_, j) => rows.reduce((a, r) => a + (r.v[j] || 0), 0));
+      const cell = (x) => (x >= 0.05 ? '<span class="' + (sg > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + (sg > 0 ? "+" : "−") + labF(x) + "</span>" : '<span class="sbx-lh-z">·</span>');
+      return '<div class="sbx-lh-rg">' + LAB_RG.map(([k, nm]) => '<button type="button" data-lhrg="' + p + ":" + k + '"' + (k === rg ? ' class="sbx-lh-on"' : "") + ">" + nm + "</button>").join("") + "</div>" +
+        '<div class="sbx-lh-tb sbx-lh-g">' + head("") + '<div class="sbx-lh-r sbx-lh-avg"><b>' + (sg > 0 ? "📈" : "📉") + " Club</b>" + tot.map(cell).join("") + "</div>" +
+        rows.map((r) => pickRow(r.m, r.v.map(cell).join(""), r.t < 0.05 ? " sbx-lh-quiet" : "")).join("") +
+        (rg === "ses" ? "" : '<div class="sbx-lh-mu">Past days come from the sessions the kit has seen for this club.</div>') + "</div>";
+    }
+    return "";
+  }
+  // The scoreboard slot + any floating windows. Panels keep their own box (so the man card can live in one).
+  function labBox(p) { let b = document.getElementById("sbx-lp-" + p); if (!b) { b = document.createElement("div"); b.id = "sbx-lp-" + p; b.className = "sbx-lh-b"; } return b; }
+  function labManHost() {   // where the kit's man card goes (null = its usual spot below the field)
+    if (!LAB || !labHdrWant()) return null; const pl = labPlace("man"); if (pl === "below") return null;
+    if (pl === "slot" && LABH.v !== "man") return null; return labBox("man");
+  }
+  function labFloat(p) {
+    let f = document.getElementById("sbx-lfw-" + p); const P = LABP.find((x) => x[0] === p);
+    if (!f) { f = document.createElement("div"); f.id = "sbx-lfw-" + p; f.className = "sbx-lfw";
+      let pos = null; try { pos = JSON.parse(labGet("fw-" + p, "null")); } catch (_) {}
+      const n = document.querySelectorAll(".sbx-lfw").length, vw = window.innerWidth, vh = window.innerHeight;
+      pos = pos || { x: 8 + n * 14, y: Math.max(60, vh - 250 - n * 30), w: Math.min(vw - 16, 380), h: 230 };
+      pos.w = Math.min(pos.w, vw); f.style.cssText = "left:" + Math.max(0, Math.min(vw - pos.w, pos.x)) + "px;top:" + Math.max(0, Math.min(vh - 40, pos.y)) + "px;width:" + pos.w + "px;height:" + pos.h + "px";
+      f.innerHTML = '<div class="sbx-lfw-h"><b>' + P[1] + " " + P[2] + '</b><button type="button" data-lhto="' + p + ':slot" title="Put it back in the scoreboard">⤒</button><button type="button" data-lhto="' + p + ':' + (p === "man" ? "below" : "slot") + '" title="Close">✕</button></div>';
+      f.addEventListener("click", labHdrClick); labDrag(f); new ResizeObserver(() => labFwSave(f, p)).observe(f); }
+    const home = document.getElementById("dt") || document.body; if (f.parentElement !== home) home.appendChild(f);   // inside DT's own full-screen layer
+    const b = labBox(p); if (b.parentElement !== f) f.appendChild(b);
+    return f;
+  }
+  function labFwSave(f, p) { const r = f.getBoundingClientRect(); if (r.width) labSet("fw-" + p, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) })); }
+  function labDrag(f) {
+    const h = f.querySelector(".sbx-lfw-h"); let o = null;
+    h.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; o = { x: e.clientX, y: e.clientY, l: f.offsetLeft, t: f.offsetTop, id: e.pointerId }; try { h.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    h.addEventListener("pointermove", (e) => { if (!o || e.pointerId !== o.id) return; f.style.left = Math.max(0, Math.min(window.innerWidth - 60, o.l + e.clientX - o.x)) + "px"; f.style.top = Math.max(0, Math.min(window.innerHeight - 40, o.t + e.clientY - o.y)) + "px"; });
+    const up = () => { if (!o) return; o = null; labFwSave(f, f.id.slice(8)); }; h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
   }
   function labHdr() {
     let h = document.getElementById("sbx-labhdr"); const want = labHdrWant();
     document.documentElement.classList.toggle("sbx-labhdr", want);
-    if (!want) { if (h) { h.remove(); DTZ.sig = ""; try { dtzApply(false); } catch (_) {} } return; }
+    if (!want) { if (h) { h.remove(); DTZ.sig = ""; try { dtzApply(false); } catch (_) {} } document.querySelectorAll(".sbx-lfw").forEach((f) => f.remove()); return; }
     const D = dtMen(); if (!D || !D.men) return;
-    if (!LABH.v) { try { LABH.v = localStorage.getItem("sbx-lab-hdrv") || "man"; } catch (_) { LABH.v = "man"; } }
-    if (!h) { h = document.createElement("div"); h.id = "sbx-labhdr"; h.addEventListener("click", labHdrClick); h.addEventListener("change", labHdrClick); labHdrCss(); DTZ.sig = ""; }
+    if (!h) { h = document.createElement("div"); h.id = "sbx-labhdr"; h.innerHTML = '<div class="sbx-lh-t"></div><div class="sbx-lh-menuh"></div><div class="sbx-lh-slot"></div>'; h.addEventListener("click", labHdrClick); h.addEventListener("change", labHdrClick); labHdrCss(); DTZ.sig = ""; }
     const w = document.getElementById("sbx-dtz"); if (w.previousElementSibling !== h) w.insertAdjacentElement("beforebegin", h);
-    const html = labHdrHtml(D, labSes(D));
-    if (h.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { const b = h.querySelector(".sbx-lh-b"), sc = b ? b.scrollTop : 0; h.dataset.h = html; h.innerHTML = html; const nb = h.querySelector(".sbx-lh-b"); if (nb) nb.scrollTop = sc; }
+    const S = labSes(D), inSlot = LABP.filter(([p]) => labPlace(p) === "slot");
+    if (!LABH.v || !inSlot.some(([p]) => p === LABH.v)) LABH.v = (inSlot.find(([p]) => p === labGet("hdrv", "")) || inSlot[0] || [""])[0];
+    const big = labGet("big", "0") === "1";
+    const tabs = inSlot.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === LABH.v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === LABH.v ? " " + nm : "") + "</button>").join("") +
+      '<span class="sbx-lh-sp"></span>' + (LABH.v ? '<button type="button" data-lhsz="1" title="' + (big ? "Smaller" : "Bigger") + '">' + (big ? "▭" : "⤢") + '</button><button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>' : "") +
+      '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>';
+    const T = h.querySelector(".sbx-lh-t"); if (T.dataset.h !== tabs) { T.dataset.h = tabs; T.innerHTML = tabs; }
+    const M = h.querySelector(".sbx-lh-menuh"), mh = !LABH.menu ? "" : '<div class="sbx-lh-menu"><b>🧪 Lab (only you see this)</b>' + LAB_F.map(([k, nm]) => '<label><input type="checkbox" data-labf="' + k + '"' + (labOn(k) ? " checked" : "") + "> " + esc(nm) + "</label>").join("") +
+      '<div class="sbx-lh-pl">' + LABP.map(([p, ic, nm]) => "<span>" + ic + " " + nm + "</span>" + (p === "man" ? [["below", "Below field"], ["slot", "Scoreboard"], ["float", "Float"]] : [["slot", "Scoreboard"], ["float", "Float"]]).map(([v, t]) => '<button type="button" data-lhto="' + p + ":" + v + '"' + (labPlace(p) === v ? ' class="sbx-lh-on"' : "") + ">" + t + "</button>").join("")).join("<br>") + "</div>" +
+      '<button type="button" data-lhv="laboff" class="sbx-lh-off">Turn the Lab off</button><small>Turn it back on: open a SmallBall page with ?sbx_lab=1 on the end.</small></div>';
+    if (M.dataset.h !== mh) { M.dataset.h = mh; M.innerHTML = mh; }
+    const slot = h.querySelector(".sbx-lh-slot"); slot.classList.toggle("sbx-lh-big", big);
+    for (const [p] of LABP) {
+      const pl = labPlace(p), b = labBox(p);
+      if (pl === "float") labFloat(p); else { document.getElementById("sbx-lfw-" + p)?.remove(); if (p === LABH.v && pl === "slot") { if (b.parentElement !== slot) { slot.textContent = ""; slot.appendChild(b); } } else if (b.parentElement && p !== "man") b.remove(); }
+      if (p === "man") { if (pl === "below" || (pl === "slot" && LABH.v !== "man")) { if (b.parentElement) b.remove(); } else if (!b.querySelector("#sbx-dtk")) { b.innerHTML = b.innerHTML || '<div class="sbx-lh-mu">👆 Tap a man to see his card here.</div>'; } continue; }
+      if (!b.parentElement) continue;
+      const html = labPanelHtml(p, D, S);
+      if (b.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { const sc = b.scrollTop; b.dataset.h = html; b.innerHTML = html; b.scrollTop = sc; }
+    }
+    if (!LABH.v) slot.textContent = "";
+    labThumb(inSlot, big);
     try { dtzApply(false); } catch (_) {}
+  }
+  // 👍 Thumb row (Slip: "Send to bar and player selector stay low in mobile for easy thumb access … Maybe even buttons to change
+  // upper scoreboard below? Easy scroll arrows"): ◀ ▶ flip the scoreboard's tab from down by the men list.
+  function labThumb(inSlot, big) {
+    let r = document.getElementById("sbx-lthumb"); const ph = document.getElementById("sbx-dtph"), after = document.getElementById("sbx-dtl") || document.getElementById("sbx-dtr");
+    if (!ph || !after || after.parentElement !== ph || inSlot.length < 1) { if (r) r.remove(); return; }
+    if (!r) { r = document.createElement("div"); r.id = "sbx-lthumb"; r.addEventListener("click", labHdrClick); }
+    if (after.nextElementSibling !== r) after.insertAdjacentElement("afterend", r);
+    const P = inSlot.find(([p]) => p === LABH.v) || inSlot[0];
+    const html = '<button type="button" data-lhstep="-1" aria-label="Previous">◀</button><button type="button" class="sbx-lt-cur" data-lhtop="1">⬆ ' + P[1] + " " + P[2] + '</button><button type="button" data-lhstep="1" aria-label="Next">▶</button><button type="button" data-lhsz="1">' + (big ? "▭" : "⤢") + "</button>";
+    if (r.dataset.h !== html) { r.dataset.h = html; r.innerHTML = html; }
   }
   async function labHdrClick(e) {
     const t = e.target; if (!t || !t.closest) return;
-    const f = t.closest("[data-labf]"); if (f && e.type === "change") { try { localStorage.setItem("sbx-lab-" + f.dataset.labf, f.checked ? "1" : "0"); } catch (_) {} labHdr(); return; }
+    const f = t.closest("[data-labf]"); if (f && e.type === "change") { labSet(f.dataset.labf, f.checked ? "1" : "0"); labHdr(); return; }
     if (e.type !== "click") return;
+    const redo = () => { const h = document.getElementById("sbx-labhdr"); if (h) h.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); document.querySelectorAll(".sbx-lh-b,#sbx-lthumb").forEach((x) => x.removeAttribute("data-h")); labHdr(); try { dtRails(); } catch (_) {} };
     const v = t.closest("[data-lhv]"); if (v) { const k = v.dataset.lhv;
       if (k === "lab") LABH.menu = !LABH.menu; else if (k === "laboff") { try { localStorage.setItem("sbx-lab", "0"); } catch (_) {} location.reload(); return; }
-      else { LABH.v = k; LABH.menu = false; try { localStorage.setItem("sbx-lab-hdrv", k); } catch (_) {} }
-      const h = document.getElementById("sbx-labhdr"); if (h) h.dataset.h = ""; labHdr(); return; }
+      else { LABH.v = k; LABH.menu = false; labSet("hdrv", k); }
+      redo(); return; }
+    const to = t.closest("[data-lhto]"); if (to) { const [p, pl] = to.dataset.lhto.split(":"); labSet("pl-" + p, pl); if (pl === "slot") { LABH.v = p; labSet("hdrv", p); } redo(); return; }
+    const st = t.closest("[data-lhstep]"); if (st) { const L = LABP.filter(([q]) => labPlace(q) === "slot").map(([q]) => q); if (L.length) { const i = Math.max(0, L.indexOf(LABH.v)); LABH.v = L[(i + +st.dataset.lhstep + L.length) % L.length]; labSet("hdrv", LABH.v); } redo(); return; }
+    if (t.closest("[data-lhtop]")) { const h = document.getElementById("sbx-labhdr"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (t.closest("[data-lhsz]")) { labSet("big", labGet("big", "0") === "1" ? "0" : "1"); redo(); return; }
+    const rg = t.closest("[data-lhrg]"); if (rg) { const [p, k] = rg.dataset.lhrg.split(":"); labSet("rg-" + p, k); redo(); return; }
     const p = t.closest("[data-lhpick]"); if (p) { await dtCmd({ op: "active", pid: p.dataset.lhpick }); setTimeout(() => { try { labHdr(); } catch (_) {} }, 80); }
   }
   function labHdrCss() {
     if (document.getElementById("sbx-labhdr-css")) return; const c = document.createElement("style"); c.id = "sbx-labhdr-css";
-    c.textContent = `#sbx-labhdr{all:initial;box-sizing:border-box;display:block;width:100%;background:#0b1220;border-top:1px solid #1f2a44;font:600 12px/1.25 system-ui,-apple-system,sans-serif;color:#e5e7eb}
-#sbx-labhdr#sbx-labhdr *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
-#sbx-labhdr#sbx-labhdr button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#sbx-labhdr#sbx-labhdr .sbx-lh-t{display:flex;gap:4px;padding:5px 6px 3px;overflow-x:auto;scrollbar-width:none}
-#sbx-labhdr#sbx-labhdr .sbx-lh-t button{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:0 9px;border-radius:999px;background:#1f2a44;font:700 13px/1 system-ui,-apple-system,sans-serif;white-space:nowrap}
-#sbx-labhdr#sbx-labhdr .sbx-lh-t button.sbx-lh-on{background:#facc15;color:#111}#sbx-labhdr#sbx-labhdr .sbx-lh-t .sbx-lh-lab{margin-left:auto;background:#3b0764}
-#sbx-labhdr#sbx-labhdr .sbx-lh-b{max-height:168px;overflow-y:auto;padding:2px 6px 6px;overscroll-behavior:contain}
-#sbx-labhdr#sbx-labhdr .sbx-lh-mu{color:#94a3b8;font-weight:500;padding:3px 2px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-up{color:#4ade80!important}#sbx-labhdr#sbx-labhdr .sbx-lh-dn{color:#f87171!important}
-#sbx-labhdr#sbx-labhdr .sbx-lh-mh{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}#sbx-labhdr#sbx-labhdr .sbx-lh-mh b{font-weight:800;font-size:14px}#sbx-labhdr#sbx-labhdr .sbx-lh-mh span{color:#94a3b8}
-#sbx-labhdr#sbx-labhdr .sbx-lh-tp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:#e5e7eb!important}#sbx-labhdr#sbx-labhdr .sbx-lh-tp i{display:inline-block;width:46px;height:6px;border-radius:4px;background:#1f2a44;overflow:hidden}#sbx-labhdr#sbx-labhdr .sbx-lh-tp u{display:block;height:100%;background:#22c55e}
-#sbx-labhdr#sbx-labhdr .sbx-lh-sk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-c{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;border-radius:8px;background:#111a2e}#sbx-labhdr#sbx-labhdr .sbx-lh-c.sbx-lh-cur{outline:2px solid #facc15;outline-offset:-2px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-c em{font-style:normal;font-size:15px}#sbx-labhdr#sbx-labhdr .sbx-lh-c b{font-weight:800;font-size:14px}#sbx-labhdr#sbx-labhdr .sbx-lh-c small{font-size:10px;font-weight:700}
-#sbx-labhdr#sbx-labhdr .sbx-lh-tb{display:flex;flex-direction:column}
-#sbx-labhdr#sbx-labhdr .sbx-lh-hd,#sbx-labhdr#sbx-labhdr .sbx-lh-r{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));align-items:center;gap:2px;padding:2px 0;text-align:center;width:100%}
-#sbx-labhdr#sbx-labhdr .sbx-lh-hi .sbx-lh-hd,#sbx-labhdr#sbx-labhdr .sbx-lh-hi .sbx-lh-r{grid-template-columns:96px repeat(6,minmax(0,1fr))}
-#sbx-labhdr#sbx-labhdr .sbx-lh-hd em{font-style:normal;color:#94a3b8;font-size:12px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-r{border-top:1px solid #16213a;font-weight:700}#sbx-labhdr#sbx-labhdr .sbx-lh-r b{text-align:left;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sbx-labhdr#sbx-labhdr .sbx-lh-act{background:#facc1522}#sbx-labhdr#sbx-labhdr .sbx-lh-best{text-decoration:underline;text-decoration-thickness:2px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-avg{color:#cbd5e1;background:#111a2e}
-#sbx-labhdr#sbx-labhdr .sbx-lh-tot{font-weight:800}#sbx-labhdr#sbx-labhdr .sbx-lh-w{grid-column:3/-1;text-align:left;color:#cbd5e1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sbx-labhdr#sbx-labhdr .sbx-lh-hl{display:flex;flex-direction:column;line-height:1.05}#sbx-labhdr#sbx-labhdr .sbx-lh-hl i{font-style:normal}#sbx-labhdr#sbx-labhdr .sbx-lh-hl i+i{font-size:10px;color:#94a3b8}
-#sbx-labhdr#sbx-labhdr .sbx-lh-menu{display:flex;flex-direction:column;gap:6px;margin:2px 6px 4px;padding:8px;border-radius:10px;background:#1e1036;border:1px solid #6b21a8}
-#sbx-labhdr#sbx-labhdr .sbx-lh-menu label{display:flex;gap:6px;align-items:flex-start;font-weight:600}#sbx-labhdr#sbx-labhdr .sbx-lh-menu input{all:revert;margin-top:2px}
-#sbx-labhdr#sbx-labhdr .sbx-lh-menu button{align-self:flex-start;padding:6px 10px;border-radius:999px;background:#7f1d1d}#sbx-labhdr#sbx-labhdr .sbx-lh-menu small{color:#c4b5fd;font-weight:500}`;
+    const X = "#sbx-labhdr#sbx-labhdr", F = "#dt .sbx-lfw.sbx-lfw";
+    c.textContent = `${X},${F}{all:initial;box-sizing:border-box;display:block;background:#0b1220;font:600 12px/1.25 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+${X}{width:100%;border-top:1px solid #1f2a44}
+${F}{position:fixed;z-index:2147483000;display:flex;flex-direction:column;border:1px solid #6b21a8;border-radius:12px;box-shadow:0 10px 30px #000a;overflow:hidden;resize:both;min-width:220px;min-height:120px}
+${X} *,${F} *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
+${X} button,${F} button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${F} .sbx-lfw-h{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:#1e1036;touch-action:none;cursor:move;flex:none}${F} .sbx-lfw-h b{flex:1;font-weight:800}
+${F} .sbx-lfw-h button{min-width:30px;min-height:28px;text-align:center;border-radius:8px;background:#2e1065}
+${F} .sbx-lh-b{flex:1;max-height:none!important}
+${X} .sbx-lh-t{display:flex;align-items:center;gap:4px;padding:5px 6px 3px;overflow-x:auto;scrollbar-width:none}${X} .sbx-lh-sp{flex:1}
+${X} .sbx-lh-t button{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:30px;min-width:30px;justify-content:center;padding:0 8px;border-radius:999px;background:#1f2a44;font:700 13px/1 system-ui,-apple-system,sans-serif;white-space:nowrap}
+${X} button.sbx-lh-on,${F} button.sbx-lh-on{background:#facc15!important;color:#111!important}${X} .sbx-lh-t .sbx-lh-lab{background:#3b0764}
+${X} .sbx-lh-slot .sbx-lh-b{max-height:150px}${X} .sbx-lh-slot.sbx-lh-big .sbx-lh-b{max-height:58vh}
+.sbx-lh-b{overflow-y:auto;padding:2px 6px 6px;overscroll-behavior:contain}
+${X} .sbx-lh-mu,${F} .sbx-lh-mu{color:#94a3b8;font-weight:500;padding:3px 2px}
+${X} .sbx-lh-up,${F} .sbx-lh-up{color:#4ade80!important}${X} .sbx-lh-dn,${F} .sbx-lh-dn{color:#f87171!important}${X} .sbx-lh-z,${F} .sbx-lh-z{color:#334155}
+${X} .sbx-lh-rg,${F} .sbx-lh-rg{display:flex;gap:4px;padding:2px 0 4px;overflow-x:auto;scrollbar-width:none}
+${X} .sbx-lh-rg button,${F} .sbx-lh-rg button{flex:none;padding:4px 9px;border-radius:999px;background:#16213a;font-weight:700}
+${X} .sbx-lh-tb,${F} .sbx-lh-tb{display:flex;flex-direction:column}
+${X} .sbx-lh-hd,${X} .sbx-lh-r,${F} .sbx-lh-hd,${F} .sbx-lh-r{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));align-items:center;gap:2px;padding:2px 0;text-align:center;width:100%}
+${X} .sbx-lh-hd em,${F} .sbx-lh-hd em{font-style:normal;color:#94a3b8;font-size:12px}
+${X} .sbx-lh-r,${F} .sbx-lh-r{border-top:1px solid #16213a;font-weight:700}${X} .sbx-lh-r b,${F} .sbx-lh-r b{text-align:left;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${X} .sbx-lh-act,${F} .sbx-lh-act{background:#facc1522}${X} .sbx-lh-best,${F} .sbx-lh-best{text-decoration:underline;text-decoration-thickness:2px}${X} .sbx-lh-low,${F} .sbx-lh-low{opacity:.5}
+${X} .sbx-lh-avg,${F} .sbx-lh-avg{color:#e2e8f0;background:#111a2e}${X} .sbx-lh-quiet,${F} .sbx-lh-quiet{opacity:.45}
+${X} .sbx-lh-menu{display:flex;flex-direction:column;gap:6px;margin:2px 6px 4px;padding:8px;border-radius:10px;background:#1e1036;border:1px solid #6b21a8}
+${X} .sbx-lh-menu label{display:flex;gap:6px;align-items:flex-start;font-weight:600}${X} .sbx-lh-menu input{all:revert;margin-top:2px}
+${X} .sbx-lh-pl{line-height:2.2}${X} .sbx-lh-pl span{display:inline-block;min-width:104px;font-weight:800}${X} .sbx-lh-pl button{padding:4px 9px;margin-right:4px;border-radius:999px;background:#2e1065}
+${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;background:#7f1d1d}${X} .sbx-lh-menu small{color:#c4b5fd;font-weight:500}
+#sbx-lthumb{all:initial;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:6px;font:700 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-lthumb button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;border-radius:12px;background:#1f2a44;border:1px solid #2d3b5e;font:800 16px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb;-webkit-tap-highlight-color:transparent}
+#sbx-lthumb button:active{transform:scale(.94);filter:brightness(1.4)}#sbx-lthumb .sbx-lt-cur{flex:1;font-size:14px;background:#111a2e}
+#sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
     document.head.appendChild(c);
   }
   function dtRails() {
@@ -6335,7 +6408,7 @@
     // 🌈 Upright phone (Slip, Dec 12: "It can replace the one that commish has with the stars"): the kit's colour-coded skill
     // card sits at the bottom of the kit's column, right above DT's man card, whose star grid and name line step aside
     // (html.sbx-dtk-flow); DT's own buttons (ClipBoard, AutoTrain, Positions…) stay.
-    if (flow) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); K.classList.remove("kflow0"); const ph = dtPh(); if (ph && (K.parentElement !== ph || ph.lastElementChild !== K)) ph.appendChild(K);
+    if (flow) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); K.classList.remove("kflow0"); const lm = typeof labManHost === "function" ? labManHost() : null, ph = lm || dtPh(); if (ph && (K.parentElement !== ph || ph.lastElementChild !== K)) { if (lm) lm.textContent = ""; ph.appendChild(K); }
       if (K.dataset.stk !== "flow") { K.dataset.stk = "flow"; K.style.top = K.style.bottom = K.style.height = ""; K.style.setProperty("--kf", "30px"); } }
     else if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
     else if (dock) { K = dtRail("sbx-dtk"); K.classList.add("dock", "open"); K.classList.remove("stk"); const kc = "d" + w + ":" + kHd;
