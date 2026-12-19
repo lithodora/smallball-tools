@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.261.0
+// @version      1.262.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.261.0";   // filled in by the build
+  const KIT_VERSION = "1.262.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4031,6 +4031,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.262.0", d: "Dec 19", k: "small", items: ["👆 <b>Swipe zones or ✋ drag men (Deluxe Trainer zoom zones, phones):</b> a new button on the zone bar switches how one finger works on the field. ✋ Drag men is DT as always. 👆 Swipe zones lets one finger swipe the field from zone to zone (swipe down for 🔭 All), and you move men with the Send bar. A plain tap still picks a man."] },
     { v: "1.261.0", d: "Dec 19", k: "big", items: ["🔭 <b>Zoom zones in the Deluxe Trainer (phones):</b> a zone bar sits under the field. Tap a zone (🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond, ⚾ Pen & Circle) and the field zooms in on it, scoreboard and all. Swipe the bar, or swipe the field with two fingers, to slide to the next zone. Double-tap the field to zoom in on that spot, and double-tap again to zoom back out. Under the bar, each station's latest result shows, with that man's best and average when you're zoomed in. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.260.0", d: "Dec 19", k: "small", items: ["🔋 <b>TP filling alerts, set from the trainer:</b> ⚙ → 🔔 TP alerts now has a 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It is the same setting as in SB Alerts, so you only ever get it once, and tapping the alert now opens that club's trainer. Needs your SB Alerts sign-in (the row links to it)."] },
     { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
@@ -6228,7 +6229,10 @@ const SBX_TABLET = true;
   // scoreboard (Slip: "make sure the throwing stats show up from the scoreboard"). Nothing is drawn over the field.
   const DTZ_Z = [["all", "🔭", "All", 0, 0, 1], ["rest", "🛋", "Rest", 0, 126, 2], ["lane", "🎯", "Throwing lane", 172, 126, 2], ["skill", "🏏", "Skill cage", 512, 126, 2],
     ["cages", "💥", "Cages & Gun", 512, 384, 2], ["dia", "🏟", "Diamond", 256, 300, 2], ["pen", "⚾", "Pen & Circle", 0, 384, 2]];
-  const DTZ = { z: "all", fx: 0, fy: 0, sig: "", bsig: "", tap: null, two: null, sw: 0 };
+  const DTZ = { z: "all", fx: 0, fy: 0, sig: "", bsig: "", tap: null, two: null, sw: 0, one: null, pass: 0 };
+  // ✋ / 👆 (Slip, Dec 19: "Drag man mode or swipe zones mode"): ✋ Drag men = DT as it is (move men by hand on the field);
+  // 👆 Swipe zones = one finger swipes the field from zone to zone and men are moved with the Send bar (a tap still picks a man).
+  const dtzSwipeMode = () => { try { return localStorage.getItem("sbx-dtz-mode") === "swipe"; } catch (_) { return false; } };
   function dtzWant() { return MOBILE && on("dtzones") && !atOff("dt") && !!document.querySelector("#dt .dt-stage") && dtFlow(); }
   function dtzOff() {
     const w = document.getElementById("sbx-dtz"), st = w && w.querySelector(".dt-stage");
@@ -6243,7 +6247,7 @@ const SBX_TABLET = true;
 #sbx-dtzbar *{box-sizing:border-box;font:inherit;color:inherit;margin:0}
 #sbx-dtzbar button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 10px;border-radius:999px;background:#1f2a44;white-space:nowrap;font:600 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-dtzbar .sbx-dtz-a{min-width:36px;padding:0;font-size:22px;background:transparent}
-#sbx-dtzbar .sbx-dtz-on{background:#facc15;color:#111}
+#sbx-dtzbar .sbx-dtz-on{background:#facc15;color:#111}#sbx-dtzbar .sbx-dtz-m{min-width:40px;padding:0;font-size:18px;background:#2563eb}
 #sbx-dtzbar .sbx-dtz-zs{display:flex;gap:6px;overflow:hidden;flex:1;min-width:0;scroll-behavior:smooth}
 #sbx-dtzst{all:initial;box-sizing:border-box;display:block;width:100%;padding:4px 10px 6px;background:#0b1220;border-bottom:1px solid #1f2a44;font:500 13px/1.35 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-dtzst .sbx-dtz-sr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
@@ -6275,11 +6279,13 @@ const SBX_TABLET = true;
       DTZ.sig = sig; document.documentElement.classList.toggle("sbx-dtz-in", k > 1);
     }
     const bar = document.getElementById("sbx-dtzbar"); if (!bar) return;
-    if (DTZ.bsig !== DTZ.z) {
-      DTZ.bsig = DTZ.z;
+    const bs = DTZ.z + (dtzSwipeMode() ? ":s" : ":d");
+    if (DTZ.bsig !== bs) {
+      DTZ.bsig = bs;
       bar.innerHTML = '<button type="button" class="sbx-dtz-a" data-sbxz-step="-1" aria-label="Previous zone">‹</button><div class="sbx-dtz-zs">' +
         DTZ_Z.slice(1).map(([id, ic, nm]) => '<button type="button" data-sbxz="' + id + '"' + (id === DTZ.z ? ' class="sbx-dtz-on"' : "") + ' title="' + nm + '">' + ic + (id === DTZ.z ? " " + nm : "") + "</button>").join("") +
         '</div><button type="button" class="sbx-dtz-a" data-sbxz-step="1" aria-label="Next zone">›</button>' +
+        '<button type="button" class="sbx-dtz-m" data-sbxz-mode title="' + (dtzSwipeMode() ? "👆 Swipe zones: one finger swipes the field from zone to zone; move men with the Send bar. Tap for ✋ Drag men." : "✋ Drag men: move men on the field by hand. Tap for 👆 Swipe zones.") + '">' + (dtzSwipeMode() ? "👆" : "✋") + "</button>" +
         '<button type="button" data-sbxz="' + (DTZ.z === "all" ? "rest" : "all") + '"' + (DTZ.z === "all" ? ' class="sbx-dtz-on"' : "") + ">" + (DTZ.z === "all" ? "🔍 Zoom" : "🔭 All") + "</button>";
       const zs = bar.querySelector(".sbx-dtz-zs"), on1 = zs && zs.querySelector(".sbx-dtz-on");
       if (zs) zs.scrollLeft = on1 ? Math.max(0, on1.offsetLeft - zs.offsetLeft - (zs.clientWidth - on1.offsetWidth) / 2) : 0;
@@ -6319,6 +6325,8 @@ const SBX_TABLET = true;
   function dtzClick(e) {
     if (Date.now() - DTZ.sw < 350) return;
     const st = e.target.closest("[data-sbxz-step]"); if (st) { dtzStep(+st.dataset.sbxzStep); return; }
+    if (e.target.closest("[data-sbxz-mode]")) { const sw = !dtzSwipeMode(); try { localStorage.setItem("sbx-dtz-mode", sw ? "swipe" : "drag"); } catch (_) {} dtzApply(false);
+      try { toast(sw ? "👆 Swipe zones: swipe the field to move between zones. Move men with the Send bar." : "✋ Drag men: move men on the field by hand. Swipe the zone bar to move between zones."); } catch (_) {} return; }
     const b = e.target.closest("[data-sbxz]"); if (b) dtzGo(b.dataset.sbxz);
   }
   function dtzBarSwipe(bar) {
@@ -6336,8 +6344,27 @@ const SBX_TABLET = true;
     w.addEventListener("touchmove", (e) => { if (DTZ.two && e.touches.length === 2) DTZ.two.b = mid(e.touches); }, { passive: true });
     w.addEventListener("touchend", (e) => { if (!DTZ.two || e.touches.length) return; const dx = DTZ.two.b.x - DTZ.two.a.x, dy = DTZ.two.b.y - DTZ.two.a.y; DTZ.two = null; DTZ.tap = null;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) dtzStep(dx < 0 ? 1 : -1); else if (dy > 60) dtzGo("all"); }, { passive: true });
+    // 👆 Swipe zones: the field's one-finger touches come to the kit first. A swipe slides zones; a plain tap is handed on
+    // to DT as a tap, so picking a man still works (DT never sees a drag, so nobody gets moved by accident).
+    const cvOf = () => w.querySelector("canvas");
+    w.addEventListener("pointerdown", (e) => {
+      if (DTZ.pass || !dtzSwipeMode() || e.pointerType === "mouse" || !e.isPrimary) return;
+      e.stopPropagation(); e.preventDefault(); DTZ.one = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+    }, true);
+    const oneUp = (e) => {
+      const o = DTZ.one; if (!o || e.pointerId !== o.id) return; DTZ.one = null;
+      const dx = e.clientX - o.x, dy = e.clientY - o.y;
+      if (DTZ.two) return;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { dtzStep(dx < 0 ? 1 : -1); return; }
+      if (dy > 70 && Math.abs(dy) > Math.abs(dx)) { if (DTZ.z !== "all") dtzGo("all"); return; }
+      if (Math.hypot(dx, dy) < 14 && Date.now() - o.t < 600) { const cv = cvOf(); if (!cv) return;
+        const ev = (type, tgt) => tgt.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: 77, pointerType: "touch", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1 }));
+        DTZ.pass = 1; try { ev("pointerdown", cv); ev("pointerup", cv); } catch (_) {} DTZ.pass = 0; }
+    };
+    if (!DTZ.win) { DTZ.win = 1; window.addEventListener("pointerup", (e) => DTZ.oneUp && DTZ.oneUp(e), true); window.addEventListener("pointercancel", () => { DTZ.one = null; }, true); }
+    DTZ.oneUp = oneUp;
     w.addEventListener("pointerup", (e) => {
-      if (!e.isPrimary || DTZ.two) return; const t = Date.now(), q = DTZ.tap;
+      if (DTZ.pass || !e.isPrimary || DTZ.two) return; const t = Date.now(), q = DTZ.tap;
       if (q && t - q.t < 320 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 30) {
         DTZ.tap = null;
         if (DTZ.z !== "all") { dtzGo("all"); return; }

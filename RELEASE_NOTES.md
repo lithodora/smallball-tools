@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.261.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.261.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.261.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.261.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.262.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.262.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.262.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.262.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.262.0: 👆 Swipe zones or ✋ drag men)
+- 👆 **Swipe zones or ✋ drag men** (Club Kit 1.262.0, phones): a button on the Deluxe Trainer's zone bar switches what one finger does on the field. ✋ Drag men is the Deluxe Trainer as always. 👆 Swipe zones lets you swipe the field from zone to zone (swipe down to see the whole field), and you move men with the Send bar. A tap still picks a man.
 
 ## December 19, 2026 (Club Kit 1.261.0: 🔭 Zoom zones in the Deluxe Trainer on phones)
 - 🔭 **Zoom zones in the Deluxe Trainer** (Club Kit 1.261.0, phones): the Deluxe Trainer is small on a phone, so a zone bar now sits under the field. Tap 🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond or ⚾ Pen & Circle and the field zooms in on that part, with its scoreboard. Swipe the bar (or the field with two fingers) to slide zone to zone. Double-tap the field to zoom in there, and again to zoom out. Each station's latest result shows under the bar: all of them on 🔭 All, plus that man's best and average when you're zoomed in. Your taps still pick the right man. Turn it off under ⚙ → 🏋️ Trainer.
