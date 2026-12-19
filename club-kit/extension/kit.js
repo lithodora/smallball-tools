@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.275.2";   // filled in by the build
+  const KIT_VERSION = "1.275.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1066,8 +1066,9 @@
       html[data-theme="dark"] .sbx-sb.sbx-sbt { color: color-mix(in srgb, var(--c, #f5b301) 82%, #fff); }
       .sbx-sb .sbx-sbs { display: inline-block; width: .8em; text-align: center; margin-left: 1px; opacity: .8; }
       .sbx-sb.sbx-sba .sbx-sbs { font-size: .68em; }
-      .sbx-sb.sbx-sbc { box-sizing: border-box; width: 4.4em; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c, #f5b301) 22%, #fff); border: 1.5px solid var(--c, #f5b301); color: color-mix(in srgb, var(--c, #f5b301) 70%, #000); }
-      .sbx-sb.sbx-sbd { color: #c58a00; } html[data-theme="dark"] .sbx-sb.sbx-sbd { color: #f5b301; }
+      .sbx-sb.sbx-sbc { box-sizing: border-box; width: 4.4em; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c, #f5b301) 30%, #fff); border: 1.5px solid color-mix(in srgb, var(--c, #f5b301) 85%, #000); color: color-mix(in srgb, var(--c, #f5b301) 62%, #000); }
+      html[data-theme="dark"] .sbx-sb.sbx-sbc { background: color-mix(in srgb, var(--c, #f5b301) 28%, #0b1020); border-color: var(--c, #f5b301); color: color-mix(in srgb, var(--c, #f5b301) 70%, #fff); }
+      .sbx-sb.sbx-sbd { color: color-mix(in srgb, var(--c, #f5b301) 78%, #000); } html[data-theme="dark"] .sbx-sb.sbx-sbd { color: color-mix(in srgb, var(--c, #f5b301) 82%, #fff); }
       .sbx-sb.sbx-sbd small { font-size: .72em; opacity: .85; margin-left: 0; }
       .sbx-sb.sbx-sbbig { font-size: 20px; } .sbx-sb.sbx-sbbig.sbx-sbc { font-size: 16px; }
       .sbx-sb .sbx-sbst { color: inherit; }
@@ -3751,6 +3752,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.275.3", d: "Dec 19", k: "fix", items: ["⭐ Star Style Trial: stronger chip colors (no washed-out chips on light pages, darker chips in 🌙 Night), and Simple + decimal uses each rating’s own color."] },
     { v: "1.275.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.275.1", d: "Dec 19", k: "small", items: ["⭐ Star Style Trial: until you cast your final vote (even for Simple), the star style picker comes back once a day as a reminder."] },
     { v: "1.275.0", d: "Dec 19", k: "small", items: ["⭐ <b>Star Style Trial (5 days, until Dec 24):</b> try six ways to show star ratings (Simple, +/− text, +/− chips, arrows text, arrow chips, Simple + decimal) on your club cards, the Master Team List, club pages and the League center, then 🗳 vote for the Club Kit's new default. Your pick stays your setting: ⚙ → 🖼️ Logos & badges → ⭐ Star style. (Replaces the 📶 Star levels test switch.)"] },
@@ -11947,8 +11949,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const st = style || sstyGet(), L0 = starLvl(stars), t = +tier || (L0 ? L0.t : 0); if (!t) return "";
     const L = L0 && L0.t === t ? L0 : null, big = sz === "big" ? " sbx-sbbig" : "";
     const tip = L ? L.tip : t + "★ club";
-    if (st === "dec") return '<span class="sbx-sb sbx-sbd' + big + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
-    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
+    if (st === "dec") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
+    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
     const ar = st === "art" || st === "arc", chip = st === "pmc" || st === "arc";
     const mk = !L || L.k === "mi" ? "" : ar ? (L.k === "hi" ? "▲" : "▼") : (L.k === "hi" ? "+" : "−");
     return '<span class="sbx-sb ' + (chip ? "sbx-sbc" : "sbx-sbt") + (ar ? " sbx-sba" : "") + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + '<span class="sbx-sbs">' + mk + "</span></span>";
