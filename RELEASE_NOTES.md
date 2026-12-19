@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.20 |
@@ -15,7 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🔎 Club Kit 1.251.1: club search box and 🔭 Team Explorer in the Teams menu (computers).
+
+## December 18, 2026 (Club Kit 1.251.1: 🔎 club search in the Teams menu)
+- 🔎 **Find any club from the Teams menu** (Club Kit 1.251.1, computers): point at Teams and a search box sits at the top. Type a club name, an owner or a club ID and pick the club. 🔭 Team Explorer moved into the Teams menu too.
 
 ## December 18, 2026 (Club Kit 1.251.0: 🧭 drop-downs on SmallBall's menu)
 - 🧭 **Drop-down menus on SmallBall's own links** (Club Kit 1.251.0, computers): point at Games, Season, Training, Community or My SmallBall and its menu opens. Games jumps straight to BigLeague, ProLeague, Tournaments, Leagues, Exhibition or Pro League HQ; Season to Season Overview, ProLeague rankings, Star Lists and the Star, Country and Stadium Leagues; Training has ClipBoard, Training Log, Train › (your ★ favorites, straight to the trainer) and Lineup Builder; Community has Chat, Messages and Forums; My SmallBall has My clubs, Due up and Messages. Clicking the link itself works as before.
