@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.269.0
+// @version      1.270.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.269.0";   // filled in by the build
+  const KIT_VERSION = "1.270.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -679,8 +679,8 @@ const SBX_TABLET = true;
     // Each man's skills over the last week, for the Skill board's 24-hour change.
     const K = L.skh || (L.skh = []), lk = K[K.length - 1];
     if (!lk || now - lk.at > 3 * 36e5 || Object.keys(sk).some((id) => !lk.sk[id] || sk[id].some((v, i) => v !== lk.sk[id][i]))) K.push({ at: now, sk });
-    while (K.length > 2 && K[1].at < now - 7 * 864e5) K.shift();
-    if (K.length > 80) K.splice(0, K.length - 80);
+    while (K.length > 2 && K[1].at < now - 15 * 864e5) K.shift();
+    if (K.length > 150) K.splice(0, K.length - 150);
     const H = L.hist || (L.hist = []), last = H[H.length - 1];
     if (!last || now - last.at > 3 * 36e5 || last.v.some((v, i) => Math.abs(v - avg[i]) >= 0.5)) { H.push({ at: now, v: avg }); if (H.length > 400) H.splice(0, H.length - 400); }
     all[team] = L;
@@ -2211,6 +2211,7 @@ const SBX_TABLET = true;
       #sbx-recap .sb-tpbar i { display: block; height: 100%; background: #16a34a; }
       #sbx-recap .sb-grid tr.sb-avg td, #sbx-recap .sb-grid tr.sb-avg th { font-weight: 800; text-align: center; padding-top: 4px; border-top: 1px solid rgba(127,127,127,.3); }
       #sbx-recap .sb-grid tr.sb-avg th { text-align: right; }
+      #sbx-recap .sb-rng { display: inline-flex; gap: 3px; margin: 0 8px; vertical-align: middle; } #sbx-recap .sb-rng button { min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font: 700 11.5px system-ui, sans-serif; cursor: pointer; } #sbx-recap .sb-rng button[aria-pressed="true"] { background: #facc15; color: #111; border-color: #facc15; }
       #sbx-recap .sb-key { display: flex; align-items: center; gap: 6px; font-size: 11px; opacity: .65; margin-top: 6px; }
       #sbx-recap .sb-key i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(37,99,235,.08), rgba(37,99,235,.9)); }
       #sbx-recap .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -4033,6 +4034,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.270.0", d: "Dec 19", items: ["📈 <b>Gains and losses on the Squad tab:</b> the team page Skill board now shows every point each man gained (+) and lost (−) per skill, over 24 hours, 3 days, 7 days or 14 days, with a 📈📉 Club row adding them up. The kit now keeps 15 days of skill snapshots for it."],
+      mob: ["📈 <b>Gains and losses on the Squad tab:</b> the team page Skill board now shows every point each man gained (+) and lost (−) per skill, over 24 hours, 3 days, 7 days or 14 days, with a 📈📉 Club row adding them up. The kit now keeps 15 days of skill snapshots for it."] },
     { v: "1.269.0", d: "Dec 19", items: ["🔢 <b>Skills to one decimal, best estimate:</b> SmallBall only shares whole numbers, so the kit now estimates the decimal. It pins it each time a skill ticks up or down, then fills in from his reps and rest time, learning each man’s learn and leak rates as you train. Not perfect, but a fair picture, and it sharpens over days. Shown on the Deluxe Trainer Skill board, man card and Lineup builder (⚙ Settings › 🧝 Deluxe Trainer › 🔢 to turn off)."],
       mob: ["🔢 <b>Skills to one decimal, best estimate:</b> SmallBall only shares whole numbers, so the kit now estimates the decimal. It pins it each time a skill ticks up or down, then fills in from his reps and rest time, learning each man’s learn and leak rates as you train. Not perfect, but a fair picture, and it sharpens over days. Shown on the Deluxe Trainer Skill board, man card and Lineup builder (⚙ Settings › 🧝 Deluxe Trainer › 🔢 to turn off)."] },
     { v: "1.268.0", d: "Dec 19", k: "small", items: ["🔄 <b>Around the horn, easier:</b> 🔄 Rotate in fresh men swaps the most tired drill men for the freshest men not in the drill (the men coming out go where the new men were, so tired men go to rest). Each spot has its own 🔄 too, and the pickers show every man's TP, freshest first.", "💪/🧤 <b>Flip Arm and Glove in one tap:</b> while Around the horn is on, a button beside it in the Drill row cycles Both reps → 💪 Arm only → 🧤 Glove only.", "👋 <b>Heads-up when a trainer opens</b> with 👟 Cleats Off or Arm/Glove only on, and those show in the orange Not training strip too."] },
@@ -6620,7 +6623,7 @@ const SBX_TABLET = true;
   function fxSkh(D) {   // keep the skill history going while you train in DT (one snapshot every 3 hours at most)
     try { const all = tpLogAll(), L = all[D.team] || { sessions: [] }, K = L.skh || (L.skh = []), lk = K[K.length - 1], now = Date.now();
       if (lk && now - lk.at < 3 * 36e5) return; const sk = {}; D.men.forEach((m) => { sk[m.pid] = m.s.map((v) => Math.round(v)); });
-      K.push({ at: now, sk }); while (K.length > 2 && K[1].at < now - 7 * 864e5) K.shift(); if (K.length > 80) K.splice(0, K.length - 80);
+      K.push({ at: now, sk }); while (K.length > 2 && K[1].at < now - 15 * 864e5) K.shift(); if (K.length > 150) K.splice(0, K.length - 150);
       all[D.team] = L; localStorage.setItem(TPLOG_KEY, JSON.stringify(all)); } catch (_) {}
   }
   function fxData(D, rng) {
@@ -12904,26 +12907,37 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (const k of K) if (k.at <= cut) base = k.sk;
     if (!base && CMP.team === team && CMP.list) base = cardAt(team, CMP.list.slice().reverse(), (g) => g.f <= cut);
     if (!base && K.length && now - K[0].at > 36e5) { base = K[0].sk; since = new Date(K[0].at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
-    const chg = (id, i, v) => { const b = base && base[id]; if (!b || b[i] == null) return ""; const dl = Math.round(v - b[i]); return dl ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl)}</sup>` : ""; };
+    // 📈📉 Gains and losses per skill over a range (Slip, Dec 19: "just show skill gain and loss on squad tab"): every rise and
+    // every drop between the kit's snapshots of each man (tplog skh), added up, like the Loss Factory.
+    const SBR = (() => { try { const v = +localStorage.getItem("sbx-sb-rng"); return [1, 3, 7, 14].includes(v) ? v : 1; } catch (_) { return 1; } })();
+    const KS = K.filter((k) => k && k.sk).slice().sort((a, b) => a.at - b.at), st0 = now - SBR * 864e5; let b0 = 0; for (let x = 0; x < KS.length; x++) { if (KS[x].at <= st0) b0 = x; else break; }
+    const pts = KS.slice(b0); if (pts.length && d.roster.length) { const sk = {}; d.roster.forEach((m) => { sk[m.player_id] = SITE_SK.map((k) => Math.round(+m[k] || 0)); }); pts.push({ at: now, sk }); }
+    const GG = {}, LL = {}, z7 = () => [0, 0, 0, 0, 0, 0, 0];
+    for (let x = 1; x < pts.length; x++) { const a = pts[x - 1].sk, b = pts[x].sk; for (const id of Object.keys(b)) { const p0 = a[id], p1 = b[id]; if (!p0 || !p1) continue;
+      for (let q = 0; q < 7; q++) { const dl = (+p1[q] || 0) - (+p0[q] || 0); if (dl > 0) (GG[id] || (GG[id] = z7()))[q] += dl; else if (dl < 0) (LL[id] || (LL[id] = z7()))[q] -= dl; } } }
+    const glFrom = pts.length > 1 ? pts[0].at : null;
+    const chg = (id, i) => { const g = GG[id] ? GG[id][i] : 0, l = LL[id] ? LL[id][i] : 0; return (g ? `<sup class="up">+${g}</sup>` : "") + (l ? `<sup class="dn">−${l}</sup>` : ""); };
     const men = d.roster.slice().sort((a, b) => (a.position ? POS_ORDER.indexOf(a.position) : 99) - (b.position ? POS_ORDER.indexOf(b.position) : 99) || a.slot - b.slot);
     // Colors run from 0 to the club's best number (at least 50), so a young club's spread still shows.
     const top = Math.max(50, ...d.roster.flatMap((m) => SITE_SK.map((k) => +m[k] || 0)));
     const RL = typeof kitRoll === "function" ? kitRoll(team) : null;   // private kit only
     const rollTd = (id) => { if (!RL) return ""; const r = RL[id]; if (!r) return `<td class="sb-roll" title="Not enough training logged for this man yet">–</td>`; const v = r.roll, c = v < 0.75 ? "#dc2626" : v < 0.9 ? "#f59e0b" : v >= 1.15 ? "#16a34a" : "inherit"; const per = r.sk ? "&#10;By skill (learn × / forget ×, vs clubmates):&#10;" + SK.map((k, i) => { const x = r.sk[i]; return `${k}: ${x.l != null ? x.l.toFixed(2) + "×" : "–"} / ${x.f != null ? x.f.toFixed(2) + "×" : "–"}`; }).join("&#10;") : "&#10;Per-skill detail builds as the kit logs training (a few weeks)."; return `<td class="sb-roll" style="color:${c};font-weight:700" title="Learns ${r.learn.toFixed(2)}× and forgets ${r.forget.toFixed(2)}× the club's typical man (${RL._days.toFixed(1)} days logged${RL._acc ? ", running totals" : ""}). 1.00 = a typical roll, what a fresh rookie averages.${per}">${v.toFixed(2)}</td>`; };
-    const cell = (v, hit, extra) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}" style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${Math.round(v)}${extra || ""}</td>`; };
+    const cell = (v, hit, extra, sv) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}" style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${sv != null ? sv : Math.round(v)}${extra || ""}</td>`; };
     const rows = men.map((m) => {
       const t = tr[m.player_id] || [], tp = +m.tp || 0;
-      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => cell(+m[k] || 0, t.includes(k), chg(m.player_id, i, +m[k] || 0))).join("")}
+      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => cell(+m[k] || 0, t.includes(k), chg(m.player_id, i), dtDecOn() ? kitD1(kitEst(String(m.player_id), k, Math.round(+m[k] || 0))) : null)).join("")}
         <td class="sb-tp"><span class="sb-tpbar"><i style="width:${Math.round(tp / max * 100)}%"></i></span>${Math.round(tp)}</td>${rollTd(m.player_id)}</tr>`;
     }).join("");
     const starters = men.filter((m) => m.position), avg = (k, list) => list.length ? list.reduce((a, m) => a + (+m[k] || 0), 0) / list.length : 0;
     const avgChg = (k, i) => { if (!base) return ""; const L2 = starters.filter((m) => base[m.player_id]); if (!L2.length) return ""; const dl = L2.reduce((a, m) => a + (+m[k] || 0) - base[m.player_id][i], 0) / L2.length; return Math.abs(dl) >= 0.5 ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl).toFixed(1)}</sup>` : ""; };
     const TA = kitTeamAvg(d.roster.map((m) => SITE_SK.map((k) => +m[k] || 0)));
     const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${avg(k, starters).toFixed(1)}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` +
+      (glFrom ? `<tr class="sb-avg" title="Every point gained and lost across the club over the range picked"><th>📈📉 Club</th><td></td>${SITE_SK.map((k, i) => { const g = Object.values(GG).reduce((a, x) => a + x[i], 0), l = Object.values(LL).reduce((a, x) => a + x[i], 0), n = g - l; return `<td style="font-size:11px;white-space:nowrap"><span class="up">+${g}</span> <span class="dn">−${l}</span><br><b class="${n > 0 ? "up" : n < 0 ? "dn" : ""}">${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}</b></td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "") +
       (TA ? `<tr class="sb-avg" title="${KIT_AVG_TIP}"><th>📊 Team avg</th><td>${d.roster.length}</td>${TA.a.map((v, i) => `<td${i === TA.w ? ' style="color:#b45309;box-shadow:inset 0 0 0 2px #f59e0b"' : ""}>${i === TA.w ? "⚠ " : ""}${v.toFixed(1)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "");
-    const chgNote = base ? ` · <span class="up">+</span>/<span class="dn">−</span> = change ${since ? `since ${since}` : "in the last 24 hours"}` : ` · 24-hour change shows once the kit has a day of records`;
+    const chgNote = glFrom ? ` · <span class="up">+gained</span> <span class="dn">−lost</span> ${now - glFrom < SBR * 864e5 - 36e5 ? `since ${new Date(glFrom).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : `in the last ${SBR === 1 ? "24 hours" : SBR + " days"}`}${dtDecOn() ? ` · <span title="${KIT_EST_NOTE}" style="cursor:help;text-decoration:underline dotted">decimals = best estimate</span>` : ""}` : ` · gains and losses show once the kit has a few hours of records`;
+    const rngBtns = `<span class="sb-rng" role="group" aria-label="Gains and losses over">${[[1, "24 h"], [3, "3 days"], [7, "7 days"], [14, "14 days"]].map(([v, l]) => `<button type="button" data-sbrng="${v}" aria-pressed="${SBR === v}">${l}</button>`).join("")}</span>`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
-    return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
+    return `<section class="sb-card"><h4>Skill board ${rngBtns}<span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
       <div class="sbx-pitch-scroll"><table class="sb-grid"><thead><tr><th></th><th></th>${SK.map((k) => `<th title="${SK_NAME[k]}">${k}</th>`).join("")}<th>TP</th>${RL ? `<th title="🎲 Roll: his hidden learn/forget roll vs his clubmates. 1.00 = typical (what a rookie averages). Red under 0.75, green 1.15+.">🎲 Roll</th>` : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
       <div class="sb-key"><span>0</span><i></i><span>${Math.round(top)}</span><span>· colors scale to this club's best skill</span>${RL ? `<span>· 🎲 Roll = learn ÷ forget vs clubmates (${RL._days.toFixed(1)} days logged); 1.00 is a typical roll</span>` : ""}</div></section>`;
   }
@@ -12970,6 +12984,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!box) return;
     if (box.classList.contains("lg2")) { const t = document.querySelector("main table.squad"); if (t) logPanel(t.closest(".scroll") || t); return; }
     const team = CMP.team;
+    if (!box.dataset.sbrb) { box.dataset.sbrb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sbrng]"); if (!b || !box.contains(b)) return; try { localStorage.setItem("sbx-sb-rng", b.dataset.sbrng); } catch (_) {} const c = box.querySelector("section.sb-card"); if (c) { const h = skillBoard(CMP.team); if (h) c.outerHTML = h; } }); }
     let html = "";
     if (CMP.err) html = `<p class="sbx-muted">Couldn't read the box scores right now. Try again in a minute.</p>`;
     else if (!CMP.list || CMP.busy) html = `<p class="sbx-muted">Reading box scores${CMP.total ? ` · ${CMP.n} of ${CMP.total} games` : ""}… They're saved after the first read, so next time is quick.</p>`;

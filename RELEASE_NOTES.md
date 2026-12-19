@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.269.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.269.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.269.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.269.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.270.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.270.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.270.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.270.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🩺 **Lockout League health** (League Central + Tournament Central 4.28): a new 🩺 Health section at the bottom of League Central, and the same box at the bottom of the Lockout League Round-Up. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
+
+## December 19, 2026 (Club Kit 1.270.0: 📈 squad gains and losses)
+- 📈 **Gains and losses on the Squad tab** (Club Kit 1.270.0, Slip’s ask): the team page Skill board shows each man’s +gained and −lost per skill (every rise and drop between the kit’s snapshots, like the Loss Factory) with a 24 h / 3 days / 7 days / 14 days switch and a 📈📉 Club totals row (gained, lost, net). Skill snapshots are now kept 15 days (was 7). The training log is unchanged.
 
 ## December 19, 2026 (Club Kit 1.269.0: 🔢 estimated decimals)
 - 🔢 **Estimated decimals** (Club Kit 1.269.0, Slip’s ask): SmallBall only shares whole-number skills, so the kit estimates the fraction. Each whole-number flip pins it (a gain = just past N.0, a leak = just under N+1); between flips it moves by reps applied × his learn rate − hours × his leak rate, both learned per man and skill from flip to flip and kept between sessions. A skill with no flip seen yet shows its whole number. Labelled as an estimate (not exact) on the Skill board and in ⚙ Settings.
