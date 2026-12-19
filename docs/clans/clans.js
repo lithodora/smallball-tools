@@ -213,5 +213,5 @@ async function allTime(c) {
 // The site's drop-down menus (one list for the whole site) live in assets/menus.js.
 (function () {
   if (window.SBMenus || !document.querySelector('nav.menu')) return;
-  const ms = document.createElement('script'); ms.src = new URL('../assets/menus.js?v=20261219m', HQ).href; document.head.appendChild(ms);
+  const ms = document.createElement('script'); ms.src = new URL('../assets/menus.js?v=20261219n', HQ).href; document.head.appendChild(ms);
 })();
