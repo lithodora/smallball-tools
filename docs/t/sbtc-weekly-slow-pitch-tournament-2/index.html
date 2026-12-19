@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en" class="t-park"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SBTC Weekly Slow Pitch Tournament · live bracket</title>
-<meta property="og:title" content="SBTC Weekly Slow Pitch Tournament · live bracket"><meta property="og:description" content="A SmallBall double-elimination tournament. Sign up, see the bracket, follow every result.">
+<title>SBTC Slow Pitch Major League · live bracket</title>
+<meta property="og:title" content="SBTC Slow Pitch Major League · live bracket"><meta property="og:description" content="A SmallBall double-elimination tournament. Sign up, see the bracket, follow every result.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
 <link id="fav" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
 <style>
@@ -241,7 +241,7 @@ details.pvb[open]>summary{margin-bottom:8px}details.pvb .sec.wb,details.pvb .sec
 @media(max-width:640px){.nb{padding:8px 12px;top:44px;flex-wrap:nowrap;overflow-x:auto}.rp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rp button,.nb button,.nb a{flex:none}.vw{padding:4px 12px 10px}.path{margin:0 12px 12px}.runs{padding:0 12px 12px}.runs .m{width:100%}.vempty{margin:0 12px 14px}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=Barlow:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../../assets/bracket.css"><script src="../../assets/sitebar.js" defer></script></head><body><div id="app"></div>
 <script>
-var D={"name":"SBTC Weekly Slow Pitch Tournament"};
+var D={"name":"SBTC Slow Pitch Major League"};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(e){}if(P){try{return d.toLocaleString([],J(o||{},c,P==='auto'?{}:{timeZone:P},{timeZoneName:'short'}))}catch(e){}}try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
 function t(ms){return etWhen(ms,{weekday:'short'})}
