@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏠 **My SmallBall on phones and iPads** (Club Kit 1.249.4) now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague.
 
 ## December 18, 2026 (Club Kit 1.249.3: 🌐 SmallBall.club menu cleanup)
 - 🌐 **SmallBall.club ▾ menu, cleaned up** (Club Kit 1.249.3, computer and iPad): just the website's five menus (Play, Watch, Stats, Community, Club Kit), with each menu's links in two tidy columns, names only. Watch shows LIVE when SBSN is on, and the menu always follows the website's current menus.
