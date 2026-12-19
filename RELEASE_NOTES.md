@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.20 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.251.2: menu drop-downs fix)
+- 🧭 **Fix:** the new drop-downs on SmallBall's menu showed their lines as empty boxes, and Training had no menu. Both fixed. Forums now lives in the Community menu instead of its own link (computers).
 - 📲 **League and CFB pages point to SB Alerts**: the Lockout League team page (Alerts card), League Central and the CFB Playoff page now say "Get alerts on your phone at SB Alerts" with a link that fills in your email and clubs. Their own email switches stay where they are.
 
 ## December 18, 2026 (Club Kit 1.251.1: 🔎 club search in the Teams menu)

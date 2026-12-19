@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.251.1
+// @version      1.251.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.251.1";   // filled in by the build
+  const KIT_VERSION = "1.251.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3960,6 +3960,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.251.2", d: "Dec 18", k: "fix", mob: [], items: ["🧭 Fix: the menu drop-downs showed their lines as empty boxes on SmallBall (SmallBall's own page styles leaked in), and Training had no menu. Forums now lives in the Community menu instead of its own link."] },
     { v: "1.251.1", d: "Dec 18", k: "small", mob: [], items: ["🔎 <b>Find any club from the Teams menu:</b> a search box sits at the top. Type a club name, an owner or a club ID and pick the club. 🔭 Team Explorer now lives in the Teams menu too, instead of its own link at the end of the menu."] },
     { v: "1.251.0", d: "Dec 18", mob: [], items: ["🧭 <b>Drop-downs on SmallBall's menu:</b> point at a link on a computer and its menu opens. <b>Games</b> = BigLeague, ProLeague, Tournaments, Leagues, Exhibition and Pro League HQ; <b>Season</b> = Season Overview, ProLeague rankings, Star Lists, Star, Country and Stadium Leagues; <b>Training</b> = ClipBoard, Training Log, Train › (your ★ favorites, straight to the trainer) and Lineup Builder; <b>Community</b> = Chat, Messages, Forums; <b>My SmallBall</b> = My clubs, Due up, Messages. Clicking the link itself works as before. Star badges in the Teams menu are easier to read on light colors."] },
     { v: "1.250.1", d: "Dec 18", k: "fix", mob: [], items: ["🌐 SmallBall.club ▾ menu trimmed to the highlights: each of Play, Watch, Stats, Community and Club Kit shows its few main links, with <b>All of …</b> at the bottom for the rest."] },
@@ -15149,7 +15150,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const nav = document.getElementById("nav");
     if (!nav || nav.querySelector("#sbx-forums")) return;
     const a = document.createElement("a");
-    a.id = "sbx-forums"; a.href = FORUMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Forums";
+    a.id = "sbx-forums"; a.href = FORUMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Forums"; if (!MOBILE && !TABLET && matchMedia("(hover: hover) and (pointer: fine)").matches) a.style.display = "none";   // on computers Forums lives in the Community menu (Slip, Dec 18)
     a.title = "The SmallBall community forums: talk shop, ask questions, share your club (added by the Club Kit)";
     const after = nav.querySelector("#sbx-clanhq"), ex = nav.querySelector("#sbx-explorer");
     if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a);
@@ -19676,29 +19677,30 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // My clubs, Due up, Messages. Phones and iPads keep plain links (no hover there); Team still reads "Teams" everywhere.
   const TMH = { t: 0 };
   const TM_CSS = `
+#sbx-tmenu :is(span,a,div,input,hr){all:revert;box-sizing:border-box}
 #sbx-tmenu{position:fixed;z-index:2147483001;box-sizing:border-box;min-width:220px;max-width:340px;background:#111a2e;color:#f4ebd9;border:1px solid #2a3c66;border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.35);font:600 14px/1.3 system-ui,sans-serif}
-#sbx-tmenu .hd{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa2c7;padding:9px 10px 6px}
+#sbx-tmenu .tq-hd{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa2c7;padding:9px 10px 6px}
 #sbx-tmenu a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:#f4ebd9;text-decoration:none}
-#sbx-tmenu a:is(:hover,:focus-visible,.on){background:#13254a}
-#sbx-tmenu .lg{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:6px;font:800 12px system-ui;color:#fff;overflow:hidden}
-#sbx-tmenu .lg img{width:24px;height:24px;object-fit:contain}
-#sbx-tmenu .ic{width:20px;flex:none;text-align:center}
-#sbx-tmenu .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sbx-tmenu .st{flex:none;font:800 12px system-ui;color:var(--tc,#f5b301);color:color-mix(in srgb,var(--tc,#f5b301) 62%,#fff)}
-#sbx-tmenu .tp{flex:none;font:600 11.5px system-ui;color:#aab5cd;min-width:40px;text-align:right}
-#sbx-tmenu .tp.rd{color:#4ade80}
-#sbx-tmenu .sub{position:relative}#sbx-tmenu .sub>.fly{display:none;position:absolute;left:calc(100% - 4px);top:-6px;min-width:230px;background:#0f1730;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
-#sbx-tmenu .sub:hover>.fly{display:block}#sbx-tmenu .sub>a .r{margin-left:auto;color:#8fa2c7}
-#sbx-tmenu .b{flex:none;margin-left:auto;background:#f5b301;color:#111;border-radius:999px;padding:0 7px;font:800 11px/1.5 system-ui}#sbx-tmenu .b.r2{background:#ef4444;color:#fff}
+#sbx-tmenu a:is(:hover,:focus-visible,.tq-on){background:#13254a}
+#sbx-tmenu .tq-lg{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:6px;font:800 12px system-ui;color:#fff;overflow:hidden}
+#sbx-tmenu .tq-lg img{width:24px;height:24px;object-fit:contain}
+#sbx-tmenu .tq-ic{width:20px;flex:none;text-align:center}
+#sbx-tmenu .tq-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-tmenu .tq-st{flex:none;font:800 12px system-ui;color:var(--tc,#f5b301);color:color-mix(in srgb,var(--tc,#f5b301) 62%,#fff)}
+#sbx-tmenu .tq-tp{flex:none;font:600 11.5px system-ui;color:#aab5cd;min-width:40px;text-align:right}
+#sbx-tmenu .tq-tp.tq-rd{color:#4ade80}
+#sbx-tmenu .tq-sub{position:relative}#sbx-tmenu .tq-sub>.tq-fly{display:none;position:absolute;left:calc(100% - 4px);top:-6px;min-width:230px;background:#0f1730;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#sbx-tmenu .tq-sub:hover>.tq-fly{display:block}#sbx-tmenu .tq-sub>a .tq-r{margin-left:auto;color:#8fa2c7}
+#sbx-tmenu .tq-b{flex:none;margin-left:auto;background:#f5b301;color:#111;border-radius:999px;padding:0 7px;font:800 11px/1.5 system-ui}#sbx-tmenu .tq-b.tq-r2{background:#ef4444;color:#fff}
 #sbx-tmenu hr{border:0;border-top:1px solid #2a3c66;margin:5px 4px}
-#sbx-tmenu .mtl{font-weight:800}
-#sbx-tmenu .sx{padding:4px 4px 2px}#sbx-tmenu .sx input{box-sizing:border-box;width:100%;background:#0b1224;color:#f4ebd9;border:1px solid #2a3c66;border-radius:9px;padding:8px 10px;font:600 13.5px system-ui;outline:none}#sbx-tmenu .sx input:focus{border-color:#f5b301}#sbx-tmenu .sx input::placeholder{color:#8fa2c7}
-#sbx-tmenu .sxr{border-bottom:1px solid #2a3c66;margin:4px 0 2px;padding-bottom:4px}
+#sbx-tmenu .tq-mtl{font-weight:800}
+#sbx-tmenu .tq-sx{padding:4px 4px 2px}#sbx-tmenu .tq-sx input{box-sizing:border-box;width:100%;background:#0b1224;color:#f4ebd9;border:1px solid #2a3c66;border-radius:9px;padding:8px 10px;font:600 13.5px system-ui;outline:none}#sbx-tmenu .tq-sx input:focus{border-color:#f5b301}#sbx-tmenu .tq-sx input::placeholder{color:#8fa2c7}
+#sbx-tmenu .tq-sxr{border-bottom:1px solid #2a3c66;margin:4px 0 2px;padding-bottom:4px}
 `;
-  const navKey = (x) => { if (x.dataset.sbxNav === "my") return "my"; if (x.hasAttribute("data-sbx-nav") || x.id) return "";
+  const navKey = (x) => { if (x.dataset.sbxNav === "my") return "my"; if (x.hasAttribute("data-sbx-nav") || /^sbx-/.test(x.id)) return ""; if (x.id === "nav-training") return "training";
     const t = x.textContent.trim().toLowerCase(), h = x.getAttribute("href") || "";
     if (/^teams?$/.test(t) || /^#\/team\/?$/.test(h)) return "teams"; if (t === "games") return "games"; if (t === "season") return "season";
-    if (t === "training" || /^\/training\/?$/.test(h)) return "training"; if (t === "community") return "community"; return ""; };
+    if (/^train(ing|er)?$/.test(t) || /^\/training\/?(\?team=\d+)?$/.test(h)) return "training"; if (t === "community") return "community"; return ""; };
   function teamsNav(nav) {
     nav.querySelectorAll("a").forEach((a) => {
       const k = a.dataset.sbxDrop || navKey(a); if (!k) return;
@@ -19729,11 +19731,11 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     return out.slice(0, 8);
   }
   function ndxPaint(m) {
-    const q = m.querySelector("[data-ndq]"), box = m.querySelector(".sxr"); if (!q || !box) return;
+    const q = m.querySelector("[data-ndq]"), box = m.querySelector(".tq-sxr"); if (!q || !box) return;
     const v = q.value.trim(); if (!v) { box.hidden = true; box.innerHTML = ""; return; }
     const hits = ndxHits(v); box.hidden = false;
-    box.innerHTML = hits.map((x) => '<a href="#/team/' + esc(x.id) + '" data-nd="team:' + esc(x.id) + '"><span class="ic">🧢</span><span class="nm">' + esc(x.n) + '</span><span class="tp">' + esc(x.o) + "</span></a>").join("") +
-      (NDX.busy && !hits.length ? '<div class="hd">Looking…</div>' : "") + '<a href="/explorer" data-ndx><span class="ic">🔭</span><span class="nm">Search the Team Explorer</span></a>';
+    box.innerHTML = hits.map((x) => '<a href="#/team/' + esc(x.id) + '" data-nd="team:' + esc(x.id) + '"><span class="tq-ic">🧢</span><span class="tq-nm">' + esc(x.n) + '</span><span class="tq-tp">' + esc(x.o) + "</span></a>").join("") +
+      (NDX.busy && !hits.length ? '<div class="tq-hd">Looking…</div>' : "") + '<a href="/explorer" data-ndx><span class="tq-ic">🔭</span><span class="tq-nm">Search the Team Explorer</span></a>';
   }
   function ndxGo(m) {
     const q = m.querySelector("[data-ndq]"), v = (q && q.value || "").trim(); if (!v) return;
@@ -19748,23 +19750,23 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const old = document.getElementById("sbx-tmenu"); if (old) { if (old.dataset.k === a.dataset.sbxDrop) return; old.remove(); }
     if (!document.getElementById("sbx-tm-css")) { const st = document.createElement("style"); st.id = "sbx-tm-css"; st.textContent = TM_CSS; document.head.appendChild(st); }
     document.getElementById("sbx-cmenu")?.remove(); document.getElementById("sbx-kitmenu")?.remove();
-    const k = a.dataset.sbxDrop, F = navFavs(), cur = navCur(), it = (act, ic, tx, extra) => '<a href="#" data-nd="' + act + '"><span class="ic">' + ic + '</span><span class="nm">' + esc(tx) + "</span>" + (extra || "") + "</a>";
+    const k = a.dataset.sbxDrop, F = navFavs(), cur = navCur(), it = (act, ic, tx, extra) => '<a href="#" data-nd="' + act + '"><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(tx) + "</span>" + (extra || "") + "</a>";
     const club = (id, act) => { const d = PROF[id] && PROF[id].data, r = d ? acRow(id, d) : null, nm = r ? r.nm : clubName(id), st = r ? r.st : 0;
-      return '<a href="#" data-nd="' + act + ":" + esc(id) + '"' + (act === "team" ? ' data-tm="' + esc(id) + '"' : "") + (String(cur) === id ? ' class="on"' : "") + '><span class="lg" style="background:' + tierColor(st) + ";color:" + ([2, 3, 4, 5, 8, 10].includes(st | 0) ? "#111" : "#fff") + '">' + (logoImg(id, "tm-lg") || (st || "")) + '</span><span class="nm">' + esc(nm) + "</span>" +
-        (r ? (act === "team" ? '<span class="st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" : "") + '<span class="tp' + (r.tH <= 0.05 ? ' rd" title="Full team ready to train">⚡ ' + (act === "train" ? "ready" : r.pct + "%") : '" title="Team TP ' + r.tp + " of " + r.tpMax + '">' + r.pct + "%") + "</span>" : "") + "</a>"; };
-    const due = (() => { try { return dueList(); } catch (_) { return []; } })(), dn = (t) => due.filter((d) => d.tab === t).length, badge = (n, red) => (n ? '<span class="b' + (red ? " r2" : "") + '">' + n + "</span>" : "");
+      return '<a href="#" data-nd="' + act + ":" + esc(id) + '"' + (act === "team" ? ' data-tm="' + esc(id) + '"' : "") + (String(cur) === id ? ' class="tq-on"' : "") + '><span class="tq-lg" style="background:' + tierColor(st) + ";color:" + ([2, 3, 4, 5, 8, 10].includes(st | 0) ? "#111" : "#fff") + '">' + (logoImg(id, "tm-lg") || (st || "")) + '</span><span class="tq-nm">' + esc(nm) + "</span>" +
+        (r ? (act === "team" ? '<span class="tq-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" : "") + '<span class="tq-tp' + (r.tH <= 0.05 ? ' tq-rd" title="Full team ready to train">⚡ ' + (act === "train" ? "ready" : r.pct + "%") : '" title="Team TP ' + r.tp + " of " + r.tpMax + '">' + r.pct + "%") + "</span>" : "") + "</a>"; };
+    const due = (() => { try { return dueList(); } catch (_) { return []; } })(), dn = (t) => due.filter((d) => d.tab === t).length, badge = (n, red) => (n ? '<span class="tq-b' + (red ? " tq-r2" : "") + '">' + n + "</span>" : "");
     let h = "";
     if (k === "teams") { if (F.own.length)
-      h = '<div class="sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="sxr" hidden></div><div class="hd">' + (F.fav.length ? "★ Favorites" : "Your clubs") + "</div>" + F.list.map((id) => club(id, "team")).join("") + "<hr>" + (on("allclubs") ? '<a class="mtl" href="#/myclubs">📋 Master Team List<span class="tp">' + F.own.length + " club" + (F.own.length === 1 ? "" : "s") + "</span></a>" : "") + '<a class="mtl" href="/explorer">🔭 Team Explorer<span class="tp">every club</span></a>'; }
+      h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><div class="tq-hd">' + (F.fav.length ? "★ Favorites" : "Your clubs") + "</div>" + F.list.map((id) => club(id, "team")).join("") + "<hr>" + (on("allclubs") ? '<a class="tq-mtl" href="#/myclubs">📋 Master Team List<span class="tq-tp">' + F.own.length + " club" + (F.own.length === 1 ? "" : "s") + "</span></a>" : "") + '<a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>'; }
     else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true));
     else if (k === "games") h = GSECS.filter(([g]) => g !== "all").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("");
     else if (k === "training") { if (!F.own.length) return;
-      h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + '<div class="sub">' + it("trainhere", "🏋️", "Train", '<span class="r">›</span>') + '<div class="fly"><div class="hd">Train a ' + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
-        (on("allclubs") ? '<hr><a class="mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + "</div></div>" + it("lineup", "🧩", "Lineup Builder"); }
+      h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly"><div class="tq-hd">Train a ' + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
+        (on("allclubs") ? '<hr><a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + "</div></div>" + it("lineup", "🧩", "Lineup Builder"); }
     else if (k === "community") { const fo = [...document.querySelectorAll("#nav a")].find((x) => /^forums$/i.test(x.textContent.trim()));
-      h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) + (fo ? '<a href="' + esc(fo.getAttribute("href") || "") + '"' + (fo.target ? ' target="' + esc(fo.target) + '"' : "") + '><span class="ic">🗣️</span><span class="nm">Forums</span></a>' : ""); }
-    if (!h && k === "teams") h = '<div class="sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="sxr" hidden></div><a class="mtl" href="/explorer">🔭 Team Explorer<span class="tp">every club</span></a>';
+      h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) + '<a href="' + esc(fo ? fo.getAttribute("href") || FORUMS : FORUMS) + '"' + (!fo || fo.target ? ' target="' + esc(fo ? fo.target : "_blank") + '" rel="noopener"' : "") + '><span class="tq-ic">🗣️</span><span class="tq-nm">Forums</span></a>'; }
+    if (!h && k === "teams") h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>';
     if (!h) return;
     const m = document.createElement("div"); m.id = "sbx-tmenu"; m.dataset.k = k; m.setAttribute("role", "menu"); m.innerHTML = h;
     m.addEventListener("pointerenter", () => clearTimeout(TMH.t)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") teamsMenuClose(); });
