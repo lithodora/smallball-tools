@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.276.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.276.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.276.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.276.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.276.0: 🧪 per-skill baseball locks)
+- 🧪 **Behind the scenes** (Club Kit 1.276.0): in the hidden phone test mode, each skill in the baseball panel has its own 🔒: a locked skill keeps its balls when a plan, Even, Clear or the ClipBoard's Take it to the field changes them, and the ClipBoard shows the locks. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.275.3: ⭐ trial colors)
 - ⭐ **Star Style Trial colors** (Club Kit 1.275.3, Slip: “not washed out”): chips have a stronger fill, border and text on light pages and darker chips in 🌙 2005 Night; Simple + decimal uses each rating’s own color, like the rest of the card.

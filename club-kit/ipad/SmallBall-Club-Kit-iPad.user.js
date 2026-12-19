@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.275.3
+// @version      1.276.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.275.3";   // filled in by the build
+  const KIT_VERSION = "1.276.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4047,6 +4047,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.276.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.275.3", d: "Dec 19", k: "fix", items: ["⭐ Star Style Trial: stronger chip colors (no washed-out chips on light pages, darker chips in 🌙 Night), and Simple + decimal uses each rating’s own color."] },
     { v: "1.275.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.275.1", d: "Dec 19", k: "small", items: ["⭐ Star Style Trial: until you cast your final vote (even for Simple), the star style picker comes back once a day as a reminder."] },
@@ -6013,7 +6014,7 @@ const SBX_TABLET = true;
   const DT_ICON = { power: "💥", skill: "🎯", contY: "🤝", pen: "⚾", lane: "💪", gun: "🧤", circle: "⭕", track: "🏃", rest: "😴", dia: "◇", walk: "🚶", idle: "⏸" };
   try { DTU.sort = localStorage.getItem("sbx-dt-sort") || "order"; } catch (_) {}
   function dtMen() { try { return JSON.parse(document.documentElement.dataset.sbxDtMen || "null"); } catch (_) { return null; } }
-  function dtCmd(o) { return new Promise((res) => { const id = Math.random().toString(36).slice(2);
+  function dtCmd(o) { if (o && o.op === "sched" && LAB && typeof labLockMerge === "function") o = Object.assign({}, o, { sched: labLockMerge(o.pid, o.sched) }); return new Promise((res) => { const id = Math.random().toString(36).slice(2);
     const h = (e) => { let r; try { r = JSON.parse(e.detail); } catch (_) { return; } if (!r || r.id !== id) return; document.removeEventListener("sbx-dt-reply", h); res(r); };
     document.addEventListener("sbx-dt-reply", h); document.dispatchEvent(new CustomEvent("sbx-dt-cmd", { detail: JSON.stringify(Object.assign({ id }, o)) }));
     setTimeout(() => { document.removeEventListener("sbx-dt-reply", h); res(null); }, 2000); }); }
@@ -6115,10 +6116,12 @@ const SBX_TABLET = true;
     const t = e.target, D = dtMen(), act = D && (D.men || []).find((m) => m.act); if (!act) return;
     const lab = e.currentTarget.classList.contains("sbx-bpl");
     if (t.closest('[data-bpx="done"]') || (!lab && t === e.currentTarget)) { DTU.bp = false; dtRails(); return; }
-    if (lab) { const lk = labLocked(act.pid), B0 = e.currentTarget;
-      if (t.closest('[data-bpx="lock"]')) { labLockSet(act.pid, lk ? null : SBXCB.norm(dtBpSched(act))); B0.dataset.sig = ""; dtRails(); return; }
+    if (lab) { const B0 = e.currentTarget, lk = labSkLock(act.pid) || {};
+      const lb = t.closest("[data-bplk]"); if (lb) { const sid = lb.dataset.bplk, S1 = labLockMerge(act.pid, dtBpSched(act)); labSkLockSet(act.pid, sid, sid in lk ? null : +S1[sid] || 0); B0.dataset.sig = ""; dtRails(); return; }
+      const pd = t.closest("[data-bpd]"); if (pd) { const [id, k] = pd.dataset.bpd.split(":"), S1 = labLockMerge(act.pid, dtBpSched(act)), N = +k > 0 ? labInc(act.pid, S1, id) : SBXCB.dec(S1, id);
+        if (id in lk) labSkLockSet(act.pid, id, N[id]); return dtBpCommit(act, labLockMerge(act.pid, N)); }
       if (t.closest('[data-bpx="auto1"]')) { const r = await dtCmd({ op: "auto1", pid: act.pid, on: !act.au }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } B0.dataset.sig = ""; setTimeout(dtRails, 300); return; }
-      if (lk && t.closest("[data-bpd],[data-bpx]")) return; }
+    }
     const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
     if (t.closest('[data-bpx="clear"]')) return dtBpCommit(act, { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 });
@@ -6135,14 +6138,14 @@ const SBX_TABLET = true;
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtTo(dtBpSched(A), r.dataset.bpr, +r.value)); });
       if (LH) B.classList.add("sbx-bpl"); else stage.appendChild(B); }
     if (LH) { const T = LH.querySelector(".sbx-lh-t"); if (T && B.nextElementSibling !== T) LH.insertBefore(B, T); }
-    const lk = LH ? labLocked(act.pid) : null;
-    const S = lk || dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au, !!lk]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
+    const lk = LH ? labSkLock(act.pid) || {} : {};
+    const S = LH ? labLockMerge(act.pid, dtBpSched(act)) : dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au, lk]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
     const n = dtBalls(S);
     // 🧪 Lab: quick pop-up in the scoreboard (Slip, Dec 19 9:55 AM: "a quick pop up brings up baseballs to give out with an easy
     // clear button, lock button, and easy auto him"). A column per skill: + / count / −. Never over the field.
-    if (LH) { B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10</span>' + (lk ? '<span class="lk">🔒 locked</span>' : "") + '<button type="button" class="dn" data-bpx="done">Done</button></div><div class="g7">' +
-        DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0; return '<div class="c' + (c ? "" : " z") + '" title="' + nm + '"><i>' + LABH_SK[si] + '</i><button type="button" data-bpd="' + id + ':1"' + (lk || n >= 10 && !c && false ? " disabled" : lk ? " disabled" : "") + '>+</button><b class="n">' + c + '</b><button type="button" data-bpd="' + id + ':-1"' + (lk || !c ? " disabled" : "") + ">−</button></div>"; }).join("") +
-        '</div><div class="ft"><button type="button" data-bpx="clear"' + (lk ? " disabled" : "") + '>↺ Clear</button><button type="button" data-bpx="even"' + (lk ? " disabled" : "") + '>⚖️ Even</button><button type="button" data-bpx="lock" class="' + (lk ? "on" : "") + '">' + (lk ? "🔓 Unlock" : "🔒 Lock") + '</button><button type="button" data-bpx="auto1" class="' + (act.au ? "on" : "") + '">' + (act.au ? "⏹ Stop him" : "🤖 Auto him") + "</button></div></div>"; return; }
+    if (LH) { B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10</span>' + (Object.keys(lk).length ? '<span class="lk">🔒 ' + Object.keys(lk).length + " locked</span>" : "") + '<button type="button" class="dn" data-bpx="done">Done</button></div><div class="g7">' +
+        DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0, L1 = id in lk; return '<div class="c' + (c ? "" : " z") + (L1 ? " sbx-bpl-lk" : "") + '" title="' + nm + '"><i>' + LABH_SK[si] + '</i><button type="button" data-bpd="' + id + ':1">+</button><b class="n">' + c + '</b><button type="button" data-bpd="' + id + ':-1"' + (!c ? " disabled" : "") + '>−</button><button type="button" class="sbx-bpl-l" data-bplk="' + id + '" title="' + (L1 ? "Unlock " + nm : "Lock " + nm + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒" : "🔓") + "</button></div>"; }).join("") +
+        '</div><div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="' + (act.au ? "on" : "") + '">' + (act.au ? "⏹ Stop him" : "🤖 Auto him") + "</button></div></div>"; return; }
     B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10 balls</span><button type="button" class="dn" data-bpx="done">Done</button></div>' +
       '<div class="sub">AutoTrain spends his TP in these shares. Slide or tap − / +.</div>' +
       DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0, v = Math.round(act.s[si]);
@@ -6617,16 +6620,29 @@ const SBX_TABLET = true;
     h.addEventListener("pointermove", (e) => { if (!o || e.pointerId !== o.id) return; f.style.left = Math.max(0, Math.min(window.innerWidth - 60, o.l + e.clientX - o.x)) + "px"; f.style.top = Math.max(0, Math.min(window.innerHeight - 40, o.t + e.clientY - o.y)) + "px"; });
     const up = () => { if (!o) return; o = null; labFwSave(f, f.id.slice(8)); }; h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
   }
-  // 🔒 Locked baseballs (Slip, Dec 19 9:55 AM: "lock button"): his 10-ball split is kept as set. While locked the − / + and
-  // Clear / Even don't change it, and if it changes anyway (a reload, another button) the kit puts it back (at most every 10 s).
-  const labLocks = () => { try { return JSON.parse(localStorage.getItem("sbx-lab-lock") || "{}") || {}; } catch (_) { return {}; } };
-  const labLocked = (pid) => labLocks()[String(pid)] || null;
-  function labLockSet(pid, S) { const L = labLocks(); if (S) L[String(pid)] = S; else delete L[String(pid)]; try { localStorage.setItem("sbx-lab-lock", JSON.stringify(L)); } catch (_) {} }
+  // 🔒 Per-skill locks (Slip, Dec 19 10:06 AM: "Move lock part to per skill so it keeps balls on that skill even if plan changes
+  // everyone and then make sure that's noted in clipboard and autotrain planning"). sbx-lab-sklock = { pid: { station: balls } }.
+  // Every baseball change the kit sends (this panel, Even/Clear, the ClipBoard's Take it to the field) keeps a locked skill's
+  // balls and fits the rest around them; if DT's own ClipBoard changes them, the kit puts them back (at most every 10 s).
+  const labSkLocks = () => { if (!LAB) return {}; try { return JSON.parse(localStorage.getItem("sbx-lab-sklock") || "{}") || {}; } catch (_) { return {}; } };
+  const labSkLock = (pid) => { const L = labSkLocks()[String(pid)]; return L && Object.keys(L).length ? L : null; };
+  function labSkLockSet(pid, sid, n) { const A = labSkLocks(), k = String(pid), L = A[k] || {}; if (n == null) delete L[sid]; else L[sid] = n; if (Object.keys(L).length) A[k] = L; else delete A[k]; try { localStorage.setItem("sbx-lab-sklock", JSON.stringify(A)); } catch (_) {} }
+  function labLockMerge(pid, S0) {
+    const L = labSkLock(pid); if (!L) return S0; const S = SBXCB.norm(S0 || {}); let lockN = 0;
+    for (const [sid, n] of Object.entries(L)) if (sid in S) { S[sid] = Math.max(0, Math.min(10, +n || 0)); lockN += S[sid]; }
+    const free = Object.keys(S).filter((x) => !(x in L));
+    let over = free.reduce((a, x) => a + S[x], 0) + lockN - 10;
+    while (over > 0) { const o = free.filter((x) => S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (!o) break; S[o]--; over--; }
+    return S;
+  }
+  // + one ball without touching a locked skill (from the bag, else off his biggest unlocked pile).
+  function labInc(pid, S0, id) { const L = labSkLock(pid) || {}, S = SBXCB.norm(S0); if (S[id] >= 10) return S; const t = Object.values(S).reduce((a, x) => a + x, 0);
+    if (t < 10) { S[id]++; return S; } const o = Object.keys(S).filter((x) => x !== id && !(x in L) && S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (o) { S[o]--; S[id]++; } return S; }
   function labLockKeep(D) {
-    const L = labLocks(); LABH.lkAt = LABH.lkAt || {};
-    for (const m of D.men || []) { const S = L[String(m.pid)]; if (!S || !m.sched) continue; const k = String(m.pid);
-      if (SBXCB.same(SBXCB.norm(m.sched), SBXCB.norm(S)) || Date.now() - (LABH.lkAt[k] || 0) < 10000) continue;
-      LABH.lkAt[k] = Date.now(); m.sched = Object.assign({}, S); dtCmd({ op: "sched", pid: m.pid, sched: S }).catch(() => {}); }
+    LABH.lkAt = LABH.lkAt || {};
+    for (const m of D.men || []) { if (!m.sched || !labSkLock(m.pid)) continue; const k = String(m.pid), want = labLockMerge(m.pid, m.sched);
+      if (SBXCB.same(SBXCB.norm(m.sched), want) || Date.now() - (LABH.lkAt[k] || 0) < 10000) continue;
+      LABH.lkAt[k] = Date.now(); m.sched = want; dtCmd({ op: "sched", pid: m.pid, sched: want }).catch(() => {}); }
   }
   function labSeam(sm) {
     const g = sm.querySelector(".sbx-lh-grip"); let y0 = 0, h0 = 0, id = null;
@@ -6808,7 +6824,8 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl .dn{height:28px;padding:0 12px;background:#facc15;color:#111;border-color:#facc15;font-weight:800}
 #sbx-dtbp.sbx-bpl .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #sbx-dtbp.sbx-bpl .c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:10px;background:#111a2e}#sbx-dtbp.sbx-bpl .c i{font-style:normal;font-size:16px}
-#sbx-dtbp.sbx-bpl .c button{width:100%;max-width:44px;height:30px;font-size:20px;font-weight:800}#sbx-dtbp.sbx-bpl .c .n{font-size:17px;font-weight:800;color:#facc15}#sbx-dtbp.sbx-bpl .c.z .n{color:#64748b}
+#sbx-dtbp.sbx-bpl .c button{width:100%;max-width:44px;height:30px;font-size:20px;font-weight:800}#sbx-dtbp.sbx-bpl .c .sbx-bpl-l{height:24px;font-size:13px!important;background:transparent;border-color:transparent}
+#sbx-dtbp.sbx-bpl .c.sbx-bpl-lk{background:#3a2a07;box-shadow:inset 0 0 0 1px #f59e0b}#sbx-dtbp.sbx-bpl .c.sbx-bpl-lk .sbx-bpl-l{background:#b45309;border-color:#b45309}#sbx-dtbp.sbx-bpl .c .n{font-size:17px;font-weight:800;color:#facc15}#sbx-dtbp.sbx-bpl .c.z .n{color:#64748b}
 #sbx-dtbp.sbx-bpl .ft{display:flex;gap:4px;margin-top:5px}#sbx-dtbp.sbx-bpl .ft button{flex:1;height:36px;font-size:12px;font-weight:800;white-space:nowrap}
 #sbx-dtbp.sbx-bpl .ft button.on{background:#16a34a;border-color:#16a34a;color:#fff}#sbx-dtbp.sbx-bpl [data-bpx=lock].on{background:#b45309;border-color:#b45309}
 #sbx-labhdr #sbx-lp-man.sbx-lh-b.sbx-lh-b{max-height:none}
@@ -7802,7 +7819,8 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     // 🌈 his skill number on each station row (Slip, Dec 12: "see skill rankings in same window as selecting baseballs"),
     // in the same star-coloured chip as the Scouting report, so you deal balls while looking at what each one trains
     const skv = cbSk(p), SKI = { pen: 0, gun: 1, lane: 2, track: 3, skill: 4, power: 5, contY: 6 };
-    const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0, si = SKI[sid], sv = si == null ? null : skv[si];
+    const LKp = labSkLock(pid) || {};
+    const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0, si = SKI[sid], sv = si == null ? null : skv[si]; sk = sid in LKp ? sk + " · 🔒 " + LKp[sid] + " locked" : sk;
       const chip = sv == null ? "<span></span>" : '<em class="atc-num" title="' + esc(sk) + " " + sv + '" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(sv / 10)))) + '">' + sv + "</em>";
       return '<div class="atc-ball"><span class="atc-stn">' + nm + "<small>" + sk + "</small></span>" + chip + '<button type="button" class="atc-pm atc-minus" data-cbd="' + sid + '" aria-label="Put a ball from ' + nm + ' back in the bag"' + (v ? "" : " disabled") + '>−</button><b class="atc-balls" aria-label="' + v + (v === 1 ? " ball" : " balls") + '">' + cbBallsHtml(v) + '</b><button type="button" class="atc-pm atc-plus" data-cbi="' + sid + '" aria-label="Deal a ball to ' + nm + '"' + (v >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>"; }).join("");
     const isWeak = cbWeakNow(id, pid, S, p);
@@ -7824,7 +7842,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const AB = { power: "BP", skill: "BS", contY: "BC", pen: "P", lane: "T", gun: "C", track: "R" }, head = "<tr><th>Player</th><th>Pos</th>" + CB_STN.map(([sid, , sk]) => '<th title="' + sk + '">' + AB[sid] + "</th>").join("") + "</tr>";
     const rows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), own = plan.def && SBXCB.hasOwn(plan, pid);
       return '<tr class="atc-pk' + (pid === CB.pid ? " atc-on" : "") + '" data-cbman="' + esc(pid) + '" tabindex="0"><td class="atc-nmc">' + esc(p.name) + "</td><td>" + esc(p.position || "–") + "</td>" +
-        (S ? CB_STN.map(([sid]) => '<td class="' + (own && S[sid] !== plan.def[sid] ? "atc-dif" : !S[sid] ? "atc-zero" : "") + '">' + (S[sid] || "·") + "</td>").join("") : '<td colspan="7" class="atc-unset">Not set</td>') + "</tr>"; }).join("");
+        (S ? CB_STN.map(([sid]) => { const lk = (labSkLock(pid) || {})[sid]; return '<td class="' + (own && S[sid] !== plan.def[sid] ? "atc-dif" : !S[sid] ? "atc-zero" : "") + '"' + (lk != null ? ' title="Locked in the trainer: ' + lk + '"' : "") + ">" + (lk != null ? "🔒" + lk : S[sid] || "·") + "</td>"; }).join("") : '<td colspan="7" class="atc-unset">Not set</td>') + "</tr>"; }).join("");
     const sum = st.unset.length ? '<span class="atc-unset">' + st.unset.length + " Not set</span>" : "every man has his balls";
     return '<details class="atc-over"' + (CB.over ? " open" : "") + ' data-cbover><summary><h3>Whole team</h3><span class="atc-small">' + sum + "</span></summary>" +
       '<div class="atc-wrap"><table class="atc-st atc-ov"><tbody>' + head + rows + "</tbody></table></div>" +
@@ -7841,6 +7859,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       live = '<div class="atc-note atc-live' + (chg.length ? " atc-warn" : "") + '"><b>In the trainer now:</b> ' + esc(S.name) + ", taken to the field " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." +
         (chg.length ? " Changed in DT since: " + chg.map((m) => esc(m.name || cbWho(m.pid, R))).join(", ") + '. <button type="button" class="atc-lnk" data-cb="pullchg">Copy these changes onto the ClipBoard</button>' : " DT still matches it.") + "</div>";
     }
+    const LKA = labSkLocks(), lkm = R.filter((p) => LKA[String(p.player_id)] && Object.keys(LKA[String(p.player_id)]).length);
+    if (lkm.length) { const AB = { power: "Power", skill: "Bat Skill", contY: "Contact", pen: "Pitch", lane: "Throw", gun: "Catch", track: "Run" };
+      live += '<div class="atc-note"><b>🔒 Locked skills:</b> ' + lkm.map((p) => esc(p.name) + " " + Object.entries(LKA[String(p.player_id)]).map(([sid, n]) => n + " " + AB[sid]).join(", ")).join(" · ") + ". Taking it to the field and AutoTrain keep these; his other balls fit around them.</div>"; }
     const where = here === "dt" ? "Loads DT's ClipBoard now and checks every man." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens this club's trainer with it.";
     return live + '<div class="atc-foot"><div class="atc-fline">' + n + (n === 1 ? " man" : " men") + (unset ? ' · <span class="atc-unset">' + unset + " Not set</span> (the kit sends nothing for them, so DT keeps whatever its own ClipBoard has)" : "") + (cbDirty(C, id) ? " · <b>with unsaved changes</b>" : "") + ". " + where + "</div>" +
       '<button type="button" class="atc-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer: once every man checks out, press DT\'s own AutoTrain. Only when you take it to the field.">AutoTrain ' + (auto ? "ON" : "OFF") + "</button>" +
@@ -8056,6 +8077,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // Deluxe Trainer: put it on DT's ClipBoard, read it back, then (AutoTrain ON, all matching) press DT's own AutoTrain.
   const CBD = { busy: false, said: "" };
   async function cbDtApply(team, X) {
+    if (X && X.req && LAB) X.req = Object.fromEntries(Object.entries(X.req).map(([pid, S]) => [pid, labLockMerge(pid, S)]));   // 🔒 Lab per-skill locks
     if (CBD.busy) return; CBD.busy = true; document.getElementById("sbx-cbdt")?.remove();
     try {
       const D0 = dtMen(), here = new Set(((D0 && D0.men) || []).map((m) => String(m.pid))), req = {}, out = [];
