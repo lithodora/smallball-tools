@@ -1,5 +1,5 @@
 // 🏠 My SmallBall check: loads the Club Kit on a stand-in SmallBall page (three clubs) and checks the landing (first page
-// of a visit at SmallBall's home opens #/my), the gold My badge, the page's parts (welcome, buttons, Show switch, Due Up,
+// of a visit at SmallBall's home opens #/my), the My SmallBall link first in SmallBall's menu, the page's parts (welcome, buttons, Show switch, Due Up,
 // latest finals with no score before the report airs, On now / Messages), the Show switch, and the Start page setting.
 // usage: node tools/my-smallball-test.mjs [shot.png]
 import { createRequire } from "module";
@@ -28,7 +28,7 @@ await ctx.route("**/*", async (r) => {
   let m;
   if (u.pathname === "/games/all") return j(GAMES(+u.searchParams.get("club")));
   if ((m = u.pathname.match(/^\/games\/(\d+)$/))) return j({ id: +m[1], status: "final", live_until: iso(now + 20 * 60e3) });
-  if ((m = u.pathname.match(/^\/teams\/(\d+)\/profile$/))) return j({ name: "Club " + m[1], star10: 8 });
+  if ((m = u.pathname.match(/^\/teams\/(\d+)\/profile$/))) return j({ name: "Club " + m[1], star10: 8, stars: 76, team_tp: m[1] === "102" ? 700 : 1200, team_tp_max: 1200, roster: [{ position: "P", tp: m[1] === "102" ? 50 : 100 }, { tp: 100 }], record: [{ league_id: 0, wins: 12, losses: 8, rank: 40 }] });
   if (/^\/(teams|games|season|chat|me)\b/.test(u.pathname)) return j({});
   return r.fulfill({ contentType: "text/html", body: PAGE });
 });
@@ -39,26 +39,28 @@ await p.goto("https://play.smallball.com/#/games"); await p.evaluate((t) => { lo
 await p.goto("https://play.smallball.com/"); await p.waitForTimeout(5000);
 ok(/#\/my$/.test(p.url()), "the first page of a visit at SmallBall's home lands on #/my", p.url());
 const page = () => p.evaluate(() => { const e = document.getElementById("sbx-hpage"); if (!e) return null;
-  return { kind: e.dataset.kind, txt: e.textContent, wl: (e.querySelector(".my-wl") || {}).textContent || "", q: [...e.querySelectorAll(".my-q a")].map((a) => a.textContent),
-    v: [...e.querySelectorAll(".my-v .on")].map((b) => b.textContent), fin: [...e.querySelectorAll(".my-c")].find((c) => /latest finals/.test(c.textContent))?.querySelectorAll(".my-r").length,
-    box: e.querySelectorAll("[data-boxg]").length, air: (e.textContent.match(/on the air/g) || []).length, hid: [...document.querySelectorAll("main > h1")].every((h) => h.style.display === "none"),
-    badge: !!document.querySelector("header.top #sbx-mybadge + .logo"), cur: document.getElementById("sbx-mybadge")?.getAttribute("aria-current") };
+  return { kind: e.dataset.kind, txt: e.textContent, tabs: [...e.querySelectorAll(".my-tb button")].map((b) => b.textContent), tab: (e.querySelector(".my-tb .on") || {}).textContent || "",
+    v: [...e.querySelectorAll("[data-myv].on")].map((b) => b.textContent), rows: e.querySelectorAll("tr[data-acid]").length, play: e.querySelectorAll("tr[data-acid] td:nth-child(2) [data-acplay]").length,
+    note: [...e.querySelectorAll(".my-tn")].map((n) => n.textContent), th: [...e.querySelectorAll("th")].map((t) => t.textContent), go: e.querySelectorAll("[data-due]").length,
+    hid: [...document.querySelectorAll("main > h1")].every((h) => h.style.display === "none"),
+    badge: document.querySelector("#nav a")?.dataset.sbxNav === "my", cur: document.querySelector('#nav a[data-sbx-nav="my"]')?.getAttribute("aria-current"), logo: !document.getElementById("sbx-mybadge") };
 });
+await p.waitForTimeout(2500);
 let s = await page();
 ok(s && s.kind === "my", "My SmallBall page is drawn", s && s.kind);
 ok(s && s.hid, "SmallBall's own home under it is hidden");
-ok(s && s.badge && s.cur === "page", "gold My badge sits right before SmallBall's logo, marked current", s && [s.badge, s.cur]);
-ok(s && /Welcome back/.test(s.wl) && /Since your last visit/.test(s.wl), "welcome back line with since-your-last-visit", s && s.wl);
-ok(s && s.q.length >= 6 && /Play a game/.test(s.q[0]) && s.q.some((x) => /Train/.test(x)), "big buttons", s && s.q);
-ok(s && s.fin >= 3, "latest finals listed", s && s.fin);
-ok(s && s.air >= 1, "a final whose report hasn't aired shows no score (on the air)", s && s.air);
-ok(s && /Due Up/.test(s.txt) && /On now/.test(s.txt) && /Messages/.test(s.txt), "Due Up, On now and Messages cards");
-// Show switch
-await p.evaluate(() => document.querySelector('[data-myv="all"]').click()); await p.waitForTimeout(2500); s = await page();
-ok(s && s.v.some((x) => /All clubs · 3/.test(x)), "Show: All clubs", s && s.v);
-await p.evaluate(() => { const sel = document.querySelector('select[data-myv]'); sel.value = "102"; sel.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(2500); s = await page();
-ok(s && s.fin === 3 && /Farm Kids/.test(s.txt), "Show: one club (only its finals)", s && s.fin);
-if (shot) await p.screenshot({ path: shot, fullPage: true });
+ok(s && s.badge && s.cur === "page" && s.logo, "My SmallBall is the first link in SmallBall's menu, marked current (no badge on the logo)", s && [s.badge, s.cur, s.logo]);
+ok(s && s.tabs.length === 3 && /My clubs/.test(s.tabs[0]) && /Due up/.test(s.tabs[1]) && /Messages/.test(s.tabs[2]) && /My clubs/.test(s.tab), "tabs My clubs / Due up / Messages, My clubs open", s && s.tabs);
+ok(s && s.rows === 3 && s.play === 3, "one row per club, Play right after the club name", s && [s.rows, s.play]);
+ok(s && !s.th.some((t) => /Train|Due/.test(t)) && s.note.length === 3 && s.note.every((n) => /ready|Full/.test(n)), "no Train/Due columns; train note under each TP bar", s && [s.th, s.note]);
+ok(s && s.v.some((x) => /Favorites/.test(x)), "★ Favorites is the default", s && s.v);
+await p.evaluate(() => document.querySelector('[data-myv="all"]').click()); await p.waitForTimeout(500); s = await page();
+ok(s && s.v.some((x) => /All clubs\s*3/.test(x)), "All clubs", s && s.v);
+if (shot) { await p.addStyleTag({ content: "body > *:not(header):not(main){visibility:hidden!important}" }); await p.locator("#sbx-my").screenshot({ path: shot }); }
+await p.evaluate(() => document.querySelector('[data-myt="due"]').click()); await p.waitForTimeout(500); s = await page();
+ok(s && /Due up/.test(s.tab) && s.rows === 0 && /Why it.s due|Nothing due/.test(s.txt), "Due up tab", s && [s.tab, s.txt.slice(0, 200)]);
+if (shot) await p.locator("#sbx-my").screenshot({ path: shot.replace(/\.png$/, "-due.png") });
+await p.evaluate(() => document.querySelector('[data-myt="clubs"]').click()); await p.waitForTimeout(300);
 // Home from SmallBall's menu shows SmallBall's own home (no second landing in the same visit)
 await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(1500);
 ok(!/#\/my$/.test(p.url()) && !(await p.evaluate(() => document.getElementById("sbx-hpage"))), "Home after landing stays SmallBall's home", p.url());
@@ -67,9 +69,9 @@ await p.goto("https://play.smallball.com/#/my"); await p.waitForTimeout(2500);
 await p.evaluate(() => document.querySelector('[data-my="start0"]').click()); await p.waitForTimeout(300);
 await p.evaluate(() => sessionStorage.clear()); await p.goto("https://play.smallball.com/"); await p.waitForTimeout(4000);
 ok(!/#\/my$/.test(p.url()), "Start page = SmallBall's home: no landing", p.url());
-ok(await p.evaluate(() => !!document.getElementById("sbx-mybadge")), "the My badge is still there");
-await p.evaluate(() => document.getElementById("sbx-mybadge").click()); await p.waitForTimeout(1500);
-ok(/#\/my$/.test(p.url()) && (await page())?.kind === "my", "the My badge opens My SmallBall", p.url());
+ok(await p.evaluate(() => !!document.querySelector('#nav a[data-sbx-nav="my"]')), "the My SmallBall link is still there");
+await p.evaluate(() => document.querySelector('#nav a[data-sbx-nav="my"]').click()); await p.waitForTimeout(1500);
+ok(/#\/my$/.test(p.url()) && (await page())?.kind === "my", "the My SmallBall link opens the page", p.url());
 ok(!errs.length, "no page errors", errs);
 await ctx.close();
 console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);

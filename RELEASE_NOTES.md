@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏠 **My SmallBall is now your Master Team List, kept simple** (Club Kit 1.249.1): tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, and ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. **My SmallBall** is now the first link in SmallBall's menu, in front of Team; the gold My badge on the logo is gone.
 
 ## December 18, 2026 (Club Kit 1.249.0: 🗂️ Season page with Country and Stadium Leagues)
 - 🗂️ **Season page, tidied** (Club Kit 1.249.0): the Season page opens on 📊 Season Overview (the League center), then ⚾ BigLeague, 🏆 ProLeague, 📋 Lists, ⭐ Star Leagues and two new tabs: 🌍 Country Leagues and 🏟 Stadium Leagues, every club from one country or one home ballpark ranked by star rating. The Overview card and Ladder tab are gone (☰ All still shows the whole page). The stadium lists fill in over the first few hours.
