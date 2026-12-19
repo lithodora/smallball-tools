@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.243.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.243.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.243.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.243.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.244.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.244.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.244.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.244.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.13 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.244.0: 📊 Pro League HQ player lines and new look)
 - 📊 **Pro League HQ: their players** (Club Kit 1.244.0): each opponent's report now lists every man's season line from Real Stats (hitters and pitchers, plus a team line), under the same ProLeague + BigLeague / ProLeague only / good matches switch, for this season, last season or all time. The whole HQ also got a bolder navy and gold look, with each club's last 10 results as green and red dots.
 
 ## December 18, 2026 (Club Kit 1.243.0: 🔎 Pro League HQ Opponents tab · ⭐ SB Alerts Pro League card, Tournament Central 4.13)
