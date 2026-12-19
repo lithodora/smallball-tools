@@ -137,6 +137,12 @@ await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); awa
 // ▶ Play as
 await p.evaluate(() => { document.getElementById("who-team").value = "101"; document.querySelector('[data-pqgo="103:800"]').click(); }); await p.waitForTimeout(900);
 ok(/#\/games$/.test(p.url()) && (await p.evaluate(() => document.getElementById("who-team").value)) === "103", "▶ Play as switches the club and opens the Games page", [p.url()]);
+// ⚡ Game due bar on the Games page (phase 5)
+await p.evaluate(() => { try { sessionStorage.removeItem("sbx-gdue-x"); } catch (_) {} location.hash = "#/games"; document.querySelector("main").innerHTML = '<div class="gp-acts"><button>BigLeague</button></div><details class="gp-fix" open><table><tr><td><button>Play</button></td></tr></table></details>'; });
+await p.waitForTimeout(3500);
+await p.evaluate(() => { const b = document.querySelector("#sbx-gdue [data-gdm]"); if (b) b.click(); }); await p.waitForTimeout(400);
+const gd = await p.evaluate(() => { const e = document.getElementById("sbx-gdue"); return e && { txt: e.textContent, go: [...e.querySelectorAll("[data-pqgo]")].map((a) => a.dataset.pqgo) }; });
+ok(gd && gd.go.slice().sort().join() === "101:702,103:800" && /Junior ProLeague/.test(gd.txt) && /1 to start, 2 coming at you/.test(gd.txt) && /Pro League HQ ›/.test(gd.txt), "⚡ Game due bar: each ProLeague club's next fixture it starts, ▶ Play as that fixture", gd);
 // team page
 await p.evaluate(() => { location.hash = "#/team/101"; document.querySelector("main").innerHTML = '<div class="teamhead">Sliders</div><h2>The squad</h2><div>men</div><h2>Settings</h2><div>s</div>'; });
 await p.waitForTimeout(3500);

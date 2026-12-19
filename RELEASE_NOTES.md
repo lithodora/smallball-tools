@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🛠 **SB Alerts: Pro League card shows for every club** (Tournament Central 4.14): it checks every club on your alerts list for ProLeague fixtures, so it no longer misses clubs the Active Owners list doesn't know.
+- ⚡ **ProLeague games in the Game due bar** (Club Kit 1.246.0): each of your ProLeague clubs shows its next fixture to start above the Games page tabs, with ▶ Play as (outlines that fixture's own Play) and a link to the Pro League HQ.
+- ☀ **Morning Round-Up: your ProLeague games** (Tournament Central 4.15): Your games today lists each ProLeague club's fixtures it still has to start.
 - Website: the new top menus work on phones and iPads again (the Play menu stuck open and covered the page).
 - Website: on iPhones a menu no longer snaps shut the moment you tap it (Safari's little scroll when it opens used to close it).
 
