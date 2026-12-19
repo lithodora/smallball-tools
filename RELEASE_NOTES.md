@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.268.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.268.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.268.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.268.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.269.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.269.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.269.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.269.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.27 |
@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🩺 **Lockout League health** (League Central + Tournament Central 4.27): League Central has a new 🩺 Health section, and the Lockout League Round-Up has the same box. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
+
+## December 19, 2026 (Club Kit 1.269.0: 🔢 estimated decimals)
+- 🔢 **Estimated decimals** (Club Kit 1.269.0, Slip’s ask): SmallBall only shares whole-number skills, so the kit estimates the fraction. Each whole-number flip pins it (a gain = just past N.0, a leak = just under N+1); between flips it moves by reps applied × his learn rate − hours × his leak rate, both learned per man and skill from flip to flip and kept between sessions. A skill with no flip seen yet shows its whole number. Labelled as an estimate (not exact) on the Skill board and in ⚙ Settings.
 
 ## December 19, 2026 (Club Kit 1.268.0: 🔄 Around the horn, easier)
 - 🔄 **Rotate in fresh men** (Club Kit 1.268.0, Slip's ask): in the ⚾ Around the horn setup, one tap swaps the most tired drill men for the freshest men not in the drill (never the pitcher, catcher or batter). The men coming out go where the new men were, so tired men head to the rest area. Each spot has its own 🔄 button too, and the pickers show every man's TP, freshest first. You press it; nothing rotates by itself.

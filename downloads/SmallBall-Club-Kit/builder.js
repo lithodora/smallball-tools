@@ -84,7 +84,12 @@
   // 🧝 DarkElf Mode (the Deluxe Trainer switch, Slip Dec 19: "fractional skills in the lineup builder as well"): skills to one decimal, floored like SmallBall
   const ELF = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 Decimals switch (on for everyone since Slip's Dec 19 call)
   const D1 = (v) => { const r = Math.floor((+v || 0) * 10 + 1e-6) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };   // whole numbers stay whole (SmallBall sends whole numbers today)
-  const SV = (p, k, d) => (ELF() ? D1(S(p, k)) : d);
+  let EC = null, ECat = 0;
+  const EST = (p, k) => { const w = S(p, k); try { if (!Number.isInteger(w)) return w; if (Date.now() - ECat > 5000) { ECat = Date.now(); EC = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; }
+    const e = EC && EC[String(p.player_id)] && EC[String(p.player_id)][k]; if (!e || !e.a || e.w !== w) return w;
+    const f = e.f + (e.r - (e.ar || 0)) * (e.lr || 0.1) - Math.max(0, Date.now() - e.at) / 36e5 * (e.lh || 0.02);
+    return w + Math.max(0, Math.min(0.9, Math.floor(f * 10 + 1e-6) / 10)); } catch (_) { return w; } };   // 🔢 the kit's best estimate between whole points (from the Deluxe Trainer)
+  const SV = (p, k, d) => (ELF() ? D1(EST(p, k)) : d);
   const glove = (p) => S(p, "catch_skill"), arm = (p) => S(p, "pass_power"), spd = (p) => S(p, "run_speed");
   const DEF = {
     "1B": (p) => 0.8 * glove(p) + 0.2 * arm(p),

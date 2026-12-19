@@ -558,7 +558,10 @@
   const dtLiveOn = () => lsv("sbx-dt-live", "1") !== "0";   // 🔢 decimals + live re-reads: on for everyone (Slip, Dec 19)
   function dtlReset(team) { DTL.team = team; DTL.live = {}; DTL.dc = {}; DTL.hi = {}; DTL.at = {}; }
   function dtLiveTick() { try {
-    const t = dtNow(); if (!t || !dtLiveOn() || document.hidden || DTL.busy) return;
+    const t = dtNow();
+    // count reps per man and skill from DT's own receipts (its link to SmallBall emits one per applied rep batch)
+    const LK = t && ((t.host && t.host.link) || t.link || (t.srv && t.srv.link));
+    if (LK && typeof LK.on === "function" && !LK.__sbxEst) { LK.__sbxEst = 1; LK.on("receipt", (r) => { try { if (r && r.status === "applied" && dtLiveOn()) estReps(r.player_id, r.skill_key, +r.reps_applied || 0); } catch (_) {} }); } if (!t || !dtLiveOn() || document.hidden || DTL.busy) return;
     if (DTL.team !== t.teamId) dtlReset(t.teamId);
     const now = Date.now(); if (now - DTL.last < 2500) return;
     const act = t.men && t.men[t.active]; let pick = null;
@@ -572,6 +575,37 @@
       .catch(() => {}).finally(() => { DTL.busy = false; });
   } catch (_) { DTL.busy = false; } }
   setInterval(dtLiveTick, 1000);
+  // 🔢 Estimated decimals (Slip, Dec 19: "fractions are displayed as best they can… not perfect but a representation").
+  // SmallBall only sends whole numbers. The kit pins the fraction at each whole-number flip (a gain flip = just past N.0,
+  // a leak flip = just under N+1) and moves it between flips by reps applied × his learn rate − hours × his leak rate.
+  // Both rates are learned per man and skill from flip to flip and kept in localStorage (sbx-sk-est), so they sharpen
+  // over days. A skill with no flip seen yet shows its whole number. Read-only: nothing is sent anywhere.
+  const EST_KEY = "sbx-sk-est", EST = { d: null, dirty: false, saved: 0 };
+  const estDb = () => { if (!EST.d) { try { EST.d = JSON.parse(localStorage.getItem(EST_KEY) || "{}") || {}; } catch (_) { EST.d = {}; } } return EST.d; };
+  function estSave(force) { if (!EST.dirty || (!force && Date.now() - EST.saved < 10000)) return; EST.dirty = false; EST.saved = Date.now(); try { localStorage.setItem(EST_KEY, JSON.stringify(EST.d)); } catch (_) {} }
+  setInterval(() => estSave(false), 5000); addEventListener("pagehide", () => estSave(true));
+  // per man: { k: { w, f, at, r, a (anchored: 1 up / -1 down), ar (reps at anchor), lr (per rep), lh (per hour), fa (flip time), fr (reps since flip) } }
+  function estRow(pid, k) { const D = estDb(), M = D[pid] || (D[pid] = {}); return M[k] || (M[k] = { w: null, f: 0, at: 0, r: 0, a: 0, lr: 0, lh: 0, fa: 0, fr: 0 }); }
+  function estAvg(k, f) { const D = estDb(); let s = 0, n = 0; for (const pid in D) { const e = D[pid][k]; if (e && e[f] > 0) { s += e[f]; n++; } } return n ? s / n : 0; }
+  function estReps(pid, k, n) { if (!DT_SK.includes(k) || !(n > 0)) return; const e = estRow(pid, k); e.r += n; e.fr += n; EST.dirty = true; }
+  function estOne(pid, k, w, now) {
+    const e = estRow(pid, k);
+    if (e.w == null) { e.w = w; e.at = now; e.fr = 0; EST.dirty = true; return w; }
+    if (w !== e.w) {
+      const dw = w - e.w, hrs = Math.max(1 / 3600, (now - (e.fa || now)) / 36e5), lr = e.lr || estAvg(k, "lr"), lh = e.lh || estAvg(k, "lh");
+      if (dw === 1 && e.a === 1 && e.fr > 0) { const v = (1 + hrs * lh) / e.fr; if (v > 0 && v < 1) e.lr = e.lr ? e.lr * 0.6 + v * 0.4 : v; }
+      if (dw === -1 && e.a === -1 && e.fa) { const v = (1 + e.fr * lr) / hrs; if (v > 0 && v < 5) e.lh = e.lh ? e.lh * 0.6 + v * 0.4 : v; }
+      e.a = dw > 0 ? 1 : -1; e.f = dw > 0 ? 0.02 : 0.98; e.w = w; e.at = now; e.fa = now; e.fr = 0; e.ar = e.r; EST.dirty = true;
+    }
+    if (!e.a) return w;
+    const lr = e.lr || estAvg(k, "lr") || 0.1, lh = e.lh || estAvg(k, "lh") || 0.02;
+    const f = e.f + (e.r - (e.ar || 0)) * lr - Math.max(0, now - e.at) / 36e5 * lh;
+    return w + Math.max(0, Math.min(0.9, Math.floor(f * 10 + 1e-6) / 10));
+  }
+  function estAll(pid, s) {   // whole numbers in, best-estimate decimals out (a value SmallBall sends with decimals passes through)
+    const now = Date.now(); return s.map((v, j) => (Number.isInteger(v) ? estOne(pid, DT_SK[j], v, now) : v));
+  }
+  try { window.__sbxEst = { db: estDb }; } catch (_) {}
   function dtLiveS(t, pid, c) {   // DT's card to one decimal (floored, like DT), or the live read when it is newer
     const dt = DT_SK.map((k) => Math.floor((+c[k] || 0) * 10 + 1e-6) / 10);
     if (!dtLiveOn() || c.player_id == null) return dt;
@@ -593,7 +627,7 @@
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s), ...(dtLiveOn() ? { e: (() => { try { return estAll(m.pid, s); } catch (_) { return null; } })() } : {}) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
