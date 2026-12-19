@@ -31,6 +31,7 @@
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/', 'hub'],
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/', 'hub'],
+        ['📜', 'Matchup HQ', 'The all-time story between two teams', 'league/matchup/', 'hub'],
         ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/', 'hub'],
         ['🌐', 'More leagues around SmallBall', 'Run by other groups', 'featured/?k=league'],
         ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
