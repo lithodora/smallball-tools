@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.265.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.265.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.265.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.265.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.266.0: 📊 team averages, decimals in the Lineup builder)
+- 📊 **Team average per skill** (Club Kit 1.266.0, Slip’s ask): a 📊 Team avg row on the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board (which also shows its Starters avg to one decimal now). ⚠ marks the team’s weakest skill (Pitching left out, since only pitchers train it). With 🧝 DarkElf Mode on, the Lineup builder (team page and the trainer’s 🧩 Lineup) shows skills to one decimal.
 
 ## December 19, 2026 (Club Kit 1.265.0: 🧹 a tidier Deluxe Trainer on phones)
 - 🧹 **A tidier Deluxe Trainer on phones**: SmallBall's panel under the field (the big club banner, Team TP bar and eight big buttons) is now one slim row: Team TP, 🤖 AutoTrain, 🧢 Positions, 😴 Rest all, 🔊 Sound and 🏷 Names. Each one presses SmallBall's own button. ClipBoard, Lineup and Close are left out because the kit's own 📋 ClipBoard, 🧩 Lineup and ✅ Finish do those. Turn it off under ⚙ → 🏋️ Trainer.

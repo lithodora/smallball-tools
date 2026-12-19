@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.265.0";   // filled in by the build
+  const KIT_VERSION = "1.266.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3736,6 +3736,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.266.0", d: "Dec 19", items: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."],
+      mob: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."] },
     { v: "1.265.0", d: "Dec 19", k: "small", items: ["🧹 <b>A tidier Deluxe Trainer on phones:</b> SmallBall's panel under the field (the big club banner, Team TP bar and eight big buttons) is now one slim row: Team TP, 🤖 AutoTrain, 🧢 Positions, 😴 Rest all, 🔊 Sound and 🏷 Names. Each one presses SmallBall's own button. ClipBoard, Lineup and Close are left out because the kit's own 📋 ClipBoard, 🧩 Lineup and ✅ Finish do those. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.264.0", d: "Dec 19", items: ["🧝 <b>DarkElf Mode sees leaks:</b> with 🧝 DarkElf Mode on, the Deluxe Trainer re-reads each man’s real skills (the picked man every 10 seconds, the rest every minute), so a resting man’s numbers stay true. A skill that slips below his best this session gets a blue 💧 on his card with where to top it up, and ✅ Finish lists anyone below today’s best before you leave. Read-only: it never moves anyone."],
       mob: ["🧝 <b>DarkElf Mode sees leaks:</b> with 🧝 DarkElf Mode on, the Deluxe Trainer re-reads each man’s real skills (the picked man every 10 seconds, the rest every minute), so a resting man’s numbers stay true. A skill that slips below his best this session gets a blue 💧 on his card with where to top it up, and ✅ Finish lists anyone below today’s best before you leave. Read-only: it never moves anyone."] },
@@ -5707,7 +5709,7 @@
       #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin:-12px -14px 10px;padding:10px 14px 8px;position:sticky;top:-12px;z-index:5;background:#070b05;border-bottom:1px solid #ffffff1a}#sbx-dtboard,#sbx-dtlu,#sbx-dtpw{overscroll-behavior:contain}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
       #sbx-dtboard table.dtsb{border-collapse:collapse;width:100%}#sbx-dtboard .dtsb th,#sbx-dtboard .dtsb td{padding:5px 7px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
       #sbx-dtboard .dtsb thead th{cursor:pointer;color:#ffd23a;font-size:12px;user-select:none}#sbx-dtboard .dtsb thead th.on{text-decoration:underline}#sbx-dtboard .dtsb tbody th{text-align:left}#sbx-dtboard .dtsb tr.act th{color:#ffd23a}
-      #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .dtsb td{font-variant-numeric:tabular-nums}#sbx-dtboard .dtsb td.wh{width:8.5em;min-width:8.5em;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
+      #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .dtsb td{font-variant-numeric:tabular-nums}#sbx-dtboard .dtsb td.wh{width:8.5em;min-width:8.5em;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .dtsb tr.sbx-avg th,#sbx-dtboard .dtsb tr.sbx-avg td{background:#ffd23a14;font-weight:800;border-bottom:2px solid #ffd23a66;cursor:help}#sbx-dtboard .dtsb tr.sbx-avg td.sbx-weak{color:#fbbf24!important;box-shadow:inset 0 0 0 2px #f59e0b}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
     document.head.appendChild(st);
   }
   function dtRail(id) {
@@ -5870,9 +5872,9 @@
     return '<button type="button" class="lc' + (sel ? " sel" : "") + (chg ? " chg" : "") + '" data-lk="' + k + '" title="' + esc(p.name) + (f != null ? " · " + posName + " fit " + f + " (" + esc(LB.fitWhy(posName)) + ")" : "") + '">' +
       '<span class="xn">' + (tag ? '<span class="pt">' + tag + "</span> " : "") + (LB ? LB.hot(DLU.team, String(id)) : "") + esc(p.name) + "</span>" +
       '<span class="xs">' + (LB ? esc(LB.statLine(p, posName || (tag === "P" ? "P" : ""))) : "") + (tp ? " · TP " + tp : "") + "</span>" +
-      (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
+      (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
   }
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;
@@ -6237,6 +6239,11 @@
   const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
   const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
   const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
+  // 📊 Team average per skill (Slip, Dec 19: "an average for the skill for the whole team. Easy glance to see a team wide
+  // weakness"). rows = arrays of 7 numbers; the weakest is picked from the six non-Pitching skills (only pitchers train Pitching).
+  function kitTeamAvg(rows) { const n = rows.length; if (!n) return null; const a = SKL.map((_, i) => rows.reduce((s, r) => s + (+r[i] || 0), 0) / n);
+    let w = 1; for (let i = 2; i < 7; i++) if (a[i] < a[w]) w = i; return { a, w }; }
+  const KIT_AVG_TIP = "Team average. ⚠ = the team's weakest skill (Pitching left out: only pitchers train it).";
   const dtSv = (v) => (dtElfOn() ? Math.floor((+v || 0) + 1e-6) : Math.round(+v || 0));   // 🧝 DarkElf Mode shows skills like DT does (floored)
   // 🧝 💧 a skill now below this session's best (it leaked while he did something else): name it and where to top it up
   function dtLeakLine(K, act) { try {
@@ -6410,6 +6417,7 @@
       // 🧝 DarkElf Mode (Dec 19, DarkElf: "skills are fractional now… the fractional gains cannot be measured"): one decimal
       const dec = dtElfOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
+        (function () { const A = kitTeamAvg(D.men.map((m) => m.s)); if (!A) return ""; return '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '"><th>📊 Team avg</th><td class="wh">' + D.men.length + " men</td>" + A.a.map((v, i) => '<td' + (i === A.w ? ' class="sbx-weak"' : "") + ">" + (i === A.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td>" + Math.round(D.men.reduce((s, m) => s + m.tp, 0) / D.men.length) + "</td><td></td></tr>"; })() +
         men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
         '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec ? " · 🧝 skills to one decimal" : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
@@ -10399,7 +10407,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         // 📊 The skill board: every man, every SmallBall skill, this session's gains beside them, his weakest in amber.
         const arrow = (k) => (srt === "s" + k ? " ▼" : srt === "S" + k ? " ▲" : "");
         const head = '<tr><th>Man</th><th data-atsort="pos" class="srt" title="Sort by position">Pos' + (srt === "pos" ? " ▼" : "") + "</th>" + SKL.map(([k, , nm]) => '<th data-atsort="s' + k + '" class="srt" title="Sort by ' + nm + ' (click again to flip)">' + nm + arrow(k) + "</th>").join("") + '<th data-atsort="tpd" class="srt">TP' + (srt === "tpd" ? " ▼" : "") + "</th></tr>";
-        const rows = order.map((p) => {
+        const AV = kitTeamAvg(order.map((p) => SKL.map(([, f]) => +p[f] || 0))), avgRow = AV ? '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '" style="font-weight:800;background:rgba(250,204,21,.1)"><td class="nm">📊 Team avg</td><td>' + order.length + " men</td>" + AV.a.map((v, i) => "<td" + (i === AV.w ? ' style="color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b"' : "") + ">" + (i === AV.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td></td></tr>" : "";
+        const rows = avgRow + order.map((p) => {
           const b = S.base[p.player_id] || { s: SKL.map(() => 0) }, mine = atSkillsFor(p), low = mine.length ? Math.min.apply(null, mine.map((x) => x.v)) : -1;
           return "<tr data-atman=\"" + esc(p.name) + "\" data-atpid=\"" + esc(String(p.player_id)) + "\" title=\"Click to select him in the trainer\"" + (selP && selP.player_id === p.player_id ? ' class="sel"' : "") + "><td class=\"nm\">" + esc(p.name) + badges(team, p, roster) + "</td><td>" + esc(p.position || "bench") + "</td>" + SKL.map(([k, f], i) => { const v = Math.round(+p[f] || 0), g = Math.max(0, v - b.s[i]), counts = k !== "P" || p.position === "P"; return '<td class="' + (counts && v === low ? "lo" : !counts ? "na" : "") + '">' + v + (g ? ' <i>+' + g + "</i>" : "") + "</td>"; }).join("") + "<td>" + Math.round(+p.tp || 0) + "</td></tr>";
         }).join("");
@@ -12568,7 +12577,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }).join("");
     const starters = men.filter((m) => m.position), avg = (k, list) => list.length ? list.reduce((a, m) => a + (+m[k] || 0), 0) / list.length : 0;
     const avgChg = (k, i) => { if (!base) return ""; const L2 = starters.filter((m) => base[m.player_id]); if (!L2.length) return ""; const dl = L2.reduce((a, m) => a + (+m[k] || 0) - base[m.player_id][i], 0) / L2.length; return Math.abs(dl) >= 0.5 ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl).toFixed(1)}</sup>` : ""; };
-    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${Math.round(avg(k, starters))}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>`;
+    const TA = kitTeamAvg(d.roster.map((m) => SITE_SK.map((k) => +m[k] || 0)));
+    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${avg(k, starters).toFixed(1)}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` +
+      (TA ? `<tr class="sb-avg" title="${KIT_AVG_TIP}"><th>📊 Team avg</th><td>${d.roster.length}</td>${TA.a.map((v, i) => `<td${i === TA.w ? ' style="color:#b45309;box-shadow:inset 0 0 0 2px #f59e0b"' : ""}>${i === TA.w ? "⚠ " : ""}${v.toFixed(1)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "");
     const chgNote = base ? ` · <span class="up">+</span>/<span class="dn">−</span> = change ${since ? `since ${since}` : "in the last 24 hours"}` : ` · 24-hour change shows once the kit has a day of records`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
     return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>

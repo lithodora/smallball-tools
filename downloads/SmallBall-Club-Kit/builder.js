@@ -81,6 +81,10 @@
 
   // ---------- scoring ----------
   const S = (p, k) => Number(p[k]) || 0;
+  // 🧝 DarkElf Mode (the Deluxe Trainer switch, Slip Dec 19: "fractional skills in the lineup builder as well"): skills to one decimal, floored like SmallBall
+  const ELF = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
+  const D1 = (v) => (Math.floor((+v || 0) * 10 + 1e-6) / 10).toFixed(1);
+  const SV = (p, k, d) => (ELF() ? D1(S(p, k)) : d);
   const glove = (p) => S(p, "catch_skill"), arm = (p) => S(p, "pass_power"), spd = (p) => S(p, "run_speed");
   const DEF = {
     "1B": (p) => 0.8 * glove(p) + 0.2 * arm(p),
@@ -307,8 +311,9 @@
   const ST = { team: null, prof: null, byId: null, byName: null, el: null, sel: null, why: "", snapshot: null, open: false, sig: "" };
 
   function statLine(p, posName) {
-    if (posName === "P") return `Pitch ${S(p, "pitch_skill")} · Glove ${glove(p)}`;
-    return `Con ${S(p, "contact_odds")} · Bat ${S(p, "swing_skill")} · Pow ${S(p, "swing_power")} · Spd ${spd(p)}`;
+    const v = (k) => SV(p, k, S(p, k));
+    if (posName === "P") return `Pitch ${v("pitch_skill")} · Glove ${v("catch_skill")}`;
+    return `Con ${v("contact_odds")} · Bat ${v("swing_skill")} · Pow ${v("swing_power")} · Spd ${v("run_speed")}`;
   }
   // 🔥🧊 from the Club Kit's hot & cold tags (last 10 games vs career), when it has them
   function hotMark(id) { try { const x = ((window.__sbxHot || {})[ST.team] || {}).map || {}, h = x[id]; return h ? `<span title="${esc(h.tip)}">${h.tag === "hot" ? "🔥" : "🧊"}</span> ` : ""; } catch (_) { return ""; } }
@@ -317,7 +322,7 @@
   // under the fielding boxes (club kitter ask, Dec 18: pick bench bats from the same screen).
   function statGrid(p, posName, tag, bat) {
     const F = bat ? [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]] : tag ? [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
-    return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>";
+    return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + SV(p, f, v) + "</b></span>"; }).join("") + "</span>";
   }
   function posWeights(c) {
     const pw = c.pw || {}, rng = (pos, k, v, max, step, tip) => `<label title="${esc(tip)}"><input type="range" min="0" max="${max}" step="${step}" data-pw="${pos}:${k}" value="${v}"><b>${v}</b></label>`;
@@ -680,7 +685,7 @@
   setTimeout(mount, 500);
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
   window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights, applyPreset, userPresets: uGet,
-    fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
+    elf: ELF, d1: D1, fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
     hot: (team, id) => { try { const h = (((window.__sbxHot || {})[team] || {}).map || {})[id]; return h ? (h.tag === "hot" ? "🔥" : "🧊") : ""; } catch (_) { return ""; } },
     async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };
 })();
