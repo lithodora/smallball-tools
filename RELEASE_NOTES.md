@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔴 **Live games open at the live moment** (Club Kit 1.256.0, computers): with ⏩ Watch faster on, clicking a live game used to start it from the first pitch; now it opens where the game is right now, from anywhere. ⏮ From the start under the field still lets you watch it all faster. New ⚙ switches: 🔴 **Auto catch up to live** (a game you're watching behind live hops to the live moment once you catch up) and 📍 **Keep my spot** (close the tab while behind live and it picks up where it would be now).
 
 ## December 19, 2026 (Club Kit 1.255.0: 📱 phone menu matches the computer menus)
 - 📱 **Phone ☰ MENU matches the computer menus** (Club Kit 1.255.0): My SmallBall, Teams, Training, Games, Season, Community and Shop with the same names; tap one to open the same list a computer shows (club search and favorites, Train a favorite, the Games and Season tabs, Chat and Messages). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit, 🐭 Support.
