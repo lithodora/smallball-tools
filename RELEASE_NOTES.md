@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Fit to screen no longer makes the game wiggle** (Club Kit 1.247.1): with ⤢ Fit on, the field and the wings beside it could shrink and grow by a pixel or two several times a second on some window sizes, because the fit followed SmallBall's rounded canvas size. It now uses the player's fixed shape, so the field holds still.
 - 🏠 New smallball.club home page, like the mockup: one rotating banner (Lockout League, the SmallMice, SBSN when it's live) instead of two stacked ones, a Live now board in the top corner (the Hill, Lockout League, tournaments, SBSN, today's top bat) and five doors: Club Kit, Play, Watch, Stats, Community.
 
 ## December 18, 2026 (Club Kit 1.247.0: 📑 Season and Games tabs)
