@@ -534,14 +534,49 @@
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
   }
+  // 🧝 DarkElf Mode: a live re-read of each man's real skills (read-only GET /players/{id}, the same read DT makes after
+  // every rep; the kit never hands it to DT). DT only refreshes a man when his rep lands, so a resting man's numbers go
+  // stale while his skills keep leaking. Picked man every 10 s, the rest every 60 s. Also keeps each man's session best.
+  const DTL = { team: 0, live: {}, dc: {}, hi: {}, at: {}, busy: false, last: 0 };
+  const dtElf = () => lsv("sbx-dt-darkelf", "") === "1";
+  function dtlReset(team) { DTL.team = team; DTL.live = {}; DTL.dc = {}; DTL.hi = {}; DTL.at = {}; }
+  function dtLiveTick() { try {
+    const t = dtNow(); if (!t || !dtElf() || document.hidden || DTL.busy) return;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const now = Date.now(); if (now - DTL.last < 2500) return;
+    const act = t.men && t.men[t.active]; let pick = null;
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const a = DTL.at[m.pid] || 0;
+      if (now - a >= (m === act ? 10000 : 60000) && (!pick || a < (DTL.at[pick.pid] || 0))) pick = m; }
+    if (!pick) return;
+    const pid = pick.pid, team = t.teamId; DTL.busy = true; DTL.last = now; DTL.at[pid] = now;
+    fetch(location.origin + "/players/" + encodeURIComponent(pid), { credentials: "same-origin", headers: { "x-account-id": "1" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { if (c && DTL.team === team && (c.player_id == null || String(c.player_id) === String(pid)) && DT_SK.every((k) => isFinite(+c[k]))) DTL.live[pid] = { s: DT_SK.map((k) => Math.floor(+c[k] * 10 + 1e-6) / 10), at: Date.now() }; })
+      .catch(() => {}).finally(() => { DTL.busy = false; });
+  } catch (_) { DTL.busy = false; } }
+  setInterval(dtLiveTick, 1000);
+  function dtLiveS(t, pid, c) {   // DT's card to one decimal (floored, like DT), or the live read when it is newer
+    const dt = DT_SK.map((k) => Math.floor((+c[k] || 0) * 10 + 1e-6) / 10);
+    if (!dtElf() || c.player_id == null) return dt;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const sig = dt.join(","), d = DTL.dc[pid]; if (!d || d.sig !== sig) DTL.dc[pid] = { sig, at: Date.now() };
+    const L = DTL.live[pid], s = L && L.at > DTL.dc[pid].at ? L.s : dt;
+    const H = DTL.hi[pid] || (DTL.hi[pid] = s.slice()); s.forEach((v, j) => { if (v > H[j]) H[j] = v; });
+    return s;
+  }
+  function dtLeak(pid, s) {   // skills now below this session's best (a whole point shown, e.g. 100 → 99.8)
+    if (!dtElf()) return {}; const H = DTL.hi[pid]; if (!H) return {};
+    const lk = []; s.forEach((v, j) => { if (Math.floor(v + 1e-6) < Math.floor(H[j] + 1e-6)) lk.push([j, v, H[j]]); });
+    return { hi: H, lk };
+  }
   let dtMenSig = "";
   // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
   function dtMenPub() { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
-    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
+    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }

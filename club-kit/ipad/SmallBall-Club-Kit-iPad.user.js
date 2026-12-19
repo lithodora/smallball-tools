@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.263.4
+// @version      1.264.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.263.4";   // filled in by the build
+  const KIT_VERSION = "1.264.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4031,6 +4031,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.264.0", d: "Dec 19", items: ["🧝 <b>DarkElf Mode sees leaks:</b> with 🧝 DarkElf Mode on, the Deluxe Trainer re-reads each man’s real skills (the picked man every 10 seconds, the rest every minute), so a resting man’s numbers stay true. A skill that slips below his best this session gets a blue 💧 on his card with where to top it up, and ✅ Finish lists anyone below today’s best before you leave. Read-only: it never moves anyone."],
+      mob: ["🧝 <b>DarkElf Mode sees leaks:</b> with 🧝 DarkElf Mode on, the Deluxe Trainer re-reads each man’s real skills (the picked man every 10 seconds, the rest every minute), so a resting man’s numbers stay true. A skill that slips below his best this session gets a blue 💧 on his card with where to top it up, and ✅ Finish lists anyone below today’s best before you leave. Read-only: it never moves anyone."] },
     { v: "1.263.4", d: "Dec 19", items: ["🧝 <b>Deluxe Trainer Skill board, steadier and finer:</b> the Where column no longer flickers to Walking while men stroll in the rest area (so the skill columns stop jumping), and with 🧝 DarkElf Mode on the board shows skills to one decimal (99.6), so you can see small gains."],
       mob: ["🧝 <b>Deluxe Trainer Skill board, steadier and finer:</b> the Where column no longer flickers to Walking while men stroll in the rest area (so the skill columns stop jumping), and with 🧝 DarkElf Mode on the board shows skills to one decimal (99.6), so you can see small gains."] },
     { v: "1.263.3", d: "Dec 19", k: "small", items: ["🔭 <b>The zoom-zone bar sits above the Deluxe Trainer's field now</b> (phones); each station's numbers stay just under the field."] },
@@ -6089,7 +6091,7 @@ const SBX_TABLET = true;
     const head = '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + "</span></div>" +
       '<div class="kdm"><q><i style="width:' + tpP + '%"></i></q><span>' + act.tp + " TP</span><span>🙂 " + act.mood + '</span><span class="bt">⚾ ' + n10 + "/10</span></div>";
     const step = (id, n) => '<span class="kds"><button type="button" data-dtbstep="' + id + ':-1" title="One ball less"' + (n ? "" : " disabled") + '>−</button><b class="' + (n ? "" : "z") + '">⚾' + n + '</b><button type="button" data-dtbstep="' + id + ':1" title="One ball more">+</button></span>';
-    const body = '<div class="kr kr2">' + DT_BPS.map(([id, si, nm]) => { const v = Math.round(act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
+    const body = '<div class="kr kr2">' + DT_BPS.map(([id, si, nm]) => { const v = dtSv(act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
       if (w < 260) return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm + (g ? ' <i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0);
       return '<button type="button" class="kq' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it"><span class="nm">' + nm + '</span><q><i style="width:' + Math.max(3, Math.min(100, v)) + "%;background:" + c + '"></i></q><b style="color:' + c + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "<span></span>") + "</button>" + step(id, +S[id] || 0); }).join("") + "</div>";
     return head + body +
@@ -6462,9 +6464,9 @@ const SBX_TABLET = true;
         const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
         K.querySelector(".body").innerHTML = dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
-          '<div class="kg">' + SKL.map((x, i) => { const v = Math.round(act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
+          '<div class="kg">' + SKL.map((x, i) => { const v = dtSv(act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
             return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
-          '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>" + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); } }
+          '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>" + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); dtLeakLine(K, act); } }
     if (!dtSprOn && document.querySelector("#sbx-dtk canvas.kspr")) { dtSprOn = true; requestAnimationFrame(dtSprLoop); }
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
       if (V.dataset.sig !== vsig && !kitPressed()) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", circle: "Circle", track: "Track", rest: "Rest" };
@@ -6493,6 +6495,21 @@ const SBX_TABLET = true;
   const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
   const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
   const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
+  const dtSv = (v) => (dtElfOn() ? Math.floor((+v || 0) + 1e-6) : Math.round(+v || 0));   // 🧝 DarkElf Mode shows skills like DT does (floored)
+  // 🧝 💧 a skill now below this session's best (it leaked while he did something else): name it and where to top it up
+  function dtLeakLine(K, act) { try {
+    if (!act || !dtElfOn() || !Array.isArray(act.lk) || !act.lk.length) return;
+    const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
+    const d = document.createElement("div"); d.className = "sbx-dtlk";
+    d.style.cssText = "font:700 12px/1.3 Inter,system-ui,sans-serif;color:#7dd3fc;background:#0c4a6e55;border:1px solid #38bdf866;border-radius:10px;padding:4px 8px";
+    d.title = "Skills leak a little all the time. DT only refreshes a man when his rep lands, so this re-reads him every few seconds while 🧝 DarkElf Mode is on.";
+    d.textContent = "💧 Slipped: " + act.lk.map(([j, v, h]) => { const st = DT_STN.find((y) => y[3] === j); return KN[j] + " " + (+v).toFixed(1) + " (best " + (+h).toFixed(1) + (st ? ", " + st[2] : "") + ")"; }).join(" · ");
+    K.querySelector(".body").appendChild(d);
+    for (const [j, v, h] of act.lk) {   // and mark the row itself (the line can sit below the fold on computers)
+      const st = DT_STN.find((y) => y[3] === j), btn = st && K.querySelector('[data-dtsend="' + st[0] + '"]'); if (!btn) continue;
+      btn.style.setProperty("box-shadow", "0 0 0 2px #38bdf8 inset", "important"); btn.title = "💧 " + KN[j] + " slipped to " + (+v).toFixed(1) + " (best today " + (+h).toFixed(1) + "). Tap to send him to the " + st[2] + ".";
+      const nm = btn.querySelector(".nm, small, span"); if (nm) nm.textContent = "💧" + nm.textContent; }
+  } catch (_) {} }
   const dtElfOn = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
   const dtChime = () => { let c = "off"; try { c = localStorage.getItem("sbx-dt-chime") || "off"; } catch (_) {} return c === "off" && dtElfOn() ? "pick" : c; };
   const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
@@ -6752,6 +6769,7 @@ const SBX_TABLET = true;
   }
   everyVis(() => { try { if (document.documentElement.classList.contains("dt-open") || document.getElementById("sbx-dtbar")) dtBar(); } catch (_) {} }, 700);
   async function atWrapUp(team) {
+    const DH = dtElfOn() ? dtMen() : null;   // 🧝 session bests, read before DT closes
     const ov = sbxModal("✅ Training wrap-up", '<div class="muted">Reading your club…</div>', true);
     let d; try { d = await profileOf(team, 0); } catch (_) { d = PROF[team] && PROF[team].data; }
     const S = AT.sess; if (!d || !S || S.team !== team) { ov.querySelector(".box").innerHTML += '<div class="msg">Couldn\'t read this session. Close and try again.</div>'; return; }
@@ -6766,6 +6784,10 @@ const SBX_TABLET = true;
       return { p, g, sum, sp, left: Math.round(+p.tp || 0) };
     });
     const mins = Math.max(1, Math.round((Date.now() - S.at) / 60000));
+    const slip = [];   // 🧝 💧 men now below a skill's best from this session (checked against the fresh read above)
+    if (DH && String(DH.team) === String(team)) for (const p of roster) { const m = (DH.men || []).find((x) => String(x.pid) === String(p.player_id)); if (!m || !Array.isArray(m.hi)) continue;
+      const L = SKL.map(([, kk, nm], j) => { const v = +p[kk]; return isFinite(v) && Math.floor(v + 1e-6) < Math.floor(+m.hi[j] + 1e-6) ? nm + " " + Math.floor(v) + " (best " + Math.floor(+m.hi[j] + 1e-6) + ")" : ""; }).filter(Boolean);
+      if (L.length) slip.push(esc(p.name) + ": " + L.join(", ")); }
     const worked = men.filter((m) => m.sum || m.sp).sort((a, b) => b.sum - a.sum || b.sp - a.sp);
     const next = men.filter((m) => m.left >= 10).sort((a, b) => b.left - a.left).slice(0, 4);
     const row = (m) => '<div class="row"><b>' + esc(m.p.name) + '</b><span style="flex:1">' + (m.sum ? SKL.map(([, , nm], i) => (m.g[i] ? nm + " <b>+" + m.g[i] + "</b>" : "")).filter(Boolean).join(" · ") : '<span class="muted">no gains yet</span>') + '</span><span class="muted" style="white-space:nowrap">' + m.sp + " TP spent · " + m.left + " left</span></div>";
@@ -6786,6 +6808,7 @@ const SBX_TABLET = true;
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + stat(spent, "TP spent") + stat("+" + gained, "skill gained") + stat(spent ? (gained / spent * 10).toFixed(1) : "–", "skill per 10 TP") + stat(mins + "m", "in the trainer") + "</div>" +
       (best ? '<div style="margin-top:10px">⭐ <b>Best jump:</b> ' + esc(best.who) + " · " + best.sk + " <b>+" + best.x + "</b></div>" : "") +
       (I && onP + offP ? '<div class="muted" style="margin-top:4px">🎯 On plan +' + onP + " · off plan +" + offP + " (against " + esc(I.label) + ")</div>" : "") +
+      (slip.length ? '<h4 style="margin:14px 0 4px">💧 Below today\'s best</h4><div class="muted" style="margin-bottom:4px">These slipped since their best this session. A couple of balls tops them back up before you leave.</div>' + slip.map((x) => '<div class="row">' + x + "</div>").join("") : "") +
       '<h4 style="margin:14px 0 4px">Who grew</h4>' + (worked.length ? worked.map(row).join("") : '<div class="muted">Nobody trained this session.</div>') +
       (next.length ? '<h4 style="margin:14px 0 4px">Next time</h4><div class="muted">Most TP still to spend: ' + next.map((m) => esc(m.p.name) + " (" + m.left + ")").join(", ") + "</div>" : "") +
       '<div class="acts"><button class="b" type="button" data-wcopy>📋 Copy report</button><button class="b go" type="button" data-wnext>Next: my lineup →</button></div><div class="msg"></div>';
@@ -24266,14 +24289,49 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
   }
+  // 🧝 DarkElf Mode: a live re-read of each man's real skills (read-only GET /players/{id}, the same read DT makes after
+  // every rep; the kit never hands it to DT). DT only refreshes a man when his rep lands, so a resting man's numbers go
+  // stale while his skills keep leaking. Picked man every 10 s, the rest every 60 s. Also keeps each man's session best.
+  const DTL = { team: 0, live: {}, dc: {}, hi: {}, at: {}, busy: false, last: 0 };
+  const dtElf = () => lsv("sbx-dt-darkelf", "") === "1";
+  function dtlReset(team) { DTL.team = team; DTL.live = {}; DTL.dc = {}; DTL.hi = {}; DTL.at = {}; }
+  function dtLiveTick() { try {
+    const t = dtNow(); if (!t || !dtElf() || document.hidden || DTL.busy) return;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const now = Date.now(); if (now - DTL.last < 2500) return;
+    const act = t.men && t.men[t.active]; let pick = null;
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const a = DTL.at[m.pid] || 0;
+      if (now - a >= (m === act ? 10000 : 60000) && (!pick || a < (DTL.at[pick.pid] || 0))) pick = m; }
+    if (!pick) return;
+    const pid = pick.pid, team = t.teamId; DTL.busy = true; DTL.last = now; DTL.at[pid] = now;
+    fetch(location.origin + "/players/" + encodeURIComponent(pid), { credentials: "same-origin", headers: { "x-account-id": "1" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { if (c && DTL.team === team && (c.player_id == null || String(c.player_id) === String(pid)) && DT_SK.every((k) => isFinite(+c[k]))) DTL.live[pid] = { s: DT_SK.map((k) => Math.floor(+c[k] * 10 + 1e-6) / 10), at: Date.now() }; })
+      .catch(() => {}).finally(() => { DTL.busy = false; });
+  } catch (_) { DTL.busy = false; } }
+  setInterval(dtLiveTick, 1000);
+  function dtLiveS(t, pid, c) {   // DT's card to one decimal (floored, like DT), or the live read when it is newer
+    const dt = DT_SK.map((k) => Math.floor((+c[k] || 0) * 10 + 1e-6) / 10);
+    if (!dtElf() || c.player_id == null) return dt;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const sig = dt.join(","), d = DTL.dc[pid]; if (!d || d.sig !== sig) DTL.dc[pid] = { sig, at: Date.now() };
+    const L = DTL.live[pid], s = L && L.at > DTL.dc[pid].at ? L.s : dt;
+    const H = DTL.hi[pid] || (DTL.hi[pid] = s.slice()); s.forEach((v, j) => { if (v > H[j]) H[j] = v; });
+    return s;
+  }
+  function dtLeak(pid, s) {   // skills now below this session's best (a whole point shown, e.g. 100 → 99.8)
+    if (!dtElf()) return {}; const H = DTL.hi[pid]; if (!H) return {};
+    const lk = []; s.forEach((v, j) => { if (Math.floor(v + 1e-6) < Math.floor(H[j] + 1e-6)) lk.push([j, v, H[j]]); });
+    return { hi: H, lk };
+  }
   let dtMenSig = "";
   // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
   function dtMenPub() { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
-    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
+    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
