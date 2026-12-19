@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 **SmallBall.club menus** (website only, Slip: “Community channel should show up under watch and community drop downs”): Watch now lists 📺 Community Channel and Community lists 📺 Community Watch-a-Long, both opening play.smallball.com/#/sbsn.
 
 ## December 19, 2026 (Club Kit 1.283.2: ⏩ a steady 8×)
 - ⏩ **8× stays put** (Club Kit 1.283.2, Slip: “the 8x button was liking to move around”): tips now float above the speed buttons instead of pushing them over, the ⏩ Live button sits at the left end so it can't shift them either, and 8× is a little bigger to tap.
