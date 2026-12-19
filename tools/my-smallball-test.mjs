@@ -13,7 +13,7 @@ let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "ckmy-"));
 const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb">
-<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/shop">Shop</a></nav>
+<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/season">Season</a><a href="/training">Training</a><a href="#/community">Community</a><a href="https://forum.example/" target="_blank">Forums</a><a href="#/shop">Shop</a></nav>
 <select id="who-team"><option value="101">Sliders</option><option value="102">Farm Kids</option><option value="103">Powder Pigs</option></select></header>
 <main id="view"><h1>SmallBall home</h1></main></body></html>`;
 const now = Date.now(), iso = (ms) => new Date(ms).toISOString();
@@ -84,6 +84,22 @@ ok(tm && tm.n === 3 && tm.mtl, "hovering Teams shows the clubs and the Master Te
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-teams.png"), clip: { x: 0, y: 0, width: 700, height: 330 } });
 await p.mouse.move(900, 700); await p.waitForTimeout(800);
 ok(await p.evaluate(() => !document.getElementById("sbx-tmenu")), "the Teams menu closes when the mouse leaves");
+// 🧭 every link's drop-down: Games tabs, Season tabs, Training (Train › flyout), Community, My SmallBall; Shop has none
+const drop = async (k) => { await p.mouse.move(900, 700); await p.waitForTimeout(500); await p.hover('#nav a[data-sbx-drop="' + k + '"]'); await p.waitForTimeout(900);
+  return p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && { k: m.dataset.k, nd: [...m.querySelectorAll("[data-nd]")].map((a) => a.dataset.nd), txt: m.textContent }; }); };
+let d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
+d = await drop("season"); ok(d && d.nd.includes("ssec:lc") && d.nd.includes("ssec:pro") && /Star Lists/.test(d.txt), "Season menu has Season Overview, ProLeague rankings, Star Lists", d);
+d = await drop("training"); ok(d && d.nd.includes("plan") && d.nd.includes("log") && d.nd.filter((x) => /^train:/.test(x)).length === 3 && d.nd.includes("lineup"), "Training menu has ClipBoard, Training Log, Train › clubs, Lineup Builder", d);
+await p.hover('#sbx-tmenu .sub > a'); await p.waitForTimeout(400);
+ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .fly")).display === "block"), "Train › opens the clubs flyout");
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-training.png"), clip: { x: 0, y: 0, width: 900, height: 360 } });
+d = await drop("community"); ok(d && d.nd.includes("chat") && d.nd.includes("pm") && /Forums/.test(d.txt), "Community menu has Chat, Messages, Forums", d);
+d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm", "My SmallBall menu has My clubs, Due up, Messages", d);
+ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
+await drop("season"); await p.click('#sbx-tmenu [data-nd="ssec:pro"]'); await p.waitForTimeout(1200);
+ok(/#\/season$/.test(p.url()), "a Season menu line opens the Season page", p.url());
+await drop("games"); await p.click('#sbx-tmenu [data-nd="gsec:tour"]'); await p.waitForTimeout(1200);
+ok(/#\/games$/.test(p.url()), "a Games menu line opens the Games page", p.url());
 ok(!errs.length, "no page errors", errs);
 await ctx.close();
 console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
