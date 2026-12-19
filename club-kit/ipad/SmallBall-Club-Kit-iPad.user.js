@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.259.0
+// @version      1.259.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.259.0";   // filled in by the build
+  const KIT_VERSION = "1.259.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4029,6 +4029,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
+      mob: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."] },
     { v: "1.259.0", d: "Dec 19", k: "big", items: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). It sits beside the field, never on it, with a chime, a buzz on Android phones and, on a computer with the trainer tab in the back, a pop-up and a count in the tab title. Pick your own levels (up to three, 5% to 75%), count each man or the club, and choose what each level does in ⚙ → 🔔 TP alerts. Every TP bar in the Asst. Trainer turns yellow, then orange, then grey as it drops."], mob: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). Beside the field, never on it, with a chime (and a buzz on Android). Pick your own levels in ⚙ → 🔔 TP alerts."] },
     { v: "1.258.0", d: "Dec 19", items: ["🧝 <b>DarkElf Mode is easy to find:</b> a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on, one click on or off), and a new 🧝 Deluxe Trainer section in ⚙ settings with DarkElf Mode, the skill chime, roomier rest areas and 0 TP walks to rest (search \"darkelf\", \"chime\" or \"rest\")."],
       mob: ["🧝 <b>DarkElf Mode is easy to find:</b> a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on, one click on or off), and a new 🧝 Deluxe Trainer section in ⚙ settings with DarkElf Mode, the skill chime, roomier rest areas and 0 TP walks to rest (search \"darkelf\", \"chime\" or \"rest\")."] },
@@ -23584,7 +23586,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // circles (radius 30), so they clump and are hard to grab. The kit gives each resting man his own spot in DT's own two
   // rest areas (still DT's goRest/walkTo, same areas), and he stands still there instead of drifting back into the clump.
   // 😮‍💨 0 TP → rest (on for everyone, sbx-dt-0rest "0" = off): DT turns a spent man's AutoTrain off but leaves him standing
-  // at his station ("he waits here"), so the next AutoTrain man can't get in. After 1.5 s at 0 TP he walks to rest (DT's own
+  // at his station ("he waits here"), so the next AutoTrain man can't get in. After 1.5 s under 1 TP he walks to rest (also when DT left him idle beside the station) (DT's own
   // goRest), which frees the station; DT's own AutoTrain then sends its next man. The catch circle is left alone.
   const DTX = { hi: {}, team: 0, chimeAt: 0, spent: new Map(), actx: null };
   const lsv = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
@@ -23596,6 +23598,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const DT_REST = [
     [[55, 194], [23, 194], [86, 189], [58, 236], [23, 236], [23, 277], [23, 319], [23, 360], [23, 401]],
     [[196, 302], [160, 302], [194, 266], [158, 261], [124, 302], [154, 347], [118, 347], [115, 389]]];
+  // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
+  const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
   function dtChime(big) { try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const a = DTX.actx || (DTX.actx = new AC()); if (a.state === "suspended") a.resume();
@@ -23643,8 +23647,11 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       if (m.mode === "rest") { if (roomy && !m.__sbxRs) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
         else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; } continue; }
       if (!spent) continue;
-      const atSt = (m.slot && m.slot.st && m.slot.st.kind !== "circle") || m.run || m.toTrack;
-      if (!atSt || +t.srv.fitLeft(m.pid) > 0) { DTX.spent.delete(m.pid); continue; }
+      // also a man DT left idle beside a station (Slip, Dec 19: "sticking at the skill cage top right"): when his last
+      // AutoTrain ball there ends, DT sets him idle off the slot, then turns his AutoTrain off at 0 TP, so he just stands there.
+      const byStation = m.mode === "idle" && !m.slot && !m.post && !m.bench && DT_SLOTS.some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 60);
+      const atSt = (m.slot && m.slot.st && m.slot.st.kind !== "circle") || m.run || m.toTrack || byStation;
+      if (!atSt || +t.srv.fitLeft(m.pid) >= 1) { DTX.spent.delete(m.pid); continue; }
       const s0 = DTX.spent.get(m.pid); if (!s0) { DTX.spent.set(m.pid, now); continue; }
       if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
     }

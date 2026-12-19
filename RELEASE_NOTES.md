@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.259.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.259.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.259.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.259.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.259.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.259.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.259.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.259.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.259.1: 🛠 DT man stuck by a cage)
+- 🛠 **No more man stuck by a cage** (Club Kit 1.259.1): a man who ran out of TP just as his last AutoTrain ball ended was left standing beside the station (often the top-right skill cage). He now walks to rest with the others.
 
 ## December 19, 2026 (Club Kit 1.259.0: 🔔 TP alerts in the trainer)
 - 🔔 **TP alerts in the trainer** (Club Kit 1.259.0, Pocket Trainer part 1, Slip's ask): a heads-up as TP runs down, at 25% left, 10% left and empty, plus Club empty with a ✅ Finish button. It sits beside the field, never on it; chime, Android buzz, and on computers a pop-up and a tab-title count when the trainer tab is in the back. Levels (up to three, 5–75%), each man or the club total, and what each level does are all in ⚙ → 🔔 TP alerts. TP bars in the Asst. Trainer turn yellow, orange, then grey.
