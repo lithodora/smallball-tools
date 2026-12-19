@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.273.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.273.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.273.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.273.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.274.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.274.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.274.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.274.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.274.0: 🧪 test mode toolbar)
+- 🧪 **Behind the scenes** (Club Kit 1.274.0): the hidden phone test mode folds the trainer's three button rows into one scrolling toolbar with ✅ Finish in the middle, moves the board flipper to a slim ◀ ▶ row under the board (with 🔁 auto-rotate and 📌 always show the picked man), shows the club's average gain or loss per man, starts on 3 days until this session has changes, and stops redrawing while you scroll. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.273.2: 🧪 test mode panels)
 - 🧪 **Behind the scenes** (Club Kit 1.273.2): the hidden phone test mode's new Deluxe Trainer board now holds Gains and Losses over this session, 24 hours, 3, 7 and 14 days, a Skill board with team averages, and the man card; each can grow, float in its own window, or move. Nothing changes for players.

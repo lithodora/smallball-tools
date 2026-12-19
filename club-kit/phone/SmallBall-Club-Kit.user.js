@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.273.2
+// @version      1.274.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.273.2";   // filled in by the build
+  const KIT_VERSION = "1.274.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4036,6 +4036,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.274.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.1", d: "Dec 19", k: "fix", mob: [], items: ["⏳ Running low on time? Many responsibilities? Press 8× five times on the game player."] },
     { v: "1.273.0", d: "Dec 19", mob: [], items: ["⏩ <b>Speeds are back on live games:</b> 2×, 3×, 4×, 5× and 8× work on a live game again, and the game stays LIVE (no more turning into a replay). Opened from the start or from your spot, it speeds you up until you reach the live moment, then drops to 1× and stays live."] },
@@ -6485,7 +6486,7 @@ const SBX_MOBILE = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
@@ -6502,7 +6503,7 @@ const SBX_MOBILE = true;
   const LABH = { v: "", ses: null, menu: false };
   const labGet = (k, d) => { try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? d : v; } catch (_) { return d; } };
   const labSet = (k, v) => { try { localStorage.setItem("sbx-lab-" + k, v); } catch (_) {} };
-  const labPlace = (p) => labGet("pl-" + p, p === "man" ? "below" : "slot");   // slot | float | (man only) below
+  const labPlace = (p) => { const v = labGet("pl-" + p, p === "man" ? "below" : "slot"); return v === "float" && MOBILE ? (p === "man" ? "below" : "slot") : v; };   // slot | float (computers only: Slip, "float windows only need to be options in desktop") | (man only) below
   function labHdrWant() { return labOn("hdr") && !atOff("dt") && dtFlow() && !!document.getElementById("sbx-dtz"); }
   function labSes(D) {   // this session's start, highs and lows per man (kept for 8 hours per club, so a reload keeps it)
     const key = "sbx-lab-ses-" + D.team; let S = LABH.ses;
@@ -6541,19 +6542,27 @@ const SBX_MOBILE = true;
         '<div class="sbx-lh-mu">Underlined = club best. Dim = 5+ under the team average.</div></div>';
     }
     if (p === "gain" || p === "loss") {
-      const sg = p === "gain" ? 1 : -1, rg = labGet("rg-" + p, "ses"), R = labRange(D, S, rg, sg);
+      // Slip (Dec 19, 9:46 AM): "default to 3 days … until session gains build up": with no pick of his own, Session shows once
+      // this session has 5+ points of change club-wide; before that, 3 days.
+      const sg = p === "gain" ? 1 : -1, own = labGet("rg-" + p, ""), Rs = labRange(D, S, "ses", sg);
+      const sesSum = Object.values(Rs).reduce((a, v) => a + (v || []).reduce((x, y) => x + (+y || 0), 0), 0);
+      const rg = own || (sesSum >= 5 ? "ses" : "3d"), R = rg === "ses" ? Rs : labRange(D, S, rg, sg);
       const rows = men.map((m) => { const v = R[String(m.pid)] || [], t = v.reduce((a, x) => a + x, 0); return { m, v, t }; }).sort((a, b) => b.t - a.t);
-      const tot = LABH_SK.map((_, j) => rows.reduce((a, r) => a + (r.v[j] || 0), 0));
+      // Slip (Dec 19, 9:45 AM): the Club line is the AVERAGE per man (not the club's total).
+      const tot = LABH_SK.map((_, j) => rows.reduce((a, r) => a + (r.v[j] || 0), 0) / Math.max(1, rows.length));
       const cell = (x) => (x >= 0.05 ? '<span class="' + (sg > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + (sg > 0 ? "+" : "−") + labF(x) + "</span>" : '<span class="sbx-lh-z">·</span>');
       return '<div class="sbx-lh-rg">' + LAB_RG.map(([k, nm]) => '<button type="button" data-lhrg="' + p + ":" + k + '"' + (k === rg ? ' class="sbx-lh-on"' : "") + ">" + nm + "</button>").join("") + "</div>" +
-        '<div class="sbx-lh-tb sbx-lh-g">' + head("") + '<div class="sbx-lh-r sbx-lh-avg"><b>' + (sg > 0 ? "📈" : "📉") + " Club</b>" + tot.map(cell).join("") + "</div>" +
+        '<div class="sbx-lh-tb sbx-lh-g">' + head("") + '<div class="sbx-lh-r sbx-lh-avg"><b>' + (sg > 0 ? "📈" : "📉") + ' Avg</b>' + tot.map(cell).join("") + "</div>" +
         rows.map((r) => pickRow(r.m, r.v.map(cell).join(""), r.t < 0.05 ? " sbx-lh-quiet" : "")).join("") +
         (rg === "ses" ? "" : '<div class="sbx-lh-mu">Past days come from the sessions the kit has seen for this club.</div>') + "</div>";
     }
     return "";
   }
   // The scoreboard slot + any floating windows. Panels keep their own box (so the man card can live in one).
-  function labBox(p) { let b = document.getElementById("sbx-lp-" + p); if (!b) { b = document.createElement("div"); b.id = "sbx-lp-" + p; b.className = "sbx-lh-b"; } return b; }
+  function labBox(p) { let b = document.getElementById("sbx-lp-" + p); if (!b) { b = document.createElement("div"); b.id = "sbx-lp-" + p; b.className = "sbx-lh-b";
+    // Slip (Dec 19, 9:45 AM): "hard to scroll cause it's auto refreshing": hold redraws while a finger (or wheel) is on the box.
+    const busy = () => { b._busy = Date.now(); }; for (const ev of ["touchstart", "touchmove", "scroll", "wheel", "pointerdown"]) b.addEventListener(ev, busy, { passive: true }); } return b; }
+  const labBusy = (b) => b && Date.now() - (b._busy || 0) < 3000;
   function labManHost() {   // where the kit's man card goes (null = its usual spot below the field)
     if (!LAB || !labHdrWant()) return null; const pl = labPlace("man"); if (pl === "below") return null;
     if (pl === "slot" && LABH.v !== "man") return null; return labBox("man");
@@ -6586,14 +6595,31 @@ const SBX_MOBILE = true;
     if (!h) { h = document.createElement("div"); h.id = "sbx-labhdr"; h.innerHTML = '<div class="sbx-lh-t"></div><div class="sbx-lh-menuh"></div><div class="sbx-lh-slot"></div>'; h.addEventListener("click", labHdrClick); h.addEventListener("change", labHdrClick); labHdrCss(); DTZ.sig = ""; }
     const w = document.getElementById("sbx-dtz"); if (w.previousElementSibling !== h) w.insertAdjacentElement("beforebegin", h);
     const S = labSes(D), inSlot = LABP.filter(([p]) => labPlace(p) === "slot");
+    // 📌 Selected man always (Slip, Dec 19 9:43 AM: "option for auto rotate and display selected man always"): one slim line over every board.
+    let pin = h.querySelector(".sbx-lh-pin"); if (!pin) { pin = document.createElement("div"); pin.className = "sbx-lh-pin"; h.insertBefore(pin, h.querySelector(".sbx-lh-slot")); }
+    const am = labGet("pin", "0") === "1" && (D.men || []).find((m) => m.act && Array.isArray(m.s));
+    const ph = !am ? "" : '<b>' + esc(labNm(am.name)) + "</b>" + (am.tp != null ? "<u>" + Math.round(+am.tp || 0) + "%</u>" : "") + am.s.map((v, j) => { const b0 = S.b[String(am.pid)], g = b0 ? Math.round(((+v || 0) - (+b0[j] || 0)) * 10) / 10 : 0;
+      return '<span title="' + LABH_NM[j] + '">' + LABH_SK[j] + "<em>" + labF(+v || 0) + "</em>" + (g ? '<sub class="' + (g > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + (g > 0 ? "+" : "") + g + "</sub>" : "") + "</span>"; }).join("");
+    if (pin.dataset.h !== ph) { pin.dataset.h = ph; pin.innerHTML = ph; } pin.style.display = ph ? "" : "none";
+    if (!LABH.rot) { LABH.rot = Date.now(); LABH.touch = 0; h.addEventListener("pointerdown", () => { LABH.touch = Date.now(); }, true);
+      setInterval(() => { if (labGet("auto", "0") !== "1" || !document.getElementById("sbx-labhdr") || document.hidden || LABH.menu) return; const n = Date.now(); if (n - LABH.touch < 20000 || n - LABH.rot < 8000) return;
+        const L = LABP.filter(([q]) => labPlace(q) === "slot" && !(q === "man" && labGet("pin", "0") === "1")).map(([q]) => q); if (L.length < 2) return; LABH.rot = n;
+        LABH.v = L[(Math.max(0, L.indexOf(LABH.v)) + 1) % L.length]; const hh = document.getElementById("sbx-labhdr"); if (hh) hh.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); labHdr(); }, 1000); }
     if (!LABH.v || !inSlot.some(([p]) => p === LABH.v)) LABH.v = (inSlot.find(([p]) => p === labGet("hdrv", "")) || inSlot[0] || [""])[0];
     const big = labGet("big", "0") === "1";
-    const tabs = inSlot.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === LABH.v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === LABH.v ? " " + nm : "") + "</button>").join("") +
-      '<span class="sbx-lh-sp"></span>' + (LABH.v ? '<button type="button" data-lhsz="1" title="' + (big ? "Smaller" : "Bigger") + '">' + (big ? "▭" : "⤢") + '</button><button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>' : "") +
+    // Slip (Dec 19, 9:43 AM): "Scoreboard scroll should be a slim arrow selector below upper scoreboard above trainer".
+    const cur = inSlot.find(([k]) => k === LABH.v), ci = inSlot.indexOf(cur);
+    const tabs = cur ? '<button type="button" data-lhstep="-1" class="sbx-lh-ar" aria-label="Previous board">◀</button><button type="button" data-lhstep="1" class="sbx-lh-cur">' + cur[1] + " " + cur[2] + (inSlot.length > 1 ? " <i>" + (ci + 1) + "/" + inSlot.length + "</i>" : "") + '</button><button type="button" data-lhstep="1" class="sbx-lh-ar" aria-label="Next board">▶</button>' +
+      '<button type="button" data-lhsz="1" title="' + (big ? "Smaller" : "Bigger") + '">' + (big ? "▭" : "⤢") + "</button>" + (MOBILE ? "" : '<button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>') +
+      '<button type="button" data-lhopt="auto" title="Auto rotate the boards every 8 seconds"' + (labGet("auto", "0") === "1" ? ' class="sbx-lh-on"' : "") + ">🔁</button>" +
+      '<button type="button" data-lhopt="pin" title="Always show the selected man"' + (labGet("pin", "0") === "1" ? ' class="sbx-lh-on"' : "") + ">📌</button>" + '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>'
+      : '<span class="sbx-lh-sp"></span><button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>';
+    const tabsOld = inSlot.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === LABH.v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === LABH.v ? " " + nm : "") + "</button>").join("") +
+      '<span class="sbx-lh-sp"></span>' + (LABH.v ? '<button type="button" data-lhsz="1" title="' + (big ? "Smaller" : "Bigger") + '">' + (big ? "▭" : "⤢") + '</button>' + (MOBILE ? "" : '<button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>') : "") +
       '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>';
-    const T = h.querySelector(".sbx-lh-t"); if (T.dataset.h !== tabs) { T.dataset.h = tabs; T.innerHTML = tabs; }
+    const T = h.querySelector(".sbx-lh-t"); if (h.lastElementChild !== T) h.appendChild(T); void tabsOld; if (T.dataset.h !== tabs) { T.dataset.h = tabs; T.innerHTML = tabs; }
     const M = h.querySelector(".sbx-lh-menuh"), mh = !LABH.menu ? "" : '<div class="sbx-lh-menu"><b>🧪 Lab (only you see this)</b>' + LAB_F.map(([k, nm]) => '<label><input type="checkbox" data-labf="' + k + '"' + (labOn(k) ? " checked" : "") + "> " + esc(nm) + "</label>").join("") +
-      '<div class="sbx-lh-pl">' + LABP.map(([p, ic, nm]) => "<span>" + ic + " " + nm + "</span>" + (p === "man" ? [["below", "Below field"], ["slot", "Scoreboard"], ["float", "Float"]] : [["slot", "Scoreboard"], ["float", "Float"]]).map(([v, t]) => '<button type="button" data-lhto="' + p + ":" + v + '"' + (labPlace(p) === v ? ' class="sbx-lh-on"' : "") + ">" + t + "</button>").join("")).join("<br>") + "</div>" +
+      '<div class="sbx-lh-pl">' + LABP.map(([p, ic, nm]) => "<span>" + ic + " " + nm + "</span>" + (p === "man" ? [["below", "Below field"], ["slot", "Scoreboard"]].concat(MOBILE ? [] : [["float", "Float"]]) : [["slot", "Scoreboard"]].concat(MOBILE ? [] : [["float", "Float"]])).map(([v, t]) => '<button type="button" data-lhto="' + p + ":" + v + '"' + (labPlace(p) === v ? ' class="sbx-lh-on"' : "") + ">" + t + "</button>").join("")).join("<br>") + "</div>" +
       '<button type="button" data-lhv="laboff" class="sbx-lh-off">Turn the Lab off</button><small>Turn it back on: open a SmallBall page with ?sbx_lab=1 on the end.</small></div>';
     if (M.dataset.h !== mh) { M.dataset.h = mh; M.innerHTML = mh; }
     const slot = h.querySelector(".sbx-lh-slot"); slot.classList.toggle("sbx-lh-big", big);
@@ -6603,14 +6629,46 @@ const SBX_MOBILE = true;
       if (p === "man") { if (pl === "below" || (pl === "slot" && LABH.v !== "man")) { if (b.parentElement) b.remove(); } else if (!b.querySelector("#sbx-dtk")) { b.innerHTML = b.innerHTML || '<div class="sbx-lh-mu">👆 Tap a man to see his card here.</div>'; } continue; }
       if (!b.parentElement) continue;
       const html = labPanelHtml(p, D, S);
-      if (b.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { const sc = b.scrollTop; b.dataset.h = html; b.innerHTML = html; b.scrollTop = sc; }
+      if (b.dataset.h !== html && !labBusy(b) && !(typeof kitPressed === "function" && kitPressed())) { const sc = b.scrollTop; b.dataset.h = html; b.innerHTML = html; b.scrollTop = sc; }
     }
     if (!LABH.v) slot.textContent = "";
-    labThumb(inSlot, big);
+    labThumb([], big);   // the old thumb row under the men is gone: the slim selector under the scoreboard replaced it
+    try { labTb(); } catch (_) {}
     try { dtzApply(false); } catch (_) {}
   }
   // 👍 Thumb row (Slip: "Send to bar and player selector stay low in mobile for easy thumb access … Maybe even buttons to change
   // upper scoreboard below? Easy scroll arrows"): ◀ ▶ flip the scoreboard's tab from down by the men list.
+  // 🧰 One toolbar (Slip, Dec 19 9:40 AM: "combining commish's bottom bar into common toolbar and deleting dupes with finish
+  // training being obvious in middle … abbreviations and icons. Scrollable bar with arrows", so the men picker fits on screen).
+  // The kit's DT bar, its Skills/Gains/… row and the slim SmallBall row hide; each chip here presses the hidden original.
+  const LTB_L = [["[data-dtat]", "🧰", "Kit"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtelf]", "🧝", "Elf"], ["[data-dtspeed]", "⏩", ""], ["[data-dtbg]", "⏱️", "BG"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "Clip"]];
+  const LTB_R = [['#dt .dk-cmds [data-do="auto"]', "🤖", "Auto"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Pos"], ['#dt .dk-cmds [data-do="rest"]', "😴", "Rest"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Snd"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"]];
+  function labTb() {
+    let r = document.getElementById("sbx-ltb"); const ph = document.getElementById("sbx-dtph"), send = document.getElementById("sbx-dtr");
+    const want = labOn("tb") && ph && send && send.parentElement === ph;
+    document.documentElement.classList.toggle("sbx-ltb", !!want);
+    if (!want) { if (r) r.remove(); return; }
+    if (!r) { r = document.createElement("div"); r.id = "sbx-ltb"; r.addEventListener("click", labTbClick); }
+    if (send.previousElementSibling !== r) send.insertAdjacentElement("beforebegin", r);
+    const q = (sel) => (sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel));
+    const chip = ([sel, ic, ab], i, side) => { const o = q(sel); if (!o) return "";
+      const on = o.getAttribute("aria-pressed") === "true" || o.classList.contains("on") || /stop/i.test(o.textContent), off = o.classList.contains("off");
+      const lbl = ab || (o.textContent || "").replace(/[^\d.×x]/g, "") || "1×";
+      return '<button type="button" data-ltb="' + side + i + '" class="' + (on ? "sbx-ltb-on" : off ? "sbx-ltb-off" : "") + '"><i>' + ic + "</i><span>" + esc(lbl) + "</span></button>"; };
+    const fin = q("[data-dtfin]");
+    const html = '<button type="button" class="sbx-ltb-ar" data-ltbs="a">◀</button><div class="sbx-ltb-s" data-s="a">' + LTB_L.map((x, i) => chip(x, i, "l")).join("") + "</div>" +
+      (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish</button>' : "") +
+      '<div class="sbx-ltb-s" data-s="b">' + LTB_R.map((x, i) => chip(x, i, "r")).join("") + '</div><button type="button" class="sbx-ltb-ar" data-ltbs="b">▶</button>';
+    if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sb = r.querySelector('[data-s="b"]'), xa = sa ? sa.scrollLeft : 0, xb = sb ? sb.scrollLeft : 0; r.dataset.h = html; r.innerHTML = html; r.querySelector('[data-s="a"]').scrollLeft = xa; r.querySelector('[data-s="b"]').scrollLeft = xb; }
+  }
+  function labTbClick(e) {
+    const t = e.target && e.target.closest && e.target.closest("button"); if (!t) return;
+    if (t.dataset.ltbs) { const s = this.querySelector('[data-s="' + t.dataset.ltbs + '"]'); if (s) { const max = s.scrollWidth - s.clientWidth, d = t.dataset.ltbs === "a" ? -1 : 1, nx = s.scrollLeft + d * 90; s.scrollTo({ left: nx < -5 || nx > max + 5 ? (d < 0 ? max : 0) : nx, behavior: "smooth" }); } return; }
+    const k = t.dataset.ltb; if (!k) return;
+    const sel = k === "fin" ? "[data-dtfin]" : (k[0] === "l" ? LTB_L : LTB_R)[+k.slice(1)][0];
+    const o = sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel); if (o) o.click();
+    for (const ms of [150, 500, 1100]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms);
+  }
   function labThumb(inSlot, big) {
     let r = document.getElementById("sbx-lthumb"); const ph = document.getElementById("sbx-dtph"), after = document.getElementById("sbx-dtl") || document.getElementById("sbx-dtr");
     if (!ph || !after || after.parentElement !== ph || inSlot.length < 1) { if (r) r.remove(); return; }
@@ -6624,7 +6682,7 @@ const SBX_MOBILE = true;
     const t = e.target; if (!t || !t.closest) return;
     const f = t.closest("[data-labf]"); if (f && e.type === "change") { labSet(f.dataset.labf, f.checked ? "1" : "0"); labHdr(); return; }
     if (e.type !== "click") return;
-    const redo = () => { const h = document.getElementById("sbx-labhdr"); if (h) h.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); document.querySelectorAll(".sbx-lh-b,#sbx-lthumb").forEach((x) => x.removeAttribute("data-h")); labHdr(); try { dtRails(); } catch (_) {} };
+    const redo = () => { const h = document.getElementById("sbx-labhdr"); if (h) h.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); document.querySelectorAll(".sbx-lh-b,#sbx-lthumb").forEach((x) => { x.removeAttribute("data-h"); x._busy = 0; }); labHdr(); try { dtRails(); } catch (_) {} };
     const v = t.closest("[data-lhv]"); if (v) { const k = v.dataset.lhv;
       if (k === "lab") LABH.menu = !LABH.menu; else if (k === "laboff") { try { localStorage.setItem("sbx-lab", "0"); } catch (_) {} location.reload(); return; }
       else { LABH.v = k; LABH.menu = false; labSet("hdrv", k); }
@@ -6632,6 +6690,7 @@ const SBX_MOBILE = true;
     const to = t.closest("[data-lhto]"); if (to) { const [p, pl] = to.dataset.lhto.split(":"); labSet("pl-" + p, pl); if (pl === "slot") { LABH.v = p; labSet("hdrv", p); } redo(); return; }
     const st = t.closest("[data-lhstep]"); if (st) { const L = LABP.filter(([q]) => labPlace(q) === "slot").map(([q]) => q); if (L.length) { const i = Math.max(0, L.indexOf(LABH.v)); LABH.v = L[(i + +st.dataset.lhstep + L.length) % L.length]; labSet("hdrv", LABH.v); } redo(); return; }
     if (t.closest("[data-lhtop]")) { const h = document.getElementById("sbx-labhdr"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const op = t.closest("[data-lhopt]"); if (op) { const k = op.dataset.lhopt; labSet(k, labGet(k, "0") === "1" ? "0" : "1"); LABH.rot = Date.now(); LABH.touch = 0; redo(); return; }
     if (t.closest("[data-lhsz]")) { labSet("big", labGet("big", "0") === "1" ? "0" : "1"); redo(); return; }
     const rg = t.closest("[data-lhrg]"); if (rg) { const [p, k] = rg.dataset.lhrg.split(":"); labSet("rg-" + p, k); redo(); return; }
     const p = t.closest("[data-lhpick]"); if (p) { await dtCmd({ op: "active", pid: p.dataset.lhpick }); setTimeout(() => { try { labHdr(); } catch (_) {} }, 80); }
@@ -6647,10 +6706,14 @@ ${X} button,${F} button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-t
 ${F} .sbx-lfw-h{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:#1e1036;touch-action:none;cursor:move;flex:none}${F} .sbx-lfw-h b{flex:1;font-weight:800}
 ${F} .sbx-lfw-h button{min-width:30px;min-height:28px;text-align:center;border-radius:8px;background:#2e1065}
 ${F} .sbx-lh-b{flex:1;max-height:none!important}
-${X} .sbx-lh-t{display:flex;align-items:center;gap:4px;padding:5px 6px 3px;overflow-x:auto;scrollbar-width:none}${X} .sbx-lh-sp{flex:1}
+${X} .sbx-lh-t{display:flex;align-items:center;gap:4px;padding:3px 6px;overflow-x:auto;scrollbar-width:none;border-top:1px solid #1f2a44;background:#0e172a}
+${X} .sbx-lh-pin{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#14213d;border-bottom:1px solid #1f2a44;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font:700 12px/1.1 system-ui,-apple-system,sans-serif}
+${X} .sbx-lh-pin b{color:#facc15;max-width:96px;overflow:hidden;text-overflow:ellipsis}${X} .sbx-lh-pin u{text-decoration:none;opacity:.75}${X} .sbx-lh-pin span{display:inline-flex;align-items:baseline;gap:1px}${X} .sbx-lh-pin em{font-style:normal}
+${X} .sbx-lh-pin sub{vertical-align:baseline;font-size:10px}${X} .sbx-lh-pin .sbx-lh-up{color:#4ade80}${X} .sbx-lh-pin .sbx-lh-dn{color:#f87171}
+${X} .sbx-lh-t .sbx-lh-cur{flex:1;background:#111a2e}${X} .sbx-lh-t .sbx-lh-cur i{font-style:normal;opacity:.55;font-size:11px;margin-left:4px}${X} .sbx-lh-t .sbx-lh-ar{min-width:40px}${X} .sbx-lh-sp{flex:1}
 ${X} .sbx-lh-t button{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:30px;min-width:30px;justify-content:center;padding:0 8px;border-radius:999px;background:#1f2a44;font:700 13px/1 system-ui,-apple-system,sans-serif;white-space:nowrap}
 ${X} button.sbx-lh-on,${F} button.sbx-lh-on{background:#facc15!important;color:#111!important}${X} .sbx-lh-t .sbx-lh-lab{background:#3b0764}
-${X} .sbx-lh-slot .sbx-lh-b{max-height:150px}${X} .sbx-lh-slot.sbx-lh-big .sbx-lh-b{max-height:58vh}
+${X} .sbx-lh-slot .sbx-lh-b{max-height:150px}html.sbx-ltb ${X} .sbx-lh-slot:not(.sbx-lh-big) .sbx-lh-b{max-height:118px}${X} .sbx-lh-slot.sbx-lh-big .sbx-lh-b{max-height:58vh}
 .sbx-lh-b{overflow-y:auto;padding:2px 6px 6px;overscroll-behavior:contain}
 ${X} .sbx-lh-mu,${F} .sbx-lh-mu{color:#94a3b8;font-weight:500;padding:3px 2px}
 ${X} .sbx-lh-up,${F} .sbx-lh-up{color:#4ade80!important}${X} .sbx-lh-dn,${F} .sbx-lh-dn{color:#f87171!important}${X} .sbx-lh-z,${F} .sbx-lh-z{color:#334155}
@@ -6669,6 +6732,17 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-lthumb{all:initial;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:6px;font:700 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-lthumb button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;border-radius:12px;background:#1f2a44;border:1px solid #2d3b5e;font:800 16px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb;-webkit-tap-highlight-color:transparent}
 #sbx-lthumb button:active{transform:scale(.94);filter:brightness(1.4)}#sbx-lthumb .sbx-lt-cur{flex:1;font-size:14px;background:#111a2e}
+html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx-ltb #sbx-dtzst:has(.sbx-dtz-mu){display:none!important}
+#sbx-ltb{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:4px;width:100%;padding:4px;background:#0b1220;border-top:1px solid #1f2a44;border-bottom:1px solid #1f2a44;font:700 11px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-ltb *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
+#sbx-ltb button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+#sbx-ltb .sbx-ltb-s{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}#sbx-ltb .sbx-ltb-s::-webkit-scrollbar{display:none}
+#sbx-ltb .sbx-ltb-s button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:44px;height:40px;padding:0 4px;border-radius:10px;background:#1f2a44;border:1px solid #2d3b5e}
+#sbx-ltb .sbx-ltb-s button i{font-style:normal;font-size:18px;line-height:1}#sbx-ltb .sbx-ltb-s button span{font-size:10px;font-weight:800;white-space:nowrap}
+#sbx-ltb .sbx-ltb-on{background:#16a34a!important;border-color:#16a34a!important;color:#fff}#sbx-ltb .sbx-ltb-off{opacity:.5}
+#sbx-ltb .sbx-ltb-ar{width:24px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#111a2e;font-size:13px}
+#sbx-ltb .sbx-ltb-fin{height:44px;padding:0 12px;border-radius:14px;background:#16a34a;color:#fff;font:800 15px/1 system-ui,-apple-system,sans-serif;box-shadow:0 0 0 2px #22c55e55;white-space:nowrap;display:flex;align-items:center}
+#sbx-ltb button:active{transform:scale(.94);filter:brightness(1.3)}
 #sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
     document.head.appendChild(c);
   }
