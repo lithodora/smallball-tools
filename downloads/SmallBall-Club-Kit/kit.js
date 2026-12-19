@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.253.0";   // filled in by the build
+  const KIT_VERSION = "1.254.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3681,6 +3681,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.254.0", d: "Dec 19", items: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, point at a message and press ☺+ to give it 👍 😂 🔥 ⚾ 👏 or 😮; press a reaction to add yours or take it back. Only Club Kit users see reactions (SmallBall's own chat doesn't have them)."],
+      mob: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, tap ☺+ under a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them."] },
     { v: "1.253.0", d: "Dec 19", k: "big", items: ["💬 <b>A friendlier chat page:</b> the chat now sits inside the page like the kit's other pages, with a face and colour for everyone, messages grouped by person, Today / Yesterday lines, and a side panel: SBSN or the Watch-a-Long, drops up for grabs, your Messages and who's been here today.", "🏷️ <b>Tag people:</b> type @ (or press the @ button, or click a name under Here today) and pick a name. Tags show in gold, and a message that tags you lights up. The new 🔔 <b>Mentions</b> tab lists every message that tags you, with a count of new ones."],
       mob: ["💬 <b>A friendlier chat page:</b> faces, messages grouped by person and Today / Yesterday lines. 🏷️ Type @ to tag someone; a message that tags you lights up, and 🔔 Mentions lists them all."] },
     { v: "1.252.0", d: "Dec 19", k: "big", items: ["💬 <b>Full-screen chat with tabs:</b> Chat and Messages in the Community menu (and ⤢ Full screen in the 💬 Chat window) now open one big chat page with tabs across the top: 🌐 Community Chat · 🎟 Ticket Drops (only the drops, green = still up for grabs) · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. ✕ Close takes you back.", "🌐 SmallBall's Community page has the same tabs right under its heading (no more floating pill).", "🧭 The Community menu also has 📺 <b>Community Watch-a-Long</b>, 📰 <b>Home Plate News</b> (the newest edition) and the 🗞️ HPN archive, and 🟣 <b>SBSN on Twitch</b>, which turns red with LIVE while SBSN is on."],
@@ -20769,6 +20771,24 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const fcDropIds = () => { const out = []; for (const m of CC.msgs.values()) { const d = /\[\[drop:(\d+)\]\]/i.exec(m.body || ""); if (d) out.push(d[1]); } return out; };
   const fcMeRe = () => { const me = (myOwner() || "").trim(); return me ? new RegExp("(^|[\\s(])@" + fcRe(me) + "(?![\\w])", "i") : null; };   // 🔔 a message that tags you
   const fcMentions = () => { const re = fcMeRe(); return re ? [...CC.msgs.values()].filter((m) => re.test(m.body || "")) : []; };
+  // 👍 reactions on Community chat messages (Slip, Dec 19: "Kit reactions only"). SmallBall's chat has none, so they live on our
+  // relay (sbsn-live /sbrx) by SmallBall's message id: only Club Kit users see them. Your viewer id is the Community Channel's.
+  const FC_RXAPI = "https://sbsn-live.bamafan425.workers.dev/sbrx", FC_RXE = ["👍", "😂", "🔥", "⚾", "👏", "😮"];
+  FC.rx = {}; FC.rxAt = 0;
+  async function fcRxLoad(force) {
+    if (!force && Date.now() - FC.rxAt < 10000) return; FC.rxAt = Date.now();
+    const ids = [...CC.msgs.keys()].sort((a, b) => b - a).slice(0, 120); if (!ids.length || !CR.vid) return;
+    try { const r = await fetch(FC_RXAPI + "?ids=" + ids.join(",") + "&v=" + encodeURIComponent(CR.vid), { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); if (j && j.r) { FC.rx = j.r; fcPaint(); } } catch (_) {}
+  }
+  async function fcRx(id, e) {
+    if (!CR.vid) return; const cur = FC.rx[id] || [{}, []], c = Object.assign({}, cur[0]), mine = cur[1].slice(), i = mine.indexOf(e);
+    if (i >= 0) { mine.splice(i, 1); c[e] = (c[e] || 1) - 1; if (!c[e]) delete c[e]; } else { mine.push(e); c[e] = (c[e] || 0) + 1; }
+    FC.rx[id] = [c, mine]; fcPaint();   // show it right away; the relay's answer corrects it
+    try { const r = await fetch(FC_RXAPI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ do: "rx", id: Number(id), e, v: CR.vid }) }); const j = await r.json(); if (j && j.ok && j.r) { FC.rx[id] = j.r; fcPaint(); } } catch (_) {}
+  }
+  const fcRxRow = (id) => { const R = FC.rx[id], c = R ? R[0] : {}, mine = R ? R[1] : [];
+    return '<div class="sbx-fc-rxs">' + Object.keys(c).filter((e) => c[e] > 0).map((e) => '<button type="button" class="sbx-fc-rx' + (mine.includes(e) ? " sbx-fc-on" : "") + '" data-fcrx="' + id + "|" + e + '" title="' + (mine.includes(e) ? "Take back your " : "React ") + e + '">' + e + " <b>" + c[e] + "</b></button>").join("") +
+      '<span class="sbx-fc-add"><button type="button" class="sbx-fc-rx sbx-fc-plus" data-fcrxo title="Add a reaction (only Club Kit users see reactions)">☺+</button><span class="sbx-fc-pick">' + FC_RXE.map((e) => '<button type="button" data-fcrx="' + id + "|" + e + '">' + e + "</button>").join("") + "</span></span></div>"; };
   const fcDropsOpen = () => fcDropIds().filter((n) => CC.refs.drops[n] && !CC.refs.drops[n].claimed_name).length;
   // @ tagging (Slip, Dec 19: "taggable names"): names come from the recent chat; a tag is plain text "@Name" in SmallBall's chat,
   // so everyone sees it; the kit turns known names into gold tags and lights up messages that tag you.
@@ -20829,6 +20849,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       "#sbx-fchat .sbx-fc-tag{color:#fde68a;background:rgba(250,204,21,.12);border-radius:6px;padding:0 4px;font-weight:800}#sbx-fchat .sbx-fc-tagme{color:#1b1300;background:#facc15}#sbx-fchat .sbx-fc-g.sbx-fc-ment{background:rgba(250,204,21,.10);box-shadow:inset 3px 0 0 #facc15}" +
       "#sbx-fchat .sbx-fc-main{position:relative}#sbx-fchat .sbx-fc-atl{position:absolute;left:18px;bottom:72px;z-index:3;min-width:240px;max-width:320px;padding:6px;border-radius:14px;background:#111a2e;border:1px solid #2a3c66;box-shadow:0 12px 30px rgba(0,0,0,.45)}#sbx-fchat .sbx-fc-atl[hidden]{display:none}" +
       "#sbx-fchat .sbx-fc-ath{padding:4px 8px 6px;color:#8791ab;font:800 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}#sbx-fchat .sbx-fc-atl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:10px;color:#e5e7eb;font:700 14px/1.2 system-ui,sans-serif}#sbx-fchat .sbx-fc-atl button.sbx-fc-on,#sbx-fchat .sbx-fc-atl button:hover{background:#1d4ed8;color:#fff}#sbx-fchat .sbx-fc-atl button span{width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#0b1220;font:900 10px/1 system-ui,sans-serif}" +
+      "#sbx-fchat .sbx-fc-msg{position:relative}#sbx-fchat .sbx-fc-rxs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:3px 0 1px}#sbx-fchat .sbx-fc-rxs:not(:has(.sbx-fc-rx:not(.sbx-fc-plus))){margin:0;height:0}" +
+      "#sbx-fchat .sbx-fc-rx{cursor:pointer;border:1px solid var(--line,#2b3654);background:rgba(148,163,184,.08);color:var(--ink,#e7ebf5);border-radius:999px;padding:2px 8px;font:13px/1.3 system-ui,sans-serif}#sbx-fchat .sbx-fc-rx b{font-size:12px;font-weight:800;color:var(--ink-2,#b3bcd3)}#sbx-fchat .sbx-fc-rx:hover{border-color:#64748b}#sbx-fchat .sbx-fc-rx.sbx-fc-on{background:rgba(59,130,246,.22);border-color:#3b82f6}#sbx-fchat .sbx-fc-rx.sbx-fc-on b{color:#bfdbfe}" +
+      "#sbx-fchat .sbx-fc-add{position:relative;display:inline-flex}#sbx-fchat .sbx-fc-plus{opacity:0;padding:1px 7px;font-size:12px;color:var(--ink-3,#8791ab)}#sbx-fchat .sbx-fc-msg:hover .sbx-fc-plus,#sbx-fchat .sbx-fc-add.sbx-fc-open .sbx-fc-plus,#sbx-fchat .sbx-fc-plus:focus-visible{opacity:1}" +
+      "#sbx-fchat .sbx-fc-rxs:not(:has(.sbx-fc-rx:not(.sbx-fc-plus))) .sbx-fc-add{position:absolute;right:4px;top:-22px}" +
+      "#sbx-fchat .sbx-fc-pick{display:none;position:absolute;left:0;bottom:calc(100% + 4px);z-index:4;gap:2px;padding:4px;border-radius:999px;background:#111a2e;border:1px solid #2a3c66;box-shadow:0 8px 20px rgba(0,0,0,.45)}#sbx-fchat .sbx-fc-rxs:not(:has(.sbx-fc-rx:not(.sbx-fc-plus))) .sbx-fc-pick{left:auto;right:0}#sbx-fchat .sbx-fc-add.sbx-fc-open .sbx-fc-pick{display:flex}" +
+      "#sbx-fchat .sbx-fc-pick button{cursor:pointer;border:0;background:none;font:18px/1 system-ui,sans-serif;padding:4px 5px;border-radius:999px}#sbx-fchat .sbx-fc-pick button:hover{background:#1e293b;transform:scale(1.2)}" +
+      "html.sbx-m #sbx-fchat .sbx-fc-plus{opacity:.55}" +
       "html.sbx-fc-pm #sbx-cchat{left:var(--sbx-fc-l,0px)!important;top:var(--sbx-fc-t,120px)!important;width:var(--sbx-fc-w,100vw)!important;height:var(--sbx-fc-h,60vh)!important;right:auto!important;bottom:auto!important;max-height:none!important;border-radius:0 0 18px 18px!important;box-shadow:none!important;transform:none!important;z-index:2147482995!important}" +
       "html.sbx-fc-pm #sbx-cchat .cc-h,html.sbx-fc-pm #sbx-cchat .cc-tabs{display:none!important}" +
       "@media (max-width:900px){#sbx-fchat .sbx-fc-body{grid-template-columns:1fr}#sbx-fchat .sbx-fc-side{display:none}}" +
@@ -20865,6 +20892,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         fcPaint(); inp.focus(); });
       if (!MOBILE) setTimeout(() => inp.focus({ preventScroll: true }), 60); }
     B.querySelector("[data-fcpm]")?.addEventListener("click", () => fcPm(true));
+    B.addEventListener("click", (e) => {
+      const o = e.target.closest("[data-fcrxo]"); if (o) { const a = o.parentNode, was = a.classList.contains("sbx-fc-open"); B.querySelectorAll(".sbx-fc-open").forEach((x) => x.classList.remove("sbx-fc-open")); if (!was) a.classList.add("sbx-fc-open"); return; }
+      const x = e.target.closest("[data-fcrx]"); if (x) { const [id, em] = x.dataset.fcrx.split("|"); B.querySelectorAll(".sbx-fc-open").forEach((y) => y.classList.remove("sbx-fc-open")); fcRx(id, em); return; }
+      if (!e.target.closest(".sbx-fc-add")) B.querySelectorAll(".sbx-fc-open").forEach((y) => y.classList.remove("sbx-fc-open")); });
     B.addEventListener("click", (e) => { const p = e.target.closest("[data-fctag]"), i = B.querySelector(".sbx-fc-in"); if (!p || !i) return; const sp = i.value && !/\s$/.test(i.value) ? " " : ""; i.value += sp + "@" + p.dataset.fctag + " "; FC.draft = i.value; i.focus(); });
     B.querySelector("[data-fcpop]")?.addEventListener("click", (e) => { e.preventDefault(); window.open("https://www.twitch.tv/popout/smallballsportsnetwork/chat?popout=", "sbsnchat", "width=400,height=680"); });
   }
@@ -20913,17 +20944,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (ds !== lastDay) { flush(); lastDay = ds; html += '<div class="sbx-fc-day">' + (ds === today ? "Today" : ds === yday ? "Yesterday" : esc(d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }))) + "</div>"; }
       const tg = fcTags(ccBody(m.body || ""), me);
       if (!g || g.a !== m.account_id || t - g.t > 5 * 60e3 || tg.hit) { flush(); g = { a: m.account_id, n: m.nick || "", c: fcCol(m.account_id), me: !!me && String(m.nick || "").toLowerCase() === me, ment: tg.hit, tm: esc(d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })), b: "" }; }
-      g.t = t; g.b += '<div class="sbx-fc-mb">' + tg.html + (m.edited ? ' <i style="font-style:normal;color:#64748b;font-size:11px">(edited)</i>' : "") + "</div>";
+      g.t = t; g.b += '<div class="sbx-fc-msg" data-mid="' + m.message_id + '"><div class="sbx-fc-mb">' + tg.html + (m.edited ? ' <i style="font-style:normal;color:#64748b;font-size:11px">(edited)</i>' : "") + "</div>" + fcRxRow(m.message_id) + "</div>";
     }
     flush();
     if (!list.length) html = '<div class="sbx-fc-e">' + (CC.first ? "Loading the chat…" : FC.tab === "drops" ? "No ticket drops in the recent chat right now.<br>They show up here as soon as someone drops one." : FC.tab === "ment" ? (myOwner() ? "Nobody has tagged you in the recent chat.<br>When someone writes @" + esc(myOwner()) + ", it shows up here." : "Sign in to SmallBall to see who tagged you.") : "No messages yet.") + "</div>";
     const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 60;
-    if (L._h !== html) { L._h = html; L.innerHTML = html; if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; } }
+    if (L._h !== html && !L.querySelector(".sbx-fc-open")) { L._h = html; L.innerHTML = html; if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; } }
     const er = el.querySelector(".sbx-fc-err"); if (er && er.textContent !== (CC.err || "")) er.textContent = CC.err || "";
   }
   async function fcTick(force) {
     if (!document.getElementById("sbx-fchat") || (document.hidden && !force)) return;
-    if (FC.tab === "comm" || FC.tab === "drops" || FC.tab === "ment") { try { await ccPoll(true); } catch (_) {} if (FC.tab === "comm") ccMarkSeen(); }
+    if (FC.tab === "comm" || FC.tab === "drops" || FC.tab === "ment") { try { await ccPoll(true); } catch (_) {} if (FC.tab === "comm") ccMarkSeen(); fcRxLoad(force); }
     if (FC.tab === "ment" || FC.tab === "comm") { const top = fcMentions().reduce((a, m) => Math.max(a, m.message_id), 0); try { if (top > +(localStorage.getItem("sbx-fc-ment") || 0)) localStorage.setItem("sbx-fc-ment", String(top)); } catch (_) {} }
     fcPaint(); if (FC.tab === "pm") fcFit();
   }

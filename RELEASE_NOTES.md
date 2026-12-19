@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.253.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.253.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.253.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.253.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.254.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.254.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.254.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.254.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.254.0: 👍 reactions in the Community chat)
 - 👍 **Reactions in the Community chat** (Club Kit 1.254.0): on the 💬 chat page, press ☺+ on a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them; they're kept on the SBSN relay for 30 days.
 
 ## December 19, 2026 (Club Kit 1.253.0: 💬 friendlier chat page, @ tags, 🔔 Mentions)
