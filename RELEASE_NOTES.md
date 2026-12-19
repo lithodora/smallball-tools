@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.263.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.263.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.263.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.263.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.263.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.263.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.263.4 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.263.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.263.4: 🧝 steadier DT Skill board, decimals in DarkElf Mode)
+- 🧝 **Steadier Skill board** (Club Kit 1.263.4, from DarkElf's list): the Deluxe Trainer Skill board's Where column no longer flips to Walking for men strolling in the rest area, and has a fixed width, so the skill columns stop jumping. With 🧝 DarkElf Mode on, skills show to one decimal.
 
 ## December 19, 2026 (Club Kit 1.263.1–1.263.3: 🎯 Pocket Trainer opens in Focus mode)
 - 🔭 **The zoom-zone bar sits above the field** (Club Kit 1.263.3, phones): each station's numbers stay just under the field.

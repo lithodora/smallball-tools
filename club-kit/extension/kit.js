@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.263.3";   // filled in by the build
+  const KIT_VERSION = "1.263.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3736,6 +3736,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.263.4", d: "Dec 19", items: ["🧝 <b>Deluxe Trainer Skill board, steadier and finer:</b> the Where column no longer flickers to Walking while men stroll in the rest area (so the skill columns stop jumping), and with 🧝 DarkElf Mode on the board shows skills to one decimal (99.6), so you can see small gains."],
+      mob: ["🧝 <b>Deluxe Trainer Skill board, steadier and finer:</b> the Where column no longer flickers to Walking while men stroll in the rest area (so the skill columns stop jumping), and with 🧝 DarkElf Mode on the board shows skills to one decimal (99.6), so you can see small gains."] },
     { v: "1.263.3", d: "Dec 19", k: "small", items: ["🔭 <b>The zoom-zone bar sits above the Deluxe Trainer's field now</b> (phones); each station's numbers stay just under the field."] },
     { v: "1.263.2", d: "Dec 19", k: "small", items: ["🃏 <b>Phones: SmallBall's roster list under the Deluxe Trainer starts hidden.</b> Its season lines ran over the card buttons, and the men strip and Send bar already cover it. The 🃏 SmallBall's roster switch in the men list brings it back."] },
     { v: "1.263.1", d: "Dec 19", k: "small", items: ["🎯 <b>Pocket Trainer opens in Focus mode:</b> the 🏋️ Train button in SB Pocket Trainer (smallball.club/pocket/) now opens the trainer with the Asst. Trainer's 🎯 Focus mode on."] },
@@ -5702,7 +5704,7 @@
       #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin:-12px -14px 10px;padding:10px 14px 8px;position:sticky;top:-12px;z-index:5;background:#070b05;border-bottom:1px solid #ffffff1a}#sbx-dtboard,#sbx-dtlu,#sbx-dtpw{overscroll-behavior:contain}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
       #sbx-dtboard table.dtsb{border-collapse:collapse;width:100%}#sbx-dtboard .dtsb th,#sbx-dtboard .dtsb td{padding:5px 7px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
       #sbx-dtboard .dtsb thead th{cursor:pointer;color:#ffd23a;font-size:12px;user-select:none}#sbx-dtboard .dtsb thead th.on{text-decoration:underline}#sbx-dtboard .dtsb tbody th{text-align:left}#sbx-dtboard .dtsb tr.act th{color:#ffd23a}
-      #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
+      #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .dtsb td{font-variant-numeric:tabular-nums}#sbx-dtboard .dtsb td.wh{width:8.5em;min-width:8.5em;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
     document.head.appendChild(st);
   }
   function dtRail(id) {
@@ -6351,10 +6353,11 @@
       const val = (m, k) => k === "name" ? String(m.name).toLowerCase() : k === "tp" ? m.tp : k === "gain" ? sum(m.g) : k === "where" ? m.wl : m.s[+k];
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
       const th = (k, l, ttl) => '<th data-dtbs="' + k + '"' + (DTU.bs === k ? ' class="on"' : "") + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + l + (DTU.bs === k ? (DTU.bd > 0 ? " ▲" : " ▼") : "") + "</th>";
-      const cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + Math.round(v) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
+      // 🧝 DarkElf Mode (Dec 19, DarkElf: "skills are fractional now… the fractional gains cannot be measured"): one decimal
+      const dec = dtElfOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
-        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td>" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
-        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened</div>';
+        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
+        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec ? " · 🧝 skills to one decimal" : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
     el.innerHTML = tabs + body;

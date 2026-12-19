@@ -528,6 +528,9 @@
     if (m.mode === "run" || m.toTrack) return ["track", "Track"];
     if (m.mode === "rest") return ["rest", "Rest"];
     if (m.post) return ["dia", "Diamond"];
+    // 🧝 DarkElf (Dec 19): a man strolling inside the rest area (or walking to his rest spot) reads Rest, not Walking, so
+    // the Skill board's Where column doesn't flicker
+    if (m.mode === "walk" && (m.__sbxRs || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
   }
