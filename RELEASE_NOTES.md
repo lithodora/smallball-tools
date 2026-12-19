@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.259.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.259.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.259.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.259.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.260.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.260.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.260.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.260.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.260.0: 🔋 TP filling alerts in the trainer)
+- 🔋 **TP filling alerts, set from the trainer** (Club Kit 1.260.0, Tournament Central 4.25): ⚙ → 🔔 TP alerts has a new 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It's the same setting as on the SB Alerts page, so you only get the alert once. Tapping the phone alert, or the 🏋️ Train link in the email, now opens that club's trainer. Sign in to SB Alerts once and the row fills in.
 
 ## December 19, 2026 (Club Kit 1.259.1: 🛠 DT man stuck by a cage)
 - 🛠 **No more man stuck by a cage** (Club Kit 1.259.1): a man who ran out of TP just as his last AutoTrain ball ended was left standing beside the station (often the top-right skill cage). He now walks to rest with the others.

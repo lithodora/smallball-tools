@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.259.1
+// @version      1.260.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.259.1";   // filled in by the build
+  const KIT_VERSION = "1.260.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3919,7 +3919,7 @@ const SBX_MOBILE = true;
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
-    const tpaS = !q || match("tp alerts training points out of tp empty level percent 25 10 chime buzz vibrate pop-up notification club spent pocket trainer") ? (() => {
+    const tpaS = !q || match("tp alerts training points out of tp empty level percent filling refill full sb alerts 25 10 chime buzz vibrate pop-up notification club spent pocket trainer") ? (() => {
       const c = tpaCfg(), rows = [["l0", "Level 1"], ["l1", "Level 2"], ["l2", "Level 3"]];
       const lvSel = (i) => '<select data-tpa-lv="' + i + '">' + [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75].map((v) => '<option value="' + v + '"' + (c.lv[i] === v ? " selected" : "") + ">" + (v ? v + "% left" : "Off") + "</option>").join("") + "</select>";
       const hw = (id) => [["c", "🔔 Chime"], ["b", "📳 Buzz"], ["p", "🖥️ Pop-up"]].map(([k2, l]) => '<label><input type="checkbox" data-tpa-how="' + id + ":" + k2 + '"' + ((c.how[id] || {})[k2] ? " checked" : "") + "> " + l + "</label>").join("");
@@ -3927,7 +3927,8 @@ const SBX_MOBILE = true;
         rows.map(([id, l], i) => '<div class="s-row"><b style="min-width:110px">' + l + "</b>" + lvSel(i) + hw(id) + "</div>").join("") +
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-tpa-on="empty"' + (c.empty ? " checked" : "") + "> <b>Empty</b></label>" + hw("e") + "</div>" +
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-tpa-on="ce"' + (c.ce ? " checked" : "") + "> <b>Club empty</b></label>" + hw("ce") + '<span class="muted">Everyone is out, with a ✅ Finish button.</span></div>' +
-        '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div></section>";
+        '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+        '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div></section>";
     })() : "";
     const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"], ["tpa", "🔔 TP alerts"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
@@ -3982,6 +3983,7 @@ const SBX_MOBILE = true;
       else if (k === "roomy") localStorage.setItem("sbx-dt-roomy", c.checked ? "1" : "0");
       else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
     } catch (_) {} paintSettings(); }));
+    tpfWire();
     el.querySelectorAll("[data-tpa-lv],[data-tpa-how],[data-tpa-on],[data-tpa-who]").forEach((i) => (i.onchange = async () => {
       const c = tpaCfg();
       if (i.dataset.tpaLv != null) c.lv[+i.dataset.tpaLv] = +i.value;
@@ -4028,6 +4030,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.260.0", d: "Dec 19", k: "small", items: ["🔋 <b>TP filling alerts, set from the trainer:</b> ⚙ → 🔔 TP alerts now has a 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It is the same setting as in SB Alerts, so you only ever get it once, and tapping the alert now opens that club's trainer. Needs your SB Alerts sign-in (the row links to it)."] },
     { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
       mob: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."] },
     { v: "1.259.0", d: "Dec 19", k: "big", items: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). It sits beside the field, never on it, with a chime, a buzz on Android phones and, on a computer with the trainer tab in the back, a pop-up and a count in the tab title. Pick your own levels (up to three, 5% to 75%), count each man or the club, and choose what each level does in ⚙ → 🔔 TP alerts. Every TP bar in the Asst. Trainer turns yellow, then orange, then grey as it drops."], mob: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). Beside the field, never on it, with a chime (and a buzz on Android). Pick your own levels in ⚙ → 🔔 TP alerts."] },
@@ -5482,6 +5485,40 @@ const SBX_MOBILE = true;
     while (lv.length < 3) lv.push(0);
     const how = Object.assign({ l0: { c: 1, b: 0, p: 0 }, l1: { c: 1, b: 1, p: 1 }, l2: { c: 1, b: 1, p: 1 }, e: { c: 1, b: 1, p: 1 }, ce: { c: 1, b: 1, p: 1 } }, v.how || {});   // literals: TP bars can ask before this part has run
     return { lv, empty: v.empty !== false, ce: v.ce !== false, who: ["man", "club", "both"].includes(v.who) ? v.who : "man", how };
+  }
+  // 🔋 TP filling (Pocket Trainer): the SB Alerts refill alert's level, set from ⚙ → 🔔 TP alerts. Same saved
+  // setting as SB Alerts (TC do:'tp' sets only TPAt), so nobody gets it twice. The alert opens that club's trainer.
+  const TPF = { v: null, at: 0, busy: 0, err: "" };
+  function tpfApi(body) {
+    let L = null; try { L = JSON.parse(localStorage.getItem("sbx-al") || "null"); } catch (_) {}
+    if (!L || !L.e || !L.k) return Promise.reject(new Error("not signed in"));
+    return fetch("https://smallball-bot.bamafan425.workers.dev/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:", email: L.e, k: L.k }, body)) })
+      .then((r) => r.json()).then((j) => { if (!j || !j.ok) throw new Error((j && j.error) || "SB Alerts didn't answer"); return j; });
+  }
+  function tpfRow() {
+    let L = null; try { L = JSON.parse(localStorage.getItem("sbx-al") || "null"); } catch (_) {}
+    const head = '<b style="min-width:110px">🔋 TP filling</b>';
+    if (!L || !L.e || !L.k) return head + '<span>A phone or email alert when a club\'s TP has filled back up comes from SB Alerts. <a href="https://smallball.club/alerts/#kit=1" target="_blank" rel="noopener" style="color:#facc15">Sign in to SB Alerts</a> to set it here.</span>';
+    if (TPF.v && !TPF.busy && Date.now() - TPF.at > 300000) TPF.v = null;   // re-read SB Alerts after 5 minutes
+    if (!TPF.v) {
+      if (!TPF.busy && Date.now() - TPF.at > 30000) { TPF.busy = 1; TPF.at = Date.now();
+        tpfApi({ do: "me" }).then((v) => { TPF.v = v; TPF.err = ""; }).catch((e) => { TPF.err = String((e && e.message) || e); })
+          .then(() => { TPF.busy = 0; const r = document.getElementById("sbx-tpf"); if (r) r.innerHTML = tpfRow(); tpfWire(); }); }
+      return head + '<span class="muted">' + (TPF.err ? "Couldn't reach SB Alerts (" + esc(TPF.err) + ")." : "Checking SB Alerts…") + "</span>";
+    }
+    const v = TPF.v, at = Number(v.tpAt) || 0, lv = [0, 50, 60, 75, 90, 100]; if (lv.indexOf(at) < 0) lv.push(at); lv.sort((a, b) => a - b);
+    const P = v.prefs || {}, clubs = (v.clubs || []).filter((id) => !P[id] || String(P[id].t) !== "0");
+    const ways = [String(v.push || "").indexOf("t") >= 0 ? "📲 phone" : "", v.on !== false && String(v.noMail || "").indexOf("t") < 0 ? "📧 email" : ""].filter(Boolean);
+    return head + '<select data-tpf>' + lv.map((x) => '<option value="' + x + '"' + (x === at ? " selected" : "") + ">" + (x ? "at " + x + "% full" : "Off") + "</option>").join("") + "</select>" +
+      '<span class="muted">' + (at ? "Alerts " + (clubs.length ? "for " + clubs.map((id) => "#" + esc(String(id))).join(", ") : "for no clubs yet") + (ways.length ? " by " + ways.join(" and ") : " (phone and email are both off in SB Alerts)") + ". Tap it to open that club's trainer. " : "") +
+      'Same setting as SB Alerts, so you only get it once. <a href="https://smallball.club/alerts/#tp" target="_blank" rel="noopener" style="color:#facc15">Clubs and how ↗</a></span>';
+  }
+  function tpfWire() {
+    const sel = document.querySelector("#sbx-tpf [data-tpf]"); if (!sel) return;
+    sel.onchange = () => { sel.disabled = true;
+      tpfApi({ do: "tp", t: String(sel.value) }).then((v) => { TPF.v = v; try { toast("🔋 TP filling alert " + (Number(sel.value) ? "at " + sel.value + "% full" : "off") + ", saved to SB Alerts"); } catch (_) {} })
+        .catch((e) => { TPF.err = String((e && e.message) || e); try { toast("🔋 Couldn't save to SB Alerts: " + TPF.err); } catch (_) {} })
+        .then(() => { const r = document.getElementById("sbx-tpf"); if (r) r.innerHTML = tpfRow(); tpfWire(); }); };
   }
   function tpaSave(c) { try { localStorage.setItem(TPA_KEY, JSON.stringify(c)); } catch (_) {} }
   // The TP bar colour for a TP left (0–100): grey when empty, orange at or under the lowest level, yellow at or under the highest.

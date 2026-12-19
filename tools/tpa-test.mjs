@@ -13,6 +13,12 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall 
 await ctx.route("**/*", async (r) => { const u = new URL(r.request().url()); if (u.host !== "play.smallball.com") return r.abort();
   if (/^\/(teams|games|season|training\/)/.test(u.pathname)) return r.fulfill({ contentType: "application/json", body: "{}" });
   return r.fulfill({ contentType: "text/html", body: PAGE }); });
+const bot = [];   // 🔋 TP filling: a stand-in for SB Alerts (the bot's /league/web)
+await ctx.route("https://smallball-bot.bamafan425.workers.dev/**", async (r) => { const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+  if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+  const b = JSON.parse(r.request().postData() || "{}"); bot.push(b);
+  const v = { ok: true, email: b.email, clubs: ["101", "102"], on: true, prefs: { 102: { t: 0 } }, push: "mdcft", noMail: "", tpAt: b.do === "tp" ? Number(b.t) : 60 };
+  return r.fulfill({ contentType: "application/json", headers: H, body: JSON.stringify(b.city === "alerts:" ? v : { ok: false }) }); });
 const errs = []; const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 await p.goto("https://play.smallball.com/"); await p.evaluate(() => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-onetab", "0"); });
 await p.goto("https://play.smallball.com/training?team=101"); await p.waitForTimeout(3000);
@@ -50,5 +56,15 @@ await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-open-settings
 const sec = await p.evaluate(() => { const s = document.getElementById("ss-tpa"); return s ? s.querySelectorAll("select,input").length : 0; });
 ok(sec >= 10, "⚙ TP alerts section has its controls", sec);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-settings.png") });
+ok(await p.evaluate(() => /Sign in to SB Alerts/.test((document.getElementById("sbx-tpf") || {}).textContent || "")), "🔋 TP filling asks to sign in to SB Alerts when not signed in");
+await p.evaluate(() => { localStorage.setItem("sbx-al", JSON.stringify({ e: "test@example.com", k: "kkk" })); document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "tpa" })); }); await p.waitForTimeout(1500);
+const tf = await p.evaluate(() => { const r = document.getElementById("sbx-tpf"), s = r && r.querySelector("[data-tpf]"); return { v: s ? s.value : "", t: r ? r.textContent : "" }; });
+ok(tf.v === "60" && /#101/.test(tf.t) && !/#102/.test(tf.t) && /phone/.test(tf.t) && /email/.test(tf.t), "🔋 TP filling shows SB Alerts' level, clubs and how", tf);
+ok(bot.some((b) => b.do === "me" && b.email === "test@example.com" && b.k === "kkk"), "🔋 TP filling read SB Alerts with the sign-in");
+await p.selectOption("#sbx-tpf [data-tpf]", "75"); await p.waitForTimeout(1200);
+const sv = bot.filter((b) => b.do === "tp");
+ok(sv.length === 1 && sv[0].t === "75" && !("prefs" in sv[0]) && !("emailOn" in sv[0]), "🔋 TP filling saves only the level (do:'tp')", sv);
+ok(await p.evaluate(() => (document.querySelector("#sbx-tpf [data-tpf]") || {}).value) === "75", "🔋 TP filling shows the saved level");
+if (shot) { await p.evaluate(() => document.getElementById("sbx-tpf").scrollIntoView({ block: "center" })); await p.waitForTimeout(400); await p.screenshot({ path: shot.replace(/\.png$/, "-filling.png") }); }
 ok(!errs.length, "no page errors", errs);
 await ctx.close(); console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
