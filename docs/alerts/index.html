@@ -924,7 +924,22 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     }).join('') + (L.trial !== false ? '<p class="muted" style="margin:4px 0 0;font-size:13px">🧪 Trial run: play when you can. Every game counts for both teams.</p>' : '');
     $('lg-n').hidden = !playing; $('lg-n').textContent = playing ? '🔴 ' + playing + ' on' : '';
   }
-  function loadLg() { lgGet().then(lgDraw); }
+  function loadLg() { lgGet().then(function (L) { lgDraw(L); if (ME.dueO) dueDraw(ME.dueO); }); }
+  // ⚾ Slip, Dec 18: "when its an MLB Lockout League game, on due up it should include the days winning pct so you can decide
+  // whether to press play right then and there": today's record and winning % for your team and the team you're playing,
+  // from league.json (the same numbers League Center shows), on the Lockout League rows in Due Up. ▲ = your team leads the day.
+  function lgDayQ(clubId) {
+    var L = LGD; if (!L || !L.cities || !L.series) return '';
+    var c = null; L.cities.forEach(function (x) { (x.reps || []).forEach(function (r) { if (String(r.id) === String(clubId)) c = x; }); }); if (!c) return '';
+    var now = Date.now(), DAY = 864e5, s = L.series.filter(function (x) { return x.status === 'open' && (x.home === c.city || x.away === c.city); })[0]; if (!s) return '';
+    var di = Math.floor((now - s.start) / DAY); if (di < 0) return ''; var d = (s.days || [])[di] || {};
+    var my = s.home === c.city ? 'h' : 'a', th = my === 'h' ? 'a' : 'h', oc = L.cities.filter(function (x) { return x.city === (my === 'h' ? s.away : s.home); })[0];
+    var last = function (t) { return String(t || '').split(' ').slice(-1)[0]; }, pc = function (p, g) { return !g ? '.000' : p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p || 0)).slice(-3); };
+    var rec = function (w, g) { w = Math.round((w || 0) * 2) / 2; return w + '-' + (Math.round(((g || 0) - w) * 2) / 2); };
+    if (!d[my + 'g'] && !d[th + 'g']) return '📊 Today: no games yet, first one sets the pace';
+    var mp = d[my + 'g'] ? d[my + 'p'] || 0 : -1, tp = d[th + 'g'] ? d[th + 'p'] || 0 : -1, mark = mp > tp ? '▲ ' : mp < tp ? '▼ ' : '= ';
+    return mark + 'Today: ' + last(c.team) + ' ' + pc(d[my + 'p'], d[my + 'g']) + ' (' + rec(d[my], d[my + 'g']) + ') vs ' + last(oc ? oc.team : '') + ' ' + pc(d[th + 'p'], d[th + 'g']) + ' (' + rec(d[th], d[th + 'g']) + ')';
+  }
   // ⭐ Pro League (Slip, Dec 18: "build a SB alerts version [of Pro League HQ] that links to the full kit version"): for each of
   // your ProLeague clubs, the games you still start (you're the visitor: ▶ Play), the ones they start against you, and your
   // record so far, from Tournament Central do:'pl' (same rule as the Club Kit's ⭐ Pro League HQ). ⭐ Open Pro League HQ opens
@@ -970,6 +985,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
       if (PLO && PLO.clubs && PLO.clubs.length && o.due) { var plN = 0; o = Object.assign({}, o, { due: o.due.filter(function (x) { var pl = /^🏆 ProLeague$/.test(String(x.ev || '')); if (pl) plN++; return !pl; }) }); if (plN) o.plN = plN; }   // ⭐ one spot per game: PL fixtures live in the ⭐ Pro League card
       var plUp = o.plN ? '<div style="margin:0 0 8px"><a href="#c-pl" class="golive" data-gopl="1" style="color:#c4b5fd">⭐ Pro League games to start · see ⭐ Pro League ↓</a></div>' : '';
+      if (o.due) o = Object.assign({}, o, { due: o.due.map(function (x) { var m = /sbx_as=(\d+)/.exec(String(x.play || '')) || /^Your (\d+)/.exec(String(x.line || '')), q = /^⚾ /.test(String(x.ev || '')) && m && lgDayQ(m[1]); return q ? Object.assign({}, x, { q: q }) : x; }) });   // ⚾ the day's winning % on league rows
       $('due-list').innerHTML = o.due && o.due.length ? plUp + o.due.map(function (x) { return dueRow(x, true); }).join('') : plUp || '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
       // 🎯 Good matches only when nothing's due (Slip, Dec 14). They sit below 🥊 Charge on the Hill, and ✕ Hide turns them off (Slip, Dec 14).
       var gmOn = !(o.due && o.due.length) && !o.plN && o.gm && o.gm.length, gmOff = localStorage.getItem('sbx-gm-off') === '1';

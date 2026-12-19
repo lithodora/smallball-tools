@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **SB Alerts: today's winning % on Lockout League games in Due Up**: each league row shows your team's and the other team's record and winning % so far today (▲ when you lead), so you can decide whether to press Play now.
 
 ## December 18, 2026 (Club Kit 1.250.0: 🧢 Teams menu)
 - 🧢 **Teams menu** (Club Kit 1.250.0): SmallBall's Team link now reads Teams. On a computer, point at it and your ★ favorite clubs drop down (stars, TP, ⚡ when ready to train) with 📋 Master Team List at the bottom; click a club to go straight to it.
