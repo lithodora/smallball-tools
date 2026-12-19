@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.283.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.283.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.283.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.283.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.283.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.283.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.283.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.283.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.283.3: 📺 the channel lets you finish the game)
 - 📺 **The Community Channel lets you finish the game** (Club Kit 1.283.3, Slip: “Community channel is cutting off games for watchers before they finish”): the channel moved on at SmallBall's own end time for a game, but most watchers are a little behind that (the game opens a few seconds late, a tab in the background slows the player, a replay runs longer than guessed), so they lost the last outs. Now each watcher's channel keeps the game on until it shows FINAL on their screen (plus a few seconds), then goes to the next game, with “⏳ Finishing this game · up next …” under the game line. A game somebody picks on purpose (⏭ Next game, a Lockout League cut-in, On Air) still switches right away.
 - 📺 **SmallBall.club menus** (website only, Slip: “Community channel should show up under watch and community drop downs”): Watch now lists 📺 Community Channel and Community lists 📺 Community Watch-a-Long, both opening play.smallball.com/#/sbsn.
 
