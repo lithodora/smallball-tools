@@ -138,7 +138,7 @@ button:active{transform:scale(.96)}button:disabled{opacity:.7;cursor:progress}
     else $('clubs').innerHTML = C.map(function (c, i) {
       var p = c.pct, cls = p == null ? '' : (at && p >= at) || p >= 90 ? 'full' : p >= 40 ? 'mid' : '';
       return '<div class="club' + (i === 0 && p != null ? ' top1' : '') + '"><div class="nm">' + esc(c.name || 'Club') + '<small>#' + esc(c.id) + '</small></div>' +
-        '<a class="train" href="https://play.smallball.com/training?team=' + encodeURIComponent(c.id) + '">🏋️ Train</a>' +
+        '<a class="train" href="https://play.smallball.com/training?team=' + encodeURIComponent(c.id) + '&sbx_focus=1">🏋️ Train</a>' +
         '<div class="bar"><i class="' + cls + '" style="width:' + (p == null ? 0 : p) + '%"></i></div>' +
         '<div class="tp">' + (p == null ? 'SmallBall doesn\'t show this club\'s TP' : '<b>' + p + '%</b> · ' + c.tp + ' of ' + c.max + ' TP' + (cls === 'full' ? '<span class="ready">Ready</span>' : '')) + '</div></div>';
     }).join('');

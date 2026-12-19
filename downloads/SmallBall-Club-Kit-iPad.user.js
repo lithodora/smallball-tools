@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.263.0
+// @version      1.263.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.263.0";   // filled in by the build
+  const KIT_VERSION = "1.263.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4031,6 +4031,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.263.2", d: "Dec 19", k: "small", items: ["🃏 <b>Phones: SmallBall's roster list under the Deluxe Trainer starts hidden.</b> Its season lines ran over the card buttons, and the men strip and Send bar already cover it. The 🃏 SmallBall's roster switch in the men list brings it back."] },
+    { v: "1.263.1", d: "Dec 19", k: "small", items: ["🎯 <b>Pocket Trainer opens in Focus mode:</b> the 🏋️ Train button in SB Pocket Trainer (smallball.club/pocket/) now opens the trainer with the Asst. Trainer's 🎯 Focus mode on."] },
     { v: "1.263.0", d: "Dec 19", k: "small", items: ["☀️ <b>The screen stays on while you train (phones and iPads):</b> a phone that dimmed and locked mid-session stopped training. Now, while a trainer is running, the Club Kit keeps the screen awake, and lets go as soon as you leave. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.262.0", d: "Dec 19", k: "small", items: ["👆 <b>Swipe zones or ✋ drag men (Deluxe Trainer zoom zones, phones):</b> a new button on the zone bar switches how one finger works on the field. ✋ Drag men is DT as always. 👆 Swipe zones lets one finger swipe the field from zone to zone (swipe down for 🔭 All), and you move men with the Send bar. A plain tap still picks a man."] },
     { v: "1.261.0", d: "Dec 19", k: "big", items: ["🔭 <b>Zoom zones in the Deluxe Trainer (phones):</b> a zone bar sits under the field. Tap a zone (🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond, ⚾ Pen & Circle) and the field zooms in on it, scoreboard and all. Swipe the bar, or swipe the field with two fingers, to slide to the next zone. Double-tap the field to zoom in on that spot, and double-tap again to zoom back out. Under the bar, each station's latest result shows, with that man's best and average when you're zoomed in. Turn it off under ⚙ → 🏋️ Trainer."] },
@@ -6675,7 +6677,9 @@ const SBX_TABLET = true;
   // only for the man you picked (or the card under the mouse), in his card and in the station lights. A name or his balls open
   // the kit's ClipBoard on him. The kit's men list stays (Slip, Dec 13); "🃏 SmallBall's roster: hide" in it
   // tucks the whole roster away (cards, key and station lights; DT's club banner and buttons stay).
-  const dkHide = () => { try { return localStorage.getItem("sbx-dk-hide") === "1"; } catch (_) { return false; } };
+  // Phones: SmallBall's roster list under DT starts hidden (Slip, Dec 19: "Hide commish's crappy list that are at the bottom";
+  // its season lines ran over the card buttons). The kit's men strip and Send bar do the same job. The 🃏 switch still shows it.
+  const dkHide = () => { try { const v = localStorage.getItem("sbx-dk-hide"); return v === "1" || (v == null && MOBILE); } catch (_) { return false; } };
   const DK_SKN = ["Pitch", "Catch", "Throw", "Run", "Skill", "Power", "Contact"];
   let dkObs = null;
   function dkPaint(rows) {
@@ -6831,6 +6835,9 @@ const SBX_TABLET = true;
   // the inventory and the rest step aside (the ✅ Finish training button stays). Remembered in this browser.
   const AT_FOCUS = "sbx-at-focus";
   const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) !== "0"; } catch (_) { return true; } };
+  // 🏋️ SB Pocket Trainer's Train button adds sbx_focus=1 (Slip, Dec 19: "Open in focus mode"): the trainer opens in Focus mode
+  // even if you'd left it before (it stays remembered, and ✕ Exit focus still turns it off).
+  try { if (/[?&#]sbx_focus=1\b/.test(location.href)) localStorage.setItem(AT_FOCUS, "1"); } catch (_) {}
   function mountFocus() {
     const ok = MOBILE && isTrainer(), f = ok && atFocusOn();
     document.documentElement.classList.toggle("sbx-focus", f);
