@@ -20,6 +20,10 @@
   } catch (_) {}
   if (!/[?&]watch=\d+/.test(location.search)) return;   // never the trainer, only the game player
   const GID = (location.search.match(/[?&]watch=(\d+)/) || [])[1];
+  // 📱 Phones and iPads (Slip, Dec 19: "most folks with no time are on the go"): the phone/iPad userscripts carry this
+  // file too, but they start after the page has loaded (document-idle), after SmallBall wired its speed buttons. LATE =
+  // that case: the kit plays 3×, 5× and 8× itself on replays as well (like live games), and 📍 resume is skipped.
+  const LATE = document.readyState !== "loading";
   // 🔴 Live games open at the live moment (Slip, Dec 19: "anytime someone clicks on a game that is live, they are taken
   // to the live moment. from anywhere anytime"). SmallBall's own player already opens a live game where it is now when
   // the link has no spot in it (&at=); it only started from the first pitch here because this add-on turned every live
@@ -48,7 +52,7 @@
     } catch (_) {}
   };
   let RESUMED = false;
-  if (KEEP && !HAD_AT && !EMBED && GID) {
+  if (KEEP && !LATE && !HAD_AT && !EMBED && GID) {
     const sp = spots()[GID], now = Date.now();
     if (sp && now - sp.t < SPOT_MS && sp.clk > 20000) {
       let at = sp.clk;
@@ -135,13 +139,14 @@
     try {
       const g = await (await realFetch("/games/" + GID, { credentials: "same-origin", cache: "no-store" })).json();
       const now = Date.parse(g.now || "") || Date.now();
+      try { metaSet(g); } catch (_) {}
       if (!g.live_until || !(Date.parse(g.live_until) > now + 15000) || !g.finished_at) liveAt = null;
       else { const pre = Number.isFinite(Number(g.pregame_ms)) ? Number(g.pregame_ms) : 60000; liveAt = { clk: Math.max(0, Math.round((now - Date.parse(g.finished_at) - pre) * 1.6)), t: Date.now() }; }
     } catch (_) {}
     paintLive();
     clearTimeout(liveTimer); if (liveAt) liveTimer = setTimeout(liveCheck, 30000);
   };
-  window.addEventListener("load", () => setTimeout(liveCheck, 1500));
+  if (LATE) setTimeout(liveCheck, 300); else window.addEventListener("load", () => setTimeout(liveCheck, 1500));
   if (RESUMED) setTimeout(paintLive, 21000);   // 📍 Your spot tucks away after 20 s
   // Every 2 s: 🔴 auto catch up, and 📍 keep this game's spot (written every 6 s, and when the tab is hidden or closed)
   let ticks = 0;
@@ -177,7 +182,7 @@
       b.addEventListener("click", () => setTimeout(() => {
         // SmallBall marks the button it handled as pressed. If it didn't handle this one (a row it built later),
         // pass the click on to a twin in another row; then keep every row's pressed look the same.
-        if (!LV() && b.getAttribute("aria-pressed") !== "true" && !b.dataset.sbwsFwd) {
+        if (!LATE && !LV() && b.getAttribute("aria-pressed") !== "true" && !b.dataset.sbwsFwd) {
           const twin = [...document.querySelectorAll('[data-speed="' + v + '"]')].find((x) => x !== b && !x.dataset.sbwsFwd);
           if (twin) { b.dataset.sbwsFwd = "1"; twin.click(); setTimeout(() => { delete b.dataset.sbwsFwd; }, 50); }
         }
@@ -211,15 +216,15 @@
   // live. It never runs past the live point, unless Grown-Up Time is on (below).
   const LV = () => !!(document.body && document.body.dataset.live === "1");
   const STEP = 16;
-  let KS = 1, lastClk = -1, carry = 0, BUSY = false;
+  let KS = 1, lastClk = -1, carry = 0, BUSY = false, OWN = false;   // OWN: the kit plays a 3×/5×/8× on a replay (phones)
   const say = (txt, ms) => {
     const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
     let n = ctl.querySelector(":scope > .sbws-say");
     if (!n) { n = document.createElement("div"); n.className = "sc-grp sbws-say"; ctl.prepend(n); }
     n.textContent = txt; clearTimeout(n._t); n._t = setTimeout(() => n.remove(), ms || 4000);
   };
-  const setKS = (v) => {
-    KS = v; carry = 0;
+  const setKS = (v, own) => {
+    KS = v; carry = 0; OWN = !!own && v > 1;
     for (const b of document.querySelectorAll("#stage-ctl .sbws-gu [data-sbwsh]")) b.setAttribute("aria-pressed", String(Number(b.dataset.sbwsh) === v));
     if (v <= 8) setTimeout(() => sync(String(v)), 0); else setTimeout(() => sync(""), 0);
   };
@@ -228,7 +233,14 @@
   document.addEventListener("click", (e) => {
     const b = e.target && e.target.closest && e.target.closest("[data-speed]"); if (!b) return;
     const v = Number(b.dataset.speed) || 1;
-    if (!LV()) { if (KS > 1) setKS(1); return; }
+    if (!LV()) {
+      if (LATE && b.classList.contains("sbws-spd") && v > 1) {   // 📱 a button SmallBall never wired: SmallBall to 1×, the kit plays the rest
+        const one = [...document.querySelectorAll('[data-speed="1"]')].find((x) => x.offsetWidth) || document.querySelector('[data-speed="1"]');
+        if (one && one !== b) one.click();
+        setKS(v, true); return;
+      }
+      if (KS > 1) setKS(1); return;
+    }
     const sm = window.smallball, lv = liveNow();
     if (v > 1 && !grown() && (lv == null || (Number(sm && sm.clock) || 0) >= lv - 4000)) { setKS(1); say("🔴 You're at the live moment"); return; }
     setKS(v);
@@ -239,6 +251,7 @@
     const st = document.createElement("style"); st.id = "sbws-lv-css";
     st.textContent = 'body[data-mode="watch"][data-live="1"] #sc-speed{display:flex!important}' +
       "#stage-ctl .sbws-say{color:#fff;font:600 10px/1.3 var(--f-body,sans-serif);padding:5px 9px;max-width:330px;align-self:center;background:rgba(200,16,46,.85);border-radius:12px}" +
+      "@media (max-width:820px){#stage-ctl:has(.sbws-gu),#stage-ctl:has(.sbws-say){left:6px;right:6px;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}#stage-ctl:has(.sbws-gu) button{min-width:30px;padding:7px 8px}}" +
       "#stage-ctl .sbws-gu{align-items:center}#stage-ctl .sbws-gu .sbws-gl{color:#ffd166;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap}#stage-ctl .sbws-gu button{white-space:nowrap}";
     document.head.appendChild(st);
   };
@@ -250,11 +263,11 @@
       if (!sm || sm.mode !== "watch") { lastClk = -1; return; }
       const clk = Number(sm.clock) || 0;
       if (KS <= 1 || BUSY || sm.gameOver || typeof sm.step !== "function") { lastClk = clk; return; }
-      if (!LV() && !grown()) { setKS(1); lastClk = clk; return; }
+      if (!LV() && !grown() && !OWN) { setKS(1); lastClk = clk; return; }
       const d = lastClk < 0 ? 0 : clk - lastClk;   // how far SmallBall's own clock moved since last frame (0 = paused)
       if (d > 0 && d < 1000) {
         let cap = Infinity;
-        if (!grown()) { const lv = liveNow(); cap = lv == null ? clk : lv - 3000; }
+        if (!grown() && LV()) { const lv = liveNow(); cap = lv == null ? clk : lv - 3000; }
         carry += d * (KS - 1);
         let n = Math.min(Math.floor(carry / STEP), 3000); carry -= n * STEP;
         while (n-- > 0 && !sm.gameOver && (Number(sm.clock) || 0) < cap) sm.step(STEP);
@@ -296,7 +309,7 @@
     const old = document.getElementById("sbws-modal"); if (old) old.remove();
     const ov = document.createElement("div"); ov.id = "sbws-modal";
     ov.innerHTML = '<style>#sbws-modal{position:fixed;inset:0;z-index:2147483600;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;font:500 14px/1.45 system-ui,sans-serif}' +
-      "#sbws-modal .sbws-box{background:#0e1b33;color:#f4ebd9;border:2px solid #ffd166;border-radius:16px;padding:18px 20px;max-width:440px;width:calc(100% - 32px);box-shadow:0 18px 50px rgba(0,0,0,.6)}" +
+      "#sbws-modal .sbws-box{box-sizing:border-box;max-height:calc(100% - 24px);overflow:auto;background:#0e1b33;color:#f4ebd9;border:2px solid #ffd166;border-radius:16px;padding:18px 20px;max-width:440px;width:calc(100% - 32px);box-shadow:0 18px 50px rgba(0,0,0,.6)}" +
       "#sbws-modal h3{margin:0 0 8px;font:700 21px/1.15 system-ui,sans-serif;color:#ffd166}#sbws-modal p{margin:0 0 9px}#sbws-modal .sbws-dog{background:#3a1a08;border:1px solid #f59e0b;border-radius:10px;padding:9px 11px;color:#ffe2b0}" +
       "#sbws-modal .sbws-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#sbws-modal button{font:600 14px system-ui,sans-serif;border-radius:999px;padding:8px 15px;cursor:pointer;border:1px solid #2a3d66;background:transparent;color:#f4ebd9}" +
       "#sbws-modal button.sbws-go{background:#ffd166;color:#1b1300;border-color:#ffd166}#sbws-modal table{border-collapse:collapse;width:100%;margin:6px 0 10px;font:600 13px/1.2 ui-monospace,Menlo,monospace}" +
@@ -305,6 +318,9 @@
       '<div class="sbws-box" role="dialog" aria-modal="true">' + html + "</div>";
     ov.addEventListener("click", (e) => { if (e.target === ov || (e.target.closest && e.target.closest("[data-sbws-x]"))) ov.remove(); });
     document.body.appendChild(ov);
+    // 📱 a zoomed or wide phone page: fit the dark backdrop to what's on screen, so the box is never off to the side
+    const vv = window.visualViewport;
+    if (vv && (Math.abs(vv.width - innerWidth) > 2 || Math.abs(vv.height - innerHeight) > 2 || vv.offsetLeft || vv.offsetTop)) Object.assign(ov.style, { inset: "auto", left: vv.offsetLeft + "px", top: vv.offsetTop + "px", width: vv.width + "px", height: vv.height + "px" });
     return ov;
   };
   const ask = () => {
@@ -368,6 +384,7 @@
     }
   }, true);
   setInterval(() => { try { paintGU(); } catch (_) {} }, 1500);
-  window.addEventListener("load", () => { scan(); setTimeout(() => mo.disconnect(), 15000); });
+  if (LATE) setTimeout(() => { scan(); mo.disconnect(); }, 15000);
+  else window.addEventListener("load", () => { scan(); setTimeout(() => mo.disconnect(), 15000); });
   scan();
 })();

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.282.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.282.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.282.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.282.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.283.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.283.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.283.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.283.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.283.0: ⏩ watch faster on phones and iPads)
+- ⏩ **Watch faster on the go** (Club Kit 1.283.0, phone and iPad editions, Slip: “most folks with no time are on the go”): the game player's speed buttons get 3×, 5× and 8× on phones and iPads too, replays and live games alike. A live game stays LIVE and the speed stops at the live moment. Running low on time? Press 8× five times. Switch: ⚙ → 📺 Game player → ⏩ Watch faster.
 
 ## December 19, 2026 (Club Kit 1.282.0: squad skills and stats windows)
 - 👤 **Skills and stats windows from the squad list** (Club Kit 1.282.0, Slip: “Clicking on players when in skill mode should open up detail window for their skills and then when in stats open stats window”): tap a man (row on computers, card on phones) for his skills window in Skills/All or his stats window in Stats, with club rank, club average/best and a button to SmallBall’s own player view. Skills window is for your own clubs; other clubs keep SmallBall’s view in Skills.
