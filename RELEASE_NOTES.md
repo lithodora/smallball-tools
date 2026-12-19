@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Fit to screen no longer makes the game wiggle** (Club Kit 1.247.2): with ⤢ Fit on, the field and the wings beside it could shrink and grow by a pixel or two several times a second on some window sizes, because the fit followed SmallBall's rounded canvas size. It now uses the player's fixed shape, so the field holds still.
 
 ## December 18, 2026 (Club Kit 1.247.1: ⭐ Pro League HQ without round numbers · Tournament Central 4.16 · 🏠 new home page)
 - 📺 The old About SBSN page is gone: Watch (and any old smallball.club/live/ link) now goes straight to SBSN Live, where you watch, chat and bet Dingers.

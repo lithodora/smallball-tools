@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.247.1
+// @version      1.247.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.247.1";   // filled in by the build
+  const KIT_VERSION = "1.247.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3131,7 +3131,7 @@ const SBX_TABLET = true;
     let want = MOBILE && bonlyOn() && de.classList.contains("sbx-wpg") && !de.classList.contains("sbx-onair"); try { if (localStorage.getItem("sbx-bzoom") === "0") want = false; } catch (_) {}
     if (!want || !sw || !cv) { if (sw && sw.dataset.bz) { sw.style.removeProperty("height"); sw.style.removeProperty("aspect-ratio"); delete sw.dataset.bz; } de.classList.remove("sbx-bzoom"); return; }
     const park = CAST && CAST.meta && CAST.meta.park, [aw, ah] = SKIN_SIZE[park] || [800, 600];
-    const cw = cv.width || 1160, ch = cv.height || 730, k = cw / Math.min(cw, ch * aw / ah);
+    const cw = 1160, ch = 730, k = cw / Math.min(cw, ch * aw / ah);   // the player's shape, not the canvas's rounded pixels (they wobble, see fitStage)
     de.style.setProperty("--sbx-bz", k.toFixed(4)); de.classList.add("sbx-bzoom");
     const W = sw.offsetWidth, h = Math.round(W * ch / cw * k);
     if (W > 50 && sw.dataset.bz !== String(h)) { sw.dataset.bz = String(h); sw.style.setProperty("aspect-ratio", "auto", "important"); sw.style.setProperty("height", h + "px", "important"); }
@@ -3956,6 +3956,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.247.2", d: "Dec 18", items: ["🛠 <b>Fit to screen no longer makes the game wiggle:</b> with ⤢ Fit on, the field (and the wings beside it) could shrink and grow by a pixel or two several times a second on some window sizes. It holds still now."] },
     { v: "1.247.1", d: "Dec 18", k: "fix", items: ["⭐ Pro League HQ drops the round numbers: games are simply listed in order (the To do list, opponent cards, the Table, My season and the Game due bar)."] },
     { v: "1.247.0", d: "Dec 18", items: ["📑 <b>Season page tabs on computers:</b> 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder, the same pill tabs as your club page. The Games page tabs now look the same too, and both pages have ☰ All to see everything at once. Turn either off in ⚙ Settings → 📋 Games, Season & Explorer."], mob: ["📑 <b>☰ All on the Season and Games tabs:</b> one tap shows the whole page at once."] },
     { v: "1.246.0", d: "Dec 18", items: ["⚡ <b>ProLeague games in the Game due bar.</b> Above the Games page tabs, each of your ProLeague clubs now shows its next fixture to start (who, which round, how many it starts and how many are coming at it). ▶ Play as switches to that club and outlines the fixture's own Play on the ⭐ ProLeague tab, and there's a link to the Pro League HQ. The ProLeague tab gets the due count too.", "☀ <b>Morning Round-Up:</b> Your games today now lists your ProLeague fixtures to start as well."] },
@@ -21317,7 +21318,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const st = location.pathname === "/training" ? document.querySelector(".stage-wrap") : null;
     let b = document.getElementById("sbx-fit");
     if (!st || MOBILE || !on("fitscreen") || (isTrainer() && document.documentElement.classList.contains("sbx-focus"))) { b?.remove(); if (st && fitW) { st.style.maxWidth = st.style.marginLeft = st.style.marginRight = ""; fitW = 0; dispatchEvent(new Event("resize")); } return; }
-    const cv = st.querySelector("canvas"), ar = cv && cv.width > 0 && cv.height > 0 ? cv.width / cv.height : 1.589;
+    // the player's own shape (SmallBall's 1160:730), never the canvas's pixel size: SmallBall resizes the canvas to the box,
+    // rounded to whole pixels, so its ratio wobbles with every width and the fit chased it back and forth forever (a field
+    // that jiggled 1-2 px several times a second, Dec 18)
+    const ar = PLAYER_AR;
     const avail = Math.max(240, window.innerHeight - 16), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
     const need = Math.floor(avail * ar), tooTall = full / ar > avail + 4;
     let want = 0;
