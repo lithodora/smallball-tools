@@ -25,6 +25,12 @@ async function addJs(u, depth) {
 }
 for (const u of js) await addJs(u, 0);
 for (const u of [...new Set(css)]) { try { text += "\n" + (await get(u)); } catch (e) { console.log("skip", e.message); } }
+// every rule that names a class, kept short, so the clash check can show what SmallBall does to it
+const rules = {};
+for (const m of text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]{1,300})\{([^{}]{0,600})\}/g)) {
+  const sel = m[1].trim(), decl = m[2].trim().replace(/\s+/g, " "); if (!decl || /^@/.test(sel)) continue;
+  for (const one of sel.split(",")) { const t = one.trim(); for (const c of t.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) { const k = c[1]; (rules[k] ||= []); if (rules[k].length < 6) rules[k].push(t + " { " + decl.slice(0, 220) + " }"); } }
+}
 // selectors only (drop declarations), then pull out .class names and bare tag rules
 const sels = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "\n").split(/\n|,/).map((x) => x.trim()).filter((x) => x && x.length < 300 && !/^@|^\d|%$/.test(x));
 const classes = new Set(), tags = new Set();
@@ -33,9 +39,9 @@ for (const sel of sels) {
   const first = sel.split(/[\s>+~]/)[0];
   if (/^(a|span|div|button|input|select|textarea|table|tr|td|th|ul|ol|li|hr|img|label|h[1-6]|p|small|b|i|svg|details|summary)(:[\w-]+)*$/.test(first) && sel.split(/[\s>+~]+/).length === 1) tags.add(sel);
 }
-const out = { from: BASE, updated: new Date().toISOString(), files: { css: [...new Set(css)].length, js: seen.size }, classes: [...classes].sort(), tags: [...tags].sort() };
+const out = { from: BASE, updated: new Date().toISOString(), files: { css: [...new Set(css)].length, js: seen.size }, classes: [...classes].sort(), tags: [...tags].sort(), rules };
 if (out.classes.length < 20) { console.log("Too few class names found (" + out.classes.length + "): not saving."); process.exit(0); }
 const f = "tools/smallball-classes.json", old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
-if (old && JSON.stringify(old.classes) === JSON.stringify(out.classes) && JSON.stringify(old.tags) === JSON.stringify(out.tags)) { console.log("No change (" + out.classes.length + " classes)."); process.exit(0); }
+if (old && JSON.stringify(old.classes) === JSON.stringify(out.classes) && JSON.stringify(old.tags) === JSON.stringify(out.tags) && JSON.stringify(old.rules) === JSON.stringify(out.rules)) { console.log("No change (" + out.classes.length + " classes)."); process.exit(0); }
 fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
 console.log("Saved " + out.classes.length + " classes, " + out.tags.length + " bare tag rules from " + out.files.css + " stylesheets and " + out.files.js + " scripts.");

@@ -26,7 +26,7 @@ for (const f of files) {
   });
 }
 const all = Object.keys(uses).sort(), fresh = all.filter((k) => !(k in base));
-if (process.argv.includes("--list")) for (const k of all) console.log((k in base ? "  known " : "  NEW   ") + k.padEnd(18) + uses[k].length + "×  " + uses[k].slice(0, 4).join(" ") + (k in base && base[k] ? "  · " + base[k] : ""));
+if (process.argv.includes("--list")) for (const k of all) console.log((k in base ? "  known " : "  NEW   ") + k.padEnd(18) + uses[k].length + "×  " + uses[k].slice(0, 4).join(" ") + (k in base && base[k] ? "  · " + base[k] : "") + (process.argv.includes("--rules") && SB.rules && SB.rules[k] ? "\n         SmallBall: " + SB.rules[k].slice(0, 3).join("\n                    ") : ""));
 if (process.argv.includes("--baseline")) { const b = {}; for (const k of all) b[k] = base[k] || ""; fs.writeFileSync(baseF, JSON.stringify(b, null, 1) + "\n"); console.log("Baseline saved: " + all.length + " names."); process.exit(0); }
 console.log("SmallBall list: " + SB.classes.length + " classes (" + SB.updated.slice(0, 10) + "). Kit names that clash: " + all.length + " (" + (all.length - fresh.length) + " known).");
 if (SB.tags && SB.tags.length) console.log("SmallBall also styles bare tags (" + SB.tags.slice(0, 12).join(", ") + (SB.tags.length > 12 ? " …" : "") + "): kit menus and panels start with a reset (see #sbx-tmenu).");
