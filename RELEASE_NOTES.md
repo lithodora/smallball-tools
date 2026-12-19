@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📊 **Pro League HQ: their players** (Club Kit 1.244.0): each opponent's report now lists every man's season line from Real Stats (hitters and pitchers, plus a team line), under the same ProLeague + BigLeague / ProLeague only / good matches switch, for this season, last season or all time. The whole HQ also got a bolder navy and gold look, with each club's last 10 results as green and red dots.
 
 ## December 18, 2026 (Club Kit 1.243.0: 🔎 Pro League HQ Opponents tab · ⭐ SB Alerts Pro League card, Tournament Central 4.13)
 - 🔎 **Pro League HQ: Opponents tab** (Club Kit 1.243.0): a card for each ProLeague opponent with a full report: you and them side by side, their record against bigger, same-star and smaller clubs, when they usually play, their past seasons, a game log and their lineup. The ProLeague + BigLeague / ProLeague only / good matches switch changes all of it. 🔎 Scout on any game in the To do list jumps to that opponent.

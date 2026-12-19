@@ -26,8 +26,18 @@ const FX = {
 };
 const ST = (lg, ids) => ({ rows: ids.map((id, i) => ({ team_id: id, name: "Club " + id, wins: 5 - i, losses: i, rank: i + 1, star10: 9 - (i % 4), owner_nick: "owner" + id })) });
 const GAMES = (id) => ({ rows: [["pro", 1, 4, 2], ["big", 0, 1, 6], ["big", 1, 7, 1], ["pro", 0, 2, 3], ["exhibition", 1, 9, 0]].map(([kind, good, a, b], i) => ({ game_id: id * 10 + i, kind, good_match: !!good, finished_at: "2026-12-1" + i, home_team_id: id, away_team_id: 999, home_runs: a, away_runs: Math.floor(b), home_name: "X", away_name: "Y" })) });
+// 📊 Real Stats stand-ins (raw.githubusercontent): club 203 has 2 games in Season 486 (so it falls back to 485) and 8 in 485
+const RSF = { 485: [3, 3, 1, 0, 0, 2, 8, 1], 486: [3, 3] };
+const rsHit = (fl) => fl.map((f, i) => [100 + i, 0, 203, 900, 1, "1B", 3, 0, 13, 0, 8, f, i % 2, 4, 2, 1, 0, 1, 1, 1, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+const rsPit = (fl) => fl.map((f, i) => [100 + i, 0, 203, 900, 1, "P", 9, 0, 13, 0, 8, f, i % 2, 3, 0, 0, 0, 0, 0, 2, 0, 1, 2, 0, 0, 9, 6, 3, 2, 8, 1]);
+const RS = (n, file) => { const fl = RSF[n === "all" ? 485 : n]; let m;
+  if (file === "index.json") return { seasons: [{ n: 486 }, { n: 485 }], all: { n: "all" } };
+  if (file === "clubs/11.json") return { c: { 203: { n: "Cuban Missiles", g: fl.map((f, i) => [100 + i, 0, 900, 1, 5, 3, f]), roster: [5001, 5002, 5003] } } };
+  if ((m = file.match(/^players\/(\d+)\.json$/))) { const k = +m[1]; return { p: k === 5001 % 128 ? { 5001: { n: "Big Bat", gl: rsHit(fl) } } : k === 5002 % 128 ? { 5002: { n: "Ace Arm", gl: rsPit(fl) } } : k === 5003 % 128 ? { 5003: { n: "Bench Guy", gl: rsHit(fl.slice(0, 1)) } } : {} }; }
+  return null; };
 await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url());
+  if (u.host === "raw.githubusercontent.com") { const m = u.pathname.match(/\/docs\/realstats\/(?:(\d+|all)\/)?(.+)$/); const d = m && (m[2] === "index.json" ? RS(0, "index.json") : RS(m[1], m[2])); return d ? r.fulfill({ contentType: "application/json", body: JSON.stringify(d) }) : r.fulfill({ status: 404, body: "" }); }
   if (u.host !== "play.smallball.com") return r.abort();
   const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
   let m;
@@ -35,7 +45,7 @@ await ctx.route("**/*", async (r) => {
   if (u.pathname === "/season/standings") return j(u.searchParams.get("league") === "7" ? ST(7, [205, 101, 203, 201, 202, 204, 206]) : ST(8, [301, 103, 302]));
   if (u.pathname === "/games/all") return j(GAMES(+u.searchParams.get("club")));
   if ((m = u.pathname.match(/^\/teams\/(\d+)\/profile$/))) return j({ name: "Club " + m[1], owner_nick: "owner" + m[1], star10: 8, home_park: "Centennial Field", history: [{ league_name: "Junior", rank: 4, wins: 20, losses: 9, moved: "in" }, { rank: 120, wins: 30, losses: 12 }],
-    roster: [{ slot: 0, name: "Ace Arm", position: "P", overall: 8, career: { innings_pitched: 90, earned_runs: 30 } }, { slot: 1, name: "Big Bat", position: "1B", overall: 9, career: { at_bats: 300, hits: 99, home_runs: 20, rbi: 70 } }], batting_order: [1, 0], field_pos: [0, 1] });
+    roster: [{ slot: 0, player_id: 5002, name: "Ace Arm", position: "P", overall: 8, career: { innings_pitched: 90, earned_runs: 30 } }, { slot: 1, player_id: 5001, name: "Big Bat", position: "1B", overall: 9, career: { at_bats: 300, hits: 99, home_runs: 20, rbi: 70 } }], batting_order: [1, 0], field_pos: [0, 1] });
   if (/^\/(teams|games|season)\//.test(u.pathname)) return j({});
   return r.fulfill({ contentType: "text/html", body: PAGE });
 });
@@ -79,10 +89,21 @@ o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep
 ok(o && o.tape.length === 9 && o.tape.some((t) => /Record.*2–2/.test(t)), "tale of the tape: 9 lines, record under the switch", o && o.tape);
 ok(o && /usually plays/.test(o.txt) && /Junior #4/.test(o.txt) && /came up/.test(o.txt), "when they play + their seasons", o && o.txt.slice(0, 400));
 ok(o && o.log === 4 && o.lineup === 2 && !o.l10, "game log (4, no exhibition), lineup from PL Scout, no doubled last-10", o && [o.log, o.lineup, o.l10]);
+// 📊 Their players (Real Stats)
+await p.waitForTimeout(1500);
+let pl = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); if (!r) return null; const sec = [...r.querySelectorAll(".pq-sec")].find((x) => /Their players/.test(x.textContent)); return sec && { txt: sec.textContent, on: (sec.querySelector("[data-pqrs].on") || {}).dataset?.pqrs, rows: [...sec.querySelectorAll(".pq-pt tbody tr")].map((t) => t.textContent), few: sec.querySelectorAll("tr.few").length }; });
+ok(pl && pl.on === "prev" && /Only 2 games/.test(pl.txt), "players: falls back to last season when this one has few games", pl && [pl.on, pl.txt.slice(0, 200)]);
+ok(pl && pl.rows.some((t) => /^Big Bat735\.500/.test(t)) && pl.rows.some((t) => /^Ace Arm74–363/.test(t)) && pl.few >= 1 && pl.rows.some((t) => /^Bench Guy gone/.test(t)) && !pl.rows.some((t) => /^Big Bat gone/.test(t)), "players: hitter and pitcher lines under PL + BigLeague (no exhibition)", pl && pl.rows);
+await p.evaluate(() => document.querySelector('[data-pqrs="cur"]').click()); await p.waitForTimeout(1500);
+pl = await p.evaluate(() => { const sec = [...document.querySelectorAll(".pq-oc.op .pq-sec")].find((x) => /Their players/.test(x.textContent)); return sec && { on: (sec.querySelector("[data-pqrs].on") || {}).dataset?.pqrs, rows: [...sec.querySelectorAll(".pq-pt tbody tr")].map((t) => t.textContent) }; });
+ok(pl && pl.on === "cur" && pl.rows.some((t) => /^Big Bat210\.500/.test(t)), "players: This season picks Season 486", pl);
+await p.evaluate(() => document.querySelector('[data-pqrs="prev"]').click()); await p.waitForTimeout(1200);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-opp.png"), fullPage: true });
 await p.evaluate(() => document.querySelector('[data-pqs="pl"]').click()); await p.waitForTimeout(400);
 o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); return r && { log: r.querySelectorAll(".pq-log a").length }; });
 ok(o && o.log === 2, "ProLeague only: the game log narrows", o);
+o = await p.evaluate(() => [...document.querySelectorAll(".pq-oc.op .pq-pt tbody tr")].map((t) => t.textContent));
+ok(o.some((t) => /^Big Bat315/.test(t)), "players: ProLeague only narrows the lines (3 games)", o);
 await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-pqsc="101|204"]').click()); await p.waitForTimeout(600);
 o = await p.evaluate(() => ({ tab: (document.querySelector("[data-pqt].on") || {}).dataset?.pqt, open: document.querySelector(".pq-oc.op")?.id }));
