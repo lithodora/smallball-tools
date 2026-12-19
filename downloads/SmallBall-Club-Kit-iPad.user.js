@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.273.0
+// @version      1.273.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.273.0";   // filled in by the build
+  const KIT_VERSION = "1.273.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4037,6 +4037,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.273.1", d: "Dec 19", k: "fix", mob: [], items: ["⏳ Running low on time? Many responsibilities? Press 8× five times on the game player."] },
     { v: "1.273.0", d: "Dec 19", mob: [], items: ["⏩ <b>Speeds are back on live games:</b> 2×, 3×, 4×, 5× and 8× work on a live game again, and the game stays LIVE (no more turning into a replay). Opened from the start or from your spot, it speeds you up until you reach the live moment, then drops to 1× and stays live."] },
     { v: "1.272.0", d: "Dec 19", k: "small", items: ["📶 <b>Star levels (test):</b> a new switch in ⚙ → 🖼️ Logos & badges splits each star rating in three: 7− (61–63 stars), 7 (64–67) and 7+ (68–70). Turn it on to see the level on your club cards, the Master Team List, any club's page and the star lists. Off to start."] },
     { v: "1.271.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: a hidden test mode for trying new phone trainer ideas before they come to everyone. Nothing changes for you."] },
