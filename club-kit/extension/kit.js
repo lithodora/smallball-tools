@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.4";   // filled in by the build
+  const KIT_VERSION = "1.267.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3738,6 +3738,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.267.0", d: "Dec 19", k: "small", mob: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training. 📌 Pinned men in the rest area stay put when you use the magnet again."], items: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field to remind you the run won't train Running.", "📌 <b>Fix:</b> pinned men in the rest area stay put when you use the magnet again (SmallBall's magnet now pulls the rest area too)."] },
     { v: "1.266.4", d: "Dec 19", k: "small", items: ["🔭 Phones: the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere."] },
     { v: "1.266.3", d: "Dec 19", k: "small", items: ["👆 Phones: the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no)."] },
     { v: "1.266.2", d: "Dec 19", items: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."],

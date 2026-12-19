@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.267.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.267.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.267.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.267.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.267.0: ⛔ see what isn't training)
+- ⛔ **See what isn't training** (Club Kit 1.267.0, Slip's ask): when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field (never on it) to remind you that run won't train Running.
+- 📌 **Fix: pins vs the magnet** (Club Kit 1.267.0): SmallBall's magnet now pulls the rest area too, so pinned men resting there could get pulled onto the field. Pinned men are now left out of the magnet entirely, rest area included.
 
 ## December 19, 2026 (Club Kit 1.266.4: 🔭 zoom zones match the Send bar)
 - 🔭 **Matching icons** (Club Kit 1.266.4, Slip's ask): on phones, the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere: ⚾ Pitch, 🧤 Catch, 💪 Throw, 🏃 Run, 🎯 Bat Skill, 💥 Power, 🤝 Contact.
