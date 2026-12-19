@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.240.3
+// @version      1.241.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.240.3";   // filled in by the build
+  const KIT_VERSION = "1.241.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -393,7 +393,7 @@ const SBX_MOBILE = true;
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
-    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
+    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
@@ -406,7 +406,7 @@ const SBX_MOBILE = true;
   const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["teamtabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -3749,7 +3749,7 @@ const SBX_MOBILE = true;
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
-    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
+    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
@@ -3955,6 +3955,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.241.0", d: "Dec 18", k: "big", items: ["🗂️ <b>Team page tabs on computers:</b> your club page now has a row of tabs under the header: <b>🧢 Squad &amp; Lineup</b> (the 🧩 Lineup Builder sits right under the squad, no more scrolling past your games), <b>📈 Games &amp; Trends</b>, <b>🏟 Stadiums</b>, <b>🎒 Inventory &amp; Tickets</b> (with a link to every ticket on every club), <b>🏅 Achievements</b> and <b>🔋 Passive</b>. <b>☰ All</b> shows the whole page the old way, and ⚙ Settings → 🏠 Club page → 🗂️ Team page tabs turns them off."], mob: ["🗂️ <b>Team page tabs, tidied:</b> 🧢 Squad now holds the lineup too (the 🧩 Lineup Builder sits right under the squad), Games shows your trends, Items has a link to every ticket on every club, and ☰ All shows the whole page at once. The 🧩 Lineup button in the team bar opens it."] },
     { v: "1.240.3", d: "Dec 18", k: "fix", items: ["🔤 <b>Easier-to-read skill boxes in every lineup:</b> the THR / GLV / RUN and CON / SKL / POW / SPD labels are bigger and darker, and Bat Skill is now SKL (was BAT), the same name SmallBall uses."] },
     { v: "1.240.2", d: "Dec 18", k: "fix", items: ["🌙 <b>2005 Night: chat is easy to read again.</b> The ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night; they\u2019re dark bubbles with light text now. The 2005 wings\u2019 other light spots (chips, cards, your highlighted row) go dark at night too."] },
     { v: "1.240.1", d: "Dec 18", k: "small", items: ["🪑 <b>Bench bats in the Lineup Builder:</b> each bench card in the dugout now shows CON / BAT / POW right under THR / GLV / RUN, so you can weigh a bench man\u2019s bat without leaving the lineup screen. Same in the Deluxe Trainer\u2019s 🧩 Lineup."] },
@@ -5421,6 +5422,7 @@ const SBX_MOBILE = true;
       const lu = document.getElementById("t-lineup"), onIt = location.hash === want;
       const tgt = onIt && (document.getElementById("sbx-build") || lu);
       if (tgt) {
+        tsecShow("squad");
         // The page keeps filling in for a moment after it opens, so aim again until the editor stays near the top.
         const aim = (k) => { const t = document.getElementById("sbx-build") || document.getElementById("t-lineup"); if (!t) return; const y = t.getBoundingClientRect().top; if (Math.abs(y - 70) > 40) window.scrollBy(0, y - 70); if (k < 6) setTimeout(() => aim(k + 1), 400); else { t.style.transition = "box-shadow .4s"; t.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => { t.style.boxShadow = ""; }, 1600); } };
         aim(0); return;
@@ -5445,7 +5447,7 @@ const SBX_MOBILE = true;
     e.preventDefault(); e.stopPropagation();
     let v = ""; try { v = localStorage.getItem("sbx-squad-view") || ""; } catch (_) {}
     try { if (v === "recap") localStorage.setItem("sbx-squad-view", localStorage.getItem("sbx-squad-prev") || "skills"); else { localStorage.setItem("sbx-squad-prev", v || "skills"); localStorage.setItem("sbx-squad-view", "recap"); } } catch (_) {}
-    const t = document.querySelector("main table.squad"); if (t) { squadView(t); (document.getElementById("sbx-recap") || t).scrollIntoView({ behavior: "smooth", block: "start" }); }
+    const t = document.querySelector("main table.squad"); if (t) { tsecShow("squad"); squadView(t); (document.getElementById("sbx-recap") || t).scrollIntoView({ behavior: "smooth", block: "start" }); }
     atRedraw();
   }, true);
   // 🧩 Moving men around in the trainer changes the club's real lineup. When you open the trainer, the kit notes
@@ -20371,7 +20373,22 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (you.dataset.h !== yh) { you.dataset.h = yh; you.innerHTML = yh; }
   }
   try { localStorage.removeItem("sbx-tsec"); } catch (_) {} // old team-tab memory, no longer read
-  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
+  // 🗂️ Team page tabs (Dec 18): every device, one list. [key, computer/iPad name, phone name]. Lineup shares the Squad tab, so the
+  // 🧩 Lineup Builder sits right under the squad (nothing is moved: the other tabs' sections are hidden). "pl" is the ⭐ Pro League
+  // tab: it shows only when a block tagged data-sbxsec="pl" is on the page (Pro League HQ adds it). "all" = the whole page, the old way.
+  const TSECS = [["squad", "🧢 Squad & Lineup", "🧢 Squad"], ["games", "📈 Games & Trends", "📈 Games"], ["pl", "⭐ Pro League", "⭐ PL"], ["parks", "🏟 Stadiums", "🏟 Parks"], ["inv", "🎒 Inventory & Tickets", "🎒 Items"], ["ach", "🏅 Achievements", "🏅 Medals"], ["set", "🔋 Passive", "🔋 Passive"], ["all", "☰ All", "☰ All"]];
+  const tsecShow = (k) => { const c = document.documentElement.getAttribute("data-sbx-tsec"); if (c && c !== k && c !== "all") tsecSet(k); };   // open the tab a jump link needs
+  function tsecCss() {
+    if (document.getElementById("sbx-tsec-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-tsec-css";
+    st.textContent = "#sbx-tsec{position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;margin:4px 0 6px;background:var(--bg,#0b1220)}#sbx-tsec::-webkit-scrollbar{display:none}"
+      + "#sbx-tsec button{flex:none;border:1px solid var(--line,#334155);background:var(--panel,#111a2e);color:var(--ink,#e5e7eb);border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;white-space:nowrap}"
+      + "#sbx-tsec button.on{background:var(--blue-dark,#2563eb);border-color:var(--blue,#60a5fa);color:#fff}#sbx-tsec.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}"
+      + "html:not(.sbx-m):not(.sbx-t) #sbx-tsec{top:0!important;z-index:30!important;padding:8px 4px!important;margin:6px 0 10px!important;box-shadow:0 4px 10px rgba(0,0,0,.18)}html:not(.sbx-m):not(.sbx-t) #sbx-tsec button{font-size:14px;padding:9px 15px}"
+      + "#sbx-tixall{display:inline-block;margin:2px 0 10px}"
+      + ["squad", "games", "pl", "parks", "inv", "ach", "set"].map((k) => 'html[data-sbx-tsec="' + k + '"] main > [data-sbxsec]:not([data-sbxsec="' + k + '"]){display:none!important}').join("");
+    document.head.appendChild(st);
+  }
   // Every time you open a team page it starts on 🧢 Squad; a tab you pick holds while you stay on that page.
   const TSEC = { page: "", k: "squad" };
   const tsecGet = () => { const pg = location.hash.split("?")[0]; if (TSEC.page !== pg) { TSEC.page = pg; TSEC.k = "squad"; } return TSEC.k; };
@@ -20380,20 +20397,21 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const tsecMore = (bar) => { const m = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4; if (bar.classList.contains("more") !== m) bar.classList.toggle("more", m); };
   function teamSections() {
     const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
-    if (!(MOBILE || TABLET) || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); return; }
-    document.documentElement.classList.add("sbx-tsec-on");
-    const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "lineup" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
+    if (!(MOBILE || TABLET || on("teamtabs")) || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); document.getElementById("sbx-tixall")?.remove(); return; }
+    document.documentElement.classList.add("sbx-tsec-on"); tsecCss();
+    const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "squad" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
     let cur = "", have = new Set();
     [...main.children].forEach((c) => {
       if (c.id === "sbx-tsec" || c.id === "sbx-tstat" || c === head || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
       if (c.id === "sbx-notes") { if (c.dataset.sbxsec !== "squad") c.dataset.sbxsec = "squad"; have.add("squad"); return; }   // 📝 Team notes sit above the squad: Squad tab only
+      if (c.dataset.sbxsec === "pl") { have.add("pl"); return; }   // ⭐ Pro League HQ's block tags itself
       if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
       if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
     });
     // 📊 Your club's quick-card goodies (tier, Junior outlook, Passive, TP and when it's full, train times, good matches,
     // today, streak and form) right in the team header card, so the page opens with them.
     document.getElementById("sbx-tstat")?.remove();
-    const tid = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], srcCard = tid && ownIds().has(tid) ? document.querySelector('#sbx-dash .card[data-club="' + tid + '"]') : null;
+    const tid = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], srcCard = (MOBILE || TABLET) && tid && ownIds().has(tid) ? document.querySelector('#sbx-dash .card[data-club="' + tid + '"]') : null;
     let hi = document.getElementById("sbx-thinfo");
     if (srcCard) {
       if (!hi || hi.parentNode !== head) { hi?.remove(); hi = document.createElement("div"); hi.id = "sbx-thinfo"; head.appendChild(hi); }
@@ -20409,14 +20427,22 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       }
     } else hi?.remove();
     let bar = document.getElementById("sbx-tsec");
-    if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
+    // the tabs sit just above the first tabbed part (📝 notes or The squad): the header, Hill banner, scouting report and Challenge as row stay above them on every tab
+    const spot = [...main.children].find((c) => c.id !== "sbx-tsec" && c.dataset && c.dataset.sbxsec), put = (b) => spot ? spot.insertAdjacentElement("beforebegin", b) : head.insertAdjacentElement("afterend", b);
+    if (bar && bar.parentNode === main && (spot ? bar.nextElementSibling !== spot : bar.previousElementSibling !== head)) put(bar);
+    if (!bar || bar.parentNode !== main) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; put(bar);
       bar.addEventListener("scroll", () => tsecMore(bar), { passive: true });
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
-    let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
-    const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
+    let k = tsecGet(); if (k !== "all" && !have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
+    const html = TSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l, s]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + (MOBILE ? s : l) + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
     tsecMore(bar);
     if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
+    // 🎟 Inventory & Tickets tab: a shortcut to every ticket on every club you own
+    const ih = [...main.children].find((c) => c.tagName === "H2" && c.dataset.sbxsec === "inv");
+    let ta = document.getElementById("sbx-tixall");
+    if (!ih || !on("tixinv") || !tid || !ownIds().has(tid)) ta?.remove();
+    else if (!ta || ta.previousElementSibling !== ih) { ta?.remove(); ta = document.createElement("a"); ta.id = "sbx-tixall"; ta.className = "sbx-k-link"; ta.href = "#/tickets"; ta.dataset.sbxsec = "inv"; ta.textContent = "🎟 All my tickets, every club ›"; ih.insertAdjacentElement("afterend", ta); }
     // 🔋 Passive tab: what Passive Training is doing for this club right now, above SmallBall's own switch
     const sh = [...main.children].find((c) => c.tagName === "H2" && c.dataset.sbxsec === "set"), m2 = /^#\/team\/(\d+)/.exec(location.hash), P = m2 && PROF[m2[1]];
     let pr = document.getElementById("sbx-pasrep");
@@ -20466,7 +20492,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         if (k === "club" && (TABLET || isTrainer())) { e.preventDefault(); tclubs(); return; }   // phones on the trainer too: the 🧢 Clubs panel is empty there
         if (k === "club") { e.preventDefault(); const d = document.getElementById("sbx-mdock"); if (d) { const o = !d.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} d.classList.toggle("open", o); } else tbarGoTeam(t, () => {}); bar.dataset.k = ""; mountTbar(); }
         else if (k === "play") { e.preventDefault(); goPlay(t); }
-        else if (k === "lineup") { e.preventDefault(); tsecSet("lineup"); tbarGoTeam(t, () => { tsecSet("lineup"); const x = document.getElementById("sbx-tsec") || document.getElementById("t-lineup"); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 4, behavior: "smooth" }); }); }
+        else if (k === "lineup") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const x = document.getElementById("sbx-build") || document.getElementById("t-lineup") || document.getElementById("sbx-tsec"), off = ["sbx-tbar", "sbx-tsec"].reduce((a, id) => a + ((document.getElementById(id) || {}).offsetHeight || 0), 0) + ((document.querySelector("header.top") || {}).offsetHeight || 0); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 4 - off, behavior: "smooth" }); }); }
         else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
       });
     }
@@ -20864,6 +20890,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
+      if (!MOBILE && !TABLET) safe(teamSections);   // 🗂️ team page tabs on computers
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
       if (on("hillcard")) safe(mountHillBar);
