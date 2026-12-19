@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 **SmallBall.club menus** (website only, Slip: “Community channel should show up under watch and community drop downs”): Watch now lists 📺 Community Channel and Community lists 📺 Community Watch-a-Long, both opening play.smallball.com/#/sbsn.
 
 ## December 19, 2026 (Club Kit 1.283.1: full names in chat)
 - 👤 **Names with spaces show in full** (Club Kit 1.283.1, Slip: “A users name with a space in it got cut off. His name is the game”): Community Channel chat and 👀 who’s watching no longer cut handles like “The Game” to “The”; only a real first + last name is shortened.

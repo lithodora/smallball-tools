@@ -59,6 +59,7 @@
         ['➕', [['Submit a league or tournament', 'featured/submit/']]]] },
     'live/': { label: 'Watch', groups: [
       ['SBSN', [
+        ['📺', 'Community Channel', 'Watch one game together with every kit user, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
@@ -84,6 +85,7 @@
         ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
         ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]],
       ['Talk', [
+        ['📺', 'Community Watch-a-Long', 'Watch a game together with everyone, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
         ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
         ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
