@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗂️ **Team page tabs on computers** (Club Kit 1.241.0): your club page has tabs under the header: 🧢 Squad & Lineup (the Lineup Builder sits right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements and 🔋 Passive, plus ☰ All for the whole page the old way. Phones and iPads get the same tabs (Squad now holds the lineup). Turn them off in ⚙ Settings → 🏠 Club page.
 
 ## December 18, 2026 (Club Kit 1.240.3: 🔤 easier-to-read lineup skill boxes · Tournament Central 4.12)
 - 🔤 **Easier-to-read skill boxes** (Club Kit 1.240.3): in the Lineup Builder and the Deluxe Trainer lineup, the skill letters are bigger and darker, and Bat Skill shows as SKL instead of BAT.
