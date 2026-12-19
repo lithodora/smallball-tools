@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.260.0
+// @version      1.261.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.260.0";   // filled in by the build
+  const KIT_VERSION = "1.261.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -417,13 +417,13 @@ const SBX_TABLET = true;
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dtzones", "🔭 Zoom zones in the Deluxe Trainer on phones: a zone bar under the field zooms in on one part of the field (Rest, Throwing lane, Skill cage, Cages & Gun, Diamond, Pen & Circle), each with its own scoreboard. Swipe the bar or swipe the field with two fingers to slide to the next zone; double-tap the field to zoom in there or back out"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["tpalert", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["tpalert", "dtzones", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3793,7 +3793,7 @@ const SBX_TABLET = true;
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
+    ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "dtzones", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
@@ -4031,6 +4031,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.261.0", d: "Dec 19", k: "big", items: ["🔭 <b>Zoom zones in the Deluxe Trainer (phones):</b> a zone bar sits under the field. Tap a zone (🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond, ⚾ Pen & Circle) and the field zooms in on it, scoreboard and all. Swipe the bar, or swipe the field with two fingers, to slide to the next zone. Double-tap the field to zoom in on that spot, and double-tap again to zoom back out. Under the bar, each station's latest result shows, with that man's best and average when you're zoomed in. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.260.0", d: "Dec 19", k: "small", items: ["🔋 <b>TP filling alerts, set from the trainer:</b> ⚙ → 🔔 TP alerts now has a 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It is the same setting as in SB Alerts, so you only ever get it once, and tapping the alert now opens that club's trainer. Needs your SB Alerts sign-in (the row links to it)."] },
     { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
       mob: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."] },
@@ -5596,7 +5597,7 @@ const SBX_TABLET = true;
   }
   // The heads-up box goes where the field isn't: above it, beside it, or under it.
   function tpaPlace(el) {
-    const f = (document.querySelector("#dt canvas") || document.getElementById("stage") || {}).getBoundingClientRect?.();
+    const f = (document.getElementById("sbx-dtz") || document.querySelector("#dt canvas") || document.getElementById("stage") || {}).getBoundingClientRect?.();
     const vw = innerWidth, vh = innerHeight, w = Math.min(340, vw - 16), h = el.offsetHeight || 64;
     let x = vw - w - 12, y = 58;
     if (f && f.width) {
@@ -5770,7 +5771,7 @@ const SBX_TABLET = true;
   const dtTopVis = () => { const t = document.querySelector("#dt .dt-top"); return t && t.getClientRects().length ? t : null; };
   const dtFlow = () => { const p = document.getElementById("dt-pcard"); return !!(p && p.getClientRects().length); };
   function dtPh() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let ph = document.getElementById("sbx-dtph");
-    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } if (st.nextElementSibling !== ph) st.insertAdjacentElement("afterend", ph); return ph; }
+    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } const a = document.getElementById("sbx-dtzst") || document.getElementById("sbx-dtzbar") || (st.parentElement && st.parentElement.id === "sbx-dtz" ? st.parentElement : st); if (a.nextElementSibling !== ph) a.insertAdjacentElement("afterend", ph); return ph; }
   function dtRow() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let r = document.getElementById("sbx-dtrow");
     if (!r) { r = document.createElement("div"); r.id = "sbx-dtrow"; }
     if (dtFlow()) { const ph = dtPh(); if (ph && ph.firstElementChild !== r) ph.prepend(r); } else if (st.previousElementSibling !== r) st.insertAdjacentElement("beforebegin", r);
@@ -6220,7 +6221,136 @@ const SBX_TABLET = true;
   function dtTab(k) {
     if (k === "pw") { const i = dtInfo(); if (i && i.team) cbOpen(Number(i.team), "plan"); return; } if (k === "lu") { dtLu(); return; } if (document.getElementById("sbx-dtlu")) dtLu(false); if (DTU.board && (DTU.tab === k || (k === "loss" && DTU.tab === "fact"))) DTU.board = false; else { DTU.board = true; DTU.tab = k; } const B = document.getElementById("sbx-dtboard"); if (B) B.dataset.sig = ""; dtBoard(true); dtBar(); dtFtMark(); }
   function dtFtMark() { const F = document.getElementById("sbx-dtft"); if (F) F.querySelectorAll("[data-dtft]").forEach((b) => { const p = String(b.dataset.dtft === "lu" ? !!document.getElementById("sbx-dtlu") : DTU.board && (DTU.tab === b.dataset.dtft || (b.dataset.dtft === "loss" && DTU.tab === "fact"))); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); }
+  // 🔭 Pocket Trainer zoom zones (phones, Deluxe Trainer; Slip, Dec 19: "zoom able zones for each station and swiping
+  // from each zone to next … Or tap in and out zoom … DT is small on a mobile screen"). The DT stage is made wider inside
+  // a clipping box and slid to a zone: DT redraws its canvas sharp at the new size and maps taps through the canvas's own
+  // on-screen box, so picks still land on the right man. Zones are in DT's 1024×768 field and each frames its station's
+  // scoreboard (Slip: "make sure the throwing stats show up from the scoreboard"). Nothing is drawn over the field.
+  const DTZ_Z = [["all", "🔭", "All", 0, 0, 1], ["rest", "🛋", "Rest", 0, 126, 2], ["lane", "🎯", "Throwing lane", 172, 126, 2], ["skill", "🏏", "Skill cage", 512, 126, 2],
+    ["cages", "💥", "Cages & Gun", 512, 384, 2], ["dia", "🏟", "Diamond", 256, 300, 2], ["pen", "⚾", "Pen & Circle", 0, 384, 2]];
+  const DTZ = { z: "all", fx: 0, fy: 0, sig: "", bsig: "", tap: null, two: null, sw: 0 };
+  function dtzWant() { return MOBILE && on("dtzones") && !atOff("dt") && !!document.querySelector("#dt .dt-stage") && dtFlow(); }
+  function dtzOff() {
+    const w = document.getElementById("sbx-dtz"), st = w && w.querySelector(".dt-stage");
+    if (st) { w.parentElement.insertBefore(st, w); ["width", "maxWidth", "flex", "transform", "transformOrigin", "transition"].forEach((k) => (st.style[k] = "")); }
+    if (w) w.remove(); document.getElementById("sbx-dtzbar")?.remove(); document.getElementById("sbx-dtzst")?.remove(); DTZ.sig = DTZ.bsig = "";
+  }
+  function dtzCss() {
+    if (document.getElementById("sbx-dtz-css")) return;
+    const c = document.createElement("style"); c.id = "sbx-dtz-css";
+    c.textContent = `#sbx-dtz{position:relative;overflow:hidden;width:100%;touch-action:none}#sbx-dtz>.dt-stage{transform-origin:0 0}
+#sbx-dtzbar{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:6px 6px;background:#0b1220;border-bottom:1px solid #1f2a44;font:600 14px/1.2 system-ui,-apple-system,sans-serif;color:#e5e7eb;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#sbx-dtzbar *{box-sizing:border-box;font:inherit;color:inherit;margin:0}
+#sbx-dtzbar button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 10px;border-radius:999px;background:#1f2a44;white-space:nowrap;font:600 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-dtzbar .sbx-dtz-a{min-width:36px;padding:0;font-size:22px;background:transparent}
+#sbx-dtzbar .sbx-dtz-on{background:#facc15;color:#111}
+#sbx-dtzbar .sbx-dtz-zs{display:flex;gap:6px;overflow:hidden;flex:1;min-width:0;scroll-behavior:smooth}
+#sbx-dtzst{all:initial;box-sizing:border-box;display:block;width:100%;padding:4px 10px 6px;background:#0b1220;border-bottom:1px solid #1f2a44;font:500 13px/1.35 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-dtzst .sbx-dtz-sr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
+#sbx-dtzst .sbx-dtz-g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#sbx-dtzst .sbx-dtz-g .sbx-dtz-sr{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}#sbx-dtzst .sbx-dtz-g span{overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtzst b{font-weight:800;color:#facc15}#sbx-dtzst em{font-style:normal;font-weight:800;color:#fff}#sbx-dtzst .sbx-dtz-mu{color:#94a3b8}`;
+    document.head.appendChild(c);
+  }
+  function dtzSync() {
+    if (!dtzWant()) { if (document.getElementById("sbx-dtz")) dtzOff(); return; }
+    const st = document.querySelector("#dt .dt-stage"); let w = document.getElementById("sbx-dtz");
+    if (!w || st.parentElement !== w) { dtzOff(); w = document.createElement("div"); w.id = "sbx-dtz"; st.parentElement.insertBefore(w, st); w.appendChild(st); dtzField(w); }
+    let bar = document.getElementById("sbx-dtzbar");
+    if (!bar) { bar = document.createElement("div"); bar.id = "sbx-dtzbar"; bar.addEventListener("click", dtzClick); dtzBarSwipe(bar); }
+    if (w.nextElementSibling !== bar) w.insertAdjacentElement("afterend", bar);
+    dtzCss(); dtzApply(false);
+  }
+  function dtzCur() { return DTZ_Z.find((z) => z[0] === DTZ.z) || null; }
+  function dtzApply(anim) {
+    const w = document.getElementById("sbx-dtz"), st = w && w.querySelector(".dt-stage"); if (!st) return;
+    const W = w.clientWidth || st.offsetWidth; if (!W) return;
+    const z = dtzCur(), k = z ? z[5] : 2, mx = 1024 - 1024 / k, my = 768 - 768 / k;
+    const x = Math.max(0, Math.min(mx, z ? z[3] : DTZ.fx)), y = Math.max(0, Math.min(my, z ? z[4] : DTZ.fy)), s = (W * k) / 1024;
+    const sig = [W, k, x, y].join(",");
+    if (sig !== DTZ.sig) {
+      const kChange = !DTZ.sig || DTZ.sig.split(",")[1] !== String(k);
+      w.style.height = Math.round((W * 768) / 1024) + "px";
+      st.style.transition = anim && !kChange ? "transform .28s ease" : "none";
+      st.style.maxWidth = "none"; st.style.flex = "none"; st.style.width = (k === 1 ? "" : W * k + "px");
+      st.style.transform = k === 1 ? "" : "translate(" + (-x * s).toFixed(1) + "px," + (-y * s).toFixed(1) + "px)";
+      DTZ.sig = sig; document.documentElement.classList.toggle("sbx-dtz-in", k > 1);
+    }
+    const bar = document.getElementById("sbx-dtzbar"); if (!bar) return;
+    if (DTZ.bsig !== DTZ.z) {
+      DTZ.bsig = DTZ.z;
+      bar.innerHTML = '<button type="button" class="sbx-dtz-a" data-sbxz-step="-1" aria-label="Previous zone">‹</button><div class="sbx-dtz-zs">' +
+        DTZ_Z.slice(1).map(([id, ic, nm]) => '<button type="button" data-sbxz="' + id + '"' + (id === DTZ.z ? ' class="sbx-dtz-on"' : "") + ' title="' + nm + '">' + ic + (id === DTZ.z ? " " + nm : "") + "</button>").join("") +
+        '</div><button type="button" class="sbx-dtz-a" data-sbxz-step="1" aria-label="Next zone">›</button>' +
+        '<button type="button" data-sbxz="' + (DTZ.z === "all" ? "rest" : "all") + '"' + (DTZ.z === "all" ? ' class="sbx-dtz-on"' : "") + ">" + (DTZ.z === "all" ? "🔍 Zoom" : "🔭 All") + "</button>";
+      const zs = bar.querySelector(".sbx-dtz-zs"), on1 = zs && zs.querySelector(".sbx-dtz-on");
+      if (zs) zs.scrollLeft = on1 ? Math.max(0, on1.offsetLeft - zs.offsetLeft - (zs.clientWidth - on1.offsetWidth) / 2) : 0;
+    }
+    dtzStats();
+  }
+  // Our own numbers for the zone's station(s) (Slip: "If you need to put our own numbers for throwing on zoom mode that's
+  // good too"): the latest result there, whose it was, and that man's best and average this session (the bridge's station stats).
+  const DTZ_ST = { lane: [["lane", "🎯 Lane"]], skill: [["skill", "🏏 Skill cage"]], cages: [["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"]], pen: [["pen", "⚾ Pen"]], rest: [["track", "🏃 Track"]], dia: [["track", "🏃 Track"]] };
+  const DTZ_ALL = [["pen", "⚾ Pen"], ["lane", "🎯 Lane"], ["skill", "🏏 Skill"], ["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"], ["track", "🏃 Track"]];
+  function dtzStats() {
+    const bar = document.getElementById("sbx-dtzbar"); if (!bar) return;
+    let row = document.getElementById("sbx-dtzst"); const all = DTZ.z === "all", S = all ? DTZ_ALL : DTZ_ST[DTZ.z];
+    if (!S) { row?.remove(); return; }
+    if (!row) { row = document.createElement("div"); row.id = "sbx-dtzst"; }
+    if (bar.nextElementSibling !== row) bar.insertAdjacentElement("afterend", row);
+    const men = ((typeof dtMen === "function" && dtMen()) || {}).men || [], f = (v) => (v == null ? "–" : Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
+    const last = (k) => { let m = null; men.forEach((x) => { const o = x.st && x.st[k]; if (o && o.t && (!m || o.t > m.st[k].t)) m = x; }); return m; };
+    // 🔭 All: every station's latest result, one short line each (Slip: "include all of them on all mode").
+    if (all) { const L = S.map(([k, nm]) => { const m = last(k); return m ? '<div class="sbx-dtz-sr"><b>' + nm + "</b><span><em>" + esc(String(m.st[k].last)) + "</em> " + esc(String(m.name || "").split(" ").slice(-1)[0]) + "</span></div>" : ""; }).join("");
+      const h2 = '<div class="sbx-dtz-g">' + (L || '<span class="sbx-dtz-mu">Each station\'s latest result shows here as your men train.</span>') + "</div>";
+      if (row.dataset.h !== h2) { row.dataset.h = h2; row.innerHTML = h2; } return; }
+    const html = S.map(([k, nm]) => {
+      const m = last(k);
+      if (!m) return '<div class="sbx-dtz-sr"><b>' + nm + '</b><span class="sbx-dtz-mu">no results yet this session</span></div>';
+      const o = m.st[k], u = ((String(o.last).match(/\d[\d.]*\s*(mph|ft|s|%)/i) || [])[1] || "").replace(/^%$/, "%");
+      return '<div class="sbx-dtz-sr"><b>' + nm + "</b><span>" + esc(String(m.name || "").split(" ").slice(-1)[0]) + " <em>" + esc(String(o.last)) + "</em></span>" +
+        (o.n ? '<span class="sbx-dtz-mu">best ' + f(o.best) + (u === "%" ? "%" : " " + u) + " · avg " + f(o.sum / o.n) + (u === "%" ? "%" : " " + u) + " · " + o.n + (o.n === 1 ? " rep" : " reps") + "</span>" : "") + "</div>";
+    }).join("");
+    if (row.dataset.h !== html) { row.dataset.h = html; row.innerHTML = html; }
+  }
+  function dtzGo(id, fx, fy) { DTZ.z = id; if (fx != null) { DTZ.fx = fx; DTZ.fy = fy; } dtzApply(true); }
+  function dtzStep(d) {
+    const L = DTZ_Z.slice(1), i = L.findIndex((z) => z[0] === DTZ.z);
+    dtzGo(L[i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length][0]);
+  }
+  function dtzClick(e) {
+    if (Date.now() - DTZ.sw < 350) return;
+    const st = e.target.closest("[data-sbxz-step]"); if (st) { dtzStep(+st.dataset.sbxzStep); return; }
+    const b = e.target.closest("[data-sbxz]"); if (b) dtzGo(b.dataset.sbxz);
+  }
+  function dtzBarSwipe(bar) {
+    let p = null;
+    bar.addEventListener("pointerdown", (e) => { p = { x: e.clientX, y: e.clientY }; });
+    bar.addEventListener("pointerup", (e) => { if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { DTZ.sw = Date.now(); dtzStep(dx < 0 ? 1 : -1); } });
+    bar.addEventListener("pointercancel", () => { p = null; });
+  }
+  // On the field: a two-finger swipe slides to the next zone; a double-tap zooms in on that spot, or back out.
+  // Both only listen (passive), so DT still gets every touch for picking and moving men.
+  function dtzField(w) {
+    const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+    w.addEventListener("touchstart", (e) => { if (e.touches.length === 2) DTZ.two = { a: mid(e.touches), b: mid(e.touches) }; else if (e.touches.length > 2) DTZ.two = null; }, { passive: true });
+    w.addEventListener("touchmove", (e) => { if (DTZ.two && e.touches.length === 2) DTZ.two.b = mid(e.touches); }, { passive: true });
+    w.addEventListener("touchend", (e) => { if (!DTZ.two || e.touches.length) return; const dx = DTZ.two.b.x - DTZ.two.a.x, dy = DTZ.two.b.y - DTZ.two.a.y; DTZ.two = null; DTZ.tap = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) dtzStep(dx < 0 ? 1 : -1); else if (dy > 60) dtzGo("all"); }, { passive: true });
+    w.addEventListener("pointerup", (e) => {
+      if (!e.isPrimary || DTZ.two) return; const t = Date.now(), q = DTZ.tap;
+      if (q && t - q.t < 320 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 30) {
+        DTZ.tap = null;
+        if (DTZ.z !== "all") { dtzGo("all"); return; }
+        const cv = w.querySelector("canvas"), r = cv && cv.getBoundingClientRect(); if (!r || !r.width) return;
+        const wx = ((e.clientX - r.left) / r.width) * 1024, wy = ((e.clientY - r.top) / r.height) * 768;
+        dtzGo("pt", wx - 256, wy - 192); return;
+      }
+      DTZ.tap = { t, x: e.clientX, y: e.clientY };
+    }, true);
+  }
+  window.addEventListener("resize", () => { if (document.getElementById("sbx-dtz")) { DTZ.sig = ""; try { dtzSync(); } catch (_) {} } });
   function dtRails() {
+    try { dtzSync(); } catch (_) {}
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
@@ -23583,7 +23713,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!m || m.pid == null || typeof txt !== "string") return; const i = txt.indexOf(" \u00b7 "); if (i < 0) return;
     const nm = txt.slice(0, i), rest = txt.slice(i + 3), k = (DT_SAY.find(([p]) => nm.startsWith(p)) || [])[1]; if (!k) return;
     const v = parseFloat((rest.match(/-?\d+(\.\d+)?/) || [])[0]), S = DTK.st || (DTK.st = {}), P = S[m.pid] || (S[m.pid] = {}), o = P[k] || (P[k] = { n: 0, sum: 0, best: null, last: "" });
-    o.last = rest; if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
+    o.last = rest; o.t = Date.now(); if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
   }
   function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
   setInterval(() => { try {

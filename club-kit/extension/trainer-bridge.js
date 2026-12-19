@@ -33,7 +33,7 @@
     if (!m || m.pid == null || typeof txt !== "string") return; const i = txt.indexOf(" \u00b7 "); if (i < 0) return;
     const nm = txt.slice(0, i), rest = txt.slice(i + 3), k = (DT_SAY.find(([p]) => nm.startsWith(p)) || [])[1]; if (!k) return;
     const v = parseFloat((rest.match(/-?\d+(\.\d+)?/) || [])[0]), S = DTK.st || (DTK.st = {}), P = S[m.pid] || (S[m.pid] = {}), o = P[k] || (P[k] = { n: 0, sum: 0, best: null, last: "" });
-    o.last = rest; if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
+    o.last = rest; o.t = Date.now(); if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
   }
   function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
   setInterval(() => { try {
