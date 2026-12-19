@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.240.1";   // filled in by the build
+  const KIT_VERSION = "1.240.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3661,6 +3661,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.240.2", d: "Dec 18", k: "fix", items: ["🌙 <b>2005 Night: chat is easy to read again.</b> The ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night; they\u2019re dark bubbles with light text now. The 2005 wings\u2019 other light spots (chips, cards, your highlighted row) go dark at night too."] },
     { v: "1.240.1", d: "Dec 18", k: "small", items: ["🪑 <b>Bench bats in the Lineup Builder:</b> each bench card in the dugout now shows CON / BAT / POW right under THR / GLV / RUN, so you can weigh a bench man\u2019s bat without leaving the lineup screen. Same in the Deluxe Trainer\u2019s 🧩 Lineup."] },
     { v: "1.240.0", d: "Dec 18", items: ["📝 <b>Notes beside the Standard Trainer are the ClipBoard\u2019s notes again:</b> the panel on the left now shows today\u2019s ClipBoard plan, each man\u2019s balls under his name and his \u201cNotes on him\u201d from the Player Record, plus your club notes. Type there and it saves to the ClipBoard (the trainer\u2019s own keys no longer get in the way). Tap a man\u2019s name to open his sheet, or 📋 to open the ClipBoard."] },
     { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
@@ -20769,7 +20770,7 @@ html.sbx-vinw .sbx-gut .sc-k { background: #e3e5f3 !important; color: #1a2266 !i
 html.sbx-vinw .sbx-gut .ch.pro { background: #fff6dc !important; color: #7a5200 !important; } html.sbx-vinw .sbx-gut .ch.hill { background: #fde8e8 !important; color: #990000 !important; } html.sbx-vinw .sbx-gut .ch.t { background: #fef9c3 !important; color: #7a5200 !important; }
 html.sbx-vinw .sbx-gut .rvr.up .rv-rec, html.sbx-vinw .sbx-gut .rv-last.w { color: #14632d !important; } html.sbx-vinw .sbx-gut .rvr.dn .rv-rec, html.sbx-vinw .sbx-gut .rv-last.l { color: #cc0000 !important; }
 html.sbx-vinw .sbx-gut a.cl-open, html.sbx-vinw .sbx-gut .tr-none a { color: #2233cc !important; }
-html.sbx-vinw .sbx-gut .chl, html.sbx-vinw .sbx-gut .ch-msg { background: #f1f5f9 !important; color: #111 !important; }
+html.sbx-vinw .sbx-gut .chl, html.sbx-vinw .sbx-gut .ch-msg { background: #f1f5f9 !important; color: #111 !important; } html.sbx-vinw .sbx-gut .chl i { color: #666 !important; }
 html.sbx-vinw .sbx-gut .ch-n { background: #e6f5ea !important; color: #14632d !important; }
 html.sbx-vinw .sbx-gut .chf-in, html.sbx-vinw .sbx-gut .chf[data-comm] .chf-in { background: #fff !important; color: #111 !important; border: 1px solid #8f94c8 !important; border-radius: 4px !important; }
 html.sbx-vinw .sbx-gut .ccd { background: #fff6dc !important; color: #7a5200 !important; border-color: #b4b8de !important; }
@@ -20804,7 +20805,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // the other), so the night look follows any change to the day look by itself.
   const VIN_NIGHT = (() => {
     const T = { "#111": "#e6e8f5", "#000": "#f2f3fa", "#333": "#d0d3ea", "#666": "#a9acc8", "#555": "#a9acc8", "#1a2266": "#c9ccf0", "#2233cc": "#9fb0ff", "#990000": "#ff8f8f", "#cc0000": "#ff6b6b", "#7a5200": "#f0c060", "#14632d": "#7fdc98", "#1d7a35": "#7fdc98", "#b3b7d3": "#4a4f80" };
-    const B = { "#fff": "#12163a", "#eef0f8": "#1b2050", "#efefef": "#171b44", "#e6e8f6": "#252b66", "#e3e5f3": "#272d60", "#c9cce6": "#3a4180", "#dfe1f2": "#1b2050", "#dfe2f3": "#1e2354", "#b5b9e2": "#2e3577", "#f4f5fb": "#1c2150", "#fff3c4": "#3d3720", "#fde8e8": "#4a1a22", "#fff6dc": "#3d3720", "#e6f5ea": "#173a24", "#a3a6cf": "#4b5096", "#7f83b9": "#30366f", "#8f94c8": "#4a5096", "#b4b8de": "#3d437f", "#6c70a8": "#5a60a8" };
+    const B = { "#fff": "#12163a", "#f1f5f9": "#1c2150", "#fef9c3": "#3d3720", "#eef0f8": "#1b2050", "#efefef": "#171b44", "#e6e8f6": "#252b66", "#e3e5f3": "#272d60", "#c9cce6": "#3a4180", "#dfe1f2": "#1b2050", "#dfe2f3": "#1e2354", "#b5b9e2": "#2e3577", "#f4f5fb": "#1c2150", "#fff3c4": "#3d3720", "#fde8e8": "#4a1a22", "#fff6dc": "#3d3720", "#e6f5ea": "#173a24", "#a3a6cf": "#4b5096", "#7f83b9": "#30366f", "#8f94c8": "#4a5096", "#b4b8de": "#3d437f", "#6c70a8": "#5a60a8" };
     return VIN_CSS.replace(/(^|[{;]\s*)([\w-]+)(\s*:\s*)([^;}]*)/g, (m, a, prop, c, val) => {
       if (prop === "color-scheme") return a + prop + c + "dark";
       const M = prop === "color" || /^--(ink|chalk|muted|blue$|navy-ink$)/.test(prop) ? T : B;

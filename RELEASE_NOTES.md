@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌙 **2005 Night: chat is easy to read again** (Club Kit 1.240.2): the ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night. Now they're dark bubbles with light text, and the 2005 wings' other light spots (chips, cards, your highlighted row) go dark at night too.
 
 ## December 18, 2026 (Club Kit 1.240.1: 🪑 bench bats in the Lineup Builder · Tournament Central 4.11)
 - 🪑 **Bench bats in the Lineup Builder** (Club Kit 1.240.1): bench cards in the dugout now show Contact, Batting and Power (CON / BAT / POW) under their fielding boxes, on computers, phones and iPads, and in the Deluxe Trainer's lineup too.
