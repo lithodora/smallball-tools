@@ -2,19 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.242.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.242.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.242.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.242.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.243.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.243.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.243.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.243.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.12 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.13 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.243.0: 🔎 Pro League HQ Opponents tab · ⭐ SB Alerts Pro League card, Tournament Central 4.13)
 - 🔎 **Pro League HQ: Opponents tab** (Club Kit 1.243.0): a card for each ProLeague opponent with a full report: you and them side by side, their record against bigger, same-star and smaller clubs, when they usually play, their past seasons, a game log and their lineup. The ProLeague + BigLeague / ProLeague only / good matches switch changes all of it. 🔎 Scout on any game in the To do list jumps to that opponent.
 - ⭐ **SB Alerts: Pro League card** (website + Tournament Central 4.13): each of your ProLeague clubs with your record, the games you still start (▶ Play), the ones they start against you, and a ⭐ Open Pro League HQ button that opens the full page in the Club Kit. Due Up points to it instead of listing the ProLeague game twice.
 
