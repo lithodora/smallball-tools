@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⭐ **SB Alerts: Pro League card** (website + Tournament Central 4.13): each of your ProLeague clubs with your record, the games you still start (▶ Play), the ones they start against you, and a ⭐ Open Pro League HQ button that opens the full page in the Club Kit. Due Up points to it instead of listing the ProLeague game twice.
 
 ## December 18, 2026 (Club Kit 1.242.0: ⭐ Pro League HQ)
 - ⭐ **Pro League HQ** (Club Kit 1.242.0): a new page with every ProLeague game you still have to start (▶ Play as), the games your opponents still have to start against you, what's live and what's played, and each opponent's record and form, with a switch for ProLeague + BigLeague, ProLeague only or good matches. Also on your club's page as the ⭐ Pro League tab. Find it in SmallBall.club ▾ or on the PL Scout card on the Games page.

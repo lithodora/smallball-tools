@@ -71,6 +71,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due a.go2{flex:none;color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none}
 .lgc{background:#0f1d3a;border:1px solid var(--edge);border-left:4px solid #f2b705;border-radius:12px;padding:10px 12px;margin:0 0 8px}.lgc .tm{font:800 17px/1.2 Barlow,system-ui,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:center}.lgc .sc{font:900 20px/1 Barlow,system-ui,sans-serif;white-space:nowrap}
 .lgc .ln{font-size:14px;margin:6px 0 0}.lgc .ln b{color:#fff}.lgd{display:flex;gap:5px;margin:8px 0 0}.lgd span{flex:1;text-align:center;background:#15264a;border-radius:7px;padding:4px 2px;font-size:12px;color:var(--muted)}.lgd span.w{background:#123f24;color:#86efac;font-weight:800}.lgd span.l{background:#3f1218;color:#fca5a5;font-weight:800}.lgd span.t{outline:2px solid #f2b705;color:#fff}
+.plc{border-left-color:#a78bfa}.plc .pls{font:800 13px Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c4b5fd;margin:8px 0 2px}.plr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #1e2d52;font-size:14px}.plr:first-of-type{border-top:0}.plr .t{flex:1;min-width:0}.plr small{color:var(--muted)}.plc .plr a.play{display:inline-block;margin:0;padding:6px 12px;font:800 14px Barlow,system-ui,sans-serif;background:#c8102e;color:#fff;text-decoration:none;border-radius:999px;white-space:nowrap}.plmore{font-size:13px;color:var(--muted);margin:2px 0 0}
 .lglinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.lglinks a{flex:1;text-align:center;text-decoration:none;color:#fff;background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 10px;font-weight:700;font-size:14px;white-space:nowrap}.lglinks a.pri{background:#c8102e;border-color:#c8102e}
 .deckhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
 .way{width:100%;border-collapse:collapse;font-size:15px}.way td{padding:8px 4px;border-top:1px solid var(--edge)}.way td.c{text-align:center;width:64px}.way input{width:22px;height:22px}
@@ -178,6 +179,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   </div>
   <div class="card" id="c-lg" hidden><div class="sechead"><h2 style="flex:1">⚾ League Center</h2><span class="cnt dim" id="lg-n" hidden></span></div><div id="lg-body"></div>
     <div class="lglinks"><a class="pri" href="../league/">League Central</a><a href="../league/#schedule">📅 Schedule</a><a href="../league/#standings">📊 Standings</a></div></div>
+  <div class="card" id="c-pl" hidden><div class="sechead"><h2 style="flex:1">⭐ Pro League</h2><span class="cnt" id="pl-n" hidden></span></div><div id="pl-body"></div>
+    <div class="lglinks" id="pl-links"></div></div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
     <p class="muted" style="margin:0 0 6px">Every SBTC tournament taking sign-ups: tap to sign up or withdraw. Slow Pitch runs once a SmallBall season (sign-ups close 9 AM ET the morning after the new season starts); tick 🔁 to be signed up every season.</p>
     <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
@@ -334,7 +337,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadLg(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
+    if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -361,7 +364,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
   $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added', this); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
-  $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi', 'live'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi', 'live', 'pl'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
   // 📲 The app part (Dec 14): Due Up, phone alerts, how each alert goes out, 🔋 TP, recent alerts, the install card.
   var PUSH = 'https://smallball-bot.bamafan425.workers.dev/push/', SW = null;
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -503,6 +506,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function liveIs(u) { var id = liveGid(u) || String(u || ''); return !!(id && ME && ME.live && ME.live[id]); }
   var LIVE_UP = '<a href="#c-live" class="golive" data-golive="1">🔴 Live now · score in 🔴 LIVE now ↑</a>';
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-gopl]'); if (!a) return; e.preventDefault(); var c = $('c-pl'); c.classList.remove('folded'); c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-golive]'); if (!a) return; e.preventDefault(); var c = $('c-live'); c.classList.remove('folded'); c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   setInterval(function () { if (!document.hidden && ME && ME.liveO && !$('c-live').hidden) liveDraw(); }, 20000);   // the inning moves on between reads
   // ✉️ Messages in the app (Slip, Dec 15: "Include our private message system in the sb alerts web app"): your latest chats
@@ -921,6 +925,42 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     $('lg-n').hidden = !playing; $('lg-n').textContent = playing ? '🔴 ' + playing + ' on' : '';
   }
   function loadLg() { lgGet().then(lgDraw); }
+  // ⭐ Pro League (Slip, Dec 18: "build a SB alerts version [of Pro League HQ] that links to the full kit version"): for each of
+  // your ProLeague clubs, the games you still start (you're the visitor: ▶ Play), the ones they start against you, and your
+  // record so far, from Tournament Central do:'pl' (same rule as the Club Kit's ⭐ Pro League HQ). ⭐ Open Pro League HQ opens
+  // the full page in the Club Kit (play.smallball.com/#/plhq/<club>, #/plhq/all for all of them). Live PL games stay in 🔴 LIVE now
+  // only, and Due Up's 🏆 ProLeague rows step aside for this card (one spot per game, Slip, Dec 17).
+  var PLO = null;
+  function plKit(id) { return 'https://play.smallball.com/#/plhq/' + encodeURIComponent(id); }
+  function plDraw(o) {
+    if (o) PLO = o; o = PLO; var C = (o && o.clubs) || [], card = $('c-pl');
+    card.hidden = !C.length; if (!C.length) return;
+    var who = function (r) { return '<b>' + esc(r.opp) + '</b>' + (r.own ? ' <small>(' + esc(pmFirst(r.own)) + ')</small>' : '') + ' <small>· ' + esc(r.oid) + (r.round ? ' · round ' + esc(r.round) : '') + '</small>'; };
+    var todo = 0;
+    $('pl-body').innerHTML = C.map(function (c) {
+      todo += c.mine.length;
+      var live = (c.live || []).length, played = c.w + c.l, left = c.mine.length + c.theirs.length;
+      var head = '<div class="tm"><span>' + esc(c.n || 'Club ' + c.id) + ' <span class="muted" style="font-weight:600">· ' + esc(c.id) + '</span></span><span class="sc">' + c.w + '–' + c.l + '</span></div>' +
+        '<div class="ln muted">' + esc(c.lg || 'ProLeague') + ' · ' + played + ' played · ' + left + ' left' + (live ? ' · 🔴 ' + live + ' live' : '') + '</div>';
+      var mine = c.mine.slice(0, 3).map(function (r) { return '<div class="plr"><span class="t">' + who(r) + '</span>' + (r.play ? '<a class="play" href="' + esc(safeUrl(r.play)) + '" target="_blank" rel="noopener">▶ Play</a>' : '') + '</div>'; }).join('');
+      var theirs = c.theirs.slice(0, 3).map(function (r) { return '<div class="plr"><span class="t">' + who(r) + '</span><small>their visit</small></div>'; }).join('');
+      var more = function (n) { return n > 3 ? '<p class="plmore">+' + (n - 3) + ' more in Pro League HQ</p>' : ''; };
+      if (!c.total) return '<div class="lgc plc">' + head.replace(/0 played · 0 left/, 'no fixtures yet this season') + '<div class="lglinks"><a class="pri" href="' + esc(plKit(c.id)) + '" target="_blank" rel="noopener">⭐ Open Pro League HQ</a></div></div>';
+      return '<div class="lgc plc">' + head +
+        (live ? '<div>' + LIVE_UP.replace('🔴 Live now', '🔴 ' + live + ' playing now') + '</div>' : '') +
+        '<div class="pls">▶ Yours to start · ' + c.mine.length + '</div>' + (mine || '<p class="plmore">✅ None left. Nice.</p>') + more(c.mine.length) +
+        '<div class="pls">🛡 Theirs to start · ' + c.theirs.length + '</div>' + (theirs || '<p class="plmore">None waiting on them.</p>') + more(c.theirs.length) +
+        '<div class="lglinks"><a class="pri" href="' + esc(plKit(c.id)) + '" target="_blank" rel="noopener">⭐ Open Pro League HQ</a></div></div>';
+    }).join('');
+    $('pl-links').innerHTML = C.length > 1 ? '<a href="' + esc(plKit('all')) + '" target="_blank" rel="noopener">⭐ All my clubs in Pro League HQ</a>' : '';
+    $('pl-links').hidden = C.length < 2;
+    $('pl-n').hidden = !todo; $('pl-n').textContent = todo ? todo + ' to start' : '';
+    if (ME.dueO) dueDraw(ME.dueO);
+  }
+  function loadPl() {
+    var c = cget('pl'); if (c && c.e === ME.e && !PLO) plDraw(c.o);
+    api({ do: 'pl', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o || !o.clubs) return; cput('pl', { e: ME.e, o: o }); plDraw(o); });
+  }
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {
@@ -928,18 +968,20 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         var add = hillDue(HB).filter(function (x) { return !have[x.me + '>' + x.opp] && !have[x.play]; });
         if (add.length) o = Object.assign({}, o, { due: (o.due || []).concat(add).sort(function (a, b) { return (a.by || 9e15) - (b.by || 9e15); }) }); }
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
-      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
+      if (PLO && PLO.clubs && PLO.clubs.length && o.due) { var plN = 0; o = Object.assign({}, o, { due: o.due.filter(function (x) { var pl = /^🏆 ProLeague$/.test(String(x.ev || '')); if (pl) plN++; return !pl; }) }); if (plN) o.plN = plN; }   // ⭐ one spot per game: PL fixtures live in the ⭐ Pro League card
+      var plUp = o.plN ? '<div style="margin:0 0 8px"><a href="#c-pl" class="golive" data-gopl="1" style="color:#c4b5fd">⭐ Pro League games to start · see ⭐ Pro League ↓</a></div>' : '';
+      $('due-list').innerHTML = o.due && o.due.length ? plUp + o.due.map(function (x) { return dueRow(x, true); }).join('') : plUp || '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
       // 🎯 Good matches only when nothing's due (Slip, Dec 14). They sit below 🥊 Charge on the Hill, and ✕ Hide turns them off (Slip, Dec 14).
-      var gmOn = !(o.due && o.due.length) && o.gm && o.gm.length, gmOff = localStorage.getItem('sbx-gm-off') === '1';
+      var gmOn = !(o.due && o.due.length) && !o.plN && o.gm && o.gm.length, gmOff = localStorage.getItem('sbx-gm-off') === '1';
       $('gm-wrap').hidden = !gmOn;
       $('gm-wrap').innerHTML = !gmOn ? '' : gmOff ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' :
         '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
       [].forEach.call($('gm-wrap').querySelectorAll('[data-gm]'), function (b) { b.onclick = function (e) { e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } dueDraw(ME.dueO); }; });
       // 🔴 a live game shows once, in LIVE now (Slip, Dec 17), so found rows leave out games that are live
       var fd = (HB ? hillFound(HB) : []).concat((o.found || []).map(function (x) { return { ev: x.ev, line: x.line, watch: x.watch, url: x.url }; })).filter(function (x) { return !liveIs(x.watch); }); if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
-      var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
+      var dn = (o.due || []).length + (o.plN || 0); $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
-      try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
+      try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length + (o.plN || 0); if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     })();
   }
   var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)'], ['p', '✉️ New messages (email at most every 6 hours)']];
@@ -1007,7 +1049,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadPl(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
