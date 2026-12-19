@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.17 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.18 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⏳ **Season 1's big finish on Hold the Hill** (HoldTheHill.gs 4.18): a countdown to the final buzzer in the Hill feed (24, 12, 6, 3 and 1 hours, then 30 and 10 minutes out) and a big ticking clock on the Live Hold the Hill Leaderboard for the last 48 hours. On a season's last day, **4 surprise Bells** ring with no warning, 45 minutes each, at random times: anyone on the climb can charge the Ace while one rings. The final buzzer post says the 🎄 Holiday Ladder opens next. The 🌱 Farm Hill keeps every club an owner has; only Hold the Hill goes to one club per owner.
 - 🧱 **Hold the Hill page and alerts update again** (HoldTheHill.gs 4.17): the Hill's board got too big for one Google Sheet cell, so from 6:50 AM MT Dec 19 the live leaderboard and the alerts stopped updating while Discord kept posting. The board is now saved in pieces. Also fixed: the bet list and 🎯 Prop of the Hour stopped when two choices had the same name.
 - 🔁 **The Hold the Hill page keeps updating** (HoldTheHill.gs 4.16): when GitHub turned the Hill's save away once, the live leaderboard page stopped updating for good (Discord kept posting). Now the Hill tries again every hour by itself, and GitHub's "busy" answers don't stop it at all.
 
