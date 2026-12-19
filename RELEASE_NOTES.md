@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧢 **Teams menu** (Club Kit 1.250.0): SmallBall's Team link now reads Teams. On a computer, point at it and your ★ favorite clubs drop down (stars, TP, ⚡ when ready to train) with 📋 Master Team List at the bottom; click a club to go straight to it.
 
 ## December 18, 2026 (Club Kit 1.249.4: 🏠 My SmallBall phone cards)
 - 🏠 **My SmallBall on phones and iPads** (Club Kit 1.249.4) now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague.

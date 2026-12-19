@@ -13,7 +13,7 @@ let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "ckmy-"));
 const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb">
-<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/games">Games</a><a href="#/shop">Shop</a></nav>
+<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/shop">Shop</a></nav>
 <select id="who-team"><option value="101">Sliders</option><option value="102">Farm Kids</option><option value="103">Powder Pigs</option></select></header>
 <main id="view"><h1>SmallBall home</h1></main></body></html>`;
 const now = Date.now(), iso = (ms) => new Date(ms).toISOString();
@@ -75,6 +75,15 @@ ok(!/#\/my$/.test(p.url()), "Start page = SmallBall's home: no landing", p.url()
 ok(await p.evaluate(() => !!document.querySelector('#nav a[data-sbx-nav="my"]')), "the My SmallBall link is still there");
 await p.evaluate(() => document.querySelector('#nav a[data-sbx-nav="my"]').click()); await p.waitForTimeout(1500);
 ok(/#\/my$/.test(p.url()) && (await page())?.kind === "my", "the My SmallBall link opens the page", p.url());
+// 🧢 Teams: SmallBall's Team link reads Teams; pointing at it drops your clubs + Master Team List
+await p.goto("https://play.smallball.com/#/games"); await p.waitForTimeout(2500);
+ok(await p.evaluate(() => [...document.querySelectorAll("#nav a")].some((a) => a.textContent === "Teams")), "Team link reads Teams");
+await p.addStyleTag({ content: "#sbx-lnudge{display:none!important}" }); await p.hover('#nav a[data-sbx-teams]'); await p.waitForTimeout(1500);
+const tm = await p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && { n: m.querySelectorAll("[data-tm]").length, mtl: !!m.querySelector('a[href="#/myclubs"]'), txt: m.textContent }; });
+ok(tm && tm.n === 3 && tm.mtl, "hovering Teams shows the clubs and the Master Team List", tm);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-teams.png"), clip: { x: 0, y: 0, width: 700, height: 330 } });
+await p.mouse.move(900, 700); await p.waitForTimeout(800);
+ok(await p.evaluate(() => !document.getElementById("sbx-tmenu")), "the Teams menu closes when the mouse leaves");
 ok(!errs.length, "no page errors", errs);
 await ctx.close();
 console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
