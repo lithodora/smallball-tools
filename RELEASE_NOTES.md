@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.248.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.248.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.248.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.248.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.249.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.249.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.249.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.249.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.249.0: 🗂️ Season page with Country and Stadium Leagues)
 - 🗂️ **Season page, tidied** (Club Kit 1.249.0): the Season page opens on 📊 Season Overview (the League center), then ⚾ BigLeague, 🏆 ProLeague, 📋 Lists, ⭐ Star Leagues and two new tabs: 🌍 Country Leagues and 🏟 Stadium Leagues, every club from one country or one home ballpark ranked by star rating. The Overview card and Ladder tab are gone (☰ All still shows the whole page). The stadium lists fill in over the first few hours.
 
 ## December 18, 2026 (Club Kit 1.248.0: 🏠 My SmallBall · 🧭 site menus like the mockup)
