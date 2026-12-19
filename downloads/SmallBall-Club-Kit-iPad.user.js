@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.278.3
+// @version      1.278.4
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.278.3";   // filled in by the build
+  const KIT_VERSION = "1.278.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3932,7 +3932,7 @@ const SBX_TABLET = true;
     const dtS = !q || match("decimal decimals fraction live re-read darkelf dark elf mode deluxe trainer dt skill chime sound bell gain rest area roomy roomier spread clump tp out of tp autotrain auto train one man 1 by 1") ? '<section id="ss-dt"><h3>🧝 Deluxe Trainer</h3><p>For the Deluxe Trainer. Also in DT itself: the 🧝 button on the kit bar and the switches at the bottom of the ☰ Men list. Saves as you change it.</p>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
-      '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔢 Decimals + live skills</b></label><span class="muted">Skills to one decimal: SmallBall only shares whole numbers, so the decimal is the kit\'s best estimate between points (pinned each time a skill ticks up or down; not perfect, a fair picture). Also re-read live so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
@@ -4049,6 +4049,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.278.4", d: "Dec 19", items: ["🔢 <b>Estimated decimals retired:</b> skills show as whole numbers again everywhere (Deluxe Trainer Skill board, man card, Lineup builder, team page Skill board). SmallBall only shares whole numbers and the kit’s estimate ended up showing .9 nearly everywhere, so it wasn’t a fair picture. Live skill re-reads, team averages, leak flags and the gains and losses stay."],
+      mob: ["🔢 <b>Estimated decimals retired:</b> skills show as whole numbers again everywhere (Deluxe Trainer Skill board, man card, Lineup builder, team page Skill board). SmallBall only shares whole numbers and the kit’s estimate ended up showing .9 nearly everywhere, so it wasn’t a fair picture. Live skill re-reads, team averages, leak flags and the gains and losses stay."] },
     { v: "1.278.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -6995,7 +6997,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="Skills to one decimal (floored like DT), and the kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔢 Decimals + live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="The kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔄 Live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -7046,8 +7048,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // 🔢 one decimal only when SmallBall sends one: its API sends whole numbers today (Slip's phone, Dec 19: "Only see whole integers"), so 83 shows as 83, not 83.0
   // 🔢 the kit's best estimate between whole points (trainer-bridge.js keeps it in localStorage sbx-sk-est; builder.js reads it the same way)
   let kitEstC = null, kitEstAt = 0;
+  const KIT_EST_ON = false;   // estimated decimals retired (Slip, Dec 19: they read .9 nearly everywhere); whole numbers only
   function kitEst(pid, k, w) { try {
-    if (!dtDecOn() || !Number.isInteger(w)) return w; if (Date.now() - kitEstAt > 5000) { kitEstAt = Date.now(); kitEstC = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; }
+    if (!KIT_EST_ON || !dtDecOn() || !Number.isInteger(w)) return w; if (Date.now() - kitEstAt > 5000) { kitEstAt = Date.now(); kitEstC = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; }
     const e = kitEstC && kitEstC[pid] && kitEstC[pid][k]; if (!e || !e.a || e.w !== w) return w;
     const f = e.f + (e.r - (e.ar || 0)) * (e.lr || 0.1) - Math.max(0, Date.now() - e.at) / 36e5 * (e.lh || 0.02);
     return w + Math.max(0, Math.min(0.9, Math.floor(f * 10 + 1e-6) / 10));
@@ -7230,7 +7233,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
         (function () { const A = kitTeamAvg(D.men.map((m) => m.s)); if (!A) return ""; return '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '"><th>📊 Team avg</th><td class="wh">' + D.men.length + " men</td>" + A.a.map((v, i) => '<td' + (i === A.w ? ' class="sbx-weak"' : "") + ">" + (i === A.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td>" + Math.round(D.men.reduce((s, m) => s + m.tp, 0) / D.men.length) + "</td><td></td></tr>"; })() +
         men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(dec && m.e ? m.e[i] : m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
-        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec ? ' · <span title="' + KIT_EST_NOTE + '" style="cursor:help;text-decoration:underline dotted">🔢 decimals are the kit\'s best estimate between whole points (not exact)</span>' : "") + "</div>";
+        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec && KIT_EST_ON ? ' · <span title="' + KIT_EST_NOTE + '" style="cursor:help;text-decoration:underline dotted">🔢 decimals are the kit\'s best estimate between whole points (not exact)</span>' : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
     el.innerHTML = tabs + body;
@@ -13536,7 +13539,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${avg(k, starters).toFixed(1)}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` +
       (glFrom ? `<tr class="sb-avg" title="Every point gained and lost across the club over the range picked"><th>📈📉 Club</th><td></td>${SITE_SK.map((k, i) => { const g = Object.values(GG).reduce((a, x) => a + x[i], 0), l = Object.values(LL).reduce((a, x) => a + x[i], 0), n = g - l; return `<td style="font-size:11px;white-space:nowrap"><span class="up">+${g}</span> <span class="dn">−${l}</span><br><b class="${n > 0 ? "up" : n < 0 ? "dn" : ""}">${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}</b></td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "") +
       (TA ? `<tr class="sb-avg" title="${KIT_AVG_TIP}"><th>📊 Team avg</th><td>${d.roster.length}</td>${TA.a.map((v, i) => `<td${i === TA.w ? ' style="color:#b45309;box-shadow:inset 0 0 0 2px #f59e0b"' : ""}>${i === TA.w ? "⚠ " : ""}${v.toFixed(1)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "");
-    const chgNote = glFrom ? ` · <span class="up">+gained</span> <span class="dn">−lost</span> ${now - glFrom < SBR * 864e5 - 36e5 ? `since ${new Date(glFrom).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : `in the last ${SBR === 1 ? "24 hours" : SBR + " days"}`}${dtDecOn() ? ` · <span title="${KIT_EST_NOTE}" style="cursor:help;text-decoration:underline dotted">decimals = best estimate</span>` : ""}` : ` · gains and losses show once the kit has a few hours of records`;
+    const chgNote = glFrom ? ` · <span class="up">+gained</span> <span class="dn">−lost</span> ${now - glFrom < SBR * 864e5 - 36e5 ? `since ${new Date(glFrom).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : `in the last ${SBR === 1 ? "24 hours" : SBR + " days"}`}${dtDecOn() && KIT_EST_ON ? ` · <span title="${KIT_EST_NOTE}" style="cursor:help;text-decoration:underline dotted">decimals = best estimate</span>` : ""}` : ` · gains and losses show once the kit has a few hours of records`;
     const rngBtns = `<span class="sb-rng" role="group" aria-label="Gains and losses over">${[[1, "24 h"], [3, "3 days"], [7, "7 days"], [14, "14 days"]].map(([v, l]) => `<button type="button" data-sbrng="${v}" aria-pressed="${SBR === v}">${l}</button>`).join("")}</span>`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
     return `<section class="sb-card"><h4>Skill board ${rngBtns}<span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
@@ -23887,7 +23890,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const ELF = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 Decimals switch (on for everyone since Slip's Dec 19 call)
   const D1 = (v) => { const r = Math.floor((+v || 0) * 10 + 1e-6) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };   // whole numbers stay whole (SmallBall sends whole numbers today)
   let EC = null, ECat = 0;
-  const EST = (p, k) => { const w = S(p, k); try { if (!Number.isInteger(w)) return w; if (Date.now() - ECat > 5000) { ECat = Date.now(); EC = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; }
+  const EST = (p, k) => { const w = S(p, k); try { if (Number.isInteger(w)) return w;   // estimated decimals retired Dec 19 (read .9 nearly everywhere)
+    if (!Number.isInteger(w)) return w; if (Date.now() - ECat > 5000) { ECat = Date.now(); EC = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; }
     const e = EC && EC[String(p.player_id)] && EC[String(p.player_id)][k]; if (!e || !e.a || e.w !== w) return w;
     const f = e.f + (e.r - (e.ar || 0)) * (e.lr || 0.1) - Math.max(0, Date.now() - e.at) / 36e5 * (e.lh || 0.02);
     return w + Math.max(0, Math.min(0.9, Math.floor(f * 10 + 1e-6) / 10)); } catch (_) { return w; } };   // 🔢 the kit's best estimate between whole points (from the Deluxe Trainer)
@@ -25125,7 +25129,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s), ...(dtLiveOn() ? { e: (() => { try { return estAll(m.pid, s); } catch (_) { return null; } })() } : {}) }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
