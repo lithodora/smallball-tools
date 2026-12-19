@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.278.4
+// @version      1.278.5
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.278.4";   // filled in by the build
+  const KIT_VERSION = "1.278.5";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4049,6 +4049,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.278.5", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.4", d: "Dec 19", items: ["🔢 <b>Estimated decimals retired:</b> skills show as whole numbers again everywhere (Deluxe Trainer Skill board, man card, Lineup builder, team page Skill board). SmallBall only shares whole numbers and the kit’s estimate ended up showing .9 nearly everywhere, so it wasn’t a fair picture. Live skill re-reads, team averages, leak flags and the gains and losses stay."],
       mob: ["🔢 <b>Estimated decimals retired:</b> skills show as whole numbers again everywhere (Deluxe Trainer Skill board, man card, Lineup builder, team page Skill board). SmallBall only shares whole numbers and the kit’s estimate ended up showing .9 nearly everywhere, so it wasn’t a fair picture. Live skill re-reads, team averages, leak flags and the gains and losses stay."] },
     { v: "1.278.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -6120,7 +6121,9 @@ const SBX_TABLET = true;
   const dtTo = (S0, id, v) => { let S = SBXCB.norm(S0); for (let i = 0; i < 10 && (S[id] || 0) !== v; i++) { const N = (S[id] || 0) < v ? SBXCB.inc(S, id) : SBXCB.dec(S, id); if (SBXCB.same(N, S)) break; S = N; } return S; };
   function dtBpSched(act) { const o = DTU.bpS; return o && o.pid === act.pid && Date.now() - o.at < 2500 ? o.S : act.sched || {}; }
   async function dtBpCommit(act, S) { if (LAB && typeof labLockMerge === "function") S = labLockMerge(act.pid, S); DTU.bpS = { pid: act.pid, S, at: Date.now() }; const B = document.getElementById("sbx-dtbp"); if (B) B.dataset.sig = ""; dtRails();
-    const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } }
+    const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); return; }
+    // 🧪 Lab: check DT really kept them (Slip, 10:57 AM: "the balls still stay on previous skill").
+    if (LAB) setTimeout(() => { const m = ((dtMen() || {}).men || []).find((x) => String(x.pid) === String(act.pid)); if (m && m.sched && !SBXCB.same(SBXCB.norm(m.sched), SBXCB.norm(S))) { DTU.toast = "⚠ DT didn't keep " + act.name + "'s balls: tell Claude (Lab)"; DTU.toastAt = Date.now(); try { dtRails(); } catch (_) {} } }, 1500); }
   // 🧪 Lab slider draft (Slip, 10:44 AM: "make sure mixed ball sliding is smooth so if I slide 3 balls for power, then click run
   // to give him some there, etc it sticks and matches up"). While the slider is open his split lives here (not re-read from
   // DT, so nothing snaps back), and a skill you've set this time is never raided: more balls come from the bag first, then
@@ -6144,6 +6147,7 @@ const SBX_TABLET = true;
   async function dtBpClick(e) {
     const t = e.target, D = dtMen(), act = D && (D.men || []).find((m) => m.act); if (!act) return;
     const lab = e.currentTarget.classList.contains("sbx-bpl");
+    if (lab && t.closest('[data-bpx="done"]') && DTU.bpDraft && DTU.bpDraft.pid === act.pid) await dtBpCommit(act, DTU.bpDraft.S);   // ✓ saves what's showing
     if (t.closest('[data-bpx="done"]') || (!lab && t === e.currentTarget)) { DTU.bp = false; dtRails(); return; }
     if (lab) { const B0 = e.currentTarget, lk = labSkLock(act.pid) || {};
       const sl = t.closest("[data-bpsel]"); if (sl) { DTU.bpSel = sl.dataset.bpsel; B0.dataset.sig = ""; dtRails(); return; }
@@ -6186,6 +6190,17 @@ const SBX_TABLET = true;
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtTo(dtBpSched(A), r.dataset.bpr, +r.value)); });
       // 🧪 Lab slider: the number follows your thumb; the balls go to DT when you let go. No redraw while you slide.
       B.addEventListener("pointerdown", (e) => { if (e.target.closest("input[data-bpsl]")) B._drag = Date.now(); });
+      // Slip (10:55 AM): "Sliders seem sticky still. Balls don't fill when I slide." iPhone's own range slider only moves when
+      // you grab its knob. Now it's 10 balls in a strip: touch anywhere and drag; they fill under your finger (and on his card),
+      // and the balls go to DT when you let go. Left edge = 0.
+      const pipV = (P, x) => { const r = P.getBoundingClientRect(); return Math.max(0, Math.min(+P.dataset.max || 0, Math.round((x - r.left) / Math.max(1, r.width) * 10 + 0.25))); };
+      const pipShow = (P, v) => { P.dataset.v = v; P.querySelectorAll("i").forEach((p, i) => p.classList.toggle("on", i < v)); const o = B.querySelector(".sbx-bpl-v"); if (o) o.textContent = v;
+        const cb = document.querySelector('#sbx-dtk [data-dtball="' + P.dataset.bppip + '"]'); if (cb) cb.textContent = "⚾" + v; };
+      B.addEventListener("pointerdown", (e) => { const P = e.target.closest("[data-bppip]"); if (!P) return; e.preventDefault(); B._drag = Date.now(); B._pip = e.pointerId; try { P.setPointerCapture(e.pointerId); } catch (_) {} pipShow(P, pipV(P, e.clientX)); });
+      B.addEventListener("pointermove", (e) => { if (B._pip !== e.pointerId) return; const P = B.querySelector("[data-bppip]"); if (!P) return; B._drag = Date.now(); const v = pipV(P, e.clientX); if (v !== +P.dataset.v) { pipShow(P, v); try { if (navigator.vibrate) navigator.vibrate(4); } catch (_) {} } });
+      const pipEnd = (e) => { if (B._pip !== e.pointerId) return; B._pip = null; B._drag = 0; const P = B.querySelector("[data-bppip]"); const A = (dtMen().men || []).find((m) => m.act); if (!P || !A) return;
+        const d = labDraft(A); labDraftSet(d, P.dataset.bppip, +P.dataset.v); B.dataset.sig = ""; dtBpCommit(A, d.S); };
+      B.addEventListener("pointerup", pipEnd); B.addEventListener("pointercancel", pipEnd);
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpsl]"); if (!r) return; B._drag = Date.now(); const o = B.querySelector(".sbx-bpl-v"); if (o) o.textContent = r.value; const tb = B.querySelector('[data-bpsel="' + r.dataset.bpsl + '"] b'); if (tb) tb.textContent = r.value; });
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpsl]"); if (!r) return; B._drag = 0; const A = (dtMen().men || []).find((m) => m.act); if (!A) return;
         const id = r.dataset.bpsl, d = labDraft(A); labDraftSet(d, id, +r.value); B.dataset.sig = ""; dtBpCommit(A, d.S); });
@@ -6207,7 +6222,7 @@ const SBX_TABLET = true;
       // 10:25 AM: "clicking on the above skill should select the slider and replace repetitive skill icons": no tab row; the
       // skill tiles and balls on his card above pick the skill (the picked one is outlined there; see labBpPick).
       const K0 = document.getElementById("sbx-dtk"); if (K0) { K0.dataset.bpsel = sel; K0.dataset.bplk = Object.keys(lk).join(" "); }
-      B.innerHTML = '<div class="bx"><div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + SB[2] + '</span><input type="range" min="0" max="' + max + '" step="1" value="' + Math.min(c, max) + '" data-bpsl="' + sel + '" aria-label="' + SB[2] + ' baseballs"><b class="sbx-bpl-v">' + c + "</b>" +
+      B.innerHTML = '<div class="bx"><div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + LABH_SK[SB[1]] + '</span><div class="sbx-bpl-pips" data-bppip="' + sel + '" data-max="' + max + '" data-v="' + c + '" role="slider" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + c + '" aria-label="' + SB[2] + ' baseballs">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < c ? "on" : "") + (i >= max ? " x" : "") + '"></i>').join("") + "</div>" + '<b class="sbx-bpl-v">' + c + "</b>" +
         '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + '</button><button type="button" class="sbx-bpl-all" data-bpx="all" title="Every free ball on ' + SB[2] + '">All</button><button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
         '<div class="sbx-bpl-hint">👆 Tap a skill above to switch · ' + (10 - n ? "⚾ " + (10 - n) + " left in the bag" : "all 10 dealt: slide one down to free some") + "</div>" +
         '<div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="sbx-bpl-go">' + (act.au ? "✅ Apply to him" : "🤖 Auto him") + "</button>" + (act.au ? '<button type="button" data-bpx="stop1" class="sbx-bpl-stop" title="Stop his AutoTrain">⏹</button>' : "") + "</div></div>"; return; }
@@ -6729,6 +6744,8 @@ const SBX_TABLET = true;
     const ap = ((D.men || []).find((m) => m.act) || {}).pid;
     if (LABH.apSeen && ap != null && ap !== LABH.ap && labPlace("man") === "slot") { LABH.v = "man"; LABH.touch = Date.now(); labSet("hdrv", "man"); }
     LABH.ap = ap; LABH.apSeen = true;
+    // Slip (10:56 AM): "Remove the rotate pin section on the scoreboard slider selector": 🔁 and 📌 are gone (and off).
+    if (labGet("auto", "0") === "1") labSet("auto", "0"); if (labGet("pin", "0") === "1") labSet("pin", "0");
     labLockKeep(D);
     // Slip (Dec 19, 9:57 AM): "Hide the zoom bar for now." The field stays on All.
     const nz = labOn("nozb"); document.documentElement.classList.toggle("sbx-lab-nozb", nz); if (nz && DTZ.z !== "all") try { dtzGo("all"); } catch (_) {}
@@ -6749,8 +6766,7 @@ const SBX_TABLET = true;
     const cur = inSlot.find(([k]) => k === LABH.v), ci = inSlot.indexOf(cur);
     const tabs = cur ? '<button type="button" data-lhstep="-1" class="sbx-lh-ar" aria-label="Previous board">◀</button><button type="button" data-lhstep="1" class="sbx-lh-cur">' + cur[1] + " " + cur[2] + (inSlot.length > 1 ? " <i>" + (ci + 1) + "/" + inSlot.length + "</i>" : "") + '</button><button type="button" data-lhstep="1" class="sbx-lh-ar" aria-label="Next board">▶</button>' +
       '<button type="button" data-lhsz="1" class="sbx-lh-full" title="' + (big ? "Back to the short board" : "Show the whole board") + '">' + (big ? "▭ Less" : "⤢ Full") + "</button>" + (MOBILE ? "" : '<button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>') +
-      '<button type="button" data-lhopt="auto" title="Auto rotate the boards every 8 seconds"' + (labGet("auto", "0") === "1" ? ' class="sbx-lh-on"' : "") + ">🔁</button>" +
-      '<button type="button" data-lhopt="pin" title="Always show the selected man"' + (labGet("pin", "0") === "1" ? ' class="sbx-lh-on"' : "") + ">📌</button>" + '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>'
+      '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>'
       : '<span class="sbx-lh-sp"></span><button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button>';
     const tabsOld = inSlot.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === LABH.v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === LABH.v ? " " + nm : "") + "</button>").join("") +
       '<span class="sbx-lh-sp"></span>' + (LABH.v ? '<button type="button" data-lhsz="1" title="' + (big ? "Smaller" : "Bigger") + '">' + (big ? "▭" : "⤢") + '</button>' + (MOBILE ? "" : '<button type="button" data-lhto="' + LABH.v + ':float" title="Float it in its own window">⧉</button>') : "") +
@@ -6902,8 +6918,12 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl .sbx-bpl-tabs .on{background:#1e3a8a;border-color:#60a5fa;box-shadow:0 0 0 2px #60a5fa}#sbx-dtbp.sbx-bpl .sbx-bpl-tabs .lk{background:#3a2a07}
 #sbx-dtbp.sbx-bpl .sbx-bpl-tabs u{position:absolute;top:-4px;right:-2px;text-decoration:none;font-size:10px}
 #sbx-dtbp.sbx-bpl .sbx-bpl-sl{display:flex;align-items:center;gap:6px;margin-top:4px;padding:0 6px;height:40px;border-radius:10px;background:#111a2e}
-#sbx-dtbp.sbx-bpl .sbx-bpl-nm{font-size:12px;font-weight:800;white-space:nowrap;min-width:52px}
+#sbx-dtbp.sbx-bpl .sbx-bpl-nm{font-size:18px;white-space:nowrap}
 #sbx-dtbp.sbx-bpl .sbx-bpl-v{min-width:22px;text-align:center;font-size:20px;font-weight:900;color:#facc15}
+#sbx-dtbp.sbx-bpl .sbx-bpl-pips{flex:1;min-width:0;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:center;height:36px;padding:0 2px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#sbx-dtbp.sbx-bpl .sbx-bpl-pips i{display:block;aspect-ratio:1;max-height:24px;border-radius:50%;background:#1f2a44;border:2px solid #334155;box-sizing:border-box;pointer-events:none}
+#sbx-dtbp.sbx-bpl .sbx-bpl-pips i.on{background:radial-gradient(circle at 35% 35%,#fff,#f1f5f9 55%,#cbd5e1);border-color:#f59e0b;box-shadow:0 0 6px #f59e0b88}
+#sbx-dtbp.sbx-bpl .sbx-bpl-pips i.x{opacity:.25}
 #sbx-dtbp.sbx-bpl input[data-bpsl]{all:unset;-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;background:transparent;touch-action:pan-y}
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#facc15,#f59e0b)}
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#facc15,#f59e0b)}

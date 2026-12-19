@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.5 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.278.5: 🧪 ball strip)
+- 🧪 **Behind the scenes** (Club Kit 1.278.5): in the hidden phone test mode, the baseball slider is now a strip of 10 balls you touch and drag (they fill under your finger and on his card) instead of the phone's own slider, ✓ saves what's showing, the kit warns if DT doesn't keep his balls, and the 🔁 / 📌 buttons are gone from the board's selector. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.278.4: whole-number skills again)
 - 🔢 **Estimated decimals retired** (Club Kit 1.278.4, Slip: “Decimals seem to only be 0.9 now… bail on decimals everywhere so be it”): skills show as whole numbers again. SmallBall only shares whole numbers, and the kit’s estimate showed .9 nearly everywhere. Live skill re-reads (⚙ › 🧝 Deluxe Trainer › 🔄 Live skills), team averages, leak flags and squad gains/losses stay.
