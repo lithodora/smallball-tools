@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.254.0
+// @version      1.254.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.254.0";   // filled in by the build
+  const KIT_VERSION = "1.254.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2328,28 +2328,9 @@ const SBX_MOBILE = true;
       html.sbx-trnd #sbx-fit, html.sbx-wdash #sbx-fit { display: none !important; }
       #sbx-trntools button.on, .wtools button[data-wtool="sbx-fit"].on { border-color: #facc15 !important; }
       /* 🌙 Trainer page (html.sbx-trnd): your SmallBall look, a tidy header, the kit's buttons in the trainer toolbar */
-      /* 🏟 Game pages (SmallBall 0.8.62 moved its main site header onto /training): one slim header instead of ~300px.
-         Row 1: small logo, then your club picker, Master List, account links, 🌙 and ⏳ on the right. Row 2: the menu band.
-         The kit's club buttons (#sbx-tabs) stay on the main pages; the club picker still switches clubs here. */
-      html.sbx-gamehd body > header.top { padding: 2px 0 0 !important; margin: 0 0 6px !important; min-height: 0 !important; height: auto !important; position: relative !important; }
-      html.sbx-gamehd body > header.top > .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 2px 12px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-      html.sbx-gamehd body > header.top .logo { order: 0; display: flex !important; align-items: center !important; flex: none !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-gamehd body > header.top .logo img { height: 36px !important; width: auto !important; }
-      html.sbx-gamehd body > header.top .since { display: none !important; }
-      html.sbx-gamehd body > header.top .ver { order: 1; flex: none !important; margin: 0 !important; align-self: center !important; font-size: 10px !important; }
-      html.sbx-gamehd body > header.top :is(#who,#sn-club) { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-gamehd body > header.top #sbx-daynite, html.sbx-gamehd body > header.top #sbx-spill { order: 2; flex: none !important; margin: 0 !important; }
-      /* Dec 14 (Slip's Chromebook): the account row was wider than SmallBall's 1120px .wrap, so ⏳ dropped under the logo and the
-         logo sat on the 2005 look's red top stripe. Row 1 now uses the page's width, the club box shrinks instead of wrapping,
-         ⏳ sits by the logo, and the Games live dot gets room of its own. */
-      html.sbx-gamehd body > header.top > .wrap { max-width: 1560px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; padding-left: 16px !important; padding-right: 16px !important; }
-      html.sbx-gamehd body > header.top :is(#who,#sn-club) { flex: 1 1 0 !important; }
-      html.sbx-gamehd body > header.top #sbx-spill { order: 1; }
-      html.sbx-gamehd.sbx-vin body > header.top { padding-top: 12px !important; }
-      html.sbx-gamehd body > header.top nav#nav.main > a.has-live { padding-right: 15px !important; }
+      /* 🏟 Game pages and the trainer (/training): SmallBall's header looks just as it does on its other pages (Slip, Dec 19:
+         one header everywhere, no slim version). Only the kit's big club buttons stay off here; the club picker still switches clubs. */
       html.sbx-gamehd body > header.top #sbx-tabs { display: none !important; }
-      html.sbx-gamehd body > header.top nav#nav.main { order: 3; flex: 1 0 100% !important; width: auto !important; margin: 2px 0 0 !important; padding: 2px 6px !important; min-height: 0 !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0 4px !important; }
-      html.sbx-gamehd body > header.top nav#nav.main > a { padding: 5px 6px !important; }
       html.sbx-trnpg[data-theme="dark"] header.sitenav { background: var(--ground) !important; }
       html.sbx-trnpg[data-theme="dark"] .modes button { background: var(--panel) !important; }
       html.sbx-trnpg[data-theme="dark"] .sn-nav a.on { color: #0b1220 !important; }
@@ -3975,6 +3956,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.254.1", d: "Dec 19", k: "fix", items: ["🧢 <b>One header everywhere:</b> the trainer and the game page now show SmallBall's header just like every other page (big logo, the menu band, your club picker with Master Team List and Ticket inventory under it, then 🌙 and ⏳ Season). No more slim, jumpy version on /training. The big club buttons stay on the main pages; the club picker still switches clubs. My SmallBall is first in the menu there too, and the trainer's 📝 Notes panel starts under the header."], mob: [] },
     { v: "1.254.0", d: "Dec 19", items: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, point at a message and press ☺+ to give it 👍 😂 🔥 ⚾ 👏 or 😮; press a reaction to add yours or take it back. Only Club Kit users see reactions (SmallBall's own chat doesn't have them)."],
       mob: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, tap ☺+ under a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them."] },
     { v: "1.253.0", d: "Dec 19", k: "big", items: ["💬 <b>A friendlier chat page:</b> the chat now sits inside the page like the kit's other pages, with a face and colour for everyone, messages grouped by person, Today / Yesterday lines, and a side panel: SBSN or the Watch-a-Long, drops up for grabs, your Messages and who's been here today.", "🏷️ <b>Tag people:</b> type @ (or press the @ button, or click a name under Here today) and pick a name. Tags show in gold, and a message that tags you lights up. The new 🔔 <b>Mentions</b> tab lists every message that tags you, with a count of new ones."],
@@ -5257,7 +5239,7 @@ const SBX_MOBILE = true;
       "#sbx-atnotes textarea,#sbx-atnotes input{width:100%;box-sizing:border-box;font:inherit;font-size:12px;background:#13254a;color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 7px}",
       "#sbx-atnotes .nt-m{margin-top:9px;font-size:12.5px}#sbx-atnotes .nt-m textarea{margin-top:3px;resize:vertical}#sbx-atnotes .nt-l{display:block;font-size:11.5px;line-height:1.35}#sbx-atnotes .nt-plan{margin-bottom:6px}",
       "#sbx-atnotes .nt-nm{all:unset;cursor:pointer;font-weight:700}#sbx-atnotes .nt-nm:hover{text-decoration:underline}",
-      ".at-side{position:fixed;top:76px;bottom:110px;z-index:2147481990;background:rgba(8,14,28,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4ebd9}",
+      ".at-side{position:fixed;top:var(--sbx-atside-top,76px);bottom:110px;z-index:2147481990;background:rgba(8,14,28,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4ebd9}",
       ".at-side.l{left:0;border-radius:0 14px 14px 0}.at-side.r{right:0;border-radius:14px 0 0 14px;z-index:2147483500}",
       ".at-side.min{width:34px;background:#16a34a;border:0;top:180px;bottom:auto}",
       ".at-tab{border:0;background:none;color:#fff;font:800 12px/1.15 system-ui,sans-serif;cursor:pointer;padding:10px 0;width:34px}",
@@ -19638,7 +19620,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     });
     // 🏠 My SmallBall (Slip, Dec 18): the first link in SmallBall's own menu, in front of Team, on every device
     { let my = nav.querySelector('a[data-sbx-nav="my"]');
-      const first = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && !a.id);
+      const first = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && !/^sbx-/.test(a.id));
       if (!on("mysb")) my?.remove();
       else {
         if (!my) { my = document.createElement("a"); my.setAttribute("data-sbx-nav", "my"); my.href = "#/my"; my.textContent = "My SmallBall"; my.title = "My SmallBall: all your clubs, games due and messages (Club Kit)";
@@ -21897,9 +21879,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // floating Radio · Skins · Multiview · Settings buttons into the trainer's own toolbar so they stop covering your lineup.
   const TRN_DARK = { "--ground": "#0c1222", "--panel": "#141c31", "--panel-2": "#1b2540", "--line": "#2b3654", "--ink": "#e7ebf5", "--ink-2": "#b4bdd3", "--ink-3": "#8791ab", "--blue": "#7aa2ff", "--blue-dark": "#2563eb", "--chalk": "#e7ebf5" };
   const TRN_TOOLS = [["sbx-fit", "⤢", "Fit"]];   // the 🧰 Club Kit button (Radio, Skins, Multiview, My Clan, settings) stays bottom left, as on every page
+  // the trainer's side panels (📝 Notes…) start just under SmallBall's header, and slide up to the top as the page scrolls
+  function atSideTopSet() {
+    const H = document.documentElement, hh = H.classList.contains("sbx-gamehd") && document.querySelector("body > header.top"), r = hh && hh.getClientRects().length ? hh.getBoundingClientRect() : null;
+    const v = r ? Math.max(8, Math.round(r.bottom) + 6) + "px" : "";
+    if (H.style.getPropertyValue("--sbx-atside-top") !== v) { if (v) H.style.setProperty("--sbx-atside-top", v); else H.style.removeProperty("--sbx-atside-top"); }
+  }
+  addEventListener("scroll", () => { try { atSideTopSet(); } catch (_) {} }, { passive: true });
   function trnLook() {
     // 🏟 slim site header on the game pages (SmallBall 0.8.62); computers and iPad (the phone has its own ☰ header)
     document.documentElement.classList.toggle("sbx-gamehd", location.pathname === "/training" && !MOBILE && !!document.querySelector("body > header.top"));
+    atSideTopSet();
     const H = document.documentElement, pg = location.pathname === "/training" && on("trnlook") && !!document.querySelector("header.sitenav, #pr-bar, .stage-wrap"), ok = pg && !MOBILE && isTrainer();
     H.classList.toggle("sbx-trnpg", pg); H.classList.toggle("sbx-trnd", ok);
     let mode = ""; try { mode = localStorage.getItem("sb.theme") || ""; } catch (_) {}
@@ -22199,15 +22189,16 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#1a2266 !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }
 html.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
 html.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; overflow-x: clip; }
-html.sbx-vin main.wrap *:not(i):not(em), html.sbx-vin header.top *:not(i):not(em) { font-style: normal !important; }
-html.sbx-vin header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html.sbx-vin header.top .since, html.sbx-vin header.top .ver { color: #666 !important; }
-html.sbx-vin nav#nav.main { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 2px 6px 2px !important; margin-bottom: 6px; box-shadow: none !important; }
-html.sbx-vin nav#nav.main::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#a3a6cf, #7f83b9) top / 100% calc(100% - 6px) no-repeat, #2b3990; pointer-events: none; }
-html.sbx-vin nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }
-html.sbx-vin nav#nav.main > a.on, html.sbx-vin nav#nav.main > a:hover { color: #ffad4d !important; }
-html.sbx-vin :is(#who,#sn-club) a, html.sbx-vin :is(#who,#sn-club) .who-me { color: #1a2266 !important; }
-html.sbx-vin :is(#who,#sn-club) .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
+html.sbx-vin main.wrap *:not(i):not(em), html:is(.sbx-vin,.sbx-vinhd) header.top *:not(i):not(em) { font-style: normal !important; }
+html:is(.sbx-vin,.sbx-vinhd) header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.sbx-vinhd:not(.sbx-vin) body > header.top { background: linear-gradient(#cc0000 0 10px, #fff 10px) !important; overflow-x: clip; font-family: Arial, Helvetica, sans-serif !important; }
+html:is(.sbx-vin,.sbx-vinhd) header.top .since, html:is(.sbx-vin,.sbx-vinhd) header.top .ver { color: #666 !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 2px 6px 2px !important; margin-bottom: 6px; box-shadow: none !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#a3a6cf, #7f83b9) top / 100% calc(100% - 6px) no-repeat, #2b3990; pointer-events: none; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a.on, html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a:hover { color: #ffad4d !important; }
+html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) a, html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) .who-me { color: #1a2266 !important; }
+html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button, html.sbx-vin #sbx-tabs > button { background: linear-gradient(#fff, #e3e5f3) !important; border: 1px solid #8f94c8 !important; color: #1a2266 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button[aria-pressed="true"], html.sbx-vin #sbx-tabs .sbx-tabc > button.on { background: linear-gradient(#3b49a8, #2b3990) !important; border-color: #1a2266 !important; color: #fff !important; }
 html.sbx-vin main.wrap, html.sbx-vin main#view { background: #fff !important; color: #111 !important; }
@@ -22348,14 +22339,15 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   })();
   const vinUse = () => vinPage() && palCl(palGet().preset);
   function vinApply() {
-    const H = document.documentElement, use = vinUse();
+    const H = document.documentElement, use = vinUse(), vh = !use && !!palCl(palGet().preset);   // vh: the trainer, 2005 header only
     const th = on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
     if (palGet().preset === "classicnight") { const p = palGet(); p.preset = "classic"; try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); localStorage.setItem("sb.theme", "dark"); } catch (_) {} }
-    const night = use && sbDark();
+    const night = (use || vh) && sbDark();
     let st = document.getElementById("sbx-vin-css");
-    if ((use || th) && !st) { st = document.createElement("style"); st.id = "sbx-vin-css"; (document.head || H).appendChild(st); }
+    if ((use || th || vh) && !st) { st = document.createElement("style"); st.id = "sbx-vin-css"; (document.head || H).appendChild(st); }
     if (st && st.dataset.n !== String(night)) { st.dataset.n = String(night); st.textContent = night ? VIN_NIGHT : VIN_CSS; }
     if (H.classList.contains("sbx-vin") !== use) H.classList.toggle("sbx-vin", use);
+    if (H.classList.contains("sbx-vinhd") !== vh) H.classList.toggle("sbx-vinhd", vh);
     if (H.classList.contains("sbx-vin-n") !== night) H.classList.toggle("sbx-vin-n", night);
     const vw = use && on("vinwings");
     if (H.classList.contains("sbx-vinw") !== vw) H.classList.toggle("sbx-vinw", vw);
@@ -22367,7 +22359,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     }
     { // 🌙 / ☀️ in SmallBall's header, just before the ⏳ season pill
       const top = document.querySelector("header.top .wrap"), nav = document.querySelector("header.sitenav"), vis = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).display !== "none");
-      const hd = use && on("daynite") ? (vis(top) ? top : vis(nav) ? nav : null) : null;
+      const hd = (use || vh) && on("daynite") ? (vis(top) ? top : vis(nav) ? nav : null) : null;
       let dn = document.getElementById("sbx-daynite");
       if (!hd) dn?.remove();
       else {
