@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.240.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.240.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.240.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.240.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.240.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.240.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.240.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.240.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.11 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.240.2: 🌙 readable chat in 2005 Night)
 - 🌙 **2005 Night: chat is easy to read again** (Club Kit 1.240.2): the ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night. Now they're dark bubbles with light text, and the 2005 wings' other light spots (chips, cards, your highlighted row) go dark at night too.
 
 ## December 18, 2026 (Club Kit 1.240.1: 🪑 bench bats in the Lineup Builder · Tournament Central 4.11)
