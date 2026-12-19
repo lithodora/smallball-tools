@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.281.0
+// @version      1.282.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.281.0";   // filled in by the build
+  const KIT_VERSION = "1.282.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4070,6 +4070,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.282.0", d: "Dec 19", items: ["👤 <b>Tap a man in the squad list for his details:</b> in Skills you get his skills window (0–100, star, + gained − lost and net for the range you picked, his rank on the club and the club average); in Stats you get his stats window (each stat with his club rank and the club best). Switch between them in the window; SmallBall’s own player view is one tap away."],
+      mob: ["👤 <b>Tap a man in the squad list for his details:</b> in Skills you get his skills window (0–100, star, + gained − lost and net for the range you picked, his rank on the club and the club average); in Stats you get his stats window (each stat with his club rank and the club best). Switch between them in the window; SmallBall’s own player view is one tap away."] },
     { v: "1.281.0", d: "Dec 19", items: ["📅 <b>Pick the range for skill changes:</b> under The squad label, a 24 h / 3 days / 7 days / 14 days switch says what the + gained, − lost and net numbers in the squad list cover (7 days to start)."],
       mob: ["📅 <b>Pick the range for skill changes:</b> under The squad label, a 24 h / 3 days / 7 days / 14 days switch says what the + gained, − lost and net numbers in the squad list cover (7 days to start)."] },
     { v: "1.280.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -13837,6 +13839,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (on("squadview")) squadView(t);
     goodStats(t, team);
     if (on("hotcold")) hotTags(t, team); if (on("nohit")) honTags(t); else t.querySelectorAll(".sbx-honw").forEach((x) => x.remove()); if (mine) pogTags(t, team); else { t.querySelectorAll(".sbx-pog").forEach((x) => x.remove()); document.getElementById("sbx-pogs")?.remove(); }
+    if (!t.dataset.sbxPop) { t.dataset.sbxPop = "1"; t.addEventListener("click", (e) => { try {
+      if (sqManPop.skip && Date.now() - sqManPop.skip < 800) return;
+      const tr = e.target.closest && e.target.closest("tbody tr.man[data-pid]"); if (!tr || e.target.closest("a,button,input,select,label")) return;
+      let v = "skills"; try { v = localStorage.getItem(SQUAD_VIEW) || "skills"; } catch (_) {}
+      if (sqManPop(t, tr, v === "stats" ? "stats" : "skills")) { e.preventDefault(); e.stopPropagation(); } } catch (_) {} }, true); }
     try { squadSkills(t, mine ? team : null, byId); } catch (e) { console.warn("[Club Kit] squad skills", e); }
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
     try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
@@ -13889,6 +13896,48 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (td.title !== ti) td.title = ti; });
     }
   }
+  // 👤 Tap a man in the squad list: Skills view opens his skills window, Stats view his stats window (Slip, Dec 19).
+  // Skills: 0–100, SmallBall's star tier, + gained − lost and net over the range switch, where he ranks on the club and the
+  // club average. Stats: every stat column with his club rank. SmallBall's own player view stays one tap away.
+  function sqManPop(t, tr, mode) {
+    const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
+    const rows = Array.from(t.querySelectorAll("tbody tr.man")), ix = (h) => heads.indexOf(h), txt = (r, h) => { const i = ix(h); return i >= 0 && r.children[i] ? r.children[i].textContent.trim() : ""; };
+    const m = location.hash.match(/^#\/team\/(\d+)/), team = m ? Number(m[1]) : null, d = team != null && PROF[team] && PROF[team].data;
+    const byId = {}; if (d && Array.isArray(d.roster)) for (const p of d.roster) byId[String(p.player_id)] = p;
+    const pid = tr.dataset.pid, P = byId[pid];
+    const nmCell = tr.children[ix("Name")], name = nmCell ? nmCell.textContent.trim() : "This man";
+    if (mode === "skills" && !P) return false;   // other clubs: SmallBall's own view as before
+    const RNG = (() => { try { const v = +localStorage.getItem("sbx-sq-rng"); return [1, 3, 7, 14].includes(v) ? v : 7; } catch (_) { return 7; } })(), RNGW = RNG === 1 ? "24 hours" : RNG + " days";
+    const rank = (vals, v, low) => 1 + vals.filter((x) => (low ? x < v : x > v)).length;
+    const tab = (k, l) => '<button type="button" class="b' + (k === mode ? " go" : "") + '" data-sqpt="' + k + '">' + l + "</button>";
+    let body = "";
+    if (mode === "skills") {
+      const { GG, LL } = skillGL(team, d, RNG), men = d.roster;
+      const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk && k.sk[pid]).sort((a, b) => a.at - b.at), st0 = Date.now() - RNG * 864e5;
+      let base = null; for (const k of K) { if (k.at <= st0) base = k; else break; } if (!base) base = K[0] || null;
+      const NM = ["Pitch", "Catch (glove)", "Throw", "Speed", "Bat skill", "Power", "Contact"], AB = ["PIT", "GLV", "THR", "SPD", "SKL", "POW", "CON"];
+      body = '<table class="sqp-t"><thead><tr><th>Skill</th><th>Now</th><th>Star</th><th class="up">+</th><th class="dn">−</th><th>Net</th><th title="His place on the club">Rank</th><th>Club avg</th></tr></thead><tbody>' +
+        SITE_SK.map((k, q) => { const v = Math.round(+P[k] || 0), g = GG[P.player_id] ? GG[P.player_id][q] : 0, l = LL[P.player_id] ? LL[P.player_id][q] : 0, n = g - l, all = men.map((x) => Math.round(+x[k] || 0)), avg = all.reduce((a, b) => a + b, 0) / (all.length || 1);
+          const hd = Object.keys(SQ_SK).find((h) => SQ_SK[h] === q), tier = (txt(tr, hd).match(/\d+/) || [""])[0];
+          return "<tr><th>" + AB[q] + ' <span class="muted">' + NM[q] + "</span></th><td><b>" + v + "</b></td><td>" + (tier ? tier + "★" : "") + '</td><td class="up">' + (g ? "+" + g : "") + '</td><td class="dn">' + (l ? "−" + l : "") + '</td><td class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '"><b>' + (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0") + "</b></td><td>#" + rank(all, v) + "/" + all.length + "</td><td>" + avg.toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" +
+        '<p class="muted">+ gained, − lost and net over the last ' + RNGW + (base ? " (kit records from " + new Date(base.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")" : "") + ". Change the range with the switch under The squad. Star = SmallBall's tier.</p>";
+    } else {
+      const bc = ix("BC"), ST = heads.map((h, i) => [h, i]).filter(([h, i]) => h && i > Math.max(bc, ix("Name")) && !/^(Mood|TP|Overall)$/i.test(h));
+      const num = (r, i) => { const v = parseFloat((r.children[i] ? r.children[i].textContent : "").replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
+      body = ST.length ? '<table class="sqp-t"><thead><tr><th>Stat</th><th>His</th><th title="His place on the club">Rank</th><th>Club best</th></tr></thead><tbody>' + ST.map(([h, i]) => { const v = num(tr, i), all = rows.map((r) => num(r, i)).filter((x) => x != null), low = SQC_LOW.has(h), bv = all.length ? (low ? Math.min(...all) : Math.max(...all)) : null, br = bv == null ? null : rows.find((r) => num(r, i) === bv), best = br ? esc(br.children[i].textContent.trim()) : null;
+          return "<tr><th>" + esc(h) + "</th><td><b>" + esc(tr.children[i] ? tr.children[i].textContent.trim() : "") + "</b></td><td>" + (v != null && all.length > 1 ? "#" + rank(all, v, low) + "/" + all.length : "") + "</td><td>" + (best != null ? best : "") + "</td></tr>"; }).join("") + "</tbody></table><p class=\"muted\">This season's numbers from the squad list" + (document.querySelector(".sbx-good input:checked, input[data-good]:checked") ? " (good matches only)" : "") + ".</p>" : "<p>No stats in the squad list yet.</p>";
+    }
+    const html = '<div class="sqp-tabs">' + tab("skills", "🔢 Skills") + tab("stats", "📊 Stats") + '</div><div class="sqp-w">' + body + "</div>" + '<div class="acts"><button type="button" class="b" data-sqsb>SmallBall\'s player view ›</button></div>';
+    sbxModal("👤 " + esc(name) + (txt(tr, "Pos") ? ' <span class="muted">' + esc(txt(tr, "Pos")) + "</span>" : ""), html, true);
+    const ov = document.getElementById("sbx-modal"); if (!ov) return true;
+    if (!document.getElementById("sbx-sqp-css")) { const st = document.createElement("style"); st.id = "sbx-sqp-css";
+      st.textContent = "#sbx-modal .sqp-tabs{display:flex;gap:6px;margin:0 0 10px}#sbx-modal .sqp-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#sbx-modal .sqp-t th,#sbx-modal .sqp-t td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;white-space:nowrap}#sbx-modal .sqp-t tbody th{text-align:left}#sbx-modal .sqp-t .up{color:#4ade80}#sbx-modal .sqp-t .dn{color:#f87171}#sbx-modal .sqp-t .muted{font-weight:400}#sbx-modal .sqp-w{overflow-x:auto}@media (max-width:520px){#sbx-modal .sqp-t .muted{display:none}#sbx-modal .sqp-t th,#sbx-modal .sqp-t td{padding:5px 3px;font-size:12px}}";
+      document.head.appendChild(st); }
+    ov.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sqpt],[data-sqsb]"); if (!b) return;
+      if (b.dataset.sqpt) { if (!sqManPop(t, tr, b.dataset.sqpt)) ov.remove(); return; }
+      ov.remove(); const nb = tr.querySelector("td b"); if (nb) { sqManPop.skip = Date.now(); nb.click(); } });
+    return true;
+  }
   // 📱 Phone: the squad as player cards (sprite, name, position, stars, the seven skills as colored chips, the key
   // stats), instead of a table you scroll sideways. 🃏 Cards / 📋 Table switch above it, remembered on this device.
   const PC_KEY = "sbx-pcards";
@@ -13931,7 +13980,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (txt(r, "Bats") && txt(r, "Bats") !== "—" ? "<span>bats " + esc(txt(r, "Bats")) + "</span>" : "") + (stars ? '<span class="pc-ov">' + stars.innerHTML + "</span>" : "") + (mood ? "<span>" + esc(mood) + "</span>" : "") + "</div>" +
         (sk ? '<div class="pc-sk">' + sk + "</div>" : "") + (st ? '<div class="pc-st' + (sv === "stats" ? " full" : "") + '">' + st + "</div>" : "") + "</div></div>";
     }).join("");
-    box.querySelectorAll("[data-pcr]").forEach((c) => (c.onclick = (e) => { if (e.target.closest("a,button")) return; const r = rows[+c.dataset.pcr]; const b = r && (r.querySelector("td b") || r); b && b.click(); }));
+    box.querySelectorAll("[data-pcr]").forEach((c) => (c.onclick = (e) => { if (e.target.closest("a,button")) return; const r = rows[+c.dataset.pcr]; if (r && sqManPop(t, r, sv === "stats" ? "stats" : "skills")) return; const b = r && (r.querySelector("td b") || r); b && b.click(); }));
   }
   // 📱 Phone: the recent games table becomes one tidy line per game (result, opponent, when; tags and buttons under it)
   function phoneTables() {
