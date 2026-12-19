@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.252.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.252.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.252.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.252.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.252.0: 💬 full-screen chat with tabs)
 - 💬 **Full-screen chat with tabs** (Club Kit 1.252.0): Chat and Messages in the Community menu open one big chat page with tabs across the top: 🌐 Community Chat · 🎟 Ticket Drops (only the drops) · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. SmallBall's Community page has the same tabs under its heading instead of the floating pill. The Community menu also gets 📺 Community Watch-a-Long, 📰 Home Plate News (newest edition) + the 🗞️ HPN archive, and 🟣 SBSN on Twitch (red with LIVE while SBSN is on).
 
 ## December 18, 2026 (Club Kit 1.251.3: 🛡 kit parts keep their own look)
