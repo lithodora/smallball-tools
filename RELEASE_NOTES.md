@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.263.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.263.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.263.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.263.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.263.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.263.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.263.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.263.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -16,7 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-## December 19, 2026 (Club Kit 1.263.1–1.263.2: 🎯 Pocket Trainer opens in Focus mode)
+## December 19, 2026 (Club Kit 1.263.1–1.263.3: 🎯 Pocket Trainer opens in Focus mode)
+- 🔭 **The zoom-zone bar sits above the field** (Club Kit 1.263.3, phones): each station's numbers stay just under the field.
 - 🃏 **Phones: SmallBall's roster list under the Deluxe Trainer starts hidden** (Club Kit 1.263.2): its season lines ran over the card buttons, and the men strip and Send bar already do that job. The 🃏 SmallBall's roster switch in the men list brings it back.
 - 🎯 **Pocket Trainer opens in Focus mode** (Club Kit 1.263.1): the 🏋️ Train button in SB Pocket Trainer now opens the trainer with the Asst. Trainer's Focus mode on, even if you'd turned it off before.
 

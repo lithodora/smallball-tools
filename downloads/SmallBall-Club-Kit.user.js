@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.263.2
+// @version      1.263.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.263.2";   // filled in by the build
+  const KIT_VERSION = "1.263.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4030,6 +4030,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.263.3", d: "Dec 19", k: "small", items: ["🔭 <b>The zoom-zone bar sits above the Deluxe Trainer's field now</b> (phones); each station's numbers stay just under the field."] },
     { v: "1.263.2", d: "Dec 19", k: "small", items: ["🃏 <b>Phones: SmallBall's roster list under the Deluxe Trainer starts hidden.</b> Its season lines ran over the card buttons, and the men strip and Send bar already cover it. The 🃏 SmallBall's roster switch in the men list brings it back."] },
     { v: "1.263.1", d: "Dec 19", k: "small", items: ["🎯 <b>Pocket Trainer opens in Focus mode:</b> the 🏋️ Train button in SB Pocket Trainer (smallball.club/pocket/) now opens the trainer with the Asst. Trainer's 🎯 Focus mode on."] },
     { v: "1.263.0", d: "Dec 19", k: "small", items: ["☀️ <b>The screen stays on while you train (phones and iPads):</b> a phone that dimmed and locked mid-session stopped training. Now, while a trainer is running, the Club Kit keeps the screen awake, and lets go as soon as you leave. Turn it off under ⚙ → 🏋️ Trainer."] },
@@ -5787,7 +5788,7 @@ const SBX_MOBILE = true;
   const dtTopVis = () => { const t = document.querySelector("#dt .dt-top"); return t && t.getClientRects().length ? t : null; };
   const dtFlow = () => { const p = document.getElementById("dt-pcard"); return !!(p && p.getClientRects().length); };
   function dtPh() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let ph = document.getElementById("sbx-dtph");
-    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } const a = document.getElementById("sbx-dtzst") || document.getElementById("sbx-dtzbar") || (st.parentElement && st.parentElement.id === "sbx-dtz" ? st.parentElement : st); if (a.nextElementSibling !== ph) a.insertAdjacentElement("afterend", ph); return ph; }
+    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } const a = document.getElementById("sbx-dtzst") || (st.parentElement && st.parentElement.id === "sbx-dtz" ? st.parentElement : st); if (a.nextElementSibling !== ph) a.insertAdjacentElement("afterend", ph); return ph; }
   function dtRow() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let r = document.getElementById("sbx-dtrow");
     if (!r) { r = document.createElement("div"); r.id = "sbx-dtrow"; }
     if (dtFlow()) { const ph = dtPh(); if (ph && ph.firstElementChild !== r) ph.prepend(r); } else if (st.previousElementSibling !== r) st.insertAdjacentElement("beforebegin", r);
@@ -6258,7 +6259,7 @@ const SBX_MOBILE = true;
     if (document.getElementById("sbx-dtz-css")) return;
     const c = document.createElement("style"); c.id = "sbx-dtz-css";
     c.textContent = `#sbx-dtz{position:relative;overflow:hidden;width:100%;touch-action:none}#sbx-dtz>.dt-stage{transform-origin:0 0}
-#sbx-dtzbar{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:6px 6px;background:#0b1220;border-bottom:1px solid #1f2a44;font:600 14px/1.2 system-ui,-apple-system,sans-serif;color:#e5e7eb;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#sbx-dtzbar{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:6px 6px;background:#0b1220;border-top:1px solid #1f2a44;font:600 14px/1.2 system-ui,-apple-system,sans-serif;color:#e5e7eb;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #sbx-dtzbar *{box-sizing:border-box;font:inherit;color:inherit;margin:0}
 #sbx-dtzbar button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 10px;border-radius:999px;background:#1f2a44;white-space:nowrap;font:600 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-dtzbar .sbx-dtz-a{min-width:36px;padding:0;font-size:22px;background:transparent}
@@ -6275,7 +6276,7 @@ const SBX_MOBILE = true;
     if (!w || st.parentElement !== w) { dtzOff(); w = document.createElement("div"); w.id = "sbx-dtz"; st.parentElement.insertBefore(w, st); w.appendChild(st); dtzField(w); }
     let bar = document.getElementById("sbx-dtzbar");
     if (!bar) { bar = document.createElement("div"); bar.id = "sbx-dtzbar"; bar.addEventListener("click", dtzClick); dtzBarSwipe(bar); }
-    if (w.nextElementSibling !== bar) w.insertAdjacentElement("afterend", bar);
+    if (w.previousElementSibling !== bar) w.insertAdjacentElement("beforebegin", bar);   // above the field (Slip, Dec 19: "Move the zoom mode bar to top")
     dtzCss(); dtzApply(false);
   }
   function dtzCur() { return DTZ_Z.find((z) => z[0] === DTZ.z) || null; }
@@ -6316,7 +6317,7 @@ const SBX_MOBILE = true;
     let row = document.getElementById("sbx-dtzst"); const all = DTZ.z === "all", S = all ? DTZ_ALL : DTZ_ST[DTZ.z];
     if (!S) { row?.remove(); return; }
     if (!row) { row = document.createElement("div"); row.id = "sbx-dtzst"; }
-    if (bar.nextElementSibling !== row) bar.insertAdjacentElement("afterend", row);
+    const fw = document.getElementById("sbx-dtz"); if (fw && fw.nextElementSibling !== row) fw.insertAdjacentElement("afterend", row);
     const men = ((typeof dtMen === "function" && dtMen()) || {}).men || [], f = (v) => (v == null ? "–" : Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
     const last = (k) => { let m = null; men.forEach((x) => { const o = x.st && x.st[k]; if (o && o.t && (!m || o.t > m.st[k].t)) m = x; }); return m; };
     // 🔭 All: every station's latest result, one short line each (Slip: "include all of them on all mode").
