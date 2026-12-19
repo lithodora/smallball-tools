@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.250.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.250.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.250.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.250.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.250.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.250.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.250.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.250.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.250.1: 🌐 SmallBall.club menu highlights)
 - 🌐 **SmallBall.club ▾ menu trimmed to the highlights** (Club Kit 1.250.1, computer and iPad): each of Play, Watch, Stats, Community and Club Kit shows its few main links, with All of … at the bottom for the rest.
 - ⛰️ **Hill Round-Up by email** (Tournament Central 4.17): turn on ⛰️ in SB Alerts and get your Hold the Hill and Farm news twice a day, morning and midday: who charged you, your open charges and deadlines with ▶ Play, who you can charge, the mound and the Bell, wagers and your latest results. If you already get the ☀ Morning Round-Up or ⚾ On Deck by email, it rides inside those instead of a separate email. Hill players get one invite email with a one-tap Turn on button. Behind the scenes the bot now counts every email it sends each month, and separate Hill emails pause if the month gets close to the plan's limit.
 - ⚾ **SB Alerts: today's winning % on Lockout League games in Due Up**: each league row shows your team's and the other team's record and winning % so far today (▲ when you lead), so you can decide whether to press Play now.

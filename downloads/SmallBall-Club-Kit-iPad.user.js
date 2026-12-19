@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.250.0
+// @version      1.250.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.250.0";   // filled in by the build
+  const KIT_VERSION = "1.250.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1058,7 +1058,7 @@ const SBX_TABLET = true;
       :is(#sbx-kitmenu, #sbx-cmenu) .it .car { flex: none; opacity: .7; font-size: 12px; }
       :is(#sbx-kitmenu, #sbx-cmenu) .it.live { background: var(--sbx-c-live); color: #fff; } :is(#sbx-kitmenu, #sbx-cmenu) .it.live small { color: #fde8e8; }
       :is(#sbx-kitmenu, #sbx-cmenu) hr { border: 0; border-top: 1px solid #2a3c66; margin: 5px 4px; }
-      #sbx-cmenu { display: grid; grid-template-columns: 190px 440px; gap: 6px; }
+      #sbx-cmenu { display: grid; grid-template-columns: 180px 230px; gap: 6px; }
       #sbx-cmenu .cg { columns: 2; column-gap: 6px; } #sbx-cmenu .cg .g { break-inside: avoid; margin-bottom: 4px; }
       #sbx-cmenu .sub .it { padding: 6px 10px; font-weight: 600; }
       #sbx-cmenu .it.lvt .tx::after { content: "LIVE"; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: var(--sbx-c-live, #dc2626); color: #fff; font: 800 10px system-ui, sans-serif; vertical-align: 2px; }
@@ -3960,6 +3960,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.250.1", d: "Dec 18", k: "fix", mob: [], items: ["🌐 SmallBall.club ▾ menu trimmed to the highlights: each of Play, Watch, Stats, Community and Club Kit shows its few main links, with <b>All of …</b> at the bottom for the rest."] },
     { v: "1.250.0", d: "Dec 18", mob: ["🧢 SmallBall's Team link now reads <b>Teams</b>."], items: ["🧢 <b>Teams menu:</b> SmallBall's Team link now reads <b>Teams</b>. Point at it and your ★ favorite clubs drop down (stars and how full their TP is, ⚡ when the whole team is ready), plus 📋 Master Team List. Click a club to go straight to it; clicking Teams itself still opens the team page."] },
     { v: "1.249.4", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall on phones and iPads now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague."] },
     { v: "1.249.3", d: "Dec 18", mob: [], items: ["🌐 <b>SmallBall.club ▾ menu, cleaned up:</b> just the website's five menus (⚾ Play, 📺 Watch, 📊 Stats, 💬 Community, 🧰 Club Kit). Point at one and its links open beside it in two tidy columns, names only. 📺 Watch shows LIVE when SBSN is on. It always follows the website's current menus."] },
@@ -19662,6 +19663,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (ref ? ref.nextElementSibling !== a : a.parentNode !== nav) { if (ref) ref.after(a); else nav.appendChild(a); }
   }
   const CMH = { t: 0, at: 0 };
+  // the few links each SmallBall.club menu shows in the kit (by their address in menus.json)
+  const CM_HI = { play: ["hill/", "league/", "tournaments/", "playoff/", "hill/bets/"], watch: ["sbsnlive/", "https://www.twitch.tv/", "broadcast-kit/"], stats: ["realstats/", "records/", "honor/", "owners/"],
+    community: ["forums/", "https://discord.gg/", "clans/", "inbox/"], "club kit": ["club-kit/", "skins/", "alerts/", "guides/"] };
   function cmHoverOpen(a) { clearTimeout(CMH.t); if (!document.getElementById("sbx-cmenu")) { clubMenu(a); CMH.at = Date.now(); } }
   // 🧢 Teams (Slip, Dec 18 10:25 PM MT: "Change team to teams and a drop down with the favorites and the master team list").
   // SmallBall's own Team link reads "Teams"; on a computer, pointing at it drops your ★ favorite clubs (club bar picks)
@@ -19752,7 +19756,11 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const show = (i) => {
       const mm = menus[i]; if (!mm) return; CM.i = i;
       m.querySelectorAll("[data-cm]").forEach((x) => x.classList.toggle("on", Number(x.dataset.cm) === i));
-      sub.innerHTML = '<div class="cg">' + (mm.groups || []).map(([t, items]) => '<div class="g">' + '<div class="hd">' + esc(t || mm.label || "") + "</div>" + (items || []).map((x) => row(ext(cmUrl(x[3])) + ' title="' + esc(x[2] || "") + '"', x[0], x[1], "")).join("") + "</div>").join("") + "</div>";
+      // Slip (Dec 18, 10:50 PM MT): "just the main highlights" in each menu; the rest is one click away on the website's own page
+      const all = [].concat(...(mm.groups || []).map((g) => g[1] || [])), want = CM_HI[String(mm.label || "").toLowerCase()] || [];
+      let hi = want.map((k) => all.find((x) => x[3] === k || (k.length > 8 && String(x[3]).indexOf(k) === 0))).filter(Boolean); if (!hi.length) hi = all.slice(0, 5);
+      sub.innerHTML = '<div class="hd">' + esc(mm.label || "") + "</div>" + hi.map((x) => row(ext(cmUrl(x[3])) + ' title="' + esc(x[2] || "") + '"', x[0], x[1], "")).join("") +
+        '<hr>' + row(ext(cmUrl(mm.home)) + ' class="all"', "›", "All of " + (mm.label || "it"), "");
     };
     m.addEventListener("pointerenter", () => clearTimeout(CMH.t)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") cmHoverClose(); });
     m.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest("[data-cm]"); if (b && e.pointerType === "mouse" && Number(b.dataset.cm) !== CM.i) show(Number(b.dataset.cm)); });
