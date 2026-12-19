@@ -2,19 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.283.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.283.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.283.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.283.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.284.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.284.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.284.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.29 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.19 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.284.0: 🔔 TP alerts start off)
 - 🔔 **TP alerts start off** (Club Kit 1.284.0, SmallBallTournament.gs 4.29, Slip: “Default to off for TP spending and filling alerts”): the trainer's TP spending alerts (25%, 10%, empty) and the 🔋 TP filling alerts from SB Alerts are now off until you turn them on. Spending alerts: ⚙ Settings → 🏋️ Trainer. Filling alerts: pick a level in ⚙ → 🔔 TP alerts or on SB Alerts. A filling level you already picked stays as it is.
 - 🎁 **Holiday Ladder twists are a surprise** (HoldTheHill.gs 4.19): each day's twist stays wrapped until that day, and only runs once the commish OKs it. The leaderboard's What's next tab shows wrapped gifts until each one opens.
 - ⏳ **Season 1's big finish on Hold the Hill** (HoldTheHill.gs 4.18): a countdown to the final buzzer in the Hill feed (24, 12, 6, 3 and 1 hours, then 30 and 10 minutes out) and a big ticking clock on the Live Hold the Hill Leaderboard for the last 48 hours. On a season's last day, **4 surprise Bells** ring with no warning, 45 minutes each, at random times: anyone on the climb can charge the Ace while one rings. The final buzzer post says the 🎄 Holiday Ladder opens next. The 🌱 Farm Hill keeps every club an owner has; only Hold the Hill goes to one club per owner.
