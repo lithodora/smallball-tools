@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.254.0
+// @version      1.255.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.254.0";   // filled in by the build
+  const KIT_VERSION = "1.255.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1899,6 +1899,42 @@ const SBX_TABLET = true;
       #sbx-menu .cms > summary::after { content: "▸"; float: right; opacity: .6; } #sbx-menu .cms[open] > summary::after { content: "▾"; }
       #sbx-menu .cms .it { padding-left: 24px; }
       #sbx-menu .ms button { flex: 1; border: 1px solid #334155; background: none; color: #cbd5e1; border-radius: 12px; padding: 10px; font: 700 12.5px/1 system-ui, sans-serif; cursor: pointer; }
+      /* ☰ (Dec 19) the same menus as on a computer: a row per SmallBall link that opens its list, SmallBall.club as six buttons */
+      #sbx-menu .pm-rows { display: flex; flex-direction: column; gap: 8px; }
+      #sbx-menu .pm-r { border: 1px solid #23304d; border-radius: 14px; background: #111a2e; overflow: hidden; }
+      #sbx-menu .pm-r.pm-open { border-color: #facc15; }
+      #sbx-menu .pm-h { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 0; border: 0; background: none; color: #f4ebd9; padding: 13px 14px; font: 800 17px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: normal; text-transform: none; text-align: left; cursor: pointer; }
+      #sbx-menu .pm-h > span, #sbx-menu .pm-cb a, #sbx-menu .pm-ft button { letter-spacing: normal; text-transform: none; }
+      #sbx-menu .pm-r.pm-on > .pm-h { color: #fde68a; }
+      #sbx-menu .pm-open > .pm-h { background: #16244a; border-bottom: 1px solid #facc15; }
+      #sbx-menu .pm-h > i { font-style: normal; font-size: 22px; line-height: 1; width: 28px; text-align: center; flex: none; }
+      #sbx-menu .pm-t { flex: 1; min-width: 0; }
+      #sbx-menu .pm-car { flex: none; min-width: 12px; color: #8fa2c7; font-size: 16px; }
+      #sbx-menu .pm-b { flex: none; background: #f5b301; color: #111; border-radius: 999px; padding: 1px 8px; font: 800 12px/1.4 system-ui, sans-serif; } #sbx-menu .pm-b.pm-b2 { background: #ef4444; color: #fff; }
+      #sbx-menu :is(.pm-bd, .pm-cl) :is(span, a, div, input, hr) { all: revert; box-sizing: border-box; }
+      #sbx-menu .pm-bd { padding: 6px; background: #0b1224; }
+      #sbx-menu .pm-cl { margin-top: 8px; padding: 6px; border: 1px solid #23304d; border-radius: 14px; background: #0b1224; }
+      #sbx-menu :is(.pm-bd, .pm-cl) a { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 9px; color: #f4ebd9; text-decoration: none; font: 600 15.5px/1.25 system-ui, -apple-system, sans-serif; }
+      #sbx-menu :is(.pm-bd, .pm-cl) a:is(:active, .tq-on) { background: #13254a; }
+      #sbx-menu :is(.pm-bd, .pm-cl) .tq-hd { font: 800 11px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8fa2c7; padding: 10px 10px 6px; }
+      #sbx-menu .pm-bd .tq-lg { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 7px; font: 800 13px system-ui; color: #fff; overflow: hidden; } #sbx-menu .pm-bd .tq-lg img { width: 26px; height: 26px; object-fit: contain; }
+      #sbx-menu :is(.pm-bd, .pm-cl) .tq-ic { width: 22px; flex: none; text-align: center; }
+      #sbx-menu :is(.pm-bd, .pm-cl) .tq-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-menu .pm-bd .tq-st { flex: none; font: 800 12.5px system-ui; color: var(--tc, #f5b301); color: color-mix(in srgb, var(--tc, #f5b301) 62%, #fff); }
+      #sbx-menu .pm-bd .tq-tp { flex: none; font: 600 12.5px system-ui; color: #aab5cd; min-width: 40px; text-align: right; } #sbx-menu .pm-bd .tq-tp.tq-rd { color: #4ade80; }
+      #sbx-menu :is(.pm-bd, .pm-cl) .tq-r { margin-left: auto; color: #8fa2c7; }
+      #sbx-menu .pm-bd .tq-b { flex: none; margin-left: auto; background: #f5b301; color: #111; border-radius: 999px; padding: 0 7px; font: 800 11.5px/1.5 system-ui; } #sbx-menu .pm-bd .tq-b.tq-r2 { background: #ef4444; color: #fff; } #sbx-menu .pm-bd a.tq-live { background: #7f1d1d; color: #fff; }
+      #sbx-menu :is(.pm-bd, .pm-cl) hr { border: 0; border-top: 1px solid #2a3c66; margin: 5px 4px; }
+      #sbx-menu :is(.pm-bd, .pm-cl) .tq-mtl { font-weight: 800; }
+      #sbx-menu .pm-bd .tq-sx { padding: 4px 4px 2px; } #sbx-menu .pm-bd .tq-sx input { width: 100%; background: #0b1224; color: #f4ebd9; border: 1px solid #2a3c66; border-radius: 10px; padding: 10px 12px; font: 600 16px system-ui; outline: none; } #sbx-menu .pm-bd .tq-sx input:focus { border-color: #f5b301; } #sbx-menu .pm-bd .tq-sx input::placeholder { color: #8fa2c7; }
+      #sbx-menu .pm-bd .tq-sxr { border-bottom: 1px solid #2a3c66; margin: 4px 0 2px; padding-bottom: 4px; } #sbx-menu .pm-bd .tq-sxr[hidden] { display: none; } #sbx-menu .pm-bd .tq-mtl .tq-tp { margin-left: auto; }
+      #sbx-menu .pm-hd { margin: 16px 4px 8px; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8ea0c7; }
+      #sbx-menu .pm-cb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      #sbx-menu .pm-cb a { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 12px 4px; border-radius: 12px; border: 1px solid #23304d; background: #111a2e; color: #f4ebd9; text-decoration: none; font: 800 14px/1.1 system-ui, -apple-system, sans-serif; white-space: nowrap; }
+      #sbx-menu .pm-cb a.pm-ck { background: #c8102e; border-color: #c8102e; color: #fff; } #sbx-menu .pm-cb a.pm-su { background: #f5b301; border-color: #f5b301; color: #111; }
+      #sbx-menu .pm-cb a.pm-sel { outline: 2px solid #facc15; outline-offset: 1px; }
+      #sbx-menu .pm-ft { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+      #sbx-menu .pm-ft button { margin: 0; border: 1px solid #334155; background: #111a2e; color: #e5e7eb; border-radius: 12px; padding: 13px 6px; font: 700 14px/1 system-ui, -apple-system, sans-serif; cursor: pointer; }
       /* 🧢 team page on phones: a tidy header and one section at a time */
       html.sbx-m .teamhead { display: block !important; }
       html.sbx-m .teamhead h1 { font-size: 24px !important; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px !important; }
@@ -2329,28 +2365,9 @@ const SBX_TABLET = true;
       html.sbx-trnd #sbx-fit, html.sbx-wdash #sbx-fit { display: none !important; }
       #sbx-trntools button.on, .wtools button[data-wtool="sbx-fit"].on { border-color: #facc15 !important; }
       /* 🌙 Trainer page (html.sbx-trnd): your SmallBall look, a tidy header, the kit's buttons in the trainer toolbar */
-      /* 🏟 Game pages (SmallBall 0.8.62 moved its main site header onto /training): one slim header instead of ~300px.
-         Row 1: small logo, then your club picker, Master List, account links, 🌙 and ⏳ on the right. Row 2: the menu band.
-         The kit's club buttons (#sbx-tabs) stay on the main pages; the club picker still switches clubs here. */
-      html.sbx-gamehd body > header.top { padding: 2px 0 0 !important; margin: 0 0 6px !important; min-height: 0 !important; height: auto !important; position: relative !important; }
-      html.sbx-gamehd body > header.top > .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 2px 12px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-      html.sbx-gamehd body > header.top .logo { order: 0; display: flex !important; align-items: center !important; flex: none !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-gamehd body > header.top .logo img { height: 36px !important; width: auto !important; }
-      html.sbx-gamehd body > header.top .since { display: none !important; }
-      html.sbx-gamehd body > header.top .ver { order: 1; flex: none !important; margin: 0 !important; align-self: center !important; font-size: 10px !important; }
-      html.sbx-gamehd body > header.top :is(#who,#sn-club) { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-gamehd body > header.top #sbx-daynite, html.sbx-gamehd body > header.top #sbx-spill { order: 2; flex: none !important; margin: 0 !important; }
-      /* Dec 14 (Slip's Chromebook): the account row was wider than SmallBall's 1120px .wrap, so ⏳ dropped under the logo and the
-         logo sat on the 2005 look's red top stripe. Row 1 now uses the page's width, the club box shrinks instead of wrapping,
-         ⏳ sits by the logo, and the Games live dot gets room of its own. */
-      html.sbx-gamehd body > header.top > .wrap { max-width: 1560px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; padding-left: 16px !important; padding-right: 16px !important; }
-      html.sbx-gamehd body > header.top :is(#who,#sn-club) { flex: 1 1 0 !important; }
-      html.sbx-gamehd body > header.top #sbx-spill { order: 1; }
-      html.sbx-gamehd.sbx-vin body > header.top { padding-top: 12px !important; }
-      html.sbx-gamehd body > header.top nav#nav.main > a.has-live { padding-right: 15px !important; }
+      /* 🏟 Game pages and the trainer (/training): SmallBall's header looks just as it does on its other pages (Slip, Dec 19:
+         one header everywhere, no slim version). Only the kit's big club buttons stay off here; the club picker still switches clubs. */
       html.sbx-gamehd body > header.top #sbx-tabs { display: none !important; }
-      html.sbx-gamehd body > header.top nav#nav.main { order: 3; flex: 1 0 100% !important; width: auto !important; margin: 2px 0 0 !important; padding: 2px 6px !important; min-height: 0 !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0 4px !important; }
-      html.sbx-gamehd body > header.top nav#nav.main > a { padding: 5px 6px !important; }
       html.sbx-trnpg[data-theme="dark"] header.sitenav { background: var(--ground) !important; }
       html.sbx-trnpg[data-theme="dark"] .modes button { background: var(--panel) !important; }
       html.sbx-trnpg[data-theme="dark"] .sn-nav a.on { color: #0b1220 !important; }
@@ -3976,6 +3993,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.255.0", d: "Dec 19", items: ["📱 <b>Phones: ☰ MENU matches the computer menus.</b> My SmallBall, Teams, Training, Games, Season, Community and Shop in the same order and with the same names; tap one to open the same list a computer shows when you point at it (club search and favorites under Teams, ClipBoard and Train a favorite under Training, the Games and Season tabs, Chat and Messages under Community). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit and 🐭 Support."] },
+    { v: "1.254.1", d: "Dec 19", k: "fix", items: ["🧢 <b>One header everywhere:</b> the trainer and the game page now show SmallBall's header just like every other page (big logo, the menu band, your club picker with Master Team List and Ticket inventory under it, then 🌙 and ⏳ Season). No more slim, jumpy version on /training. The big club buttons stay on the main pages; the club picker still switches clubs. My SmallBall is first in the menu there too, and the trainer's 📝 Notes panel starts under the header."], mob: [] },
     { v: "1.254.0", d: "Dec 19", items: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, point at a message and press ☺+ to give it 👍 😂 🔥 ⚾ 👏 or 😮; press a reaction to add yours or take it back. Only Club Kit users see reactions (SmallBall's own chat doesn't have them)."],
       mob: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, tap ☺+ under a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them."] },
     { v: "1.253.0", d: "Dec 19", k: "big", items: ["💬 <b>A friendlier chat page:</b> the chat now sits inside the page like the kit's other pages, with a face and colour for everyone, messages grouped by person, Today / Yesterday lines, and a side panel: SBSN or the Watch-a-Long, drops up for grabs, your Messages and who's been here today.", "🏷️ <b>Tag people:</b> type @ (or press the @ button, or click a name under Here today) and pick a name. Tags show in gold, and a message that tags you lights up. The new 🔔 <b>Mentions</b> tab lists every message that tags you, with a count of new ones."],
@@ -5258,7 +5277,7 @@ const SBX_TABLET = true;
       "#sbx-atnotes textarea,#sbx-atnotes input{width:100%;box-sizing:border-box;font:inherit;font-size:12px;background:#13254a;color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 7px}",
       "#sbx-atnotes .nt-m{margin-top:9px;font-size:12.5px}#sbx-atnotes .nt-m textarea{margin-top:3px;resize:vertical}#sbx-atnotes .nt-l{display:block;font-size:11.5px;line-height:1.35}#sbx-atnotes .nt-plan{margin-bottom:6px}",
       "#sbx-atnotes .nt-nm{all:unset;cursor:pointer;font-weight:700}#sbx-atnotes .nt-nm:hover{text-decoration:underline}",
-      ".at-side{position:fixed;top:76px;bottom:110px;z-index:2147481990;background:rgba(8,14,28,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4ebd9}",
+      ".at-side{position:fixed;top:var(--sbx-atside-top,76px);bottom:110px;z-index:2147481990;background:rgba(8,14,28,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4ebd9}",
       ".at-side.l{left:0;border-radius:0 14px 14px 0}.at-side.r{right:0;border-radius:14px 0 0 14px;z-index:2147483500}",
       ".at-side.min{width:34px;background:#16a34a;border:0;top:180px;bottom:auto}",
       ".at-tab{border:0;background:none;color:#fff;font:800 12px/1.15 system-ui,sans-serif;cursor:pointer;padding:10px 0;width:34px}",
@@ -19639,7 +19658,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     });
     // 🏠 My SmallBall (Slip, Dec 18): the first link in SmallBall's own menu, in front of Team, on every device
     { let my = nav.querySelector('a[data-sbx-nav="my"]');
-      const first = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && !a.id);
+      const first = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && !/^sbx-/.test(a.id));
       if (!on("mysb")) my?.remove();
       else {
         if (!my) { my = document.createElement("a"); my.setAttribute("data-sbx-nav", "my"); my.href = "#/my"; my.textContent = "My SmallBall"; my.title = "My SmallBall: all your clubs, games due and messages (Club Kit)";
@@ -19718,7 +19737,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-tmenu hr{border:0;border-top:1px solid #2a3c66;margin:5px 4px}
 #sbx-tmenu .tq-mtl{font-weight:800}
 #sbx-tmenu .tq-sx{padding:4px 4px 2px}#sbx-tmenu .tq-sx input{box-sizing:border-box;width:100%;background:#0b1224;color:#f4ebd9;border:1px solid #2a3c66;border-radius:9px;padding:8px 10px;font:600 13.5px system-ui;outline:none}#sbx-tmenu .tq-sx input:focus{border-color:#f5b301}#sbx-tmenu .tq-sx input::placeholder{color:#8fa2c7}
-#sbx-tmenu .tq-sxr{border-bottom:1px solid #2a3c66;margin:4px 0 2px;padding-bottom:4px}
+#sbx-tmenu .tq-sxr{border-bottom:1px solid #2a3c66;margin:4px 0 2px;padding-bottom:4px}#sbx-tmenu .tq-sxr[hidden]{display:none}
 `;
   const navKey = (x) => { if (x.dataset.sbxNav === "my") return "my"; if (x.hasAttribute("data-sbx-nav") || /^sbx-/.test(x.id)) return ""; if (x.id === "nav-training") return "training";
     const t = x.textContent.trim().toLowerCase(), h = x.getAttribute("href") || "";
@@ -19743,7 +19762,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (NDX.ox || NDX.busy) return; NDX.busy = true;
     fetch("https://smallball.club/owners/owners.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
       const ox = []; ((d && d.owners) || []).forEach((w) => (w.teams || []).forEach((t) => ox.push({ id: String(t.id), n: String(t.n || ""), o: String(w.n || "") }))); NDX.ox = ox;
-    }).catch(() => { NDX.ox = []; }).finally(() => { NDX.busy = false; const m = document.getElementById("sbx-tmenu"); if (m) ndxPaint(m); });
+    }).catch(() => { NDX.ox = []; }).finally(() => { NDX.busy = false; const m = document.getElementById("sbx-tmenu") || document.getElementById("sbx-menu"); if (m) ndxPaint(m); });
   }
   function ndxHits(q) {
     q = q.trim().toLowerCase(); if (!q) return [];
@@ -19769,11 +19788,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const navCur = () => { const v = String((document.getElementById("who-team") || {}).value || ""); return v || [...ownIds()].map(String)[0] || ""; };
   const navPick = (id) => { const sel = document.getElementById("who-team"); if (id && sel && sel.value !== String(id)) { sel.value = String(id); sel.dispatchEvent(new Event("change", { bubbles: true })); } };
   function navFavs() { const own = [...ownIds()].map(String); let fav = []; try { fav = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {} return { own, fav, list: (fav.length ? fav : own).slice(0, 15) }; }
-  function teamsMenu(a, again) {
-    const old = document.getElementById("sbx-tmenu"); if (old) { if (old.dataset.k === a.dataset.sbxDrop) return; old.remove(); }
-    if (!document.getElementById("sbx-tm-css")) { const st = document.createElement("style"); st.id = "sbx-tm-css"; st.textContent = TM_CSS; document.head.appendChild(st); }
-    document.getElementById("sbx-cmenu")?.remove(); document.getElementById("sbx-kitmenu")?.remove();
-    const k = a.dataset.sbxDrop, F = navFavs(), cur = navCur(), it = (act, ic, tx, extra) => '<a href="#" data-nd="' + act + '"><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(tx) + "</span>" + (extra || "") + "</a>";
+  // One builder for each menu's lines: the computer's hover drop-down and the phone ☰ MENU (phone = Train's clubs listed flat)
+  function navHtml(k, phone) {
+    const F = navFavs(), cur = navCur(), it = (act, ic, tx, extra) => '<a href="#" data-nd="' + act + '"><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(tx) + "</span>" + (extra || "") + "</a>";
     const club = (id, act) => { const d = PROF[id] && PROF[id].data, r = d ? acRow(id, d) : null, nm = r ? r.nm : clubName(id), st = r ? r.st : 0;
       return '<a href="#" data-nd="' + act + ":" + esc(id) + '"' + (act === "team" ? ' data-tm="' + esc(id) + '"' : "") + (String(cur) === id ? ' class="tq-on"' : "") + '><span class="tq-lg" style="background:' + tierColor(st) + ";color:" + ([2, 3, 4, 5, 8, 10].includes(st | 0) ? "#111" : "#fff") + '">' + (logoImg(id, "tm-lg") || (st || "")) + '</span><span class="tq-nm">' + esc(nm) + "</span>" +
         (r ? (act === "team" ? '<span class="tq-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" : "") + '<span class="tq-tp' + (r.tH <= 0.05 ? ' tq-rd" title="Full team ready to train">⚡ ' + (act === "train" ? "ready" : r.pct + "%") : '" title="Team TP ' + r.tp + " of " + r.tpMax + '">' + r.pct + "%") + "</span>" : "") + "</a>"; };
@@ -19784,9 +19801,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true));
     else if (k === "games") h = GSECS.filter(([g]) => g !== "all").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("");
-    else if (k === "training") { if (!F.own.length) return;
-      h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly"><div class="tq-hd">Train a ' + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
-        (on("allclubs") ? '<hr><a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + "</div></div>" + it("lineup", "🧩", "Lineup Builder"); }
+    else if (k === "training") { if (!F.own.length) return { h: "", F };
+      h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
+        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + it("lineup", "🧩", "Lineup Builder"); }
     else if (k === "community") { const fo = [...document.querySelectorAll("#nav a")].find((x) => /^forums$/i.test(x.textContent.trim()));
       h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) +
         (on("sbsnch") ? '<a href="#/sbsn"><span class="tq-ic">📺</span><span class="tq-nm">Community Watch-a-Long</span><span class="tq-tp">Channel</span></a>' : "") +
@@ -19794,6 +19811,13 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
           return '<a href="' + (ed ? "#/news/" + ed : "#/hpn") + '"><span class="tq-ic">📰</span><span class="tq-nm">Home Plate News</span><span class="tq-tp">' + (ed ? "Newest · No. " + ed : "Newest") + '</span></a><a href="#/hpn"><span class="tq-ic">🗞️</span><span class="tq-nm">HPN archive</span><span class="tq-tp">Every edition</span></a>'; })() +
         '<a href="https://www.twitch.tv/smallballsportsnetwork" target="_blank" rel="noopener"' + (SBSN.live ? ' class="tq-live" title="SBSN is live on Twitch right now"' : "") + '><span class="tq-ic">' + (SBSN.live ? "🔴" : "🟣") + '</span><span class="tq-nm">SBSN on Twitch</span>' + (SBSN.live ? '<span class="tq-b tq-r2">LIVE</span>' : "") + "</a>" + '<a href="' + esc(fo ? fo.getAttribute("href") || FORUMS : FORUMS) + '"' + (!fo || fo.target ? ' target="' + esc(fo ? fo.target : "_blank") + '" rel="noopener"' : "") + '><span class="tq-ic">🗣️</span><span class="tq-nm">Forums</span></a>'; }
     if (!h && k === "teams") h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>';
+    return { h, F };
+  }
+  function teamsMenu(a, again) {
+    const old = document.getElementById("sbx-tmenu"); if (old) { if (old.dataset.k === a.dataset.sbxDrop) return; old.remove(); }
+    if (!document.getElementById("sbx-tm-css")) { const st = document.createElement("style"); st.id = "sbx-tm-css"; st.textContent = TM_CSS; document.head.appendChild(st); }
+    document.getElementById("sbx-cmenu")?.remove(); document.getElementById("sbx-kitmenu")?.remove();
+    const k = a.dataset.sbxDrop, { h, F } = navHtml(k);
     if (!h) return;
     const m = document.createElement("div"); m.id = "sbx-tmenu"; m.dataset.k = k; m.setAttribute("role", "menu"); m.innerHTML = h;
     m.addEventListener("pointerenter", () => clearTimeout(TMH.t)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") teamsMenuClose(); });
@@ -21819,28 +21843,65 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return '<details class="mcm"><summary>🌐 SmallBall.club <i>Hill, tournaments, your clubs, tickets, clans and every page</i></summary>' + kit.join("") + '<div class="hd">SmallBall.club</div>' + site + "</details>";
     } catch (_) { return ""; }
   }
+  // ☰ MENU (Slip, Dec 19: "get it in line with our new nav bar organization on desktop … consistent naming"): SmallBall's own
+  // menu links in the computer's order and names, each opening the same list as its drop-down there (navHtml); the kit's
+  // extra links (My SBTC, Hill, Tournaments, Explorer, SBSN, Clan HQ, Forums) live inside those lists or SmallBall.club now.
+  // SmallBall.club = the website's top bar as six buttons, each opening the same highlights as SmallBall.club ▾ (CM_HI).
   function openMenu() {
     document.getElementById("sbx-menu")?.remove();
     const nav = document.getElementById("nav") || document.querySelector("header nav"); if (!nav) return;
-    const ICON = { team: "🧢", training: "🏋️", games: "⚾", season: "📅", community: "👥", shop: "🛒", "my sbtc": "🎟️", hill: "⛰️", tournaments: "🏆", explorer: "🧭", forums: "🗣️" };
-    const links = [...nav.querySelectorAll("a")].filter((a) => a.textContent.trim());
+    try { teamsNav(nav); } catch (_) {}
+    const PIC = { my: "🏠", teams: "🧢", training: "🏋️", games: "⚾", season: "📅", community: "👥", shop: "🛒" };
+    const links = [...nav.querySelectorAll("a")].filter((a) => { const t = a.textContent.trim(); return t && (a.dataset.sbxNav === "my" || !(a.hasAttribute("data-sbx-nav") || /^sbx-/.test(a.id))) && !/^(home|forums)$/i.test(t); });
+    const due = (() => { try { return dueList(); } catch (_) { return []; } })(), bdg = (n, red) => (n ? '<span class="pm-b' + (red ? " pm-b2" : "") + '">' + n + "</span>" : "");
+    const keyOf = (a) => a.dataset.sbxDrop || navKey(a) || (/#\/shop/.test(a.getAttribute("href") || "") ? "shop" : "");
+    const rows = links.map((a, i) => { const t = a.textContent.trim(), k = keyOf(a), em = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.+)$/u.exec(t), drop = k && k !== "shop";
+      const n = k === "my" ? bdg(due.length) : k === "games" ? bdg(due.filter((d) => d.tab).length) : k === "community" ? bdg(PM.unread, true) : "";
+      return '<div class="pm-r' + (a.classList.contains("on") ? " pm-on" : "") + '"' + (drop ? ' data-pk="' + k + '"' : "") + '><button type="button" class="pm-h" ' + (drop ? 'data-pt="' + i + '"' : 'data-ml="' + i + '"') + "><i>" + (PIC[k] || (em ? em[1] : "•")) + '</i><span class="pm-t">' + esc(em ? em[2] : t) + "</span>" + n + '<span class="pm-car">' + (drop ? "›" : "") + '</span></button><div class="pm-bd" hidden></div></div>'; }).join("");
+    const menus = (() => { try { return cmMenus(); } catch (_) { return []; } })(), CMI = { play: "⚾", watch: "📺", stats: "📊", community: "💬", "club kit": "🧰" };
+    const site = menus.map((mm, i) => { const lb = String(mm.label || ""), lv = (mm.sbsn || /^watch$/i.test(lb)) && SBSN.live;
+      return '<a href="' + esc(cmUrl(mm.home)) + '" target="_blank" rel="noopener" data-pc="' + i + '"' + (/^club kit$/i.test(lb) ? ' class="pm-ck"' : "") + ">" + (lv ? "🔴" : CMI[lb.toLowerCase()] || "•") + " " + esc(lb) + "</a>"; }).join("") +
+      '<a href="' + esc(cmUrl("support/")) + '" target="_blank" rel="noopener" class="pm-su">🐭 Support</a>';
     const m = document.createElement("div"); m.id = "sbx-menu";
-    m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
-      links.map((a, i) => { const t = a.textContent.trim(); const em = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.+)$/u.exec(t); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || (em ? em[1] : "•")) + "</i>" + esc(em ? em[2] : t) + "</button>"; }).join("") +
-      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin><i>🏟</i>Stadium Skins</button>' : "") + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
-      '</div>' + cmFold() + '<div class="ms">' + (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
+    m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="pm-rows">' + rows + "</div>" +
+      (menus.length ? '<div class="pm-hd">🌐 SmallBall.club</div><div class="pm-cb">' + site + '</div><div class="pm-cl" hidden></div>' : "") +
+      '<div class="pm-ft"><button type="button" data-mset>⚙️ Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin>🏟 Stadium Skins</button>' : "") +
+      (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
     document.body.appendChild(m);
     const close = () => m.remove();
+    // a row opens its list (one at a time); the first line opens the page itself, like a click on SmallBall's link
+    const paint = (r, again) => { const k = r.dataset.pk, i = +r.querySelector("[data-pt]").dataset.pt, a = links[i], bd = r.querySelector(".pm-bd");
+      const { h, F } = navHtml(k, true), lb = a.textContent.trim();
+      bd.innerHTML = (k === "my" ? "" : '<a href="#" data-pgo="' + i + '" class="tq-mtl"><span class="tq-ic">' + (PIC[k] || "›") + '</span><span class="tq-nm">' + (k === "teams" ? "Your club's page" : k === "training" ? "Open the Trainer" : "Open " + esc(lb)) + '</span><span class="tq-r">›</span></a>') + (h || "");
+      const q = bd.querySelector("[data-ndq]"); if (q) { q.addEventListener("focus", ndxLoad, { once: true }); q.addEventListener("input", () => ndxPaint(m)); q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ndxGo(m); } }); }
+      const miss = /^(teams|training)$/.test(k) ? F.list.filter((id) => !(PROF[id] && PROF[id].data)).slice(0, 6) : [];
+      if (miss.length && !again) Promise.all(miss.map((id) => profileOf(id, 600000).catch(() => null))).then(() => { if (m.isConnected && !bd.hidden && !bd.contains(document.activeElement)) paint(r, true); }); };
+    const toggle = (r) => { const op = !r.classList.contains("pm-open");
+      m.querySelectorAll(".pm-r.pm-open").forEach((x) => { x.classList.remove("pm-open"); x.querySelector(".pm-bd").hidden = true; x.querySelector(".pm-car").textContent = "›"; });
+      if (!op) return; paint(r); r.classList.add("pm-open"); r.querySelector(".pm-bd").hidden = false; r.querySelector(".pm-car").textContent = "▾";
+      setTimeout(() => { try { r.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {} }, 30); };
+    const cl = m.querySelector(".pm-cl");
+    const siteShow = (i, b) => { const was = b.classList.contains("pm-sel"); m.querySelectorAll(".pm-cb .pm-sel").forEach((x) => x.classList.remove("pm-sel")); if (was) { cl.hidden = true; return; }
+      const mm = menus[i], all = [].concat(...(mm.groups || []).map((g) => g[1] || [])), want = CM_HI[String(mm.label || "").toLowerCase()] || [];
+      let hi = want.map((k) => all.find((x) => x[3] === k || (k.length > 8 && String(x[3]).indexOf(k) === 0))).filter(Boolean); if (!hi.length) hi = all.slice(0, 5);
+      const ln = (u, ic, tx, cls) => '<a href="' + esc(cmUrl(u)) + '" target="_blank" rel="noopener"' + (cls ? ' class="' + cls + '"' : "") + '><span class="tq-ic">' + esc(ic || "•") + '</span><span class="tq-nm">' + esc(tx) + "</span></a>";
+      cl.innerHTML = '<div class="tq-hd">' + esc(mm.label || "") + "</div>" + hi.map((x) => ln(x[3], x[0], x[1])).join("") + "<hr>" + ln(mm.home, "›", "All of " + (mm.label || "it"), "tq-mtl");
+      b.classList.add("pm-sel"); cl.hidden = false; };
     m.addEventListener("click", (e) => {
       if (e.target === m || e.target.closest("[data-mx]")) return close();
-      if (e.target.closest(".mcm a")) { setTimeout(close, 0); return; }   // a SmallBall.club link: let it open, then close the sheet
+      const pc = e.target.closest("[data-pc]"); if (pc) { e.preventDefault(); siteShow(+pc.dataset.pc, pc); return; }   // a SmallBall.club button opens its highlights
+      const pt = e.target.closest("[data-pt]"); if (pt) { toggle(pt.closest(".pm-r")); return; }
+      const pg = e.target.closest("[data-pgo]"); if (pg) { e.preventDefault(); close(); links[+pg.dataset.pgo].click(); return; }
+      const nd = e.target.closest("a[data-nd]"); if (nd) { e.preventDefault(); close(); navGo(nd.dataset.nd); return; }
+      if (e.target.closest("a")) { setTimeout(close, 0); return; }   // any other link: let it open, then close the sheet
       const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
       if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
       if (e.target.closest("[data-mskin]")) { close(); openSkins(); return; }
-      if (e.target.closest("[data-mchat]")) { close(); ccToggle(); return; }
       if (e.target.closest("[data-macct]")) { close(); document.querySelector(":is(#who,#sn-club) a.who-out")?.click(); return; }
       if (e.target.closest("[data-mout]")) { close(); (document.querySelector(":is(#who,#sn-club) button.who-out") || document.getElementById("who-out"))?.click(); }
     });
+    const hk = location.pathname.startsWith("/training") ? "training" : (/^#\/(my|team|games|season|community|chat)\b/.exec(location.hash) || [])[1], here = { team: "teams", chat: "community" }[hk] || hk;
+    const cur = m.querySelector(".pm-r.pm-on[data-pk]") || (here && m.querySelector('.pm-r[data-pk="' + here + '"]')); if (cur && !/^(my|teams)$/.test(cur.dataset.pk)) toggle(cur);   // the section you're in starts open
   }
   // 📱 Phone: the chip row becomes an app-style tab bar across the bottom, with 🧢 Clubs as its first tab
   function appBar(el) {
@@ -21898,9 +21959,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // floating Radio · Skins · Multiview · Settings buttons into the trainer's own toolbar so they stop covering your lineup.
   const TRN_DARK = { "--ground": "#0c1222", "--panel": "#141c31", "--panel-2": "#1b2540", "--line": "#2b3654", "--ink": "#e7ebf5", "--ink-2": "#b4bdd3", "--ink-3": "#8791ab", "--blue": "#7aa2ff", "--blue-dark": "#2563eb", "--chalk": "#e7ebf5" };
   const TRN_TOOLS = [["sbx-fit", "⤢", "Fit"]];   // the 🧰 Club Kit button (Radio, Skins, Multiview, My Clan, settings) stays bottom left, as on every page
+  // the trainer's side panels (📝 Notes…) start just under SmallBall's header, and slide up to the top as the page scrolls
+  function atSideTopSet() {
+    const H = document.documentElement, hh = H.classList.contains("sbx-gamehd") && document.querySelector("body > header.top"), r = hh && hh.getClientRects().length ? hh.getBoundingClientRect() : null;
+    const v = r ? Math.max(8, Math.round(r.bottom) + 6) + "px" : "";
+    if (H.style.getPropertyValue("--sbx-atside-top") !== v) { if (v) H.style.setProperty("--sbx-atside-top", v); else H.style.removeProperty("--sbx-atside-top"); }
+  }
+  addEventListener("scroll", () => { try { atSideTopSet(); } catch (_) {} }, { passive: true });
   function trnLook() {
     // 🏟 slim site header on the game pages (SmallBall 0.8.62); computers and iPad (the phone has its own ☰ header)
     document.documentElement.classList.toggle("sbx-gamehd", location.pathname === "/training" && !MOBILE && !!document.querySelector("body > header.top"));
+    atSideTopSet();
     const H = document.documentElement, pg = location.pathname === "/training" && on("trnlook") && !!document.querySelector("header.sitenav, #pr-bar, .stage-wrap"), ok = pg && !MOBILE && isTrainer();
     H.classList.toggle("sbx-trnpg", pg); H.classList.toggle("sbx-trnd", ok);
     let mode = ""; try { mode = localStorage.getItem("sb.theme") || ""; } catch (_) {}
@@ -22200,15 +22269,16 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#1a2266 !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }
 html.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
 html.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; overflow-x: clip; }
-html.sbx-vin main.wrap *:not(i):not(em), html.sbx-vin header.top *:not(i):not(em) { font-style: normal !important; }
-html.sbx-vin header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html.sbx-vin header.top .since, html.sbx-vin header.top .ver { color: #666 !important; }
-html.sbx-vin nav#nav.main { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 2px 6px 2px !important; margin-bottom: 6px; box-shadow: none !important; }
-html.sbx-vin nav#nav.main::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#a3a6cf, #7f83b9) top / 100% calc(100% - 6px) no-repeat, #2b3990; pointer-events: none; }
-html.sbx-vin nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }
-html.sbx-vin nav#nav.main > a.on, html.sbx-vin nav#nav.main > a:hover { color: #ffad4d !important; }
-html.sbx-vin :is(#who,#sn-club) a, html.sbx-vin :is(#who,#sn-club) .who-me { color: #1a2266 !important; }
-html.sbx-vin :is(#who,#sn-club) .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
+html.sbx-vin main.wrap *:not(i):not(em), html:is(.sbx-vin,.sbx-vinhd) header.top *:not(i):not(em) { font-style: normal !important; }
+html:is(.sbx-vin,.sbx-vinhd) header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.sbx-vinhd:not(.sbx-vin) body > header.top { background: linear-gradient(#cc0000 0 10px, #fff 10px) !important; overflow-x: clip; font-family: Arial, Helvetica, sans-serif !important; }
+html:is(.sbx-vin,.sbx-vinhd) header.top .since, html:is(.sbx-vin,.sbx-vinhd) header.top .ver { color: #666 !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 2px 6px 2px !important; margin-bottom: 6px; box-shadow: none !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#a3a6cf, #7f83b9) top / 100% calc(100% - 6px) no-repeat, #2b3990; pointer-events: none; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }
+html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a.on, html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a:hover { color: #ffad4d !important; }
+html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) a, html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) .who-me { color: #1a2266 !important; }
+html:is(.sbx-vin,.sbx-vinhd) :is(#who,#sn-club) .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button, html.sbx-vin #sbx-tabs > button { background: linear-gradient(#fff, #e3e5f3) !important; border: 1px solid #8f94c8 !important; color: #1a2266 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button[aria-pressed="true"], html.sbx-vin #sbx-tabs .sbx-tabc > button.on { background: linear-gradient(#3b49a8, #2b3990) !important; border-color: #1a2266 !important; color: #fff !important; }
 html.sbx-vin main.wrap, html.sbx-vin main#view { background: #fff !important; color: #111 !important; }
@@ -22326,6 +22396,14 @@ html.sbx-vin #sbx-menu .mp { background: #fff !important; color: #111 !important
 html.sbx-vin #sbx-menu .mh button, html.sbx-vin #sbx-menu .ms button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
 html.sbx-vin #sbx-menu .mg button { background: linear-gradient(#fff, #e3e5f3) !important; color: #1a2266 !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
 html.sbx-vin #sbx-menu .mg button.on { border-color: #cc0000 !important; background: #fde8e8 !important; color: #990000 !important; }
+html.sbx-vin #sbx-menu :is(.pm-r, .pm-cb a, .pm-ft button) { background: linear-gradient(#fff, #e3e5f3) !important; color: #1a2266 !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin #sbx-menu .pm-h { color: #1a2266 !important; font-family: Arial, Helvetica, sans-serif !important; } html.sbx-vin #sbx-menu .pm-r.pm-on > .pm-h { color: #990000 !important; }
+html.sbx-vin #sbx-menu .pm-r.pm-open { border-color: #2b3990 !important; } html.sbx-vin #sbx-menu .pm-open > .pm-h { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; border-bottom: 0 !important; } html.sbx-vin #sbx-menu .pm-open .pm-car { color: #fff !important; }
+html.sbx-vin #sbx-menu :is(.pm-bd, .pm-cl) { background: #fff !important; } html.sbx-vin #sbx-menu .pm-cl { border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
+html.sbx-vin #sbx-menu :is(.pm-bd, .pm-cl) a { color: #1a2266 !important; font-family: Arial, Helvetica, sans-serif !important; } html.sbx-vin #sbx-menu :is(.pm-bd, .pm-cl) a:is(:active, .tq-on) { background: #e3e5f3 !important; }
+html.sbx-vin #sbx-menu :is(.pm-bd, .pm-cl) .tq-hd { color: #6c70a8 !important; } html.sbx-vin #sbx-menu .pm-bd .tq-tp { color: #555 !important; } html.sbx-vin #sbx-menu .pm-bd .tq-tp.tq-rd { color: #1d7a35 !important; } html.sbx-vin #sbx-menu .pm-bd .tq-st { color: color-mix(in srgb, var(--tc, #b8860b) 70%, #000) !important; }
+html.sbx-vin #sbx-menu :is(.pm-bd, .pm-cl) hr { border-top-color: #c9cce6 !important; } html.sbx-vin #sbx-menu .pm-bd .tq-sx input { background: #fff !important; color: #111 !important; border-color: #8f94c8 !important; } html.sbx-vin #sbx-menu .pm-bd .tq-sx input::placeholder { color: #6c70a8 !important; }
+html.sbx-vin #sbx-menu .pm-hd { color: #2b3990 !important; } html.sbx-vin #sbx-menu .pm-cb a.pm-ck { background: linear-gradient(#e0262b, #b30000) !important; border-color: #990000 !important; color: #fff !important; } html.sbx-vin #sbx-menu .pm-cb a.pm-su { background: linear-gradient(#ffd34d, #e6a700) !important; border-color: #b8860b !important; color: #111 !important; } html.sbx-vin #sbx-menu .pm-cb a.pm-sel { outline-color: #cc0000 !important; }
 html.sbx-vin #sbx-tclubs { background: #fff !important; color: #111 !important; border: 1px solid #8f94c8 !important; border-top: 4px solid #2b3990 !important; box-shadow: 0 12px 30px rgba(26,34,102,.3) !important; }
 html.sbx-vin #sbx-tclubs button { color: #1a2266 !important; }
 html.sbx-vin #sbx-tclubs button.on { background: #f1f5f9 !important; border-color: #8f94c8 !important; }
@@ -22349,14 +22427,15 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   })();
   const vinUse = () => vinPage() && palCl(palGet().preset);
   function vinApply() {
-    const H = document.documentElement, use = vinUse();
+    const H = document.documentElement, use = vinUse(), vh = !use && !!palCl(palGet().preset);   // vh: the trainer, 2005 header only
     const th = on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
     if (palGet().preset === "classicnight") { const p = palGet(); p.preset = "classic"; try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); localStorage.setItem("sb.theme", "dark"); } catch (_) {} }
-    const night = use && sbDark();
+    const night = (use || vh) && sbDark();
     let st = document.getElementById("sbx-vin-css");
-    if ((use || th) && !st) { st = document.createElement("style"); st.id = "sbx-vin-css"; (document.head || H).appendChild(st); }
+    if ((use || th || vh) && !st) { st = document.createElement("style"); st.id = "sbx-vin-css"; (document.head || H).appendChild(st); }
     if (st && st.dataset.n !== String(night)) { st.dataset.n = String(night); st.textContent = night ? VIN_NIGHT : VIN_CSS; }
     if (H.classList.contains("sbx-vin") !== use) H.classList.toggle("sbx-vin", use);
+    if (H.classList.contains("sbx-vinhd") !== vh) H.classList.toggle("sbx-vinhd", vh);
     if (H.classList.contains("sbx-vin-n") !== night) H.classList.toggle("sbx-vin-n", night);
     const vw = use && on("vinwings");
     if (H.classList.contains("sbx-vinw") !== vw) H.classList.toggle("sbx-vinw", vw);
@@ -22368,7 +22447,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     }
     { // 🌙 / ☀️ in SmallBall's header, just before the ⏳ season pill
       const top = document.querySelector("header.top .wrap"), nav = document.querySelector("header.sitenav"), vis = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).display !== "none");
-      const hd = use && on("daynite") ? (vis(top) ? top : vis(nav) ? nav : null) : null;
+      const hd = (use || vh) && on("daynite") ? (vis(top) ? top : vis(nav) ? nav : null) : null;
       let dn = document.getElementById("sbx-daynite");
       if (!hd) dn?.remove();
       else {

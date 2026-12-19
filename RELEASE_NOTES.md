@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.254.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.254.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.254.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.254.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.255.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.255.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.255.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.255.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.255.0: 📱 phone menu matches the computer menus)
 - 📱 **Phone ☰ MENU matches the computer menus** (Club Kit 1.255.0): My SmallBall, Teams, Training, Games, Season, Community and Shop with the same names; tap one to open the same list a computer shows (club search and favorites, Train a favorite, the Games and Season tabs, Chat and Messages). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit, 🐭 Support.
 - 🧢 **One header everywhere** (Club Kit 1.254.1): the trainer and the game page show SmallBall's header just like the other pages (logo, menu band, club picker with Master Team List and Ticket inventory, then 🌙 and ⏳ Season), instead of a slim version that looked different and jumped around. Computers and iPad.
 
