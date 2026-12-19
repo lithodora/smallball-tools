@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.279.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.279.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.279.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.279.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.280.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.280.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.280.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.280.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.280.0: skills in the squad list)
+- 🔢 **Skills in the squad list** (Club Kit 1.280.0, Slip: “incorporated to the squad list not an additional feature… 0-100 skill number… + and - for skill gain loss over last 7 days and a net number”): own clubs’ squad list shows each skill as 0–100 with 7-day gains, losses and net, in the computer table and the phone cards. The separate Skill board under the squad is retired.
 
 ## December 19, 2026 (Club Kit 1.279.1: 🧪 Lab: station numbers at the bottom, Finish fixed)
 - 🧪 **Behind the scenes** (Club Kit 1.279.1): Phone Lab: the station numbers row (Pen, Throw, Skill, Power, Contact, Gun) now sits at the bottom under the trainer buttons. ✅ Finish on the toolbar is a green outline (so it no longer looks like the green 🤖 Auto) and opens the wrap-up straight away. Nothing changes for anyone else.
