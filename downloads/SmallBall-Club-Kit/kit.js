@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.245.0";   // filled in by the build
+  const KIT_VERSION = "1.246.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3662,6 +3662,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.246.0", d: "Dec 18", items: ["⚡ <b>ProLeague games in the Game due bar.</b> Above the Games page tabs, each of your ProLeague clubs now shows its next fixture to start (who, which round, how many it starts and how many are coming at it). ▶ Play as switches to that club and outlines the fixture's own Play on the ⭐ ProLeague tab, and there's a link to the Pro League HQ. The ProLeague tab gets the due count too.", "☀ <b>Morning Round-Up:</b> Your games today now lists your ProLeague fixtures to start as well."] },
     { v: "1.245.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: Table tab.</b> Your ProLeague's full standings: rank with ▲ going up / ▼ dropping, each club's stars, record, win %, games back, runs, run difference, last 10 as dots (under the switch), and your games with each club (who starts, or the result), with 🔎 to scout them. Your club is marked YOU.", "📈 <b>Pro League HQ: My season tab.</b> Your league rank, ProLeague record, record under the switch and games left in big tiles, then every ProLeague result, your splits (last 10, streak, home, road, runs, vs bigger / same / smaller clubs) and your players' season lines from Real Stats. With All my PL clubs picked, it shows one card per club."] },
     { v: "1.244.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: their players.</b> Open any opponent on the 🔎 Opponents tab and a new <b>Their players</b> part shows each man's season line from Real Stats: hitters (games, PA, AVG, OBP, SLG, OPS, HR, RBI, K%, BB%, position) and pitchers (starts, W–L, innings, RA/9, WHIP, K/9, BB/9, HR/9), with a team line. The ProLeague + BigLeague / ProLeague only / good matches switch changes it too, and you can pick this season, last season or all time (early in a season it shows last season until they have 5 games). Exhibitions never count.", "🎨 <b>Pro League HQ has a new look:</b> a navy and gold header, coloured count tiles, round badges, bigger logos, gold rows for the games you start, and the last 10 results as green and red dots beside each club's form."] },
     { v: "1.243.0", d: "Dec 18", items: ["🔎 <b>Pro League HQ: Opponents tab.</b> One card per ProLeague opponent, each showing your fixtures with them (who starts, or the result). Open a card for the full report: a <b>tale of the tape</b> (you and them side by side: record, last 10, streak, runs a game, run difference, home and road), their record against bigger, same-star and smaller clubs, <b>when they usually play</b> (Eastern time), their past seasons, a game log, and PL Scout's ballpark, stat trends and lineup with the pitcher. The ⭐ PL + BigLeague / ProLeague only / Good matches switch changes all of it. 🔎 Scout on any To do row (or on your club's ⭐ Pro League tab) jumps straight to that opponent."] },
@@ -15686,7 +15687,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const PLHQ_SETS = [["plbl", "⭐ PL + BigLeague", "ProLeague and BigLeague games"], ["pl", "⭐ ProLeague only", "ProLeague games only"], ["good", "🤝 Good matches", "good matches only (ProLeague or BigLeague)"]];
   const plhqSet = () => { let v = ""; try { v = localStorage.getItem("sbx-plhq-set") || ""; } catch (_) {} return PLHQ_SETS.some((s) => s[0] === v) ? v : "plbl"; };
   const plhqIn = (g, set) => !!g.finished_at && g.home_runs != null && (g.kind === "pro" || g.kind === "big") && (set === "pl" ? g.kind === "pro" : set === "good" ? !!g.good_match : true);
-  function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} }, 60); }
+  function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} try { if (/^#\/games\b/.test(location.hash)) mountGamesDue(); } catch (_) {} }, 60); }
   async function plhqLoad(force) {
     if (PLHQ.busy || (!force && Date.now() - PLHQ.at < 120000)) return;
     const ids = [...ownIds()]; if (!ids.length) return;
@@ -16220,7 +16221,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
   function plhqGo(me, fid) {
     const sel = document.getElementById("who-team");
     if (sel && sel.value !== me && [...sel.options].some((o) => o.value === me)) { sel.value = me; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
-    try { GSEC.k = "pro"; } catch (_) {}
+    try { GSEC.k = "pro"; if (/^#\/games\b/.test(location.hash)) gamesSections(); } catch (_) {}
     setTimeout(() => {
       location.hash = "#/games";
       let n = 0; const t = setInterval(() => {
@@ -19722,6 +19723,15 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     dueLeague(mine).filter((r) => r.opps.length).forEach((r) => { const o = r.opps[0];
       add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + (D && D.trial !== false ? " · 🧪 trial run, play when you can" : "") + cdn(new Date(r.ends).toISOString()) }); });
     dueCfb(mine).filter((x) => x.due).forEach((x) => add({ tab: "lg", me: x.me, opp: String(x.opp.id), what: "🏈 CFB Playoff · " + x.school + " vs " + x.oppSchool, line: "<b>" + esc(dueNm(x.me)) + "</b> vs " + esc(tOwn(x.opp)) + " <code>" + esc(x.opp.id) + "</code> · you've started " + x.starts + " of " + x.need + (x.g.air ? " · play by <b>" + esc(etWhen(x.g.air, { weekday: "short" })) + "</b>" + cdn(new Date(x.g.air).toISOString()) : "") }));
+    // ⭐ Pro League HQ phase 5: each ProLeague club's next fixture it starts (the visiting club starts), one row per club
+    if (on("plhq")) {
+      if (!PLHQ.busy && Date.now() - PLHQ.at > 600000) plhqLoad(false);
+      plhqClubs().filter((me) => mine.has(me)).forEach((me) => {
+        const A = plhqItems(me), L = A.filter((x) => x.st === "mine"); if (!L.length) return;
+        const it = L[0], th = A.filter((x) => x.st === "theirs").length;
+        add({ tab: "pro", me, opp: it.oid, fid: String(it.x.fixture_id), what: "⭐ " + it.lgName + " ProLeague", line: "Round " + esc(String(it.x.round)) + ": <b>" + esc(dueNm(me)) + "</b> @ " + esc(honClub(it.oname)) + " · " + L.length + " to start" + (th ? ", " + th + " coming at you" : "") + ' · <a class="sbx-k-link" href="#/plhq/' + esc(me) + '">Pro League HQ ›</a>' });
+      });
+    }
     out.forEach((x) => { if (x.tab === "hill") x.tab = "tour"; });   // Hill cards live on the 🏆 Tournaments tab
     return out;
   }
@@ -19739,6 +19749,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function dueClick(e) {
     if (e.target.closest("[data-gdx]")) { try { sessionStorage.setItem("sbx-gdue-x", DUE.list.map((x) => x.me + ">" + x.opp).join(",")); } catch (_) {} mountGamesDue(); return; }
     if (e.target.closest("[data-gdm]")) { DUE.open = !DUE.open; mountGamesDue(); return; }
+    const pg = e.target.closest("[data-pqgo]"); if (pg && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) { e.preventDefault(); const [me, fid] = pg.dataset.pqgo.split(":"); plhqGo(me, fid); return; }
     const a = e.target.closest("[data-due]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); const [me, opp] = a.dataset.due.split(":"); dueGo(me, opp);
   }
@@ -19815,7 +19826,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const bar = document.getElementById("sbx-gsec"), anchor = bar && bar.parentElement === acts.parentElement ? bar : acts;
     if (!el) { el = document.createElement("div"); el.id = "sbx-gdue"; el.setAttribute("role", "status"); el.addEventListener("click", dueClick); }
     if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
-    const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me))) + "</div>";
+    const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + (x.fid ? '<a class="sbx-k-btn sm" href="#/games" data-pqgo="' + esc(x.me) + ":" + esc(x.fid) + '" title="Switches to ' + esc(dueNm(x.me)) + ' and outlines that fixture\'s Play on the ⭐ ProLeague tab. You press Play.">▶ Play as ' + esc(dueNm(x.me)) + "</a>" : duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me)))) + "</div>";
     const h = '<div class="gd-h"><span class="gd-dot"></span><b>⚡ ' + L.length + (L.length === 1 ? " game due" : " games due") + "</b>" +
       (L.length > 1 ? '<button type="button" class="gd-more" data-gdm>' + (DUE.open ? "Show less ▴" : "Show all " + L.length + " ▾") + "</button>" : "") +
       '<button type="button" class="gd-x" data-gdx title="Hide until a new game is due">✕</button></div>' + (DUE.open ? L : L.slice(0, 1)).map(row).join("");

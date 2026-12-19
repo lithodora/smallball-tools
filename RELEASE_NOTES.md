@@ -2,19 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.245.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.245.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.245.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.245.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.246.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.246.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.246.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.246.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.13 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.15 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.246.0: ⚡ ProLeague games in the Game due bar · Tournament Central 4.15: ☀ ProLeague games in the Round-Up)
 - 🛠 **SB Alerts: Pro League card shows for every club** (Tournament Central 4.14): it checks every club on your alerts list for ProLeague fixtures, so it no longer misses clubs the Active Owners list doesn't know.
 - ⚡ **ProLeague games in the Game due bar** (Club Kit 1.246.0): each of your ProLeague clubs shows its next fixture to start above the Games page tabs, with ▶ Play as (outlines that fixture's own Play) and a link to the Pro League HQ.
 - ☀ **Morning Round-Up: your ProLeague games** (Tournament Central 4.15): Your games today lists each ProLeague club's fixtures it still has to start.
