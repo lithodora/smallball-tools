@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.267.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.267.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.267.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.267.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.267.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.267.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.267.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.267.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.267.1: 🔢 whole numbers stay whole)
+- 🔢 **Whole numbers stay whole** (Club Kit 1.267.1, from Slip’s phone screenshot): SmallBall’s API sends whole-number skills (DT cards and live re-reads alike), so 1.266.x showed 83.0 everywhere. Skills now show one decimal only when SmallBall sends one; team averages keep theirs.
 
 ## December 19, 2026 (Club Kit 1.267.0: ⛔ see what isn't training)
 - ⛔ **See what isn't training** (Club Kit 1.267.0, Slip's ask): when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field (never on it) to remind you that run won't train Running.
