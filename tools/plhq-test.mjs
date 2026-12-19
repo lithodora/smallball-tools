@@ -83,7 +83,7 @@ await p.evaluate(() => document.querySelector('[data-pqs="plbl"]').click()); awa
 await p.evaluate(() => document.querySelector('[data-pqt="opp"]').click()); await p.waitForTimeout(400);
 let o = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { cards: e.querySelectorAll(".pq-oc").length, tab: (e.querySelector("[data-pqt].on") || {}).dataset?.pqt, open: e.querySelectorAll(".pq-rep").length, chips: [...e.querySelectorAll(".pq-fxc")].map((x) => x.textContent) }; });
 ok(o.tab === "opp" && o.cards === 6 && o.open === 0, "Opponents: one closed card per opponent", o);
-ok(o.chips.some((c) => /Rd 2 @ · ▶ you start/.test(c)) && o.chips.some((c) => /W 5–3/.test(c)), "cards show each fixture: who starts or the result", o.chips);
+ok(o.chips.some((c) => /@ · ▶ you start/.test(c)) && o.chips.some((c) => /W 5–3/.test(c)), "cards show each fixture: who starts or the result", o.chips);
 await p.evaluate(() => document.querySelector('[data-pqo="101|203"]').click()); await p.waitForTimeout(2500);
 o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); return r && { txt: r.textContent, tape: [...r.querySelectorAll(".pq-tape tbody tr")].map((t) => t.textContent), log: r.querySelectorAll(".pq-log a").length, lineup: r.querySelectorAll(".scg-man").length, l10: /Last 10 games/.test(r.textContent) }; });
 ok(o && o.tape.length === 9 && o.tape.some((t) => /Record.*2–2/.test(t)), "tale of the tape: 9 lines, record under the switch", o && o.tape);
@@ -121,7 +121,7 @@ await p.evaluate(() => document.querySelector('[data-pqt="table"]').click()); aw
 let tb = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { tab: (e.querySelector("[data-pqt].on") || {}).dataset?.pqt, rows: [...e.querySelectorAll(".pq-lt tbody tr")].map((r) => r.className.trim() + ":" + r.textContent), head: (e.querySelector(".pq-th") || {}).textContent, dots: e.querySelectorAll(".pq-lt .pq-dots").length }; });
 ok(tb.tab === "table" && tb.rows.length === 7 && /^up:1/.test(tb.rows[0]) && /^dn:7/.test(tb.rows[6]), "📊 Table: 7 clubs, ▲ top and ▼ bottom marked", tb.rows);
 ok(tb.rows.some((r) => /^me/.test(r) && /YOU/.test(r)) && /Junior League7 clubs · ▲ 1 going up · ▼ 1 dropping/.test(tb.head), "📊 Table: your row marked, header counts", [tb.head, tb.rows]);
-ok(tb.rows.some((r) => /Club 203.*Rd 2 @ · ▶ you start/.test(r)) && tb.dots >= 5, "📊 Table: your fixtures with each club + form dots", tb);
+ok(tb.rows.some((r) => /Club 203.*@ · ▶ you start/.test(r)) && tb.dots >= 5, "📊 Table: your fixtures with each club + form dots", tb);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-table.png"), fullPage: true });
 await p.evaluate(() => document.querySelector('[data-pqt="mine"]').click()); await p.waitForTimeout(2500);
 let my = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { big: [...e.querySelectorAll(".pq-big span")].map((x) => x.textContent), res: e.querySelectorAll(".pq-sec .pq-log a").length, txt: e.textContent }; });

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.247.0
+// @version      1.247.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.247.0";   // filled in by the build
+  const KIT_VERSION = "1.247.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3956,6 +3956,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.247.1", d: "Dec 18", k: "fix", items: ["⭐ Pro League HQ drops the round numbers: games are simply listed in order (the To do list, opponent cards, the Table, My season and the Game due bar)."] },
     { v: "1.247.0", d: "Dec 18", items: ["📑 <b>Season page tabs on computers:</b> 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder, the same pill tabs as your club page. The Games page tabs now look the same too, and both pages have ☰ All to see everything at once. Turn either off in ⚙ Settings → 📋 Games, Season & Explorer."], mob: ["📑 <b>☰ All on the Season and Games tabs:</b> one tap shows the whole page at once."] },
     { v: "1.246.0", d: "Dec 18", items: ["⚡ <b>ProLeague games in the Game due bar.</b> Above the Games page tabs, each of your ProLeague clubs now shows its next fixture to start (who, which round, how many it starts and how many are coming at it). ▶ Play as switches to that club and outlines the fixture's own Play on the ⭐ ProLeague tab, and there's a link to the Pro League HQ. The ProLeague tab gets the due count too.", "☀ <b>Morning Round-Up:</b> Your games today now lists your ProLeague fixtures to start as well."] },
     { v: "1.245.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: Table tab.</b> Your ProLeague's full standings: rank with ▲ going up / ▼ dropping, each club's stars, record, win %, games back, runs, run difference, last 10 as dots (under the switch), and your games with each club (who starts, or the result), with 🔎 to scout them. Your club is marked YOU.", "📈 <b>Pro League HQ: My season tab.</b> Your league rank, ProLeague record, record under the switch and games left in big tiles, then every ProLeague result, your splits (last 10, streak, home, road, runs, vs bigger / same / smaller clubs) and your players' season lines from Real Stats. With All my PL clubs picked, it shows one card per club."] },
@@ -16038,7 +16039,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else if (it.st === "live") act = '<a class="pq-live" href="/training?watch=' + esc(String(it.x.game_id || "")) + '">🔴 Live · watch</a>';
     else { const g = scRes(it.x, it.me); act = '<span class="pq-res ' + g.w + '">' + g.w + " " + g.a + "–" + g.b + '</span> <a class="pq-w" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch again">▶ Watch</a>'; }
     const scl = team ? '<a class="pq-sc" href="#/plhq/' + esc(it.me) + "?o=" + esc(it.oid) + '">🔎 Scout</a>' : '<button type="button" class="pq-sc" data-pqsc="' + esc(it.me + "|" + it.oid) + '">🔎 Scout</button>';
-    return '<div class="pq-r ' + it.st + '"><span class="pq-rd" title="Round ' + esc(String(it.x.round)) + '"><b>' + esc(String(it.x.round)) + "</b><small>Rd</small></span>" +
+    return '<div class="pq-r ' + it.st + '">' +
       '<span class="pq-o">' + logoOf(it.oid, it.oname) + '<span class="pq-ot"><span class="pq-l1"><span class="pq-ha">' + (it.away ? "@" : "vs") + '</span><a href="#/team/' + esc(it.oid) + '"><b>' + esc(honClub(it.oname)) + "</b></a>" + (s10 != null ? '<span class="pq-st" title="' + s10 + '-star club">' + s10 + "★</span>" : "") + "</span>" +
       "<small>" + (it.away ? "At their park" : "At your park") + (r ? " · " + r.wins + "–" + r.losses + " · #" + r.rank + " in " + esc(it.lgName) : "") + (r && r.owner_nick ? " · " + esc(r.owner_nick) : "") + (multi ? ' · <i class="pq-me">' + esc(dueNm(it.me)) + "</i>" : "") + "</small>" + fm + "</span></span>" +
       '<span class="pq-a">' + scl + act + "</span></div>";
@@ -16089,7 +16090,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     L.forEach((it) => { const k = it.me + "|" + it.oid; if (!m.has(k)) m.set(k, { k, me: it.me, oid: it.oid, oname: it.oname, lg: it.lg, lgName: it.lgName, fx: [] }); m.get(k).fx.push(it); });
     return [...m.values()];
   }
-  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">Rd ' + esc(String(it.x.round)) + " " + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? "▶ you start" : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return g.w + " " + g.a + "–" + g.b; })()) + "</span>";
+  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">' + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? "▶ you start" : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return g.w + " " + g.a + "–" + g.b; })()) + "</span>";
   function plhqReport(o, set) {
     const G = plhqGames(o.oid), MG = plhqGames(o.me), P = plhqProf(o.oid); plhqProf(o.me);
     if (!G || !MG) return '<div class="pq-wait">⏳ Reading both clubs\' games…</div>';
@@ -16237,7 +16238,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       tile("left", String(c.mine + c.theirs + c.live), "ProLeague games left", c.mine + " you start · " + c.theirs + " they start") + "</div>";
     const sec = (t, b) => '<div class="pq-sec">' + "<h4>" + t + "</h4>" + b + "</div>";
     const done = L.filter((x) => x.st === "done");
-    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b>" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span><small>Rd " + esc(String(it.x.round)) + "</small></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
+    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b>" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
     h += sec("⭐ ProLeague results <small>" + done.length + " played · " + (c.mine + c.theirs + c.live) + " to go</small>", res);
     if (us) {
       const T = plhqTier(us, me), f = plhqForm(me, set);
@@ -20024,7 +20025,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       plhqClubs().filter((me) => mine.has(me)).forEach((me) => {
         const A = plhqItems(me), L = A.filter((x) => x.st === "mine"); if (!L.length) return;
         const it = L[0], th = A.filter((x) => x.st === "theirs").length;
-        add({ tab: "pro", me, opp: it.oid, fid: String(it.x.fixture_id), what: "⭐ " + it.lgName + " ProLeague", line: "Round " + esc(String(it.x.round)) + ": <b>" + esc(dueNm(me)) + "</b> @ " + esc(honClub(it.oname)) + " · " + L.length + " to start" + (th ? ", " + th + " coming at you" : "") + ' · <a class="sbx-k-link" href="#/plhq/' + esc(me) + '">Pro League HQ ›</a>' });
+        add({ tab: "pro", me, opp: it.oid, fid: String(it.x.fixture_id), what: "⭐ " + it.lgName + " ProLeague", line: "<b>" + esc(dueNm(me)) + "</b> @ " + esc(honClub(it.oname)) + " · " + L.length + " to start" + (th ? ", " + th + " coming at you" : "") + ' · <a class="sbx-k-link" href="#/plhq/' + esc(me) + '">Pro League HQ ›</a>' });
       });
     }
     out.forEach((x) => { if (x.tab === "hill") x.tab = "tour"; });   // Hill cards live on the 🏆 Tournaments tab

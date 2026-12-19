@@ -58,7 +58,6 @@
         ['➕', [['Submit a league or tournament', 'featured/submit/']]]] },
     'live/': { label: 'Watch', groups: [
       ['SBSN', [
-        ['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
