@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📲 **League and CFB pages point to SB Alerts**: the Lockout League team page (Alerts card), League Central and the CFB Playoff page now say "Get alerts on your phone at SB Alerts" with a link that fills in your email and clubs. Their own email switches stay where they are.
 
 ## December 18, 2026 (Club Kit 1.251.1: 🔎 club search in the Teams menu)
 - 🔎 **Find any club from the Teams menu** (Club Kit 1.251.1, computers): point at Teams and a search box sits at the top. Type a club name, an owner or a club ID and pick the club. 🔭 Team Explorer moved into the Teams menu too.

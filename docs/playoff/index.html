@@ -220,6 +220,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
   <div id="c-list"></div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="c-alerts"> 📧 Email me when my window opens (my quarter, who I play, a ▶ Play button)</label>
   <p class="ok" id="c-ok"></p>
+  <div style="margin-top:14px;padding:10px 12px;border:1px solid rgba(127,127,127,.35);border-radius:10px"><b>📲 Get alerts on your phone at SB Alerts</b><p style="margin:6px 0 8px;font-size:14px;line-height:1.45">SB Alerts is our free alerts app. Add it to your phone's Home Screen and it buzzes you when a game is due, shows your league games in ⚡ Due Up with ▶ Play buttons, your games live, and every box score. It's also the one place to pick which SmallBall.club emails you get. The settings above still control these league emails.</p><a id="cfb-sba" href="../alerts/" style="font-weight:700">📲 Open SB Alerts →</a></div>
   <details style="margin-top:10px"><summary><b>➕ Add another club</b></summary>
    <div class="frm" style="margin-top:8px"><label>School<select id="c-school2"></select></label><label>Club ID<input id="c-club2" inputmode="numeric" placeholder="e.g. 5555"></label></div>
    <div class="btns" style="margin-top:10px"><button class="btn gold" id="c-add">Add it</button></div>
@@ -338,7 +339,7 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
  var pendEmail='';
  function show(w){$('c-new').hidden=w!=='new';$('c-code').hidden=w!=='code';$('c-me').hidden=w!=='me'}
  function save(o){ME={e:o.email,k:o.k};try{localStorage.setItem('sbx-cfb-me',JSON.stringify(ME))}catch(x){}}
- function paintMe(o){save(o);show('me');$('c-who').textContent=o.owner?' · '+o.owner:'';$('c-alerts').checked=!!o.emailOn;
+ function paintMe(o){save(o);show('me');try{$('cfb-sba').href='../alerts/#em='+encodeURIComponent(o.email)+'&clubs='+encodeURIComponent((o.clubs||[]).map(function(c){return c.id||c}).join(' '))}catch(x){}$('c-who').textContent=o.owner?' · '+o.owner:'';$('c-alerts').checked=!!o.emailOn;
   $('c-list').innerHTML=o.clubs.length?o.clubs.map(function(c){return '<div class="myc">'+badge(c.school)+'<div class="t"><b>'+e(c.school)+'</b> · club '+e(c.id)+(c.stars!==''?' · '+e(c.stars)+'★':'')+(c.fan?' · 🙋 fan':'')+'<small>'+(c.school===WAIT?'Fills an open spot when the next window opens':(e(c.game)+(c.air?' · window opens '+tm(c.open)+' · airs '+tm(c.air):'')))+(c.locked?' · 🔒 locked':'')+'</small></div>'+(c.locked?'':'<button data-c="'+e(c.id)+'">Step down</button>')+'</div>'}).join(''):'<p class="note">No clubs on a squad right now (your school may be out). Add one below.</p>';
   [].forEach.call($('c-list').querySelectorAll('button'),function(b){b.onclick=function(){if(!confirm('Take club '+b.getAttribute('data-c')+' off its squad?'))return;api({do:'leave',email:ME.e,k:ME.k,club:b.getAttribute('data-c'),city:'cfb:'},b,$('c-err3')).then(function(r){if(r){if(r.none)signOut();else paintMe(r);load()}})}})}
  function signOut(){ME=null;try{localStorage.removeItem('sbx-cfb-me')}catch(x){}show('new')}
