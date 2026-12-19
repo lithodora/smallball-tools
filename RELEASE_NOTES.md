@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.268.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.27 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🩺 **Lockout League health** (League Central + Tournament Central 4.27): League Central has a new 🩺 Health section, and the Lockout League Round-Up has the same box. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
 
 ## December 19, 2026 (Club Kit 1.268.0: 🔄 Around the horn, easier)
 - 🔄 **Rotate in fresh men** (Club Kit 1.268.0, Slip's ask): in the ⚾ Around the horn setup, one tap swaps the most tired drill men for the freshest men not in the drill (never the pitcher, catcher or batter). The men coming out go where the new men were, so tired men head to the rest area. Each spot has its own 🔄 button too, and the pickers show every man's TP, freshest first. You press it; nothing rotates by itself.
