@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.266.0
+// @version      1.266.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.0";   // filled in by the build
+  const KIT_VERSION = "1.266.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4030,6 +4030,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.266.1", d: "Dec 19", k: "fix", items: ["🧹 Phones: the slim button row under the Deluxe Trainer now shows each button's state right away (AutoTrain, Sound and Names lit or dimmed) after you tap it."] },
     { v: "1.266.0", d: "Dec 19", items: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."],
       mob: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."] },
     { v: "1.265.0", d: "Dec 19", k: "small", items: ["🧹 <b>A tidier Deluxe Trainer on phones:</b> SmallBall's panel under the field (the big club banner, Team TP bar and eight big buttons) is now one slim row: Team TP, 🤖 AutoTrain, 🧢 Positions, 😴 Rest all, 🔊 Sound and 🏷 Names. Each one presses SmallBall's own button. ClipBoard, Lineup and Close are left out because the kit's own 📋 ClipBoard, 🧩 Lineup and ✅ Finish do those. Turn it off under ⚙ → 🏋️ Trainer."] },
@@ -6414,7 +6415,7 @@ const SBX_MOBILE = true;
       row = document.createElement("div"); row.id = "sbx-dkslim";
       row.addEventListener("click", (e) => { const b = e.target.closest("[data-dks]"); if (!b) return; const k = b.dataset.dks;
         const t = /^top\d+$/.test(k) ? dkTop()[+k.slice(3)] : document.querySelector('#dt .dk-cmds [data-do="' + k + '"]');
-        if (t) t.click(); setTimeout(() => { try { dkSlim(); } catch (_) {} }, 150); });
+        if (t) t.click(); for (const ms of [120, 450, 1100]) setTimeout(() => { try { dkSlim(); } catch (_) {} }, ms); });
       if (!document.getElementById("sbx-dkslim-css")) { const c = document.createElement("style"); c.id = "sbx-dkslim-css";
         c.textContent = `html.sbx-dkslim #dt .dt-desk .dk-s{display:none!important}
 #sbx-dkslim{all:initial;box-sizing:border-box;display:flex;flex-wrap:nowrap;gap:5px;align-items:center;width:100%;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;font:600 13px/1.2 system-ui,-apple-system,sans-serif;color:#e5e7eb}
