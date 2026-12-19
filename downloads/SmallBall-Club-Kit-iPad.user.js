@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.246.0
+// @version      1.247.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.246.0";   // filled in by the build
+  const KIT_VERSION = "1.247.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -387,7 +387,7 @@ const SBX_TABLET = true;
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
-    ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
+    ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"], ["seasontabs", "📑 Season page tabs on computers: 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder · ☰ All (phones and iPads always have them)"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
     ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
@@ -408,7 +408,7 @@ const SBX_TABLET = true;
   const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["teamtabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["teamtabs", "seasontabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -1628,10 +1628,9 @@ const SBX_TABLET = true;
       #sbx-gsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
       #sbx-gsec button small { margin-left: 5px; font-weight: 700; opacity: .8; }
       html.sbx-t #sbx-gsec button { min-height: 44px; padding: 11px 16px; font-size: 15px; }
-      html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec { position: sticky; top: 8px; z-index: 30; display: flex; width: max-content; max-width: 100%; gap: 2px; padding: 3px; margin: 0 0 14px; border: 1.4px solid var(--line, #4f5563); border-radius: 999px; background: var(--panel, #2e3644); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); }
-      html.sbx-gsec-wide #sbx-gsec button { border: 0; background: transparent; color: var(--muted, #b8bcc4); border-radius: 999px; padding: 8px 18px; font: 600 14px "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; transition: background .12s, color .12s; }
-      html.sbx-gsec-wide #sbx-gsec button:hover { color: var(--ink, #fff); background: color-mix(in srgb, var(--blue, #7cb2e6) 18%, transparent); }
-      html.sbx-gsec-wide #sbx-gsec button.on { background: var(--blue, #7cb2e6); color: #fff; }
+      /* 🗂️ computers: the same pill tabs as the team and Season pages (Dec 18) */
+      html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec, html.sbx-ssec-on:not(.sbx-m):not(.sbx-t) #sbx-ssec { top: 0; z-index: 30; padding: 8px 4px; margin: 6px 0 10px; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+      html.sbx-gsec-wide #sbx-gsec button, html.sbx-ssec-on:not(.sbx-m):not(.sbx-t) #sbx-ssec button { font-size: 14px; padding: 9px 15px; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
       html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]), html[data-sbx-gsec="lg"] main [data-sbxgs]:not([data-sbxgs~="lg"]) { display: none !important; }
       html[data-sbx-gsec="big"] main .gp-find [data-ex], html[data-sbx-gsec="ex"] main .gp-find [data-play] { display: none !important; }
@@ -1640,18 +1639,18 @@ const SBX_TABLET = true;
       html[data-sbx-ssec="you"] main [data-sbxss]:not([data-sbxss~="you"]), html[data-sbx-ssec="big"] main [data-sbxss]:not([data-sbxss~="big"]), html[data-sbx-ssec="pro"] main [data-sbxss]:not([data-sbxss~="pro"]),
       html[data-sbx-ssec="lists"] main [data-sbxss]:not([data-sbxss~="lists"]), html[data-sbx-ssec="stars"] main [data-sbxss]:not([data-sbxss~="stars"]), html[data-sbx-ssec="ladder"] main [data-sbxss]:not([data-sbxss~="ladder"]) { display: none !important; }
       html.sbx-ssec-on main > .ss-leagues { display: block !important; }
-      html.sbx-ssec-on .ss-hero { padding: 12px !important; margin-bottom: 8px !important; }
-      html.sbx-ssec-on .ss-hero h1.page { font-size: 24px !important; }
-      html.sbx-ssec-on .ss-tiles { gap: 6px !important; }
-      html.sbx-ssec-on .ss-tiles > div { padding: 8px 10px !important; min-height: 0 !important; }
-      html.sbx-ssec-on .lg-head { padding: 10px !important; gap: 10px !important; }
-      html.sbx-ssec-on .lg-head img { max-width: 64px !important; height: auto !important; }
-      html.sbx-ssec-on main table { font-size: 12.5px !important; }
-      html.sbx-ssec-on main table td, html.sbx-ssec-on main table th { padding: 6px 4px !important; }
-      html.sbx-ssec-on main table .stars { font-size: 10px !important; letter-spacing: -.5px; white-space: nowrap; }
-      html.sbx-ssec-on main table .code { display: none !important; }
-      html.sbx-ssec-on main .tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; height: auto !important; }
-      html.sbx-ssec-on main .tabs > * { flex: none !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .ss-hero { padding: 12px !important; margin-bottom: 8px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .ss-hero h1.page { font-size: 24px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .ss-tiles { gap: 6px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .ss-tiles > div { padding: 8px 10px !important; min-height: 0 !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .lg-head { padding: 10px !important; gap: 10px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) .lg-head img { max-width: 64px !important; height: auto !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main table { font-size: 12.5px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main table td, html.sbx-ssec-on:is(.sbx-m, .sbx-t) main table th { padding: 6px 4px !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main table .stars { font-size: 10px !important; letter-spacing: -.5px; white-space: nowrap; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main table .code { display: none !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main .tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; height: auto !important; }
+      html.sbx-ssec-on:is(.sbx-m, .sbx-t) main .tabs > * { flex: none !important; }
       /* 📱 iPad: the same one-section-at-a-time Season page, but roomier (big tabs, full-size tables) */
       html.sbx-t #sbx-ssec { gap: 8px; padding: 8px 6px; }
       html.sbx-t #sbx-ssec button { flex: 1 0 auto; min-height: 44px; padding: 11px 16px; font-size: 15px; }
@@ -3753,7 +3752,7 @@ const SBX_TABLET = true;
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
-    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
+    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
@@ -3957,6 +3956,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.247.0", d: "Dec 18", items: ["📑 <b>Season page tabs on computers:</b> 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder, the same pill tabs as your club page. The Games page tabs now look the same too, and both pages have ☰ All to see everything at once. Turn either off in ⚙ Settings → 📋 Games, Season & Explorer."], mob: ["📑 <b>☰ All on the Season and Games tabs:</b> one tap shows the whole page at once."] },
     { v: "1.246.0", d: "Dec 18", items: ["⚡ <b>ProLeague games in the Game due bar.</b> Above the Games page tabs, each of your ProLeague clubs now shows its next fixture to start (who, which round, how many it starts and how many are coming at it). ▶ Play as switches to that club and outlines the fixture's own Play on the ⭐ ProLeague tab, and there's a link to the Pro League HQ. The ProLeague tab gets the due count too.", "☀ <b>Morning Round-Up:</b> Your games today now lists your ProLeague fixtures to start as well."] },
     { v: "1.245.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: Table tab.</b> Your ProLeague's full standings: rank with ▲ going up / ▼ dropping, each club's stars, record, win %, games back, runs, run difference, last 10 as dots (under the switch), and your games with each club (who starts, or the result), with 🔎 to scout them. Your club is marked YOU.", "📈 <b>Pro League HQ: My season tab.</b> Your league rank, ProLeague record, record under the switch and games left in big tiles, then every ProLeague result, your splits (last 10, streak, home, road, runs, vs bigger / same / smaller clubs) and your players' season lines from Real Stats. With All my PL clubs picked, it shows one card per club."] },
     { v: "1.244.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: their players.</b> Open any opponent on the 🔎 Opponents tab and a new <b>Their players</b> part shows each man's season line from Real Stats: hitters (games, PA, AVG, OBP, SLG, OPS, HR, RBI, K%, BB%, position) and pitchers (starts, W–L, innings, RA/9, WHIP, K/9, BB/9, HR/9), with a team line. The ProLeague + BigLeague / ProLeague only / good matches switch changes it too, and you can pick this season, last season or all time (early in a season it shows last season until they have 5 games). Exhibitions never count.", "🎨 <b>Pro League HQ has a new look:</b> a navy and gold header, coloured count tiles, round badges, bigger logos, gold rows for the games you start, and the last 10 results as green and red dots beside each club's form."] },
@@ -15458,7 +15458,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!el) { el = document.createElement("div"); el.id = "sbx-plstat"; }
     const after = document.getElementById("sbx-ssyou") || hero;
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
-    if (MOBILE || TABLET) el.dataset.sbxss = "you";
+    if (MOBILE || TABLET || on("seasontabs")) el.dataset.sbxss = "you";
     const order = { yes: 0, close: 1, in: 2, no: 3 };
     rows.sort((a, b) => order[a.cls] - order[b.cls] || a.nm.localeCompare(b.nm));
     const html = '<div class="ph">🎯 ProLeague status <span>winning record + 5★ goes up at the season change</span></div>' +
@@ -16812,7 +16812,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       }
       const ss = el.querySelector(".lc-ss"); if (ss && ss.dataset.h !== h) { ss.dataset.h = h; ss.innerHTML = h; }
     }
-    if ((MOBILE || TABLET) && el.dataset.sbxss !== "pro stars") el.dataset.sbxss = "pro stars";
+    if ((MOBILE || TABLET || on("seasontabs")) && el.dataset.sbxss !== "pro stars") el.dataset.sbxss = "pro stars";
     if (!meta) { const b0 = el.querySelector(".lc-body"), w = '<div class="lc-e">Loading the leagues…</div>'; if (b0.innerHTML !== w) b0.innerHTML = w; return; }
     // Start on the league where one of your clubs plays (until you pick one).
     if (U.sel === "scout") U.sel = "";
@@ -20888,7 +20888,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // and the long page under them becomes one tab at a time. BigLeague shows the opponent list with only its Play
   // buttons, Exhibition the same list with only its Exhibition buttons. Starts on BigLeague; a tab you pick holds
   // while the page is open. Only hides SmallBall's own parts, never changes them.
-  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"]];
+  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"], ["all", "☰ All"]];   // ☰ All = the whole page, the old way
   const GSEC = { k: "big" };
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
@@ -20910,20 +20910,20 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gsec]"); if (!b) return; GSEC.k = b.dataset.gsec; gamesSections();
         const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = bar.getBoundingClientRect().top + window.scrollY - hh - 6;
         if (window.scrollY > top) window.scrollTo({ top }); }); }
-    let k = GSEC.k; if (!have.has(k)) k = "big";
+    let k = GSEC.k; if (k !== "all" && !have.has(k)) k = "big";
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + 1; });   // ⚡ games due: a count on the Tournaments / Leagues tab
-    const html = GSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? " due" : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + ' due"' : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? " due" : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + ' due"' : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }
-  const SSECS = [["you", "📍 Overview"], ["big", "🏟 BigLeague"], ["pro", "🏆 ProLeague"], ["lists", "📊 Lists"], ["stars", "⭐ Star Leagues"], ["ladder", "🪜 Ladder"]];
+  const SSECS = [["you", "📍 Overview"], ["big", "🏟 BigLeague"], ["pro", "🏆 ProLeague"], ["lists", "📊 Lists"], ["stars", "⭐ Star Leagues"], ["ladder", "🪜 Ladder"], ["all", "☰ All"]];   // ☰ All = the whole page, the old way
   const ssecGet = () => { try { return localStorage.getItem(SSEC_KEY) || "you"; } catch (_) { return "you"; } };
   function ssecSet(k) { try { localStorage.setItem(SSEC_KEY, k); } catch (_) {} document.documentElement.setAttribute("data-sbx-ssec", k); seasonSections(); }
   function seasonSections() {
     const H = document.documentElement, main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
-    if (!(MOBILE || TABLET) || !hero || !/^#\/season\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-ssec")) { H.removeAttribute("data-sbx-ssec"); H.classList.remove("sbx-ssec-on"); } document.getElementById("sbx-ssec")?.remove(); return; }
+    if (!(MOBILE || TABLET || on("seasontabs")) || !hero || !/^#\/season\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-ssec")) { H.removeAttribute("data-sbx-ssec"); H.classList.remove("sbx-ssec-on"); } document.getElementById("sbx-ssec")?.remove(); return; }
     H.classList.add("sbx-ssec-on");
     const tag = (el, k) => { if (el && el.dataset.sbxss !== k) el.dataset.sbxss = k; };
     tag(hero, "you");
@@ -20940,8 +20940,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     let bar = document.getElementById("sbx-ssec");
     if (!bar || bar.nextElementSibling !== hero) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-ssec"; hero.insertAdjacentElement("beforebegin", bar);
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-ssec]"); if (!b) return; ssecSet(b.dataset.ssec); window.scrollTo({ top: 0 }); }); }
-    let k = ssecGet(); if (!have.has(k)) k = "you";
-    const html = SSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-ssec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
+    let k = ssecGet(); if (k !== "all" && !have.has(k)) k = "you";
+    const html = SSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-ssec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-ssec") !== k) H.setAttribute("data-sbx-ssec", k);
     // 📍 your clubs, wherever they show on this page
@@ -21483,7 +21483,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
-      if (!MOBILE && !TABLET) safe(teamSections);   // 🗂️ team page tabs on computers
+      if (!MOBILE && !TABLET) { safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
       if (on("hillcard")) safe(mountHillBar);
