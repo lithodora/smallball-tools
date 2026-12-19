@@ -21,7 +21,7 @@
   "content_scripts": [
     { "matches": ["https://play.smallball.com/*"], "js": ["freeze.js", "po3-interceptor.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/*"], "js": ["builder.js"], "run_at": "document_idle", "all_frames": true },
-    { "matches": ["https://play.smallball.com/*"], "js": ["po3-content.js", "freeze.js", "clipboard-core.js", "kit.js", "rotate.js", "builder.js"], "run_at": "document_idle" },
+    { "matches": ["https://play.smallball.com/*"], "js": ["po3-content.js", "freeze.js", "clipboard-core.js", "clipboard-help.js", "kit.js", "rotate.js", "builder.js"], "run_at": "document_idle" },
     { "matches": ["https://play.smallball.com/*"], "js": ["radio/lib.js", "radio/dialogue/analysis.js", "radio/dialogue/banter.js", "radio/dialogue/booth.js", "radio/dialogue/comedy.js", "radio/dialogue/guests.js", "radio/dialogue/lore.js", "radio/dialogue/network.js", "radio/dialogue/pbp.js", "radio/dialogue/reactions.js", "radio/dialogue/responses.js", "radio/dialogue/situational.js", "radio/dialogue/stories.js", "radio/dialogue/synthia.js", "radio/dialogue/trivia.js", "radio.js"], "run_at": "document_idle" },
     { "matches": ["https://play.smallball.com/training*"], "js": ["game-audio.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/training*"], "js": ["game-sfx.js"], "run_at": "document_start", "world": "MAIN" },
