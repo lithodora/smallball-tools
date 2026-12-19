@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.273.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.273.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.273.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.273.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.273.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.273.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.273.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.273.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.273.1: ⏳ a speed tip)
+- ⏳ **Running low on time? Many responsibilities?** (Club Kit 1.273.1, computers): the first time each day you press 8× on the game player, a tip tells you how to get even faster speeds: press 8× five times.
 
 ## December 19, 2026 (Club Kit 1.273.0: ⏩ live speeds are back)
 - ⏩ **Speeds are back on live games** (Club Kit 1.273.0, computers, Slip: “Folks miss the speed”): 2×, 3×, 4×, 5× and 8× work on a live game again, and the game **stays LIVE** (SmallBall's live badge and crowd, the LIVE tag on the Community Channel and SBSN) instead of turning into a replay. Open a live game from the start (⏮ From the start) or from 📍 your spot and it speeds you up until you reach the live moment, then drops back to 1× and stays live. At the live moment the speeds do nothing (there's nothing to skip yet).

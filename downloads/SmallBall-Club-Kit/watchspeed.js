@@ -238,7 +238,7 @@
     if (document.getElementById("sbws-lv-css") || !document.head) return;
     const st = document.createElement("style"); st.id = "sbws-lv-css";
     st.textContent = 'body[data-mode="watch"][data-live="1"] #sc-speed{display:flex!important}' +
-      "#stage-ctl .sbws-say{color:#fff;font:600 10px/1 var(--f-body,sans-serif);padding:5px 9px;white-space:nowrap;align-self:center;background:rgba(200,16,46,.85)}" +
+      "#stage-ctl .sbws-say{color:#fff;font:600 10px/1.3 var(--f-body,sans-serif);padding:5px 9px;max-width:330px;align-self:center;background:rgba(200,16,46,.85);border-radius:12px}" +
       "#stage-ctl .sbws-gu{align-items:center}#stage-ctl .sbws-gu .sbws-gl{color:#ffd166;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap}#stage-ctl .sbws-gu button{white-space:nowrap}";
     document.head.appendChild(st);
   };
@@ -268,7 +268,7 @@
   // 🌙 Grown-Up Time (Slip, Dec 19: "a somewhat hidden parent/adult time view that would offer hyper speed, inning by
   // inning speed and an option that will immediately spoil games in a nice presentable way. Toggling it should list those
   // club kitters on a flagged betting list and then also give them a warning to not use this to bet dingers or Big Dog
-  // Dugan will suffocate you with corn dogs"). Hidden: press 1× five times fast (or Alt/Option + click 1×) on the game
+  // Dugan will suffocate you with corn dogs"). Hidden: press 8× five times fast (or Alt/Option + click 8×) on the game
   // player. It asks first, with the warning. On: a 🌙 group on SmallBall's control bar under the field: 16× 32× 64×,
   // ⏭ Half (to the end of this half-inning), ⏭ Inning, 🏁 Spoil it (plays to the final at once and shows a box score
   // card), ✕ (off). It can run past the live point. localStorage sbx-grown {on, at}; the kit (kit.js grownSync) sends
@@ -354,12 +354,18 @@
     btn("✕", "Turn Grown-Up Time off", () => { grownSet(false); setKS(1); paintGU(); say("🌙 Grown-Up Time off"); });
     ctl.prepend(grp);
   };
-  // The hidden way in: 1× five times within 4 s, or Alt/Option + click on 1×.
-  let ones = [];
+  // The hidden way in (Slip, Dec 19: "press 8x 5 times to add a permanent grown up time speed dial"): 8× five times
+  // within 4 s, or Alt/Option + click on 8×. It stays on (this browser) until ✕. The first 8× press (at most once a day)
+  // gives a quiet nudge: "Running low on time? Many responsibilities? Press 8× five times…".
+  let eights = [];
   document.addEventListener("click", (e) => {
-    const b = e.target && e.target.closest && e.target.closest('[data-speed="1"]'); if (!b || !e.isTrusted) return;
-    const now = Date.now(); ones = ones.filter((t) => now - t < 4000).concat(now);
-    if ((e.altKey || ones.length >= 5) && !grown()) { ones = []; ask(); }
+    const b = e.target && e.target.closest && e.target.closest('[data-speed="8"]'); if (!b || !e.isTrusted || grown()) return;
+    const now = Date.now(); eights = eights.filter((t) => now - t < 4000).concat(now);
+    if (e.altKey || eights.length >= 5) { eights = []; ask(); return; }
+    if (eights.length === 1 && !(now - (Number(lsGet("sbx-grown-nudge")) || 0) < 20 * 3600e3)) {
+      try { localStorage.setItem("sbx-grown-nudge", String(now)); } catch (_) {}
+      setTimeout(() => say("⏳ Running low on time? Many responsibilities? Press 8× five times for 🌙 Grown-Up Time: a permanent speed dial with faster options.", 9000), 50);
+    }
   }, true);
   setInterval(() => { try { paintGU(); } catch (_) {} }, 1500);
   window.addEventListener("load", () => { scan(); setTimeout(() => mo.disconnect(), 15000); });
