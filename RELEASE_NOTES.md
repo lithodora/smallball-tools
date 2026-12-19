@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.249.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.249.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.249.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.249.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.249.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.249.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.249.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.249.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.249.1: 🏠 My SmallBall = your Master Team List)
 - 🏠 **My SmallBall is now your Master Team List, kept simple** (Club Kit 1.249.1): tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, and ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. **My SmallBall** is now the first link in SmallBall's menu, in front of Team; the gold My badge on the logo is gone.
 
 ## December 18, 2026 (Club Kit 1.249.0: 🗂️ Season page with Country and Stadium Leagues)
