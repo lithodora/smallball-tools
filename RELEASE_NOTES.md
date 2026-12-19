@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.23 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📜 **Lockout League history** (Tournament Central 4.24): every series is saved in full (each day, each game and its score) to a public history file, so Matchup HQ can show the all-time story between two teams.
 - 📣 **SBMLB update report** (Tournament Central 4.23): the list of who got the SBMLB update email, and which reps have no verified email, never went out because the email had already finished sending. It goes to Slip now, with his own copy of the email.
 - 🧰 **Ecosystem report: Club Kit users spotted in the last 30 days** (Tournament Central 4.22 + Active Owners robot): the kit number no longer restarts with each SmallBall season; this season's count shows beside it.
 
