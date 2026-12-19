@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.274.0";   // filled in by the build
+  const KIT_VERSION = "1.275.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -87,7 +87,6 @@
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
-    ["slvl", "📶 Star levels (test): every club's stars split into three, 7− low · 7 middle · 7+ high (61–63 · 64–67 · 68–70 stars for 7★), on club cards, the Master Team List, club pages and star lists (off to start)"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
     ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
@@ -129,8 +128,8 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "slvl", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["slvl", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
+  const MOBILE_KEEP = ["tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wlive", "wspot", "teamtabs", "seasontabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -1063,6 +1062,15 @@
       a.sbx-srank.nr { background: rgba(127,127,127,.12); color: inherit; opacity: .7; border-color: rgba(127,127,127,.4); }
       a.sbx-srank:hover { filter: brightness(1.2); opacity: 1; }
       .teamhead .facts .fact a.sbx-srank { margin-left: 0; font-size: 13px; }
+      .sbx-sb { display: inline-flex; align-items: center; justify-content: center; gap: 0; font: 900 13px/1.25 system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: 0; vertical-align: middle; color: color-mix(in srgb, var(--c, #f5b301) 78%, #000); }
+      html[data-theme="dark"] .sbx-sb.sbx-sbt { color: color-mix(in srgb, var(--c, #f5b301) 82%, #fff); }
+      .sbx-sb .sbx-sbs { display: inline-block; width: .8em; text-align: center; margin-left: 1px; opacity: .8; }
+      .sbx-sb.sbx-sba .sbx-sbs { font-size: .68em; }
+      .sbx-sb.sbx-sbc { box-sizing: border-box; width: 4.4em; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c, #f5b301) 22%, #fff); border: 1.5px solid var(--c, #f5b301); color: color-mix(in srgb, var(--c, #f5b301) 70%, #000); }
+      .sbx-sb.sbx-sbd { color: #c58a00; } html[data-theme="dark"] .sbx-sb.sbx-sbd { color: #f5b301; }
+      .sbx-sb.sbx-sbd small { font-size: .72em; opacity: .85; margin-left: 0; }
+      .sbx-sb.sbx-sbbig { font-size: 20px; } .sbx-sb.sbx-sbbig.sbx-sbc { font-size: 16px; }
+      .sbx-sb .sbx-sbst { color: inherit; }
       .sbx-slvl { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font: 800 13px system-ui, sans-serif; white-space: nowrap; color: var(--tc, #f5b301); background: color-mix(in srgb, var(--tc, #f5b301) 15%, transparent); border: 1px solid color-mix(in srgb, var(--tc, #f5b301) 45%, transparent); }
       #s-starlist tr.sbx-starme td { background: rgba(245,179,1,.2) !important; }
       #s-starlist tr.sbx-starme { outline: 2px solid #f5b301; outline-offset: -2px; }
@@ -3506,7 +3514,7 @@
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
-    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "slvl", "srank", "honor", "peaks"]],
+    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
     ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["wnpop", "clipnudge", "tnpromo", "cfbpop", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -3606,7 +3614,7 @@
         const [name, desc] = featSplit(lab[k]), isOn = featOn(k), ch = ST.pend && k in ST.pend;
         return '<div class="s-card' + (isOn ? " on" : "") + (ch ? " ch" : "") + '" data-f="' + k + '" role="switch" aria-checked="' + isOn + '"><i class="sw"></i><div><b>' + esc(name) + "</b>" + (desc ? '<span class="d">' + esc(desc) + "</span>" : "")  + "</div></div>";
       }).join("");
-      return cards ? '<section id="ss-' + id + '"><h3>' + title + "</h3><p>" + esc(blurb) + "</p>" + (id === "games" ? guardHtml() : "") + '<div class="s-grid">' + cards + "</div></section>" : "";
+      return cards ? '<section id="ss-' + id + '"><h3>' + title + "</h3><p>" + esc(blurb) + "</p>" + (id === "games" ? guardHtml() : "") + (id === "badges" ? sstyRow() : "") + '<div class="s-grid">' + cards + "</div></section>" : "";
     }).join("");
     // Options that already exist elsewhere in the kit, gathered here
     const ao = alertOpt(), atm = atMode(), ats = atSide();
@@ -3657,6 +3665,7 @@
       if (want === on(k)) delete ST.pend[k]; else ST.pend[k] = want;
       paintSettings();
     }));
+    el.querySelectorAll("[data-sstyopen]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); sstyPicker(); }));
     el.querySelectorAll("[data-guard]").forEach((b) => (b.onclick = () => {
       ST.pend = ST.pend || {};
       for (const [k, v] of Object.entries(GUARD[b.dataset.guard] || {})) { if (!featAvail(k)) continue; if (v === on(k)) delete ST.pend[k]; else ST.pend[k] = v; }
@@ -3742,6 +3751,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.275.0", d: "Dec 19", k: "small", items: ["⭐ <b>Star Style Trial (5 days, until Dec 24):</b> try six ways to show star ratings (Simple, +/− text, +/− chips, arrows text, arrow chips, Simple + decimal) on your club cards, the Master Team List, club pages and the League center, then 🗳 vote for the Club Kit's new default. Your pick stays your setting: ⚙ → 🖼️ Logos & badges → ⭐ Star style. (Replaces the 📶 Star levels test switch.)"] },
     { v: "1.274.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.1", d: "Dec 19", k: "fix", mob: [], items: ["⏳ Running low on time? Many responsibilities? Press 8× five times on the game player."] },
@@ -9717,8 +9727,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const st = +k.slice(4), L = lgStars(st);
     if (L) { const N = L.length, mine = ownIds();
       const pick = sc === "mine" && has(L) ? nearMine(L, (r) => r.team_id, 3).slice(0, 14) : L.slice(0, 10).map((r, j) => [r, j]);
-      return hd(sc === "mine" && has(L) ? `⭐ ${st}★ list · your clubs of ${N}` : `⭐ ${st}★ list · top 10 of ${N}`) + (N ? `<table class="lg-t">${pick.map(([r, j]) => `<tr class="${mine.has(String(r.team_id)) ? "me" : ""}"><td class="lg-r">${j + 1}</td><td>${teamA(r.team_id, r.name)}${r.owner_nick ? `<span class="lg-o">${esc(r.owner_nick)}</span>` : ""}</td><td class="lg-s" style="color:${tierColor(st)}">${r.stars}${on("slvl") && starLvl(r.stars) ? ` <small>${starLvl(r.stars).txt}</small>` : ""}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td></tr>`).join("")}</table><div class="muted lg-f">Ranked by stars, like SmallBall's ${st}★ list (${(st - 1) * 10 + 1}–${st * 10} stars).</div>` : '<div class="muted">No clubs here yet.</div>'); }
-    return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${on("slvl") && starLvl(r.stars) ? starLvl(r.stars).txt : ((r.stars || 0) / 10).toFixed(1)}★</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
+      return hd(sc === "mine" && has(L) ? `⭐ ${st}★ list · your clubs of ${N}` : `⭐ ${st}★ list · top 10 of ${N}`) + (N ? `<table class="lg-t">${pick.map(([r, j]) => `<tr class="${mine.has(String(r.team_id)) ? "me" : ""}"><td class="lg-r">${j + 1}</td><td>${teamA(r.team_id, r.name)}${r.owner_nick ? `<span class="lg-o">${esc(r.owner_nick)}</span>` : ""}</td><td class="lg-s" style="color:${tierColor(st)}">${sstyOn() ? starBadge(r.stars, st) : r.stars}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td></tr>`).join("")}</table><div class="muted lg-f">Ranked by stars, like SmallBall's ${st}★ list (${(st - 1) * 10 + 1}–${st * 10} stars).</div>` : '<div class="muted">No clubs here yet.</div>'); }
+    return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${sstyOn() ? starBadge(r.stars) : ((r.stars || 0) / 10).toFixed(1) + "★"}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
   }
   // ⛰️ The Hold the Hill ladder, always on hand (◀ ▶ flips to the 🌱 Farm Hill). ⚔️ = in a challenge right now.
   function hillHtml() {
@@ -9855,7 +9865,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const last = (g || []).slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at))).slice(0, 10);
     let streak = ""; if (last.length) { const r0 = res(last[0]); let n = 0; for (const x of last) { if (res(x) !== r0) break; n++; } streak = (r0 === "w" ? "🔥 W" : r0 === "l" ? "🧊 L" : "T") + n; }
     const l10 = last.map((x) => `<i class="${res(x)}">${res(x).toUpperCase()}</i>`).join(""), lw = last.filter((x) => res(x) === "w").length;
-    return `<div class="clr" style="--tier:${tierColor(tier)}"><div class="cln">${teamA(id, name)}<span class="cls" style="color:${tierColor(tier)}">${p.stars != null ? (on("slvl") && starLvl(p.stars) ? starLvl(p.stars).txt : (p.stars / 10).toFixed(1)) + "★" : ""}</span><span class="clw">${rec.wins || 0}–${rec.losses || 0}</span></div>` +
+    return `<div class="clr" style="--tier:${tierColor(tier)}"><div class="cln">${teamA(id, name)}<span class="cls" style="color:${tierColor(tier)}">${p.stars != null ? (sstyOn() ? starBadge(p.stars) : (p.stars / 10).toFixed(1) + "★") : ""}</span><span class="clw">${rec.wins || 0}–${rec.losses || 0}</span></div>` +
       (last.length ? `<div class="cll"><span class="l10">${l10}</span><span class="clw">${lw}–${last.length - lw} last ${last.length}${streak ? " · " + streak : ""}</span></div>` : "") +
       `<div class="clc">${chips.join("")}</div></div>`;
   }
@@ -11540,7 +11550,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tc = tierColor(rating);
     const html = `<div class="card on" data-club="${team}" title="Open ${esc(name)}" style="--tier:${tc}">
       <h3><span class="nm">${logoImg(team, "sbx-logo-card")}${esc(name)}</span><span class="id">${team}</span></h3>
-      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}"><span class="srow">${starRow}</span><span class="num"${on("slvl") && starLvl(prof.stars) ? ` title="${esc(starLvl(prof.stars).tip)}"` : ""}>${rating}${starSign(prof.stars, rating)}<small>★</small></span>${avg ? `<span class="avg">avg ${avg}</span>` : ""}${on("srank") ? starChip(team, rating) : ""}</div>
+      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}"><span class="srow">${starRow}</span>${sstyOn() ? starBadge(prof.stars, rating, "big") : `<span class="num">${rating}<small>★</small></span>`}${avg ? `<span class="avg">avg ${avg}</span>` : ""}${on("srank") ? starChip(team, rating) : ""}</div>
       ${on("tier") ? tierTxt : ""}${pitchWarn(prof)}
       <div class="sub lite">home ${esc(PARKS[prof.home_park_id] || "—")}</div>
       ${badge}${passiveChip(prof, team)}
@@ -11840,32 +11850,101 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     return STARL.map;
   }
-  // 📶 Star levels (test, Slip Dec 19): each star tier split in three by the club's stars (1–100).
-  // 7★ = 61–70 stars: 61–63 = 7− (low), 64–67 = 7 (middle), 68–70 = 7+ (high). SLVL_MID is the middle sign.
-  const SLVL_MID = "";
+  // ⭐ Star styles (Slip, Dec 19): six ways to show a club's star rating, picked per player (localStorage sbx-starstyle).
+  // A rating covers 10 club stars (7★ = 61–70). Levels: bottom 3 = low (− / ▼), middle 4 = no mark, top 3 = high (+ / ▲).
+  // "dec" adds a small .0–.9 (61 stars = 7.0, 70 = 7.9). 5-day trial with a vote (bot /starvote) until SSTY_END.
+  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "Tier colors, a + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "Tier colors, ▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"]];
+  const SSTY_KEY = "sbx-starstyle", SSTY_VOTED = "sbx-starvote", SSTY_SEEN = "sbx-starstyle-seen", SSTY_ID = "sbx-starvote-id";
+  const SSTY_END = Date.parse("2026-12-24T17:00:00Z"), SSTY_API = "https://smallball-bot.bamafan425.workers.dev/starvote";
+  const sstyLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (_) {} return ""; };
+  function sstyGet() { const v = sstyLs(SSTY_KEY); return SSTY.some((x) => x[0] === v) ? v : "simple"; }
+  const sstyOn = () => sstyGet() !== "simple";
+  const sstyName = (v) => (SSTY.find((x) => x[0] === v) || SSTY[0])[1];
+  const sstyTrial = () => Date.now() < SSTY_END;
+  function sstyId() { let id = sstyLs(SSTY_ID); if (!id) { id = "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sstyLs(SSTY_ID, id); } return id; }
   function starLvl(stars) {
     if (stars == null || stars === "" || isNaN(+stars)) return null;
-    const s = Math.max(1, Math.round(+stars)), t = Math.max(1, Math.ceil(s / 10)), r = s - (t - 1) * 10;
-    const sign = r <= 3 ? "−" : r >= 8 ? "+" : SLVL_MID, word = r <= 3 ? "low" : r >= 8 ? "high" : "middle";
-    return { t, sign, word, txt: t + sign, tip: t + sign + "★ = " + word + " " + t + "★ (" + s + " stars; " + t + "★ covers " + ((t - 1) * 10 + 1) + "–" + t * 10 + ": " + ((t - 1) * 10 + 1) + "–" + ((t - 1) * 10 + 3) + " low, " + ((t - 1) * 10 + 4) + "–" + ((t - 1) * 10 + 7) + " middle, " + ((t - 1) * 10 + 8) + "–" + t * 10 + " high)" };
+    const s = Math.max(1, Math.min(100, Math.round(+stars))), t = Math.max(1, Math.ceil(s / 10)), r = s - (t - 1) * 10;
+    const k = r <= 3 ? "lo" : r >= 8 ? "hi" : "mi", lo = (t - 1) * 10;
+    return { s, t, r, k, tip: t + "★ club, " + s + " stars (" + t + "★ covers " + (lo + 1) + "–" + t * 10 + ": " + (lo + 1) + "–" + (lo + 3) + " low, " + (lo + 4) + "–" + (lo + 7) + " middle, " + (lo + 8) + "–" + t * 10 + " high)" };
   }
-  // The sign to put after a tier number, only when the stars agree with that tier (SmallBall's star10 can lag).
-  function starSign(stars, tier) { if (!on("slvl")) return ""; const L = starLvl(stars); return L && (!tier || L.t === +tier) ? L.sign : ""; }
-  // On any club's page: a 📶 level chip beside SmallBall's stars.
+  // One star badge in the player's style. tier = the rating SmallBall shows (star10); a club whose stars disagree
+  // (SmallBall's star10 can lag) gets the rating with no mark. sz "big" = club cards.
+  function starBadge(stars, tier, sz, style) {
+    const st = style || sstyGet(), L0 = starLvl(stars), t = +tier || (L0 ? L0.t : 0); if (!t) return "";
+    const L = L0 && L0.t === t ? L0 : null, big = sz === "big" ? " sbx-sbbig" : "";
+    const tip = L ? L.tip : t + "★ club";
+    if (st === "dec") return '<span class="sbx-sb sbx-sbd' + big + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
+    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
+    const ar = st === "art" || st === "arc", chip = st === "pmc" || st === "arc";
+    const mk = !L || L.k === "mi" ? "" : ar ? (L.k === "hi" ? "▲" : "▼") : (L.k === "hi" ? "+" : "−");
+    return '<span class="sbx-sb ' + (chip ? "sbx-sbc" : "sbx-sbt") + (ar ? " sbx-sba" : "") + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + '<span class="sbx-sbs">' + mk + "</span></span>";
+  }
+  // On any club's page: the club's star badge beside SmallBall's stars (any style but Simple).
   function mountStarLvl() {
     const m = location.hash.match(/^#\/team\/(\d+)/);
     const facts = document.querySelector("main .teamhead .facts");
-    const old = document.querySelector("main .teamhead .facts .sbx-slvlf");
-    if (!on("slvl") || !m || !facts) { old?.remove(); return; }
-    if (old && old.dataset.team === m[1]) return;
+    const old = document.querySelector("main .teamhead .facts .sbx-slvlf"), sty = sstyGet();
+    if (sty === "simple" || !m || !facts) { old?.remove(); return; }
+    if (old && old.dataset.team === m[1] && old.dataset.sty === sty) return;
     old?.remove();
     const team = m[1], c = PROF[team];
     if (!c || !c.data) { if (!mountStarLvl.busy) { mountStarLvl.busy = 1; profileOf(team, 600000).catch(() => {}).finally(() => { mountStarLvl.busy = 0; try { mountStarLvl(); } catch (_) {} }); } return; }
-    const L = starLvl(c.data.stars); if (!L) return;
-    const f = document.createElement("span"); f.className = "fact sbx-slvlf"; f.dataset.team = team;
-    f.innerHTML = '<span class="sbx-slvl" style="--tc:' + tierColor(L.t) + '" title="' + esc(L.tip) + '">📶 ' + esc(L.txt) + "★</span>";
+    if (c.data.stars == null) return;
+    const f = document.createElement("span"); f.className = "fact sbx-slvlf"; f.dataset.team = team; f.dataset.sty = sty;
+    f.innerHTML = starBadge(c.data.stars, c.data.star10 || null);
     const st = facts.querySelector(".fact .stars"), after = st ? st.closest(".fact") : null;
     if (after && after.parentNode === facts) after.after(f); else facts.appendChild(f);
+  }
+  function sstySet(v) {
+    sstyLs(SSTY_KEY, v);
+    try { document.querySelectorAll(".sbx-slvlf").forEach((x) => x.remove()); } catch (_) {}
+    try { if (document.getElementById("sbx-dash")) buildDash(true); } catch (_) {}
+  }
+  function sstySend(v, fin) {
+    if (!sstyTrial()) return Promise.resolve(null);
+    return fetch(SSTY_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: fin ? "vote" : "try", id: sstyId(), v }) }).then((r) => r.json()).catch(() => null);
+  }
+  function sstyTally(box) {
+    fetch(SSTY_API).then((r) => r.json()).then((d) => {
+      if (!d || !d.t || !box) return; const n = d.n || 0;
+      box.innerHTML = "<b>🗳 Final votes so far (" + n + ")</b>" + SSTY.map(([k, nm]) => { const c = d.t[k] || 0, pc = n ? Math.round(c * 100 / n) : 0; return '<div class="sbx-sstl"><span>' + esc(nm) + '</span><i style="width:' + pc + '%"></i><em>' + pc + "%</em></div>"; }).join("");
+    }).catch(() => { if (box) box.textContent = "Couldn't read the vote count right now."; });
+  }
+  // The picker: six styles with examples, Use this, and (during the trial) 🗳 Cast my final vote.
+  function sstyPicker() {
+    sstyLs(SSTY_SEEN, "1");
+    const trial = sstyTrial(), days = Math.max(1, Math.ceil((SSTY_END - Date.now()) / 864e5)), voted = sstyLs(SSTY_VOTED);
+    const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;background:#fdf6e3;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}#sbx-modal .sbx-sstl{display:grid;grid-template-columns:120px 1fr 40px;gap:6px;align-items:center;font-size:12px;margin-top:4px}#sbx-modal .sbx-sstl i{display:block;height:7px;border-radius:4px;background:#facc15;min-width:2px}#sbx-modal .sbx-sstl em{font-style:normal;opacity:.8;text-align:right}</style>';
+    const paint = () => {
+      const cur = sstyGet(), v2 = sstyLs(SSTY_VOTED);
+      return css + '<div class="muted">' + (trial ? "⭐ <b>Star Style Trial: " + days + " day" + (days === 1 ? "" : "s") + " left.</b> Try each look on your own pages, then vote for the Club Kit's new default. Your pick changes the stars on your club cards, the Master Team List, club pages and the League center right away." : "Pick how star ratings look in the kit.") + "</div>" +
+        '<div class="sbx-ssg">' + SSTY.map(([k, nm, d]) => '<button type="button" class="sbx-sso' + (k === cur ? " on" : "") + '" data-ssp="' + k + '"><b>' + (k === cur ? "🔘 " : "⚪ ") + esc(nm) + '</b><span class="sbx-ssx">' + [88, 66, 42].map((x) => starBadge(x, Math.ceil(x / 10), "", k)).join("") + "</span><small>" + esc(d) + "</small></button>").join("") + "</div>" +
+        '<div class="muted">Your pick stays your setting' + (trial ? " after the trial" : "") + ". Change it any time in ⚙ → 🖼️ Logos &amp; badges → ⭐ Star style.</div>" +
+        (trial ? '<div class="acts">' + (v2 ? '<span class="muted" style="margin-right:auto">✅ You voted for <b>' + esc(sstyName(v2)) + "</b>. You can change your vote until the trial ends.</span>" : "") + '<button type="button" class="b" data-ssclose>Keep trying</button><button type="button" class="b go" data-ssvote>🗳 Cast my final vote: ' + esc(sstyName(cur)) + "</button></div>" : '<div class="acts"><button type="button" class="b go" data-ssclose>Done</button></div>') +
+        '<div class="msg" data-ssmsg></div><div data-sstally></div>';
+    };
+    const ov = sbxModal("⭐ Star style", paint(), true), box = ov.querySelector(".box"), x = box.querySelector(".x"), h = box.querySelector("h3");
+    const wire = () => {
+      box.querySelectorAll("[data-ssp]").forEach((b) => (b.onclick = () => { sstySet(b.dataset.ssp); redo(); }));
+      box.querySelectorAll("[data-ssclose]").forEach((b) => (b.onclick = () => ov.remove()));
+      const vb = box.querySelector("[data-ssvote]");
+      if (vb) vb.onclick = () => { const v = sstyGet(); vb.disabled = true; vb.textContent = "Sending…"; sstySend(v, true).then((d) => { if (d && d.ok) { sstyLs(SSTY_VOTED, v); redo(); const m = box.querySelector("[data-ssmsg]"); if (m) m.textContent = "🗳 Thanks! Your vote for " + sstyName(v) + " is in, and it stays your setting."; sstyTally(box.querySelector("[data-sstally]")); } else { vb.disabled = false; vb.textContent = "🗳 Try again"; const m = box.querySelector("[data-ssmsg]"); if (m) m.textContent = (d && d.error) || "Couldn't reach the vote box. Try again in a minute."; } }); };
+      if (sstyLs(SSTY_VOTED) && !box.querySelector("[data-sstally]").innerHTML) sstyTally(box.querySelector("[data-sstally]"));
+    };
+    const redo = () => { const keep = box.querySelector("[data-sstally]")?.innerHTML || ""; box.innerHTML = ""; box.appendChild(x); box.appendChild(h); const d = document.createElement("div"); d.innerHTML = paint(); while (d.firstChild) box.appendChild(d.firstChild); const t = box.querySelector("[data-sstally]"); if (t) t.innerHTML = keep; wire(); };
+    wire();
+    return ov;
+  }
+  // Once per player during the trial: the picker pops up on SmallBall's main pages (not the trainer or a game).
+  function sstyPop() {
+    if (!sstyTrial() || sstyLs(SSTY_SEEN) || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
+    if (!sstyPop.t0) { sstyPop.t0 = Date.now(); return; }
+    if (Date.now() - sstyPop.t0 < 6000 || !popTurn("ssty")) return;
+    sstyPicker();
+  }
+  function sstyRow() {
+    return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + (sstyTrial() ? "🗳 Try & vote" : "Change") + "</button></div>";
   }
   function starTxt(team, tier) {
     const m = starRanks(), x = m && m[team];
@@ -19639,7 +19718,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
     h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
-      '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + starSign(r.avg != null ? r.avg * 10 : null, r.st) + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+      '<td>' + (sstyOn() ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
       '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
       '<td class="ac-tr" data-l="Train">' + train(r) + "</td>" +
       '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
@@ -20817,7 +20896,7 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
       h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "<th></th></tr></thead><tbody>";   // the empty last column takes the Master Team List's last-column rules (narrow; hidden sort pill on phones)
       h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
         '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td>' +
-        '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + starSign(r.avg != null ? r.avg * 10 : null, r.st) + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+        '<td>' + (sstyOn() ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
         '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + '</div></td><td class="ac-tr my-trc" data-l="Train">' + note(r) + "</td>" +
         '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
         '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + '</span></td><td class="my-end"></td></tr>').join("");
@@ -22755,7 +22834,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
-      safe(mountStarLvl);
+      safe(mountStarLvl); safe(sstyPop);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.274.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.274.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.274.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.274.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.275.0: ⭐ Star Style Trial)
+- ⭐ **Star Style Trial** (Club Kit 1.275.0, Slip’s ask): for five days (until Thursday, December 24) every Club Kit player can try six ways to show star ratings and vote for the kit’s new default. **Simple** (today’s look), **+/− text** and **+/− chips** (★9+, ★7, ★5− in each rating’s own color), **arrows text** and **arrow chips** (★9▲, ★7, ★5▼), and **Simple + decimal** (★7.4: where the club sits inside its rating, .0 at the bottom to .9 at the top). A club in the bottom 3 stars of its rating gets − or ▼, the top 3 get + or ▲, the middle 4 show just the rating. The picker pops up once; it’s also at ⚙ → 🖼️ Logos & badges → ⭐ Star style. Your pick shows on your club cards, the 📋 Master Team List, a badge on any club’s page and the League center star lists, and it stays your setting after the trial. 🗳 **Cast my final vote** sends your pick (you can change it until the trial ends) and shows how everyone voted. Replaces the 📶 Star levels test switch from 1.272.0.
+- 🤖 Discord bot: new `/starvote` vote box for the trial (goes live on merge).
 
 ## December 19, 2026 (Club Kit 1.274.0: 🧪 test mode toolbar)
 - 🧪 **Behind the scenes** (Club Kit 1.274.0): the hidden phone test mode folds the trainer's three button rows into one scrolling toolbar with ✅ Finish in the middle, moves the board flipper to a slim ◀ ▶ row under the board (with 🔁 auto-rotate and 📌 always show the picked man), shows the club's average gain or loss per man, starts on 3 days until this session has changes, and stops redrawing while you scroll. Nothing changes for anyone else.
