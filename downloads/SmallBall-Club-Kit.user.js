@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.255.0
+// @version      1.256.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.255.0";   // filled in by the build
+  const KIT_VERSION = "1.256.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -387,6 +387,8 @@ const SBX_MOBILE = true;
     ["clipnudge", "📼 Clip that? pop-ups: when a big moment happens in the game you're watching (a walk-off, a grand slam, a late lead change, a comeback, a one-run or shutout final…), a small card offers to clip it for SmallBall Tonight"],
     ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too (computer)"],
+    ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game (computer)"],
+    ["wspot", "📍 Keep my spot: a game you're watching behind live keeps its spot if you close the tab. Open it again and it picks up where it would be if it had kept playing (computer)"],
     ["bigp", "🧍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
     ["sprfx", "✨ Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
@@ -424,7 +426,7 @@ const SBX_MOBILE = true;
   const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["teamtabs", "seasontabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["wlive", "wspot", "teamtabs", "seasontabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -3791,7 +3793,7 @@ const SBX_MOBILE = true;
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
-    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
+    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
@@ -3992,6 +3994,8 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.256.0", d: "Dec 19", items: ["🔴 <b>Live games open at the live moment:</b> click a live game anywhere (Hill and tournament cards, the Games page, SB Alerts, Discord, a friend's link) and it opens where the game is right now, not from the first pitch. Want to watch it all, faster? Press ⏮ From the start under the field.", "🔴 <b>Auto catch up to live:</b> watching a live game from the start (or faster), it hops to the live moment by itself once you catch up, so it never runs ahead of the real game. 📍 <b>Keep my spot:</b> close the tab while you're behind live and the game keeps its place: open it again and it picks up where it would be now. Both are in ⚙ → 📺 Game player."],
+      mob: [] },
     { v: "1.255.0", d: "Dec 19", items: ["📱 <b>Phones: ☰ MENU matches the computer menus.</b> My SmallBall, Teams, Training, Games, Season, Community and Shop in the same order and with the same names; tap one to open the same list a computer shows when you point at it (club search and favorites under Teams, ClipBoard and Train a favorite under Training, the Games and Season tabs, Chat and Messages under Community). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit and 🐭 Support."] },
     { v: "1.254.1", d: "Dec 19", k: "fix", items: ["🧢 <b>One header everywhere:</b> the trainer and the game page now show SmallBall's header just like every other page (big logo, the menu band, your club picker with Master Team List and Ticket inventory under it, then 🌙 and ⏳ Season). No more slim, jumpy version on /training. The big club buttons stay on the main pages; the club picker still switches clubs. My SmallBall is first in the menu there too, and the trainer's 📝 Notes panel starts under the header."], mob: [] },
     { v: "1.254.0", d: "Dec 19", items: ["👍 <b>Reactions in the Community chat:</b> on the 💬 chat page, point at a message and press ☺+ to give it 👍 😂 🔥 ⚾ 👏 or 😮; press a reaction to add yours or take it back. Only Club Kit users see reactions (SmallBall's own chat doesn't have them)."],
@@ -22150,7 +22154,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
-      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
+      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
