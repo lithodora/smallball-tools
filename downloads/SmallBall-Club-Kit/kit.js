@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.256.0";   // filled in by the build
+  const KIT_VERSION = "1.257.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3700,6 +3700,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.257.0", d: "Dec 19", items: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas</b> (asked for by DarkElf): in the DT men list, 🔔 Skill chime plays DT's old star chime when a man really gains a point (not a part point or a point won back after a leak): off, the man you picked, or everyone. 🧝 DarkElf Mode turns it on for the man you picked, for one-man-at-a-time training. 🛋 Resting men now each get their own spot in DT's rest areas instead of a tight clump, so you can grab the one you want. 😮‍💨 A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in (DT left him standing there). Each has its own switch in the men list."],
+      mob: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas:</b> a chime when a man really gains a point (🧝 DarkElf Mode: just the man you picked), resting men spread out so they are easy to grab, and a man out of TP walks to rest so AutoTrain sends its next man in."] },
     { v: "1.256.0", d: "Dec 19", items: ["🔴 <b>Live games open at the live moment:</b> click a live game anywhere (Hill and tournament cards, the Games page, SB Alerts, Discord, a friend's link) and it opens where the game is right now, not from the first pitch. Want to watch it all, faster? Press ⏮ From the start under the field.", "🔴 <b>Auto catch up to live:</b> watching a live game from the start (or faster), it hops to the live moment by itself once you catch up, so it never runs ahead of the real game. 📍 <b>Keep my spot:</b> close the tab while you're behind live and the game keeps its place: open it again and it picks up where it would be now. Both are in ⚙ → 📺 Game player."],
       mob: [] },
     { v: "1.255.0", d: "Dec 19", items: ["📱 <b>Phones: ☰ MENU matches the computer menus.</b> My SmallBall, Teams, Training, Games, Season, Community and Shop in the same order and with the same names; tap one to open the same list a computer shows when you point at it (club search and favorites under Teams, ClipBoard and Train a favorite under Training, the Games and Season tabs, Chat and Messages under Community). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit and 🐭 Support."] },
@@ -5478,6 +5480,11 @@
     if (t.closest('[data-dtx="st"]')) { dtToST(); return; }
     if (t.closest('[data-dtx="dir"]')) { try { localStorage.setItem("sbx-dt-direct-off", dtDirOn() ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dkh"]')) { try { localStorage.setItem("sbx-dk-hide", dkHide() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtCards(); dtRails(); return; }
+    // 🧝 DarkElf Mode / 🔔 Skill chime / 🛋 Roomier rest / 😮‍💨 0 TP → rest (Dec 19): switches the trainer bridge reads from localStorage
+    if (t.closest('[data-dtx="elf"]')) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
     if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act); S = dtStep(S0, id, n); }
@@ -5740,7 +5747,7 @@
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtChime(), dtRoomyOn(), dtSpentOn(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -5750,6 +5757,10 @@
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
@@ -5790,6 +5801,10 @@
   const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
   const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
   const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
+  const dtElfOn = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
+  const dtChime = () => { let c = "off"; try { c = localStorage.getItem("sbx-dt-chime") || "off"; } catch (_) {} return c === "off" && dtElfOn() ? "pick" : c; };
+  const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
+  const dtSpentOn = () => { try { return localStorage.getItem("sbx-dt-0rest") !== "0"; } catch (_) { return true; } };
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
   // Old DT TP-plan table saves (sbx-dt-plans, Dec 5): read once by the ClipBoard's migration, left in place.
   const DTPL_KEY = "sbx-dt-plans";

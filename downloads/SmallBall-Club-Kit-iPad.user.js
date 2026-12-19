@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.256.0
+// @version      1.257.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.256.0";   // filled in by the build
+  const KIT_VERSION = "1.257.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3995,6 +3995,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.257.0", d: "Dec 19", items: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas</b> (asked for by DarkElf): in the DT men list, 🔔 Skill chime plays DT's old star chime when a man really gains a point (not a part point or a point won back after a leak): off, the man you picked, or everyone. 🧝 DarkElf Mode turns it on for the man you picked, for one-man-at-a-time training. 🛋 Resting men now each get their own spot in DT's rest areas instead of a tight clump, so you can grab the one you want. 😮‍💨 A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in (DT left him standing there). Each has its own switch in the men list."],
+      mob: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas:</b> a chime when a man really gains a point (🧝 DarkElf Mode: just the man you picked), resting men spread out so they are easy to grab, and a man out of TP walks to rest so AutoTrain sends its next man in."] },
     { v: "1.256.0", d: "Dec 19", items: ["🔴 <b>Live games open at the live moment:</b> click a live game anywhere (Hill and tournament cards, the Games page, SB Alerts, Discord, a friend's link) and it opens where the game is right now, not from the first pitch. Want to watch it all, faster? Press ⏮ From the start under the field.", "🔴 <b>Auto catch up to live:</b> watching a live game from the start (or faster), it hops to the live moment by itself once you catch up, so it never runs ahead of the real game. 📍 <b>Keep my spot:</b> close the tab while you're behind live and the game keeps its place: open it again and it picks up where it would be now. Both are in ⚙ → 📺 Game player."],
       mob: [] },
     { v: "1.255.0", d: "Dec 19", items: ["📱 <b>Phones: ☰ MENU matches the computer menus.</b> My SmallBall, Teams, Training, Games, Season, Community and Shop in the same order and with the same names; tap one to open the same list a computer shows when you point at it (club search and favorites under Teams, ClipBoard and Train a favorite under Training, the Games and Season tabs, Chat and Messages under Community). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit and 🐭 Support."] },
@@ -5773,6 +5775,11 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="st"]')) { dtToST(); return; }
     if (t.closest('[data-dtx="dir"]')) { try { localStorage.setItem("sbx-dt-direct-off", dtDirOn() ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dkh"]')) { try { localStorage.setItem("sbx-dk-hide", dkHide() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtCards(); dtRails(); return; }
+    // 🧝 DarkElf Mode / 🔔 Skill chime / 🛋 Roomier rest / 😮‍💨 0 TP → rest (Dec 19): switches the trainer bridge reads from localStorage
+    if (t.closest('[data-dtx="elf"]')) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
     if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act); S = dtStep(S0, id, n); }
@@ -6035,7 +6042,7 @@ const SBX_TABLET = true;
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtChime(), dtRoomyOn(), dtSpentOn(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -6045,6 +6052,10 @@ const SBX_TABLET = true;
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
@@ -6085,6 +6096,10 @@ const SBX_TABLET = true;
   const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
   const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
   const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
+  const dtElfOn = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
+  const dtChime = () => { let c = "off"; try { c = localStorage.getItem("sbx-dt-chime") || "off"; } catch (_) {} return c === "off" && dtElfOn() ? "pick" : c; };
+  const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
+  const dtSpentOn = () => { try { return localStorage.getItem("sbx-dt-0rest") !== "0"; } catch (_) { return true; } };
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
   // Old DT TP-plan table saves (sbx-dt-plans, Dec 5): read once by the ClipBoard's migration, left in place.
   const DTPL_KEY = "sbx-dt-plans";
@@ -23357,6 +23372,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     // "Throwing lane · 210 ft, on line", "Skill cage · on target 64%", "Track · lap in 12.3 s"). Read-only: the kit keeps each
     // man's last, best and average for this DT session.
     if (!t.__sbxSay && typeof t.sayFor === "function") { const sf = t.sayFor; t.sayFor = function (m, txt, ...a) { try { dtStat(m, txt); } catch (_) {} return sf.call(this, m, txt, ...a); }; t.__sbxSay = true; }
+    dtxHook(t);
     if (!t.__sbxRep && typeof t.rep === "function") { const rp = t.rep; t.rep = function (...a) { DTK.log.push(performance.now()); if (DTK.log.length > 2000) DTK.log.splice(0, 1000); return rp.apply(this, a); }; t.__sbxRep = true; }
     const men = (t.men || []).filter((m) => m && m.pid != null);
     if (DTK.team !== t.teamId || !DTK.base) {
@@ -23376,6 +23392,81 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const v = JSON.stringify({ team: DTK.team, spent, gained, min: Math.round((Date.now() - DTK.at) / 60000), bg: Math.round((DTK.bgMs || 0) / 60000) });
     if (r.dataset.sbxDtSum !== v) r.dataset.sbxDtSum = v;
   } catch (_) {} }, 1000);
+  // 🧝 DarkElf Mode and DT smoothing (Slip, Dec 19, asked for by DarkElf, who trains one man at a time with him picked).
+  // 🔔 Skill chime: DT's own per-gain "stars" sound only ever played in the old DT; the new one is silent. The kit rings a
+  // small bell when a man really gains a point: his skill passes the highest whole number he has had since DT opened
+  // (DT's yellow star also fires on part of a point, or on a point won back after a leak). Off / picked man / everyone
+  // (localStorage sbx-dt-chime off|pick|all; "everyone" rings at most every 1.5 s). 🧝 DarkElf Mode (sbx-dt-darkelf "1")
+  // turns the chime on for the picked man. It uses DT's own stars sound, plus a bell when he reaches a new star (60, 70…).
+  // 🛋 Roomier rest areas (on for everyone, sbx-dt-roomy "0" = off): DT drops resting men at random inside two small
+  // circles (radius 30), so they clump and are hard to grab. The kit gives each resting man his own spot in DT's own two
+  // rest areas (still DT's goRest/walkTo, same areas), and he stands still there instead of drifting back into the clump.
+  // 😮‍💨 0 TP → rest (on for everyone, sbx-dt-0rest "0" = off): DT turns a spent man's AutoTrain off but leaves him standing
+  // at his station ("he waits here"), so the next AutoTrain man can't get in. After 1.5 s at 0 TP he walks to rest (DT's own
+  // goRest), which frees the station; DT's own AutoTrain then sends its next man. The catch circle is left alone.
+  const DTX = { hi: {}, team: 0, chimeAt: 0, spent: new Map(), actx: null };
+  const lsv = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
+  const dtChimeMode = () => { const c = lsv("sbx-dt-chime", "off"); return c === "off" && lsv("sbx-dt-darkelf", "0") === "1" ? "pick" : c; };
+  const dtRoomy = () => lsv("sbx-dt-roomy", "1") !== "0";
+  const dtSpentRest = () => lsv("sbx-dt-0rest", "1") !== "0";
+  // DT's rest areas are {x:48,y:205} (top-left corner, outside the track) and {x:200,y:305} (by the REST sign, left of the
+  // wall), on DT's 1024×768 field. Spots are feet, nearest the old centre first, about a man's width apart.
+  const DT_REST = [
+    [[55, 194], [23, 194], [86, 189], [58, 236], [23, 236], [23, 277], [23, 319], [23, 360], [23, 401]],
+    [[196, 302], [160, 302], [194, 266], [158, 261], [124, 302], [154, 347], [118, 347], [115, 389]]];
+  function dtChime(big) { try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const a = DTX.actx || (DTX.actx = new AC()); if (a.state === "suspended") a.resume();
+    const t0 = a.currentTime + 0.02, notes = big ? [1318.5, 1568, 2093] : [1568, 2093];
+    notes.forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s = t0 + i * 0.11; o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.2, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.9);
+      o.connect(g); g.connect(a.destination); o.start(s); o.stop(s + 0.95); });
+  } catch (_) {} }
+  function dtGain(t, c) {
+    if (!c || c.player_id == null) return; if (DTX.team !== t.teamId) { DTX.team = t.teamId; DTX.hi = {}; }
+    const pid = c.player_id, H = DTX.hi[pid] || (DTX.hi[pid] = {}); let up = false, big = false;
+    for (const k of DT_SK) { const v = Math.floor(+c[k]); if (!isFinite(v)) continue;
+      if (H[k] == null) { const pv = t.seen && t.seen.get ? +t.seen.get(pid + ":" + k) : NaN; H[k] = isFinite(pv) ? Math.floor(pv) : v; }
+      if (v > H[k]) { if (Math.floor(v / 10) > Math.floor(H[k] / 10)) big = true; H[k] = v; up = true; } }
+    if (!up) return; const mode = dtChimeMode(); if (mode !== "pick" && mode !== "all") return;
+    if (mode === "pick") { const a = t.men && t.men[t.active]; if (!a || a.pid !== pid) return; }
+    const now = performance.now(); if (now - DTX.chimeAt < (mode === "all" ? 1500 : 250)) return; DTX.chimeAt = now; DTX.rang = (DTX.rang || 0) + 1;
+    // DT's own "stars" sound (the old DT chime) when DT's sound is on; the kit's bell when DT is muted, and on a new star
+    if (!t.muted && typeof t.sound === "function") { try { t.sound({ kind: "ui", what: "stars" }); } catch (_) {} if (big) dtChime(true); } else dtChime(big);
+  }
+  function dtRestSpot(t, m, e) {
+    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
+    const free = (a) => DT_REST[a].map((_, i) => a + ":" + i).filter((id) => !taken.has(id));
+    const order = e === 0 || e === 1 ? [e, 1 - e] : [0, 1].sort((x, y) => free(y).length / DT_REST[y].length - free(x).length / DT_REST[x].length);
+    for (const a of order) { const f = free(a); if (f.length) return f[0]; }
+    return null;
+  }
+  function dtxHook(t) {
+    if (t.__sbxDtx) return; t.__sbxDtx = true;
+    if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
+    if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
+    if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
+      t.goRest = function (m, e, ...a) {
+        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m, e); } catch (_) {}
+        if (!id) return gr.call(this, m, e, ...a);
+        const [ai, si] = id.split(":").map(Number), p = DT_REST[ai][si];
+        this.leave(m); m.__sbxRs = id;
+        this.walkTo(m, p[0], p[1], () => { m.mode = "rest"; m.restNext = Infinity; m.dir = 4; }, !1);
+      }; }
+  }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t || !t.__sbxDtx) return; const roomy = dtRoomy(), spent = dtSpentRest(), now = performance.now();
+    for (const m of t.men || []) { if (!m || m.pid == null || m.mode === "held") continue;
+      // 🛋 a man who reached rest some other way (dragged there, or before the kit hooked in) gets his own spot too
+      if (m.mode === "rest") { if (roomy && !m.__sbxRs) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
+        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; } continue; }
+      if (!spent) continue;
+      const atSt = (m.slot && m.slot.st && m.slot.st.kind !== "circle") || m.run || m.toTrack;
+      if (!atSt || +t.srv.fitLeft(m.pid) > 0) { DTX.spent.delete(m.pid); continue; }
+      const s0 = DTX.spent.get(m.pid); if (!s0) { DTX.spent.set(m.pid, now); continue; }
+      if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
+    }
+  } catch (_) {} }, 400);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.256.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.256.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.256.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.256.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.257.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.257.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.257.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.257.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.257.0: 🔔 DT skill chime, 🧝 DarkElf Mode, roomier rest areas)
+- 🔔 **Deluxe Trainer skill chime** (Club Kit 1.257.0, asked for by DarkElf): DT's old star chime when a man really gains a skill point (not a part point, and not a point won back after a leak). Off, the man you picked, or everyone; 🧝 **DarkElf Mode** turns it on for the man you picked.
+- 🛋 **Roomier DT rest areas** (Club Kit 1.257.0): resting men each get their own spot instead of a tight clump, so you can grab the one you want.
+- 😮‍💨 **0 TP walks to rest** (Club Kit 1.257.0): DT left a man who ran out of TP standing at his station, so AutoTrain couldn't send the next man in. Now he walks to rest after a moment and AutoTrain carries on. Each of these has a switch in the DT men list.
 
 ## December 19, 2026 (Club Kit 1.256.0: 🔴 live games open at the live moment)
 - 🔴 **Live games open at the live moment** (Club Kit 1.256.0, computers): with ⏩ Watch faster on, clicking a live game used to start it from the first pitch; now it opens where the game is right now, from anywhere. ⏮ From the start under the field still lets you watch it all faster. New ⚙ switches: 🔴 **Auto catch up to live** (a game you're watching behind live hops to the live moment once you catch up) and 📍 **Keep my spot** (close the tab while behind live and it picks up where it would be now).
