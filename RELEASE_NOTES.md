@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 The old About SBSN page is gone: Watch (and any old smallball.club/live/ link) now goes straight to SBSN Live, where you watch, chat and bet Dingers.
 - 🏠 New smallball.club home page, like the mockup: one rotating banner (Lockout League, the SmallMice, SBSN when it's live) instead of two stacked ones, a Live now board in the top corner (the Hill, Lockout League, tournaments, SBSN, today's top bat) and five doors: Club Kit, Play, Watch, Stats, Community.
 - ⭐ **Pro League HQ: no more round numbers** (Club Kit 1.247.1, Tournament Central 4.16): ProLeague games are simply listed in order in the HQ, the Game due bar, the Morning Round-Up and SB Alerts' Due Up.
 
