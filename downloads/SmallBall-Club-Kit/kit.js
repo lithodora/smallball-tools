@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.249.4";   // filled in by the build
+  const KIT_VERSION = "1.250.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3665,6 +3665,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.250.0", d: "Dec 18", mob: ["🧢 SmallBall's Team link now reads <b>Teams</b>."], items: ["🧢 <b>Teams menu:</b> SmallBall's Team link now reads <b>Teams</b>. Point at it and your ★ favorite clubs drop down (stars and how full their TP is, ⚡ when the whole team is ready), plus 📋 Master Team List. Click a club to go straight to it; clicking Teams itself still opens the team page."] },
     { v: "1.249.4", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall on phones and iPads now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague."] },
     { v: "1.249.3", d: "Dec 18", mob: [], items: ["🌐 <b>SmallBall.club ▾ menu, cleaned up:</b> just the website's five menus (⚾ Play, 📺 Watch, 📊 Stats, 💬 Community, 🧰 Club Kit). Point at one and its links open beside it in two tidy columns, names only. 📺 Watch shows LIVE when SBSN is on. It always follows the website's current menus."] },
     { v: "1.249.2", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall fixes: play.smallball.com now opens on My SmallBall every time you open or reload it (not only the first time in a visit), the ▶ Go to game buttons on ⚡ Due up are easy to read (white on green), and the My SmallBall menu link always opens your team list."] },
@@ -19325,6 +19326,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
         const act = !!(r && r.kind === "my"); my.classList.toggle("on", act); if (act) my.setAttribute("aria-current", "page"); else my.removeAttribute("aria-current");
         if (first && my.nextElementSibling !== first) first.before(my); else if (!first && my.parentNode !== nav) nav.prepend(my);
       } }
+    try { teamsNav(nav); } catch (_) {}
     // SmallBall's own Community link stays where SmallBall puts it, before Shop, at full strength
     const com = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || ""));
     if (com) { com.style.opacity = ""; if (ref && /#\/shop/.test(ref.getAttribute("href") || "") && com.nextElementSibling !== ref && ref.compareDocumentPosition(com) & Node.DOCUMENT_POSITION_FOLLOWING) ref.before(com); }
@@ -19366,6 +19368,59 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   const CMH = { t: 0, at: 0 };
   function cmHoverOpen(a) { clearTimeout(CMH.t); if (!document.getElementById("sbx-cmenu")) { clubMenu(a); CMH.at = Date.now(); } }
+  // 🧢 Teams (Slip, Dec 18 10:25 PM MT: "Change team to teams and a drop down with the favorites and the master team list").
+  // SmallBall's own Team link reads "Teams"; on a computer, pointing at it drops your ★ favorite clubs (club bar picks)
+  // and the Master Team List. A click on Teams itself still opens SmallBall's team page; phones and iPads just get the label.
+  const TMH = { t: 0 };
+  const TM_CSS = `
+#sbx-tmenu{position:fixed;z-index:2147483001;box-sizing:border-box;min-width:260px;max-width:340px;background:#111a2e;color:#f4ebd9;border:1px solid #2a3c66;border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.35);font:600 14px/1.3 system-ui,sans-serif}
+#sbx-tmenu .hd{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa2c7;padding:9px 10px 6px}
+#sbx-tmenu a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:#f4ebd9;text-decoration:none}
+#sbx-tmenu a:is(:hover,:focus-visible,.on){background:#13254a}
+#sbx-tmenu .lg{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:6px;font:800 12px system-ui;color:#fff;overflow:hidden}
+#sbx-tmenu .lg img{width:24px;height:24px;object-fit:contain}
+#sbx-tmenu .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-tmenu .st{flex:none;font:800 12px system-ui;color:var(--tc,#f5b301)}
+#sbx-tmenu .tp{flex:none;font:600 11.5px system-ui;color:#aab5cd;min-width:40px;text-align:right}
+#sbx-tmenu .tp.rd{color:#4ade80}
+#sbx-tmenu hr{border:0;border-top:1px solid #2a3c66;margin:5px 4px}
+#sbx-tmenu .mtl{font-weight:800}
+`;
+  function teamsNav(nav) {
+    const a = [...nav.querySelectorAll("a")].find((x) => !x.hasAttribute("data-sbx-nav") && (x.dataset.sbxTeams || /^#\/team\/?$/.test(x.getAttribute("href") || "") || /^team$/i.test(x.textContent.trim())));
+    if (!a) return;
+    if (a.textContent.trim() !== "Teams") a.textContent = "Teams";
+    if (a.dataset.sbxTeams) return;
+    a.dataset.sbxTeams = "1";
+    a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || MOBILE || TABLET) return; clearTimeout(TMH.t); TMH.t = setTimeout(() => teamsMenu(a), 120); });
+    a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") teamsMenuClose(); });
+  }
+  function teamsMenuClose() { clearTimeout(TMH.t); TMH.t = setTimeout(() => { const m = document.getElementById("sbx-tmenu"), a = document.querySelector("#nav a[data-sbx-teams]"); if (m && !m.matches(":hover") && !(a && a.matches(":hover"))) m.remove(); }, 300); }
+  function teamsMenu(a, again) {
+    if (document.getElementById("sbx-tmenu")) return;
+    if (!document.getElementById("sbx-tm-css")) { const st = document.createElement("style"); st.id = "sbx-tm-css"; st.textContent = TM_CSS; document.head.appendChild(st); }
+    document.getElementById("sbx-cmenu")?.remove(); document.getElementById("sbx-kitmenu")?.remove();
+    const own = [...ownIds()].map(String); if (!own.length) return;
+    let fav = []; try { fav = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {}
+    const list = (fav.length ? fav : own).slice(0, 15), cur = (document.getElementById("who-team") || {}).value;
+    const row = (id) => { const d = PROF[id] && PROF[id].data, r = d ? acRow(id, d) : null, nm = r ? r.nm : clubName(id), st = r ? r.st : 0;
+      return '<a href="#/team/' + esc(id) + '" data-tm="' + esc(id) + '"' + (String(cur) === id ? ' class="on"' : "") + '><span class="lg" style="background:' + tierColor(st) + '">' + (logoImg(id, "tm-lg") || (st || "")) + '</span><span class="nm">' + esc(nm) + "</span>" +
+        (r ? '<span class="st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + '<span class="tp' + (r.tH <= 0.05 ? ' rd" title="Full team ready to train">⚡ ' + r.pct + "%" : '" title="Team TP ' + r.tp + " of " + r.tpMax + '">' + r.pct + "%") + "</span>" : "") + "</a>"; };
+    const m = document.createElement("div"); m.id = "sbx-tmenu"; m.setAttribute("role", "menu");
+    m.innerHTML = '<div class="hd">' + (fav.length ? "★ Favorites" : "Your clubs") + "</div>" + list.map(row).join("") +
+      (on("allclubs") ? '<hr><a class="mtl" href="#/myclubs">📋 Master Team List<span class="tp">' + own.length + " club" + (own.length === 1 ? "" : "s") + "</span></a>" : "");
+    m.addEventListener("pointerenter", () => clearTimeout(TMH.t)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") teamsMenuClose(); });
+    m.addEventListener("click", (e) => { const t = e.target.closest("[data-tm]");
+      if (t) { const sel = document.getElementById("who-team"); if (sel && sel.value !== t.dataset.tm) { sel.value = t.dataset.tm; sel.dispatchEvent(new Event("change", { bubbles: true })); } }
+      setTimeout(() => m.remove(), 0); });
+    document.body.appendChild(m);
+    const r = a.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - m.offsetWidth - 8)) + "px";
+    // fill in stars/TP for clubs not read yet (profile reads are cached 10 minutes)
+    const miss = list.filter((id) => !(PROF[id] && PROF[id].data)).slice(0, 6);
+    if (miss.length && !again) Promise.all(miss.map((id) => profileOf(id, 600000).catch(() => null))).then(() => { const mm = document.getElementById("sbx-tmenu"); if (mm === m) { const h = m.matches(":hover"); m.remove(); teamsMenu(a, true); if (h) clearTimeout(TMH.t); } });
+  }
+  window.addEventListener("hashchange", () => document.getElementById("sbx-tmenu")?.remove());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-tmenu")?.remove(); });
   function cmHoverClose() { clearTimeout(CMH.t); CMH.t = setTimeout(() => { const m = document.getElementById("sbx-cmenu"), a = document.getElementById("sbx-clubnav"); if (m && !m.matches(":hover") && !(a && a.matches(":hover"))) m.remove(); }, 350); }
   // The Club Kit's own pages in SmallBall.club ▾ (computer/iPad) and the phone ☰ MENU's SmallBall.club fold-out.
   function cmKit(row) {
