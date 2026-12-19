@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.277.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.277.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.277.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.277.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.277.1: 🧪 slider picks from the card)
+- 🧪 **Behind the scenes** (Club Kit 1.277.1): in the hidden phone test mode, the baseball slider loses its row of skill tabs: tap a skill or ball on the man's card above to pick it (outlined in blue, 🔒 on locked balls), and 🤖 Auto him closes the slider. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.278.0: 🎨 Star colors)
 - 🎨 **Star colors** (Club Kit 1.278.0, Slip’s ask): the ⭐ Star Style Trial now has a second pick and vote for colors. **Tier colors** (each rating its own color), **Classic gold**, **Heat scale** (cool blue for low ratings up to hot red), **Level colors** (gold rating with a green + or ▲ and a red − or ▼) or **Plain**. 🗳 Cast my final vote sends both picks; both stay your settings (⚙ → 🖼️ Logos & badges → ⭐ Star style). Colors show with every style but Simple.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.278.0
+// @version      1.277.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.278.0";   // filled in by the build
+  const KIT_VERSION = "1.277.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4048,6 +4048,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.277.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.0", d: "Dec 19", k: "small", items: ["🎨 <b>Star colors:</b> a second pick (and vote) in the ⭐ Star Style Trial: Tier colors, Classic gold, Heat scale (cool blue to hot red), Level colors (gold rating, green + or ▲, red − or ▼) or Plain. ⚙ → 🖼️ Logos & badges → ⭐ Star style."] },
     { v: "1.277.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.276.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -6060,7 +6061,7 @@ const SBX_MOBILE = true;
   }
   // 👆 Instant press look for the Send buttons (phones above all): lit + pressed the moment a finger lands, a short buzz on Android.
   function dtSentTo(act, id) { const S = DTU.sent; return !!S && S.id === id && S.pid === act.pid && Date.now() - S.at < 5000; }
-  function dtSendFeel(e) { const b = e.target && e.target.closest && e.target.closest("[data-dtsend]"); if (!b) return;
+  function dtSendFeel(e) { const b = e.target && e.target.closest && e.target.closest("[data-dtsend]"); if (!b) return; if (DTU.bp && b.closest("#sbx-dtk") && document.querySelector("#sbx-dtbp.sbx-bpl")) return;   // picking a slider skill, not sending
     b.classList.remove("sbx-sendno", "sbx-sendhit"); void b.offsetWidth; b.classList.add("sbx-sendhit"); try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
     if (!document.getElementById("sbx-sendfeel-css")) { const c = document.createElement("style"); c.id = "sbx-sendfeel-css";
       c.textContent = "[data-dtsend]{transition:transform .08s,filter .08s;-webkit-tap-highlight-color:transparent}[data-dtsend]:active{transform:scale(.92);filter:brightness(1.5)}" +
@@ -6113,8 +6114,15 @@ const SBX_MOBILE = true;
   const dtStep = (S0, id, n) => (+n > 0 ? SBXCB.inc(S0, id) : SBXCB.dec(S0, id));   // the ClipBoard's +/− rules (bag first, then the largest other skill)
   const dtTo = (S0, id, v) => { let S = SBXCB.norm(S0); for (let i = 0; i < 10 && (S[id] || 0) !== v; i++) { const N = (S[id] || 0) < v ? SBXCB.inc(S, id) : SBXCB.dec(S, id); if (SBXCB.same(N, S)) break; S = N; } return S; };
   function dtBpSched(act) { const o = DTU.bpS; return o && o.pid === act.pid && Date.now() - o.at < 2500 ? o.S : act.sched || {}; }
-  async function dtBpCommit(act, S) { DTU.bpS = { pid: act.pid, S, at: Date.now() }; const B = document.getElementById("sbx-dtbp"); if (B) B.dataset.sig = ""; dtRails();
+  async function dtBpCommit(act, S) { if (LAB && typeof labLockMerge === "function") S = labLockMerge(act.pid, S); DTU.bpS = { pid: act.pid, S, at: Date.now() }; const B = document.getElementById("sbx-dtbp"); if (B) B.dataset.sig = ""; dtRails();
     const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } }
+  // While the Lab baseball slider is open, a skill tile or ball on his card picks that skill for the slider (it doesn't send him).
+  function labBpPick(e) {
+    if (!DTU.bp) return; const B = document.getElementById("sbx-dtbp"); if (!B || !B.classList.contains("sbx-bpl")) return;
+    const t = e.target && e.target.closest && e.target.closest("#sbx-dtk .kt[data-dtsend], #sbx-dtk [data-dtball]"); if (!t) return;
+    const id = t.dataset.dtsend || t.dataset.dtball; if (!DT_BPS.some(([x]) => x === id)) return;
+    e.preventDefault(); e.stopPropagation(); DTU.bpSel = id; B.dataset.sig = ""; dtRails();
+  }
   async function dtBpClick(e) {
     const t = e.target, D = dtMen(), act = D && (D.men || []).find((m) => m.act); if (!act) return;
     const lab = e.currentTarget.classList.contains("sbx-bpl");
@@ -6124,7 +6132,8 @@ const SBX_MOBILE = true;
       const lb = t.closest("[data-bplk]"); if (lb) { const sid = lb.dataset.bplk, S1 = labLockMerge(act.pid, dtBpSched(act)); labSkLockSet(act.pid, sid, sid in lk ? null : +S1[sid] || 0); B0.dataset.sig = ""; dtRails(); return; }
       const pd = t.closest("[data-bpd]"); if (pd) { const [id, k] = pd.dataset.bpd.split(":"), S1 = labLockMerge(act.pid, dtBpSched(act)), N = +k > 0 ? labInc(act.pid, S1, id) : SBXCB.dec(S1, id);
         if (id in lk) labSkLockSet(act.pid, id, N[id]); return dtBpCommit(act, labLockMerge(act.pid, N)); }
-      if (t.closest('[data-bpx="auto1"]')) { const r = await dtCmd({ op: "auto1", pid: act.pid, on: !act.au }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } B0.dataset.sig = ""; setTimeout(dtRails, 300); return; }
+      // Slip (10:25 AM): "Auto him should shut the baseball slider".
+      if (t.closest('[data-bpx="auto1"]')) { const on = !act.au, r = await dtCmd({ op: "auto1", pid: act.pid, on }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } else if (on) DTU.bp = false; B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
     }
     const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
@@ -6136,7 +6145,8 @@ const SBX_MOBILE = true;
     let B = document.getElementById("sbx-dtbp");
     const LH = LAB && typeof labOn === "function" && labOn("hdr") ? document.getElementById("sbx-labhdr") : null;
     if (B && !!LH !== B.classList.contains("sbx-bpl")) { B.remove(); B = null; }
-    if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; return; }
+    if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; const K0 = document.getElementById("sbx-dtk"); if (K0) { delete K0.dataset.bpsel; delete K0.dataset.bplk; } return; }
+    if (LH && !DTU.bpPick) { DTU.bpPick = true; document.addEventListener("click", labBpPick, true); }
     if (!B) { B = document.createElement("div"); B.id = "sbx-dtbp"; B.addEventListener("click", dtBpClick);
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const row = r.closest(".r"); if (row) row.querySelector(".n").textContent = r.value; });
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtTo(dtBpSched(A), r.dataset.bpr, +r.value)); });
@@ -6163,9 +6173,12 @@ const SBX_MOBILE = true;
       const lockedOthers = Object.entries(lk).reduce((a, [k, v]) => a + (k === sel ? 0 : +v || 0), 0), max = Math.max(0, 10 - lockedOthers);
       // Slip (10:17 AM): "not as tall as the previous plus minus system" → no title row (his card is right above): tabs + ✓ Done,
       // one slim slider line, one button line.
-      B.innerHTML = '<div class="bx"><div class="sbx-bpl-tabs">' + DT_BPS.map(([id, si, nm]) => '<button type="button" data-bpsel="' + id + '" class="' + (id === sel ? "on" : "") + (+S[id] ? "" : " z") + (id in lk ? " lk" : "") + '" title="' + nm + '"><i>' + LABH_SK[si] + "</i><b>" + (+S[id] || 0) + "</b>" + (id in lk ? "<u>🔒</u>" : "") + "</button>").join("") + '<button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
-        '<div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + SB[2] + '</span><input type="range" min="0" max="' + max + '" step="1" value="' + Math.min(c, max) + '" data-bpsl="' + sel + '" aria-label="' + SB[2] + ' baseballs"><b class="sbx-bpl-v">' + c + "</b>" +
-        '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + "</button></div>" +
+      // 10:25 AM: "clicking on the above skill should select the slider and replace repetitive skill icons": no tab row; the
+      // skill tiles and balls on his card above pick the skill (the picked one is outlined there; see labBpPick).
+      const K0 = document.getElementById("sbx-dtk"); if (K0) { K0.dataset.bpsel = sel; K0.dataset.bplk = Object.keys(lk).join(" "); }
+      B.innerHTML = '<div class="bx"><div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + SB[2] + '</span><input type="range" min="0" max="' + max + '" step="1" value="' + Math.min(c, max) + '" data-bpsl="' + sel + '" aria-label="' + SB[2] + ' baseballs"><b class="sbx-bpl-v">' + c + "</b>" +
+        '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + '</button><button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
+        '<div class="sbx-bpl-hint">👆 Tap a skill above to switch · ' + n + "/10 balls</div>" +
         '<div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="sbx-bpl-go' + (act.au ? " on" : "") + '">' + (act.au ? "⏹ Stop him" : "🤖 Auto him") + "</button></div></div>"; return; }
     B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10 balls</span><button type="button" class="dn" data-bpx="done">Done</button></div>' +
       '<div class="sub">AutoTrain spends his TP in these shares. Slide or tap − / +.</div>' +
@@ -6847,6 +6860,11 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl .c button{font-size:20px!important}#sbx-dtbp.sbx-bpl .dn{padding:0 14px!important}#sbx-dtbp.sbx-bpl .ft button{font-size:12.5px!important;padding:0 4px!important}
 #sbx-dtbp.sbx-bpl button:active{transform:scale(.93);filter:brightness(1.3)}#sbx-dtbp.sbx-bpl button[disabled]{opacity:.3;pointer-events:none}
 #sbx-dtbp.sbx-bpl .dn{height:28px;padding:0 12px;background:#facc15;color:#111;border-color:#facc15;font-weight:800}
+#sbx-dtk[data-bpsel="pen"] .kt[data-dtsend="pen"],#sbx-dtk[data-bpsel="pen"] [data-dtball="pen"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="gun"] .kt[data-dtsend="gun"],#sbx-dtk[data-bpsel="gun"] [data-dtball="gun"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="lane"] .kt[data-dtsend="lane"],#sbx-dtk[data-bpsel="lane"] [data-dtball="lane"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="track"] .kt[data-dtsend="track"],#sbx-dtk[data-bpsel="track"] [data-dtball="track"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="skill"] .kt[data-dtsend="skill"],#sbx-dtk[data-bpsel="skill"] [data-dtball="skill"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="power"] .kt[data-dtsend="power"],#sbx-dtk[data-bpsel="power"] [data-dtball="power"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}#sbx-dtk[data-bpsel="contY"] .kt[data-dtsend="contY"],#sbx-dtk[data-bpsel="contY"] [data-dtball="contY"]{outline:3px solid #60a5fa!important;outline-offset:-2px;box-shadow:0 0 12px #60a5fa88!important}
+#sbx-dtk[data-bpsel] .kt[data-dtsend]{cursor:pointer}
+#sbx-dtk[data-bplk~="pen"] [data-dtball="pen"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="gun"] [data-dtball="gun"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="lane"] [data-dtball="lane"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="track"] [data-dtball="track"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="skill"] [data-dtball="skill"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="power"] [data-dtball="power"]::after{content:"🔒";font-size:10px;margin-left:2px}#sbx-dtk[data-bplk~="contY"] [data-dtball="contY"]::after{content:"🔒";font-size:10px;margin-left:2px}
+#sbx-dtbp.sbx-bpl .sbx-bpl-sl .dn{height:30px;width:34px;padding:0!important;font-size:16px!important;flex:none}
+#sbx-dtbp.sbx-bpl .sbx-bpl-hint{font-size:10.5px;opacity:.6;text-align:center;margin-top:2px}
 #sbx-dtbp.sbx-bpl .sbx-bpl-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 34px;gap:3px}#sbx-dtbp.sbx-bpl .sbx-bpl-tabs .dn{height:36px;padding:0!important;font-size:16px!important}
 #sbx-dtbp.sbx-bpl .sbx-bpl-tabs button{position:relative;flex-direction:row;gap:2px;height:36px;background:#111a2e}#sbx-dtbp.sbx-bpl .sbx-bpl-tabs i{font-style:normal;font-size:14px}
 #sbx-dtbp.sbx-bpl .sbx-bpl-tabs b{font-size:14px;font-weight:800;color:#facc15}#sbx-dtbp.sbx-bpl .sbx-bpl-tabs .z b{color:#64748b}
@@ -6868,7 +6886,7 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl .c.sbx-bpl-lk{background:#3a2a07;box-shadow:inset 0 0 0 1px #f59e0b}#sbx-dtbp.sbx-bpl .c.sbx-bpl-lk .sbx-bpl-l{background:#b45309;border-color:#b45309}#sbx-dtbp.sbx-bpl .c .n{font-size:17px;font-weight:800;color:#facc15}#sbx-dtbp.sbx-bpl .c.z .n{color:#64748b}
 #sbx-dtbp.sbx-bpl .ft{display:flex;gap:4px;margin-top:4px}#sbx-dtbp.sbx-bpl .ft button{flex:1;height:32px;font-size:12px;font-weight:800;white-space:nowrap}
 #sbx-dtbp.sbx-bpl .ft button.on{background:#16a34a;border-color:#16a34a;color:#fff}#sbx-dtbp.sbx-bpl [data-bpx=lock].on{background:#b45309;border-color:#b45309}
-#sbx-labhdr #sbx-lp-man.sbx-lh-b.sbx-lh-b{max-height:none}
+#sbx-labhdr #sbx-lp-man.sbx-lh-b.sbx-lh-b{max-height:none!important}
 #sbx-labhdr .sbx-lh-slot.sbx-lh-hc .sbx-lh-b{max-height:var(--lh-h)!important;height:var(--lh-h)}
 #sbx-labhdr .sbx-lh-seam{all:initial;position:relative;display:flex;align-items:center;justify-content:center;height:16px;background:#0b1220;border-top:1px solid #1f2a44}
 #sbx-labhdr .sbx-lh-grip{display:flex;align-items:center;justify-content:center;width:100%;height:16px;touch-action:none;cursor:ns-resize}#sbx-labhdr .sbx-lh-grip i{display:block;width:48px;height:4px;border-radius:2px;background:#64748b}
