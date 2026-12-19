@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⛰️ **Hill Round-Up by email** (Tournament Central 4.17): turn on ⛰️ in SB Alerts and get your Hold the Hill and Farm news twice a day, morning and midday: who charged you, your open charges and deadlines with ▶ Play, who you can charge, the mound and the Bell, wagers and your latest results. If you already get the ☀ Morning Round-Up or ⚾ On Deck by email, it rides inside those instead of a separate email. Hill players get one invite email with a one-tap Turn on button. Behind the scenes the bot now counts every email it sends each month, and separate Hill emails pause if the month gets close to the plan's limit.
 - ⚾ **SB Alerts: today's winning % on Lockout League games in Due Up**: each league row shows your team's and the other team's record and winning % so far today (▲ when you lead), so you can decide whether to press Play now.
 
 ## December 18, 2026 (Club Kit 1.250.0: 🧢 Teams menu)

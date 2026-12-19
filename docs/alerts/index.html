@@ -251,6 +251,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <p class="muted" style="margin:6px 0 0">Pick which clubs in the ☀ column of the table above.</p>
     <span class="ok" id="ok-ru"></span><div class="err" id="e-ru"></div>
   </div>
+  <div class="card" id="c-hill"><h2>⛰️ Hill Round-Up</h2>
+    <p class="muted" style="margin:0 0 6px">For your Hold the Hill and Farm clubs, twice a day: who charged you, your open charges and deadlines, who you can charge, the mound and the Bell, wagers and your latest results. The morning one comes at your Round-Up time and the midday one at your On Deck time. If you already get the ☀ Round-Up or ⚾ On Deck by email, the Hill part rides inside those instead of a separate email.</p>
+    <label class="tog"><input type="checkbox" id="t-hill"> ⛰️ Send me the Hill Round-Up</label>
+    <p class="muted" style="margin:6px 0 0">Pick which clubs in the ⛰️ column of the table above.</p>
+    <span class="ok" id="ok-hill"></span><div class="err" id="e-hill"></div>
+  </div>
   <div class="card" id="c-chal"><h2>⚔ Challenged</h2>
     <p class="muted" style="margin:0 0 6px">An email the moment another club starts a game against one of yours, with a link to watch it live. Once the game has aired, the final score and box score come as a reply in the same email thread, so nothing gets spoiled. Games your own clubs start can send their box score too.</p>
     <label class="tog"><input type="checkbox" id="t-chal"> ⚔ Email me when my clubs are challenged</label>
@@ -323,9 +329,9 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
-    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhw'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
+    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; $('t-hill').checked = o.hill === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhw'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     var NM = (cget('hi') || {}).names || {};
-    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">📧</td><td style="text-align:center">⚡</td><td style="text-align:center">✍️</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td><td></td></tr>' +
+    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">📧</td><td style="text-align:center">⚡</td><td style="text-align:center">✍️</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td><td style="text-align:center">⛰️</td><td></td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700;line-height:1.2">' + (NM[c] ? esc(NM[c]) + '<br><small class="muted" style="font-weight:400">' + c + '</small>' : c) + '</td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':e"' + (P.e === 0 ? '' : ' checked') + ' style="width:auto" title="Emails about this club"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
@@ -333,6 +339,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':r"' + (P.r === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':h"' + (P.h === 0 ? '' : ' checked') + ' style="width:auto" title="Hill Round-Up for this club"></td>' +
         '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
@@ -344,7 +351,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
-    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
+    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; $('ok-hill').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._hill = $('t-hill').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
     P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
@@ -357,6 +364,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   $('s-ruh').onchange = function () { saveDeck('✓ Saved', 'ru'); };
   [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'ru'); }; });
   $('t-chal').onchange = function () { saveDeck(this.checked ? '✓ Challenged on' : '✓ Challenged off', 'chal'); };
+  $('t-hill').onchange = function () { saveDeck(this.checked ? '✓ Hill Round-Up on' : '✓ Hill Round-Up off', 'hill'); };
   function save(clubs, on, msg, btn) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, btn || null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
   $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
   $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); } }); };
@@ -1000,7 +1008,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length + (o.plN || 0); if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     })();
   }
-  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)'], ['p', '✉️ New messages (email at most every 6 hours)']];
+  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)'], ['h', '⛰️ Hill Round-Up (morning and midday)'], ['p', '✉️ New messages (email at most every 6 hours)']];
   function wayPaint() {
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' + WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
@@ -1058,7 +1066,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         return pcall('sub', { sub: sub.toJSON(), ua: ua }, $('e-ph'));
       }).then(function (o) {
         done(); if (!o) return; ME.devices = o.devices; $('ok-ph').textContent = '✓ Phone alerts on';
-        if (!ME.push) { ME.push = 'mdcftrp'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
+        if (!ME.push) { ME.push = 'mdcftrph'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
         phState();
       });
     }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
@@ -1106,7 +1114,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else show('new');
   if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
   if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
-  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off. Phone alerts and this app carry on; turn emails back on under 📲 How you get each alert.'; } else if (!ME || !ME.e) show('new'); });
+  if (h.hillon && me && me.e && me.k) try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { }   // ⛰️ the Hill invite's one-tap button
+  if (me && me.e && me.k) api(h.hillon ? { do: 'hillon', email: me.e, k: me.k, club: h.hillon } : { do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (o.hillOn) { $('ok-hill').textContent = '✓ Hill Round-Up is on. Your first one comes with your next morning or midday edition.'; try { $('c-hill').scrollIntoView({ block: 'center' }); } catch (x) { } } if (h.unsub) $('ok-me').textContent = '✓ Emails turned off. Phone alerts and this app carry on; turn emails back on under 📲 How you get each alert.'; } else if (!ME || !ME.e) show('new'); });
 })();
 </script>
 </body></html>

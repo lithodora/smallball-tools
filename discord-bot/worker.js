@@ -1540,12 +1540,29 @@ async function skyRoute(req, env, url) {
 // else comes back E_RECIPIENT_NOT_ALLOWED and the script sends that one through Google instead.
 // GET /mail?key=<SHARED_SECRET> → { ready, from }.  POST { secret, to, subject, html?, text?, name?, replyTo?, inReplyTo?,
 // references?, unsub? } → { ok: true, id } or { ok: false, code, why }.
+// 📊 Email counter (Slip, Dec 19: "can we check how many emails we've sent so far?" … "start rationing emails"): every email the
+// bot sends adds 1 to this month's tally (UTC calendar month, like Cloudflare's bill), split by sender name (Round-Up, On Deck,
+// Challenged, Hold the Hill…) and by day. KV 'mailn:YYYY-MM' = { n, k: { name: count }, d: { 'DD': count } }. Read-then-write, so two
+// sends in the same instant can count as one: close enough for a budget. GET /mail?key= returns it as `count`.
+const mailMonth = () => new Date().toISOString().slice(0, 7);
+async function mailCountGet(env, month) {
+  try { const o = JSON.parse((await clanKV(env).get('mailn:' + (month || mailMonth()))) || 'null'); return Object.assign({ month: month || mailMonth(), n: 0, k: {}, d: {} }, o || {}); }
+  catch (e) { return { month: month || mailMonth(), n: 0, k: {}, d: {} }; }
+}
+async function mailCountAdd(env, name) {
+  try {
+    const m = mailMonth(), o = await mailCountGet(env, m), k = String(name || 'SmallBall.club').slice(0, 60), d = new Date().toISOString().slice(8, 10);
+    o.n = (o.n || 0) + 1; o.k[k] = (o.k[k] || 0) + 1; o.d[d] = (o.d[d] || 0) + 1;
+    await clanKV(env).put('mailn:' + m, JSON.stringify(o), { expirationTtl: 400 * 86400 });
+    return o.n;
+  } catch (e) { return 0; }
+}
 async function mailRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   const from = String(env.MAIL_FROM || 'alerts@smallball.club').trim();
   if (req.method === 'GET') {
     if (!env.SHARED_SECRET || new URL(req.url).searchParams.get('key') !== env.SHARED_SECRET) return out({ ok: false, why: 'not allowed' }, 403);
-    return out({ ready: !!(env.EMAIL && env.EMAIL.send), from });
+    return out({ ready: !!(env.EMAIL && env.EMAIL.send), from, count: await mailCountGet(env) });   // 📊 this month's sends (Dec 19)
   }
   if (req.method !== 'POST') return out({ ok: false, why: 'POST only' }, 405);
   const o = await req.json().catch(() => ({}));
@@ -1567,7 +1584,8 @@ async function mailRoute(req, env) {
   if (Object.keys(H).length) msg.headers = H;
   try {
     const r = await env.EMAIL.send(msg);
-    return out({ ok: true, id: (r && r.messageId) || '' });
+    const n = await mailCountAdd(env, msg.from.name);
+    return out({ ok: true, id: (r && r.messageId) || '', month: n });
   } catch (e) {
     return out({ ok: false, code: String((e && e.code) || 'ERROR'), why: String((e && e.message) || e).slice(0, 300) }, 502);
   }
