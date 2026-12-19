@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧰 **Ecosystem report: Club Kit users spotted in the last 30 days** (Tournament Central 4.22 + Active Owners robot): the kit number no longer restarts with each SmallBall season; this season's count shows beside it.
 
 ## December 18, 2026 (Club Kit 1.251.2: menu drop-downs fix)
 - 🧭 **Fix:** the new drop-downs on SmallBall's menu showed their lines as empty boxes, and Training had no menu. Both fixed. Forums now lives in the Community menu instead of its own link (computers).

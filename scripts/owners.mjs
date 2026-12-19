@@ -323,6 +323,16 @@ function build(ex, GW, now, KIT) {
     summary: ex.summary || null,
   };
   health.kitOwners = owners.filter((o) => o.kit).length;
+  // 🧰 Kit users spotted in the last 30 days (Slip, Dec 19: "Kit users spotted in last month?"): the season count above restarts
+  // with every SmallBall season, so docs/owners/kit-seen.json keeps each kit owner's last-seen time (owner ID → unix seconds) across
+  // seasons. Seeded once from this file's own history (Dec 12–19, 41 owners). Entries older than 90 days are dropped.
+  try {
+    const KS = readJ("owners/kit-seen.json") || {}, t = Math.round(now / 1000);
+    owners.forEach((o) => { if (o.kit) KS[String(o.k)] = t; });
+    Object.keys(KS).forEach((k) => { if (t - KS[k] > 90 * 86400) delete KS[k]; });
+    health.kit30 = Object.values(KS).filter((x) => t - x <= 30 * 86400).length;
+    fs.writeFileSync(path.join(DOCS, "owners/kit-seen.json"), JSON.stringify(KS));
+  } catch (e) { console.log("owners: kit-seen skipped: " + e.message); }
   // "Active" by last game (SmallBall's last_trained_at has been stuck since late Nov 2026 for nearly every club)
   health.active24 = owners.filter((o) => o.la && now / 1000 - o.la < 86400).length;
   health.active7 = owners.filter((o) => o.la && now / 1000 - o.la < 7 * 86400).length;
