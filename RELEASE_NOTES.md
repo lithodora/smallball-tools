@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏠 **My SmallBall fixes** (Club Kit 1.249.2): play.smallball.com opens on My SmallBall every time you open or reload it, not only the first time in a visit, the ▶ Go to game buttons on ⚡ Due up are easy to read, and the My SmallBall menu link always opens your team list.
 
 ## December 18, 2026 (Club Kit 1.249.1: 🏠 My SmallBall = your Master Team List)
 - 🏠 **My SmallBall is now your Master Team List, kept simple** (Club Kit 1.249.1): tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, and ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. **My SmallBall** is now the first link in SmallBall's menu, in front of Team; the gold My badge on the logo is gone.

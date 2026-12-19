@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.249.1
+// @version      1.249.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.249.1";   // filled in by the build
+  const KIT_VERSION = "1.249.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3956,6 +3956,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.249.2", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall fixes: play.smallball.com now opens on My SmallBall every time you open or reload it (not only the first time in a visit), the ▶ Go to game buttons on ⚡ Due up are easy to read (white on green), and the My SmallBall menu link always opens your team list."] },
     { v: "1.249.1", d: "Dec 18", items: ["🏠 <b>My SmallBall is now your Master Team List, kept simple:</b> tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, plus ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. <b>My SmallBall</b> is now the first link in SmallBall's menu, in front of Team (the gold My badge on the logo is gone)."] },
     { v: "1.249.0", d: "Dec 18", k: "big", items: ["🗂️ <b>Season page, tidied:</b> it now opens on <b>📊 Season Overview</b> (the League center), with tabs for ⚾ BigLeague, 🏆 ProLeague, 📋 Lists and ⭐ Star Leagues. Two new ones: <b>🌍 Country Leagues</b> and <b>🏟 Stadium Leagues</b> rank every club from one country, or every club that calls one ballpark home, by star rating (your clubs in gold). The Overview card and the Ladder tab are gone (☰ All still shows the ladder). The stadium lists fill in over the first few hours."] },
     { v: "1.248.0", d: "Dec 18", items: ["🏠 <b>My SmallBall:</b> a home page for play.smallball.com. Opening SmallBall now lands on it (the first page of each visit): a 👋 welcome back with what happened since your last visit, big buttons (Play a game, Train, the Hill, Lockout League, Tournaments, Watch, Stats), ⚡ Due Up with a Go to game button for each, your latest finals with box scores (no scores until the report airs), what's on now, your messages and your clan. Show all your clubs, your ★ favorites (your club bar picks) or one club. A gold <b>My</b> badge by SmallBall's logo brings you back any time. Rather start on SmallBall's own home? Tap the Start page link at the bottom, or ⚙ Settings → 🌐 Every page."] },
@@ -19606,7 +19607,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const first = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && !a.id);
       if (!on("mysb")) my?.remove();
       else {
-        if (!my) { my = document.createElement("a"); my.setAttribute("data-sbx-nav", "my"); my.href = "#/my"; my.textContent = "My SmallBall"; my.title = "My SmallBall: Due Up, your latest finals, what's on (Club Kit)"; }
+        if (!my) { my = document.createElement("a"); my.setAttribute("data-sbx-nav", "my"); my.href = "#/my"; my.textContent = "My SmallBall"; my.title = "My SmallBall: all your clubs, games due and messages (Club Kit)";
+          // Slip (Dec 18): the menu link always opens the team list, not the tab you were on last
+          my.addEventListener("click", () => { MYS.tab = "clubs"; if (SBXR.kind === "my") mysRender(); }); }
         const cls = first ? String(first.className || "").replace(/\bon\b/g, "").trim() : ""; if (my.className.replace(/\bon\b/g, "").trim() !== cls) my.className = cls;
         const act = !!(r && r.kind === "my"); my.classList.toggle("on", act); if (act) my.setAttribute("aria-current", "page"); else my.removeAttribute("aria-current");
         if (first && my.nextElementSibling !== first) first.before(my); else if (!first && my.parentNode !== nav) nav.prepend(my);
@@ -19965,8 +19968,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-my .ac-chips .my-sp{width:10px}
 #sbx-my .my-tn{margin-top:3px;font-size:12px;color:var(--ink-3,#8791ab)}#sbx-my .my-tn .ac-rd{font-size:12px}
 #sbx-my tbody td.ac-ac{width:1%;padding-right:14px}
-#sbx-my table.my-due th{padding:10px 12px;text-align:left;font:800 11px var(--f-body,system-ui,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3,#8791ab)}
 #sbx-my table.my-due td{padding:10px 12px}
+#sbx-my td.ac-ac .sbx-k-btn{display:inline-block;white-space:nowrap;background:#16a34a!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px var(--f-body,system-ui,sans-serif);text-decoration:none}
+#sbx-my td.ac-ac .sbx-k-btn:hover{filter:brightness(1.1)}
 #sbx-my td.my-why{color:var(--ink-3,#8791ab);font-size:13px}
 #sbx-my .my-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:12px 2px 0;font-size:12.5px;color:var(--ink-3,#8791ab)}
 #sbx-my .my-f button{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:var(--blue,#7aa2ff)}
@@ -19994,7 +19998,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     h += "</div>";
     if (tab === "due") {
       const icon = (d) => d.tab === "lg" ? (/CFB/.test(d.what) ? "🏈" : "⚾") : /Hill|Farm/i.test(d.what) ? "⛰️" : /Pro ?League/i.test(d.what) ? "⭐" : "🏆";
-      h += '<div class="ac-wrap"><table class="my-due"><thead><tr><th>Club</th><th></th><th>Game</th><th>Why it\'s due</th></tr></thead><tbody>';
+      h += '<div class="ac-wrap"><table class="my-due"><thead><tr>' + ["Club", "", "Game", "Why it's due"].map((t) => '<th><button type="button" tabindex="-1" style="cursor:default">' + t + "</button></th>").join("") + "</tr></thead><tbody>";
       h += due.map((d) => { const id = String(d.me); return '<tr><td class="c"><a href="#/team/' + id + '">' + (logoImg(id, "ac-lg") || "") + "<span>" + esc(dueNm(id)) + "<small>#" + id + "</small></span></a></td>" +
         '<td class="ac-ac">' + duePlay(d.me, d.opp, "▶ Go to game") + "</td><td><b>" + icon(d) + " " + esc(d.what) + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
       if (!due.length) h += '<tr><td colspan="4" class="ac-empty">✅ Nothing due right now. Hill charges, tournament matches, Pro League, Lockout League and playoff games show up here when you can start one.</td></tr>';
@@ -20024,7 +20028,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   function mysClick(e) {
     if (e.target.closest("[data-due]")) return dueClick(e);
-    const t = e.target.closest("[data-myt]"); if (t) { MYS.tab = t.dataset.myt; try { sessionStorage.setItem("sbx-my-tab", MYS.tab); } catch (_) {} mysRender(); return; }
+    const t = e.target.closest("[data-myt]"); if (t) { MYS.tab = t.dataset.myt; mysRender(); return; }
     const vb = e.target.closest("[data-myv]"); if (vb) { try { localStorage.setItem(MYS_VIEW, vb.dataset.myv); } catch (_) {} mysRender(); return; }
     const s = e.target.closest("[data-acs]"); if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "pl" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} mysRender(); return; }
     const f = e.target.closest("[data-acf]"); if (f) { AC.f = f.dataset.acf; mysRender(); return; }
@@ -20039,22 +20043,22 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const tr = e.target.closest("tr[data-acid]"); if (tr) location.hash = "#/team/" + tr.dataset.acid;
   }
   async function mysLoad() {
-    try { MYS.tab = sessionStorage.getItem("sbx-my-tab") || MYS.tab || "clubs"; } catch (_) {}
+    MYS.tab = "clubs";   // opening My SmallBall always starts on the team list
     clearInterval(MYS.t);
     MYS.t = setInterval(() => { if (SBXR.kind !== "my") { clearInterval(MYS.t); MYS.t = 0; return; } if (!document.hidden) { dueLoad(); acLoad(false); mysRender(); } }, 60000);
     try { dueLoad(); } catch (_) {}
     mysRender(); acLoad(false);
     setTimeout(mysRender, 4000);   // Due up fills in as the league/playoff files arrive
   }
-  // 🏠 Land on My SmallBall: only the first page of a visit, only at SmallBall's home address, only when signed in
-  // (your club picker is there). Opening Home from the menu after that shows SmallBall's own home.
+  // 🏠 Land on My SmallBall: every time play.smallball.com is opened or reloaded at its home address, when signed in
+  // (your club picker is there). Slip (Dec 18): it showed the normal home; "first page of a visit only" was too strict.
+  // Clicking Home in SmallBall's own menu (no reload) still shows SmallBall's home.
   (function mysLand() {
-    let first = false; try { first = !sessionStorage.getItem("sbx-my-landed"); sessionStorage.setItem("sbx-my-landed", "1"); } catch (_) {}
-    if (!first || location.pathname !== "/" || /[?&](watch|game)=/.test(location.search)) return;
-    const home = () => !location.hash || location.hash === "#" || location.hash === "#/";
+    if (!/^\/(home\/?)?$/.test(location.pathname) || /[?&](watch|game)=/.test(location.search)) return;
+    const home = () => !location.hash || location.hash === "#" || location.hash === "#/" || /^#\/home\/?$/.test(location.hash);
     if (!home()) return;
     const t0 = Date.now(), tk = setInterval(() => {
-      if (!home() || Date.now() - t0 > 6000) { clearInterval(tk); return; }
+      if (!home() || Date.now() - t0 > 15000) { clearInterval(tk); return; }
       const sel = document.getElementById("who-team");
       if (sel && sel.options.length && on("mysb") && on("mystart")) { clearInterval(tk); location.replace(location.pathname + location.search + "#/my"); }
     }, 200);

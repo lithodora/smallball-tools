@@ -60,10 +60,13 @@ if (shot) { await p.addStyleTag({ content: "body > *:not(header):not(main){visib
 await p.evaluate(() => document.querySelector('[data-myt="due"]').click()); await p.waitForTimeout(500); s = await page();
 ok(s && /Due up/.test(s.tab) && s.rows === 0 && /Why it.s due|Nothing due/.test(s.txt), "Due up tab", s && [s.tab, s.txt.slice(0, 200)]);
 if (shot) await p.locator("#sbx-my").screenshot({ path: shot.replace(/\.png$/, "-due.png") });
-await p.evaluate(() => document.querySelector('[data-myt="clubs"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('#nav a[data-sbx-nav="my"]').click()); await p.waitForTimeout(500); s = await page();
+ok(s && /My clubs/.test(s.tab), "the My SmallBall menu link always opens the team list (My clubs tab)", s && s.tab);
 // Home from SmallBall's menu shows SmallBall's own home (no second landing in the same visit)
 await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(1500);
 ok(!/#\/my$/.test(p.url()) && !(await p.evaluate(() => document.getElementById("sbx-hpage"))), "Home after landing stays SmallBall's home", p.url());
+await p.goto("https://play.smallball.com/"); await p.waitForTimeout(3000);
+ok(/#\/my$/.test(p.url()), "opening play.smallball.com again (same visit) lands on My SmallBall again", p.url());
 // Start page setting off: a new visit stays on SmallBall's home
 await p.goto("https://play.smallball.com/#/my"); await p.waitForTimeout(2500);
 await p.evaluate(() => document.querySelector('[data-my="start0"]').click()); await p.waitForTimeout(300);
