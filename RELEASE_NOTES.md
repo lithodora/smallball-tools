@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.241.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.241.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.241.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.241.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.242.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.242.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.242.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.242.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.12 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.242.0: ⭐ Pro League HQ)
 - ⭐ **Pro League HQ** (Club Kit 1.242.0): a new page with every ProLeague game you still have to start (▶ Play as), the games your opponents still have to start against you, what's live and what's played, and each opponent's record and form, with a switch for ProLeague + BigLeague, ProLeague only or good matches. Also on your club's page as the ⭐ Pro League tab. Find it in SmallBall.club ▾ or on the PL Scout card on the Games page.
 
 ## December 18, 2026 (Club Kit 1.241.0: 🗂️ team page tabs)
