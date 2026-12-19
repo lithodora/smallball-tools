@@ -153,6 +153,10 @@
     });
   }
   function closeAll(except) { all.forEach(function (f) { if (f !== except) f(false); }); }
+  // iPhone Safari scrolls a little when a menu opens (the tapped button slides into view, the address bar moves):
+  // that scroll must not shut the menu it just opened.
+  var openedAt = 0;
+  function scrollClose() { if (isPhone() && Date.now() - openedAt > 700) closeAll(); }
   var bound = false;
   function bindOnce() {
     if (bound) return; bound = true;
@@ -210,7 +214,7 @@
       if (hit && !b.getAttribute('aria-current')) { b.setAttribute('aria-current', 'page'); b.classList.add('on'); }
       dd.appendChild(b); dd.appendChild(m); a.parentNode.replaceChild(dd, a);
       function show(on) {
-        if (on) closeAll(show);
+        if (on) { closeAll(show); openedAt = Date.now(); }
         m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); dd.classList.toggle('open', on);
         if (on) {
           m.style.left = '0'; m.style.right = 'auto';
@@ -246,7 +250,7 @@
       '@media ' + PHONE + '{' +
       '.sbm-hd{position:relative}' +
       '.sbm-row{display:block;position:relative;flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;padding-bottom:12px}' +
-      '.sbm-row>nav{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px!important;padding:2px 64px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}' +
+      '.sbm-row>nav{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px!important;padding:2px 64px 2px 0;scrollbar-width:none;overscroll-behavior-x:contain}' +
       '.sbm-row>nav::-webkit-scrollbar{display:none}.sbm-row>nav>*{flex:none}' +
       '.sbm-row>nav>a:not(.kit):not(.on):not([aria-current]),.sbm-row>nav .ddb:not(.kit):not(.on):not([aria-current]){background:#15264a}' +
       '.sbm-row>nav>a.sb{display:none!important}' +
@@ -284,8 +288,8 @@
       var end = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4;
       nav.scrollTo({ left: end ? 0 : nav.scrollLeft + Math.round(nav.clientWidth * 0.7), behavior: 'smooth' });
     });
-    nav.addEventListener('scroll', function () { paint(); if (isPhone()) closeAll(); }, { passive: true });
-    window.addEventListener('scroll', function () { if (isPhone()) closeAll(); }, { passive: true });
+    nav.addEventListener('scroll', function () { paint(); scrollClose(); }, { passive: true });
+    window.addEventListener('scroll', scrollClose, { passive: true });
     window.addEventListener('resize', paint);
     setTimeout(function () {
       paint(); if (!isPhone()) return;

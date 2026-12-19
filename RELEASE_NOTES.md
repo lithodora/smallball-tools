@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Website: the new top menus work on phones and iPads again (the Play menu stuck open and covered the page).
+- Website: on iPhones a menu no longer snaps shut the moment you tap it (Safari's little scroll when it opens used to close it).
 
 ## December 18, 2026 (Club Kit 1.245.0: 📊 Pro League HQ Table and My season · 🧭 new website menus)
 - 🧭 **New website top menu** (website only): **Play · Watch · Stats · Community · Club Kit**, sorted by what you came to do. Play opens in columns: Leagues (the Hill, Lockout League, featured leagues like SCL), Tournaments, Hill extras and How to play. New Play and Stats pages list everything in those menus. Guides and Support now sit inside the Club Kit menu. The Club Kit's SmallBall.club ▾ menu picks up the new list by itself. Site-flow plan phase 2.
