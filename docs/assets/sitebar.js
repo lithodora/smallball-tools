@@ -60,7 +60,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261219a'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261219b'; ms.onload = menus; document.head.appendChild(ms);
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);

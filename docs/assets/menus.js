@@ -118,6 +118,7 @@
       p + '.ddm.cols{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:0 6px;min-width:min(880px,94vw);max-width:94vw}' +
       p + '.ddm.cols .ddh{border-top:0;margin-top:0;padding-top:10px}' +
       '@media (max-width:900px){' + p + '.ddm.cols{display:block;min-width:260px;max-width:min(320px,92vw)}' + p + '.ddm.cols .ddc+.ddc{border-top:1px solid #2a3c66;margin-top:4px}}' +
+      p + '.ddm[hidden]{display:none!important}' +   // the Play menu's columns (display:grid/block) must not beat hidden
       p + '.ddh{font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b705;padding:10px 10px 4px}' +
       p + '.ddh:not(:first-child){border-top:1px solid #2a3c66;margin-top:4px;padding-top:12px}';
   }
