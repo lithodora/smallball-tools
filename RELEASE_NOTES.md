@@ -18,6 +18,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📣 **SBMLB update report** (Tournament Central 4.23): the list of who got the SBMLB update email, and which reps have no verified email, never went out because the email had already finished sending. It goes to Slip now, with his own copy of the email.
 - 🧰 **Ecosystem report: Club Kit users spotted in the last 30 days** (Tournament Central 4.22 + Active Owners robot): the kit number no longer restarts with each SmallBall season; this season's count shows beside it.
 
+## December 19, 2026 (website: 📜 Matchup HQ)
+- 📜 **Matchup HQ** (smallball.club/league/matchup/): the all-time story between two Lockout League teams. Their series record, game days and games won, runs, team leaders, the biggest blowout and closest game, every series they've played and the next one coming, plus a rivalry chirp board that never resets. Either team's reps can chirp; everyone can read. Rivalry chirps also show up in 💬 League Community with a 📜 tag.
+- 🗣 Series HQ now shows every game of the series and links to the two teams' Matchup HQ.
+
 ## December 18, 2026 (Club Kit 1.251.2: menu drop-downs fix)
 - 🧭 **Fix:** the new drop-downs on SmallBall's menu showed their lines as empty boxes, and Training had no menu. Both fixed. Forums now lives in the Community menu instead of its own link (computers).
 - 📲 **League and CFB pages point to SB Alerts**: the Lockout League team page (Alerts card), League Central and the CFB Playoff page now say "Get alerts on your phone at SB Alerts" with a link that fills in your email and clubs. Their own email switches stay where they are.
