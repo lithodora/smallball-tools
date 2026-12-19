@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.239.1";   // filled in by the build
+  const KIT_VERSION = "1.240.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3661,6 +3661,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.240.1", d: "Dec 18", k: "small", items: ["🪑 <b>Bench bats in the Lineup Builder:</b> each bench card in the dugout now shows CON / BAT / POW right under THR / GLV / RUN, so you can weigh a bench man\u2019s bat without leaving the lineup screen. Same in the Deluxe Trainer\u2019s 🧩 Lineup."] },
+    { v: "1.240.0", d: "Dec 18", items: ["📝 <b>Notes beside the Standard Trainer are the ClipBoard\u2019s notes again:</b> the panel on the left now shows today\u2019s ClipBoard plan, each man\u2019s balls under his name and his \u201cNotes on him\u201d from the Player Record, plus your club notes. Type there and it saves to the ClipBoard (the trainer\u2019s own keys no longer get in the way). Tap a man\u2019s name to open his sheet, or 📋 to open the ClipBoard."] },
     { v: "1.239.1", d: "Dec 17", items: ["🔢 <b>Easy-to-read score in the corner box:</b> the 📺 Community Channel box and your 📌 Watch while I browse box (and the ⧉ pop-out) have a big score line under the picture: inning, both teams' runs, who's batting and the outs. SmallBall's tiny scoreboard is off the picture there."], mob: [] },
     { v: "1.239.0", d: "Dec 17", k: "big", t: "📌 WATCH WHILE YOU BROWSE", items: ["📌 <b>Watch a game while you browse SmallBall:</b> on any game page, press 📌 Watch while I browse (in the bar under the game). The game keeps playing in a small box you can drag while you go around Team, Games, Season and the rest. ⤢ takes you back to the game, ✕ closes it.", "⧉ <b>Pop out</b> (Chrome and Edge): the corner box's ⧉ button moves the game into its own little window that floats over every tab and app.", "⬛ <b>No more black corner box:</b> when the browser drops the game's picture after a while, the box now reloads the game where it is."], mob: [] },
     { v: "1.238.1", d: "Dec 17", k: "fix", items: ["⚡ <b>▶ Play as buttons are easy to read again:</b> the green Play buttons in the Game due bar and on the 🏟 Leagues tab now have white text (SmallBall's blue link color was showing through)."] },
@@ -4910,7 +4912,8 @@
       "@media (max-width:900px){#sbx-dock .dk-body{grid-template-columns:1fr}}",
       "#sbx-dock .gn i.off{background:#64748b}",
       "#sbx-atnotes textarea,#sbx-atnotes input{width:100%;box-sizing:border-box;font:inherit;font-size:12px;background:#13254a;color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 7px}",
-      "#sbx-atnotes .nt-m{margin-top:9px;font-size:12.5px}#sbx-atnotes .nt-m input{margin-top:3px}",
+      "#sbx-atnotes .nt-m{margin-top:9px;font-size:12.5px}#sbx-atnotes .nt-m textarea{margin-top:3px;resize:vertical}#sbx-atnotes .nt-l{display:block;font-size:11.5px;line-height:1.35}#sbx-atnotes .nt-plan{margin-bottom:6px}",
+      "#sbx-atnotes .nt-nm{all:unset;cursor:pointer;font-weight:700}#sbx-atnotes .nt-nm:hover{text-decoration:underline}",
       ".at-side{position:fixed;top:76px;bottom:110px;z-index:2147481990;background:rgba(8,14,28,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4ebd9}",
       ".at-side.l{left:0;border-radius:0 14px 14px 0}.at-side.r{right:0;border-radius:14px 0 0 14px;z-index:2147483500}",
       ".at-side.min{width:34px;background:#16a34a;border:0;top:180px;bottom:auto}",
@@ -5543,7 +5546,8 @@
       '<span class="xn">' + (tag ? '<span class="pt">' + tag + "</span> " : "") + (LB ? LB.hot(DLU.team, String(id)) : "") + esc(p.name) + "</span>" +
       '<span class="xs">' + (LB ? esc(LB.statLine(p, posName || (tag === "P" ? "P" : ""))) : "") + (tp ? " · TP " + tp : "") + "</span>" +
       (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
+      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
   }
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;
@@ -6089,24 +6093,50 @@
     document.getElementById("sbx-at")?.remove();
   }
   function atSideW() { const cv = document.querySelector("canvas#stage") || document.querySelector("canvas"); const r = cv ? cv.getBoundingClientRect() : null; const gap = r ? r.left : 300; return Math.max(200, Math.min(320, Math.round(gap - 16))); }
-  // 📝 Training notes beside the trainer: a running note for the club, plus each man's plan note.
+  // 📝 Training notes beside the trainer: the ClipBoard's notes (club notes and each man's "Notes on him", the same
+  // ones the ClipBoard's Player Record shows), with today's ClipBoard balls and his long-term targets under his name.
+  // Editing here edits the ClipBoard's notes. Tap a name (or 📋) to open his sheet on the ClipBoard.
+  // Today's ClipBoard plan for this club, as the Standard Trainer sees it: the plan taken to the field here today, else
+  // today's pick or schedule (unsaved changes included, like the ClipBoard shows it). { name, field, men: { pid: spread } } or null.
+  function cbTodayFor(team) {
+    const C = cbClub(team), n = cbNow(), S = C.session, R = cbRoster(team), pids = R.map((p) => String(p.player_id));
+    const later = C.pick && C.pick.day === n.day && (+C.pick.at || 0) > ((S && +S.at) || 0);
+    if (!later && S && S.mode === "st" && S.day === n.day) return { name: S.name || "Today's plan", field: true, men: S.req || {} };
+    // Start over today = the blank sheet (and whatever you've dealt on it since), like the ClipBoard shows it
+    if (C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH) { const b = C.drafts[CB_SCRATCH] || cbBase(C, CB_SCRATCH); return { name: b.name || "Blank sheet", field: false, men: SBXCB.resolve(b, pids) }; }
+    const T = cbToday(C); if (!T) return null;
+    const id = T.plan.id, pre = SBXCB.isPreset(id), dr = C.drafts[id];
+    const plan = dr && !(pre && dr.day !== n.day) ? dr : cbSaved(C, id) || (pre ? SBXCB.presetPlan(id.slice(7), pids, cbSkills(R)) : null);
+    return plan ? { name: plan.name || T.plan.name || "Today's plan", field: false, men: SBXCB.resolve(plan, pids) } : null;
+  }
   function mountTrainNotes(team) {
     let el = document.getElementById("sbx-atnotes");
     const sd = atSide();
-    if (!el) { el = document.createElement("div"); el.id = "sbx-atnotes"; el.className = "at-side l"; document.body.appendChild(el); }
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-atnotes"; el.className = "at-side l"; document.body.appendChild(el);
+      // keys typed in the notes stay in them (SmallBall's and the kit's trainer shortcuts never see them)
+      for (const ev of ["keydown", "keyup", "keypress"]) el.addEventListener(ev, (e) => { if (/input|textarea/i.test((e.target || {}).tagName || "")) e.stopPropagation(); });
+    }
     el.style.width = sd.n ? atSideW() + "px" : "";
     el.classList.toggle("min", !sd.n);
     if (!sd.n) { if (el.dataset.sig !== "min") { el.dataset.sig = "min"; el.innerHTML = '<button type="button" class="at-tab" title="Show your training notes">📝<br>N<br>o<br>t<br>e<br>s</button>'; el.querySelector(".at-tab").onclick = () => atSideSet({ n: true }); } return; }
     if (el.contains(document.activeElement) && /input|textarea/i.test(document.activeElement.tagName)) return;
-    const c = PROF[team], plan = tplanAll()[team] || {}, sig = JSON.stringify([team, c ? c.at : 0, plan]);
+    let TD = null; try { TD = cbTodayFor(team); } catch (_) {}
+    const c = PROF[team], plan = tplanAll()[team] || {}, sig = JSON.stringify([team, c ? c.at : 0, plan, TD]);
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
-    const roster = c && c.data ? (c.data.roster || []).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99)) : [];
-    const men = roster.map((p) => { const P = plan[p.player_id] || {}, f = (P.focus || []).map((k) => SKL.find((x) => x[0] === k)[2]); return '<div class="nt-m"><b>' + esc(p.name) + "</b>" + (f.length ? ' <span class="at-sub">🎯 ' + f.join(", ") + "</span>" : "") +
-      '<input type="text" data-pn="' + p.player_id + '" value="' + esc(P.note || "") + '" maxlength="120" placeholder="Note for him"></div>'; }).join("");
-    el.innerHTML = '<div class="sd-h"><b>📝 Training notes</b><span class="at-sub"></span><button type="button" data-fold title="Fold">‹</button></div><div class="sd-b">' +
-      '<textarea data-club-note rows="4" placeholder="Notes for this club: what you are working on, what to try next time…">' + esc((plan._club || {}).note || "") + "</textarea>" + men + "</div>";
+    const roster = cbRoster(team);
+    const men = roster.map((p) => { const pid = String(p.player_id), P = plan[pid] || {}, f = (P.focus || []).map((k) => (SKL.find((x) => x[0] === k) || [])[2]).filter(Boolean);
+      const balls = TD ? '<div class="at-sub nt-l">⚾ ' + esc(cbStnText(TD.men[pid] || null)) + "</div>" : "";
+      return '<div class="nt-m"><button type="button" class="nt-nm" data-cbman="' + pid + '" title="Open his sheet on the ClipBoard">' + esc(p.name) + "</button>" + balls + (f.length ? '<div class="at-sub nt-l">🎯 ' + esc(f.join(", ")) + "</div>" : "") +
+        '<textarea data-pn="' + pid + '" rows="2" maxlength="400" placeholder="Notes on him">' + esc(P.note || "") + "</textarea></div>"; }).join("");
+    const sub = TD ? "📋 " + esc(TD.name) + (TD.field ? "" : " (not taken to the field)") : "📋 No ClipBoard plan today";
+    el.innerHTML = '<div class="sd-h"><b>📝 Notes</b><span class="at-sub"></span><button type="button" data-cbopen title="Open the ClipBoard">📋</button><button type="button" data-fold title="Fold">‹</button></div><div class="sd-b">' +
+      '<div class="at-sub nt-l nt-plan">' + sub + "</div>" +
+      '<textarea data-club-note rows="3" maxlength="800" placeholder="Club notes: what the club is working on">' + esc((plan._club || {}).note || "") + "</textarea>" + men + "</div>";
     el.querySelector("[data-fold]").onclick = () => atSideSet({ n: false });
+    el.querySelector("[data-cbopen]").onclick = () => cbOpen(team, "plan");
+    el.querySelectorAll("[data-cbman]").forEach((b) => (b.onclick = () => { cbOpen(team, "rec"); CB.pid = b.dataset.cbman; cbDraw(); }));
     const upd = (pid, fn) => { const all = tplanAll(), t = all[team] || {}, x = t[pid] || {}; fn(x); t[pid] = x; tplanSave(team, t); };
     el.querySelector("[data-club-note]").onchange = (e) => upd("_club", (x) => { x.note = e.target.value.trim(); });
     el.querySelectorAll("[data-pn]").forEach((i) => (i.onchange = () => upd(i.dataset.pn, (x) => { x.note = i.value.trim(); })));

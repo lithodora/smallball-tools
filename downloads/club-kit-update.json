@@ -1,5 +1,5 @@
 {
-"version": "1.239.1",
+"version": "1.240.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -38,8 +38,8 @@
 },
 {
 "p": "builder.js",
-"h": "cb87491c9afbb80e4671751974a904f30c58dae94ed54edf92d7598a6bf63ea9",
-"s": 61150
+"h": "9a947739577e60c417f3d28266443b8e346b8df73858afbda2cf4cd536ed4f9b",
+"s": 61441
 },
 {
 "p": "clipboard-core.js",
@@ -88,8 +88,8 @@
 },
 {
 "p": "kit.js",
-"h": "2ed0bd4fdae220a710cf1abaadc5b8f332753263e0696d47f9ab001d0a6702fa",
-"s": 2533370
+"h": "a59d0a231911bc5710dfed1e42ad8f3cde7ff33f9f730303aea8ca3388c8621e",
+"s": 2537292
 },
 {
 "p": "kokoro/README.md",
@@ -158,7 +158,7 @@
 },
 {
 "p": "manifest.json",
-"h": "1632a24baf02990e19b10e3123740ebecbdba013f8c2546502f81431f68d78a4",
+"h": "e07d3048cdb3812394bb3080b53334c1dec2df7c824d1d4e8c15f68d55cdbdcf",
 "s": 3674
 },
 {
