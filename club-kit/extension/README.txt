@@ -33,11 +33,12 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   each taking that starter's position. Your pitcher stays, and a swap only happens when the bench man has
   20+ more TP. It fills in the form only; press Save yourself. Turn it off in ⚙ under Features.
 
-📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0)
+📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0; roles, presets, looks and help in 1.284.0)
   SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers.
   Full guide with pictures: https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html
   Open it with 📋 ClipBoard on your club page, a club card, the Standard Trainer or the Deluxe
   Trainer's Club Kit row. Opening it never changes anyone's balls. Nothing needs setting up first.
+  The ? button at the top opens the full guide inside the ClipBoard; 🎨 changes its look.
   - One man at a time: ‹ › (or the ← → keys) step through the roster; tap his name to jump to anyone.
     + deals a ball (from the bag, else off his biggest other station), − puts one back, Clear = 0 balls.
     Balls are shares: 3 Bullpen + 1 Throwing lane is about 75% / 25% of his TP.
@@ -45,9 +46,16 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
     Contact 3, Track 1), Pitching day (Bullpen 6, Throwing 2, Catching 1, Track 1), Defense day
     (Throwing 4, Catching 4, Track 2), Speed day (Track 6, Throwing 2, Catching 2), Balanced day (2 on
     each cage, 1 on the rest), Fix weak spots, and All Power / Bat Skill / Contact / Pitch / Throw /
-    Catch / Run (all 10 on one station).
+    Catch / Run (all 10 on one station). ⚙ Edit presets… (bottom of the menu) changes any preset
+    (Restore puts a built-in back) and makes, renames or deletes your own. Presets are the same for
+    every club on this computer; saved plans never change when a preset does.
   - Give everyone these balls: the whole team gets the balls on screen. Then change the men who need
-    something different. Whole team (under his notes) shows everyone; red = differs from the team.
+    something different. Whole team (under the stations) shows everyone with their roles; red =
+    differs from the team, ✎ = has his own balls.
+  - Roles: Apply to picks who a change goes to: this player, everyone, or a role. Pitchers is built in
+    (the same as the P chips; (P) or ** in a name counts unless you untick him); make your own with
+    Roles… (a man can be in several). A preset, Give … these balls and Clear then go to that role
+    only, and it asks first if men already have balls. A role never changes the team's own balls.
   - Fix weak spots: 4, 3 and 3 balls on his three lowest skills (Pitching only if it's his best skill).
     Worked out from his skills when you pick it, and for everyone each time the ClipBoard opens on a
     day it's scheduled. After picking it, the button says "Give everyone their weak spots": each man
@@ -56,21 +64,26 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   - Take it to the field (bottom of every sheet) uses the whole team's balls exactly as shown, saved or
     not. It never makes or changes a saved plan or the week. In the Deluxe Trainer the kit puts the
     balls on DT's ClipBoard and checks every man. AutoTrain ON: it then presses DT's own AutoTrain, only
-    if every man matches (a running AutoTrain isn't restarted). In the Standard Trainer each man's card
-    shows his plan as a guide; it doesn't train by itself. From the club page it opens the trainer;
-    open the Deluxe Trainer within 10 minutes.
+    if every man reads back the same (a running AutoTrain isn't restarted). Each club keeps its own
+    AutoTrain setting. In the Standard Trainer the Trainer Board shows the man you pick and his balls
+    for today (tap it for Compact, Baseballs, Percentage or Estimated TP); it's a guide and doesn't
+    train by itself. From the club page it opens the trainer; open the Deluxe Trainer within 10 minutes.
   - Saved team plans (optional): Save team plan keeps the ClipBoard as a new plan (not put on any day).
     On a saved plan: Save changes (days that use it get the change; it says which), Save as new plan
     (the original stays), Undo changes (back to how it was loaded). Start over = a blank sheet for the
-    whole team; saved plans, the week, notes and history are left alone.
+    whole team; saved plans, the week, notes and history are left alone. The name up top says Blank
+    sheet, Unsaved plan, the preset or the plan, and ✎ Unsaved changes. Changes left from an earlier
+    day come back as Bring them back / Drop them; they're never thrown away by themselves.
   - Weekly Schedule: each day a training preset or a saved team plan. Weekly presets fill the week:
     Game week, Hitter's week, Glove week, Fix-it week (Fix weak spots daily), Even week (Balanced daily).
     Picking a plan up top is for today only. Rename, copy and delete plans here too.
-  - Player Record: today's balls, long-term objectives (TP goals per skill; TP per skill is the kit's
-    estimate) and notes. Training Results: his sessions (TP measured, gains seen, net change, which
-    trainer when the kit saw it). Training log location: club page, ClipBoard or both.
+  - Player Record: scouting report, career line, today's balls, roles, long-term objectives (TP goals per skill; TP per skill is the kit's
+    estimate) and notes. Training Results: his sessions (TP spent estimated, gains seen, net change,
+    which trainer when the kit saw it; a dash where the kit has no data; snapshots up to 15 days). Training log location: club page, ClipBoard or both.
   Your old day plans, week and DT TP-plan saves come over by themselves the first time (they're kept as
-  they were). Plans are saved on this device and go in ⚙ Backup.
+  they were). Plans, roles, presets and the training log are saved on this device and go in ⚙ Backup.
+  Looks: SmallBall (default), Clean ClipBoard, Modern Light, Modern Dark, Baseball Scorecard, Club Kit
+  Classic (also in ⚙ settings → 📋 ClipBoard).
 
 🏋️ TRAINER OR QUICK TRAIN? (1.26.0)
   Training Effectiveness now tells the two apart. ⚡ Quick Train: the club's "last trained" time didn't move.

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.283.3";   // filled in by the build
+  const KIT_VERSION = "1.284.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3781,6 +3781,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.284.0", d: "Dec 19", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard (also in ⚙ settings → 📋 ClipBoard), and a <b>?</b> guide inside it. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets, six looks (🎨) and a ? guide are in the ClipBoard too."] },
     { v: "1.283.3", d: "Dec 19", k: "fix", items: ["📺 <b>The Community Channel lets you finish the game:</b> when a game's time is up, your channel keeps it on until it shows FINAL on your screen, then goes to the next game (\"⏳ Finishing this game · up next…\" shows meanwhile). ⏭ Next game still skips right away."] },
     { v: "1.283.2", d: "Dec 19", k: "fix", items: ["⏩ The 8× button stays in one place (tips float above the speed buttons now) and is a little bigger to tap."] },
     { v: "1.283.1", d: "Dec 19", k: "fix", items: ["👤 <b>Names with spaces show in full:</b> in the Community Channel chat and 👀 who's watching, a name like “The Game” no longer gets cut to “The”. Only a real first and last name still shows as the first name."] },

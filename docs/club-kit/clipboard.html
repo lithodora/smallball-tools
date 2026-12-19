@@ -47,13 +47,15 @@ td.n{text-align:center;font-variant-numeric:tabular-nums}
 .wide{overflow-x:auto}
 kbd,.b{display:inline-block;font:700 14px/1.3 Barlow,sans-serif;padding:1px 8px;border-radius:999px;background:#1d4fbf;color:#fff;white-space:nowrap}
 .b.red{background:var(--red)}.b.w{background:#fff;color:#1b2414}
+details.hg{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;margin:8px 0}
+details.hg summary{cursor:pointer;font-weight:700}
 footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
 </style>
 </head>
 <body>
 <div class="seam"></div>
 <div class="wrap">
-<nav><a href="./">← SmallBall Club Kit</a><span>Club Kit 1.153.1</span></nav>
+<nav><a href="./">← SmallBall Club Kit</a><span>Club Kit 1.284.0</span></nav>
 
 <h1>📋 Assistant Trainer <span>ClipBoard</span></h1>
 <p class="lede">SmallBall's Deluxe Trainer ClipBoard, ready before you go to the field. Deal each man's 10 balls, give the whole team the same balls in one tap, change the men who need something different, and take the team to the field. It works with the Standard Trainer and the Deluxe Trainer.</p>
@@ -61,12 +63,15 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
   <li><a href="#start">Getting started</a></li>
   <li><a href="#team">Training the whole team</a></li>
   <li><a href="#pitcher">Everyone hits except the pitcher</a></li>
+  <li><a href="#roles">Roles and pitchers</a></li>
   <li><a href="#presets">Training presets</a></li>
   <li><a href="#weak">Fix weak spots</a></li>
   <li><a href="#field">Take it to the field</a></li>
   <li><a href="#plans">Saved team plans</a></li>
   <li><a href="#week">Weekly schedule</a></li>
   <li><a href="#record">Player record and results</a></li>
+  <li><a href="#looks">Looks</a></li>
+  <li><a href="#guide">The whole guide</a></li>
 </ul>
 
 <div class="note"><p><b>You don't have to set anything up first.</b> Saved plans and the weekly schedule are optional. Open the ClipBoard, deal some balls, and take the team to the field.</p></div>
@@ -78,7 +83,7 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
     <p>Press <span class="b">📋 ClipBoard</span> on your club page. It's also on your club cards, on the Standard Trainer and in the Club Kit row of the Deluxe Trainer. Opening the ClipBoard never changes anyone's training.</p>
     <h3>Move between your men</h3>
     <p>Each sheet is one man, like the Deluxe Trainer's own ClipBoard. The big blue <b>‹ ›</b> arrows go to the previous and next man (the ← → keys work too). Tap his name to see the whole roster and jump to anyone.</p>
-    <p>Under his name are his scouting report (a star for every 10 skill points, with the number beside the stars in a chip coloured by its star level) and his career line at the plate.</p>
+    <p>His scouting report and career line are on the <a href="#record">Player Record</a> sheet. Stuck? The <b>?</b> button at the top opens the guide inside the ClipBoard.</p>
     <h3>Deal his balls</h3>
     <p>Every man has 10 balls a day. Each station trains one skill: Power cage, Skill cage, Contact cage, Bullpen, Throwing lane, Catching gun and Track.</p>
     <ul>
@@ -98,10 +103,10 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
   <div>
     <ol class="steps">
       <li>On any man's sheet, pick a <a href="#presets">training preset</a> from <b>Preset…</b> next to Schedule, or deal his balls by hand.</li>
-      <li>Press <span class="b">Give everyone these balls</span>. Every man on the roster now has those same balls.</li>
+      <li>Leave <b>Apply to</b> on him (or Everyone) and press <span class="b">Give everyone these balls</span>. Every man on the roster now has those same balls. If some men already have their own balls, the ClipBoard asks first and says how many.</li>
       <li>Walk to any man who needs something different and change his balls. Nobody else changes.</li>
     </ol>
-    <p><b>Whole team</b>, under each man's notes, shows everyone's balls at once (BP BS BC P T C R, in the same order as the stations). A red number means that man's balls differ from the team's. Tap a man to open his sheet.</p>
+    <p><b>Whole team</b>, under the stations, shows everyone's balls at once (BP BS BC P T C R, in the same order as the stations), with each man's roles. A red number means that man's balls differ from the team's, and ✎ marks a man with his own balls. Underneath it counts how many men are set, Not set and on 0 balls. Tap a man to open his sheet.</p>
     <p>If you deal a man back to exactly the team's balls, he simply follows the team again.</p>
     <div class="note"><p><b>Not set</b> means the ClipBoard has no balls for that man yet. The kit sends nothing for him, so the Deluxe Trainer keeps whatever its own ClipBoard already has for him. <b>0 balls</b> (Clear) is different: it's sent as 0 balls, and what the Deluxe Trainer does with that is up to SmallBall.</p></div>
   </div>
@@ -112,14 +117,24 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
 <ol class="steps">
   <li>Open the ClipBoard. On any man, pick <b>Hitting day</b> from <b>Preset…</b>.</li>
   <li>Press <span class="b">Give everyone these balls</span>. The whole team is on Hitting.</li>
-  <li>Go to your pitcher (the arrows, or tap the name and pick him).</li>
-  <li>Pick <b>Pitching day</b> for him, or deal his balls by hand.</li>
+  <li>Set <b>Apply to</b> to <b>Pitchers</b> and pick <b>Pitching day</b> (or deal the balls and press <span class="b">Give Pitchers these balls</span>). Every pitcher gets them; nobody else changes.</li>
   <li>Press <span class="b red">Take it to the field</span>.</li>
 </ol>
 <p>That's all you need for today. Want to use it again? Press <b>Save team plan</b> at the top and give it a name, then put it on a day of the <a href="#week">weekly schedule</a> if you like.</p>
 
+<h2 id="roles">Roles and pitchers</h2>
+<p>A <b>role</b> is a group of your men, like Bullpen, Infield or Rookies. A man can be in as many roles as you like. <b>Pitchers</b> is built in.</p>
+<ul>
+  <li><b>Apply to</b> on the Training Plan sheet picks who a change goes to: <b>this player</b>, <b>everyone</b>, or one of your roles. With a role picked, a preset, <b>Give … these balls</b> and <b>Clear</b> go to every man in that role, and to nobody else.</li>
+  <li>Before it overwrites men who already have balls, the ClipBoard asks and says how many men will change.</li>
+  <li>Giving balls to a role never changes the team's own balls, even if the role holds everyone. Only Give everyone does that.</li>
+  <li><b>Roles…</b> (next to Apply to, or on the Player Record) makes, renames, fills and deletes roles. Deleting a role never changes anyone's balls.</li>
+  <li><b>Pitchers</b> is the same list as the P chips on your men's names: a man with (P) or ** in his name counts, unless you untick him. Ticking a man here puts the P chip on him everywhere in the kit.</li>
+</ul>
+
 <h2 id="presets">Training presets</h2>
 <p>A training preset is a shortcut for one man's balls. Picking one from <b>Preset…</b> sets the man on screen right away; then you can change his balls, or give everyone the same with <b>Give everyone these balls</b>. A preset is not a saved plan, and changing a man's balls never changes the preset itself.</p>
+<p><b>⚙ Edit presets…</b> (at the bottom of the Preset menu) lets you change any preset's balls (<b>Restore</b> puts a built-in one back), and make, rename or delete your own. Presets are the same for every club on this computer. Saved team plans never change when you edit a preset. If you delete a preset that's on your weekly schedule, the ClipBoard tells you which days and clears them.</p>
 <p>Presets can also go straight on a day of the <a href="#week">weekly schedule</a> or be picked for today at the top. Then the whole team gets it.</p>
 <div class="wide"><table>
   <thead><tr><th>Preset</th><th>Power cage</th><th>Skill cage</th><th>Contact cage</th><th>Bullpen</th><th>Throwing lane</th><th>Catching gun</th><th>Track</th></tr></thead>
@@ -135,7 +150,7 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
 </table></div>
 
 <h2 id="weak">Fix weak spots</h2>
-<p>Every other preset is a fixed set of balls. Fix weak spots is different: it looks at each man's own skills and works out his balls from them.</p>
+<p>Every other preset is a fixed set of balls. Fix weak spots can't be edited, because it's worked out for each man. Fix weak spots is different: it looks at each man's own skills and works out his balls from them.</p>
 <h3>How it picks</h3>
 <ul>
   <li>It takes his three lowest skills and puts <b>4</b> balls on the lowest, then <b>3</b> and <b>3</b> on the next two.</li>
@@ -160,13 +175,13 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
 <ul>
   <li><b>From your club page:</b> it opens this club's trainer in the same tab. Open the Deluxe Trainer within 10 minutes and the balls are loaded there. If it's later than that, or the trainer opens a different club, nothing is loaded and the kit tells you.</li>
   <li><b>In the Deluxe Trainer:</b> the kit puts each man's balls on DT's own ClipBoard, then reads every man back to check. If a man doesn't match, a box names him, with <b>Try again</b>.</li>
-  <li><b>In the Standard Trainer:</b> each man's card shows his planned skills and about how much of his TP each should get, as a guide. The Standard Trainer doesn't train by itself; you still choose the moves.</li>
+  <li><b>In the Standard Trainer:</b> pick a man and the Trainer Board shows his balls for today under his name (the same line is in the dock). Tap the line to switch how it reads: Compact (Power 7, Skill 3), Baseballs, Percentage or Estimated TP. It's a guide: the Standard Trainer doesn't train by itself, you still choose the moves.</li>
 </ul>
 <h3>AutoTrain ON / OFF</h3>
-<p>The <b>AutoTrain</b> button next to Take it to the field is for the Deluxe Trainer, and it's off to start.</p>
+<p>The <b>AutoTrain</b> button next to Take it to the field is for the Deluxe Trainer. It's off to start, and each club keeps its own setting.</p>
 <ul>
-  <li><b>OFF:</b> the balls are loaded and checked. You start training yourself.</li>
-  <li><b>ON:</b> once every man checks out, the kit presses the Deluxe Trainer's own AutoTrain. If any man doesn't match, AutoTrain isn't pressed. If AutoTrain is already running, it isn't restarted, so DT keeps the split it started with until AutoTrain starts again.</li>
+  <li><b>OFF:</b> the balls are set on DT's ClipBoard and read back. You start training yourself.</li>
+  <li><b>ON:</b> once every man reads back the same, the kit presses the Deluxe Trainer's own AutoTrain; DT does the training. If any man doesn't match, AutoTrain isn't pressed. If AutoTrain is already running, it isn't restarted, so DT keeps the split it started with until AutoTrain starts again.</li>
 </ul>
 <p>It only acts when you press Take it to the field. Opening the trainer or the ClipBoard never starts anything.</p>
 
@@ -176,7 +191,7 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
   <thead><tr><th>You want to…</th><th>Do this</th></tr></thead>
   <tbody>
     <tr><td>Keep what's on the ClipBoard as a new plan</td><td><b>Save team plan</b> (at the top, next to the plan picker). Give it a name. It's not put on any day; add it on the Weekly Schedule if you like.</td></tr>
-    <tr><td>Change a saved plan</td><td>Pick it at the top and change the balls. It shows <b>✎ Not saved</b>. Press <b>Save changes</b>. Any days of the week that use the plan get the new balls too, and the ClipBoard says which days ("Saving changes also updates Tuesday and Thursday").</td></tr>
+    <tr><td>Change a saved plan</td><td>Pick it at the top and change the balls. It shows <b>✎ Unsaved changes</b>. Press <b>Save changes</b>. Any days of the week that use the plan get the new balls too, and the ClipBoard says which days ("Saving changes also updates Tuesday and Thursday").</td></tr>
     <tr><td>Keep the original and save your changes separately</td><td><b>Save as new plan</b>. The original plan and the week stay as they were.</td></tr>
     <tr><td>Throw away the changes you just made</td><td><b>Undo changes</b>: back to the plan (or preset) as it was when you loaded it.</td></tr>
     <tr><td>Begin again with nothing</td><td><b>Start over</b>: a blank sheet for the whole team (everyone Not set). Your saved plans, the week, notes, long-term objectives, training history and the trainer itself are left alone. If you have unsaved changes it asks once first.</td></tr>
@@ -184,6 +199,7 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
   </tbody>
 </table></div>
 <p>Picking a plan or preset at the top is just for today; it never changes the weekly schedule.</p>
+<p>The name at the top says what you're working on: <b>Blank sheet</b>, <b>Unsaved plan</b> (balls you set without a plan), a preset's name, or a saved plan's name. Unsaved changes belong to the day you made them. If you left changes to a saved plan or an unsaved plan yesterday, the ClipBoard offers <b>Bring them back</b> or <b>Drop them</b> the next time you open it; it never throws them away by itself.</p>
 
 <h2 id="week">Weekly schedule</h2>
 <div class="duo">
@@ -230,16 +246,107 @@ footer{margin:64px 0 40px;color:var(--muted);font-size:15px}
 <div class="duo">
   <div>
     <h3>Player Record</h3>
-    <p>The same man, with today's balls and a link to change them, his <b>long-term objectives</b> and his notes. Tick a skill and set how much TP you want him to put into it over time. Next to it is about how much TP has gone into that skill since you set it. That number is the kit's estimate from which skills rose after TP was spent. Plans never change long-term objectives. Club notes are at the bottom.</p>
+    <p>The same man, with his <b>scouting report</b> (a star for every 10 skill points, with the number in a chip coloured by its star level), his career line, today's balls, his <b>roles</b> (tick Pitchers or any role here), his <b>long-term objectives</b> and his notes. Tick a skill and set how much TP you want him to put into it over time. Next to it is about how much TP has gone into that skill since you set it. That number is the kit's estimate from which skills rose after TP was spent. Plans never change long-term objectives. Club notes are at the bottom.</p>
     <h3>Training Results</h3>
-    <p>What his training did: his last session, today, the last 7 or 30 days, or any session. You see the TP spent (measured from his TP), his skills before and after, gains the kit saw happen, and the net change, losses included. It also says which trainer ran (Deluxe or Standard) when the kit saw it; older sessions say it wasn't recorded.</p>
-    <p>Where the kit wasn't watching, nothing is filled in. TP per skill is an estimate. The kit keeps skill snapshots for 7 days, so there's no 30-day net change.</p>
+    <p>What his training did: his last session, today, the last 7 or 30 days, or any session. You see the TP spent (estimated from his TP before and after), his skills before and after, gains the kit saw happen, and the net change, losses included. It also says which trainer ran (Deluxe or Standard) when the kit saw it; older sessions say it wasn't recorded.</p>
+    <p>Where the kit wasn't watching, you see a dash, not a 0. TP per skill is an estimate. The kit keeps skill snapshots for up to 15 days (150 per club), and the sheet says how far back they go, so there's no 30-day net change.</p>
     <p><b>Training log location</b> (on both sheets) picks where the training log shows: the club page, the ClipBoard or both. The kit keeps the history either way.</p>
   </div>
   <figure class="shot" style="margin:0;max-width:390px"><img src="img/cb-5-phone.jpg?v=1" alt="The ClipBoard on a phone: the same man's sheet, with Take it to the field at the bottom" width="390" height="844" loading="lazy"><figcaption>On a phone it's the same sheet.</figcaption></figure>
 </div>
 
-<footer>Your plans are saved on this device and included in ⚙ Backup. The ClipBoard sets balls only when you press Take it to the field. <a href="./">Back to the Club Kit</a>.</footer>
+<h2 id="looks">Looks</h2>
+<p>🎨 at the top of the ClipBoard picks how it looks: <b>SmallBall</b> (the wooden clipboard, the default), <b>Clean ClipBoard</b>, <b>Modern Light</b>, <b>Modern Dark</b>, <b>Baseball Scorecard</b> or <b>Club Kit Classic</b>. <b>Use my Site colors</b> lets the modern and Club Kit looks use your Club Kit Site colors when they're easy to read. The same choices, and the Standard Trainer guide format, are in Club Kit settings → 📋 ClipBoard. Changing the look never changes your plan.</p>
+
+<!-- clipboard-help:start (made by scripts/build-clipboard-help.mjs from club-kit/extension/clipboard-help.js; don't hand-edit) -->
+<h2 id="guide">The whole guide</h2>
+<p>This is the same guide as the <b>?</b> button inside the ClipBoard.</p>
+<h3>How do I…</h3>
+<details class="hg" id="how-w-team"><summary>Give the whole team the same balls</summary>
+<ol><li>Training Plan: deal the first man's balls (or pick a preset with <b>Apply to: Everyone</b>).</li><li>Press <b>Give everyone these balls</b>. If some men had their own balls, check the counts and press <b>Apply to everyone</b>.</li><li>Press <b>Take it to the field</b>.</li></ol>
+</details>
+<details class="hg" id="how-w-pitchers"><summary>Give my pitchers their own balls</summary>
+<ol><li>Make sure your pitchers carry the P chip (Player Record → Pitchers, or Roles…).</li><li>Training Plan: set <b>Apply to</b> to <b>Pitchers</b>.</li><li>Pick <b>Pitching day</b> from Preset…, or deal balls on any man and press <b>Give Pitchers these balls</b>.</li><li>Everyone else keeps their balls.</li></ol>
+</details>
+<details class="hg" id="how-w-role"><summary>Make a role (like Bullpen)</summary>
+<ol><li>Training Plan → <b>Roles…</b>.</li><li>Type a name under <b>New role</b> and press <b>Add role</b>.</li><li>Use <b>+ Add a player…</b> for each man, or tap the role on each man's Player Record.</li></ol>
+</details>
+<details class="hg" id="how-w-one"><summary>Change one man only</summary>
+<ol><li>Go to him with ‹ › or tap his name.</li><li>Leave <b>Apply to</b> on him, and use − and + or a preset. He now has his own balls (✎ in Whole team).</li></ol>
+</details>
+<details class="hg" id="how-w-preset"><summary>Change a preset or make my own</summary>
+<ol><li>Preset… → <b>⚙ Edit presets…</b>.</li><li><b>Change</b> a preset and use − and +; <b>Restore</b> puts a built-in back.</li><li>To make one: deal balls on a man, type a name and press <b>Make it from his balls</b>.</li></ol>
+</details>
+<details class="hg" id="how-w-week"><summary>Set up my week</summary>
+<ol><li>Weekly Schedule sheet.</li><li>Pick a preset or saved plan for each day, or use <b>Weekly presets…</b>.</li><li>Each day the ClipBoard opens on that day's plan.</li></ol>
+</details>
+<details class="hg" id="how-w-today"><summary>Do something different today only</summary>
+<ol><li>Pick another plan from <b>Plan</b> at the top (or change balls).</li><li>The week stays as it is; tomorrow goes back to its schedule.</li></ol>
+</details>
+<details class="hg" id="how-w-save"><summary>Keep a plan for later</summary>
+<ol><li>Set the balls.</li><li>Press <b>Save team plan</b> and give it a name.</li><li>Put it on a weekday on the Weekly Schedule if you like.</li></ol>
+</details>
+<details class="hg" id="how-w-dt"><summary>Load a plan into the Deluxe Trainer</summary>
+<ol><li>Open the ClipBoard in the Deluxe Trainer (or open it anywhere and press Take it to the field: DT opens with it).</li><li>Set <b>AutoTrain ON</b> if you want DT's AutoTrain pressed once every man reads back the same.</li><li>Press <b>Take it to the field</b> and read the ✔ or the list.</li></ol>
+</details>
+<details class="hg" id="how-w-st"><summary>Follow a plan on the Standard Trainer</summary>
+<ol><li>Take it to the field from the ClipBoard (or just open the Standard Trainer: the guide follows today's plan).</li><li>Pick a man: his card shows his balls. Tap the 📋 line for percentages or estimated TP.</li><li>Train him yourself; the guide never moves anyone.</li></ol>
+</details>
+<details class="hg" id="how-w-start"><summary>Start again from nothing</summary>
+<ol><li>Press <b>Start over</b> at the top.</li><li>Today is a blank sheet: everyone Not set. Saved plans and the week are kept.</li></ol>
+</details>
+<details class="hg" id="how-w-look"><summary>Change how the ClipBoard looks</summary>
+<ol><li>Press 🎨 at the top right.</li><li>Pick a look. Your plan and the man on screen don't change.</li></ol>
+</details>
+<h3>Topics</h3>
+<details class="hg" id="topic-start"><summary>Getting started</summary>
+<ol><li>Open 📋 <b>ClipBoard</b> from your club page, a club card, the Standard Trainer or the Deluxe Trainer.</li><li>The <b>Training Plan</b> sheet shows one man at a time. Step through the roster with the big <b>‹ ›</b> arrows (or ← →), or tap his name to pick anyone.</li><li>Deal his balls with <b>−</b> and <b>+</b>, or pick a <b>Preset</b>.</li><li>Press <b>Give everyone these balls</b> to give the whole team the same balls, then walk to the men who need something different.</li><li>Press <b>Take it to the field</b>.</li></ol><p>The four sheets: <b>Training Plan</b> (the balls), <b>Weekly Schedule</b> (which plan each day uses), <b>Player Record</b> (scouting report, roles, objectives, notes) and <b>Training Results</b> (what the kit saw happen). 🎨 changes the look; ? is this guide.</p>
+</details>
+<details class="hg" id="topic-balls"><summary>Baseball allocations</summary>
+<p>Each man has a bag of <b>10 baseballs</b>. Every ball you deal goes to a station: Power cage (Bat Power), Skill cage (Bat Skill), Contact cage (Bat Contact), Bullpen (Pitching), Throwing lane (Throwing), Catching gun (Catching) and Track (Running).</p><ul><li>Balls are <b>shares</b>, not amounts: 6 Pitching + 2 Throwing is 75% / 25% of his TP. One Running ball alone puts all his TP on Running. The kit never stretches a partial bag to 10.</li><li><b>+</b> takes a ball from the bag; with the bag empty it moves one from the station holding the most. <b>−</b> puts one back in the bag.</li><li><b>Not set</b> = you haven't given him anything yet (the kit sends nothing for him, so the trainer keeps what it had). <b>0 baseballs</b> = you cleared him on purpose; it is sent as 0. Neither one means rest.</li><li>The number beside each station is his skill there, in the same star colours as the squad.</li></ul>
+</details>
+<details class="hg" id="topic-roles"><summary>Roles</summary>
+<p>Roles are your own groups of men, like Bullpen, Starters or Speed guys. A man can be in any number of roles, and a role can be any size.</p><ul><li>Make, rename and delete roles with <b>Roles…</b> (Training Plan) or <b>Manage roles…</b> (Player Record). Add or take out men there, or tap the role chips on a man's Player Record.</li><li>On the Training Plan, <b>Apply to</b> chooses who a <b>Preset</b>, <b>Clear</b> and the blue <b>Give</b> button reach: just him, everyone, or a role. − and + always change only the man on screen.</li><li>Giving a role balls gives <b>each man in it</b> those balls as his own. The team's balls stay as they were, even if the role holds the whole roster. There's nothing left over afterwards: if you later change one man, or give everyone new balls, the last thing you did wins.</li><li>When men who already have balls would lose them, the ClipBoard tells you how many first, and waits for <b>Apply</b>.</li><li>Roles never change your lineup, positions or anything in SmallBall.</li></ul>
+</details>
+<details class="hg" id="topic-pitcher"><summary>Pitcher designation</summary>
+<p><b>Pitchers</b> is a built-in role on every club. It is the kit's pitcher tag, the <b>P</b> chip you see on the squad, the Lineup Builder and the Trainer Board.</p><ul><li>A man is a pitcher if you tagged him, or if his name has <b>(P)</b> or <b>**</b> in it, unless you untagged him by hand (an untag always wins).</li><li>Tag or untag him from his Player Record (Pitchers chip), the Roles panel, or ⚾ on his Trainer Board card: all three are the same switch, so phones and iPads can do it too.</li><li>Being a pitcher doesn't change Fix weak spots: that preset still counts Pitching only for men whose best skill is Pitching.</li></ul>
+</details>
+<details class="hg" id="topic-presets"><summary>Presets</summary>
+<p>Presets fill in balls for you: Hitting day, Pitching day, Defense day, Speed day, Balanced day, Fix weak spots, and the All-one-skill presets. Pick one from <b>Preset…</b> on the Training Plan, or put one on a day of the Weekly Schedule.</p><ul><li><b>⚙ Edit presets…</b> (at the bottom of the Preset list) lets you change a preset's balls, <b>Restore</b> it to how it came, or make your own from the balls on the man on screen. Your own presets can be renamed and deleted.</li><li>Presets are shared by all your clubs on this device.</li><li>A saved team plan keeps its own balls, so changing a preset never changes a saved plan. A day on the Weekly Schedule that names a preset uses the preset as it is on that day.</li><li>Deleting one of your presets tells you which schedule days use it; those days then have no plan.</li></ul>
+</details>
+<details class="hg" id="topic-weak"><summary>Fix weak spots</summary>
+<p>Fix weak spots gives each man 4 / 3 / 3 balls on his three lowest skills. Pitching only counts for a man whose best skill is Pitching.</p><ul><li>It is worked out from each man's own skills, so it is never one set of balls for the team.</li><li>It is worked out again when you pick it, and each time the ClipBoard opens on a day that has it on the schedule. Changes you make to it that day are kept for that day.</li><li>Saving it as a team plan keeps the balls as they were worked out at that moment.</li><li>After Fix weak spots, the blue button reads <b>Give everyone their weak spots</b>: every man gets his own.</li></ul>
+</details>
+<details class="hg" id="topic-saved"><summary>Saved plans</summary>
+<ul><li><b>Save team plan</b> keeps what's on the ClipBoard as a named plan. <b>Save changes</b> updates the saved plan you're on (it tells you which weekdays use it). <b>Save as new plan</b> makes a copy. <b>Undo changes</b> goes back to the saved plan.</li><li>Saving never changes the Weekly Schedule. You don't have to save to take a plan to the field.</li><li>A saved plan can have a <b>team default</b> (Give everyone these balls) and men with their own balls (✎ in Whole team). A man who joins later gets the team default, or is Not set when there's none. Men are kept by player, never by roster slot, so a rename changes nothing.</li><li>Copy, rename and delete plans on the Weekly Schedule sheet.</li></ul>
+</details>
+<details class="hg" id="topic-week"><summary>Weekly schedule</summary>
+<ul><li>Each weekday can take a preset or one of your saved plans. Today's row is highlighted.</li><li>Choosing another plan from <b>Plan</b> at the top changes <b>today only</b>; the week stays as it is. Tomorrow goes back to its schedule.</li><li><b>Weekly presets…</b> fills the whole week in one go; <b>Clear the week</b> empties it.</li><li>A day with nothing on it opens on a blank sheet.</li></ul>
+</details>
+<details class="hg" id="topic-working"><summary>Working plans and labels</summary>
+<p>What the ClipBoard shows is your <b>working plan</b> for today. The name at the top tells you what it is:</p><ul><li><b>Blank sheet</b>: nobody has any balls yet.</li><li><b>Unsaved plan</b>: balls you dealt on a blank sheet, not saved under a name.</li><li>A preset's name, or a saved plan's name; <b>✎ Unsaved changes</b> means you changed it today and haven't saved.</li></ul><p>Unsaved work belongs to the day you did it. Tomorrow the ClipBoard opens on tomorrow's schedule. If you left unsaved changes on a saved plan (or an unsaved sheet), the ClipBoard keeps them and offers <b>Bring them back</b> or <b>Drop them</b>.</p><p><b>Start over</b> gives today a blank sheet. Saved plans, the week, notes and history are untouched.</p>
+</details>
+<details class="hg" id="topic-st"><summary>Standard Trainer</summary>
+<p>The Standard Trainer has no baseballs, so the ClipBoard is a <b>guide</b> there: nothing is set for you and nothing trains by itself.</p><ul><li>Pick a man and his Trainer Board card shows today's balls for him (📋 line). Change something on the ClipBoard and the guide follows.</li><li>Tap the 📋 line to switch how it reads: <b>Compact</b> (⚾ Power 7, Skill 3), <b>Baseballs</b> (⚾ icons), <b>Percentages</b> (Bat Power 70%), <b>Estimated TP</b> (Bat Power ≈ 35 TP, from his TP at the start of the session when the kit saw it, else his TP now). It's also in 🎨 and ⚙ settings.</li><li>📝 <b>Notes</b> beside the trainer lists everyone's balls and your notes.</li><li>It also says whether you've taken the plan to the field, and if the ClipBoard has changed since.</li></ul>
+</details>
+<details class="hg" id="topic-dt"><summary>Deluxe Trainer</summary>
+<ul><li><b>Take it to the field</b> sets each man's balls on DT's own ClipBoard, then reads every man back. A ✔ means the balls DT holds now are the ones you asked for; it does not mean any training happened.</li><li>Opened from elsewhere, the plan waits up to 10 minutes for this club's Deluxe Trainer in the same tab, and is used once.</li><li>If anyone doesn't match, or isn't in the Deluxe Trainer, you get a list with <b>Try again</b>. AutoTrain is then not pressed.</li><li><b>AutoTrain ON</b> (per club) presses DT's own AutoTrain once every man reads back the same. The kit never trains for you otherwise.</li><li>Changed balls in DT afterwards? <b>Copy these changes onto the ClipBoard</b>. <b>Switch to SmallBall's ClipBoard</b> opens DT's own.</li></ul>
+</details>
+<details class="hg" id="topic-record"><summary>Player Record</summary>
+<ul><li>His <b>scouting report</b> (stars, numbers, mood) and career line.</li><li><b>Today's balls</b>, and which plan they come from.</li><li><b>Roles</b>: tap a role to put him in or take him out.</li><li><b>Long-term objectives</b>: tick skills and set TP goals. Plans never change them. TP per skill is the kit's estimate.</li><li><b>Notes on him</b> and <b>Club notes</b>: the same notes as the Training Plan and the trainer's 📝 Notes.</li></ul>
+</details>
+<details class="hg" id="topic-results"><summary>Training Results</summary>
+<ul><li>What the kit saw: <b>Gains seen</b> (rises it watched happen), <b>TP (est.)</b> (its estimate of which skill the TP went to), <b>Net</b> (start of the period against now, losses included) and each session's before and after.</li><li><b>–</b> means the kit has nothing for that (it wasn't watching); <b>0</b> means it watched and nothing happened.</li><li>Net change needs a skill snapshot from the start of the period. The kit keeps up to 15 days of snapshots (150 per club), and says how far back it goes for him.</li><li>Results are what happened, not what the plan asked for. The plan for today is shown above them.</li></ul>
+</details>
+<details class="hg" id="topic-look"><summary>Appearance</summary>
+<p>🎨 picks one of six looks: <b>SmallBall</b> (the default wooden clipboard), <b>Clean ClipBoard</b>, <b>Modern Light</b>, <b>Modern Dark</b>, <b>Baseball Scorecard</b> and <b>Club Kit Classic</b>. Everything stays in the same place; only colours and type change.</p><p>With <b>Pick up the accent of my 🎨 Site colors</b> on, Modern Light, Modern Dark and Club Kit Classic use your Site colors accent where it's easy to read. Also in ⚙ Club Kit settings → 📋 ClipBoard.</p>
+</details>
+<details class="hg" id="topic-backup"><summary>Backup and your data</summary>
+<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log.</li><li>Restoring a backup on another device brings it all over.</li><li>Nothing is sent anywhere, and nothing on the ClipBoard changes SmallBall until you take it to the field.</li></ul>
+</details>
+<!-- clipboard-help:end -->
+
+<footer>Your plans, roles, presets and training log are saved on this device and included in ⚙ Backup. The ClipBoard sets balls only when you press Take it to the field. <a href="./">Back to the Club Kit</a>.</footer>
 </div>
 </body>
 </html>
