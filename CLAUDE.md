@@ -22,6 +22,13 @@ Slip often has two or three sessions working at once, so the repo can change und
 - **Patch, don't replace.** Never copy a whole file from your own build or an older copy over the one in the repo (`kit.js`, the phone/iPad scripts, `manifest.json`). Apply only your change to the current file, and check the diff is just your piece (lots of deleted lines means you are about to undo someone's work: stop and tell Slip).
 - If Slip names a lane for a session ("you own the watch page and chat"), stay in it and leave other areas to the other sessions.
 
+## Style clashes with SmallBall's own page
+SmallBall styles plain class names everywhere on its page (`.nm`, `.card`, `.chip`, `.note`…), so a kit element that uses one picks up SmallBall's look (Dec 18: `.nm` turned the nav drop-down lines into empty boxes).
+- Give every class the kit adds a name that's yours: `sbx-…`, or a block prefix like `tq-…`. Never a short bare name.
+- New menus, panels and pop-ups start with a reset of their own elements (see `#sbx-tmenu`).
+- Run `node tools/css-clash-check.mjs` before every kit PR; it must say "No new clashes". It compares the kit against `tools/smallball-classes.json`, which the SmallBall styles robot (`.github/workflows/sb-classes.yml`, `scripts/sb-classes.mjs`) refreshes weekly (commit `SmallBall styles update`; don't hand-edit). `--list --rules` shows what SmallBall does to each name. Known clashes live in `tools/css-clash-baseline.json` ("TO FIX" ones are still to be renamed).
+- Kit tests on stand-in pages should carry SmallBall-like page styles (see `tools/my-smallball-test.mjs`).
+
 ## The private kit (smallball-private)
 - Slip's private kit updates itself from `dist/SmallBall-Private-Club-Kit/` (its `updater.js` reads `files.json` there). A broken file there, or a merge-conflict marker, stops his updates, so check that folder loads in Chrome before every push.
 - Same rule as here: pull first, patch on top of what's there, never copy an older build over it.
