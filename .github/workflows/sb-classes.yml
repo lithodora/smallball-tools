@@ -1,0 +1,34 @@
+# 🎨 SmallBall styles robot: once a week (and on demand) saves the class names play.smallball.com's own styles use
+# to tools/smallball-classes.json, for the Club Kit's clash check (tools/css-clash-check.mjs). Read-only on SmallBall.
+# Commits only that file, as "SmallBall styles update", and only when it changed.
+name: SmallBall styles
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  classes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read SmallBall's styles
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: node scripts/sb-classes.mjs
+      - name: Commit
+        run: |
+          git config user.name "smallball-tools bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/smallball-classes.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "SmallBall styles update"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
