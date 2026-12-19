@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.278.2
+// @version      1.278.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.278.2";   // filled in by the build
+  const KIT_VERSION = "1.278.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4049,6 +4049,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.278.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.0", d: "Dec 19", k: "small", items: ["🎨 <b>Star colors:</b> a second pick (and vote) in the ⭐ Star Style Trial: Tier colors, Classic gold, Heat scale (cool blue to hot red), Level colors (gold rating, green + or ▲, red − or ▼) or Plain. ⚙ → 🖼️ Logos & badges → ⭐ Star style."] },
@@ -6118,6 +6119,19 @@ const SBX_TABLET = true;
   function dtBpSched(act) { const o = DTU.bpS; return o && o.pid === act.pid && Date.now() - o.at < 2500 ? o.S : act.sched || {}; }
   async function dtBpCommit(act, S) { if (LAB && typeof labLockMerge === "function") S = labLockMerge(act.pid, S); DTU.bpS = { pid: act.pid, S, at: Date.now() }; const B = document.getElementById("sbx-dtbp"); if (B) B.dataset.sig = ""; dtRails();
     const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } }
+  // 🧪 Lab slider draft (Slip, 10:44 AM: "make sure mixed ball sliding is smooth so if I slide 3 balls for power, then click run
+  // to give him some there, etc it sticks and matches up"). While the slider is open his split lives here (not re-read from
+  // DT, so nothing snaps back), and a skill you've set this time is never raided: more balls come from the bag first, then
+  // from skills you haven't touched. The slider's top stop is what's really free for that skill.
+  function labDraft(act) { const d = DTU.bpDraft; if (d && d.pid === act.pid) return d; DTU.bpDraft = { pid: act.pid, S: labLockMerge(act.pid, dtBpSched(act)), touched: [] }; return DTU.bpDraft; }
+  function labDraftMax(d, id) { const L = labSkLock(d.pid) || {}; let used = 0; for (const [k, v] of Object.entries(d.S)) if (k !== id && (k in L || d.touched.includes(k))) used += +v || 0; return Math.max(0, 10 - used); }
+  function labDraftSet(d, id, v) {
+    const L = labSkLock(d.pid) || {}, S = SBXCB.norm(d.S); v = Math.max(0, Math.min(labDraftMax(d, id), v));
+    while (S[id] > v) S[id]--;
+    while (S[id] < v) { const t = Object.values(S).reduce((a, x) => a + x, 0); if (t < 10) { S[id]++; continue; }
+      const o = Object.keys(S).filter((x) => x !== id && !(x in L) && !d.touched.includes(x) && S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (!o) break; S[o]--; S[id]++; }
+    d.S = S; if (!d.touched.includes(id)) d.touched.push(id); if (id in L) labSkLockSet(d.pid, id, S[id]);
+  }
   // While the Lab baseball slider is open, a skill tile or ball on his card picks that skill for the slider (it doesn't send him).
   function labBpPick(e) {
     if (!DTU.bp) return; const B = document.getElementById("sbx-dtbp"); if (!B || !B.classList.contains("sbx-bpl")) return;
@@ -6139,9 +6153,19 @@ const SBX_TABLET = true;
       // confirmation. If he's already autotrain then clicking to confirm change is good." DT works out an AutoTrain man's reps
       // per station once, when he starts, so new balls only count after a (re)start: the button sends his balls, then starts
       // him again (✅ Apply to him when he's already going). ⏹ stops him.
+      const dd = labDraft(act), L0 = labSkLock(act.pid) || {};
+      if (t.closest('[data-bpx="all"]')) { const id = DTU.bpSel && DT_BPS.some(([x]) => x === DTU.bpSel) ? DTU.bpSel : (DT_BPS.find(([x]) => +dd.S[x] > 0) || DT_BPS[5])[0];
+        for (const k of Object.keys(dd.S)) if (k !== id && !(k in L0)) dd.S[k] = 0; dd.touched = []; labDraftSet(dd, id, 10); B0.dataset.sig = ""; return dtBpCommit(act, dd.S); }
+      if (t.closest('[data-bpx="clear"]')) { for (const k of Object.keys(dd.S)) if (!(k in L0)) dd.S[k] = 0; dd.touched = []; B0.dataset.sig = ""; return dtBpCommit(act, dd.S); }
+      if (t.closest('[data-bpx="even"]')) { dd.S = labLockMerge(act.pid, Object.assign({}, DT_DEF)); dd.touched = []; B0.dataset.sig = ""; return dtBpCommit(act, dd.S); }
       if (t.closest('[data-bpx="stop1"]')) { await dtCmd({ op: "auto1", pid: act.pid, on: false }); B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
-      if (t.closest('[data-bpx="auto1"]')) { const S1 = labLockMerge(act.pid, dtBpSched(act)); await dtCmd({ op: "sched", pid: act.pid, sched: S1 }); act.sched = S1;
-        const on = true, r = await dtCmd({ op: "auto1", pid: act.pid, on }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } else if (on) DTU.bp = false; B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
+      if (t.closest('[data-bpx="auto1"]')) { const S1 = labLockMerge(act.pid, dd.S);
+        if (act.au) { await dtCmd({ op: "auto1", pid: act.pid, on: false }); await new Promise((r) => setTimeout(r, 120)); }
+        await dtCmd({ op: "sched", pid: act.pid, sched: S1 }); act.sched = S1; DTU.bpS = { pid: act.pid, S: S1, at: Date.now() };
+        const on = true, r = await dtCmd({ op: "auto1", pid: act.pid, on });
+        // If he's standing at a station that has no balls now, walk him to his biggest pile right away.
+        if (r && r.ok && act.w && act.w !== "rest" && !(+S1[act.w] > 0)) { const top = Object.keys(S1).sort((a, b) => S1[b] - S1[a])[0]; if (top && S1[top] > 0) dtCmd({ op: "send", pid: act.pid, where: top }).catch(() => {}); }
+        if (r && r.ok) { DTU.toast = "🤖 " + act.name + ": " + Object.keys(S1).filter((k) => S1[k] > 0).map((k) => S1[k] + " " + ((DT_BPS.find(([x]) => x === k) || [])[2] || k)).join(" · "); DTU.toastAt = Date.now(); DTU.bpDraft = null; } if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } else if (on) DTU.bp = false; B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
     }
     const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
@@ -6153,7 +6177,7 @@ const SBX_TABLET = true;
     let B = document.getElementById("sbx-dtbp");
     const LH = LAB && typeof labOn === "function" && labOn("hdr") ? document.getElementById("sbx-labhdr") : null;
     if (B && !!LH !== B.classList.contains("sbx-bpl")) { B.remove(); B = null; }
-    if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; const K0 = document.getElementById("sbx-dtk"); if (K0) { delete K0.dataset.bpsel; delete K0.dataset.bplk; } return; }
+    if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; DTU.bpDraft = null; const K0 = document.getElementById("sbx-dtk"); if (K0) { delete K0.dataset.bpsel; delete K0.dataset.bplk; } return; }
     if (LH && !DTU.bpPick) { DTU.bpPick = true; document.addEventListener("click", labBpPick, true); }
     if (!B) { B = document.createElement("div"); B.id = "sbx-dtbp"; B.addEventListener("click", dtBpClick);
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const row = r.closest(".r"); if (row) row.querySelector(".n").textContent = r.value; });
@@ -6162,15 +6186,12 @@ const SBX_TABLET = true;
       B.addEventListener("pointerdown", (e) => { if (e.target.closest("input[data-bpsl]")) B._drag = Date.now(); });
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpsl]"); if (!r) return; B._drag = Date.now(); const o = B.querySelector(".sbx-bpl-v"); if (o) o.textContent = r.value; const tb = B.querySelector('[data-bpsel="' + r.dataset.bpsl + '"] b'); if (tb) tb.textContent = r.value; });
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpsl]"); if (!r) return; B._drag = 0; const A = (dtMen().men || []).find((m) => m.act); if (!A) return;
-        const id = r.dataset.bpsl, v = +r.value; let S1 = labLockMerge(A.pid, dtBpSched(A));
-        for (let i = 0; i < 12 && (S1[id] || 0) < v; i++) { const N = labInc(A.pid, S1, id); if (SBXCB.same(N, S1)) break; S1 = N; }
-        for (let i = 0; i < 12 && (S1[id] || 0) > v; i++) S1 = SBXCB.dec(S1, id);
-        if (id in (labSkLock(A.pid) || {})) labSkLockSet(A.pid, id, S1[id]); B.dataset.sig = ""; dtBpCommit(A, labLockMerge(A.pid, S1)); });
+        const id = r.dataset.bpsl, d = labDraft(A); labDraftSet(d, id, +r.value); B.dataset.sig = ""; dtBpCommit(A, d.S); });
       if (LH) B.classList.add("sbx-bpl"); else stage.appendChild(B); }
     if (LH && B._drag && Date.now() - B._drag < 4000) return;
     if (LH) { const T = LH.querySelector(".sbx-lh-t"); if (T && B.nextElementSibling !== T) LH.insertBefore(B, T); }
     const lk = LH ? labSkLock(act.pid) || {} : {};
-    const S = LH ? labLockMerge(act.pid, dtBpSched(act)) : dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au, lk, DTU.bpSel]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
+    const S = LH ? labDraft(act).S : dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au, lk, DTU.bpSel]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
     const n = dtBalls(S);
     // 🧪 Lab: quick pop-up in the scoreboard (Slip, Dec 19 9:55 AM: "a quick pop up brings up baseballs to give out with an easy
     // clear button, lock button, and easy auto him"). A column per skill: + / count / −. Never over the field.
@@ -6178,15 +6199,15 @@ const SBX_TABLET = true;
     // the baseball on and easy to pick between skills? Slide then lock, then at end auto train him". A row of skill tabs (the one
     // you tapped is picked), one big 0–10 slider for it with 🔒 beside it, then Clear · Even · 🤖 Auto him.
     if (LH) { const sel = DT_BPS.some(([id]) => id === DTU.bpSel) ? DTU.bpSel : (DT_BPS.find(([id]) => +S[id] > 0) || DT_BPS[5])[0], SB = DT_BPS.find(([id]) => id === sel), L1 = sel in lk, c = +S[sel] || 0;
-      const lockedOthers = Object.entries(lk).reduce((a, [k, v]) => a + (k === sel ? 0 : +v || 0), 0), max = Math.max(0, 10 - lockedOthers);
+      const max = labDraftMax(labDraft(act), sel);
       // Slip (10:17 AM): "not as tall as the previous plus minus system" → no title row (his card is right above): tabs + ✓ Done,
       // one slim slider line, one button line.
       // 10:25 AM: "clicking on the above skill should select the slider and replace repetitive skill icons": no tab row; the
       // skill tiles and balls on his card above pick the skill (the picked one is outlined there; see labBpPick).
       const K0 = document.getElementById("sbx-dtk"); if (K0) { K0.dataset.bpsel = sel; K0.dataset.bplk = Object.keys(lk).join(" "); }
       B.innerHTML = '<div class="bx"><div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + SB[2] + '</span><input type="range" min="0" max="' + max + '" step="1" value="' + Math.min(c, max) + '" data-bpsl="' + sel + '" aria-label="' + SB[2] + ' baseballs"><b class="sbx-bpl-v">' + c + "</b>" +
-        '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + '</button><button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
-        '<div class="sbx-bpl-hint">👆 Tap a skill above to switch · ' + n + "/10 balls</div>" +
+        '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + '</button><button type="button" class="sbx-bpl-all" data-bpx="all" title="Every free ball on ' + SB[2] + '">All</button><button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
+        '<div class="sbx-bpl-hint">👆 Tap a skill above to switch · ' + (10 - n ? "⚾ " + (10 - n) + " left in the bag" : "all 10 dealt: slide one down to free some") + "</div>" +
         '<div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="sbx-bpl-go">' + (act.au ? "✅ Apply to him" : "🤖 Auto him") + "</button>" + (act.au ? '<button type="button" data-bpx="stop1" class="sbx-bpl-stop" title="Stop his AutoTrain">⏹</button>' : "") + "</div></div>"; return; }
     B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10 balls</span><button type="button" class="dn" data-bpx="done">Done</button></div>' +
       '<div class="sub">AutoTrain spends his TP in these shares. Slide or tap − / +.</div>' +
@@ -6887,7 +6908,7 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #f59e0b;box-shadow:0 2px 6px #000a}
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #f59e0b}
 #sbx-dtbp.sbx-bpl .sbx-bpl-sl .sbx-bpl-l{height:30px;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap}#sbx-dtbp.sbx-bpl .sbx-bpl-sl .sbx-bpl-l.on{background:#b45309;border-color:#b45309;color:#fff}
-#sbx-dtbp.sbx-bpl .ft .sbx-bpl-stop{flex:0 0 40px}
+#sbx-dtbp.sbx-bpl .ft .sbx-bpl-stop{flex:0 0 40px}#sbx-dtbp.sbx-bpl .sbx-bpl-sl .sbx-bpl-all{height:30px;padding:0 9px!important;font-size:12px!important;flex:none}
 #sbx-dtbp.sbx-bpl .ft .sbx-bpl-go{flex:1.6;background:#16a34a;border-color:#16a34a;color:#fff;font-size:14px!important}
 #sbx-dtbp.sbx-bpl .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #sbx-dtbp.sbx-bpl .c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:10px;background:#111a2e}#sbx-dtbp.sbx-bpl .c i{font-style:normal;font-size:16px}

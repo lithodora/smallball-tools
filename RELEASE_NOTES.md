@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.278.3: 🧪 smoother ball mixing)
+- 🧪 **Behind the scenes** (Club Kit 1.278.3): in the hidden phone test mode, the baseball slider deals from a bag: a skill you've set stays put while you set the next one, an All button puts every free ball on one skill, and Auto him / Apply to him stops, re-sends his balls, restarts him and walks him to his biggest pile if his station has none now. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.278.2: 🧪 Apply to him)
 - 🧪 **Behind the scenes** (Club Kit 1.278.2): in the hidden phone test mode, 🤖 Auto him now sends his baseballs and (re)starts him, and reads ✅ Apply to him when he's already on AutoTrain, so new balls take effect right away (DT only reads them when a man starts); ⏹ stops him. Nothing changes for anyone else.
