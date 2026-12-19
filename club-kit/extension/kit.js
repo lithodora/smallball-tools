@@ -4830,7 +4830,17 @@
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|tplog|park-cache|passive|hc|seen-version|live-hidden|live-min)/;   // caches and history, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|seen-version|live-hidden|live-min)/;   // caches, not settings
+  // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
+  // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
+  // club by club, whichever log has the later session or snapshot is kept (tpMerge).
+  const BACKUP_HIST = /^sbx-tplog-v1$/;
+  function tpMerge(mine, theirs) {
+    let a = {}, b = {}; try { a = JSON.parse(mine || "{}") || {}; } catch (_) {} try { b = JSON.parse(theirs || "{}") || {}; } catch (_) {}
+    const last = (L) => Math.max(0, ...((L && L.sessions) || []).map((x) => +x.at || 0), ...((L && L.skh) || []).map((x) => +x.at || 0));
+    for (const t of Object.keys(b)) if (!a[t] || last(b[t]) > last(a[t])) a[t] = b[t];
+    return JSON.stringify(a);
+  }
   const BIG_KEYS = /^sbx-skins$/;   // stadium pictures: optional, they can be large
   const b64e = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
   const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
@@ -4852,7 +4862,7 @@
     return "SBXKIT1:" + b64e(JSON.stringify({ v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), ls: ls, ext: ext }));
   }
   function openBackup() {
-    const ov = sbxModal("💾 Back up / restore your Club Kit", `<div class="muted">Your clubs, notes, feature switches, saved lineups and other settings, as one code. Copy it somewhere safe, or paste it on another device (Chrome, phone or iPad) to set the kit up the same way.</div>
+    const ov = sbxModal("💾 Back up / restore your Club Kit", `<div class="muted">Your clubs, notes, feature switches, saved lineups, ClipBoard plans, roles and presets, the training log and other settings, as one code. Copy it somewhere safe, or paste it on another device (Chrome, phone or iPad) to set the kit up the same way.</div>
       <p><b>Back up</b> <label class="muted" style="margin-left:8px"><input type="checkbox" data-pics> include logos and stadium pictures (bigger)</label></p>
       <textarea readonly data-out placeholder="Press Make a backup code"></textarea>
       <div class="acts"><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy</button><button class="b go" type="button" data-mk>Make a backup code</button></div>
@@ -4881,7 +4891,7 @@
       const btn = $("[data-rs]");
       if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Yes, replace my settings"; msg("This backup is from " + esc(d.from || "?") + " (" + esc(d.kit || "?") + "), " + esc(String(d.at || "").slice(0, 10)) + ". Press again to restore."); return; }
       try {
-        Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, d.ls[k]); });
+        Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, BACKUP_HIST.test(k) ? tpMerge(localStorage.getItem(k), d.ls[k]) : d.ls[k]); });
         const ext = d.ext || {};
         if (hasChromeStorage) { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) await new Promise((res) => chrome.storage.local.set(put, res)); }
         else { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) lsSet(put); }
@@ -7348,7 +7358,10 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   function cbAll() { try { return JSON.parse(localStorage.getItem(CB_KEY) || "{}") || {}; } catch (_) { return {}; } }
   // (fields the kit doesn't know yet are carried along untouched, so a newer kit's data survives an older one's save)
   function cbClub(team) { const a = cbAll()[team] || {}; return Object.assign({}, a, { plans: Array.isArray(a.plans) ? a.plans : [], week: a.week || {}, pick: a.pick || null, drafts: a.drafts || {}, session: a.session || null, mig: a.mig || 0, migNote: a.migNote || "", migSeen: a.migSeen || 0, stale: a.stale || {} }); }
-  function cbPut(team, C) { const a = cbAll(); C.v = 2; if (C.stale && !Object.keys(C.stale).length) delete C.stale; a[team] = C; try { localStorage.setItem(CB_KEY, JSON.stringify(a)); } catch (_) {} }
+  function cbPut(team, C) { const a = cbAll(); C.v = 2; if (C.stale && !Object.keys(C.stale).length) delete C.stale; a[team] = C; try { localStorage.setItem(CB_KEY, JSON.stringify(a)); } catch (_) {} cbTrainerRefresh(); }
+  // The trainer's guide, notes and live board follow ClipBoard edits right away (this tab, and other tabs via storage).
+  function cbTrainerRefresh() { try { if (isTrainer()) { document.querySelectorAll("#sbx-tb,#sbx-dock").forEach((x) => (x.dataset.sig = "")); atRedraw(); } } catch (_) {} }
+  addEventListener("storage", (e) => { if (/^sbx-(clipboard|cb-roles|cb-presets|cb-stfmt|ptag)$/.test(e.key || "")) cbTrainerRefresh(); });
   function cbLogLoc() { try { const v = localStorage.getItem(CB_LOG); return v === "team" || v === "clip" ? v : "both"; } catch (_) { return "both"; } }
   // ⚾ AutoTrain is per club now; a club you never set follows the old one-for-every-club switch.
   function cbAutoOn(team) { const a = team ? (cbAll()[team] || {}).auto : undefined; if (typeof a === "boolean") return a; try { return localStorage.getItem(CB_AUTO) === "1"; } catch (_) { return false; } }
@@ -7448,8 +7461,8 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     // other look (cbLooksCss) only swaps tokens and a few board details, so all six share one layout and one set of rules.
     const IMP = "var(--fdisp)", INT = "var(--fbody)", HAND = "var(--fhand)", MONO = "var(--fmono)";
     const RED = "var(--red)", BLUE = "var(--blue)", PAPER = "var(--paper)", INK = "var(--ink)", MUT = "var(--mut)", RULE = "var(--rule)", ALT = "var(--alt)", INKH = "var(--inkh)";
-    const TOK = ":host{--fdisp:" + IMP0 + ";--fbody:" + INT0 + ";--fhand:" + HAND0 + ";--fmono:" + MONO0 + ";--red:#d2232a;--blue:#1d4fbf;--acc:var(--red);--paper:#fffdf6;--ink:#1b2414;--mut:#6b7a62;--rule:#e4ebf4;--alt:#f6f1e4;--inkh:#1d3a8f;" +
-      "--sub:var(--sub);--line:var(--line);--field:#fff;--hi:var(--hi);--sel:var(--sel);--note:var(--note);--warnbg:var(--warnbg);--warnfg:var(--warnfg);--okbg:#e8f0e2;--okfg:#1d7a1d;--faint:var(--faint);--faint2:var(--faint2);--amber:var(--amber);--dis:#e8f0e2;--disfg:#8b9483;--meter:var(--meter);--up:var(--up);--chipbg:#fff;" +
+    const TOK = ":host{--fdisp:" + IMP0 + ";--fbody:" + INT0 + ";--fhand:" + HAND0 + ";--fmono:" + MONO0 + ";--red:#d2232a;--blue:#1d4fbf;--acc:var(--red);--paper:#fffdf6;--ink:#1b2414;--mut:#647359;--rule:#e4ebf4;--alt:#f6f1e4;--inkh:#1d3a8f;" +
+      "--sub:#4b5a42;--line:#c8d3c0;--field:#fff;--hi:#fff6dc;--sel:#dce7ff;--note:#f1f5f9;--warnbg:#fde8e8;--warnfg:#991b1b;--okbg:#e8f0e2;--okfg:#1d7a1d;--faint:#b9c3b0;--faint2:#dfe3d8;--amber:#9a5b00;--dis:#e8f0e2;--disfg:#8b9483;--meter:#e4dcc6;--up:#15803d;--chipbg:#fff;" +
       "--board:repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 9px),linear-gradient(160deg,#c08048,#8e5628 55%,#6d3f1a),#8e5628;--margin:#f0a9a9;--paperglow:#fff;--bag:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 7px),#3d2a16;--bagfg:#e8f0e2;--baglbl:#f3e6c8;--bagi:#c9dbb9;--link:var(--blue);--head:var(--blue);--navstripe:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50%);--nameshadow:2px 2px 0 #1d4fbf33;--radius:20px}";
     return [TOK,
       ":host{all:initial;color-scheme:var(--scheme,light);position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
@@ -7817,11 +7830,11 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   }
   function cbPlanHtml(team, C, R) {
     const p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return '<div class="atc-load">No players on this club yet.</div>';
-    const pid = CB.pid, id = cbPlanId(C), plan = cbShown(C, id), S = SBXCB.effective(plan, pid), n = S ? SBXCB.tot(S) : 0, left = SBXCB.BAG - n, SC = cbScope(team, R), first = String(tidyNm(p.name)).split(/\s+/)[0];
+    const pid = CB.pid, id = cbPlanId(C), plan = cbShown(C, id), S = SBXCB.effective(plan, pid), n = S ? SBXCB.tot(S) : 0, left = SBXCB.BAG - n, SC = cbScope(team, R), first = String(tidyNm(p.name)).replace(/^\d+\s+/, "").split(/\s+/)[0];
     const presets = '<select data-cbpreset aria-label="Use a preset"><option value="">Preset…</option>' + SBXCB.presets().map((x) => '<option value="' + esc(x.k) + '">' + esc(x.name) + "</option>").join("") + '<option value="@edit">⚙ Edit presets…</option></select>';
     // 👥 Apply to: him, everyone, or a role. Presets, Clear and the blue Give button follow it; − and + are always his.
     const scope = '<label class="atc-scope">Apply to <select data-cbscope aria-label="Apply presets, Clear and Give to">' +
-      '<option value="me"' + (SC.k === "me" ? " selected" : "") + ">" + esc(first) + " only</option>" + '<option value="all"' + (SC.k === "all" ? " selected" : "") + ">Everyone</option>" +
+      '<option value="me"' + (SC.k === "me" ? " selected" : "") + ">This player (" + esc(first) + ")</option>" + '<option value="all"' + (SC.k === "all" ? " selected" : "") + ">Everyone</option>" +
       '<optgroup label="Roles">' + SC.roles.map((r) => '<option value="r:' + esc(r.id) + '"' + (SC.k === "r:" + r.id ? " selected" : "") + ">" + esc(r.name) + " (" + r.men.length + ")</option>").join("") + "</optgroup></select></label>" +
       '<button type="button" class="atc-lnk" data-cbpanel="roles" title="Make, rename and fill roles">Roles…</button>';
     const bag = '<div class="atc-bag"><span>Ball bag</span><div class="atc-bagb">' + (left ? CB_BALLSVG.repeat(left) : "<i>empty: every ball is dealt</i>") + '</div><b class="atc-left">' + (!S ? "Not set" : left ? left + " to deal" : "All dealt") + "</b></div>";

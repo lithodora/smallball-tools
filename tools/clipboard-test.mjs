@@ -127,5 +127,53 @@ ok(JSON.stringify(days.week) === JSON.stringify({ 1: "a", 2: "b", 3: "gone" }), 
   ok(C.today(Object.assign({}, club, { pick: { id: "preset:speed", day: "d" } }), "d", 3).plan.name === "Speed day", "a preset picked for today beats the schedule");
 }
 
+// ── Phase 2: roles and groups ──
+{
+  const all = ["1", "2", "3", "4"], base = { id: "x", name: "x", def: S({ power: 3, skill: 3, contY: 3, track: 1 }), men: { 2: S({ pen: 10 }) } };
+  const g = C.applyTo(base, ["1", "2"], { kind: "spread", S: S({ pen: 6, lane: 2, gun: 1, track: 1 }) });
+  ok(C.same(g.def, base.def) && g.men["1"].pen === 6 && g.men["2"].pen === 6 && !g.men["3"], "a role gets the balls as each man's own; the team default and the others are untouched");
+  const ev = C.applyTo(base, all, { kind: "preset", k: "speed" });
+  ok(C.same(ev.def, base.def) && all.every((p) => ev.men[p].track === 6), "a role holding the whole roster does NOT turn into Give everyone (no new team default)");
+  const z = C.applyTo(base, ["3"], { kind: "zero" }); ok(C.tot(z.men["3"]) === 0 && C.status(z, all).zero[0] === "3", "Clear for a role is 0 baseballs, not Not set");
+  const w = C.applyTo({ id: "y", def: null, men: {} }, ["1", "2"], { kind: "preset", k: "weak", skills: { 1: [90, 20, 30, 40, 50, 60, 70], 2: [10, 20, 30, 40, 50, 60, 70] } });
+  ok(w.men["1"].gun === 4 && !w.def, "Fix weak spots for a role is worked out man by man");
+  const back = C.applyTo(base, ["3"], { kind: "spread", S: base.def }); ok(!back.men["3"], "a role man given exactly the team's balls simply follows the team");
+  const last = C.edit(g, ["1"], all, { kind: "inc", id: "power" }); ok(last.men["1"].power === 1 && last.men["2"].pen === 6, "after a role apply, editing one man changes only him (last operation wins, no role layer)");
+  const im = C.impact(base, ["1", "2", "3"], { kind: "spread", S: S({ pen: 10 }) });
+  ok(im.n === 3 && im.change === 2 && im.same === 1 && im.over === 2 && im.own === 0, "impact counts who changes, who already has them, whose balls get replaced " + JSON.stringify(im));
+  const im2 = C.impact({ id: "z", def: null, men: { 1: S({ pen: 2 }) } }, ["1", "2"], { kind: "spread", S: S({ track: 10 }) });
+  ok(im2.unset === 1 && im2.over === 1 && im2.own === 1, "impact: Not set men are counted apart from men losing their own balls");
+  const imA = C.impact(base, all, { kind: "giveall", S: S({ gun: 10 }) }); ok(imA.own === 1 && imA.over === 4, "impact for Give everyone counts the man with his own balls");
+  ok(C.isPitcher(1, "Bob") && C.isPitcher(undefined, "Bob (P)") && C.isPitcher(undefined, "**Bob") && !C.isPitcher(0, "Bob (P)") && !C.isPitcher(undefined, "Bob"), "Pitchers: a tag, or (P) / ** in the name, unless untagged by hand (tag 0 wins)");
+  const R = C.normRoles([{ id: "a", name: "  Bullpen ", men: [1, "1", 2] }, { id: "a", name: "dup" }, { id: "pitcher", name: "x" }, { name: "no id" }, { id: "b", name: "", men: "x", extra: 5 }]);
+  ok(R.length === 2 && R[0].name === "Bullpen" && R[0].men.join() === "1,2" && R[1].name === "Role" && R[1].men.length === 0 && R[1].extra === 5, "stored roles are cleaned (stable ids, unique men, no duplicate or built-in ids, unknown fields kept)");
+}
+// ── Phase 2: configurable presets ──
+{
+  C.usePresets({ edit: { hit: { power: 5, skill: 5 }, weak: { pen: 10 }, speed: { track: 0 } }, custom: [{ k: "uabc", name: "Power + Run", S: { power: 6, track: 4 } }, { k: "hit", name: "steal a built-in id", S: { pen: 1 } }, { k: "u2", name: "empty", S: {} }, { k: "bad id!", name: "x", S: { pen: 1 } }] });
+  ok(C.presetOf("hit").S.power === 5 && C.presetOf("hit").edited && C.presetOf("hit").name === "Hitting day", "a built-in preset can be changed (same id and name)");
+  ok(C.presetOf("weak").each && !C.presetOf("weak").S, "Fix weak spots can't be turned into fixed balls");
+  ok(C.presetOf("speed").S.track === 6, "an edit with no balls is ignored (the built-in stays)");
+  ok(C.presetOf("uabc").custom && C.presetOf("uabc").S.track === 4 && C.isPreset("preset:uabc"), "custom presets work everywhere a preset does");
+  ok(C.presets().length === 14 && !C.presetOf("u2") && C.presetOf("hit").S.pen === 0, "custom presets can't take a built-in id, be empty, or use odd ids");
+  ok(C.builtinOf("hit").S.power === 3, "the built-in is still there to Restore");
+  const saved = { id: "s", name: "Saved", def: C.norm({ power: 3, skill: 3, contY: 3, track: 1 }), men: {} };
+  ok(C.presetPlan("hit", ["1"], {}).def.power === 5 && saved.def.power === 3, "a day naming a preset uses it as it is now; a saved plan keeps its own balls");
+  const ed = C.edit({ id: "q", def: null, men: {} }, ["1"], ["1", "2"], { kind: "preset", k: "uabc" }); ok(ed.men["1"].power === 6, "edit() uses custom presets");
+  C.usePresets({}); ok(C.presetOf("hit").S.power === 3 && !C.presetOf("uabc") && !C.isPreset("preset:uabc"), "with no config the presets are exactly the built-ins (a deleted custom preset is gone)");
+  ok(C.today({ plans: [], week: { 2: "preset:uabc" }, pick: null }, "d", 2) === null, "a schedule day naming a deleted preset has no plan");
+}
+// ── Phase 2: labels and Standard Trainer formats ──
+{
+  ok(C.label({ id: "_", plan: { def: null, men: {} } }) === "Blank sheet" && C.label({ id: "_", plan: { def: null, men: { 1: S({}) } } }) === "Unsaved plan", "labels: Blank sheet vs Unsaved plan (0 baseballs counts as dealt)");
+  ok(C.label({ id: "preset:hit", name: "Hitting day", plan: {} }) === "Hitting day" && C.label({ id: "p1", name: "Arms", dirty: true, plan: {} }) === "Arms (unsaved changes)", "labels: preset / saved name, with an unsaved mark");
+  const sp = S({ power: 7, skill: 3 });
+  ok(C.fmt(sp, "compact") === "Power 7, Skill 3", "compact: Power 7, Skill 3");
+  ok(C.fmt(sp, "pct") === "Bat Power 70%, Bat Skill 30%", "percentages: Bat Power 70%, Bat Skill 30%");
+  ok(C.fmt(sp, "tp", 50) === "Bat Power ≈ 35 TP, Bat Skill ≈ 15 TP", "estimated TP: Bat Power ≈ 35 TP");
+  ok(C.fmt(S({ pen: 1, lane: 1 }), "pct") === "Pitching 50%, Throwing 50%", "shares use the balls he has (2 balls = 50 / 50, never out of 10)");
+  ok(C.fmt(null, "pct") === "Not set" && C.fmt(S({}), "tp", 80) === "0 baseballs", "Not set and 0 baseballs say so (never 'rest')");
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

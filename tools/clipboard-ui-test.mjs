@@ -103,7 +103,7 @@ ok((await p.locator(S$("[role=tab]")).count()) === 4, "four sheets, as small tab
 const look = await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot, st = r.querySelector(".atc-stn"), cs = getComputedStyle(st), h = getComputedStyle(r.querySelector("h2")), pm = getComputedStyle(r.querySelector(".atc-plus")), sm = getComputedStyle(st.querySelector("small"));
   return { bg: cs.backgroundColor, rad: cs.borderRadius, pad: cs.paddingLeft, col: cs.color, it: cs.fontStyle, fs: cs.fontSize, h2: h.color, plus: pm.backgroundColor, prad: pm.borderRadius, smc: sm.color, smbg: sm.backgroundColor, host: !!document.querySelector("#sbx-cb .atc-stn") }; });
 ok(look.bg === "rgba(0, 0, 0, 0)" && look.rad === "0px" && look.pad === "0px" && look.col === "rgb(27, 36, 20)" && look.it === "italic" && look.fs === "18px", "station names: no inherited pill, ink colour, italic 18px (page .nm / span rules can't reach them) " + JSON.stringify(look));
-ok(look.h2 === "rgb(29, 79, 191)" && look.plus === "rgb(29, 79, 191)" && look.prad === "50%" && look.smc === "rgb(107, 122, 98)" && look.smbg === "rgba(0, 0, 0, 0)", "headings blue, + buttons round blue, skill subtitles muted: the page's rules don't leak in");
+ok(look.h2 === "rgb(29, 79, 191)" && look.plus === "rgb(29, 79, 191)" && look.prad === "50%" && look.smc === "rgb(100, 115, 89)" && look.smbg === "rgba(0, 0, 0, 0)", "headings blue, + buttons round blue, skill subtitles muted (a touch darker since Phase 2, 4.5:1 on the paper): the page's rules don't leak in");
 ok(!look.host, "the ClipBoard's own elements aren't reachable by page selectors (Shadow DOM)");
 // Opens on today's working configuration: today has nothing scheduled (only Monday is) → a blank sheet
 const dow = new Date().getDay();
