@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.280.1
+// @version      1.280.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.280.1";   // filled in by the build
+  const KIT_VERSION = "1.280.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4062,6 +4062,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.280.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.280.1", d: "Dec 19", items: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."],
       mob: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."] },
     { v: "1.280.0", d: "Dec 19", items: ["🔢 <b>Skills right in the squad list:</b> on your own clubs the squad list now shows each skill as its 0–100 number, with the + gained and − lost over the last 7 days and the net for each skill (hover or tap a number for details). Works in the table on computers and in the phone player cards. The separate Skill board under the squad is gone."],
@@ -6619,7 +6620,7 @@ const SBX_TABLET = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
@@ -6825,36 +6826,42 @@ const SBX_TABLET = true;
   // 🧰 One toolbar (Slip, Dec 19 9:40 AM: "combining commish's bottom bar into common toolbar and deleting dupes with finish
   // training being obvious in middle … abbreviations and icons. Scrollable bar with arrows", so the men picker fits on screen).
   // The kit's DT bar, its Skills/Gains/… row and the slim SmallBall row hide; each chip here presses the hidden original.
-  const LTB_L = [["[data-dtat]", "🧰", "Kit"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtelf]", "🧝", "Elf"], ["[data-dtspeed]", "⏩", ""], ["[data-dtbg]", "⏱️", "BG"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "Clip"]];
-  const LTB_R = [['#dt .dk-cmds [data-do="auto"]', "🤖", "Auto"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Pos"], ['#dt .dk-cmds [data-do="rest"]', "😴", "Rest"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Snd"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"]];
+  // Lab v11 (Slip, Dec 19: "Speed control, Auto all, all to rest, finish with a gear settings or more icon that pops up rest of
+  // the choices and then finally far right bigger than other options is the finish training button"): no scrolling, no arrows.
+  const LTB_M = [["[data-dtspeed]", "⏩", ""], ['#dt .dk-cmds [data-do="auto"]', "🤖", "Auto all"], ['#dt .dk-cmds [data-do="rest"]', "😴", "Rest all"]];
+  const LTB_X = [["[data-dtbg]", "⏱️", "Background"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Positions"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Sound"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "ClipBoard"], ["[data-dtelf]", "🧝", "DarkElf"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtat]", "🧰", "Kit"]];
+  const LTBS = { more: false };
   function labTb() {
     let r = document.getElementById("sbx-ltb"); const ph = document.getElementById("sbx-dtph"), send = document.getElementById("sbx-dtr");
     const want = labOn("tb") && ph && send && send.parentElement === ph;
     document.documentElement.classList.toggle("sbx-ltb", !!want);
     if (!want) { if (r) r.remove(); return; }
+    // ⏱️ Background training starts ON in the Lab (Slip: "Default to background training on"); your own Off stays off.
+    try { if (localStorage.getItem("sbx-bgtrain") == null) localStorage.setItem("sbx-bgtrain", "1"); } catch (_) {}
     if (!r) { r = document.createElement("div"); r.id = "sbx-ltb"; r.addEventListener("click", labTbClick); }
     if (send.previousElementSibling !== r) send.insertAdjacentElement("beforebegin", r);
     const q = (sel) => (sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel));
     const chip = ([sel, ic, ab], i, side) => { const o = q(sel); if (!o) return "";
       const on = o.getAttribute("aria-pressed") === "true" || o.classList.contains("on") || /stop/i.test(o.textContent), off = o.classList.contains("off");
-      const lbl = ab || (o.textContent || "").replace(/[^\d.×x]/g, "") || "1×";
+      const lbl = ab || ((o.textContent || "").replace(/[^\d.×x]/g, "") || "1×");
       return '<button type="button" data-ltb="' + side + i + '" class="' + (on ? "sbx-ltb-on" : off ? "sbx-ltb-off" : "") + '"><i>' + ic + "</i><span>" + esc(lbl) + "</span></button>"; };
     const fin = q("[data-dtfin]");
-    const html = '<button type="button" class="sbx-ltb-ar" data-ltbs="a">◀</button><div class="sbx-ltb-s" data-s="a">' + LTB_L.map((x, i) => chip(x, i, "l")).join("") + "</div>" +
-      (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish</button>' : "") +
-      '<div class="sbx-ltb-s" data-s="b">' + LTB_R.map((x, i) => chip(x, i, "r")).join("") + '</div><button type="button" class="sbx-ltb-ar" data-ltbs="b">▶</button>';
-    // Only the two chip rows get redrawn when a chip's state changes; ✅ Finish stays the same button, so a tap that lands
+    const mo = LTBS.more ? '<div class="sbx-ltb-mo"><div class="sbx-ltb-mh"><b>⚙️ More trainer options</b><button type="button" data-ltb="more">✕</button></div><div class="sbx-ltb-g" data-s="m">' + LTB_X.map((x, i) => chip(x, i, "x")).join("") + "</div></div>" : "";
+    const html = mo + '<div class="sbx-ltb-r"><div class="sbx-ltb-s" data-s="a">' + LTB_M.map((x, i) => chip(x, i, "m")).join("") +
+      '<button type="button" data-ltb="more" class="' + (LTBS.more ? "sbx-ltb-on" : "") + '"><i>⚙️</i><span>More</span></button></div>' +
+      (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish training</button>' : "") + "</div>";
+    // Only the chip groups get redrawn when a chip's state changes; ✅ Finish stays the same button, so a tap that lands
     // while DT updates isn't lost (Slip: "Finish button isn't working really").
-    if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sb = r.querySelector('[data-s="b"]'), hasF = !!r.querySelector(".sbx-ltb-fin");
-      if (sa && sb && hasF === !!fin) { const t = document.createElement("div"); t.innerHTML = html; const na = t.querySelector('[data-s="a"]').innerHTML, nb = t.querySelector('[data-s="b"]').innerHTML; if (sa.innerHTML !== na) { const x = sa.scrollLeft; sa.innerHTML = na; sa.scrollLeft = x; } if (sb.innerHTML !== nb) { const x = sb.scrollLeft; sb.innerHTML = nb; sb.scrollLeft = x; } }
+    if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sm = r.querySelector('[data-s="m"]'), same = !!r.querySelector(".sbx-ltb-fin") === !!fin && !!sm === LTBS.more;
+      if (sa && same) { const t = document.createElement("div"); t.innerHTML = html; for (const [a, k] of [[sa, "a"], [sm, "m"]]) { if (!a) continue; const n = t.querySelector('[data-s="' + k + '"]').innerHTML; if (a.innerHTML !== n) a.innerHTML = n; } }
       else r.innerHTML = html; r.dataset.h = html; }
   }
   function labTbClick(e) {
     const t = e.target && e.target.closest && e.target.closest("button"); if (!t) return;
-    if (t.dataset.ltbs) { const s = this.querySelector('[data-s="' + t.dataset.ltbs + '"]'); if (s) { const max = s.scrollWidth - s.clientWidth, d = t.dataset.ltbs === "a" ? -1 : 1, nx = s.scrollLeft + d * 90; s.scrollTo({ left: nx < -5 || nx > max + 5 ? (d < 0 ? max : 0) : nx, behavior: "smooth" }); } return; }
     const k = t.dataset.ltb; if (!k) return;
     if (k === "fin") { t.classList.add("sbx-ltb-go"); setTimeout(() => t.classList.remove("sbx-ltb-go"), 600); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {} dtFinish(); return; }   // straight to the wrap-up, not through the hidden bar
-    const sel = k === "fin" ? "[data-dtfin]" : (k[0] === "l" ? LTB_L : LTB_R)[+k.slice(1)][0];
+    if (k === "more") { LTBS.more = !LTBS.more; labTb(); return; }
+    const sel = (k[0] === "m" ? LTB_M : LTB_X)[+k.slice(1)][0];
     const o = sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel); if (o) o.click();
     for (const ms of [150, 500, 1100]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms);
   }
@@ -6972,15 +6979,18 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-labhdr .sbx-lh-seam.sbx-lh-hc button{display:block}
 html.sbx-lab-nozb #sbx-dtzbar{display:none!important}
 html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx-ltb #sbx-dtzst:has(.sbx-dtz-mu){display:none!important}
-#sbx-ltb{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:4px;width:100%;padding:4px;background:#0b1220;border-top:1px solid #1f2a44;border-bottom:1px solid #1f2a44;font:700 11px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-ltb{all:initial;box-sizing:border-box;display:block;width:100%;padding:6px 8px;background:#0b1220;border-top:1px solid #1f2a44;border-bottom:1px solid #1f2a44;font:700 12px/1.1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-ltb *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
-#sbx-ltb button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
-#sbx-ltb .sbx-ltb-s{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}#sbx-ltb .sbx-ltb-s::-webkit-scrollbar{display:none}
-#sbx-ltb .sbx-ltb-s button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:44px;height:40px;padding:0 4px;border-radius:10px;background:#1f2a44;border:1px solid #2d3b5e}
-#sbx-ltb .sbx-ltb-s button i{font-style:normal;font-size:18px;line-height:1}#sbx-ltb .sbx-ltb-s button span{font-size:10px;font-weight:800;white-space:nowrap}
-#sbx-ltb .sbx-ltb-on{background:#16a34a!important;border-color:#16a34a!important;color:#fff}#sbx-ltb .sbx-ltb-off{opacity:.5}
-#sbx-ltb .sbx-ltb-ar{width:24px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#111a2e;font-size:13px}
-#sbx-ltb .sbx-ltb-fin{height:44px;padding:0 12px;border-radius:14px;background:transparent;color:#4ade80;border:2px solid #22c55e;font:800 15px/1 system-ui,-apple-system,sans-serif;white-space:nowrap;display:flex;align-items:center;touch-action:manipulation}#sbx-ltb .sbx-ltb-fin.sbx-ltb-go,#sbx-ltb .sbx-ltb-fin:active{background:#22c55e33;color:#fff}
+#sbx-ltb button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sbx-ltb .sbx-ltb-r{display:flex;gap:6px;align-items:stretch}
+#sbx-ltb .sbx-ltb-s{flex:4 1 0;min-width:0;display:flex;gap:6px}
+#sbx-ltb .sbx-ltb-s button,#sbx-ltb .sbx-ltb-g button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;padding:0 2px;border-radius:12px;background:#1e293b;border:1px solid #334155;text-align:center}
+#sbx-ltb button i{font-style:normal;font-size:20px;line-height:1}#sbx-ltb button span{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sbx-ltb .sbx-ltb-on{background:#1e3a8a!important;border-color:#3b82f6!important;color:#fff}#sbx-ltb .sbx-ltb-off{opacity:.5}
+#sbx-ltb .sbx-ltb-mo{margin:0 0 8px;padding:10px;border-radius:16px;background:#0f172a;border:1px solid #334155}
+#sbx-ltb .sbx-ltb-mh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px;font-weight:800}#sbx-ltb .sbx-ltb-mh button{width:32px;height:28px;text-align:center;font-size:16px}
+#sbx-ltb .sbx-ltb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sbx-ltb .sbx-ltb-g button{height:58px}
+#sbx-ltb .sbx-ltb-fin{flex:2 1 0;min-width:0;height:54px;padding:0 6px;border-radius:14px;background:transparent;color:#4ade80;border:2px solid #22c55e;font:800 15px/1.1 system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}#sbx-ltb .sbx-ltb-fin.sbx-ltb-go,#sbx-ltb .sbx-ltb-fin:active{background:#22c55e33;color:#fff}
 #sbx-ltb button:active{transform:scale(.94);filter:brightness(1.3)}
 #sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
     document.head.appendChild(c);

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.280.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.280.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.280.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.280.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.280.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.280.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.280.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.280.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.280.2: 🧪 Lab: new trainer toolbar)
+- 🧪 **Behind the scenes** (Club Kit 1.280.2): Phone Lab: the trainer toolbar is now ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training; More opens every other trainer button. Background training starts on. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.280.1: Lineup builder skill names in the squad list)
 - 🔤 **Same skill names as the Lineup builder** (Club Kit 1.280.1, Slip: “same 3 letter abbreviation for skills that we use on lineup builder”): the squad table headers and phone player cards read PIT, GLV, THR, SPD, SKL, POW, CON.
