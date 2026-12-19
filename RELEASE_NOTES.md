@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.15 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.16 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔁 **The Hold the Hill page keeps updating** (HoldTheHill.gs 4.16): when GitHub turned the Hill's save away once, the live leaderboard page stopped updating for good (Discord kept posting). Now the Hill tries again every hour by itself, and GitHub's "busy" answers don't stop it at all.
 
 ## December 19, 2026 (Club Kit 1.283.3: 📺 the channel lets you finish the game)
 - 📺 **The Community Channel lets you finish the game** (Club Kit 1.283.3, Slip: “Community channel is cutting off games for watchers before they finish”): the channel moved on at SmallBall's own end time for a game, but most watchers are a little behind that (the game opens a few seconds late, a tab in the background slows the player, a replay runs longer than guessed), so they lost the last outs. Now each watcher's channel keeps the game on until it shows FINAL on their screen (plus a few seconds), then goes to the next game, with “⏳ Finishing this game · up next …” under the game line. A game somebody picks on purpose (⏭ Next game, a Lockout League cut-in, On Air) still switches right away.
