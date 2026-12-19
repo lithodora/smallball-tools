@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.279.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.279.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.279.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.279.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.279.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.279.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.279.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.279.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.279.1: 🧪 Lab: station numbers at the bottom, Finish fixed)
+- 🧪 **Behind the scenes** (Club Kit 1.279.1): Phone Lab: the station numbers row (Pen, Throw, Skill, Power, Contact, Gun) now sits at the bottom under the trainer buttons. ✅ Finish on the toolbar is a green outline (so it no longer looks like the green 🤖 Auto) and opens the wrap-up straight away. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.279.0: ⭐ star badges everywhere)
 - ⭐ **Star badges everywhere** (Club Kit 1.279.0, Slip’s ask): SmallBall’s long ★★★★ star rows on its own pages (Games lists, Pro League and star lists, club pages, match-ups) and the kit’s own star chips (club tabs, Playing as, PL Scout, PL HQ) now show one star badge in your ⭐ Star style and 🎨 color, with the + / − or ▲ / ▼ level wherever the club’s stars are known. Off switch: ⚙ → 📋 Games, Season & Explorer → ★ Star rows.

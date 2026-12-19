@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.279.0
+// @version      1.279.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.279.0";   // filled in by the build
+  const KIT_VERSION = "1.279.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4049,6 +4049,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.279.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.279.0", d: "Dec 19", k: "small", items: ["⭐ <b>Star badges everywhere:</b> SmallBall's long ★★★★ star rows (Games lists, Pro League and star lists, club pages, match-ups) and the kit's own star chips (club tabs, Playing as, PL Scout, PL HQ) now show one star badge in your ⭐ Star style and 🎨 color. Turn it off in ⚙ → Games, Season & Explorer → ★ Star rows."] },
     { v: "1.278.5", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.4", d: "Dec 19", items: ["🔢 <b>Estimated decimals retired:</b> skills show as whole numbers again everywhere (Deluxe Trainer Skill board, man card, Lineup builder, team page Skill board). SmallBall only shares whole numbers and the kit’s estimate ended up showing .9 nearly everywhere, so it wasn’t a fair picture. Live skill re-reads, team averages, leak flags and the gains and losses stay."],
@@ -5849,7 +5850,7 @@ const SBX_TABLET = true;
   const dtTopVis = () => { const t = document.querySelector("#dt .dt-top"); return t && t.getClientRects().length ? t : null; };
   const dtFlow = () => { const p = document.getElementById("dt-pcard"); return !!(p && p.getClientRects().length); };
   function dtPh() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let ph = document.getElementById("sbx-dtph");
-    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } const a = document.getElementById("sbx-dtzst") || (st.parentElement && st.parentElement.id === "sbx-dtz" ? st.parentElement : st); if (a.nextElementSibling !== ph) a.insertAdjacentElement("afterend", ph); return ph; }
+    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } const a = (!labOn("stbot") && document.getElementById("sbx-dtzst")) || (st.parentElement && st.parentElement.id === "sbx-dtz" ? st.parentElement : st); if (a.nextElementSibling !== ph) a.insertAdjacentElement("afterend", ph); return ph; }
   function dtRow() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let r = document.getElementById("sbx-dtrow");
     if (!r) { r = document.createElement("div"); r.id = "sbx-dtrow"; }
     if (dtFlow()) { const ph = dtPh(); if (ph && ph.firstElementChild !== r) ph.prepend(r); } else if (st.previousElementSibling !== r) st.insertAdjacentElement("beforebegin", r);
@@ -6433,6 +6434,7 @@ const SBX_TABLET = true;
 #sbx-dtzbar .sbx-dtz-on{background:#facc15;color:#111}#sbx-dtzbar .sbx-dtz-m{min-width:40px;padding:0;font-size:18px;background:#2563eb}
 #sbx-dtzbar .sbx-dtz-zs{display:flex;gap:6px;overflow:hidden;flex:1;min-width:0;scroll-behavior:smooth}
 #sbx-dtzst{all:initial;box-sizing:border-box;display:block;width:100%;padding:4px 10px 6px;background:#0b1220;border-bottom:1px solid #1f2a44;font:500 13px/1.35 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-dtzst.sbx-dtz-bot{border-bottom:0;border-top:1px solid #1f2a44;margin-top:4px}
 #sbx-dtzst .sbx-dtz-sr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
 #sbx-dtzst .sbx-dtz-g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#sbx-dtzst .sbx-dtz-g .sbx-dtz-sr{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}#sbx-dtzst .sbx-dtz-g span{overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtzst b{font-weight:800;color:#facc15}#sbx-dtzst em{font-style:normal;font-weight:800;color:#fff}#sbx-dtzst .sbx-dtz-mu{color:#94a3b8}`;
     document.head.appendChild(c);
@@ -6485,7 +6487,8 @@ const SBX_TABLET = true;
     let row = document.getElementById("sbx-dtzst"); const all = DTZ.z === "all", S = all ? DTZ_ALL : DTZ_ST[DTZ.z];
     if (!S) { row?.remove(); return; }
     if (!row) { row = document.createElement("div"); row.id = "sbx-dtzst"; }
-    const fw = document.getElementById("sbx-dtz"); if (fw && fw.nextElementSibling !== row) fw.insertAdjacentElement("afterend", row);
+    // 🧪 Lab `stbot` (Slip: "Let's try out moving this to the bottom"): the numbers row goes under the kit panels.
+    const bot = labOn("stbot"), ph = bot && document.getElementById("sbx-dtph"), fw = ph || document.getElementById("sbx-dtz"); row.classList.toggle("sbx-dtz-bot", !!ph); if (fw && fw.nextElementSibling !== row) fw.insertAdjacentElement("afterend", row);
     const men = ((typeof dtMen === "function" && dtMen()) || {}).men || [], f = (v) => (v == null ? "–" : Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
     const last = (k) => { let m = null; men.forEach((x) => { const o = x.st && x.st[k]; if (o && o.t && (!m || o.t > m.st[k].t)) m = x; }); return m; };
     // 🔭 All: every station's latest result, one short line each (Slip: "include all of them on all mode").
@@ -6599,7 +6602,7 @@ const SBX_TABLET = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
@@ -6823,12 +6826,17 @@ const SBX_TABLET = true;
     const html = '<button type="button" class="sbx-ltb-ar" data-ltbs="a">◀</button><div class="sbx-ltb-s" data-s="a">' + LTB_L.map((x, i) => chip(x, i, "l")).join("") + "</div>" +
       (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish</button>' : "") +
       '<div class="sbx-ltb-s" data-s="b">' + LTB_R.map((x, i) => chip(x, i, "r")).join("") + '</div><button type="button" class="sbx-ltb-ar" data-ltbs="b">▶</button>';
-    if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sb = r.querySelector('[data-s="b"]'), xa = sa ? sa.scrollLeft : 0, xb = sb ? sb.scrollLeft : 0; r.dataset.h = html; r.innerHTML = html; r.querySelector('[data-s="a"]').scrollLeft = xa; r.querySelector('[data-s="b"]').scrollLeft = xb; }
+    // Only the two chip rows get redrawn when a chip's state changes; ✅ Finish stays the same button, so a tap that lands
+    // while DT updates isn't lost (Slip: "Finish button isn't working really").
+    if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sb = r.querySelector('[data-s="b"]'), hasF = !!r.querySelector(".sbx-ltb-fin");
+      if (sa && sb && hasF === !!fin) { const t = document.createElement("div"); t.innerHTML = html; const na = t.querySelector('[data-s="a"]').innerHTML, nb = t.querySelector('[data-s="b"]').innerHTML; if (sa.innerHTML !== na) { const x = sa.scrollLeft; sa.innerHTML = na; sa.scrollLeft = x; } if (sb.innerHTML !== nb) { const x = sb.scrollLeft; sb.innerHTML = nb; sb.scrollLeft = x; } }
+      else r.innerHTML = html; r.dataset.h = html; }
   }
   function labTbClick(e) {
     const t = e.target && e.target.closest && e.target.closest("button"); if (!t) return;
     if (t.dataset.ltbs) { const s = this.querySelector('[data-s="' + t.dataset.ltbs + '"]'); if (s) { const max = s.scrollWidth - s.clientWidth, d = t.dataset.ltbs === "a" ? -1 : 1, nx = s.scrollLeft + d * 90; s.scrollTo({ left: nx < -5 || nx > max + 5 ? (d < 0 ? max : 0) : nx, behavior: "smooth" }); } return; }
     const k = t.dataset.ltb; if (!k) return;
+    if (k === "fin") { t.classList.add("sbx-ltb-go"); setTimeout(() => t.classList.remove("sbx-ltb-go"), 600); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {} dtFinish(); return; }   // straight to the wrap-up, not through the hidden bar
     const sel = k === "fin" ? "[data-dtfin]" : (k[0] === "l" ? LTB_L : LTB_R)[+k.slice(1)][0];
     const o = sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel); if (o) o.click();
     for (const ms of [150, 500, 1100]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms);
@@ -6955,7 +6963,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
 #sbx-ltb .sbx-ltb-s button i{font-style:normal;font-size:18px;line-height:1}#sbx-ltb .sbx-ltb-s button span{font-size:10px;font-weight:800;white-space:nowrap}
 #sbx-ltb .sbx-ltb-on{background:#16a34a!important;border-color:#16a34a!important;color:#fff}#sbx-ltb .sbx-ltb-off{opacity:.5}
 #sbx-ltb .sbx-ltb-ar{width:24px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#111a2e;font-size:13px}
-#sbx-ltb .sbx-ltb-fin{height:44px;padding:0 12px;border-radius:14px;background:#16a34a;color:#fff;font:800 15px/1 system-ui,-apple-system,sans-serif;box-shadow:0 0 0 2px #22c55e55;white-space:nowrap;display:flex;align-items:center}
+#sbx-ltb .sbx-ltb-fin{height:44px;padding:0 12px;border-radius:14px;background:transparent;color:#4ade80;border:2px solid #22c55e;font:800 15px/1 system-ui,-apple-system,sans-serif;white-space:nowrap;display:flex;align-items:center;touch-action:manipulation}#sbx-ltb .sbx-ltb-fin.sbx-ltb-go,#sbx-ltb .sbx-ltb-fin:active{background:#22c55e33;color:#fff}
 #sbx-ltb button:active{transform:scale(.94);filter:brightness(1.3)}
 #sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
     document.head.appendChild(c);
