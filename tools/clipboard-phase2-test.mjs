@@ -193,6 +193,8 @@ ok(await p.evaluate(() => document.getElementById("sbx-cb").style.getPropertyVal
 await p.evaluate(() => { localStorage.setItem("sbx-cb-look", "light"); }); await reopen();
 ok(await p.evaluate(() => getComputedStyle(document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-lnk")).color) === "rgb(37, 99, 235)", "…but not on Modern Light, where that light accent wouldn't read (contrast kept)");
 await p.evaluate(() => { localStorage.setItem("sbx-cb-look", "smallball"); localStorage.removeItem("sbx-palette"); }); await reopen();
+ok(await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot; return getComputedStyle(r.querySelector(".atc-name")).color === "rgb(210, 35, 42)"; }), "back on the SmallBall look, nothing of the other looks leaks in (his name is SmallBall red)");
+await panel("roles"); ok(await p.evaluate(() => getComputedStyle(document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-title")).color === "rgb(210, 35, 42)"), "…panel titles too"); await panel("");
 // roles UI screenshot
 await sheet("rec"); await go("12"); await p.screenshot({ path: path.join(shots, "cb-roles-record.png") });
 await sheet("plan"); await scope("r:" + rid); await pre("hit"); await p.waitForTimeout(100); await p.screenshot({ path: path.join(shots, "cb-roles-apply.png") });

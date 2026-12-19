@@ -7652,7 +7652,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       flat(k) + ".atc-paper{background-image:none;box-shadow:none;padding:0 22px}",
       flat(k) + ".atc-nav{margin:0 -22px;padding:14px 18px 10px}" + flat(k) + ".atc-foot{margin:14px -22px 0;padding:10px 18px 12px}",
       flat(k) + ":is(h2,h3,.atc-name,.atc-title,.atc-stn,.atc-go,.atc-nl,.atc-bag>span){font-style:normal;font-weight:750;letter-spacing:0}" + flat(k) + ":is(h2,h3,.atc-nl){text-transform:none}",
-      flat(k) + ".atc-name,.atc-title{color:var(--ink);text-shadow:none}",
+      flat(k) + ":is(.atc-name,.atc-title){color:var(--ink);text-shadow:none}",
       flat(k) + ".atc-cx{right:-10px;top:-10px;width:40px;height:40px;font-size:17px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 12px #0004}",
       flat(k) + ".atc-arr{box-shadow:0 3px 8px #0003;border:0}",
       flat(k) + ".atc-ball:nth-child(odd){background:var(--alt)}" + flat(k) + ".atc-bag{box-shadow:none}",
@@ -7677,7 +7677,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       // 6 Club Kit Classic: the kit's own panels (⚙ settings, Trainer Board): navy, cream text, gold, system font
       ":host([data-look=kit]){--scheme:dark;--board:#0b1220;--paper:#111a2e;--paperglow:transparent;--margin:transparent;--rule:rgba(255,255,255,.08);--alt:#15203a;--ink:#f4ebd9;--mut:#94a3b8;--sub:#d6cdbb;--line:#334155;--field:#13254a;--hi:#1e2b4a;--sel:#1d3466;--note:#1b2742;--warnbg:#3a1420;--warnfg:#fecdd3;--okbg:#12301f;--okfg:#86efac;--faint:#64748b;--faint2:#334155;--amber:#facc15;--dis:#1b2742;--disfg:#64748b;--meter:#1e293b;--up:#4ade80;--chipbg:#111a2e;--inkh:#fde68a;--red:#cc0000;--blue:#2563eb;--link:var(--site-d,#fde68a);--head:var(--site-d,#facc15);--acc:#facc15;--fdisp:" + SYS + ";--fhand:" + SYS + ";--fbody:" + SYS + ";--bag:#0b1220;--bagfg:#f4ebd9;--baglbl:#fde68a;--bagi:#94a3b8;--navstripe:#facc15;--radius:14px}",
       modern("kit"),
-      flat("kit") + ".atc-clip{border:1px solid rgba(255,255,255,.1)}" + flat("kit") + ":is(h2,h3,.atc-nl,.atc-name,.atc-title){font-weight:900}" + flat("kit") + ".atc-name,.atc-title{color:#f4ebd9}" + flat("kit") + "textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);background:var(--field)}" + flat("kit") + ".atc-st td:first-child{font:700 14px var(--fbody);color:var(--ink)}" + flat("kit") + ".atc-go{background:#facc15;color:#1b1300;box-shadow:0 4px 0 #a16207}" + flat("kit") + ".atc-cx{background:rgba(255,255,255,.12);color:#f4ebd9;border:0}" + flat("kit") + ".atc-arr:disabled{background:#1e293b}",
+      flat("kit") + ".atc-clip{border:1px solid rgba(255,255,255,.1)}" + flat("kit") + ":is(h2,h3,.atc-nl,.atc-name,.atc-title){font-weight:900}" + flat("kit") + ":is(.atc-name,.atc-title){color:#f4ebd9}" + flat("kit") + "textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);background:var(--field)}" + flat("kit") + ".atc-st td:first-child{font:700 14px var(--fbody);color:var(--ink)}" + flat("kit") + ".atc-go{background:#facc15;color:#1b1300;box-shadow:0 4px 0 #a16207}" + flat("kit") + ".atc-cx{background:rgba(255,255,255,.12);color:#f4ebd9;border:0}" + flat("kit") + ".atc-arr:disabled{background:#1e293b}",
     ].join("\n");
   }
   const cbHost = () => document.getElementById("sbx-cb");
