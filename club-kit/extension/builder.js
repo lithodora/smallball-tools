@@ -250,10 +250,10 @@
   #sbx-build .chip.sel { outline: 3px solid #facc15; }
   #sbx-build .chip .xb-n { display: block; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
   #sbx-build .chip .xb-s { display: none; font-size: 10.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #sbx-build .chip .xm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:3px} #sbx-build .chip .xm.xb{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0} #sbx-build .chip .xm>span{display:flex;flex-direction:column;align-items:center;background:#ece7d8;border-radius:5px;padding:1px 0 2px} #sbx-build .chip .xm i{font:800 8px/1.2 ui-monospace,monospace;font-style:normal;color:#6b6453;letter-spacing:.04em} #sbx-build .chip .xm b{font:900 13px/1 system-ui,sans-serif}
+  #sbx-build .chip .xm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:3px} #sbx-build .chip .xm.xb{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0} #sbx-build .chip .xm>span{display:flex;flex-direction:column;align-items:center;background:#ece7d8;border-radius:5px;padding:1px 0 2px} #sbx-build .chip .xm i{font:900 10.5px/1.15 ui-monospace,monospace;font-style:normal;color:#2b2618;letter-spacing:.05em} #sbx-build .chip .xm b{font:900 13px/1 system-ui,sans-serif}
   #sbx-build .ord li .chip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 190px); align-items: center; column-gap: 8px; padding-right: 24px; }
   #sbx-build .ord li .chip .xb-n { padding-right: 0; }
-  @media (max-width: 600px) { #sbx-build .ord li .chip { grid-template-columns: 1fr; row-gap: 3px; } #sbx-build .chip .xm b { font-size: 12px; } #sbx-build .chip .xm i { font-size: 7px; } }
+  @media (max-width: 600px) { #sbx-build .ord li .chip { grid-template-columns: 1fr; row-gap: 3px; } #sbx-build .chip .xm b { font-size: 12px; } #sbx-build .chip .xm i { font-size: 9.5px; } }
   #sbx-build .chip .fit { height: 3px; border-radius: 2px; margin-top: 3px; background: #e5e7eb; overflow: hidden; }
   #sbx-build .chip .fit i { display: block; height: 100%; }
   #sbx-build .chip .lk { position: absolute; top: 3px; right: 4px; border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0; opacity: .35; }
@@ -313,10 +313,10 @@
   // 🔥🧊 from the Club Kit's hot & cold tags (last 10 games vs career), when it has them
   function hotMark(id) { try { const x = ((window.__sbxHot || {})[ST.team] || {}).map || {}, h = x[id]; return h ? `<span title="${esc(h.tip)}">${h.tag === "hot" ? "🔥" : "🧊"}</span> ` : ""; } catch (_) { return ""; } }
   // Skill boxes (Slip, Dec 5: "make all the lineup selectors look like the mobile lineup selector"): field and bench show
-  // THR / GLV / RUN (the pitcher PIT / GLV / THR), the batting order CON / BAT / POW / SPD, colored by level. Bench cards also show CON / BAT / POW
+  // THR / GLV / RUN (the pitcher PIT / GLV / THR), the batting order CON / SKL / POW / SPD, colored by level. Bench cards also show CON / SKL / POW
   // under the fielding boxes (club kitter ask, Dec 18: pick bench bats from the same screen).
   function statGrid(p, posName, tag, bat) {
-    const F = bat ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"]] : tag ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
+    const F = bat ? [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]] : tag ? [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
     return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>";
   }
   function posWeights(c) {

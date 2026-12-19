@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔤 **Easier-to-read skill boxes** (Club Kit 1.240.3): in the Lineup Builder and the Deluxe Trainer lineup, the skill letters are bigger and darker, and Bat Skill shows as SKL instead of BAT.
 - 📣 **Season 486 Slow Pitch announcements** (Tournament Central 4.12): one post in the Slow Pitch channel about the new Major League name and the two-clubs-per-owner rule, and one saying the brackets are drawn tomorrow at 9 AM Eastern, with how many clubs are in so far.
 
 ## December 18, 2026 (Club Kit 1.240.2: 🌙 readable chat in 2005 Night)
