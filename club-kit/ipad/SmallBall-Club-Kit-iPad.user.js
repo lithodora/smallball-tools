@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.280.0
+// @version      1.280.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.280.0";   // filled in by the build
+  const KIT_VERSION = "1.280.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1793,6 +1793,9 @@ const SBX_TABLET = true;
       #sbx-pcards .pc-sk .pc-100 small { font: 700 8.5px/1.1 system-ui, sans-serif; letter-spacing: -.3px; white-space: nowrap; }
       #sbx-pcards .pc-sk .pc-100 u { text-decoration: none; }
       #sbx-pcards .pc-sk :is(em, u).up { color: #16a34a; } #sbx-pcards .pc-sk :is(em, u).dn { color: #dc2626; }
+      table.squad.sbx-sqab th[data-sbx-ab] { font-size: 0 !important; }
+      table.squad.sbx-sqab th[data-sbx-ab] > * { display: none !important; }
+      table.squad.sbx-sqab th[data-sbx-ab]::before { content: attr(data-sbx-ab); font-size: 13px; }
       table.squad.sbx-sq100 td[data-sbx-v] { font-size: 0 !important; white-space: nowrap; }
       table.squad.sbx-sq100 td[data-sbx-v] > * { display: none !important; }
       table.squad.sbx-sq100 td[data-sbx-v]::before { content: attr(data-sbx-v); font-size: 13px; font-weight: 800; }
@@ -4059,6 +4062,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.280.1", d: "Dec 19", items: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."],
+      mob: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."] },
     { v: "1.280.0", d: "Dec 19", items: ["🔢 <b>Skills right in the squad list:</b> on your own clubs the squad list now shows each skill as its 0–100 number, with the + gained and − lost over the last 7 days and the net for each skill (hover or tap a number for details). Works in the table on computers and in the phone player cards. The separate Skill board under the squad is gone."],
       mob: ["🔢 <b>Skills right in the squad list:</b> on your own clubs the squad list now shows each skill as its 0–100 number, with the + gained and − lost over the last 7 days and the net for each skill (hover or tap a number for details). Works in the table on computers and in the phone player cards. The separate Skill board under the squad is gone."] },
     { v: "1.279.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -13817,6 +13822,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // not an additional feature … 0-100 skill number for each skill and then a + and - for skill gain loss over last 7 days and
   // a net number"). Own clubs only (needs the profile). The cell's own text stays (other parts read it); CSS shows our numbers.
   const SQ_SK = { P: 0, C: 1, T: 2, R: 3, BS: 4, BP: 5, BC: 6 }, SQGL = { k: "", v: null };
+  // the Lineup builder's 3-letter skill names (Slip, Dec 19: "same 3 letter abbreviation for skills that we use on lineup builder")
+  const SQ_AB = { P: "PIT", C: "GLV", T: "THR", R: "SPD", BS: "SKL", BP: "POW", BC: "CON" };
   function skillGL(team, d, days) {   // every rise and drop between the kit's snapshots (tplog skh) over the last `days`, plus now
     const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk), now = Date.parse(d.server_time || "") || Date.now();
     const key = team + "|" + days + "|" + K.length + "|" + (K.length ? K[K.length - 1].at : 0) + "|" + d.roster.map((m) => m.player_id + ":" + SITE_SK.map((k) => Math.round(+m[k] || 0)).join(",")).join(";");
@@ -13829,6 +13836,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     SQGL.k = key; SQGL.v = { GG, LL, from: pts.length > 1 ? pts[0].at : null }; return SQGL.v;
   }
   function squadSkills(t, team, byId) {
+    t.classList.add("sbx-sqab"); for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
     const d = team != null && PROF[team] && PROF[team].data;
     const clear = () => { t.classList.remove("sbx-sq100"); t.querySelectorAll("td[data-sbx-v]").forEach((td) => { delete td.dataset.sbxV; delete td.dataset.sbxD; delete td.dataset.sbxN; delete td.dataset.sbxNet; delete td.dataset.sbxGl; td.removeAttribute("title"); }); };
     if (!d || !Array.isArray(d.roster) || !byId) { clear(); return; }
@@ -13879,8 +13887,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
       const sk = sv === "stats" ? "" : SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
         if (c && c.dataset.sbxV) { const gl = c.dataset.sbxGl || "", net = c.dataset.sbxNet || "";   // 🔢 0–100 + 7-day gains/losses/net
-          return '<span class="pc-100" title="' + esc(c.title || nm) + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + h + (net && net !== "0" ? '<em class="' + (c.dataset.sbxN || "") + '">' + esc(net) + "</em>" : "") + "</i><b>" + esc(c.dataset.sbxV) + "</b>" + (gl ? '<small>' + esc(gl).replace(/(\+\d+)/, '<u class="up">$1</u>').replace(/(−\d+)/, '<u class="dn">$1</u>') + "</small>" : "") + "</span>"; }
-        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + h + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
+          return '<span class="pc-100" title="' + esc(c.title || nm) + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + (SQ_AB[h] || h) + (net && net !== "0" ? '<em class="' + (c.dataset.sbxN || "") + '">' + esc(net) + "</em>" : "") + "</i><b>" + esc(c.dataset.sbxV) + "</b>" + (gl ? '<small>' + esc(gl).replace(/(\+\d+)/, '<u class="up">$1</u>').replace(/(−\d+)/, '<u class="dn">$1</u>') + "</small>" : "") + "</span>"; }
+        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + (SQ_AB[h] || h) + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
       const st = ST.map((h) => "<span" + stc(r, h) + "><i>" + esc(h) + "</i> " + esc(txt(r, h)) + "</span>").join("");
       const mood = txt(r, "Mood");
       return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +
