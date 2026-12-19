@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **SB Alerts: Pro League card shows for every club** (Tournament Central 4.14): it checks every club on your alerts list for ProLeague fixtures, so it no longer misses clubs the Active Owners list doesn't know.
 - Website: the new top menus work on phones and iPads again (the Play menu stuck open and covered the page).
 - Website: on iPhones a menu no longer snaps shut the moment you tap it (Safari's little scroll when it opens used to close it).
 
