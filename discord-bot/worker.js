@@ -139,6 +139,7 @@ export default {
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
+    if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
@@ -1350,6 +1351,40 @@ async function hillFbRoute(req, env, ctx) {
 //   POST /realstats/miss { key, do: 'all' }           every entry (admin key = SHARED_SECRET)
 //   POST /realstats/miss { key, do: 'done', q, fix? } mark one taught (kept, greyed, with what was done)
 //   POST /realstats/miss { key, do: 'drop', q }       remove one
+// 🌙 Grown-Up Time flagged list (Slip, Dec 19): a Club Kit that turns on the hidden Grown-Up Time on the game player (hyper
+// speed, inning by inning, instant spoilers) lands here, so the Bookie can keep an eye on Dinger bets. Kit POST {do:'on'|'off',
+// dev, nick, clubs, ver}; admin POST {do:'all'|'drop', key, dev}. KV 'grownup' = [{dev, nick, clubs, on, first, last, ons, offs}].
+// Turning it off keeps the row (marked off): once flagged, Slip decides.
+async function grownRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const o = await req.json().catch(() => ({}));
+  const read = async () => { try { return JSON.parse((await kv.get('grownup')) || '[]'); } catch (e) { return []; } };
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const dev = clean(o.dev, 40).replace(/[^a-z0-9]/gi, '');
+  if (o.do === 'all' || o.do === 'drop') {
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'grownadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const all = await read();
+    if (o.do === 'all') return out({ ok: true, all });
+    const i = all.findIndex((r) => r.dev === dev); if (i < 0) return out({ error: 'Not found.' }, 404);
+    all.splice(i, 1); await kv.put('grownup', JSON.stringify(all)); return out({ ok: true });
+  }
+  if (o.do !== 'on' && o.do !== 'off') return out({ error: 'Unknown action.' }, 400);
+  if (dev.length < 6) return out({ error: 'No device id.' }, 400);
+  if (!(await clanLimit(env, req, 'grownup', 30))) return out({ error: 'Too many in one hour.' }, 429);
+  const all = await read(), now = Date.now(), nick = clean(o.nick, 40);
+  const clubs = (Array.isArray(o.clubs) ? o.clubs : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 40);
+  let r = all.find((x) => x.dev === dev);
+  if (!r) { if (o.do === 'off') return out({ ok: true }); r = { dev, first: now, ons: 0, offs: 0 }; all.push(r); }
+  if (nick) r.nick = nick; if (clubs.length) r.clubs = clubs; if (o.ver) r.ver = clean(o.ver, 20);
+  r.on = o.do === 'on'; r.last = now; if (r.on) r.ons++; else r.offs++;
+  all.sort((a, b) => a.last - b.last);
+  await kv.put('grownup', JSON.stringify(all.slice(-1000)));
+  return out({ ok: true });
+}
 async function rsMissRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });

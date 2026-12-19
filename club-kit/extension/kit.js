@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.272.0";   // filled in by the build
+  const KIT_VERSION = "1.273.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3742,6 +3742,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.273.0", d: "Dec 19", mob: [], items: ["⏩ <b>Speeds are back on live games:</b> 2×, 3×, 4×, 5× and 8× work on a live game again, and the game stays LIVE (no more turning into a replay). Opened from the start or from your spot, it speeds you up until you reach the live moment, then drops to 1× and stays live."] },
     { v: "1.272.0", d: "Dec 19", k: "small", items: ["📶 <b>Star levels (test):</b> a new switch in ⚙ → 🖼️ Logos & badges splits each star rating in three: 7− (61–63 stars), 7 (64–67) and 7+ (68–70). Turn it on to see the level on your club cards, the Master Team List, any club's page and the star lists. Off to start."] },
     { v: "1.271.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: a hidden test mode for trying new phone trainer ideas before they come to everyone. Nothing changes for you."] },
     { v: "1.270.1", d: "Dec 19", items: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."],
@@ -20382,6 +20383,27 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // 🧢 Your clubs as SmallBall knows them (name and stars), cached for 10 minutes; the owner name from the header.
   const MY = { clubs: null, at: 0, busy: false };
   const myOwner = () => { const a = document.querySelector(":is(#who,#sn-club) .who-me, a.who-me"); return a ? a.textContent.trim() : ""; };
+  // 🌙 Grown-Up Time flag list (Slip, Dec 19: "Toggling it should list those club kitters on a flagged betting list").
+  // The hidden Grown-Up Time on the game player (watchspeed.js: hyper speed, inning by inning, 🏁 Spoil it) writes
+  // localStorage sbx-grown {on, at}; each change is sent once to the bot's /grownup list with this owner name and club IDs
+  // (a random device id ties on/off together). Slip reads it on smallball.club/bookie/ (admin key). Computers only.
+  (function grownSync() {
+    if (MOBILE || TABLET) return;
+    const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+    const go = async () => {
+      try {
+        const nm = myOwner(); if (nm) localStorage.setItem("sbx-grown-nick", nm);
+        const g = rd("sbx-grown"); if (!g || !g.at) return;
+        const sent = rd("sbx-grown-sent") || {}, nick = nm || localStorage.getItem("sbx-grown-nick") || "";
+        if (sent.at === g.at && (sent.nick || !nick)) return;
+        let dev = localStorage.getItem("sbx-grown-dev");
+        if (!dev) { dev = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("sbx-grown-dev", dev); }
+        const r = await fetch("https://smallball-bot.bamafan425.workers.dev/grownup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: g.on ? "on" : "off", dev, nick, clubs: ownCached().slice(0, 40), ver: KIT_VERSION }) });
+        if (r.ok) localStorage.setItem("sbx-grown-sent", JSON.stringify({ at: g.at, nick }));
+      } catch (_) {}
+    };
+    setTimeout(go, 4000); setInterval(go, 15000);
+  })();
   const stOf = (p) => (p && p.stars != null ? Math.round(Number(p.stars)) / 10 : null);
   async function myClubs(force) {
     if (MY.clubs && !force && Date.now() - MY.at < 600000) return MY.clubs;

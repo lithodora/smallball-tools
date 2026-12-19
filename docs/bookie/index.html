@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<meta name="robots" content="noindex">
+<title>The Bookie · flagged list · SmallBall</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 🌙 The Bookie's flagged betting list (Slip's, Dec 19). Club Kit users who turn on the hidden 🌙 Grown-Up Time on the game
+     player (hyper speed, inning by inning, instant spoilers) are sent to the bot's /grownup list with their owner name and
+     club IDs. Admin key = the bot's shared secret (same as Clan HQ admin, Hot Takes), kept only in this tab's sessionStorage
+     (sbclan-admin). Nothing is blocked automatically: to stop someone's in-game Dinger bets, tag their Twitch name on the
+     Producer Desk (!dl tag <name>). -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+header{background:#C8102E;padding:14px 18px}
+.top,main{max-width:860px;margin:0 auto}
+h1{margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff}
+main{padding:16px;display:flex;flex-direction:column;gap:12px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:13px}
+input{width:100%;font:15px Oswald,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:6px}
+.muted{color:#9fb0d0;font-size:13px}
+.go{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:#ffd166;color:#1b1300;font-weight:600;margin-top:8px}
+.row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.row b{font-size:18px;color:#fff}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.tag.on{background:#f59e0b;color:#1b1300}.tag.off{border:1px solid #9fb0d0;color:#9fb0d0}
+.meta{font-size:12.5px;color:#9fb0d0;margin-top:4px}
+.x{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #f87171;background:transparent;color:#f87171;font-size:13px;flex:none}
+.dog{background:#3a1a08;border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;color:#ffe2b0}
+#msg{min-height:1em;color:#ffd166}
+</style></head><body>
+<header><div class="top"><h1>🌙 The Bookie · flagged list</h1></div></header>
+<main>
+  <div class="box" id="login"><label>Admin key <span class="muted">(the bot's shared secret, same as Clan HQ admin)</span><input type="password" id="k" autocomplete="off"></label><button class="go" id="load">Open the list</button></div>
+  <div class="dog" id="intro" hidden>Everyone here turned on <b>🌙 Grown-Up Time</b> in the Club Kit's game player (hyper speed, inning by inning, instant spoilers), so they can see how a live game ends before it airs. Each one was warned: no Dinger bets, or Big Dog Dugan brings the corn dogs. Nothing is blocked automatically. To stop someone's in-game Dinger bets, tag their Twitch name on the Producer Desk (<code>!dl tag name</code>).</div>
+  <div id="msg"></div>
+  <div id="list"></div>
+</main>
+<script>
+(() => {
+  const API = "https://smallball-bot.bamafan425.workers.dev/grownup";
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const when = (t) => t ? new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "";
+  let key = sessionStorage.getItem("sbclan-admin") || "";
+  const call = async (body) => { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key }, body)) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Error " + r.status); return j; };
+  const paint = (all) => {
+    all = (all || []).slice().sort((a, b) => (b.on - a.on) || (b.last - a.last));
+    const n = all.filter((r) => r.on).length;
+    $("msg").textContent = all.length ? all.length + " flagged · " + n + " with it on now" : "Nobody yet.";
+    $("list").innerHTML = all.map((r) => '<div class="box row"><div><b>' + esc(r.nick || "(no owner name yet)") + '</b><span class="tag ' + (r.on ? "on" : "off") + '">' + (r.on ? "🌙 ON" : "off") + "</span>" +
+      '<div class="meta">Clubs: ' + ((r.clubs || []).length ? r.clubs.map((c) => '<a href="https://play.smallball.com/#/team/' + esc(c) + '" target="_blank" rel="noopener">#' + esc(c) + "</a>").join(" ") : "none sent") + "</div>" +
+      '<div class="meta">First flagged ' + esc(when(r.first)) + " · last change " + esc(when(r.last)) + " · turned on " + esc(r.ons || 0) + "× · off " + esc(r.offs || 0) + "×" + (r.ver ? " · kit " + esc(r.ver) : "") + "</div></div>" +
+      '<button class="x" type="button" data-drop="' + esc(r.dev) + '" title="Take them off the list">Remove</button></div>').join("");
+  };
+  const load = async () => {
+    $("msg").textContent = "Loading…";
+    try { const j = await call({ do: "all" }); sessionStorage.setItem("sbclan-admin", key); $("login").hidden = true; $("intro").hidden = false; paint(j.all); }
+    catch (e) { $("msg").textContent = e.message; $("login").hidden = false; }
+  };
+  $("load").onclick = () => { key = $("k").value.trim(); load(); };
+  $("list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-drop]"); if (!b || !confirm("Take them off the flagged list? If they turn Grown-Up Time on again they come back.")) return;
+    try { await call({ do: "drop", dev: b.dataset.drop }); load(); } catch (er) { $("msg").textContent = er.message; }
+  });
+  if (key) load();
+})();
+</script>
+</body></html>
