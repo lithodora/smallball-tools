@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.249.3
+// @version      1.249.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.249.3";   // filled in by the build
+  const KIT_VERSION = "1.249.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3959,6 +3959,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.249.4", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall on phones and iPads now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague."] },
     { v: "1.249.3", d: "Dec 18", mob: [], items: ["🌐 <b>SmallBall.club ▾ menu, cleaned up:</b> just the website's five menus (⚾ Play, 📺 Watch, 📊 Stats, 💬 Community, 🧰 Club Kit). Point at one and its links open beside it in two tidy columns, names only. 📺 Watch shows LIVE when SBSN is on. It always follows the website's current menus."] },
     { v: "1.249.2", d: "Dec 18", k: "fix", items: ["🏠 My SmallBall fixes: play.smallball.com now opens on My SmallBall every time you open or reload it (not only the first time in a visit), the ▶ Go to game buttons on ⚡ Due up are easy to read (white on green), and the My SmallBall menu link always opens your team list."] },
     { v: "1.249.1", d: "Dec 18", items: ["🏠 <b>My SmallBall is now your Master Team List, kept simple:</b> tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, plus ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. <b>My SmallBall</b> is now the first link in SmallBall's menu, in front of Team (the gold My badge on the logo is gone)."] },
@@ -19977,6 +19978,10 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-my table.my-due td{padding:10px 12px}
 #sbx-my td.ac-ac .sbx-k-btn{display:inline-block;white-space:nowrap;background:#16a34a!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px var(--f-body,system-ui,sans-serif);text-decoration:none}
 #sbx-my td.ac-ac .sbx-k-btn:hover{filter:brightness(1.1)}
+#sbx-my td.my-trc{display:none}
+@media (max-width:640px){html:root #sbx-my td.my-trc{display:block}html:root #sbx-my .my-tn{display:none}}
+html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:none}
+@media (pointer:coarse) and (min-width:641px) and (max-width:1400px){html:root:not(.sbx-m) #sbx-my td.my-trc{display:block}html:root:not(.sbx-m) #sbx-my .my-tn{display:none}}
 #sbx-my td.my-why{color:var(--ink-3,#8791ab);font-size:13px}
 #sbx-my .my-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:12px 2px 0;font-size:12.5px;color:var(--ink-3,#8791ab)}
 #sbx-my .my-f button{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:var(--blue,#7aa2ff)}
@@ -20017,14 +20022,14 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const th = (k, t, tip) => '<th><button type="button" data-acs="' + k + '" class="' + (AC.sort.k === k ? "on" : "") + '" title="' + esc(tip) + '">' + t + (AC.sort.k === k ? (AC.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>";
       const tpCol = (p) => (p >= 90 ? "#16a34a" : p >= 50 ? "#ca8a04" : "#64748b");
       const note = (r) => r.tH <= 0.05 ? '<span class="ac-rd">⚡ Full team ready</span>' : r.bH <= 0.05 ? '<span class="ac-rd">⚡ Bench ready</span> · all ' + esc(whenAt(r.tH, true)) : "Full " + esc(whenAt(r.tH, true));
-      h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "</tr></thead><tbody>";
+      h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "<th></th></tr></thead><tbody>";   // the empty last column takes the Master Team List's last-column rules (narrow; hidden sort pill on phones)
       h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
         '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td>' +
         '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
-        '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + "</div></td>" +
+        '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + '</div></td><td class="ac-tr my-trc" data-l="Train">' + note(r) + "</td>" +
         '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
-        '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + "</span></td></tr>").join("");
-      if (!rows.length) h += '<tr><td colspan="6" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
+        '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + '</span></td><td class="my-end"></td></tr>').join("");
+      if (!rows.length) h += '<tr><td colspan="8" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
       h += "</tbody></table></div>";
     }
     h += '<div class="my-f"><span>Read-only: nothing is played or trained for you.</span><span>🏠 Start page: ' + (on("mystart") ? '<b>My SmallBall</b> · <button type="button" data-my="start0">Use SmallBall\'s home instead</button>' : "<b>SmallBall's home</b> · <button type=\"button\" data-my=\"start1\">Start on My SmallBall</button>") + "</span></div>";
