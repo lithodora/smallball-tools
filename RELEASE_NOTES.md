@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏠 New smallball.club home page, like the mockup: one rotating banner (Lockout League, the SmallMice, SBSN when it's live) instead of two stacked ones, a Live now board in the top corner (the Hill, Lockout League, tournaments, SBSN, today's top bat) and five doors: Club Kit, Play, Watch, Stats, Community.
 
 ## December 18, 2026 (Club Kit 1.247.0: 📑 Season and Games tabs)
 - 📑 **Season and Games page tabs** (Club Kit 1.247.0): the Season page gets tabs on computers (Overview, BigLeague, ProLeague, Lists, Star Leagues, Ladder), the Games page tabs get the same look as the club page tabs, and both get ☰ All to show the whole page.

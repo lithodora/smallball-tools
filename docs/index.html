@@ -19,39 +19,61 @@
 .mice-band.live .sm-wheel{animation-duration:.9s}.mice-band.live .sm-bob,.mice-band.live .sm-la,.mice-band.live .sm-lb{animation-duration:.16s}.mice-band.live .sm-zap{animation-duration:.3s}
 .mice-band:not(.live) .sm-wheel{animation-duration:3.6s}.mice-band:not(.live) .sm-la,.mice-band:not(.live) .sm-lb,.mice-band:not(.live) .sm-bob{animation-duration:.42s}
 @media(max-width:720px){.mice-band{grid-template-columns:112px minmax(0,1fr);gap:8px 12px;padding:10px 14px 14px 8px}.mice-band .mb-art svg{max-height:96px}.mice-band .mb-h{font-size:17px}.mice-band .mb-p{display:none}.mice-band .mb-go{grid-column:1/-1;justify-self:start;padding:8px 16px}}
+
+/* Slip's mockup (Dec 18): one rotating band, a Live now board in the hero, five doors */
+.rot{position:relative;display:flex;align-items:center;gap:12px;margin:4px 0 0;padding:10px 44px 10px 16px;border-radius:12px;background:linear-gradient(90deg,#8f0c22,#c8102e 60%,#a30d27);color:#fff;font:600 15px/1.3 Barlow,system-ui,sans-serif;min-height:46px;box-sizing:border-box}
+.rot[hidden]{display:none}.rot-s{flex:1;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-width:0}.rot-s b{font-weight:800}
+.rot-s a.go{margin-left:auto;color:#0e1b33;background:#f4ebd9;border-radius:999px;padding:7px 15px;font-weight:800;text-decoration:none;white-space:nowrap}.rot-s a.go:hover{background:#fff}
+.rot-d{display:flex;gap:5px}.rot-d i{width:7px;height:7px;border-radius:50%;border:1.5px solid #f4ebd9;cursor:pointer}.rot-d i.on{background:#f4ebd9}
+.rot-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font:700 20px/1 system-ui;cursor:pointer;padding:6px;opacity:.8}.rot-x:hover{opacity:1}
+.ln{background:var(--green,#1d4a2c);border:2px solid #2f6b42;border-radius:12px;padding:12px 16px 8px;color:#f4ebd9}
+.ln-top{display:flex;justify-content:space-between;font:700 13px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b705;padding:2px 0 10px;border-bottom:1px dashed rgba(244,235,217,.3)}
+.ln-r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed rgba(244,235,217,.22);color:#f4ebd9;text-decoration:none}.ln-r:last-of-type{border-bottom:0}.ln-r:hover{background:rgba(244,235,217,.06)}
+.ln-r .ic{font-size:20px;flex:none;width:26px;text-align:center}.ln-r .tx{flex:1;min-width:0}
+.ln-r b{display:block;font:700 18px/1.15 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ln-r .k{opacity:.85;font-weight:600}
+.ln-r small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:#cfe3d5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-r .tag{display:none;flex:none;font:800 11px/1 Barlow,sans-serif;letter-spacing:.06em;padding:5px 8px;border-radius:999px;background:#c8102e;color:#fff}
+.ln-r.hot .tag,.ln-r .tag.val:not(:empty){display:inline-block}.ln-r .tag[data-tag=next]{background:#f2b705;color:#0e1b33}.ln-r .tag.val{background:none;color:#f4ebd9;font:800 18px/1 "Barlow Condensed",sans-serif;padding:0}
+.doors{display:block!important;padding:0 0 clamp(30px,4vw,56px)}.dr-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.doors a.dr{display:flex!important;flex-direction:column;gap:6px;padding:18px 16px!important;box-sizing:border-box;border-radius:14px;background:#15264a;border:1px solid #2a3c66;color:#f4ebd9;text-decoration:none;transition:transform .15s,border-color .15s}.dr:hover{transform:translateY(-2px);border-color:#f2b705}
+.dr .ic{font-size:26px;display:block}.dr .p,.dr .go{display:block}.dr b{display:block;font:400 24px/1.1 "Alfa Slab One",Rockwell,Georgia,serif}.dr .p{flex:1;font:500 14px/1.4 Barlow,sans-serif;color:#aab5cd}.dr .go{font:700 13px/1.2 Barlow,sans-serif;color:#f2b705}
+.ln .now{display:inline;background:none!important;border:0!important;padding:0!important;margin:0!important;font:inherit!important;color:inherit;animation:none!important;box-shadow:none!important}.ln .hot .now{color:#f2b705}.ln .nx{grid-column:auto}#bd-lamp{display:none!important}
+.dr .go{border:0;padding:0;border-radius:0;justify-self:auto;grid-column:auto;grid-row:auto;white-space:normal}.dr:hover .go{background:none;color:#f2b705}.dr-g{width:100%}
+@media(max-width:980px){.dr-g{grid-template-columns:repeat(2,minmax(0,1fr))}.dr:first-child{grid-column:1/-1}}
+@media(max-width:640px){.rot{padding-right:40px}.rot-s a.go{margin-left:0}.ln-r b{font-size:17px}}
 </style>
 <script src="assets/sbsn-live.js?v=2" defer></script></head>
 <body><div class="seam"></div>
 <div class="wrap"><header class="top"><a class="brand" href="./" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
 <nav class="menu" aria-label="Main"><a href="play/">Play</a><a href="live/">Watch</a><a href="stats/">Stats</a><a href="forums/">Community</a><a class="kit" href="club-kit/">Club Kit</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
-<div class="wrap"><a class="mice-band" id="mice-band" href="support/"><span class="mb-art" data-smallmice="mini" aria-hidden="true"></span><span class="mb-tx"><span class="mb-k"><i></i><span id="mb-state">Now powering SBSN</span></span><span class="mb-h">The SmallMice keep SBSN on the air.</span><span class="mb-p">Their wheel powers the stream, the bot and this site. They run on cheese made of donations, Dingers and Hawt dogs.</span></span><span class="mb-go">🧀 Feed the SmallMice</span></a>
-<script>/* the band follows the board's ON AIR lamp: sprinting while SBSN is live */
-(function(){var b=document.getElementById('mice-band'),t=document.getElementById('mb-state');function sync(){var l=document.getElementById('bd-lamp'),on=!!(l&&l.classList.contains('on'));b.classList.toggle('live',on);t.textContent=on?'SBSN is live · the mice are sprinting':'Now powering SBSN';}
-document.addEventListener('DOMContentLoaded',function(){sync();var l=document.getElementById('bd-lamp');if(l&&window.MutationObserver)new MutationObserver(sync).observe(l,{attributes:true,attributeFilter:['class']});});})();</script></div>
+<div class="wrap"><div class="rot" id="rot" hidden role="region" aria-label="News"><div class="rot-s" id="rot-s"></div><span class="rot-d" id="rot-d" aria-hidden="true"></span><button type="button" class="rot-x" id="rot-x" aria-label="Hide for 3 days">×</button></div></div>
 
 <main>
 <section class="hero"><div class="wrap hero-g">
 <div>
 <h1>Come for the Club Kit. <span>Stay for the rest.</span></h1>
-<p class="lede">SmallBall the way you remember it, with modern conveniences. The Club Kit is a free, fan-made add-on for <a href="https://play.smallball.com">play.smallball.com</a> that brings back the 2005 look (the red stripe, the lavender menu bar, the red-striped stat tables), with a 🌙 Night version for late games. It also puts your clubs, stars and records on every page: switch clubs in one click, see who's hot and cold, build a lineup, and let Mack and Dewey call your games.</p>
+<p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books.</p>
 <div class="row"><a class="btn main" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Add to Chrome</a><a class="btn" href="guides/club-kit.html">Other browsers and phones</a></div>
 <p class="fine"><span id="kit-ver">Free</span> for Chrome, Edge, Brave and Opera from the Chrome Web Store, and for Firefox from <a href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">Firefox Add-ons</a>. Phones: <a href="guides/club-kit.html">install guide</a>. On the old download version? <a href="guides/store.html">Move over</a>.</p>
 </div>
-<div class="kit-shots"><img class="wide" src="club-kit/img/20-2005-team.jpg?v=1" width="1112" height="651" alt="A SmallBall team page in the Club Kit's 2005 look: red stripe, lavender menu bar, quick club tabs and the team header"><img class="phone" src="club-kit/img/16-phone.jpg" width="780" height="1690" alt="The Club Kit on a phone, laid out like an app"></div>
-</div></section>
-
-<section class="rest" id="rest"><div class="wrap">
-<div class="rest-head"><h2>Stay for the rest</h2>
-<p>The kit gets you in the door. This is where you put it to work: a ladder to climb, a bracket every week, a clan to fly and a broadcast with your games on it.</p></div>
-<div class="bd" role="group" aria-label="Right now around SmallBall">
-<div class="bd-top"><span id="bd-season">Around SmallBall right now</span><span class="lamp" id="bd-lamp"><i></i><span>SBSN is off the air</span></span></div>
-<div class="bd-head" aria-hidden="true"><span></span><span>Right now</span><span>Next up</span><span></span></div>
-<a class="bd-row" id="sb-hill" href="hill/"><span class="who">Hill</span><b class="now">Who holds the mound?</b><span class="nx">Open the live leaderboard</span><span class="go">Charge</span></a>
-<a class="bd-row" id="sb-tour" href="tournaments/"><span class="who">SBTC</span><b class="now">Brackets every week</b><span class="nx">Sign-ups, brackets and champions</span><span class="go">Sign up</span></a>
-<a class="bd-row" id="sb-clans" href="clans/"><span class="who">Clan HQ</span><b class="now">32 heritage clans</b><span class="nx">Waiting for their crews to reopen them</span><span class="go">Claim one</span></a>
-<a class="bd-row" id="sb-sbsn" href="live/"><span class="who"><span class="sbsn">SBSN</span></span><b class="now">Live games on Twitch</b><span class="nx">Mack and Dewey on the call</span><span class="go">Watch</span></a>
+<div class="ln" role="group" aria-label="Live now around SmallBall">
+<div class="ln-top"><span>Live now</span><span id="ln-clock"></span></div>
+<a class="ln-r" id="sb-hill" href="hill/"><span class="ic">⛰️</span><span class="tx"><b><span class="k">Hill · </span><span class="now">Who holds the mound?</span></b><small class="nx">Open the live leaderboard</small></span><span class="tag" data-tag="open">CHARGES</span></a>
+<a class="ln-r" id="sb-lg" href="league/"><span class="ic">⚾</span><span class="tx"><b><span class="k">Lockout League · </span><span class="now">series every day</span></b><small class="nx">Rep your MLB team with other owners</small></span><span class="tag" data-tag="live">LIVE</span></a>
+<a class="ln-r" id="sb-tour" href="tournaments/"><span class="ic">🏆</span><span class="tx"><b><span class="k"></span><span class="now">Brackets every week</span></b><small class="nx">Sign-ups, brackets and champions</small></span><span class="tag" data-tag="next">SIGN-UPS</span></a>
+<a class="ln-r" id="sb-sbsn" href="live/"><span class="ic">📺</span><span class="tx"><b><span class="k">SBSN · </span><span class="now">Live games on Twitch</span></b><small class="nx">Mack and Dewey on the call</small></span><span class="tag" data-tag="live">LIVE</span></a>
+<a class="ln-r" id="sb-bat" href="realstats/"><span class="ic">📊</span><span class="tx"><b><span class="k">Today's top bat · </span><span class="now">SmallBall Real Stats</span></b><small class="nx">Every good-match game since Season 485</small></span><span class="tag val" id="sb-bat-v"></span></a>
+<span id="bd-season" hidden></span><span class="lamp" id="bd-lamp" hidden><i></i><span></span></span>
 </div>
 </div></section>
+
+<section class="doors" aria-label="Where to go"><div class="wrap"><div class="dr-g">
+<a class="dr" href="club-kit/"><span class="ic">🧰</span><b>Club Kit</b><span class="p">Free add-on for play.smallball.com. Your clubs on every page.</span><span class="go">Add to Chrome ›</span></a>
+<a class="dr" href="play/"><span class="ic">⚾</span><b>Play</b><span class="p">The Hill, Lockout League, SBTC and outside events.</span><span class="go" id="dr-play">See what's on ›</span></a>
+<a class="dr" href="live/"><span class="ic">📺</span><b>Watch</b><span class="p">SBSN live, the Community Channel, SmallBall Tonight.</span><span class="go" id="dr-watch">What's on ›</span></a>
+<a class="dr" href="stats/"><span class="ic">📊</span><b>Stats</b><span class="p">Real Stats, Record Book, Honor List, leaders.</span><span class="go">Search a name ›</span></a>
+<a class="dr" href="forums/"><span class="ic">💬</span><b>Community</b><span class="p">Clan HQ, Forums, Discord, Lore.</span><span class="go">Find your people ›</span></a>
+</div></div></section>
 
 <section class="part p-compete" id="compete"><div class="wrap">
 <div class="part-head"><h2>SBTC</h2><p class="kitline"><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2h18v11l-9 9-9-9z"/></svg><span><b>With the kit:</b> Hill and tournament chips on every SmallBall page tell you when it's your move.</span></p></div>
@@ -128,5 +150,54 @@ document.addEventListener('DOMContentLoaded',function(){sync();var l=document.ge
 
 <footer><div class="wrap"><div class="cols"><a href="club-kit/">Club Kit</a><a href="hill/">Live Hold the Hill Leaderboard</a><a href="tournaments/">SBTC: SBTC: Tournament Central</a><a href="clans/">Clan HQ</a><a href="live/">SBSN</a><a href="forums/">Forums</a><a href="guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="lore/">Lore</a><a href="vault/">Prize Vault</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="https://github.com/slipnsliders/smallball-tools">GitHub</a><a href="https://play.smallball.com/">play.smallball.com</a></div>
 SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBall community. Not affiliated with or endorsed by SmallBall. The Club Kit never plays, buys or saves anything for you.</div></footer>
-<script src="assets/front.js?v=20261206f"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=1" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="assets/smallmice.js?v=2" defer></script>
+<script>/* Home: the rotating band, the Live now board's extra rows, the doors' live lines (Slip's mockup, Dec 18) */
+window.SBLeaguePromo = 1;   // the home page shows the league in its own rotating band
+(function () {
+  function get(p) { return fetch(p + (p.indexOf('?') < 0 ? '?t=' : '&t=') + Math.floor(Date.now() / 120000), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function txt(id, sel, v) { var e = document.getElementById(id); e = e && (sel ? e.querySelector(sel) : e); if (e && v != null) e.textContent = v; }
+  var clock = document.getElementById('ln-clock');
+  function tick() { try { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; } catch (e) { } }
+  tick(); setInterval(tick, 30000);
+  // The band: SBSN when it's live, the Lockout League while its banner switch is on, the SmallMice always
+  var slides = [{ h: '🐭 <b>The SmallMice keep SBSN on the air.</b> <span>Their wheel powers the stream, the bot and this site.</span>', go: ['support/', '🧀 Feed the SmallMice'] }];
+  var rot = document.getElementById('rot'), box = document.getElementById('rot-s'), dots = document.getElementById('rot-d'), at = 0, t = 0, hid = false;
+  try { hid = Date.now() - Number(localStorage.getItem('sb-rot-x') || 0) < 3 * 864e5; } catch (e) { }
+  function show(i) {
+    at = (i + slides.length) % slides.length; var x = slides[at];
+    box.innerHTML = x.h + '<a class="go" href="' + esc(x.go[0]) + '">' + esc(x.go[1]) + '</a>';
+    dots.innerHTML = slides.length > 1 ? slides.map(function (_, j) { return '<i data-i="' + j + '"' + (j === at ? ' class="on"' : '') + '></i>'; }).join('') : '';
+  }
+  function go() { if (hid) return; rot.hidden = false; show(at); clearInterval(t); if (slides.length > 1) t = setInterval(function () { if (!rot.matches(':hover')) show(at + 1); }, 7000); }
+  dots.addEventListener('click', function (e) { var i = e.target.getAttribute('data-i'); if (i != null) { show(+i); go(); } });
+  document.getElementById('rot-x').onclick = function () { rot.hidden = true; hid = true; clearInterval(t); try { localStorage.setItem('sb-rot-x', String(Date.now())); } catch (e) { } };
+  go();
+  var n = { tour: 0, lg: 0 }, live = false;
+  function doors() {
+    var c = n.tour + n.lg + 1;
+    txt('dr-play', '', c + ' running now ›');
+    var w = document.getElementById('dr-watch'); if (w) w.innerHTML = live ? '<span style="color:#ef4444">●</span> On now ›' : "What's on ›";
+  }
+  get('league/league.json').then(function (d) {
+    var open = (d.series || []).filter(function (x) { return x.status === 'open'; }); n.lg = open.length ? 1 : 0;
+    if (open.length) { txt('sb-lg', '.now', open.length + (open.length === 1 ? ' series' : ' series') + ' going'); var s = open[0]; txt('sb-lg', '.nx', s.away + ' at ' + s.home + (open.length > 1 ? ' and more' : '')); document.getElementById('sb-lg').classList.add('hot'); }
+    if (d.promo) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', "🤝 Join your team's squad"] }); at = 0; go(); }
+    doors();
+  }).catch(function () { });
+  get('tournaments/index.json').then(function (t) { var now = Date.now(); n.tour = ((t && t.list) || []).filter(function (x) { return x.status === 'live' || (x.status === 'signups' && (!x.signupClose || x.signupClose > now)); }).length; doors(); }).catch(function () { });
+  get('players/daily.json').then(function (d) {
+    var day = (d.days || [])[d.days.length - 1], L = day && day.lists, b = L && ((L.hr1 && L.hr1.d[0]) || (L.h1 && L.h1.d[0])); if (!b) return;
+    var hr = L.hr1 && L.hr1.d[0] === b, tm = d.teams && d.teams[b.t];
+    txt('sb-bat', '.now', b.n); txt('sb-bat', '.nx', (tm ? tm.n + ' · ' : '') + (hr ? 'most homers in one game today' : 'most hits in one game today'));
+    txt('sb-bat-v', '', hr ? b.v + ' HR' : (b.x || b.v + ' H'));
+  }).catch(function () { });
+  var lamp = document.getElementById('bd-lamp');
+  function lampSync() {
+    var on = !!(lamp && lamp.classList.contains('on')); if (on === live) return; live = on; doors();
+    if (on) { slides.unshift({ h: '🔴 <b>SBSN is on the air.</b> <span>Mack and Dewey have a game on now.</span>', go: [document.getElementById('sb-sbsn').href, '📺 Watch live'] }); at = 0; go(); }
+  }
+  if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
+  doors();
+})();</script>
+<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=1" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="assets/smallmice.js?v=2" defer></script>
 </body></html>
