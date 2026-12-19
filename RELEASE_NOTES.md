@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.257.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.257.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.257.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.257.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.258.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.258.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.258.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.258.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.258.0: 🧝 DarkElf Mode button + settings)
+- 🧝 **DarkElf Mode is easy to find** (Club Kit 1.258.0): a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on), and a 🧝 Deluxe Trainer section in ⚙ settings with all four DT switches (search darkelf, chime or rest).
 
 ## December 19, 2026 (Club Kit 1.257.0: 🔔 DT skill chime, 🧝 DarkElf Mode, roomier rest areas)
 - 🔔 **Deluxe Trainer skill chime** (Club Kit 1.257.0, asked for by DarkElf): DT's old star chime when a man really gains a skill point (not a part point, and not a point won back after a leak). Off, the man you picked, or everyone; 🧝 **DarkElf Mode** turns it on for the man you picked.

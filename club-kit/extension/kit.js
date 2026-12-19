@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.257.0";   // filled in by the build
+  const KIT_VERSION = "1.258.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3618,11 +3618,17 @@
     const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
     const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience sfx pack bat mitt organ cheer")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: the 🎺 SFX pack, game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
     const clanS = !q || match("clan hq invite code tag xst") ? clanSec() : "";
-    const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    // 🧝 Deluxe Trainer (Dec 19, DarkElf Mode): the DT switches from the trainer's men list, findable here too. Saves as you change it.
+    const dtS = !q || match("darkelf dark elf mode deluxe trainer dt skill chime sound bell gain rest area roomy roomier spread clump tp out of tp autotrain auto train one man 1 by 1") ? '<section id="ss-dt"><h3>🧝 Deluxe Trainer</h3><p>For the Deluxe Trainer. Also in DT itself: the 🧝 button on the kit bar and the switches at the bottom of the ☰ Men list. Saves as you change it.</p>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
+      '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
+    const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + (!q || match("chips bottom buttons round hill farm tournaments chat live sbsn twitch where position top left right") ? chipsSec() : "") + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + (!q || match("chips bottom buttons round hill farm tournaments chat live sbsn twitch where position top left right") ? chipsSec() : "") + groups + radio + audio + opts + dtS + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
@@ -3665,6 +3671,12 @@
       document.getElementById("sbx-set")?.remove(); ST.pend = null;
       ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0) })[t]();
     }));
+    el.querySelectorAll("[data-dtset]").forEach((c) => (c.onchange = () => { const k = c.dataset.dtset; try {
+      if (k === "elf") { localStorage.setItem("sbx-dt-darkelf", c.checked ? "1" : "0"); }
+      else if (k === "chime") { localStorage.setItem("sbx-dt-chime", c.value); if (c.value === "off") localStorage.setItem("sbx-dt-darkelf", "0"); }
+      else if (k === "roomy") localStorage.setItem("sbx-dt-roomy", c.checked ? "1" : "0");
+      else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
+    } catch (_) {} paintSettings(); }));
     const cl = el.querySelector("[data-clubs]"); if (cl) wireSetClubs(cl);
     el.querySelectorAll("[data-chip]").forEach((c) => (c.onchange = () => { const v = chipsCfg(), k = c.dataset.chip; if (c.checked) delete v.hide[k]; else v.hide[k] = k === "live" ? sbsnKey(sbsnState()) || 1 : 1; chipsSave(v); }));
     const sdz = el.querySelector("[data-sbsndest]"); if (sdz) sdz.onchange = () => { try { if (sdz.value === "tw") localStorage.setItem(SBSN_DEST, "tw"); else localStorage.removeItem(SBSN_DEST); } catch (_) {} const a = document.getElementById("sbx-sbsn"); if (a) a.dataset.sig = ""; const l = document.getElementById("sbx-live"); if (l) l.dataset.key = ""; try { if (on("sbsn")) mountSbsn(); if (on("live")) mountLive(); } catch (_) {} };
@@ -3700,6 +3712,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.258.0", d: "Dec 19", items: ["🧝 <b>DarkElf Mode is easy to find:</b> a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on, one click on or off), and a new 🧝 Deluxe Trainer section in ⚙ settings with DarkElf Mode, the skill chime, roomier rest areas and 0 TP walks to rest (search \"darkelf\", \"chime\" or \"rest\")."],
+      mob: ["🧝 <b>DarkElf Mode is easy to find:</b> a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on, one click on or off), and a new 🧝 Deluxe Trainer section in ⚙ settings with DarkElf Mode, the skill chime, roomier rest areas and 0 TP walks to rest (search \"darkelf\", \"chime\" or \"rest\")."] },
     { v: "1.257.0", d: "Dec 19", items: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas</b> (asked for by DarkElf): in the DT men list, 🔔 Skill chime plays DT's old star chime when a man really gains a point (not a part point or a point won back after a leak): off, the man you picked, or everyone. 🧝 DarkElf Mode turns it on for the man you picked, for one-man-at-a-time training. 🛋 Resting men now each get their own spot in DT's rest areas instead of a tight clump, so you can grab the one you want. 😮‍💨 A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in (DT left him standing there). Each has its own switch in the men list."],
       mob: ["🔔 <b>Deluxe Trainer: skill chime and roomier rest areas:</b> a chime when a man really gains a point (🧝 DarkElf Mode: just the man you picked), resting men spread out so they are easy to grab, and a man out of TP walks to rest so AutoTrain sends its next man in."] },
     { v: "1.256.0", d: "Dec 19", items: ["🔴 <b>Live games open at the live moment:</b> click a live game anywhere (Hill and tournament cards, the Games page, SB Alerts, Discord, a friend's link) and it opens where the game is right now, not from the first pitch. Want to watch it all, faster? Press ⏮ From the start under the field.", "🔴 <b>Auto catch up to live:</b> watching a live game from the start (or faster), it hops to the live moment by itself once you catch up, so it never runs ahead of the real game. 📍 <b>Keep my spot:</b> close the tab while you're behind live and the game keeps its place: open it again and it picks up where it would be now. Both are in ⚙ → 📺 Game player."],
@@ -5314,7 +5328,7 @@
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
       st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
-        "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}";
+        "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}#sbx-dtbar button[data-dtelf][aria-pressed=true]{background:#0f766e!important;color:#fff!important;border-color:#0f766e!important}";
       document.head.appendChild(st); }
     let el = bar;
     if (!el) {
@@ -5323,6 +5337,7 @@
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtat]")) { atOffSet("dt", !atOff("dt")); if (atOff("dt")) { DTU.board = false; document.getElementById("sbx-dtboard")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); } dtBar(); try { dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
+        if (e.target.closest("[data-dtelf]")) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} dtBar(); try { const r = document.getElementById("sbx-dtl"); if (r) r.dataset.sig = ""; dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtpw]")) { dtTab("pw"); return; }
         if (e.target.closest("[data-dtlu]")) { dtTab("lu"); return; }
         const bk = e.target.closest("[data-dtboard]"); if (bk) { dtTab(bk.dataset.dtboard); return; }
@@ -5339,6 +5354,9 @@
     if (el.parentElement !== top) { const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest"); if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el); }
     { const off = atOff("dt"), ab = el.querySelector("[data-dtat]"), at = off ? "🧰 Kit: off" : innerWidth <= 640 ? "🧰" : "🧰 Kit"; if (ab) { if (ab.textContent !== at) ab.textContent = at; if (ab.getAttribute("aria-pressed") !== String(!off)) ab.setAttribute("aria-pressed", String(!off)); } }
     el.querySelectorAll("[data-dtboard]").forEach((bb) => { const p = String(DTU.board && (DTU.tab === bb.dataset.dtboard || (bb.dataset.dtboard === "loss" && DTU.tab === "fact"))); if (bb.getAttribute("aria-pressed") !== p) bb.setAttribute("aria-pressed", p); });
+    // 🧝 DarkElf Mode button (Slip, Dec 19: "easy to find"): lit when on, one click on/off. Sits before ⏩.
+    { let eb = el.querySelector("[data-dtelf]"); if (!eb) { eb = document.createElement("button"); eb.type = "button"; eb.dataset.dtelf = "1"; eb.title = "Club Kit: DarkElf Mode, for training one man at a time (the skill chime rings for the man you picked). Also in ⚙ settings."; const sp = el.querySelector("[data-dtspeed]"); if (sp) sp.insertAdjacentElement("beforebegin", eb); else el.appendChild(eb); }
+      const eo = dtElfOn(), et = innerWidth <= 640 ? "🧝" : eo ? "🧝 DarkElf: on" : "🧝 DarkElf"; if (eb.textContent !== et) eb.textContent = et; if (eb.getAttribute("aria-pressed") !== String(eo)) eb.setAttribute("aria-pressed", String(eo)); }
     const zb = el.querySelector("[data-dtzoom]"); if (zb) zb.hidden = !(MOBILE && on("trnzoom"));
     { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
       if (sb) { if (sb.textContent !== st) sb.textContent = st; const p = String(!!lv); if (sb.getAttribute("aria-pressed") !== p) sb.setAttribute("aria-pressed", p); } }
