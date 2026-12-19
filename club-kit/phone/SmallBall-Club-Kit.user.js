@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.283.2
+// @version      1.283.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.283.2";   // filled in by the build
+  const KIT_VERSION = "1.283.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4069,6 +4069,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.283.3", d: "Dec 19", k: "fix", items: ["📺 <b>The Community Channel lets you finish the game:</b> when a game's time is up, your channel keeps it on until it shows FINAL on your screen, then goes to the next game (\"⏳ Finishing this game · up next…\" shows meanwhile). ⏭ Next game still skips right away."] },
     { v: "1.283.2", d: "Dec 19", k: "fix", items: ["⏩ The 8× button stays in one place (tips float above the speed buttons now) and is a little bigger to tap."] },
     { v: "1.283.1", d: "Dec 19", k: "fix", items: ["👤 <b>Names with spaces show in full:</b> in the Community Channel chat and 👀 who's watching, a name like “The Game” no longer gets cut to “The”. Only a real first and last name still shows as the first name."] },
     { v: "1.283.0", d: "Dec 19", k: "small", mob: ["⏩ <b>Watch faster on your phone and iPad:</b> 3×, 5× and 8× are in the game player's speed buttons now, live games too (they stay LIVE and stop at the live moment). Running low on time? Press 8× five times."], items: ["⏩ <b>Watch faster on phones and iPads too:</b> the 3×, 5× and 8× speeds (live games included, still LIVE) now come with the phone and iPad editions."] },
@@ -14575,16 +14576,54 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   if (location.pathname === "/") { const mgBack = () => { if (/^#\/[a-z]/i.test(location.hash) && !/^#\/sbsn/.test(location.hash)) try { sessionStorage.setItem("sbx-mg-back", location.hash); } catch (_) {} }; mgBack(); addEventListener("hashchange", mgBack); }
   const chCornerWanted = () => mgOn() || (!CH_LITE && on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage());
   // What's on: the game On Air has up (ch = {id, t0, spd}), or nothing (On Air is off the air or the relay is quiet)
-  function chNow() {
+  function chNowRaw() {
     const s = CH.s, c = s && s.live && s.ch && typeof s.ch === "object" ? s.ch : null;
     const id = c && /^\d{1,9}$/.test(String(c.id)) ? Number(c.id) : 0;
     if (!id) {   // On Air is off: the shared pick the kits made (bot /channel)
       const k = CH.pick; if (!k || !(k.until > Date.now()) || !/^\d{1,9}$/.test(String(k.id))) return null;
-      return { id: Number(k.id), t0: Number(k.t0) || 0, spd: 1, live: k.live === true, away: String(k.away || "").slice(0, 40), home: String(k.home || "").slice(0, 40), tag: String(k.tag || "").slice(0, 60), title: "", auto: true };
+      return { id: Number(k.id), t0: Number(k.t0) || 0, spd: 1, live: k.live === true, away: String(k.away || "").slice(0, 40), home: String(k.home || "").slice(0, 40), tag: String(k.tag || "").slice(0, 60), title: "", auto: true, until: Number(k.until) || 0 };
     }
     const g = s.game || {}, spd = [1, 2, 4].includes(Number(c.spd)) ? Number(c.spd) : 1, t0 = Number(c.t0) || 0;
     return { id, t0, spd, live: c.live === true, away: String(g.away || "").slice(0, 40), home: String(g.home || "").slice(0, 40), tag: String(g.tag || "").slice(0, 60), title: String(s.title || "").slice(0, 80) };
   }
+  // ⏳ Finish the game first (Slip, Dec 19: "Community channel is cutting off games for watchers before they finish"). The
+  // channel's pick ends at SmallBall's own end time for the game (live_until), but a watcher's game is almost always a bit
+  // behind that: it opened at the live point plus load time, a tab in the background slows SmallBall's player, a long replay
+  // ran past its guessed length. So when a game's time is up, each watcher's kit keeps its own game on until that game shows
+  // FINAL on its scoreboard (and 8 s more, so the last out and the final score are seen), then goes to the next game. A
+  // game somebody picked on purpose (⏭ a viewer's pick, ⚾ a Lockout League cut-in, On Air's own cut) still switches at once.
+  // Lets go anyway after 12 min, when the game's board hasn't changed for 3 min, or when there's no game frame to watch.
+  const CHH = { n: null, at: 0, fin: 0, sig: "", sigAt: 0 };
+  function chHeldDoc(id) {
+    let d = null;
+    try {
+      if (CH_WATCH) d = document;
+      else { const f = document.querySelector("#sbx-chpage [data-v] iframe") || document.querySelector("#sbx-chcorner .v iframe") || (CHP.w && CHP.v ? CHP.v.querySelector("iframe") : null); d = f && f.contentDocument; }
+      if (!d || Number((String((d.location && d.location.search) || "").match(/[?&]watch=(\d+)/) || [])[1]) !== id) return null;
+    } catch (_) { return null; }
+    return d;
+  }
+  function chHold(raw) {
+    const cur = CHH.n, now = Date.now();
+    if (!cur || (raw && raw.id === cur.id)) { CHH.n = raw; CHH.at = 0; return raw; }
+    if (!CHH.at) {   // the channel just moved on: hold only when this game's time ran out (not a pick made on purpose)
+      if (!(cur.until && cur.until <= now + 90000)) { CHH.n = raw; return raw; }
+      CHH.at = now; CHH.fin = 0; CHH.sig = ""; CHH.sigAt = now;
+    }
+    const d = chHeldDoc(cur.id), sb = d && d.querySelector('.stage-wrap .sb[aria-label="Scoreboard"], .stage-wrap .sb');
+    const tx = (x) => String((x && x.textContent) || "").replace(/\s+/g, " ").trim();
+    let go = !d || now - CHH.at > 12 * 60000;
+    if (!go && sb) {
+      const time = tx(sb.querySelector(".sb-time")), fin = /final|^f\b/i.test(time) || /final/i.test(tx(sb.querySelector(".sb-msg")));
+      if (fin && !CHH.fin) CHH.fin = now;
+      if (CHH.fin && now - CHH.fin > 8000) go = true;
+      const sig = time + "|" + tx(sb.querySelector(".sb-line table")) + "|" + tx(sb.querySelector(".sb-msg"));
+      if (sig !== CHH.sig) { CHH.sig = sig; CHH.sigAt = now; } else if (now - CHH.sigAt > 180000) go = true;
+    } else if (!go && now - CHH.at > 20000) go = true;   // no scoreboard to read for 20 s: nothing to wait for
+    if (go) { CHH.n = raw; CHH.at = 0; return raw; }
+    return Object.assign({}, cur, { held: true, next: raw || null });
+  }
+  function chNow() { return chHold(chNowRaw()); }
   // The frame's address: a replay starts where On Air's is now (SmallBall's game clock runs 1.6 game ms per real ms at 1×)
   function chSrc(n) {
     let at = 0; if (!n.live && n.t0) at = Math.max(0, Math.round((Date.now() - n.t0) * 1.6 * n.spd));
@@ -14943,7 +14982,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.classList.toggle("tw", CH.tw);
       el.querySelector(".ch-ban").hidden = !CH.tw;
       const bug = el.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = chBug(); }
-      el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") : "<small>Off the air right now</small>";
+      el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") + (n.held ? "<small>⏳ Finishing this game" + (n.next && n.next.away ? " · up next: " + esc(n.next.away) + " at " + esc(n.next.home || "") : "") + "</small>" : "") : "<small>Off the air right now</small>";
       const v = el.querySelector("[data-v]");
       if (CH_WATCH) {
         const wb = document.querySelector(".sbx-chwbug span"), wt = CH.tw ? "LIVE ON TWITCH" : n && !n.live ? "⟲ REPLAY · COMMUNITY CHANNEL" : "COMMUNITY CHANNEL"; if (wb && wb.textContent !== wt) wb.textContent = wt;
@@ -16070,7 +16109,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return (await crPickKind("hill", cur)) || (await crPickKind("pro", cur)) || (await crPickKind("big", cur)) || (await (async () => { for (const r of rnd(rows).slice(0, 4)) { const p = await crPickOf(Number(r.game_id), "", r); if (p && p.live) return p; } return null; })());
   }
   async function crSkipGo(what) {
-    const n = chNow(); if (!n || CRK.busy) return; CRK.busy = true; CRK.msg = "Finding a game…"; crPaint();
+    const n = chNow(); if (!n || CRK.busy) return;
+    if (n.held) { CHH.n = null; CHH.at = 0; CRK.open = false; chanPaint(); crPaint(); return; }   // ⏳ finishing a game the channel already left: ⏭ just goes on to the channel's game
+    CRK.busy = true; CRK.msg = "Finding a game…"; crPaint();
     try {
       const id = Number(what);
       const pick = Number.isInteger(id) && id >= 1000 ? (id === n.id ? null : await crPickOf(id, ((CRK.tags && CRK.tags.get(id)) || {}).t || "", null)) : await crPickKind(what, n.id);
