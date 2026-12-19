@@ -24,7 +24,7 @@ const FX = {
   102: [],
   103: fx(103, 8, "Senior", [[1, true, 301, "Yankees 1960", ""], [1, false, 302, "Wizards", "done"]]),
 };
-const ST = (lg, ids) => ({ rows: ids.map((id, i) => ({ team_id: id, name: "Club " + id, wins: 5 - i, losses: i, rank: i + 1, star10: 9 - (i % 4), owner_nick: "owner" + id })) });
+const ST = (lg, ids) => ({ rows: ids.map((id, i) => ({ team_id: id, name: "Club " + id, wins: 5 - i, losses: i, rank: i + 1, star10: 9 - (i % 4), owner_nick: "owner" + id, runs_for: 40 - i, runs_against: 30 + i, outlook: i === 0 ? "up" : i === ids.length - 1 ? "down" : "stay" })) });
 const GAMES = (id) => ({ rows: [["pro", 1, 4, 2], ["big", 0, 1, 6], ["big", 1, 7, 1], ["pro", 0, 2, 3], ["exhibition", 1, 9, 0]].map(([kind, good, a, b], i) => ({ game_id: id * 10 + i, kind, good_match: !!good, finished_at: "2026-12-1" + i, home_team_id: id, away_team_id: 999, home_runs: a, away_runs: Math.floor(b), home_name: "X", away_name: "Y" })) });
 // 📊 Real Stats stand-ins (raw.githubusercontent): club 203 has 2 games in Season 486 (so it falls back to 485) and 8 in 485
 const RSF = { 485: [3, 3, 1, 0, 0, 2, 8, 1], 486: [3, 3] };
@@ -113,6 +113,26 @@ o = await p.evaluate(() => document.querySelector(".pq-oc.op")?.id);
 ok(o === "pq-oc-101-206", "#/plhq/<club>?o=<opponent> opens that card", o);
 await p.evaluate(() => document.querySelector('[data-pqc="all"]').click()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-pqs="good"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
+// 📊 Table + 📈 My season
+await p.evaluate(() => { location.hash = "#/plhq/101"; }); await p.waitForTimeout(1500);
+await p.evaluate(() => document.querySelector('[data-pqs="plbl"]').click()); await p.waitForTimeout(200);
+await p.evaluate(() => document.querySelector('[data-pqt="table"]').click()); await p.waitForTimeout(3000);
+let tb = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { tab: (e.querySelector("[data-pqt].on") || {}).dataset?.pqt, rows: [...e.querySelectorAll(".pq-lt tbody tr")].map((r) => r.className.trim() + ":" + r.textContent), head: (e.querySelector(".pq-th") || {}).textContent, dots: e.querySelectorAll(".pq-lt .pq-dots").length }; });
+ok(tb.tab === "table" && tb.rows.length === 7 && /^up:1/.test(tb.rows[0]) && /^dn:7/.test(tb.rows[6]), "📊 Table: 7 clubs, ▲ top and ▼ bottom marked", tb.rows);
+ok(tb.rows.some((r) => /^me/.test(r) && /YOU/.test(r)) && /Junior League7 clubs · ▲ 1 going up · ▼ 1 dropping/.test(tb.head), "📊 Table: your row marked, header counts", [tb.head, tb.rows]);
+ok(tb.rows.some((r) => /Club 203.*Rd 2 @ · ▶ you start/.test(r)) && tb.dots >= 5, "📊 Table: your fixtures with each club + form dots", tb);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-table.png"), fullPage: true });
+await p.evaluate(() => document.querySelector('[data-pqt="mine"]').click()); await p.waitForTimeout(2500);
+let my = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { big: [...e.querySelectorAll(".pq-big span")].map((x) => x.textContent), res: e.querySelectorAll(".pq-sec .pq-log a").length, txt: e.textContent }; });
+ok(my.big.length === 4 && /^#2Junior League/.test(my.big[0]) && /^4–1ProLeague record/.test(my.big[1]) && /^2–2Under the switch/.test(my.big[2]) && /^4ProLeague games left1 you start/.test(my.big[3]), "📈 My season: rank, PL record, record under the switch, games left", my.big);
+ok(my.res === 2 && /Your splits/.test(my.txt) && /Your players/.test(my.txt), "📈 My season: 2 results, splits and your players", [my.res]);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-mine.png"), fullPage: true });
+await p.evaluate(() => document.querySelector('[data-pqc="all"]').click()); await p.waitForTimeout(500);
+my = await p.evaluate(() => [...document.querySelectorAll(".pq-mc")].map((x) => x.dataset.pqc));
+ok(my.join() === "101,103", "📈 My season, all clubs: one card per PL club", my);
+await p.evaluate(() => document.querySelector('.pq-mc[data-pqc="103"]').click()); await p.waitForTimeout(500);
+ok(/#\/plhq\/103$/.test(p.url()), "a club card opens that club's season", p.url());
 await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
 // ▶ Play as
 await p.evaluate(() => { document.getElementById("who-team").value = "101"; document.querySelector('[data-pqgo="103:800"]').click(); }); await p.waitForTimeout(900);

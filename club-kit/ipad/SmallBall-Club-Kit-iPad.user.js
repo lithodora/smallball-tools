@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.244.0
+// @version      1.245.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.244.0";   // filled in by the build
+  const KIT_VERSION = "1.245.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3957,6 +3957,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.245.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: Table tab.</b> Your ProLeague's full standings: rank with ▲ going up / ▼ dropping, each club's stars, record, win %, games back, runs, run difference, last 10 as dots (under the switch), and your games with each club (who starts, or the result), with 🔎 to scout them. Your club is marked YOU.", "📈 <b>Pro League HQ: My season tab.</b> Your league rank, ProLeague record, record under the switch and games left in big tiles, then every ProLeague result, your splits (last 10, streak, home, road, runs, vs bigger / same / smaller clubs) and your players' season lines from Real Stats. With All my PL clubs picked, it shows one card per club."] },
     { v: "1.244.0", d: "Dec 18", items: ["📊 <b>Pro League HQ: their players.</b> Open any opponent on the 🔎 Opponents tab and a new <b>Their players</b> part shows each man's season line from Real Stats: hitters (games, PA, AVG, OBP, SLG, OPS, HR, RBI, K%, BB%, position) and pitchers (starts, W–L, innings, RA/9, WHIP, K/9, BB/9, HR/9), with a team line. The ProLeague + BigLeague / ProLeague only / good matches switch changes it too, and you can pick this season, last season or all time (early in a season it shows last season until they have 5 games). Exhibitions never count.", "🎨 <b>Pro League HQ has a new look:</b> a navy and gold header, coloured count tiles, round badges, bigger logos, gold rows for the games you start, and the last 10 results as green and red dots beside each club's form."] },
     { v: "1.243.0", d: "Dec 18", items: ["🔎 <b>Pro League HQ: Opponents tab.</b> One card per ProLeague opponent, each showing your fixtures with them (who starts, or the result). Open a card for the full report: a <b>tale of the tape</b> (you and them side by side: record, last 10, streak, runs a game, run difference, home and road), their record against bigger, same-star and smaller clubs, <b>when they usually play</b> (Eastern time), their past seasons, a game log, and PL Scout's ballpark, stat trends and lineup with the pitcher. The ⭐ PL + BigLeague / ProLeague only / Good matches switch changes all of it. 🔎 Scout on any To do row (or on your club's ⭐ Pro League tab) jumps straight to that opponent."] },
     { v: "1.242.0", d: "Dec 18", k: "big", items: ["⭐ <b>Pro League HQ:</b> one page for your ProLeague season (SmallBall.club ▾ → ⭐ Pro League HQ, or ⭐ Pro League HQ › on the PL Scout card on the Games page). It lists every ProLeague game <b>you still have to start</b> (you're the visitor, @) with a <b>▶ Play as</b> button, the games your opponents still have to start against you, what's live and what's played. Each opponent shows their stars, ProLeague record and rank, and their form, counted three ways with one switch: <b>⭐ PL + BigLeague</b>, <b>⭐ ProLeague only</b> or <b>🤝 Good matches</b>. Got more than one ProLeague club? Pick one, or <b>All my PL clubs</b>.", "⭐ <b>Pro League tab on your club's page:</b> your club's ProLeague games to start and the ones coming at it, with a link to the HQ. ▶ Play as opens the ProLeague fixtures on the Games page with SmallBall's Play outlined; you press Play."] },
@@ -15976,7 +15977,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // In SmallBall's ProLeague fixtures the visiting club (@) starts the game: SmallBall shows Play on your away rows and
   // "their visit" on your home rows. Read-only: ▶ Play as switches SmallBall's club picker, opens the ProLeague fixtures
   // on the Games page and outlines SmallBall's own Play; the kit never presses it. Shares PL Scout's cached reads (SCO).
-  const PLHQ = { F: {}, ST: {}, busy: false, at: 0, club: "", pt: 0, n: 0, of: 0, pb: {}, open: "", logAll: "", tab: (() => { try { return localStorage.getItem("sbx-plhq-tab") === "opp" ? "opp" : "todo"; } catch (_) { return "todo"; } })() };
+  const PLHQ = { F: {}, ST: {}, busy: false, at: 0, club: "", pt: 0, n: 0, of: 0, pb: {}, open: "", logAll: "", tab: (() => { try { const v = localStorage.getItem("sbx-plhq-tab"); return ["opp", "table", "mine"].includes(v) ? v : "todo"; } catch (_) { return "todo"; } })() };
   const PLHQ_SETS = [["plbl", "⭐ PL + BigLeague", "ProLeague and BigLeague games"], ["pl", "⭐ ProLeague only", "ProLeague games only"], ["good", "🤝 Good matches", "good matches only (ProLeague or BigLeague)"]];
   const plhqSet = () => { let v = ""; try { v = localStorage.getItem("sbx-plhq-set") || ""; } catch (_) {} return PLHQ_SETS.some((s) => s[0] === v) ? v : "plbl"; };
   const plhqIn = (g, set) => !!g.finished_at && g.home_runs != null && (g.kind === "pro" || g.kind === "big") && (set === "pl" ? g.kind === "pro" : set === "good" ? !!g.good_match : true);
@@ -16197,6 +16198,55 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       pit.map((m) => "<tr" + (m.ip < 9 ? ' class="few"' : "") + "><td>" + nm(m) + "</td><td>" + m.pg + "</td><td>" + m.pw + "–" + m.pl + "</td><td>" + Math.round(m.ip) + "</td><td><b>" + d2(9 * m.ra / m.ip) + "</b></td><td>" + d2((m.ha + m.bba) / m.ip) + "</td><td>" + d2(9 * m.ka / m.ip) + "</td><td>" + d2(9 * m.bba / m.ip) + "</td><td>" + d2(9 * m.hra / m.ip) + "</td></tr>").join("") + "</tbody></table></div>" : "";
     return head + ht + pt + '<div class="pq-note">Faded rows: under 10 plate appearances or 9 innings. From <a href="https://smallball.club/realstats/#/c/' + oid + '" target="_blank" rel="noopener">Real Stats ›</a>, updated every half hour.</div>';
   }
+  // 📊 Table + 📈 My season (Pro League HQ phase 4)
+  function plhqTable(clubs, cur, set, multi) {
+    const mineIds = new Set(clubs), lgs = [];
+    (multi ? clubs : [cur]).forEach((id) => { const F = PLHQ.F[id]; if (F && F.length && !lgs.some((l) => l.id === F[0].league_id)) lgs.push({ id: F[0].league_id, name: F[0].league_name || "ProLeague" }); });
+    return lgs.map((lg) => {
+      const S = PLHQ.ST[lg.id], rows = ((S || {}).rows || []).slice().sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      if (!rows.length) return '<div class="pq-e">' + (PLHQ.busy ? "⏳ Reading the " + esc(lg.name) + " table…" : "Couldn't load the " + esc(lg.name) + " table.") + "</div>";
+      const top = rows[0], gb = (r) => { const v = ((top.wins - r.wins) + (r.losses - top.losses)) / 2; return v <= 0 ? "–" : String(v); };
+      const myHere = clubs.filter((id) => PLHQ.F[id] && PLHQ.F[id][0] && PLHQ.F[id][0].league_id === lg.id);
+      const fxWith = (oid) => myHere.flatMap((me) => plhqItems(me).filter((it) => it.oid === String(oid)));
+      const up = rows.filter((r) => r.outlook === "up").length, dn = rows.filter((r) => r.outlook === "down").length;
+      const body = rows.map((r) => {
+        const id = String(r.team_id), me = mineIds.has(id), f = plhqForm(id, set), d = r.runs_for != null && r.runs_against != null ? r.runs_for - r.runs_against : null, g = (r.wins || 0) + (r.losses || 0);
+        const fx = me ? "" : fxWith(id).map(plhqFxChip).join(""), sc = !me && myHere.length ? '<button type="button" class="pq-sc" data-pqsc="' + esc(myHere[0] + "|" + id) + '">🔎</button>' : "";
+        return '<tr class="' + [me ? "me" : "", r.outlook === "up" ? "up" : r.outlook === "down" ? "dn" : ""].join(" ") + '"><td class="rk">' + esc(String(r.rank ?? "")) + (r.outlook === "up" ? ' <i title="Going up">▲</i>' : r.outlook === "down" ? ' <i title="Dropping">▼</i>' : "") + "</td>" +
+          '<td class="cl"><span class="pq-tc">' + logoOf(id, r.name) + '<span><a href="#/team/' + esc(id) + '"><b>' + esc(honClub(r.name || "Club " + id)) + "</b></a>" + (r.star10 != null ? ' <span class="pq-st">' + r.star10 + "★</span>" : "") + (me ? ' <em class="pq-you">YOU</em>' : "") + "<small>" + esc(r.owner_nick || "") + "</small></span></span></td>" +
+          "<td><b>" + (r.wins ?? 0) + "–" + (r.losses ?? 0) + "</b></td><td>" + (g ? (r.wins / g).toFixed(3).replace(/^0/, "") : "–") + "</td><td>" + gb(r) + "</td><td>" + (r.runs_for ?? "–") + "–" + (r.runs_against ?? "–") + '</td><td class="' + (d > 0 ? "pos" : d < 0 ? "neg" : "") + '">' + (d == null ? "–" : (d > 0 ? "+" : "") + d) + "</td>" +
+          '<td class="fm">' + (f && !f.fail && f.n ? plhqDots(f) : f ? "–" : "…") + "</td>" + '<td class="vs">' + (me ? "" : fx || "–") + sc + "</td></tr>";
+      }).join("");
+      return '<div class="pq-tbl"><div class="pq-th"><b>' + esc(lg.name) + " League</b><small>" + rows.length + " clubs" + (up ? " · ▲ " + up + " going up" : "") + (dn ? " · ▼ " + dn + " dropping" : "") + "</small></div>" +
+        '<div class="pq-pscroll"><table class="pq-lt"><thead><tr><th>#</th><th class="cl">Club</th><th>W–L</th><th>Win%</th><th>GB</th><th>Runs</th><th>Diff</th><th title="Last 10, oldest to newest, under the switch">Form</th><th>Vs you</th></tr></thead><tbody>' + body + "</tbody></table></div></div>";
+    }).join("") + '<div class="pq-note">The table is SmallBall\'s own ProLeague standings. Form dots follow the switch above (last 10, oldest to newest). ▲ / ▼ = where SmallBall has the club heading at season\'s end.</div>';
+  }
+  function plhqMine(clubs, cur, set, multi) {
+    if (multi) return '<div class="pq-mcards">' + clubs.map((id) => {
+      const F = PLHQ.F[id], lg = F[0].league_id, r = plhqRowOf(lg, id), c = plhqCount(plhqItems(id)), f = plhqForm(id, set);
+      return '<button type="button" class="pq-mc" data-pqc="' + esc(id) + '">' + logoOf(id, dueNm(id)) + '<span class="pq-ot"><b>' + esc(dueNm(id)) + "</b><small>" + esc(F[0].league_name || "ProLeague") + " League" + (r ? " · #" + r.rank + " · " + r.wins + "–" + r.losses : "") + (r && r.outlook === "up" ? " · ▲ going up" : r && r.outlook === "down" ? " · ▼ dropping" : "") + "</small><small>" + (f && !f.fail && f.n ? plhqDots(f) : "") + c.mine + " to start · " + c.theirs + " coming · " + c.done + " played</small></span></button>";
+    }).join("") + '</div><div class="pq-note">Pick a club for its full season.</div>';
+    const me = cur, F = PLHQ.F[me], lg = F[0].league_id, lgName = F[0].league_name || "ProLeague", r = plhqRowOf(lg, me), N = ((PLHQ.ST[lg] || {}).rows || []).length, L = plhqItems(me), c = plhqCount(L);
+    const G = plhqGames(me), us = G && G.rows ? plhqRec(G, me, set) : null, setTxt = PLHQ_SETS.find((x) => x[0] === set)[2];
+    const tile = (cls, big, lab, sub) => '<span class="' + cls + '"><b>' + big + "</b>" + lab + (sub ? "<small>" + sub + "</small>" : "") + "</span>";
+    let h = '<div class="pq-big">' +
+      tile("lg", r ? "#" + r.rank : "–", esc(lgName) + " League", (N ? "of " + N : "") + (r && r.outlook === "up" ? " · ▲ going up" : r && r.outlook === "down" ? " · ▼ dropping" : "")) +
+      tile("pl", r ? r.wins + "–" + r.losses : "–", "ProLeague record", r && r.runs_for != null ? "runs " + r.runs_for + "–" + r.runs_against : "") +
+      tile("sw", us && us.n ? us.w + "–" + us.l : "–", "Under the switch", us ? us.n + " games · " + esc(PLHQ_SETS.find((x) => x[0] === set)[1].replace(/^\S+\s/, "")) : "loading…") +
+      tile("left", String(c.mine + c.theirs + c.live), "ProLeague games left", c.mine + " you start · " + c.theirs + " they start") + "</div>";
+    const sec = (t, b) => '<div class="pq-sec">' + "<h4>" + t + "</h4>" + b + "</div>";
+    const done = L.filter((x) => x.st === "done");
+    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b>" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span><small>Rd " + esc(String(it.x.round)) + "</small></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
+    h += sec("⭐ ProLeague results <small>" + done.length + " played · " + (c.mine + c.theirs + c.live) + " to go</small>", res);
+    if (us) {
+      const T = plhqTier(us, me), f = plhqForm(me, set);
+      const sp = [["Last 10", us.n10 ? us.w10 + "–" + us.l10 : "–", f ? plhqDots(f) : ""], ["Streak", us.stk, ""], ["At home", us.hw + "–" + us.hl, ""], ["On the road", us.aw + "–" + us.al, ""], ["Runs a game", us.n ? (us.rs / us.n).toFixed(1) + " – " + (us.ra / us.n).toFixed(1) : "–", "scored – allowed"]]
+        .concat(T ? [["vs bigger clubs", T.b.hi[0] + "–" + T.b.hi[1], "more than " + T.st + "★"], ["vs " + T.st + "★ clubs", T.b.eq[0] + "–" + T.b.eq[1], "same stars"], ["vs smaller clubs", T.b.lo[0] + "–" + T.b.lo[1], "fewer stars"]] : []);
+      h += sec("📈 Your splits <small>" + esc(setTxt) + ", this season</small>", '<div class="pq-tiles pq-spl">' + sp.map(([a, b, s]) => "<span><b>" + b + "</b>" + a + (s ? "<small>" + s + "</small>" : "") + "</span>").join("") + "</div>");
+    } else h += sec("📈 Your splits", '<div class="pq-wait">⏳ Reading your games…</div>');
+    h += sec("📊 Your players <small>" + esc(setTxt) + " · from Real Stats</small>", plhqPlayers({ oid: me }, set));
+    return h;
+  }
   function plhqCss() {
     if (document.getElementById("sbx-plhq-css")) return;
     const st = document.createElement("style"); st.id = "sbx-plhq-css";
@@ -16373,6 +16423,47 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 #sbx-hpage[data-kind="plhq"] .pq-rsseg button.on{background:#f5b301;color:#1b1300}
 #sbx-hpage[data-kind="plhq"] .pq-k{padding:10px 14px;border-radius:12px;background:var(--panel-2,rgba(127,127,127,.08));border-left:4px solid #2a4fc4}
 #sbx-plteam{border-top:4px solid #f5b301}
+#sbx-hpage[data-kind="plhq"] .pq-tbl{margin:0 0 16px;border-radius:14px;overflow:hidden;background:var(--panel,#2e3644);border:1px solid var(--line,rgba(127,127,127,.2));box-shadow:0 2px 6px rgba(15,27,61,.08)}
+#sbx-hpage[data-kind="plhq"] .pq-th{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px;color:#fff;background:linear-gradient(120deg,#0f1b3d,#1e3a8a 70%,#2a4fc4);border-bottom:3px solid #f5b301}
+#sbx-hpage[data-kind="plhq"] .pq-th b{font:800 22px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);text-transform:uppercase;letter-spacing:.03em}
+#sbx-hpage[data-kind="plhq"] .pq-th small{color:#c7d2fe;font-weight:600}
+#sbx-hpage[data-kind="plhq"] .pq-tbl .pq-pscroll{margin:0}
+#sbx-hpage[data-kind="plhq"] .pq-lt{border-collapse:collapse;width:100%;font-size:13.5px}
+#sbx-hpage[data-kind="plhq"] .pq-lt :is(th,td){padding:7px 10px;border-bottom:1px solid var(--line,rgba(127,127,127,.15));text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sbx-hpage[data-kind="plhq"] .pq-lt thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2,#64748b);background:var(--panel-2,rgba(127,127,127,.08))}
+#sbx-hpage[data-kind="plhq"] .pq-lt .cl{text-align:left}
+#sbx-hpage[data-kind="plhq"] .pq-lt td.rk{font:400 20px/1 Impact,Anton,sans-serif;width:46px;color:#1e3a8a;border-left:5px solid transparent}
+#sbx-hpage[data-kind="plhq"] .pq-lt td.rk i{font:900 11px system-ui;font-style:normal}
+#sbx-hpage[data-kind="plhq"] .pq-lt tr.up td.rk{border-left-color:#22c55e}#sbx-hpage[data-kind="plhq"] .pq-lt tr.up td.rk i{color:#16a34a}
+#sbx-hpage[data-kind="plhq"] .pq-lt tr.dn td.rk{border-left-color:#ef4444}#sbx-hpage[data-kind="plhq"] .pq-lt tr.dn td.rk i{color:#dc2626}
+#sbx-hpage[data-kind="plhq"] .pq-lt tr.me{background:linear-gradient(90deg,rgba(245,179,1,.22),rgba(245,179,1,.06))}
+#sbx-hpage[data-kind="plhq"] .pq-lt tbody tr:hover{background:rgba(42,79,196,.07)}
+#sbx-hpage[data-kind="plhq"] .pq-lt td.pos{color:#16a34a;font-weight:800}#sbx-hpage[data-kind="plhq"] .pq-lt td.neg{color:#dc2626;font-weight:800}
+#sbx-hpage[data-kind="plhq"] .pq-lt td.vs{text-align:left}#sbx-hpage[data-kind="plhq"] .pq-lt td.vs .pq-fxc{margin-right:4px}
+#sbx-hpage[data-kind="plhq"] .pq-tc{display:flex;align-items:center;gap:9px}
+#sbx-hpage[data-kind="plhq"] .pq-tc > span{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-width:0}
+#sbx-hpage[data-kind="plhq"] .pq-tc a{color:var(--blue,#2a4fc4);text-decoration:none}
+#sbx-hpage[data-kind="plhq"] .pq-tc small{flex-basis:100%;font-size:11.5px;color:var(--muted,#94a3b8)}
+#sbx-hpage[data-kind="plhq"] .pq-tc .sc-logo{width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff;flex:none;box-shadow:0 0 0 2px var(--line,rgba(127,127,127,.3))}
+#sbx-hpage[data-kind="plhq"] .pq-tc .sc-logo.nl{display:inline-grid;place-items:center;font:400 12px Impact,sans-serif;background:rgba(127,127,127,.2)}
+#sbx-hpage[data-kind="plhq"] .pq-you{font-style:normal;font:900 10px/1 system-ui;padding:3px 6px;border-radius:6px;background:#f5b301;color:#1b1300}
+#sbx-hpage[data-kind="plhq"] .pq-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 6px}
+#sbx-hpage[data-kind="plhq"] .pq-big span{display:flex;flex-direction:column;padding:12px 16px;border-radius:14px;color:rgba(255,255,255,.9);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 4px 10px rgba(15,27,61,.18);background:linear-gradient(150deg,#1e3a8a,#2a4fc4)}
+#sbx-hpage[data-kind="plhq"] .pq-big b{font:400 38px/1.05 Impact,Anton,sans-serif;color:#fff;letter-spacing:0}
+#sbx-hpage[data-kind="plhq"] .pq-big small{text-transform:none;letter-spacing:0;font-weight:600;color:rgba(255,255,255,.8)}
+#sbx-hpage[data-kind="plhq"] .pq-big .lg{background:linear-gradient(150deg,#0f1b3d,#1e3a8a)}#sbx-hpage[data-kind="plhq"] .pq-big .lg b{color:#f5b301}
+#sbx-hpage[data-kind="plhq"] .pq-big .sw{background:linear-gradient(150deg,#15803d,#22c55e)}
+#sbx-hpage[data-kind="plhq"] .pq-big .left{background:linear-gradient(150deg,#d97706,#f5b301)}
+#sbx-hpage[data-kind="plhq"] .pq-spl span{min-width:110px;background:var(--panel,rgba(127,127,127,.1));border:1px solid var(--line,rgba(127,127,127,.2))}
+#sbx-hpage[data-kind="plhq"] .pq-spl small{font-weight:600;color:var(--muted,#94a3b8)}
+#sbx-hpage[data-kind="plhq"] .pq-mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+#sbx-hpage[data-kind="plhq"] .pq-mc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel,#2e3644);border:1px solid var(--line,rgba(127,127,127,.2));border-left:5px solid #f5b301;box-shadow:0 2px 6px rgba(15,27,61,.08)}
+#sbx-hpage[data-kind="plhq"] .pq-mc:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,27,61,.14)}
+#sbx-hpage[data-kind="plhq"] .pq-mc b{font-size:16px;color:var(--blue,#2a4fc4)}
+#sbx-hpage[data-kind="plhq"] .pq-mc small{font-size:12px;color:var(--muted,#64748b)}
+#sbx-hpage[data-kind="plhq"] .pq-mc .sc-logo{width:42px;height:42px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
+#sbx-hpage[data-kind="plhq"] .pq-mc .sc-logo.nl{display:inline-grid;place-items:center;font:400 14px Impact,sans-serif;background:rgba(127,127,127,.2)}
+#sbx-hpage[data-kind="plhq"] .pq-tiles span.pq-dots{display:inline-flex;flex-direction:row;padding:0;min-width:0;margin:4px 0 0;background:none;border:0;border-radius:0;box-shadow:none}
 html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r{flex-wrap:wrap}
 html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-a{width:100%;justify-content:flex-end}
 html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-top h1{font-size:30px}
@@ -16398,8 +16489,8 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     else if (!clubs.length) h += '<div class="pq-e">' + (PLHQ.busy || !PLHQ.at ? "⏳ Looking for your ProLeague clubs…" : "None of your clubs is in a ProLeague right now. A club goes up from the top of the BigLeague table (5★ and up, with a winning good-match record).") + "</div>";
     else {
       const nOpp = plhqOpps(L).length, tb = (k, t) => '<button type="button" data-pqt="' + k + '" class="' + (PLHQ.tab === k ? "on" : "") + '">' + t + "</button>";
-      h += '<div class="pq-tabs">' + tb("todo", "📋 To do") + tb("opp", "🔎 Opponents <small>" + nOpp + "</small>") + "</div>";
-      h += PLHQ.tab === "opp" ? plhqOppView(L, set, multi) : plhqTodo(L, set, multi);
+      h += '<div class="pq-tabs">' + tb("todo", "📋 To do") + tb("opp", "🔎 Opponents <small>" + nOpp + "</small>") + tb("table", "📊 Table") + tb("mine", "📈 My season") + "</div>";
+      h += PLHQ.tab === "opp" ? plhqOppView(L, set, multi) : PLHQ.tab === "table" ? plhqTable(clubs, cur, set, multi) : PLHQ.tab === "mine" ? plhqMine(clubs, cur, set, multi) : plhqTodo(L, set, multi);
     }
     if (clubs.length) h += '<div class="pq-k">In the ProLeague the visiting club starts the game (<b>@</b> = you visit, so you press Play; <b>vs</b> = they visit you). <b>▶ Play as</b> switches to that club and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined; you press it. Form counts this season\'s ' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + "; exhibitions never count.</div>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
