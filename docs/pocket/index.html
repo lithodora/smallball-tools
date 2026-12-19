@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>SB Pocket Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Trainer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1428">
+<meta property="og:title" content="🏋️ SB Pocket Trainer">
+<meta property="og:description" content="Your SmallBall clubs by team TP, fullest first, with one tap to train each one.">
+<link rel="icon" href="img/app-192.png">
+<!--
+  🏋️ SB Pocket Trainer (Slip, Dec 19, 2026: "pocket trainer is our next level training machine"). A Home Screen app that
+  shows every club on your SB Alerts list with its team TP right now (Tournament Central do:'pocket'), fullest first, and
+  opens SmallBall's trainer for a club in one tap (play.smallball.com/training?team=<id>, in Safari on iPhone so the Club
+  Kit runs there). It never trains or moves anyone: training happens in SmallBall's own trainer. Sign-in is the SB Alerts
+  email code (same list, same key). The 🔋 level is the same setting as SB Alerts' TP alerts (do:'tp').
+-->
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--go:#16a34a;--blue:#1d4ed8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+a{color:var(--gold)}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.top img{width:40px;height:40px;border-radius:10px}
+.top h1{margin:0;font:900 22px/1.1 system-ui,sans-serif;flex:1}
+.top h1 small{display:block;font:600 13px/1.3 system-ui,sans-serif;color:var(--muted)}
+.icon{all:unset;cursor:pointer;width:42px;height:42px;border-radius:12px;background:#15264a;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-size:20px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 8px;font:800 18px/1.2 system-ui,sans-serif}
+.muted{color:var(--muted);font-size:14px}
+input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
+input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 18px;cursor:pointer;transition:transform .08s,opacity .15s}
+button:active{transform:scale(.96)}button:disabled{opacity:.7;cursor:progress}
+.go{background:var(--blue);color:#fff}.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+.err{color:#ff8a8a;margin:8px 0 0;font-weight:700}
+.club{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid #1d2d52}
+.club:first-child{border-top:0;padding-top:2px}
+.club .nm{font:800 17px/1.2 system-ui,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club .nm small{font-weight:600;color:var(--muted);font-size:12px;margin-left:4px}
+.bar{grid-column:1;height:10px;border-radius:6px;background:#15264a;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:#64748b}
+.bar i.full{background:var(--go)}.bar i.mid{background:#eab308}
+.tp{grid-column:1;font-size:13px;color:var(--muted)}.tp b{color:var(--ink);font-size:15px}
+.train{grid-column:2;grid-row:1/span 3;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--go);color:#fff;font:900 17px/1 system-ui,sans-serif;text-decoration:none}
+.train:active{transform:scale(.96)}
+.club.top1 .train{box-shadow:0 0 0 3px #facc1566}
+.ready{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tips{margin:0;padding-left:20px}.tips li{margin:4px 0}
+.foot{text-align:center;margin-top:16px}
+.foot a{margin:0 8px}
+.skel{height:64px;border-radius:12px;background:linear-gradient(90deg,#122245,#1a2d57,#122245);background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+</style>
+</head><body><div class="wrap">
+  <div class="top"><img src="img/app-192.png" alt=""><h1>Pocket Trainer<small id="hello">Train your SmallBall clubs, one tap each</small></h1><button class="icon" id="b-ref" title="Check TP now" hidden>↻</button></div>
+
+  <div id="v-in" hidden>
+    <div class="card"><h2>Sign in</h2>
+      <p class="muted" style="margin:0 0 10px">Use the email you use for <a href="../alerts/">SB Alerts</a>. Pocket Trainer shows the clubs on that list.</p>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <button class="go" id="b-login" style="margin-top:10px;width:100%">Email me a code</button>
+      <p class="err" id="e-login"></p>
+      <p class="muted" style="margin:10px 0 0">No SB Alerts yet? <a href="../alerts/">Sign up there</a> (free, takes a minute), then come back.</p>
+    </div>
+  </div>
+  <div id="v-code" hidden>
+    <div class="card"><h2>Check your email</h2>
+      <p class="muted" style="margin:0 0 10px">We sent a 6-digit code to <b id="code-to"></b>.</p>
+      <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <button class="go" id="b-code" style="margin-top:10px;width:100%">Sign in</button>
+      <p class="err" id="e-code"></p>
+      <p class="muted" style="margin:10px 0 0"><a href="#" id="b-back">Use another email</a></p>
+    </div>
+  </div>
+
+  <div id="v-me" hidden>
+    <div class="card"><div id="clubs"></div><p class="muted" id="when" style="margin:8px 0 0"></p><p class="err" id="e-clubs"></p></div>
+    <div class="card"><h2>🔋 Tell me when a club is ready</h2>
+      <div class="row"><select id="tp-at" style="flex:1"></select></div>
+      <p class="muted" id="tp-how" style="margin:8px 0 0"></p><p class="err" id="e-tp"></p>
+    </div>
+    <div class="card" id="c-install" hidden><h2>📲 Put it on your Home Screen</h2>
+      <p class="muted" style="margin:0" id="inst-how"></p>
+    </div>
+    <div class="card"><h2>🏋️ In the trainer</h2>
+      <p class="muted" style="margin:0 0 6px">With the <a href="../club-kit/">Club Kit</a> on your phone, SmallBall's trainer gets:</p>
+      <ul class="tips muted">
+        <li>🔭 <b>Zoom zones</b> in the Deluxe Trainer: tap a zone under the field, swipe zone to zone, double-tap to zoom in or out. 👆 / ✋ picks swipe or drag.</li>
+        <li>🔔 <b>TP alerts</b> at 25%, 10% and empty, with a ✅ Finish button when the whole club is out.</li>
+        <li>🎯 <b>Focus mode</b> in the Asst. Trainer: big buttons, one man at a time.</li>
+      </ul>
+    </div>
+    <p class="foot muted"><a href="../alerts/">🔔 SB Alerts</a><a href="../club-kit/">🧰 Club Kit</a><a href="#" id="b-out">Sign out</a></p>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', KEY = 'sbx-pt-me', ME = null, pend = '', LAST = null, busyRef = 0;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function show(v) { ['in', 'code', 'me'].forEach(function (k) { $('v-' + k).hidden = k !== v; }); $('b-ref').hidden = v !== 'me'; }
+  function api(body, btn, err) {
+    if (err) err.textContent = ''; if (btn) { btn.disabled = true; btn.setAttribute('data-was', btn.textContent); btn.textContent = 'Working…'; }
+    body.city = 'alerts:';
+    var done = function () { if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-was'); } };
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+      .then(function (o) { done(); if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
+      .catch(function () { done(); if (err) err.textContent = 'Couldn\'t reach SmallBall.club. Try again in a minute.'; return null; });
+  }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (x) { } }
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.e && o.k) return o; } catch (x) { }
+    // Same browser as SB Alerts (Safari, not the Home Screen app): reuse that sign-in.
+    try { var a = JSON.parse(localStorage.getItem('sbx-ac-me') || 'null'); if (a && a.email && a.k) return { e: a.email, k: a.k }; } catch (x) { }
+    return null;
+  }
+
+  // 🧭 iPhone/iPad: open SmallBall in Safari (x-safari-https://), where the Club Kit's userscript runs, like SB Alerts does.
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/.test(navigator.userAgent);
+  var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var SAF = IOS && (function () { try { return localStorage.getItem('sbx-open-safari') !== 'no'; } catch (x) { return true; } })();
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="https://play.smallball.com"]');
+    if (!a || !SAF) return; e.preventDefault(); location.href = 'x-safari-' + a.href;
+  }, true);
+  if ('serviceWorker' in navigator) try { navigator.serviceWorker.register('sw.js'); } catch (x) { }
+
+  function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
+  function draw(o) {
+    LAST = o; var at = Number(o.tpAt) || 0, C = o.clubs || [];
+    if (!C.length) { $('clubs').innerHTML = '<p class="muted" style="margin:0">No clubs on your list yet. Add them in <a href="../alerts/">SB Alerts</a> (📋 Your clubs).</p>'; }
+    else $('clubs').innerHTML = C.map(function (c, i) {
+      var p = c.pct, cls = p == null ? '' : (at && p >= at) || p >= 90 ? 'full' : p >= 40 ? 'mid' : '';
+      return '<div class="club' + (i === 0 && p != null ? ' top1' : '') + '"><div class="nm">' + esc(c.name || 'Club') + '<small>#' + esc(c.id) + '</small></div>' +
+        '<a class="train" href="https://play.smallball.com/training?team=' + encodeURIComponent(c.id) + '">🏋️ Train</a>' +
+        '<div class="bar"><i class="' + cls + '" style="width:' + (p == null ? 0 : p) + '%"></i></div>' +
+        '<div class="tp">' + (p == null ? 'SmallBall doesn\'t show this club\'s TP' : '<b>' + p + '%</b> · ' + c.tp + ' of ' + c.max + ' TP' + (cls === 'full' ? '<span class="ready">Ready</span>' : '')) + '</div></div>';
+    }).join('');
+    $('when').textContent = 'TP checked ' + ago(o.at || Date.now()) + '. Fullest club first.';
+    var sel = $('tp-at'), lv = [0, 50, 60, 75, 90, 100]; if (lv.indexOf(at) < 0) lv.push(at); lv.sort(function (a, b) { return a - b; });
+    sel.innerHTML = lv.map(function (v) { return '<option value="' + v + '"' + (v === at ? ' selected' : '') + '>' + (v ? 'When team TP reaches ' + v + '%' : 'Off') + '</option>'; }).join('');
+    var ph = String(o.push || '').indexOf('t') >= 0;
+    $('tp-how').innerHTML = (at ? 'You get an alert ' + (ph ? 'on your phone' : 'by email') + ' when a club fills to ' + at + '%. Tapping it opens that club\'s trainer. ' : 'TP alerts are off. ') +
+      'Same setting as SB Alerts, so you only ever get one.' + (ph ? '' : ' <a href="../alerts/">Turn on phone alerts</a>.');
+  }
+  function refresh(fresh) {
+    if (!ME || busyRef) return; busyRef = 1; $('b-ref').textContent = '…';
+    api({ do: 'pocket', email: ME.e, k: ME.k, t: fresh ? 'fresh' : '' }, null, $('e-clubs')).then(function (o) {
+      busyRef = 0; $('b-ref').textContent = '↻';
+      if (o) { draw(o); try { localStorage.setItem('sbx-pt-last', JSON.stringify(o)); } catch (x) { } }
+      else if (/Sign in again/.test($('e-clubs').textContent)) { out(); }
+    });
+  }
+  function signedIn(o) {
+    ME = o; save(o); show('me');
+    $('hello').textContent = o.e;
+    var c = null; try { c = JSON.parse(localStorage.getItem('sbx-pt-last') || 'null'); } catch (x) { }
+    if (c && c.email === o.e) draw(c); else $('clubs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    refresh(false);
+    if (!STANDALONE && (IOS || AND)) { $('c-install').hidden = false; $('inst-how').innerHTML = IOS ? 'In Safari, tap the Share button <b>⬆︎</b>, then <b>Add to Home Screen</b>. Pocket Trainer opens like an app.' : 'In Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> (or <b>Install app</b>).'; }
+  }
+  function out() { ME = null; try { localStorage.removeItem(KEY); localStorage.removeItem('sbx-pt-last'); } catch (x) { } show('in'); $('hello').textContent = 'Train your SmallBall clubs, one tap each'; }
+
+  $('b-login').onclick = function () { var em = $('email').value.trim(); if (!em) return; api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o && o.k) signedIn({ e: o.email, k: o.k }); }); };
+  $('code').oninput = function () { if (/^\d{6}$/.test(this.value.trim())) $('b-code').click(); };
+  $('b-back').onclick = function (e) { e.preventDefault(); show('in'); };
+  $('b-out').onclick = function (e) { e.preventDefault(); out(); };
+  $('b-ref').onclick = function () { refresh(true); };
+  $('tp-at').onchange = function () { var s = this; s.disabled = true; api({ do: 'tp', email: ME.e, k: ME.k, t: String(s.value) }, null, $('e-tp')).then(function (o) { s.disabled = false; if (o && LAST) { LAST.tpAt = o.tpAt; LAST.push = o.push; draw(LAST); } }); };
+  // Fresh numbers when you come back to the app, and every 3 minutes while it's open.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && LAST && Date.now() - (LAST.at || 0) > 60000) refresh(false); });
+  setInterval(function () { if (!document.hidden && ME) refresh(false); }, 180000);
+
+  var me = load(); if (me) signedIn(me); else show('in');
+})();
+</script>
+</body></html>

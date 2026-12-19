@@ -99,6 +99,7 @@
         ['🏟️', 'Skin gallery', 'Ballparks made by players', 'skins/'],
         ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
         ['📧', 'Email and phone alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
+        ['🏋️', 'Pocket Trainer', 'Your clubs by TP, one tap to train each · Home Screen app', 'pocket/'],
         ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html']]],
       ['Help', [
         ['📚', 'All guides', 'Start here', 'guides/']]]] }

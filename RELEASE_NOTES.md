@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 19, 2026 (🏋️ SB Pocket Trainer app)
+- 🏋️ **SB Pocket Trainer** (smallball.club/pocket/, Tournament Central 4.26): a Home Screen app for training. It lists every club on your SB Alerts list by team TP, fullest first, and a 🏋️ Train button opens that club in SmallBall's trainer with one tap (in Safari on iPhone, so the Club Kit is there). It also sets your 🔋 TP filling alert (the same setting as SB Alerts) and refreshes when you come back to it. Sign in with your SB Alerts email. It's in the Club Kit menu on the website, and the SB Alerts app's 🏋️ tile now opens it.
+
 ## December 19, 2026 (Club Kit 1.262.0: 👆 Swipe zones or ✋ drag men)
 - 👆 **Swipe zones or ✋ drag men** (Club Kit 1.262.0, phones): a button on the Deluxe Trainer's zone bar switches what one finger does on the field. ✋ Drag men is the Deluxe Trainer as always. 👆 Swipe zones lets you swipe the field from zone to zone (swipe down to see the whole field), and you move men with the Send bar. A tap still picks a man.
 
