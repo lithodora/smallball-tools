@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.247.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.247.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.247.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.247.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.248.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.248.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.248.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.248.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 18, 2026 (Club Kit 1.248.0: 🏠 My SmallBall · 🧭 site menus like the mockup)
 - 🏠 **My SmallBall** (Club Kit 1.248.0): play.smallball.com now opens on your own home page: welcome back (what happened since your last visit), big buttons, ⚡ Due Up with Go to game, your latest finals with box scores (no spoilers), what's on now, messages and your clan; All clubs / ★ Favorites / one club. A gold My badge by SmallBall's logo brings you back. Prefer SmallBall's own home? Switch the Start page at the bottom of the page or in ⚙ Settings.
 - 🛠 **Fit to screen no longer makes the game wiggle** (Club Kit 1.247.2): with ⤢ Fit on, the field and the wings beside it could shrink and grow by a pixel or two several times a second on some window sizes, because the fit followed SmallBall's rounded canvas size. It now uses the player's fixed shape, so the field holds still.
 
