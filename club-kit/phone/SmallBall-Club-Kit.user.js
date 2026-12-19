@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.266.4
+// @version      1.267.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.4";   // filled in by the build
+  const KIT_VERSION = "1.267.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4032,6 +4032,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.267.0", d: "Dec 19", k: "small", mob: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training. 📌 Pinned men in the rest area stay put when you use the magnet again."], items: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field to remind you the run won't train Running.", "📌 <b>Fix:</b> pinned men in the rest area stay put when you use the magnet again (SmallBall's magnet now pulls the rest area too)."] },
     { v: "1.266.4", d: "Dec 19", k: "small", items: ["🔭 Phones: the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere."] },
     { v: "1.266.3", d: "Dec 19", k: "small", items: ["👆 Phones: the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no)."] },
     { v: "1.266.2", d: "Dec 19", items: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."],
@@ -24039,6 +24040,22 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!xy || !isFinite(xy.x)) xy = { x: r.x, y: r.y };
     try { f.hold(man); f.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} D.dirty = true; } catch (_) {}
   }
+  // 🧲 Pins vs the magnet (Slip, Dec 19: "the pin doesn't keep folks on rest area pinned from magnet anymore"):
+  // SmallBall's magnet now pulls the rest area too (magnetTakesRest), and a quick magnet puts resting men it pulled on a
+  // free field spot, before the put-back below could see a bunch. SmallBall's setMagnet() skips the man you're carrying
+  // and men who are "gone", so while a magnet starts, pinned men count as gone for that instant and are never pulled.
+  const MAG = { f: null, on: false };
+  function magHook(f) {
+    if (!f || MAG.f === f || typeof f.setMagnet !== "function") return;
+    const orig = f.setMagnet; MAG.f = f; MAG.on = true;
+    f.setMagnet = function () {
+      if (!this.magnet) { try { blkMagnetNote(); } catch (_) {} }
+      const pins = pinSet(), skip = pins.size ? (this.men || []).filter((m) => !m.gone && pins.has(String(m.pid))) : [];
+      skip.forEach((m) => { m.gone = true; });
+      try { return orig.apply(this, arguments); } finally { skip.forEach((m) => { m.gone = false; }); }
+    };
+  }
+  setInterval(() => { const D = trainer(); if (D && D.field) magHook(D.field); else { MAG.f = null; MAG.on = false; } }, 250);
   setInterval(() => {
     const D = trainer(); if (!D || !D.field) { PIN.rec.clear(); PIN.hist = []; return; }
     const f = D.field, now = Date.now(), pins = pinSet(), men = (f.men || []).filter((m) => !m.gone && isFinite(m.x));
@@ -24046,7 +24063,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     for (const k of [...PIN.rec.keys()]) if (!pins.has(k)) PIN.rec.delete(k);
     const snap = new Map(men.map((m) => [String(m.pid), { spot: m.spot, x: m.x, y: m.y }]));
     PIN.hist.push({ t: now, snap }); while (PIN.hist.length > 6) PIN.hist.shift();
-    if (!pins.size) return;
+    if (!pins.size || MAG.on) return;   // the magnet hook keeps pinned men out of it; nothing to put back
     // Mass move with nobody held: most men changed spot or moved since ~0.4 s ago = a magnet
     const old = PIN.hist[0];
     if (!PIN.pend && old && now - old.t >= 300 && !PIN.win.held && !PIN.win.kit && men.length >= 4) {
@@ -24507,6 +24524,50 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (b.title !== t) b.title = t;
   }
   setInterval(() => { try { const D = trainer(); if (D) gaHook(D); gaButton(); } catch (_) {} }, 500);
+  // ⛔ Not training now (Slip, Dec 19: "make cleats off and this obvious when they are blocking certain skills"): while a
+  // kit switch is holding reps back, an orange strip at the end of the kit's trainer row says which skills aren't
+  // training and why. Off the field, like every kit piece. Each switch adds a line to BLK.list.
+  const BLK = { list: [], noteAt: 0, noteT: 0 };
+  BLK.list.push(() => gaOn() ? "🏃 Running (👟 Cleats Off" + (GA.dropped ? ", " + GA.dropped + (GA.dropped === 1 ? " rep" : " reps") + " held back" : "") + ")" : "");
+  function blkCss() {
+    if (document.getElementById("sbx-blk-css") || !document.head) return;
+    const st = document.createElement("style"); st.id = "sbx-blk-css";
+    st.textContent = "#sbx-blk{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;font:800 11.5px/1.25 system-ui,sans-serif;white-space:normal}" +
+      "#sbx-blk.sbx-blk-flash{animation:sbxBlkFlash .5s ease-in-out 6 alternate}@keyframes sbxBlkFlash{from{box-shadow:0 0 0 rgba(251,146,60,0)}to{box-shadow:0 0 14px 4px rgba(251,146,60,.95)}}" +
+      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-batreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
+      "#sbx-blk-note{position:fixed;z-index:2147483600;max-width:440px;padding:9px 13px;border-radius:12px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 13px/1.35 system-ui,sans-serif;pointer-events:none;transition:opacity .4s}" +
+      "#sbx-blk-note[hidden]{display:none!important}";
+    document.head.appendChild(st);
+  }
+  function blkPaint() {
+    const bar = document.getElementById("sbx-trnkit"); let el = document.getElementById("sbx-blk");
+    const parts = trainer() ? BLK.list.map((f) => { try { return f() || ""; } catch (_) { return ""; } }).filter(Boolean) : [];
+    if (!bar || !parts.length) { if (el) el.remove(); return; }
+    blkCss();
+    if (!el) { el = document.createElement("span"); el.id = "sbx-blk"; el.title = "These kit switches hold reps back: those skills get no reps and cost no TP until you turn the switch off."; }
+    if (el.parentElement !== bar) bar.appendChild(el);
+    const t = "⛔ Not training: " + parts.join(" · ");
+    if (el.textContent !== t) el.textContent = t;
+  }
+  setInterval(() => { try { blkPaint(); } catch (_) {} }, 500);
+  // 🧲 + 👟 (Slip, Dec 19: "alert someone using the magnet that cleats off is enabled"): the magnet is how you train
+  // Running, so a magnet with Cleats Off on pops a note above (or below) the field, never on it, and flashes the strip.
+  function blkMagnetNote() {
+    if (!gaOn() || Date.now() - BLK.noteAt < 12000) return; BLK.noteAt = Date.now();
+    blkCss();
+    let el = document.getElementById("sbx-blk-note");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-blk-note"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = "👟 Cleats Off is on: this magnet run won't train Running (no reps, no TP). Turn Cleats Off off in the kit's Drill row to train Running.";
+    el.hidden = false; el.style.opacity = "1";
+    const cv = document.getElementById("stage"), r = cv && cv.getBoundingClientRect();
+    const w = Math.min(440, innerWidth - 16); el.style.width = w + "px";
+    const h = el.offsetHeight || 60;
+    let x = r ? r.left + r.width / 2 - w / 2 : (innerWidth - w) / 2, y = 8;
+    if (r) { if (r.top - h - 6 >= 4) y = r.top - h - 6; else if (r.bottom + 6 + h <= innerHeight - 4) y = r.bottom + 6; else if (r.left >= w + 12) { x = r.left - w - 6; y = r.top + 8; } else if (innerWidth - r.right >= w + 12) { x = r.right + 6; y = r.top + 8; } else y = Math.max(4, r.top - h - 6); }
+    el.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, x))) + "px"; el.style.top = Math.round(y) + "px";
+    const b = document.getElementById("sbx-blk"); if (b) { b.classList.remove("sbx-blk-flash"); void b.offsetWidth; b.classList.add("sbx-blk-flash"); }
+    clearTimeout(BLK.noteT); BLK.noteT = setTimeout(() => { el.style.opacity = "0"; setTimeout(() => { el.hidden = true; }, 450); }, 6000);
+  }
   // 🧢 Catch drill (Dec 1; was a private beta): one drill at a time. SmallBall gives every practice two catch
   // balls (one starts with SS, one with CF) and plays catch with them (its decide()); the drill only picks the target,
   // through SmallBall's own throwTo. ⚾ Around the horn keeps the balls going around the infield spots you include and
