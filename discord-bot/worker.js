@@ -1308,8 +1308,8 @@ const HFB_PICKS = ['season', 'plays', 'like', 'dislike', 'fav', 'okitems', 'usel
 const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'newi_note', 'new_idea', 'other', 'name', 'club'];
 // ⭐ Star Style Trial (Dec 19–24, 2026): Club Kit players try six star looks and vote for the kit's default.
 //   POST /starvote { do: 'try'|'vote', id, v }   one row per kit (random id the kit keeps); 'vote' = final vote (can change until the end)
-//   GET  /starvote                                 { n, t: final votes per style, trying: last pick of kits that haven't voted, ends }
-const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
+//   GET  /starvote                                 { n, t: final votes per style, tc: per color (🎨 Star colors, c in the POST), trying, ends }
+const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
 async function starVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1317,10 +1317,10 @@ async function starVoteRoute(req, env) {
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async () => { try { return JSON.parse((await kv.get('starvote')) || '{}'); } catch (e) { return {}; } };
   if (req.method === 'GET') {
-    const all = await read(), t = {}, trying = {}; let n = 0;
-    STARVOTE_STYLES.forEach((k) => { t[k] = 0; trying[k] = 0; });
-    Object.values(all).forEach((r) => { if (r.f) { t[r.f] = (t[r.f] || 0) + 1; n++; } else if (r.v) trying[r.v] = (trying[r.v] || 0) + 1; });
-    return out({ n, t, trying, kits: Object.keys(all).length, ends: STARVOTE_END }, 200, { 'cache-control': 'public, max-age=30' });
+    const all = await read(), t = {}, tc = {}, trying = {}; let n = 0;
+    STARVOTE_STYLES.forEach((k) => { t[k] = 0; trying[k] = 0; }); STARVOTE_COLORS.forEach((k) => { tc[k] = 0; });
+    Object.values(all).forEach((r) => { if (r.f) { t[r.f] = (t[r.f] || 0) + 1; n++; if (r.fc) tc[r.fc] = (tc[r.fc] || 0) + 1; } else if (r.v) trying[r.v] = (trying[r.v] || 0) + 1; });
+    return out({ n, t, tc, trying, kits: Object.keys(all).length, ends: STARVOTE_END }, 200, { 'cache-control': 'public, max-age=30' });
   }
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   if (Date.now() > STARVOTE_END) return out({ error: 'The Star Style Trial is over. Thanks for voting!' }, 410);
@@ -1329,11 +1329,12 @@ async function starVoteRoute(req, env) {
   if (!id || !STARVOTE_STYLES.includes(v) || (o.do !== 'try' && o.do !== 'vote')) return out({ error: 'Bad vote.' }, 400);
   if (!(await clanLimit(env, req, 'starvote', 60))) return out({ error: 'That\'s a lot of clicking for one hour. Try again later.' }, 429);
   const all = await read(), row = all[id] || {};
-  row.v = v; row.at = Date.now(); if (o.do === 'vote') row.f = v;
+  const c = STARVOTE_COLORS.includes(String(o.c || '')) ? String(o.c) : '';
+  row.v = v; if (c) row.c = c; row.at = Date.now(); if (o.do === 'vote') { row.f = v; if (c) row.fc = c; }
   all[id] = row;
   const keys = Object.keys(all); if (keys.length > 5000) keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 5000).forEach((k) => delete all[k]);
   await kv.put('starvote', JSON.stringify(all));
-  return out({ ok: true, v: row.v, f: row.f || null });
+  return out({ ok: true, v: row.v, f: row.f || null, fc: row.fc || null });
 }
 async function hillFbRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
