@@ -120,7 +120,34 @@ Firefox" buttons on the Club Kit page and install guides, and the store invite i
 Batch them: a store update every day or two, plus right away for a real bug fix. Claude builds the zip from the latest
 release (`python3 scripts/build-store.py`); Slip uploads it: Developer Dashboard → the item → **Package** → **Upload new
 package** → **Submit for review** (update the Privacy practices tab first if a permission changed). Chrome updates
-installs by itself a few hours after approval. Later: upload from GitHub Actions with the Chrome Web Store API.
+installs by itself a few hours after approval. Once the Chrome Web Store robot below is set up, it does this every day
+by itself and the hand upload is only a fallback.
+
+## Chrome Web Store robot (`.github/workflows/chrome-store.yml` + `scripts/cws-publish.mjs`)
+Daily at 11:47 UTC (Slip's call, Dec 19, 2026). Builds the Chrome zip from the latest release (`RELEASE_TAG`), asks the
+store (API v2 `fetchStatus`) what it has, and only if the store is behind: `upload` then `publish` (submit for review,
+publish on approval). It waits while a version is in review or staged (a new upload would restart the review) and
+never cancels one. Run it by hand from Actions → Chrome Web Store → Run workflow (mode `check` only reports).
+If a permission or host changes, update the Privacy practices tab before that release reaches the store, or review
+may reject it.
+
+**One-time setup (Slip, about 15 minutes, on a computer):**
+1. https://console.cloud.google.com → new project (e.g. "SmallBall store robot") → APIs & Services → Library →
+   **Chrome Web Store API** → Enable.
+2. APIs & Services → OAuth consent screen: External, app name anything, add your own Google address as a test user.
+   Then **Publish app** (to "In production"; no Google check is needed for your own use), otherwise the sign-in
+   expires every 7 days.
+3. APIs & Services → Credentials → Create credentials → OAuth client ID → **Web application**; under Authorized
+   redirect URIs add `https://developers.google.com/oauthplayground`. Keep the Client ID and Client secret.
+4. https://developers.google.com/oauthplayground → ⚙ (top right) → "Use your own OAuth credentials" → paste both.
+   In "Input your own scopes" type `https://www.googleapis.com/auth/chromewebstore` → Authorize APIs (sign in with
+   the Google account that owns the Club Kit listing) → Exchange authorization code for tokens → copy the
+   **Refresh token**.
+5. Chrome Web Store Developer Dashboard → Account (Publisher → Settings) → copy the **Publisher ID**.
+6. GitHub → smallball-tools → Settings → Secrets and variables → Actions → New repository secret, four times:
+   `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`.
+7. Actions → Chrome Web Store → Run workflow → mode `check` to test; it says what it would send.
+If a run says `invalid_grant`, the refresh token expired or was revoked: redo step 4 and replace `CWS_REFRESH_TOKEN`.
 
 ## Moving download-edition players over (Club Kit 1.119.0, `storeMove()` in kit.js)
 - **Store edition** writes `localStorage sbx-store-ed` = `{v, at}` on each page (SmallBall's page storage, shared by

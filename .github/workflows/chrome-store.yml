@@ -1,0 +1,77 @@
+# Sends the Club Kit to the Chrome Web Store (also what Edge, Brave and Opera players use) so store players get
+# each new release without Slip uploading a zip by hand.
+# Runs by itself once a day (Slip's call, Dec 19, 2026): if the latest release (RELEASE_TAG) has a Club Kit version the
+# store doesn't have yet, it uploads that version and submits it for review; otherwise it does nothing.
+# While a version is still in Google's review it waits (a new upload would restart the review), and it never cancels one.
+# Can also be started by hand: Actions → Chrome Web Store → Run workflow ("check" only says what it would do).
+# Needs four repo secrets (one-time setup in docs/STORE.md, "Chrome Web Store robot"):
+#   CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN (Google sign-in for the API) and CWS_PUBLISHER_ID.
+# Until they're set, the daily run just leaves a note and stays green.
+name: Chrome Web Store
+on:
+  schedule:
+    - cron: '47 11 * * *'   # daily, 3:47 AM Pacific (11:47 UTC)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send = upload and submit for review if the store is behind. check = only say what it would do."
+        type: choice
+        options: [send, check]
+        default: send
+permissions:
+  contents: read
+concurrency:
+  group: chrome-store
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ITEM_ID: fkhbfckgfhmlakmdmciohkggjiibijee
+      MODE: ${{ inputs.mode || 'send' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Use the kit from the latest release, not unreleased code on main
+        run: |
+          TAG="$(tr -d ' \r\n' < RELEASE_TAG)"
+          git checkout -q "$TAG" -- club-kit/extension   # (the scripts stay as they are on main)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Release $TAG"
+      - name: Check the Chrome Web Store keys are set
+        env:
+          A: ${{ secrets.CWS_CLIENT_ID }}
+          B: ${{ secrets.CWS_CLIENT_SECRET }}
+          C: ${{ secrets.CWS_REFRESH_TOKEN }}
+          D: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: |
+          if [ -z "$A" ] || [ -z "$B" ] || [ -z "$C" ] || [ -z "$D" ]; then
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then   # not set up yet: the scheduled run stays quiet instead of failing
+              echo "::notice::Chrome Web Store keys aren't set up yet, so nothing was sent."; echo "SKIP=yes" >> "$GITHUB_ENV"; exit 0
+            fi
+            echo "::error::Add the repo secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN and CWS_PUBLISHER_ID first (Settings → Secrets and variables → Actions). Steps: docs/STORE.md, Chrome Web Store robot."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        if: env.SKIP != 'yes'
+        with:
+          node-version: 22
+      - name: Build the Chrome edition
+        if: env.SKIP != 'yes'
+        run: |
+          python3 scripts/build-store.py
+          V=$(python3 -c "import json;print(json.load(open('dist-store/chrome/manifest.json'))['version'])")
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "Club Kit $V"
+      - name: Send it to the Chrome Web Store if the store is behind
+        if: env.SKIP != 'yes'
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: |
+          FLAG=""; [ "$MODE" = check ] && FLAG="--check"
+          node scripts/cws-publish.mjs "$ITEM_ID" "dist-store/SmallBall-Club-Kit-chrome-$V.zip" "$V" $FLAG
