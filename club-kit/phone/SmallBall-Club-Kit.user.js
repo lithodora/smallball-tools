@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.275.1
+// @version      1.275.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.275.1";   // filled in by the build
+  const KIT_VERSION = "1.275.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4045,6 +4045,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.275.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.275.1", d: "Dec 19", k: "small", items: ["⭐ Star Style Trial: until you cast your final vote (even for Simple), the star style picker comes back once a day as a reminder."] },
     { v: "1.275.0", d: "Dec 19", k: "small", items: ["⭐ <b>Star Style Trial (5 days, until Dec 24):</b> try six ways to show star ratings (Simple, +/− text, +/− chips, arrows text, arrow chips, Simple + decimal) on your club cards, the Master Team List, club pages and the League center, then 🗳 vote for the Club Kit's new default. Your pick stays your setting: ⚙ → 🖼️ Logos & badges → ⭐ Star style. (Replaces the 📶 Star levels test switch.)"] },
     { v: "1.274.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -6109,7 +6110,12 @@ const SBX_MOBILE = true;
     const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } }
   async function dtBpClick(e) {
     const t = e.target, D = dtMen(), act = D && (D.men || []).find((m) => m.act); if (!act) return;
-    if (t.closest('[data-bpx="done"]') || t === e.currentTarget) { DTU.bp = false; dtRails(); return; }
+    const lab = e.currentTarget.classList.contains("sbx-bpl");
+    if (t.closest('[data-bpx="done"]') || (!lab && t === e.currentTarget)) { DTU.bp = false; dtRails(); return; }
+    if (lab) { const lk = labLocked(act.pid), B0 = e.currentTarget;
+      if (t.closest('[data-bpx="lock"]')) { labLockSet(act.pid, lk ? null : SBXCB.norm(dtBpSched(act))); B0.dataset.sig = ""; dtRails(); return; }
+      if (t.closest('[data-bpx="auto1"]')) { const r = await dtCmd({ op: "auto1", pid: act.pid, on: !act.au }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } B0.dataset.sig = ""; setTimeout(dtRails, 300); return; }
+      if (lk && t.closest("[data-bpd],[data-bpx]")) return; }
     const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
     if (t.closest('[data-bpx="clear"]')) return dtBpCommit(act, { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 });
@@ -6118,13 +6124,22 @@ const SBX_MOBILE = true;
   }
   function dtBpRender(stage, D, act) {
     let B = document.getElementById("sbx-dtbp");
+    const LH = LAB && typeof labOn === "function" && labOn("hdr") ? document.getElementById("sbx-labhdr") : null;
+    if (B && !!LH !== B.classList.contains("sbx-bpl")) { B.remove(); B = null; }
     if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; return; }
     if (!B) { B = document.createElement("div"); B.id = "sbx-dtbp"; B.addEventListener("click", dtBpClick);
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const row = r.closest(".r"); if (row) row.querySelector(".n").textContent = r.value; });
       B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtTo(dtBpSched(A), r.dataset.bpr, +r.value)); });
-      stage.appendChild(B); }
-    const S = dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
+      if (LH) B.classList.add("sbx-bpl"); else stage.appendChild(B); }
+    if (LH) { const T = LH.querySelector(".sbx-lh-t"); if (T && B.nextElementSibling !== T) LH.insertBefore(B, T); }
+    const lk = LH ? labLocked(act.pid) : null;
+    const S = lk || dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au, !!lk]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
     const n = dtBalls(S);
+    // 🧪 Lab: quick pop-up in the scoreboard (Slip, Dec 19 9:55 AM: "a quick pop up brings up baseballs to give out with an easy
+    // clear button, lock button, and easy auto him"). A column per skill: + / count / −. Never over the field.
+    if (LH) { B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10</span>' + (lk ? '<span class="lk">🔒 locked</span>' : "") + '<button type="button" class="dn" data-bpx="done">Done</button></div><div class="g7">' +
+        DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0; return '<div class="c' + (c ? "" : " z") + '" title="' + nm + '"><i>' + LABH_SK[si] + '</i><button type="button" data-bpd="' + id + ':1"' + (lk || n >= 10 && !c && false ? " disabled" : lk ? " disabled" : "") + '>+</button><b class="n">' + c + '</b><button type="button" data-bpd="' + id + ':-1"' + (lk || !c ? " disabled" : "") + ">−</button></div>"; }).join("") +
+        '</div><div class="ft"><button type="button" data-bpx="clear"' + (lk ? " disabled" : "") + '>↺ Clear</button><button type="button" data-bpx="even"' + (lk ? " disabled" : "") + '>⚖️ Even</button><button type="button" data-bpx="lock" class="' + (lk ? "on" : "") + '">' + (lk ? "🔓 Unlock" : "🔒 Lock") + '</button><button type="button" data-bpx="auto1" class="' + (act.au ? "on" : "") + '">' + (act.au ? "⏹ Stop him" : "🤖 Auto him") + "</button></div></div>"; return; }
     B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10 balls</span><button type="button" class="dn" data-bpx="done">Done</button></div>' +
       '<div class="sub">AutoTrain spends his TP in these shares. Slide or tap − / +.</div>' +
       DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0, v = Math.round(act.s[si]);
@@ -6497,7 +6512,7 @@ const SBX_MOBILE = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: the kit's trainer buttons and SmallBall's panel under the trainer folded into one scrolling row with ✅ Finish in the middle (Skills/Gains/Losses left out: the scoreboard has them)", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
@@ -6514,7 +6529,8 @@ const SBX_MOBILE = true;
   const LABH = { v: "", ses: null, menu: false };
   const labGet = (k, d) => { try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? d : v; } catch (_) { return d; } };
   const labSet = (k, v) => { try { localStorage.setItem("sbx-lab-" + k, v); } catch (_) {} };
-  const labPlace = (p) => { const v = labGet("pl-" + p, p === "man" ? "below" : "slot"); return v === "float" && MOBILE ? (p === "man" ? "below" : "slot") : v; };   // slot | float (computers only: Slip, "float windows only need to be options in desktop") | (man only) below
+  const labPlace = (p) => { const v = labGet((p === "man" ? "pl2-" : "pl-") + p, "slot");   // Slip (Dec 19, 9:55 AM): the man card pops up in the scoreboard
+ return v === "float" && MOBILE ? (p === "man" ? "below" : "slot") : v; };   // slot | float (computers only: Slip, "float windows only need to be options in desktop") | (man only) below
   function labHdrWant() { return labOn("hdr") && !atOff("dt") && dtFlow() && !!document.getElementById("sbx-dtz"); }
   function labSes(D) {   // this session's start, highs and lows per man (kept for 8 hours per club, so a reload keeps it)
     const key = "sbx-lab-ses-" + D.team; let S = LABH.ses;
@@ -6598,17 +6614,46 @@ const SBX_MOBILE = true;
     h.addEventListener("pointermove", (e) => { if (!o || e.pointerId !== o.id) return; f.style.left = Math.max(0, Math.min(window.innerWidth - 60, o.l + e.clientX - o.x)) + "px"; f.style.top = Math.max(0, Math.min(window.innerHeight - 40, o.t + e.clientY - o.y)) + "px"; });
     const up = () => { if (!o) return; o = null; labFwSave(f, f.id.slice(8)); }; h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
   }
+  // 🔒 Locked baseballs (Slip, Dec 19 9:55 AM: "lock button"): his 10-ball split is kept as set. While locked the − / + and
+  // Clear / Even don't change it, and if it changes anyway (a reload, another button) the kit puts it back (at most every 10 s).
+  const labLocks = () => { try { return JSON.parse(localStorage.getItem("sbx-lab-lock") || "{}") || {}; } catch (_) { return {}; } };
+  const labLocked = (pid) => labLocks()[String(pid)] || null;
+  function labLockSet(pid, S) { const L = labLocks(); if (S) L[String(pid)] = S; else delete L[String(pid)]; try { localStorage.setItem("sbx-lab-lock", JSON.stringify(L)); } catch (_) {} }
+  function labLockKeep(D) {
+    const L = labLocks(); LABH.lkAt = LABH.lkAt || {};
+    for (const m of D.men || []) { const S = L[String(m.pid)]; if (!S || !m.sched) continue; const k = String(m.pid);
+      if (SBXCB.same(SBXCB.norm(m.sched), SBXCB.norm(S)) || Date.now() - (LABH.lkAt[k] || 0) < 10000) continue;
+      LABH.lkAt[k] = Date.now(); m.sched = Object.assign({}, S); dtCmd({ op: "sched", pid: m.pid, sched: S }).catch(() => {}); }
+  }
+  function labSeam(sm) {
+    const g = sm.querySelector(".sbx-lh-grip"); let y0 = 0, h0 = 0, id = null;
+    const box = () => document.querySelector("#sbx-labhdr .sbx-lh-slot .sbx-lh-b");
+    g.addEventListener("pointerdown", (e) => { const b = box(); if (!b) return; id = e.pointerId; y0 = e.clientY; h0 = b.getBoundingClientRect().height; try { g.setPointerCapture(id); } catch (_) {} e.preventDefault(); });
+    g.addEventListener("pointermove", (e) => { if (e.pointerId !== id) return; const v = Math.round(Math.max(60, Math.min(innerHeight * 0.8, h0 + e.clientY - y0))); const h = document.getElementById("sbx-labhdr"); if (!h) return;
+      h.style.setProperty("--lh-h", v + "px"); h.querySelector(".sbx-lh-slot").classList.add("sbx-lh-hc"); sm.classList.add("sbx-lh-hc"); sm.dataset.v = v; });
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (sm.dataset.v) { labSet("hgt", sm.dataset.v); delete sm.dataset.v; try { dtzApply(false); } catch (_) {} } };
+    g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    sm.querySelector("[data-lhseam]").addEventListener("click", () => { labSet("hgt", "0"); const h = document.getElementById("sbx-labhdr"); if (h) { h.style.removeProperty("--lh-h"); h.querySelector(".sbx-lh-slot").classList.remove("sbx-lh-hc"); } sm.classList.remove("sbx-lh-hc"); });
+  }
   function labHdr() {
     let h = document.getElementById("sbx-labhdr"); const want = labHdrWant();
     document.documentElement.classList.toggle("sbx-labhdr", want);
+    if (!want) document.documentElement.classList.remove("sbx-lab-nozb");
     if (!want) { if (h) { h.remove(); DTZ.sig = ""; try { dtzApply(false); } catch (_) {} } document.querySelectorAll(".sbx-lfw").forEach((f) => f.remove()); return; }
     const D = dtMen(); if (!D || !D.men) return;
     if (!h) { h = document.createElement("div"); h.id = "sbx-labhdr"; h.innerHTML = '<div class="sbx-lh-t"></div><div class="sbx-lh-menuh"></div><div class="sbx-lh-slot"></div>'; h.addEventListener("click", labHdrClick); h.addEventListener("change", labHdrClick); labHdrCss(); DTZ.sig = ""; }
     const w = document.getElementById("sbx-dtz"); if (w.previousElementSibling !== h) w.insertAdjacentElement("beforebegin", h);
+    // Slip (Dec 19, 9:55 AM): "When a man is selected this screen should pop up top scoreboard".
+    const ap = ((D.men || []).find((m) => m.act) || {}).pid;
+    if (LABH.apSeen && ap != null && ap !== LABH.ap && labPlace("man") === "slot") { LABH.v = "man"; LABH.touch = Date.now(); labSet("hdrv", "man"); }
+    LABH.ap = ap; LABH.apSeen = true;
+    labLockKeep(D);
+    // Slip (Dec 19, 9:57 AM): "Hide the zoom bar for now." The field stays on All.
+    const nz = labOn("nozb"); document.documentElement.classList.toggle("sbx-lab-nozb", nz); if (nz && DTZ.z !== "all") try { dtzGo("all"); } catch (_) {}
     const S = labSes(D), inSlot = LABP.filter(([p]) => labPlace(p) === "slot");
     // 📌 Selected man always (Slip, Dec 19 9:43 AM: "option for auto rotate and display selected man always"): one slim line over every board.
     let pin = h.querySelector(".sbx-lh-pin"); if (!pin) { pin = document.createElement("div"); pin.className = "sbx-lh-pin"; h.insertBefore(pin, h.querySelector(".sbx-lh-slot")); }
-    const am = labGet("pin", "0") === "1" && (D.men || []).find((m) => m.act && Array.isArray(m.s));
+    const am = labGet("pin", "0") === "1" && LABH.v !== "man" && (D.men || []).find((m) => m.act && Array.isArray(m.s));
     const ph = !am ? "" : '<b>' + esc(labNm(am.name)) + "</b>" + (am.tp != null ? "<u>" + Math.round(+am.tp || 0) + "%</u>" : "") + am.s.map((v, j) => { const b0 = S.b[String(am.pid)], g = b0 ? Math.round(((+v || 0) - (+b0[j] || 0)) * 10) / 10 : 0;
       return '<span title="' + LABH_NM[j] + '">' + LABH_SK[j] + "<em>" + labF(+v || 0) + "</em>" + (g ? '<sub class="' + (g > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + (g > 0 ? "+" : "") + g + "</sub>" : "") + "</span>"; }).join("");
     if (pin.dataset.h !== ph) { pin.dataset.h = ph; pin.innerHTML = ph; } pin.style.display = ph ? "" : "none";
@@ -6643,6 +6688,11 @@ const SBX_MOBILE = true;
       if (b.dataset.h !== html && !labBusy(b) && !(typeof kitPressed === "function" && kitPressed())) { const sc = b.scrollTop; b.dataset.h = html; b.innerHTML = html; b.scrollTop = sc; }
     }
     if (!LABH.v) slot.textContent = "";
+    // ↕ Seam (Slip, Dec 19 9:57 AM: "a draggable seam bar that lets you see more height on upper scoreboard and then a quick
+    // snap reset button to regular height"): drag the grip under the board; ↺ snaps back. Height kept between visits.
+    let sm = h.querySelector(".sbx-lh-seam"); if (!sm) { sm = document.createElement("div"); sm.className = "sbx-lh-seam"; sm.innerHTML = '<span class="sbx-lh-grip" aria-label="Drag to make the board taller or shorter"><i></i></span><button type="button" data-lhseam="0" title="Back to regular height">↺</button>'; labSeam(sm); }
+    if (h.lastElementChild !== sm) h.appendChild(sm);
+    const hg = +labGet("hgt", "0") || 0; slot.classList.toggle("sbx-lh-hc", hg > 0); if (hg > 0) h.style.setProperty("--lh-h", hg + "px"); sm.classList.toggle("sbx-lh-hc", hg > 0);
     labThumb([], big);   // the old thumb row under the men is gone: the slim selector under the scoreboard replaced it
     try { labTb(); } catch (_) {}
     try { dtzApply(false); } catch (_) {}
@@ -6698,7 +6748,7 @@ const SBX_MOBILE = true;
       if (k === "lab") LABH.menu = !LABH.menu; else if (k === "laboff") { try { localStorage.setItem("sbx-lab", "0"); } catch (_) {} location.reload(); return; }
       else { LABH.v = k; LABH.menu = false; labSet("hdrv", k); }
       redo(); return; }
-    const to = t.closest("[data-lhto]"); if (to) { const [p, pl] = to.dataset.lhto.split(":"); labSet("pl-" + p, pl); if (pl === "slot") { LABH.v = p; labSet("hdrv", p); } redo(); return; }
+    const to = t.closest("[data-lhto]"); if (to) { const [p, pl] = to.dataset.lhto.split(":"); labSet((p === "man" ? "pl2-" : "pl-") + p, pl); if (pl === "slot") { LABH.v = p; labSet("hdrv", p); } redo(); return; }
     const st = t.closest("[data-lhstep]"); if (st) { const L = LABP.filter(([q]) => labPlace(q) === "slot").map(([q]) => q); if (L.length) { const i = Math.max(0, L.indexOf(LABH.v)); LABH.v = L[(i + +st.dataset.lhstep + L.length) % L.length]; labSet("hdrv", LABH.v); } redo(); return; }
     if (t.closest("[data-lhtop]")) { const h = document.getElementById("sbx-labhdr"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const op = t.closest("[data-lhopt]"); if (op) { const k = op.dataset.lhopt; labSet(k, labGet(k, "0") === "1" ? "0" : "1"); LABH.rot = Date.now(); LABH.touch = 0; redo(); return; }
@@ -6712,8 +6762,8 @@ const SBX_MOBILE = true;
     c.textContent = `${X},${F}{all:initial;box-sizing:border-box;display:block;background:#0b1220;font:600 12px/1.25 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 ${X}{width:100%;border-top:1px solid #1f2a44}
 ${F}{position:fixed;z-index:2147483000;display:flex;flex-direction:column;border:1px solid #6b21a8;border-radius:12px;box-shadow:0 10px 30px #000a;overflow:hidden;resize:both;min-width:220px;min-height:120px}
-${X} *,${F} *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
-${X} button,${F} button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${X} *:not(:where(#sbx-dtk *,#sbx-dtbp *)),${F} *:not(:where(#sbx-dtk *)){box-sizing:border-box;margin:0;font:inherit;color:inherit}
+${X} button:not(:where(#sbx-dtk *,#sbx-dtbp *)),${F} button:not(:where(#sbx-dtk *)){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 ${F} .sbx-lfw-h{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:#1e1036;touch-action:none;cursor:move;flex:none}${F} .sbx-lfw-h b{flex:1;font-weight:800}
 ${F} .sbx-lfw-h button{min-width:30px;min-height:28px;text-align:center;border-radius:8px;background:#2e1065}
 ${F} .sbx-lh-b{flex:1;max-height:none!important}
@@ -6743,6 +6793,28 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-lthumb{all:initial;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:6px;font:700 14px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-lthumb button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;border-radius:12px;background:#1f2a44;border:1px solid #2d3b5e;font:800 16px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb;-webkit-tap-highlight-color:transparent}
 #sbx-lthumb button:active{transform:scale(.94);filter:brightness(1.4)}#sbx-lthumb .sbx-lt-cur{flex:1;font-size:14px;background:#111a2e}
+#sbx-dtbp.sbx-bpl{all:initial;display:block;box-sizing:border-box;width:100%;padding:4px 6px;background:#0e172a;border-top:1px solid #facc1555;font:700 12px/1.2 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-dtbp.sbx-bpl *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
+#sbx-dtbp.sbx-bpl .bx{all:unset;display:block}
+#sbx-dtbp.sbx-bpl .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}#sbx-dtbp.sbx-bpl .hd b{flex:1;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-dtbp.sbx-bpl .bt{color:#facc15;font-weight:800}#sbx-dtbp.sbx-bpl .lk{font-size:11px;color:#fbbf24}
+#sbx-dtbp.sbx-bpl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#1f2a44;border:1px solid #2d3b5e;-webkit-tap-highlight-color:transparent}
+#sbx-dtbp.sbx-bpl button{min-height:0!important;padding:0!important;font:800 13px/1 system-ui,-apple-system,sans-serif!important;border-radius:9px!important}
+#sbx-dtbp.sbx-bpl .c button{font-size:20px!important}#sbx-dtbp.sbx-bpl .dn{padding:0 14px!important}#sbx-dtbp.sbx-bpl .ft button{font-size:12.5px!important;padding:0 4px!important}
+#sbx-dtbp.sbx-bpl button:active{transform:scale(.93);filter:brightness(1.3)}#sbx-dtbp.sbx-bpl button[disabled]{opacity:.3;pointer-events:none}
+#sbx-dtbp.sbx-bpl .dn{height:28px;padding:0 12px;background:#facc15;color:#111;border-color:#facc15;font-weight:800}
+#sbx-dtbp.sbx-bpl .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#sbx-dtbp.sbx-bpl .c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:10px;background:#111a2e}#sbx-dtbp.sbx-bpl .c i{font-style:normal;font-size:16px}
+#sbx-dtbp.sbx-bpl .c button{width:100%;max-width:44px;height:30px;font-size:20px;font-weight:800}#sbx-dtbp.sbx-bpl .c .n{font-size:17px;font-weight:800;color:#facc15}#sbx-dtbp.sbx-bpl .c.z .n{color:#64748b}
+#sbx-dtbp.sbx-bpl .ft{display:flex;gap:4px;margin-top:5px}#sbx-dtbp.sbx-bpl .ft button{flex:1;height:36px;font-size:12px;font-weight:800;white-space:nowrap}
+#sbx-dtbp.sbx-bpl .ft button.on{background:#16a34a;border-color:#16a34a;color:#fff}#sbx-dtbp.sbx-bpl [data-bpx=lock].on{background:#b45309;border-color:#b45309}
+#sbx-labhdr #sbx-lp-man.sbx-lh-b.sbx-lh-b{max-height:none}
+#sbx-labhdr .sbx-lh-slot.sbx-lh-hc .sbx-lh-b{max-height:var(--lh-h)!important;height:var(--lh-h)}
+#sbx-labhdr .sbx-lh-seam{all:initial;position:relative;display:flex;align-items:center;justify-content:center;height:16px;background:#0b1220;border-top:1px solid #1f2a44}
+#sbx-labhdr .sbx-lh-grip{display:flex;align-items:center;justify-content:center;width:100%;height:16px;touch-action:none;cursor:ns-resize}#sbx-labhdr .sbx-lh-grip i{display:block;width:48px;height:4px;border-radius:2px;background:#64748b}
+#sbx-labhdr .sbx-lh-seam button{all:unset;display:none;position:absolute;right:6px;top:-6px;width:26px;height:26px;border-radius:50%;background:#facc15;color:#111;font:800 14px/26px system-ui,sans-serif;text-align:center;cursor:pointer}
+#sbx-labhdr .sbx-lh-seam.sbx-lh-hc button{display:block}
+html.sbx-lab-nozb #sbx-dtzbar{display:none!important}
 html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx-ltb #sbx-dtzst:has(.sbx-dtz-mu){display:none!important}
 #sbx-ltb{all:initial;box-sizing:border-box;display:flex;align-items:center;gap:4px;width:100%;padding:4px;background:#0b1220;border-top:1px solid #1f2a44;border-bottom:1px solid #1f2a44;font:700 11px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-ltb *{box-sizing:border-box;margin:0;font:inherit;color:inherit}

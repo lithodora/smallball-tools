@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.275.2: 🧪 test mode man card)
+- 🧪 **Behind the scenes** (Club Kit 1.275.2): in the hidden phone test mode, picking a man pops his card into the board up top; tapping his baseballs opens a quick baseball panel there (+ / − per skill, Clear, Even, 🔒 Lock, 🤖 Auto him); a drag seam under the board makes it taller with ↺ to snap back; the zoom bar is hidden. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.275.1: ⭐ trial reminder)
 - ⭐ **Star Style Trial reminder** (Club Kit 1.275.1, Slip’s ask): until you press 🗳 Cast my final vote (even for Simple), the star style picker comes back once a day on SmallBall’s main pages. After you vote it stops.
