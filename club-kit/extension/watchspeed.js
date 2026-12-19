@@ -71,11 +71,10 @@
   const SPEEDS = [[3, 2], [5, 4], [8, 5]];             // [new speed, goes after this one]
   // Live games: SmallBall locks a game that is still in its live window to 1× and hides every speed button
   // (its own 1× 2× 4× too). The whole game is already played on SmallBall's server by then; the player just paces
-  // it to the clock. Slip's call (Dec 9): this add-on is for people who need to watch faster, so a live game opened
-  // with a spot in the link (&at=, e.g. ⏮ From the start) plays as a replay you can speed up (since Dec 19 a plain link
-  // opens SmallBall's own live view, at the live moment; see above). Only this browser's copy of the game's details is changed
-  // (live_until), nothing is sent and the game itself is untouched. It starts from the first pitch, or from the
-  // spot in the link (&at=), and can run past the live point.
+  // it to the clock. Until Dec 19 this add-on blanked the game's live_until so a live game could be sped up, but then
+  // SmallBall (and the kit, the channel, SBSN) treated every such game as a REPLAY. Slip (Dec 19): bring the speeds back
+  // "without it causing each game to think it's a replay". Now the game details are left alone (it stays LIVE, with
+  // SmallBall's live badge and crowd) and the kit plays the speed itself: see "Live speeds" further down.
   const LIVE_GAME = /\/games\/\d+\/?(?:[?#].*)?$/;
   const realFetch = window.fetch;
   window.fetch = async function (input, init) {
@@ -86,12 +85,7 @@
       if (method !== "GET" || !LIVE_GAME.test(new URL(url, location.href).pathname) || !res.ok) return res;
       const g = await res.clone().json();
       try { metaSet(g); } catch (_) {}
-      if (!HAD_AT) return res;   // 🔴 no spot in the link: SmallBall's own live view, at the live moment
-      if (!g || !g.live_until || g.kind === "exhibition") return res;   // exhibitions are never locked: they open at the live point and can be sped up as they are
-      const now = Date.parse(g.now || new Date().toISOString());
-      if (!(Date.parse(g.live_until) > now)) return res;
-      g.live_until = null;
-      return new Response(JSON.stringify(g), { status: res.status, statusText: res.statusText, headers: res.headers });
+      return res;   // 📺 left as it is (Dec 19): a live game stays LIVE, see "Live speeds" below
     } catch (_) { return res; }
   };
   // ⏩ Live (Slip, Dec 9: "Can we have a jump to live on the kit as well?"). On a replay of a live game, a ⏩ Live button
@@ -162,7 +156,7 @@
     ticks++;
     try {
       const e = window.smallball;
-      if (AUTO && HAD_AT && liveAt && e && e.mode === "watch" && Date.now() - T0 > 10000) {
+      if (AUTO && HAD_AT && liveAt && !grown() && !(document.body && document.body.dataset.live === "1") && e && e.mode === "watch" && Date.now() - T0 > 10000) {
         const lv = liveNow(); if (lv != null && (Number(e.clock) || 0) > lv + 8000) { goLive(); return; }   // ran past the live point
       }
       spotNow(false);
@@ -183,7 +177,7 @@
       b.addEventListener("click", () => setTimeout(() => {
         // SmallBall marks the button it handled as pressed. If it didn't handle this one (a row it built later),
         // pass the click on to a twin in another row; then keep every row's pressed look the same.
-        if (b.getAttribute("aria-pressed") !== "true" && !b.dataset.sbwsFwd) {
+        if (!LV() && b.getAttribute("aria-pressed") !== "true" && !b.dataset.sbwsFwd) {
           const twin = [...document.querySelectorAll('[data-speed="' + v + '"]')].find((x) => x !== b && !x.dataset.sbwsFwd);
           if (twin) { b.dataset.sbwsFwd = "1"; twin.click(); setTimeout(() => { delete b.dataset.sbwsFwd; }, 50); }
         }
@@ -206,6 +200,168 @@
   // SmallBall's own scripts (lower down the page) run and wire them.
   const mo = new MutationObserver(scan);
   mo.observe(document, { childList: true, subtree: true });   // at document_start there may be no <html> yet
+
+  // ⏩ Live speeds (Slip, Dec 19: "bringing back speed options for watching games without it causing each game to think
+  // it's a replay. Folks miss the speed."). A live game keeps SmallBall's live view (LIVE badge, live crowd, body
+  // data-live="1", so the kit, the Community Channel and SBSN all still see a live game). SmallBall ignores its speed
+  // buttons in that view, so the kit plays the speed itself: each frame it reads how far SmallBall's own 1× clock moved
+  // and plays the game's own steps (window.smallball.step(16), the same 16 ms steps SmallBall's 2× and 4× use) that
+  // many times more. Nothing is skipped and the game plays out exactly the same. Behind live (⏮ From the start,
+  // 📍 your spot, a Community Channel link) it speeds you up until you reach the live moment, then drops to 1× and stays
+  // live. It never runs past the live point, unless Grown-Up Time is on (below).
+  const LV = () => !!(document.body && document.body.dataset.live === "1");
+  const STEP = 16;
+  let KS = 1, lastClk = -1, carry = 0, BUSY = false;
+  const say = (txt, ms) => {
+    const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
+    let n = ctl.querySelector(":scope > .sbws-say");
+    if (!n) { n = document.createElement("div"); n.className = "sc-grp sbws-say"; ctl.prepend(n); }
+    n.textContent = txt; clearTimeout(n._t); n._t = setTimeout(() => n.remove(), ms || 4000);
+  };
+  const setKS = (v) => {
+    KS = v; carry = 0;
+    for (const b of document.querySelectorAll("#stage-ctl .sbws-gu [data-sbwsh]")) b.setAttribute("aria-pressed", String(Number(b.dataset.sbwsh) === v));
+    if (v <= 8) setTimeout(() => sync(String(v)), 0); else setTimeout(() => sync(""), 0);
+  };
+  // Clicking a speed button on a live game: the kit's speed (SmallBall's own click handler does nothing there).
+  // On a replay SmallBall handles its speeds itself, and the kit's own stepping stops.
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest("[data-speed]"); if (!b) return;
+    const v = Number(b.dataset.speed) || 1;
+    if (!LV()) { if (KS > 1) setKS(1); return; }
+    const sm = window.smallball, lv = liveNow();
+    if (v > 1 && !grown() && (lv == null || (Number(sm && sm.clock) || 0) >= lv - 4000)) { setKS(1); say("🔴 You're at the live moment"); return; }
+    setKS(v);
+  }, true);
+  // SmallBall hides the speed row on a live game; show it again (wspeed on).
+  const lvCss = () => {   // added once the page has a <head> (at document_start it may not)
+    if (document.getElementById("sbws-lv-css") || !document.head) return;
+    const st = document.createElement("style"); st.id = "sbws-lv-css";
+    st.textContent = 'body[data-mode="watch"][data-live="1"] #sc-speed{display:flex!important}' +
+      "#stage-ctl .sbws-say{color:#fff;font:600 10px/1 var(--f-body,sans-serif);padding:5px 9px;white-space:nowrap;align-self:center;background:rgba(200,16,46,.85)}" +
+      "#stage-ctl .sbws-gu{align-items:center}#stage-ctl .sbws-gu .sbws-gl{color:#ffd166;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap}#stage-ctl .sbws-gu button{white-space:nowrap}";
+    document.head.appendChild(st);
+  };
+  const frame = () => {
+    requestAnimationFrame(frame);
+    try {
+      lvCss();
+      const sm = window.smallball;
+      if (!sm || sm.mode !== "watch") { lastClk = -1; return; }
+      const clk = Number(sm.clock) || 0;
+      if (KS <= 1 || BUSY || sm.gameOver || typeof sm.step !== "function") { lastClk = clk; return; }
+      if (!LV() && !grown()) { setKS(1); lastClk = clk; return; }
+      const d = lastClk < 0 ? 0 : clk - lastClk;   // how far SmallBall's own clock moved since last frame (0 = paused)
+      if (d > 0 && d < 1000) {
+        let cap = Infinity;
+        if (!grown()) { const lv = liveNow(); cap = lv == null ? clk : lv - 3000; }
+        carry += d * (KS - 1);
+        let n = Math.min(Math.floor(carry / STEP), 3000); carry -= n * STEP;
+        while (n-- > 0 && !sm.gameOver && (Number(sm.clock) || 0) < cap) sm.step(STEP);
+        if (cap !== Infinity && (Number(sm.clock) || 0) >= cap) { setKS(1); say("🔴 Caught up: you're at the live moment", 5000); }
+      }
+      lastClk = Number(sm.clock) || 0;
+    } catch (_) {}
+  };
+  requestAnimationFrame(frame);
+
+  // 🌙 Grown-Up Time (Slip, Dec 19: "a somewhat hidden parent/adult time view that would offer hyper speed, inning by
+  // inning speed and an option that will immediately spoil games in a nice presentable way. Toggling it should list those
+  // club kitters on a flagged betting list and then also give them a warning to not use this to bet dingers or Big Dog
+  // Dugan will suffocate you with corn dogs"). Hidden: press 1× five times fast (or Alt/Option + click 1×) on the game
+  // player. It asks first, with the warning. On: a 🌙 group on SmallBall's control bar under the field: 16× 32× 64×,
+  // ⏭ Half (to the end of this half-inning), ⏭ Inning, 🏁 Spoil it (plays to the final at once and shows a box score
+  // card), ✕ (off). It can run past the live point. localStorage sbx-grown {on, at}; the kit (kit.js grownSync) sends
+  // each on/off to the bot's /grownup list (owner name + club IDs) for Slip's Bookie page (smallball.club/bookie/).
+  const GKEY = "sbx-grown", HYPER = [16, 32, 64];
+  function grown() { try { const o = JSON.parse(lsGet(GKEY) || "null"); return !!(o && o.on); } catch (_) { return false; } }
+  const grownSet = (on) => { try { localStorage.setItem(GKEY, JSON.stringify({ on: !!on, at: Date.now() })); } catch (_) {} };
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const half = (sm) => (sm.inning - 1) * 2 + (sm.top ? 0 : 1);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const tn = (sm, i) => { try { return sm.teamName(i); } catch (_) { return i ? "Home" : "Away"; } };
+  // Play the game's own steps until done() says stop, in small slices so the page never freezes.
+  const runTo = (done, after) => {
+    const sm = window.smallball; if (!sm || BUSY || typeof sm.step !== "function") return;
+    BUSY = true; setKS(1); let guard = 0;
+    const slice = () => {
+      const t = performance.now();
+      try { while (!sm.gameOver && !done(sm) && performance.now() - t < 25 && guard < 600000) { sm.step(STEP); guard++; } } catch (_) { guard = 1e9; }
+      if (!sm.gameOver && !done(sm) && guard < 600000) { setTimeout(slice, 0); return; }
+      BUSY = false; lastClk = Number(sm.clock) || 0; try { after && after(sm); } catch (_) {}
+    };
+    slice();
+  };
+  const modal = (html) => {
+    const old = document.getElementById("sbws-modal"); if (old) old.remove();
+    const ov = document.createElement("div"); ov.id = "sbws-modal";
+    ov.innerHTML = '<style>#sbws-modal{position:fixed;inset:0;z-index:2147483600;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;font:500 14px/1.45 system-ui,sans-serif}' +
+      "#sbws-modal .sbws-box{background:#0e1b33;color:#f4ebd9;border:2px solid #ffd166;border-radius:16px;padding:18px 20px;max-width:440px;width:calc(100% - 32px);box-shadow:0 18px 50px rgba(0,0,0,.6)}" +
+      "#sbws-modal h3{margin:0 0 8px;font:700 21px/1.15 system-ui,sans-serif;color:#ffd166}#sbws-modal p{margin:0 0 9px}#sbws-modal .sbws-dog{background:#3a1a08;border:1px solid #f59e0b;border-radius:10px;padding:9px 11px;color:#ffe2b0}" +
+      "#sbws-modal .sbws-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#sbws-modal button{font:600 14px system-ui,sans-serif;border-radius:999px;padding:8px 15px;cursor:pointer;border:1px solid #2a3d66;background:transparent;color:#f4ebd9}" +
+      "#sbws-modal button.sbws-go{background:#ffd166;color:#1b1300;border-color:#ffd166}#sbws-modal table{border-collapse:collapse;width:100%;margin:6px 0 10px;font:600 13px/1.2 ui-monospace,Menlo,monospace}" +
+      "#sbws-modal th,#sbws-modal td{padding:4px 5px;text-align:center;border-bottom:1px solid #2a3d66}#sbws-modal td.sbws-tm{text-align:left;font-family:system-ui,sans-serif;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      "#sbws-modal td.sbws-r{color:#ffd166;font-size:15px}#sbws-modal tr.sbws-w td.sbws-tm{color:#4ade80}#sbws-modal .sbws-tag{font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;color:#9fb0d0}</style>" +
+      '<div class="sbws-box" role="dialog" aria-modal="true">' + html + "</div>";
+    ov.addEventListener("click", (e) => { if (e.target === ov || (e.target.closest && e.target.closest("[data-sbws-x]"))) ov.remove(); });
+    document.body.appendChild(ov);
+    return ov;
+  };
+  const ask = () => {
+    const ov = modal('<div class="sbws-tag">CLUB KIT · HIDDEN</div><h3>🌙 Grown-Up Time</h3>' +
+      "<p>For when the kids are in bed: <b>16× 32× 64×</b> hyper speed, <b>⏭ inning by inning</b>, and <b>🏁 Spoil it</b>, the final score and box line right now. It runs <b>ahead of the live game</b>.</p>" +
+      "<p>⚑ Turning it on puts you on the Bookie's <b>flagged betting list</b> (your owner name and club IDs go to Slip).</p>" +
+      '<p class="sbws-dog">🌭 <b>Do not use this to bet Dingers.</b> If you do, Big Dog Dugan will suffocate you with corn dogs. Hot dogs\u2019 biggest rival. He\u2019d never desecrate a hawt dog.</p>' +
+      '<div class="sbws-btns"><button type="button" class="sbws-go" data-sbws-on>🌽 I promise. Turn it on</button><button type="button" data-sbws-x>Never mind</button></div>');
+    ov.querySelector("[data-sbws-on]").addEventListener("click", () => { grownSet(true); ov.remove(); paintGU(); say("🌙 Grown-Up Time on · you're on the flagged list", 5000); });
+  };
+  const spoilCard = (sm) => {
+    const L = sm.lineScore || [[], []], n = Math.max(9, (L[0] || []).length, (L[1] || []).length), R = sm.score || [0, 0];
+    const H = [0, 1].map((i) => { try { return sm.hitsFor(i); } catch (_) { return null; } });
+    const win = R[0] === R[1] ? -1 : R[0] > R[1] ? 0 : 1;
+    let tb = "<tr><th></th>" + Array.from({ length: n }, (_, i) => "<th>" + (i + 1) + "</th>").join("") + "<th>R</th>" + (H[0] != null ? "<th>H</th>" : "") + "</tr>";
+    for (const i of [0, 1]) tb += '<tr class="' + (win === i ? "sbws-w" : "") + '"><td class="sbws-tm">' + esc(tn(sm, i)) + "</td>" + Array.from({ length: n }, (_, k) => "<td>" + ((L[i] || [])[k] != null ? L[i][k] : i === 1 && win === 1 && k >= (L[1] || []).length ? "x" : "") + "</td>").join("") + '<td class="sbws-r">' + esc(R[i]) + "</td>" + (H[i] != null ? "<td>" + esc(H[i]) + "</td>" : "") + "</tr>";
+    const xi = n > 9 ? " in " + n + " innings" : "";
+    const head = win < 0 ? "All square" + xi : esc(tn(sm, win)) + " win " + esc(Math.max(R[0], R[1])) + "–" + esc(Math.min(R[0], R[1])) + xi;
+    const ov = modal('<div class="sbws-tag">🏁 FINAL · SPOILED EARLY · 🌙 GROWN-UP TIME</div><h3>' + head + "</h3><table>" + tb + "</table>" +
+      (liveAt ? '<p style="font-size:12.5px;color:#9fb0d0">The live game hasn\u2019t got here yet. Keep it out of chat.</p>' : "") +
+      '<div class="sbws-btns"><button type="button" class="sbws-go" data-sbws-x>👀 Show me the field</button>' + (liveAt ? '<button type="button" data-sbws-live>🔴 Back to live</button>' : "") + '<button type="button" data-sbws-start>⏮ Start over</button></div>');
+    const lb = ov.querySelector("[data-sbws-live]"); if (lb) lb.addEventListener("click", goLive);
+    ov.querySelector("[data-sbws-start]").addEventListener("click", () => { spotSet(null); location.assign("/training?watch=" + GID + "&at=1"); });
+  };
+  const halfName = (sm, h) => (h % 2 ? "Bottom " : "Top ") + ord(Math.floor(h / 2) + 1);
+  const jump = (to) => {
+    const sm = window.smallball; if (!sm || sm.mode !== "watch" || sm.gameOver) return;
+    const h0 = half(sm), target = to === "inn" ? (Math.floor(h0 / 2) + 1) * 2 : h0 + 1;
+    runTo((g) => half(g) >= target, (g) => { if (g.gameOver) spoilCard(g); else say("⏭ " + halfName(g, half(g)) + " · " + tn(g, 0) + " " + (g.score || [])[0] + ", " + tn(g, 1) + " " + (g.score || [])[1], 6000); });
+  };
+  const paintGU = () => {
+    const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
+    let grp = ctl.querySelector(":scope > .sbws-gu");
+    if (!grown()) { if (grp) grp.remove(); if (KS > 8) setKS(1); return; }
+    if (grp) return;
+    grp = document.createElement("div"); grp.className = "sc-grp sbws-gu"; grp.title = "🌙 Grown-Up Time (Club Kit). No Dinger bets, or Big Dog Dugan brings the corn dogs.";
+    const lab = document.createElement("span"); lab.className = "sbws-gl"; lab.textContent = "🌙"; grp.append(lab);
+    const btn = (txt, title, fn, h) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = title; if (h) { b.dataset.sbwsh = String(h); b.setAttribute("aria-pressed", "false"); } b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); grp.append(b); };
+    for (const h of HYPER) btn(h + "×", "Grown-Up Time: " + h + "× (runs past live)", () => {
+      if (KS === h) { setKS(1); return; }
+      if (!LV()) { const one = [...document.querySelectorAll('#stage-ctl [data-speed="1"], #speeds [data-speed="1"]')][0]; if (one) one.click(); }   // SmallBall back to 1×, the kit plays the rest
+      setKS(h);
+    }, h);
+    btn("⏭ Half", "Grown-Up Time: skip to the end of this half-inning", () => jump("half"));
+    btn("⏭ Inning", "Grown-Up Time: skip to the end of this inning", () => jump("inn"));
+    btn("🏁 Spoil it", "Grown-Up Time: the final score, right now", () => runTo(() => false, spoilCard));
+    btn("✕", "Turn Grown-Up Time off", () => { grownSet(false); setKS(1); paintGU(); say("🌙 Grown-Up Time off"); });
+    ctl.prepend(grp);
+  };
+  // The hidden way in: 1× five times within 4 s, or Alt/Option + click on 1×.
+  let ones = [];
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest('[data-speed="1"]'); if (!b || !e.isTrusted) return;
+    const now = Date.now(); ones = ones.filter((t) => now - t < 4000).concat(now);
+    if ((e.altKey || ones.length >= 5) && !grown()) { ones = []; ask(); }
+  }, true);
+  setInterval(() => { try { paintGU(); } catch (_) {} }, 1500);
   window.addEventListener("load", () => { scan(); setTimeout(() => mo.disconnect(), 15000); });
   scan();
 })();

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.272.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.272.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.272.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.272.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.273.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.273.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.273.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.273.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.273.0: ⏩ live speeds are back)
+- ⏩ **Speeds are back on live games** (Club Kit 1.273.0, computers, Slip: “Folks miss the speed”): 2×, 3×, 4×, 5× and 8× work on a live game again, and the game **stays LIVE** (SmallBall's live badge and crowd, the LIVE tag on the Community Channel and SBSN) instead of turning into a replay. Open a live game from the start (⏮ From the start) or from 📍 your spot and it speeds you up until you reach the live moment, then drops back to 1× and stays live. At the live moment the speeds do nothing (there's nothing to skip yet).
 
 ## December 19, 2026 (Club Kit 1.272.0: 📶 star levels test)
 - 📶 **Star levels (test)** (Club Kit 1.272.0, Slip’s ask): a new switch in ⚙ → 🖼️ Logos & badges splits each star rating into three levels. A 7★ club is **7−** with 61–63 stars (low), **7** with 64–67 (middle) and **7+** with 68–70 (high); every other rating works the same way. With it on, the level shows on your club cards, the 📋 Master Team List, a 📶 chip beside the stars on any club’s page, and the League center star lists. Off to start while we try it out.
