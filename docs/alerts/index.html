@@ -200,7 +200,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   </div>
   <div class="card" id="c-tp"><h2>🔋 TP alerts</h2>
     <p class="muted" style="margin:0 0 6px">An alert when a club's team TP fills up to your mark, so you know it's time to train. Checked every 30 minutes. Pick which clubs in the 🔋 column of the table below.</p>
-    <label for="s-tp">Alert me when team TP reaches</label><select id="s-tp"><option value="0">Off</option><option value="50">50% full</option><option value="60">60% full (bench full, default)</option><option value="75">75% full</option><option value="90">90% full</option><option value="100">100% (full)</option></select>
+    <label for="s-tp">Alert me when team TP reaches</label><select id="s-tp"><option value="0">Off</option><option value="50">50% full</option><option value="60">60% full (bench full)</option><option value="75">75% full</option><option value="90">90% full</option><option value="100">100% (full)</option></select>
     <div id="tp-seen" class="muted" style="font-size:14px;margin-top:8px"></div>
     <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
   </div>
@@ -348,7 +348,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
