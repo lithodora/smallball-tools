@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.252.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.252.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.252.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.252.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.253.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.253.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.253.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.253.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.253.0: 💬 friendlier chat page, @ tags, 🔔 Mentions)
 - 💬 **A friendlier chat page** (Club Kit 1.253.0): the chat sits inside the page like the kit's other pages (not over the whole window), with faces, messages grouped by person, day lines and a side panel (SBSN, drops up for grabs, Messages, who's here today). 🏷️ **Tag people** with @: pick a name as you type; a message that tags you lights up, and a new 🔔 Mentions tab lists every message that tags you.
 
 ## December 19, 2026 (Club Kit 1.252.0: 💬 full-screen chat with tabs)
