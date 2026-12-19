@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📧 **One place to turn emails on or off** (SB Alerts + Tournament Central 4.20): a new 📧 Emails card near the top of your SB Alerts settings shows whether emails are on, has one big button to turn them all off (or back on), and holds the table of which alerts come by email or phone. Every alert email's footer now says 📧 Turn emails on or off and opens that card.
 - 📲 **Challenged and box-score emails now point to SB Alerts** (Tournament Central 4.19): each one ends with a tip that the SB Alerts app shows the same games live and every box score for free, with phone alerts instead of email. Email still works for anyone who wants it.
 
 ## December 18, 2026 (Club Kit 1.250.1: 🌐 SmallBall.club menu highlights)

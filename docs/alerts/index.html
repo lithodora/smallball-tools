@@ -184,15 +184,19 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
     <p class="muted" style="margin:0 0 6px">Every SBTC tournament taking sign-ups: tap to sign up or withdraw. Slow Pitch runs once a SmallBall season (sign-ups close 9 AM ET the morning after the new season starts); tick 🔁 to be signed up every season.</p>
     <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
+  <div class="card" id="c-mail"><h2>📧 Emails: on or off</h2>
+    <p id="mail-state" style="margin:0 0 8px;font-weight:700"></p>
+    <div class="row"><button class="go big" id="b-mailall" data-busy="Saving…">📧 Turn off all emails</button></div>
+    <label style="margin-top:16px">How you get each alert</label>
+    <table class="way" id="way"></table>
+    <p class="muted" style="margin:6px 0 0">This is the one place for SmallBall.club alert emails. Untick 📧 to stop that kind of email; tick 📲 to get it on your phone instead. Each alert still needs its own switch on further down (and its clubs ticked), and the 📧 column in 📋 Your clubs stops emails about one club. Every email has a link back here.</p>
+    <span class="ok" id="ok-way"></span><div class="err" id="e-way"></div>
+  </div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
     <div class="row"><button class="go big" id="b-push" data-busy="Turning on…">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden data-busy="Sending…">🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
     <span class="ok" id="ok-ph"></span><div class="err" id="e-ph"></div>
     <label class="tog" id="r-safari" hidden><input type="checkbox" id="t-safari" checked> 🧭 Open SmallBall in <b>Safari</b> (where the Club Kit runs), even if Chrome is your default browser</label>
-    <label style="margin-top:16px">How you get each alert</label>
-    <table class="way" id="way"></table>
-    <p class="muted" style="margin:6px 0 0">Each alert still needs its own switch on below (and its clubs ticked). Untick 📧 to stop that email and keep only the phone alert.</p>
-    <span class="ok" id="ok-way"></span><div class="err" id="e-way"></div>
   </div>
   <div class="card" id="c-tp"><h2>🔋 TP alerts</h2>
     <p class="muted" style="margin:0 0 6px">An alert when a club's team TP fills up to your mark, so you know it's time to train. Checked every 30 minutes. Pick which clubs in the 🔋 column of the table below.</p>
@@ -1023,8 +1027,18 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       if (k[0] === 'e') ME.noMail = b.checked ? ME.noMail.replace(ch, '') : ME.noMail + ch; else ME.push = b.checked ? (ME.push.indexOf(ch) < 0 ? ME.push + ch : ME.push) : ME.push.replace(ch, '');
       if (k[0] === 'p' && b.checked && !ME.devices) $('ok-way').textContent = '';
       saveDeck('✓ Saved', 'way');
-      if (k[0] === 'p' && b.checked && !ME.devices) setTimeout(function () { $('e-way').textContent = 'Turn on alerts on this phone (button above) so phone alerts have somewhere to go.'; }, 900);
+      if (k[0] === 'p' && b.checked && !ME.devices) setTimeout(function () { $('e-way').textContent = 'Turn on alerts on this phone (📲 Phone alerts, just below) so phone alerts have somewhere to go.'; }, 900);
     }; });
+    mailState();
+  }
+  // 📧 Slip, Dec 19: "Make sure its obvious how to turn emails on and off in one central place": one card, one big switch.
+  function mailState() {
+    var all = WAYS.map(function (w) { return w[0]; }).join(''), on = WAYS.filter(function (w) { return ME.noMail.indexOf(w[0]) < 0; }), paused = $('t-on') && !$('t-on').checked;
+    $('mail-state').innerHTML = paused ? '⏸ Everything is paused (email and phone). Tick ⏯ All alerts on in 📋 Your clubs to start again.'
+      : !on.length ? '📧 Emails are <span style="color:var(--red,#f87171)">OFF</span>. Phone alerts and this app carry on.'
+      : '📧 Emails are <span style="color:#22c55e">ON</span> for ' + (on.length === WAYS.length ? 'every kind of alert you switch on below.' : on.length + ' of ' + WAYS.length + ' kinds (ticked in the 📧 column).');
+    $('b-mailall').textContent = on.length ? '📧 Turn off all emails' : '📧 Turn emails back on';
+    $('b-mailall').onclick = function () { ME.noMail = on.length ? all : ''; wayPaint(); saveDeck(on.length ? '✓ All emails off. Phone alerts and this app carry on.' : '✓ Emails back on.', 'way'); };
   }
   function tpSeen(S) {
     var none = Object.keys(S).filter(function (k) { return S[k] === 'none'; }), read = Object.keys(S).filter(function (k) { return typeof S[k] === 'number'; });
@@ -1116,7 +1130,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
   if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
   if (h.hillon && me && me.e && me.k) try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { }   // ⛰️ the Hill invite's one-tap button
-  if (me && me.e && me.k) api(h.hillon ? { do: 'hillon', email: me.e, k: me.k, club: h.hillon } : { do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (o.hillOn) { $('ok-hill').textContent = '✓ Hill Round-Up is on. Your first one comes with your next morning or midday edition.'; try { $('c-hill').scrollIntoView({ block: 'center' }); } catch (x) { } } if (h.unsub) $('ok-me').textContent = '✓ Emails turned off. Phone alerts and this app carry on; turn emails back on under 📲 How you get each alert.'; } else if (!ME || !ME.e) show('new'); });
+  if (me && me.e && me.k) api(h.hillon ? { do: 'hillon', email: me.e, k: me.k, club: h.hillon } : { do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (o.hillOn) { $('ok-hill').textContent = '✓ Hill Round-Up is on. Your first one comes with your next morning or midday edition.'; try { $('c-hill').scrollIntoView({ block: 'center' }); } catch (x) { } } if (h.unsub) $('ok-way').textContent = '✓ All emails turned off. Phone alerts and this app carry on; the button above turns emails back on.'; if (h.unsub || h.go === 'mail') { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } setTimeout(function () { try { $('c-mail').scrollIntoView({ block: 'start' }); } catch (x) { } }, 300); } } else if (!ME || !ME.e) show('new'); });
 })();
 </script>
 </body></html>
