@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.271.0";   // filled in by the build
+  const KIT_VERSION = "1.272.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -87,6 +87,7 @@
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
+    ["slvl", "📶 Star levels (test): every club's stars split into three, 7− low · 7 middle · 7+ high (61–63 · 64–67 · 68–70 stars for 7★), on club cards, the Master Team List, club pages and star lists (off to start)"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
     ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
@@ -128,8 +129,8 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
+  const MOBILE_KEEP = ["tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "slvl", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["slvl", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wlive", "wspot", "teamtabs", "seasontabs", "wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -1062,6 +1063,7 @@
       a.sbx-srank.nr { background: rgba(127,127,127,.12); color: inherit; opacity: .7; border-color: rgba(127,127,127,.4); }
       a.sbx-srank:hover { filter: brightness(1.2); opacity: 1; }
       .teamhead .facts .fact a.sbx-srank { margin-left: 0; font-size: 13px; }
+      .sbx-slvl { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font: 800 13px system-ui, sans-serif; white-space: nowrap; color: var(--tc, #f5b301); background: color-mix(in srgb, var(--tc, #f5b301) 15%, transparent); border: 1px solid color-mix(in srgb, var(--tc, #f5b301) 45%, transparent); }
       #s-starlist tr.sbx-starme td { background: rgba(245,179,1,.2) !important; }
       #s-starlist tr.sbx-starme { outline: 2px solid #f5b301; outline-offset: -2px; }
       h2 .sbx-seg { display: inline-flex; margin-left: 10px; vertical-align: middle; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; overflow: hidden; }
@@ -3504,7 +3506,7 @@
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
-    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
+    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "slvl", "srank", "honor", "peaks"]],
     ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["wnpop", "clipnudge", "tnpromo", "cfbpop", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -3740,6 +3742,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.272.0", d: "Dec 19", k: "small", items: ["📶 <b>Star levels (test):</b> a new switch in ⚙ → 🖼️ Logos & badges splits each star rating in three: 7− (61–63 stars), 7 (64–67) and 7+ (68–70). Turn it on to see the level on your club cards, the Master Team List, any club's page and the star lists. Off to start."] },
     { v: "1.271.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: a hidden test mode for trying new phone trainer ideas before they come to everyone. Nothing changes for you."] },
     { v: "1.270.1", d: "Dec 19", items: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."],
       mob: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."] },
@@ -9565,8 +9568,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const st = +k.slice(4), L = lgStars(st);
     if (L) { const N = L.length, mine = ownIds();
       const pick = sc === "mine" && has(L) ? nearMine(L, (r) => r.team_id, 3).slice(0, 14) : L.slice(0, 10).map((r, j) => [r, j]);
-      return hd(sc === "mine" && has(L) ? `⭐ ${st}★ list · your clubs of ${N}` : `⭐ ${st}★ list · top 10 of ${N}`) + (N ? `<table class="lg-t">${pick.map(([r, j]) => `<tr class="${mine.has(String(r.team_id)) ? "me" : ""}"><td class="lg-r">${j + 1}</td><td>${teamA(r.team_id, r.name)}${r.owner_nick ? `<span class="lg-o">${esc(r.owner_nick)}</span>` : ""}</td><td class="lg-s" style="color:${tierColor(st)}">${r.stars}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td></tr>`).join("")}</table><div class="muted lg-f">Ranked by stars, like SmallBall's ${st}★ list (${(st - 1) * 10 + 1}–${st * 10} stars).</div>` : '<div class="muted">No clubs here yet.</div>'); }
-    return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${((r.stars || 0) / 10).toFixed(1)}★</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
+      return hd(sc === "mine" && has(L) ? `⭐ ${st}★ list · your clubs of ${N}` : `⭐ ${st}★ list · top 10 of ${N}`) + (N ? `<table class="lg-t">${pick.map(([r, j]) => `<tr class="${mine.has(String(r.team_id)) ? "me" : ""}"><td class="lg-r">${j + 1}</td><td>${teamA(r.team_id, r.name)}${r.owner_nick ? `<span class="lg-o">${esc(r.owner_nick)}</span>` : ""}</td><td class="lg-s" style="color:${tierColor(st)}">${r.stars}${on("slvl") && starLvl(r.stars) ? ` <small>${starLvl(r.stars).txt}</small>` : ""}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td></tr>`).join("")}</table><div class="muted lg-f">Ranked by stars, like SmallBall's ${st}★ list (${(st - 1) * 10 + 1}–${st * 10} stars).</div>` : '<div class="muted">No clubs here yet.</div>'); }
+    return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${on("slvl") && starLvl(r.stars) ? starLvl(r.stars).txt : ((r.stars || 0) / 10).toFixed(1)}★</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
   }
   // ⛰️ The Hold the Hill ladder, always on hand (◀ ▶ flips to the 🌱 Farm Hill). ⚔️ = in a challenge right now.
   function hillHtml() {
@@ -9703,7 +9706,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const last = (g || []).slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at))).slice(0, 10);
     let streak = ""; if (last.length) { const r0 = res(last[0]); let n = 0; for (const x of last) { if (res(x) !== r0) break; n++; } streak = (r0 === "w" ? "🔥 W" : r0 === "l" ? "🧊 L" : "T") + n; }
     const l10 = last.map((x) => `<i class="${res(x)}">${res(x).toUpperCase()}</i>`).join(""), lw = last.filter((x) => res(x) === "w").length;
-    return `<div class="clr" style="--tier:${tierColor(tier)}"><div class="cln">${teamA(id, name)}<span class="cls" style="color:${tierColor(tier)}">${p.stars != null ? (p.stars / 10).toFixed(1) + "★" : ""}</span><span class="clw">${rec.wins || 0}–${rec.losses || 0}</span></div>` +
+    return `<div class="clr" style="--tier:${tierColor(tier)}"><div class="cln">${teamA(id, name)}<span class="cls" style="color:${tierColor(tier)}">${p.stars != null ? (on("slvl") && starLvl(p.stars) ? starLvl(p.stars).txt : (p.stars / 10).toFixed(1)) + "★" : ""}</span><span class="clw">${rec.wins || 0}–${rec.losses || 0}</span></div>` +
       (last.length ? `<div class="cll"><span class="l10">${l10}</span><span class="clw">${lw}–${last.length - lw} last ${last.length}${streak ? " · " + streak : ""}</span></div>` : "") +
       `<div class="clc">${chips.join("")}</div></div>`;
   }
@@ -11388,7 +11391,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tc = tierColor(rating);
     const html = `<div class="card on" data-club="${team}" title="Open ${esc(name)}" style="--tier:${tc}">
       <h3><span class="nm">${logoImg(team, "sbx-logo-card")}${esc(name)}</span><span class="id">${team}</span></h3>
-      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}"><span class="srow">${starRow}</span><span class="num">${rating}<small>★</small></span>${avg ? `<span class="avg">avg ${avg}</span>` : ""}${on("srank") ? starChip(team, rating) : ""}</div>
+      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}"><span class="srow">${starRow}</span><span class="num"${on("slvl") && starLvl(prof.stars) ? ` title="${esc(starLvl(prof.stars).tip)}"` : ""}>${rating}${starSign(prof.stars, rating)}<small>★</small></span>${avg ? `<span class="avg">avg ${avg}</span>` : ""}${on("srank") ? starChip(team, rating) : ""}</div>
       ${on("tier") ? tierTxt : ""}${pitchWarn(prof)}
       <div class="sub lite">home ${esc(PARKS[prof.home_park_id] || "—")}</div>
       ${badge}${passiveChip(prof, team)}
@@ -11687,6 +11690,33 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         .finally(() => { STARL.busy = false; try { fillStarRanks(); } catch (_) {} });
     }
     return STARL.map;
+  }
+  // 📶 Star levels (test, Slip Dec 19): each star tier split in three by the club's stars (1–100).
+  // 7★ = 61–70 stars: 61–63 = 7− (low), 64–67 = 7 (middle), 68–70 = 7+ (high). SLVL_MID is the middle sign.
+  const SLVL_MID = "";
+  function starLvl(stars) {
+    if (stars == null || stars === "" || isNaN(+stars)) return null;
+    const s = Math.max(1, Math.round(+stars)), t = Math.max(1, Math.ceil(s / 10)), r = s - (t - 1) * 10;
+    const sign = r <= 3 ? "−" : r >= 8 ? "+" : SLVL_MID, word = r <= 3 ? "low" : r >= 8 ? "high" : "middle";
+    return { t, sign, word, txt: t + sign, tip: t + sign + "★ = " + word + " " + t + "★ (" + s + " stars; " + t + "★ covers " + ((t - 1) * 10 + 1) + "–" + t * 10 + ": " + ((t - 1) * 10 + 1) + "–" + ((t - 1) * 10 + 3) + " low, " + ((t - 1) * 10 + 4) + "–" + ((t - 1) * 10 + 7) + " middle, " + ((t - 1) * 10 + 8) + "–" + t * 10 + " high)" };
+  }
+  // The sign to put after a tier number, only when the stars agree with that tier (SmallBall's star10 can lag).
+  function starSign(stars, tier) { if (!on("slvl")) return ""; const L = starLvl(stars); return L && (!tier || L.t === +tier) ? L.sign : ""; }
+  // On any club's page: a 📶 level chip beside SmallBall's stars.
+  function mountStarLvl() {
+    const m = location.hash.match(/^#\/team\/(\d+)/);
+    const facts = document.querySelector("main .teamhead .facts");
+    const old = document.querySelector("main .teamhead .facts .sbx-slvlf");
+    if (!on("slvl") || !m || !facts) { old?.remove(); return; }
+    if (old && old.dataset.team === m[1]) return;
+    old?.remove();
+    const team = m[1], c = PROF[team];
+    if (!c || !c.data) { if (!mountStarLvl.busy) { mountStarLvl.busy = 1; profileOf(team, 600000).catch(() => {}).finally(() => { mountStarLvl.busy = 0; try { mountStarLvl(); } catch (_) {} }); } return; }
+    const L = starLvl(c.data.stars); if (!L) return;
+    const f = document.createElement("span"); f.className = "fact sbx-slvlf"; f.dataset.team = team;
+    f.innerHTML = '<span class="sbx-slvl" style="--tc:' + tierColor(L.t) + '" title="' + esc(L.tip) + '">📶 ' + esc(L.txt) + "★</span>";
+    const st = facts.querySelector(".fact .stars"), after = st ? st.closest(".fact") : null;
+    if (after && after.parentNode === facts) after.after(f); else facts.appendChild(f);
   }
   function starTxt(team, tier) {
     const m = starRanks(), x = m && m[team];
@@ -19460,7 +19490,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
     h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
-      '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+      '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + starSign(r.avg != null ? r.avg * 10 : null, r.st) + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
       '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
       '<td class="ac-tr" data-l="Train">' + train(r) + "</td>" +
       '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
@@ -20617,7 +20647,7 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
       h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "<th></th></tr></thead><tbody>";   // the empty last column takes the Master Team List's last-column rules (narrow; hidden sort pill on phones)
       h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
         '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td>' +
-        '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+        '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + starSign(r.avg != null ? r.avg * 10 : null, r.st) + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
         '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + '</div></td><td class="ac-tr my-trc" data-l="Train">' + note(r) + "</td>" +
         '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
         '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + '</span></td><td class="my-end"></td></tr>').join("");
@@ -22555,6 +22585,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
+      safe(mountStarLvl);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
