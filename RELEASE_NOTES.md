@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📑 **Season and Games page tabs** (Club Kit 1.247.0): the Season page gets tabs on computers (Overview, BigLeague, ProLeague, Lists, Star Leagues, Ladder), the Games page tabs get the same look as the club page tabs, and both get ☰ All to show the whole page.
 
 ## December 18, 2026 (Club Kit 1.246.0: ⚡ ProLeague games in the Game due bar · Tournament Central 4.15: ☀ ProLeague games in the Round-Up)
 - 🛠 **SB Alerts: Pro League card shows for every club** (Tournament Central 4.14): it checks every club on your alerts list for ProLeague fixtures, so it no longer misses clubs the Active Owners list doesn't know.
