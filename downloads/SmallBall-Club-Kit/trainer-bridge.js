@@ -539,9 +539,10 @@
   // stale while his skills keep leaking. Picked man every 10 s, the rest every 60 s. Also keeps each man's session best.
   const DTL = { team: 0, live: {}, dc: {}, hi: {}, at: {}, busy: false, last: 0 };
   const dtElf = () => lsv("sbx-dt-darkelf", "") === "1";
+  const dtLiveOn = () => lsv("sbx-dt-live", "1") !== "0";   // 🔢 decimals + live re-reads: on for everyone (Slip, Dec 19)
   function dtlReset(team) { DTL.team = team; DTL.live = {}; DTL.dc = {}; DTL.hi = {}; DTL.at = {}; }
   function dtLiveTick() { try {
-    const t = dtNow(); if (!t || !dtElf() || document.hidden || DTL.busy) return;
+    const t = dtNow(); if (!t || !dtLiveOn() || document.hidden || DTL.busy) return;
     if (DTL.team !== t.teamId) dtlReset(t.teamId);
     const now = Date.now(); if (now - DTL.last < 2500) return;
     const act = t.men && t.men[t.active]; let pick = null;
@@ -557,7 +558,7 @@
   setInterval(dtLiveTick, 1000);
   function dtLiveS(t, pid, c) {   // DT's card to one decimal (floored, like DT), or the live read when it is newer
     const dt = DT_SK.map((k) => Math.floor((+c[k] || 0) * 10 + 1e-6) / 10);
-    if (!dtElf() || c.player_id == null) return dt;
+    if (!dtLiveOn() || c.player_id == null) return dt;
     if (DTL.team !== t.teamId) dtlReset(t.teamId);
     const sig = dt.join(","), d = DTL.dc[pid]; if (!d || d.sig !== sig) DTL.dc[pid] = { sig, at: Date.now() };
     const L = DTL.live[pid], s = L && L.at > DTL.dc[pid].at ? L.s : dt;

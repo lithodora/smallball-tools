@@ -82,7 +82,7 @@
   // ---------- scoring ----------
   const S = (p, k) => Number(p[k]) || 0;
   // 🧝 DarkElf Mode (the Deluxe Trainer switch, Slip Dec 19: "fractional skills in the lineup builder as well"): skills to one decimal, floored like SmallBall
-  const ELF = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
+  const ELF = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 Decimals switch (on for everyone since Slip's Dec 19 call)
   const D1 = (v) => (Math.floor((+v || 0) * 10 + 1e-6) / 10).toFixed(1);
   const SV = (p, k, d) => (ELF() ? D1(S(p, k)) : d);
   const glove = (p) => S(p, "catch_skill"), arm = (p) => S(p, "pass_power"), spd = (p) => S(p, "run_speed");

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.1";   // filled in by the build
+  const KIT_VERSION = "1.266.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3619,9 +3619,10 @@
     const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience sfx pack bat mitt organ cheer")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: the 🎺 SFX pack, game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
     const clanS = !q || match("clan hq invite code tag xst") ? clanSec() : "";
     // 🧝 Deluxe Trainer (Dec 19, DarkElf Mode): the DT switches from the trainer's men list, findable here too. Saves as you change it.
-    const dtS = !q || match("darkelf dark elf mode deluxe trainer dt skill chime sound bell gain rest area roomy roomier spread clump tp out of tp autotrain auto train one man 1 by 1") ? '<section id="ss-dt"><h3>🧝 Deluxe Trainer</h3><p>For the Deluxe Trainer. Also in DT itself: the 🧝 button on the kit bar and the switches at the bottom of the ☰ Men list. Saves as you change it.</p>' +
+    const dtS = !q || match("decimal decimals fraction live re-read darkelf dark elf mode deluxe trainer dt skill chime sound bell gain rest area roomy roomier spread clump tp out of tp autotrain auto train one man 1 by 1") ? '<section id="ss-dt"><h3>🧝 Deluxe Trainer</h3><p>For the Deluxe Trainer. Also in DT itself: the 🧝 button on the kit bar and the switches at the bottom of the ☰ Men list. Saves as you change it.</p>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔢 Decimals + live skills</b></label><span class="muted">Skills to one decimal, re-read live so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
@@ -3686,6 +3687,7 @@
     el.querySelectorAll("[data-dtset]").forEach((c) => (c.onchange = () => { const k = c.dataset.dtset; try {
       if (k === "elf") { localStorage.setItem("sbx-dt-darkelf", c.checked ? "1" : "0"); }
       else if (k === "chime") { localStorage.setItem("sbx-dt-chime", c.value); if (c.value === "off") localStorage.setItem("sbx-dt-darkelf", "0"); }
+      else if (k === "dec") localStorage.setItem("sbx-dt-live", c.checked ? "1" : "0");
       else if (k === "roomy") localStorage.setItem("sbx-dt-roomy", c.checked ? "1" : "0");
       else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
     } catch (_) {} paintSettings(); }));
@@ -3736,6 +3738,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.266.2", d: "Dec 19", items: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."],
+      mob: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."] },
     { v: "1.266.1", d: "Dec 19", k: "fix", items: ["🧹 Phones: the slim button row under the Deluxe Trainer now shows each button's state right away (AutoTrain, Sound and Names lit or dimmed) after you tap it."] },
     { v: "1.266.0", d: "Dec 19", items: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."],
       mob: ["📊 <b>Team average per skill:</b> the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board now open with a 📊 Team avg row, with ⚠ on the team’s weakest skill. With 🧝 DarkElf Mode on, the Lineup builder shows skills to one decimal too."] },
@@ -5731,6 +5735,7 @@
     // 🧝 DarkElf Mode / 🔔 Skill chime / 🛋 Roomier rest / 😮‍💨 0 TP → rest (Dec 19): switches the trainer bridge reads from localStorage
     if (t.closest('[data-dtx="elf"]')) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="dec"]')) { try { localStorage.setItem("sbx-dt-live", dtDecOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -5873,9 +5878,9 @@
     return '<button type="button" class="lc' + (sel ? " sel" : "") + (chg ? " chg" : "") + '" data-lk="' + k + '" title="' + esc(p.name) + (f != null ? " · " + posName + " fit " + f + " (" + esc(LB.fitWhy(posName)) + ")" : "") + '">' +
       '<span class="xn">' + (tag ? '<span class="pt">' + tag + "</span> " : "") + (LB ? LB.hot(DLU.team, String(id)) : "") + esc(p.name) + "</span>" +
       '<span class="xs">' + (LB ? esc(LB.statLine(p, posName || (tag === "P" ? "P" : ""))) : "") + (tp ? " · TP " + tp : "") + "</span>" +
-      (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
-      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtElfOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
+      (k[0] === "o" ? '<span class="xm xb">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtDecOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" ? '<span class="xm">' + (posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]]).map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtDecOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") +
+      (k[0] === "p" && !posName ? '<span class="xm">' + [["CON", "contact_odds"], ["SKL", "swing_skill"], ["POW", "swing_power"]].map(([l, f]) => { const v = Math.round(+p[f] || 0); return "<span><i>" + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + (dtDecOn() ? (Math.floor((+p[f] || 0) * 10 + 1e-6) / 10).toFixed(1) : v) + "</b></span>"; }).join("") + "</span>" : "") + (f != null ? '<span class="fit"><i style="width:' + f + "%;background:" + col + '"></i></span>' : "") + "</button>";
   }
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;
@@ -6186,7 +6191,7 @@
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtChime(), dtRoomyOn(), dtSpentOn(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtSpentOn(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -6198,6 +6203,7 @@
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="Skills to one decimal (floored like DT), and the kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔢 Decimals + live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -6245,7 +6251,7 @@
   function kitTeamAvg(rows) { const n = rows.length; if (!n) return null; const a = SKL.map((_, i) => rows.reduce((s, r) => s + (+r[i] || 0), 0) / n);
     let w = 1; for (let i = 2; i < 7; i++) if (a[i] < a[w]) w = i; return { a, w }; }
   const KIT_AVG_TIP = "Team average. ⚠ = the team's weakest skill (Pitching left out: only pitchers train it).";
-  const dtSv = (v) => (dtElfOn() ? Math.floor((+v || 0) + 1e-6) : Math.round(+v || 0));   // 🧝 DarkElf Mode shows skills like DT does (floored)
+  const dtSv = (v) => (dtDecOn() ? Math.floor((+v || 0) + 1e-6) : Math.round(+v || 0));   // 🧝 DarkElf Mode shows skills like DT does (floored)
   // 🧝 💧 a skill now below this session's best (it leaked while he did something else): name it and where to top it up
   function dtLeakLine(K, act) { try {
     if (!act || !dtElfOn() || !Array.isArray(act.lk) || !act.lk.length) return;
@@ -6262,6 +6268,7 @@
   } catch (_) {} }
   const dtElfOn = () => { try { return localStorage.getItem("sbx-dt-darkelf") === "1"; } catch (_) { return false; } };
   const dtChime = () => { let c = "off"; try { c = localStorage.getItem("sbx-dt-chime") || "off"; } catch (_) {} return c === "off" && dtElfOn() ? "pick" : c; };
+  const dtDecOn = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 decimals + live skill re-reads (on for everyone, Slip Dec 19)
   const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
   const dtSpentOn = () => { try { return localStorage.getItem("sbx-dt-0rest") !== "0"; } catch (_) { return true; } };
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
@@ -6416,11 +6423,11 @@
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
       const th = (k, l, ttl) => '<th data-dtbs="' + k + '"' + (DTU.bs === k ? ' class="on"' : "") + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + l + (DTU.bs === k ? (DTU.bd > 0 ? " ▲" : " ▼") : "") + "</th>";
       // 🧝 DarkElf Mode (Dec 19, DarkElf: "skills are fractional now… the fractional gains cannot be measured"): one decimal
-      const dec = dtElfOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
+      const dec = dtDecOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
         (function () { const A = kitTeamAvg(D.men.map((m) => m.s)); if (!A) return ""; return '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '"><th>📊 Team avg</th><td class="wh">' + D.men.length + " men</td>" + A.a.map((v, i) => '<td' + (i === A.w ? ' class="sbx-weak"' : "") + ">" + (i === A.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td>" + Math.round(D.men.reduce((s, m) => s + m.tp, 0) / D.men.length) + "</td><td></td></tr>"; })() +
         men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
-        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec ? " · 🧝 skills to one decimal" : "") + "</div>";
+        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec ? " · 🔢 skills to one decimal" : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
     el.innerHTML = tabs + body;
