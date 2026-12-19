@@ -10,7 +10,8 @@
   // Play (Leagues | Tournaments | Hill extras, Slip's column order) · Watch · Stats · Community · Club Kit (red).
   // My SmallBall lives on play.smallball.com (the Club Kit), never in this header. `cols: true` = one column per group
   // on computers (one list on phones).
-  var TOP = [['play/', 'Play'], ['live/', 'Watch'], ['stats/', 'Stats'], ['forums/', 'Community'], ['club-kit/', 'Club Kit', 'kit']];
+  // [address, label, class, icon] ('dot' = the red live dot on Watch), as in Slip's mockup (Dec 18)
+  var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰']];
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
     'play/': ['hill/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
@@ -20,35 +21,41 @@
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'support/', 'privacy/']
   };
   var MENUS = {
+    // Slip's mockup (Dec 18): three short columns (Leagues | Tournaments | Hill extras + Just for fun) and a How to play
+    // line at the bottom. Lines marked 'hub' stay off the drop-down (the Play page and the Club Kit menu still list them).
+    // A group's third field 1 = same column as the group before it.
     'play/': { label: 'Play', cols: true, groups: [
       ['Leagues', [
-        ['⛰️', 'Hold the Hill', 'Live leaderboard, the Bell and charges', 'hill/'],
-        ['⚾', 'Lockout League Central', 'Live series, standings, schedule, squads', 'league/'],
-        ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/'],
-        ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/'],
-        ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/'],
-        ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/'],
-        ['🌐', 'More leagues around SmallBall', 'Run by other groups, picked by Slip', 'featured/?k=league'],
-        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league']]],
+        ['⛰️', 'Hold the Hill', 'Leaderboard, the Bell, charges', 'hill/'],
+        ['⚾', 'Lockout League', 'Series, standings, clubhouses, chat', 'league/'],
+        ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
+        ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/', 'hub'],
+        ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/', 'hub'],
+        ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/', 'hub'],
+        ['🌐', 'More leagues around SmallBall', 'Run by other groups', 'featured/?k=league'],
+        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
       ['Tournaments', [
-        ['🏆', 'SBTC tournaments', 'Sign-ups, brackets and champions', 'tournaments/'],
-        ['📝', 'Sign up', 'Enter the next SBTC tournament', 'signup/'],
-        ['🏈', 'College Football Playoff', 'Claim a school · Dec 18 to Jan 25', 'playoff/'],
+        ['🏆', 'SBTC tournaments', 'Sign-ups, brackets, champions', 'tournaments/'],
+        ['📝', 'Sign up', 'Enter the next SBTC tournament', 'signup/', 'hub'],
+        ['🏈', 'College Football Playoff', 'Dec 18 to Jan 25', 'playoff/'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
-        ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/'],
-        ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/'],
-        ['🌐', 'Other tournaments', 'Run by other groups, picked by Slip', 'featured/?k=tournament'],
-        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament']]],
+        ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/', 'hub'],
+        ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/', 'hub'],
+        ['🌐', 'Other tournaments', 'Run by other groups', 'featured/?k=tournament'],
+        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament', 'hub']]],
       ['Hill extras', [
-        ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
-        ['🎰', 'Bet Board', 'Bet Brawl Bucks in one tap', 'hill/bets/'],
-        ['🛒', 'Hill Shop', 'Buy Hill items in one tap', 'hill/shop/'],
-        ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/']]],
+        ['🌱', 'The Farm Hill', 'Clubs 6★ and under', 'hill/#farm'],
+        ['🎰', 'Bet Board', 'Brawl Bucks in one tap', 'hill/bets/'],
+        ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
+      ['Just for fun', [
+        ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']], 1],
       ['How to play', [
-        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html'],
-        ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html'],
-        ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/'],
-        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/']]]] },
+        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html', 'hub'],
+        ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html', 'hub'],
+        ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/', 'hub'],
+        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]],
+      foot: [['🎓 How to play:', [['Hill', 'guides/hill.html'], ['Lockout League', 'league/#rules'], ['Tournaments', 'guides/tournaments.html']]],
+        ['➕', [['Submit a league or tournament', 'featured/submit/']]]] },
     'live/': { label: 'Watch', groups: [
       ['SBSN', [
         ['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
@@ -108,16 +115,19 @@
       p + '.ddb:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
       p + '.car{font-size:.75em;opacity:.8}' +
       p + '.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:260px;max-width:min(320px,92vw);max-height:calc(100vh - 120px);overflow:auto;background:#0e1b33;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:left}' +
-      p + '.ddm a{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;color:#f4ebd9;background:none;text-decoration:none;white-space:normal;line-height:1.2;font:600 16px/1.2 Barlow,system-ui,sans-serif}' +
+      p + '.ddm a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:#f4ebd9;background:none;text-decoration:none;white-space:normal;line-height:1.2;font:600 15px/1.2 Barlow,system-ui,sans-serif}' +
+      p + '.tic{font-size:.95em;line-height:1}' + p + '.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,.25)}' +
+      p + '.ddf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px;padding:10px 10px 4px;border-top:1px solid #2a3c66;font:600 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd}' +
+      p + '.ddm .ddf a{display:inline;padding:0;font:700 13px/1.3 Barlow,system-ui,sans-serif;color:#f4ebd9}' + p + '.ddm .ddf a:hover{background:none;text-decoration:underline}' + p + '.ddf .sep{opacity:.5}' +
       p + '.ddm a:hover,' + p + '.ddm a:focus-visible,' + p + '.ddm a[aria-current]{background:#15264a;color:#f4ebd9}' +
       p + '.ddm a[aria-current]{box-shadow:inset 3px 0 0 #f2b705}' +
       p + '.ddm .ic{font-size:18px;line-height:1.1;flex:none}' +
       p + '.ddm .ic img{width:22px;height:22px;border-radius:5px;object-fit:contain;background:#fff;display:block}' +
       p + '.ddm .ic .mono{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2a3c66;color:#f4ebd9;font:700 9px/1 Barlow,system-ui,sans-serif}' +
-      p + '.ddm small{display:block;font:400 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:3px}' +
-      p + '.ddm.cols{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:0 6px;min-width:min(880px,94vw);max-width:94vw}' +
+      p + '.ddm small{display:block;font:400 12.5px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:2px}' +
+      p + '.ddm.cols{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:0 6px;min-width:min(760px,94vw);max-width:94vw;padding:8px}' +
       p + '.ddm.cols .ddh{border-top:0;margin-top:0;padding-top:10px}' +
-      '@media (max-width:900px){' + p + '.ddm.cols{display:block;min-width:260px;max-width:min(320px,92vw)}' + p + '.ddm.cols .ddc+.ddc{border-top:1px solid #2a3c66;margin-top:4px}}' +
+      '@media (max-width:900px){' + p + '.ddf{display:block}' + p + '.ddm.cols{display:block;min-width:260px;max-width:min(320px,92vw)}' + p + '.ddm.cols .ddc+.ddc{border-top:1px solid #2a3c66;margin-top:4px}}' +
       p + '.ddm[hidden]{display:none!important}' +   // the Play menu's columns (display:grid/block) must not beat hidden
       p + '.ddh{font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b705;padding:10px 10px 4px}' +
       p + '.ddh:not(:first-child){border-top:1px solid #2a3c66;margin-top:4px;padding-top:12px}';
@@ -177,7 +187,7 @@
     Object.keys(OWN).forEach(function (k) { OWN[k].concat([k]).forEach(function (pre) { if (path.indexOf(pre) === 0 && pre.length > best) { best = pre.length; mine = k; } }); });
     Array.prototype.slice.call(nav.children).forEach(function (a) { if (a.tagName === 'A' && a !== sbBtn) nav.removeChild(a); });
     TOP.forEach(function (t) {
-      var a = doc.createElement('a'); a.href = root + t[0]; a.textContent = t[1]; if (t[2]) a.className = t[2];
+      var a = doc.createElement('a'); a.href = root + t[0]; a.textContent = t[1]; if (t[2]) a.className = t[2]; if (t[3]) a.setAttribute('data-ic', t[3]);
       if (t[0] === mine) { a.setAttribute('aria-current', 'page'); a.className = (a.className ? a.className + ' ' : '') + 'on'; }
       nav.insertBefore(a, sbBtn);
     });
@@ -191,17 +201,21 @@
       if (a.getAttribute('aria-current')) b.setAttribute('aria-current', 'page');
       b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-haspopup', 'true');
       if (M.sbsn) { while (a.firstChild) b.appendChild(a.firstChild); } else b.textContent = M.label;
+      var ic = a.getAttribute('data-ic');
+      if (ic) { var ie = doc.createElement('span'); ie.setAttribute('aria-hidden', 'true'); if (ic === 'dot') ie.className = 'ldot'; else { ie.className = 'tic'; ie.textContent = ic; } b.insertBefore(ie, b.firstChild); }
       var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
       var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true; m.setAttribute('role', 'group'); m.setAttribute('aria-label', M.label);
       var hit = false;
       if (M.cols) m.className += ' cols';
+      var ncol = 0, col = null;
       M.groups.forEach(function (g) {
-        var box = m; if (M.cols) { box = doc.createElement('div'); box.className = 'ddc'; m.appendChild(box); }
+        var vis = g[1].filter(function (it) { return it[4] !== 'hub'; }); if (!vis.length) return;
+        var box = m; if (M.cols) { if (!g[2] || !col) { col = doc.createElement('div'); col.className = 'ddc'; m.appendChild(col); ncol++; } box = col; }
         if (g[0]) {
           var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; box.appendChild(h);
           Object.keys(FEAT_SPOT).forEach(function (k) { if (FEAT_SPOT[k][0] === key && FEAT_SPOT[k][1] === g[0]) spots.push({ kind: k, m: m, head: h, doc: doc, root: root }); });
         }
-        g[1].forEach(function (it) {
+        vis.forEach(function (it) {
           var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
           x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
           if (!ext && x.href.replace(/#.*$/, '') === here && (it[3].indexOf('#') < 0 || location.hash === it[3].slice(it[3].indexOf('#')))) { x.setAttribute('aria-current', 'page'); hit = true; }
@@ -211,6 +225,17 @@
           x.appendChild(i); x.appendChild(t); box.appendChild(x);
         });
       });
+      if (M.cols) m.style.gridTemplateColumns = 'repeat(' + ncol + ',minmax(220px,1fr))';
+      if (M.foot) {
+        var ft = doc.createElement('div'); ft.className = 'ddf';
+        M.foot.forEach(function (f, fi) {
+          if (fi) { var sp = doc.createElement('span'); sp.className = 'sep'; sp.textContent = '·'; ft.appendChild(sp); }
+          var w = doc.createElement('span'); w.appendChild(doc.createTextNode(f[0] + ' '));
+          f[1].forEach(function (l, li) { if (li) w.appendChild(doc.createTextNode(' · ')); var la = doc.createElement('a'); la.href = root + l[1]; la.textContent = l[0]; w.appendChild(la); });
+          ft.appendChild(w);
+        });
+        m.appendChild(ft);
+      }
       if (hit && !b.getAttribute('aria-current')) { b.setAttribute('aria-current', 'page'); b.classList.add('on'); }
       dd.appendChild(b); dd.appendChild(m); a.parentNode.replaceChild(dd, a);
       function show(on) {
@@ -246,16 +271,21 @@
     m.style.maxHeight = Math.max(200, window.innerHeight - top - 10) + 'px';
   }
   function swipeCss() {
-    return '.sbm-row{display:contents}.sbm-sb2,.sbm-more,.sbm-fade,.sbm-trk{display:none}' +
+    // Slip's mockup (Dec 18): on every screen the logo and the SmallBall button share the first line and the menu has
+    // its own row under them, starting at the left.
+    return '.sbm-more,.sbm-fade,.sbm-trk{display:none}' +
+      '.sbm-hd{position:relative;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;row-gap:12px!important}' +
+      '.sbm-row{display:block;position:relative;flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;order:9}' +
+      '.sbm-row>nav{display:flex;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:4px 6px;margin:0!important;width:auto!important;float:none!important}' +
+      '.sbm-row>nav>a.sb{display:none!important}' +
+      '.sbm-sb2{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:9px 12px;border-radius:6px;background:#fff;color:#c8102e;font:800 16px/1 Barlow,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;box-shadow:inset 0 -3px 0 #1d4ed8;white-space:nowrap}' +
+      '.sbm-sb2:hover{background:#f4ebd9}.sbm-sb2 .sm{color:#c8102e}.sbm-sb2 .bl{color:#1d4ed8}.sbm-sb2::after{content:"↗";font-size:.8em;color:#c8102e;margin-left:2px}' +
       '@media ' + PHONE + '{' +
-      '.sbm-hd{position:relative}' +
-      '.sbm-row{display:block;position:relative;flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;padding-bottom:12px}' +
+      '.sbm-row{padding-bottom:12px}.sbm-sb2::after{content:none}' +
       '.sbm-row>nav{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px!important;padding:2px 64px 2px 0;scrollbar-width:none;overscroll-behavior-x:contain}' +
       '.sbm-row>nav::-webkit-scrollbar{display:none}.sbm-row>nav>*{flex:none}' +
       '.sbm-row>nav>a:not(.kit):not(.on):not([aria-current]),.sbm-row>nav .ddb:not(.kit):not(.on):not([aria-current]){background:#15264a}' +
-      '.sbm-row>nav>a.sb{display:none!important}' +
-      '.sbm-sb2{display:inline-flex;align-items:center;margin-left:auto;padding:9px 12px;border-radius:6px;background:#fff;color:#c8102e;font:800 16px/1 Barlow,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;box-shadow:inset 0 -3px 0 #1d4ed8}' +
-      '.sbm-sb2 .sm{color:#c8102e}.sbm-sb2 .bl{color:#1d4ed8}' +
+
       '.sbm-fade{display:block;position:absolute;right:0;top:0;bottom:12px;width:88px;background:linear-gradient(90deg,rgba(14,27,51,0),#0e1b33 58%);pointer-events:none;z-index:1}' +
       '.sbm-more{display:grid;place-items:center;position:absolute;right:2px;top:calc(50% - 6px);transform:translateY(-50%);z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#f2b705;color:#0e1b33;font:900 26px/1 Barlow,system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 3px rgba(242,183,5,.28),0 4px 12px rgba(0,0,0,.45)}' +
       '.sbm-more:focus-visible{outline:3px solid #fff;outline-offset:2px}' +

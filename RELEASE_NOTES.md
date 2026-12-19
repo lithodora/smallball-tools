@@ -25,6 +25,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ☀ **Morning Round-Up: your ProLeague games** (Tournament Central 4.15): Your games today lists each ProLeague club's fixtures it still has to start.
 - Website: the new top menus work on phones and iPads again (the Play menu stuck open and covered the page).
 - Website: on iPhones a menu no longer snaps shut the moment you tap it (Safari's little scroll when it opens used to close it).
+- 🧭 Website header now matches the mockup: the menu has its own row under the logo with icons (⚾ Play, 🔴 Watch, 📊 Stats, 💬 Community, 🧰 Club Kit), the SmallBall button sits beside the logo, Play opens in three short columns with a How to play line, and Messages, Sign up and Forum Desk got the header too. Everything taken out of the Play list is still on the Play page.
 
 ## December 18, 2026 (Club Kit 1.245.0: 📊 Pro League HQ Table and My season · 🧭 new website menus)
 - 🧭 **New website top menu** (website only): **Play · Watch · Stats · Community · Club Kit**, sorted by what you came to do. Play opens in columns: Leagues (the Hill, Lockout League, featured leagues like SCL), Tournaments, Hill extras and How to play. New Play and Stats pages list everything in those menus. Guides and Support now sit inside the Club Kit menu. The Club Kit's SmallBall.club ▾ menu picks up the new list by itself. Site-flow plan phase 2.
