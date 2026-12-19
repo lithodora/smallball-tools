@@ -6,82 +6,96 @@
    To add a page to a menu, add a line below: [icon, title, one-line note, path from the site root (or a full https link)]. */
 (function () {
   if (window.SBMenus) return;
+  // Site-flow plan (Dec 18, Slip): the top menu is sorted by what you came to do, not by which of our brands runs it.
+  // Play (Leagues | Tournaments | Hill extras, Slip's column order) · Watch · Stats · Community · Club Kit (red).
+  // My SmallBall lives on play.smallball.com (the Club Kit), never in this header. `cols: true` = one column per group
+  // on computers (one list on phones).
+  var TOP = [['play/', 'Play'], ['live/', 'Watch'], ['stats/', 'Stats'], ['forums/', 'Community'], ['club-kit/', 'Club Kit', 'kit']];
+  // Which top item a page belongs to (longest matching start of its address wins).
+  var OWN = {
+    'play/': ['hill/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
+    'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
+    'stats/': ['realstats/', 'records/', 'honor/', 'owners/', 'sky/', 'archive/'],
+    'forums/': ['clans/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
+    'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'support/', 'privacy/']
+  };
   var MENUS = {
-    'club-kit/': { label: 'Club Home', groups: [[null, [
-      ['🧰', 'Get the Club Kit', 'Free add-on for play.smallball.com', 'club-kit/'],
-      ['📲', 'Install guide', 'Other browsers, phones and iPads', 'guides/club-kit.html'],
-      ['⬆️', 'Update on phone or iPad', 'Get the newest version', 'update/'],
-      ['🏟️', 'Skin gallery', 'Ballparks made by players', 'skins/'],
-      ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
-      ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
-      ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
-      ['📧', 'Email alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
-      ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
-      ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/'],
-      ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
-      ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
-      ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/'],
-      ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]]] },
-    'hill/': { label: 'User Leagues', groups: [
-      ['Our leagues', [
-        ['⛰️', 'Hold the Hill', 'Live leaderboard, the Bell and the sportsbook', 'hill/'],
-        ['🎰', 'Bet Board', 'Bet Brawl Bucks in one tap', 'hill/bets/'],
-        ['🛒', 'Hill Shop', 'Buy Hill items in one tap', 'hill/shop/'],
+    'play/': { label: 'Play', cols: true, groups: [
+      ['Leagues', [
+        ['⛰️', 'Hold the Hill', 'Live leaderboard, the Bell and charges', 'hill/'],
         ['⚾', 'Lockout League Central', 'Live series, standings, schedule, squads', 'league/'],
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/'],
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/'],
         ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/'],
-        ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
-        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html'],
-        ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/'],
-        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/']]],
-      ['Other leagues', [
-        ['🌐', 'Leagues around SmallBall', 'Run by other groups, picked by Slip', 'featured/?k=league'],
-        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league']]]] },
-    'tournaments/': { label: 'Tournaments', groups: [
-      ['SBTC tournaments', [
+        ['🌐', 'More leagues around SmallBall', 'Run by other groups, picked by Slip', 'featured/?k=league'],
+        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league']]],
+      ['Tournaments', [
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets and champions', 'tournaments/'],
         ['📝', 'Sign up', 'Enter the next SBTC tournament', 'signup/'],
         ['🏈', 'College Football Playoff', 'Claim a school · Dec 18 to Jan 25', 'playoff/'],
-        ['🎓', 'How to enter', 'Sign up and play your match', 'guides/tournaments.html'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
         ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/'],
-        ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/']]],
-      ['Outside SBTC', [
+        ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/'],
         ['🌐', 'Other tournaments', 'Run by other groups, picked by Slip', 'featured/?k=tournament'],
-        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament']]]] },
-    'clans/': { label: 'Clan HQ', groups: [[null, [
-      ['🛡️', 'All clans', 'Every clan and the heritage spots', 'clans/'],
-      ['🪪', 'My Clan', 'Your clan at a glance', 'clans/me/'],
-      ['✨', 'Start or claim a clan', 'New clans and old forum clans', 'clans/apply/'],
-      ['🔑', 'Leaders', 'Sign in to edit your clan', 'clans/edit/'],
-      ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
-      ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]]] },
-    'live/': { label: 'SBSN', sbsn: true, groups: [[null, [
-      ['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
-      ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
-      ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
-      ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
-      ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html'],
-      ['🔥', 'Hot Takes', 'Send a take for SBSN and the Discord hot corner', 'hottakes/'],
-      ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
-      ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']]]] },
-    'forums/': { label: 'Forums', groups: [[null, [
-      ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
-      ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
-      ['📜', 'Lore', 'The stories, the characters, the Commish', 'lore/'],
-      ['🧭', 'Find the community', 'Where everything is', 'guides/community.html']]]] },
-    'guides/': { label: 'Guides', groups: [[null, [
-      ['📚', 'All guides', 'Start here', 'guides/'],
-      ['🧰', 'Install the Club Kit', 'Every browser, phone and iPad', 'guides/club-kit.html'],
-      ['🏪', 'Move to the store version', 'From the old download kit, keeping your clubs', 'guides/store.html'],
-      ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html'],
-      ['⛰️', 'Hold the Hill', 'Join the ladder, make your first charge', 'guides/hill.html'],
-      ['🏆', 'Enter an SBTC tournament', 'Sign up, learn the two paces', 'guides/tournaments.html'],
-      ['🛡️', 'Join or start a clan', 'Invite codes and heritage clans', 'guides/clans.html'],
-      ['📺', 'Watch SBSN', 'Requests, chat and Dingers', 'guides/sbsn.html'],
-      ['🧭', 'Find the community', 'Discord, forums, lore and more', 'guides/community.html']]]] }
+        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament']]],
+      ['Hill extras', [
+        ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
+        ['🎰', 'Bet Board', 'Bet Brawl Bucks in one tap', 'hill/bets/'],
+        ['🛒', 'Hill Shop', 'Buy Hill items in one tap', 'hill/shop/'],
+        ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/']]],
+      ['How to play', [
+        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html'],
+        ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html'],
+        ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/'],
+        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/']]]] },
+    'live/': { label: 'Watch', groups: [
+      ['SBSN', [
+        ['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
+        ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
+        ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
+        ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
+      ['Be on the show', [
+        ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
+        ['🔥', 'Hot Takes', 'Send a take for SBSN and the Discord hot corner', 'hottakes/'],
+        ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']]],
+      ['How to watch', [
+        ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
+        ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html']]]] },
+    'stats/': { label: 'Stats', groups: [[null, [
+      ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
+      ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
+      ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
+      ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
+      ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
+    'forums/': { label: 'Community', groups: [
+      ['Clan HQ', [
+        ['🛡️', 'All clans', 'Every clan and the heritage spots', 'clans/'],
+        ['🪪', 'My Clan', 'Your clan at a glance', 'clans/me/'],
+        ['✨', 'Start or claim a clan', 'New clans and old forum clans', 'clans/apply/'],
+        ['🔑', 'Clan leaders', 'Sign in to edit your clan', 'clans/edit/'],
+        ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
+        ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]],
+      ['Talk', [
+        ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
+        ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
+        ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
+        ['📜', 'Lore', 'The stories, the characters, the Commish', 'lore/'],
+        ['🧭', 'Find the community', 'Where everything is', 'guides/community.html']]]] },
+    'club-kit/': { label: 'Club Kit', groups: [
+      ['The Club Kit', [
+        ['🧰', 'Get the Club Kit', 'Free add-on for play.smallball.com', 'club-kit/'],
+        ['📲', 'Install guide', 'Other browsers, phones and iPads', 'guides/club-kit.html'],
+        ['🏪', 'Move to the store version', 'From the old download kit, keeping your clubs', 'guides/store.html'],
+        ['⬆️', 'Update on phone or iPad', 'Get the newest version', 'update/']]],
+      ['Make it yours', [
+        ['🏟️', 'Skin gallery', 'Ballparks made by players', 'skins/'],
+        ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
+        ['📧', 'Email and phone alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
+        ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html']]],
+      ['Help', [
+        ['📚', 'All guides', 'Start here', 'guides/'],
+        ['🐭', 'Support SmallBall.Club', 'Keep the SmallMice running', 'support/']]]] }
   };
 
   // Drop-down styles. Pages with their own menu get them under ".menu "; the site bar's shadow box gets them bare.
@@ -101,6 +115,9 @@
       p + '.ddm .ic img{width:22px;height:22px;border-radius:5px;object-fit:contain;background:#fff;display:block}' +
       p + '.ddm .ic .mono{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2a3c66;color:#f4ebd9;font:700 9px/1 Barlow,system-ui,sans-serif}' +
       p + '.ddm small{display:block;font:400 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:3px}' +
+      p + '.ddm.cols{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:0 6px;min-width:min(880px,94vw);max-width:94vw}' +
+      p + '.ddm.cols .ddh{border-top:0;margin-top:0;padding-top:10px}' +
+      '@media (max-width:900px){' + p + '.ddm.cols{display:block;min-width:260px;max-width:min(320px,92vw)}' + p + '.ddm.cols .ddc+.ddc{border-top:1px solid #2a3c66;margin-top:4px}}' +
       p + '.ddh{font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b705;padding:10px 10px 4px}' +
       p + '.ddh:not(:first-child){border-top:1px solid #2a3c66;margin-top:4px;padding-top:12px}';
   }
@@ -108,7 +125,7 @@
   var all = [], spots = [];
   // 🌐 Featured listings Slip put in the menu (📌 on the featured admin page): they go at the top of the
   // "Outside SBTC" / "Other leagues" part, with their logo. Read from the bot once per 5 minutes per tab.
-  var BOT = 'https://smallball-bot.bamafan425.workers.dev', FEAT_SPOT = { tournament: ['tournaments/', 'Outside SBTC'], league: ['hill/', 'Other leagues'] }, feat = null;
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev', FEAT_SPOT = { tournament: ['play/', 'Tournaments'], league: ['play/', 'Leagues'] }, feat = null;
   function getFeat(cb) {
     if (feat) return cb(feat);
     try { var c = JSON.parse(sessionStorage.getItem('sbm-feat') || 'null'); if (c && Date.now() - c.at < 300000) { feat = c.d; return cb(feat); } } catch (e) { }
@@ -121,6 +138,8 @@
     spots.forEach(function (sp) {
       if (sp.done) return; sp.done = true;
       var ls = (d[sp.kind] || []).filter(function (l) { return l.nav; }).slice(0, 5), doc = sp.doc, before = sp.head.nextSibling;
+      // Slip (Dec 18): featured leagues like SCL sit beside ours, just above "More leagues around SmallBall"
+      for (var n = sp.head.nextSibling; n && n.className !== 'ddh'; n = n.nextSibling) if (n.href && n.href.indexOf('featured/?k=' + sp.kind) >= 0) { before = n; break; }
       ls.forEach(function (l) {
         var x = doc.createElement('a'); x.href = sp.root + 'featured/?k=' + l.kind + '#l-' + l.id;
         var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true');
@@ -128,7 +147,7 @@
         if (l.pic && /^https:/.test(l.pic)) { var im = doc.createElement('img'); im.src = l.pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.loading = 'lazy'; im.onerror = mono; i.appendChild(im); } else mono();
         var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(l.name));
         var s = doc.createElement('small'); s.textContent = [l.when, l.stars].filter(Boolean).join(' · ') || (l.org ? 'Run by ' + l.org : ''); t.appendChild(s);
-        x.appendChild(i); x.appendChild(t); sp.m.insertBefore(x, before);
+        x.appendChild(i); x.appendChild(t); sp.head.parentNode.insertBefore(x, before);
       });
     });
   }
@@ -148,6 +167,15 @@
     var st = doc.createElement('style'); st.textContent = css(styleHost ? '' : '.menu ');
     (styleHost || doc.head).appendChild(st);
     bindOnce();
+    // One top menu everywhere: swap whatever links the page was written with for TOP (the SmallBall button stays last).
+    var sbBtn = nav.querySelector('a.sb'), path = here.indexOf(root) === 0 ? here.slice(root.length) : '', mine = '', best = -1;
+    Object.keys(OWN).forEach(function (k) { OWN[k].concat([k]).forEach(function (pre) { if (path.indexOf(pre) === 0 && pre.length > best) { best = pre.length; mine = k; } }); });
+    Array.prototype.slice.call(nav.children).forEach(function (a) { if (a.tagName === 'A' && a !== sbBtn) nav.removeChild(a); });
+    TOP.forEach(function (t) {
+      var a = doc.createElement('a'); a.href = root + t[0]; a.textContent = t[1]; if (t[2]) a.className = t[2];
+      if (t[0] === mine) { a.setAttribute('aria-current', 'page'); a.className = (a.className ? a.className + ' ' : '') + 'on'; }
+      nav.insertBefore(a, sbBtn);
+    });
     Array.prototype.slice.call(nav.children).forEach(function (a) {
       if (a.tagName !== 'A') return;
       var href = a.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
@@ -161,9 +189,11 @@
       var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
       var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true; m.setAttribute('role', 'group'); m.setAttribute('aria-label', M.label);
       var hit = false;
+      if (M.cols) m.className += ' cols';
       M.groups.forEach(function (g) {
+        var box = m; if (M.cols) { box = doc.createElement('div'); box.className = 'ddc'; m.appendChild(box); }
         if (g[0]) {
-          var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; m.appendChild(h);
+          var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; box.appendChild(h);
           Object.keys(FEAT_SPOT).forEach(function (k) { if (FEAT_SPOT[k][0] === key && FEAT_SPOT[k][1] === g[0]) spots.push({ kind: k, m: m, head: h, doc: doc, root: root }); });
         }
         g[1].forEach(function (it) {
@@ -173,7 +203,7 @@
           var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = it[0];
           var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(it[1]));
           var s = doc.createElement('small'); s.textContent = it[2]; t.appendChild(s);
-          x.appendChild(i); x.appendChild(t); m.appendChild(x);
+          x.appendChild(i); x.appendChild(t); box.appendChild(x);
         });
       });
       if (hit && !b.getAttribute('aria-current')) { b.setAttribute('aria-current', 'page'); b.classList.add('on'); }

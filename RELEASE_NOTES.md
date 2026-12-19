@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧭 **New website top menu** (website only): **Play · Watch · Stats · Community · Club Kit**, sorted by what you came to do. Play opens in columns: Leagues (the Hill, Lockout League, featured leagues like SCL), Tournaments, Hill extras and How to play. New Play and Stats pages list everything in those menus. Guides and Support now sit inside the Club Kit menu. The Club Kit's SmallBall.club ▾ menu picks up the new list by itself. Site-flow plan phase 2.
 - 🧭 **Website menus tidied** (website only): every page now has a spot in the top menus: ✉️ Messages (Club Home), 📝 Sign up (Tournaments), 📼 Send a clip (SBSN), the Hill, Lockout League and Clan feedback forms, and the store-version and iPhone widget guides. Email alerts is listed once (Club Home), and the old Hold the Hill rules page now opens the Hill guide. First step of the site-flow plan.
 
 ## December 18, 2026 (Club Kit 1.244.0: 📊 Pro League HQ player lines and new look)

@@ -12,11 +12,12 @@
   var me = document.currentScript, root = me ? me.src.replace(/assets\/sitebar\.js.*$/, '') : '/';
   var here = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
 
-  var items = [['Club Home', 'club-kit/'], ['User Leagues', 'hill/'], ['Tournaments', 'tournaments/'], ['Clan HQ', 'clans/'],
-    ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/'], ['Support', 'support/']];
+  // The same top menu as menus.js (TOP there); menus.js swaps these for the drop-downs and marks the page's section.
+  var items = [['Play', 'play/'], ['Watch', 'live/'], ['Stats', 'stats/'], ['Community', 'forums/'], ['Club Kit', 'club-kit/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
-  var also = { 'tournaments/': ['t/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/'], 'hill/': ['hold-the-hill/'], 'live/': ['booth/', 'sbsnlive/', 'sbsn/'],
-    'club-kit/': ['update/', 'skins/', 'logos/', 'fun/', 'broadcast-kit/'] };
+  var also = { 'play/': ['hill/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'signup/', 'forum/', 'featured/'],
+    'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'honor/', 'owners/', 'sky/'],
+    'forums/': ['clans/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'guides/', 'support/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
   var host = document.createElement('div'); host.id = 'sbk-bar';
   var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
@@ -46,9 +47,9 @@
   var nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Main');
   items.forEach(function (it, i) {
     var a = document.createElement('a'); a.href = root + it[1];
-    if (it[0] === 'SBSN') { var sp = document.createElement('span'); sp.className = 'sbsn'; sp.textContent = 'SBSN'; a.appendChild(sp); } else a.textContent = it[0];
+    a.textContent = it[0];
     var mine = here.indexOf(root + it[1]) === 0 || (also[it[1]] || []).some(function (p) { return here.indexOf(root + p) === 0; });
-    if (i === 0) a.className = 'kit';
+    if (it[1] === 'club-kit/') a.className = 'kit';
     if (mine) { a.className = (a.className ? a.className + ' ' : '') + 'on'; a.setAttribute('aria-current', 'page'); }
     nav.appendChild(a);
   });
@@ -59,7 +60,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261217e'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261219a'; ms.onload = menus; document.head.appendChild(ms);
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
