@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.266.2
+// @version      1.266.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.2";   // filled in by the build
+  const KIT_VERSION = "1.266.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4033,6 +4033,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.266.3", d: "Dec 19", k: "small", items: ["👆 Phones: the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no)."] },
     { v: "1.266.2", d: "Dec 19", items: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."],
       mob: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."] },
     { v: "1.266.1", d: "Dec 19", k: "fix", items: ["🧹 Phones: the slim button row under the Deluxe Trainer now shows each button's state right away (AutoTrain, Sound and Names lit or dimmed) after you tap it."] },
@@ -6018,6 +6019,17 @@ const SBX_TABLET = true;
     if (!x) { x = document.createElement("div"); x.id = id; x.className = "sbx-dtrail"; x.innerHTML = '<button type="button" class="tab" data-dtx="tog"></button><div class="body"></div>'; x.addEventListener("click", dtRailClick); stage.appendChild(x); }
     return x;
   }
+  // 👆 Instant press look for the Send buttons (phones above all): lit + pressed the moment a finger lands, a short buzz on Android.
+  function dtSentTo(act, id) { const S = DTU.sent; return !!S && S.id === id && S.pid === act.pid && Date.now() - S.at < 5000; }
+  function dtSendFeel(e) { const b = e.target && e.target.closest && e.target.closest("[data-dtsend]"); if (!b) return;
+    b.classList.remove("sbx-sendno", "sbx-sendhit"); void b.offsetWidth; b.classList.add("sbx-sendhit"); try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+    if (!document.getElementById("sbx-sendfeel-css")) { const c = document.createElement("style"); c.id = "sbx-sendfeel-css";
+      c.textContent = "[data-dtsend]{transition:transform .08s,filter .08s;-webkit-tap-highlight-color:transparent}[data-dtsend]:active{transform:scale(.92);filter:brightness(1.5)}" +
+        "@keyframes sbxSendHit{0%{transform:scale(.9);box-shadow:0 0 0 0 #facc15;filter:brightness(1.7)}60%{transform:scale(1.04);box-shadow:0 0 0 4px #facc15aa}100%{transform:none;box-shadow:0 0 0 0 #facc1500;filter:none}}" +
+        "[data-dtsend].sbx-sendhit{animation:sbxSendHit .45s ease-out;outline:2px solid #facc15!important;outline-offset:-2px}[data-dtsend].sbx-sendno{background:#7f1d1d!important;border-color:#ef4444!important}";
+      document.head.appendChild(c); }
+    clearTimeout(b._sbxF); b._sbxF = setTimeout(() => b.classList.remove("sbx-sendhit"), 700); }
+  document.addEventListener("pointerdown", dtSendFeel, true);
   async function dtRailClick(e) {
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
@@ -6045,7 +6057,15 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="auto"]')) { const r = await dtCmd({ op: "auto", on: !D.auto }); if (!r || !r.ok) { DTU.toast = "Couldn't press AutoTrain."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; setTimeout(dtRails, 400); return; }
     const pk = t.closest("[data-dtpick]"); if (pk) { kitMarkPick(pk, "act"); await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
     const sd = t.closest("[data-dtsend]"); if (sd) { const act = (D.men || []).find((m) => m.act); if (!act) { DTU.toast = "Pick a man first (left list)."; DTU.toastAt = Date.now(); dtRails(); return; }
-      const r = await dtCmd({ op: "send", pid: act.pid, where: sd.dataset.dtsend }); DTU.toast = r && !r.ok ? r.msg || "Couldn't send him." : ""; DTU.toastAt = Date.now(); const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails(); }
+      // 👆 Slip (Dec 19): "When tapping the send bar it's hard to tell it's being clicked in mobile DT" → the button lights up
+      // at once (dtSendFeel on pointerdown), turns blue as his new spot, and a line says where he's going (red if DT said no).
+      const wid = sd.dataset.dtsend, stn = DT_STN.find((x) => x[0] === wid);
+      DTU.sent = { id: wid, pid: act.pid, at: Date.now() };
+      document.querySelectorAll("[data-dtsend]").forEach((b) => b.classList.toggle("here", b.dataset.dtsend === wid));
+      const r = await dtCmd({ op: "send", pid: act.pid, where: wid }); const ok = !!(r && r.ok);
+      DTU.toast = ok ? "▶ " + act.name + " → " + (stn ? stn[1] + " " + stn[2] : wid) : (r && r.msg) || "Couldn't send him."; DTU.toastAt = Date.now();
+      if (!ok) { DTU.sent = null; document.querySelectorAll('[data-dtsend="' + wid + '"]').forEach((b) => { b.classList.remove("here"); b.classList.add("sbx-sendno"); }); try { if (navigator.vibrate) navigator.vibrate([20, 60, 20]); } catch (_) {} } const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails();
+      if (ok) document.querySelectorAll('[data-dtsend="' + wid + '"]').forEach((b) => { b.classList.add("sbx-sendhit"); setTimeout(() => b.classList.remove("sbx-sendhit"), 700); }); }
   }
   // ⚾ Baseball panel (Slip, Dec 5: "make it easier to control how many baseballs for each skill. Slider? Pop up + / -").
   // One row per skill: his number, − , a 0–10 slider, +. Still 10 balls a man: going over takes one from his biggest other pile.
@@ -6516,18 +6536,18 @@ const SBX_TABLET = true;
     if (!dtSprOn && document.querySelector("#sbx-dtk canvas.kspr")) { dtSprOn = true; requestAnimationFrame(dtSprLoop); }
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
       if (V.dataset.sig !== vsig && !kitPressed()) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", circle: "Circle", track: "Track", rest: "Rest" };
-        V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+        V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && (act.w === id || dtSentTo(act, id)), full = !mine && here.length >= cap;
           return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + dtStnSk(id, si) : "") + (here.length ? " · " + here.join(", ") : " · open")) + '"><span class="ic">' + ic + "</span>" + SH[id] + (here.length && cap < 99 ? "<i>" + here.length + "/" + cap + "</i>" : "") + "</button>"; }).join(""); } }
     const rsig = JSON.stringify([dock, vbar, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
     if (R.dataset.sig !== rsig && !kitPressed() && R.classList.contains("stk")) { R.dataset.sig = rsig; R.querySelector(".tab").textContent = "";
       const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", circle: "Circle", track: "Track", rest: "Rest" };
-      R.querySelector(".body").innerHTML = '<div class="stn8">' + DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+      R.querySelector(".body").innerHTML = '<div class="stn8">' + DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && (act.w === id || dtSentTo(act, id)), full = !mine && here.length >= cap;
         return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm) + '"><span class="ic">' + ic + "</span>" + SH[id] + "</button>"; }).join("") + "</div>" + (fresh ? '<div class="msg">' + esc(fresh) + "</div>" : "");
     } else if (R.dataset.sig !== rsig && !kitPressed()) { R.dataset.sig = rsig;
       R.querySelector(".tab").textContent = DTU.openR ? "✕ Send" : "▶ Send";
       const who = (id) => D.men.filter((m) => m.w === id).map((m) => m.name);
       R.querySelector(".body").innerHTML = (vbar ? "" : act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
-        (vbar ? "" : '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+        (vbar ? "" : '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" || id === "circle" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && (act.w === id || dtSentTo(act, id)), full = !mine && here.length >= cap;
           return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + dtStnSk(id, si) : "")) + '">' + ic + " " + esc(nm) + "<small>" + (here.length ? esc(here.join(", ")) : id === "circle" ? "Throw + Catch" : si >= 0 ? SKL[si][2] : "") + "</small></button>"; }).join("") + "</div>") +
         (act && !dock ? "<h5>📈 " + esc(act.name) + "</h5>" + '<div class="sk">' + SKL.map(([, , nm], i) => '<span>' + esc(nm) + '</span><q><i style="width:' + Math.max(0, Math.min(100, act.s[i])) + '%"></i></q><b>' + Math.round(act.s[i]) + "</b>" + (act.g && act.g[i] ? '<span class="up">+' + act.g[i] + "</span>" : "<span></span>")).join("") +
           '<span>TP</span><q><i style="width:' + Math.round(act.tp / fm * 100) + '%;background:#e0a526"></i></q><b>' + act.tp + "</b><span></span><span>Mood</span><q><i style=\"width:" + Math.min(100, act.mood) + '%;background:#3fb950"></i></q><b>' + act.mood + "</b><span></span></div>" : "") +

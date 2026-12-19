@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.266.3: 👆 Send buttons you can feel)
+- 👆 **Send buttons you can feel** (Club Kit 1.266.3, Slip's ask): on phones, the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no).
 
 ## December 19, 2026 (Club Kit 1.266.2: 🔢 decimals + live skills for everyone)
 - 🔢 **Decimals + live skills on for everyone** (Club Kit 1.266.2, Slip’s call): what was DarkElf-only (one decimal on the Skill board, man card and Lineup builder, plus the live read-only re-read of each man’s skills in the Deluxe Trainer) is now the default, with a 🔢 switch to turn it off. 💧 leak flags and the below-today’s-best Finish list stay in 🧝 DarkElf Mode.
