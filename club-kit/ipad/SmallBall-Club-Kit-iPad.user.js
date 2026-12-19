@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.241.0
+// @version      1.242.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.241.0";   // filled in by the build
+  const KIT_VERSION = "1.242.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -389,6 +389,7 @@ const SBX_TABLET = true;
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
+    ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
     ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🗂️ League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
@@ -403,7 +404,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3752,7 +3753,7 @@ const SBX_TABLET = true;
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
-    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
+    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
@@ -3956,6 +3957,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.242.0", d: "Dec 18", k: "big", items: ["⭐ <b>Pro League HQ:</b> one page for your ProLeague season (SmallBall.club ▾ → ⭐ Pro League HQ, or ⭐ Pro League HQ › on the PL Scout card on the Games page). It lists every ProLeague game <b>you still have to start</b> (you're the visitor, @) with a <b>▶ Play as</b> button, the games your opponents still have to start against you, what's live and what's played. Each opponent shows their stars, ProLeague record and rank, and their form, counted three ways with one switch: <b>⭐ PL + BigLeague</b>, <b>⭐ ProLeague only</b> or <b>🤝 Good matches</b>. Got more than one ProLeague club? Pick one, or <b>All my PL clubs</b>.", "⭐ <b>Pro League tab on your club's page:</b> your club's ProLeague games to start and the ones coming at it, with a link to the HQ. ▶ Play as opens the ProLeague fixtures on the Games page with SmallBall's Play outlined; you press Play."] },
     { v: "1.241.0", d: "Dec 18", k: "big", items: ["🗂️ <b>Team page tabs on computers:</b> your club page now has a row of tabs under the header: <b>🧢 Squad &amp; Lineup</b> (the 🧩 Lineup Builder sits right under the squad, no more scrolling past your games), <b>📈 Games &amp; Trends</b>, <b>🏟 Stadiums</b>, <b>🎒 Inventory &amp; Tickets</b> (with a link to every ticket on every club), <b>🏅 Achievements</b> and <b>🔋 Passive</b>. <b>☰ All</b> shows the whole page the old way, and ⚙ Settings → 🏠 Club page → 🗂️ Team page tabs turns them off."], mob: ["🗂️ <b>Team page tabs, tidied:</b> 🧢 Squad now holds the lineup too (the 🧩 Lineup Builder sits right under the squad), Games shows your trends, Items has a link to every ticket on every club, and ☰ All shows the whole page at once. The 🧩 Lineup button in the team bar opens it."] },
     { v: "1.240.3", d: "Dec 18", k: "fix", items: ["🔤 <b>Easier-to-read skill boxes in every lineup:</b> the THR / GLV / RUN and CON / SKL / POW / SPD labels are bigger and darker, and Bat Skill is now SKL (was BAT), the same name SmallBall uses."] },
     { v: "1.240.2", d: "Dec 18", k: "fix", items: ["🌙 <b>2005 Night: chat is easy to read again.</b> The ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night; they\u2019re dark bubbles with light text now. The 2005 wings\u2019 other light spots (chips, cards, your highlighted row) go dark at night too."] },
@@ -15903,7 +15905,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const next = rows.find((x) => !x.game_id && !x.live);
       const done = rows.filter((x) => x.game_id && x.home_runs != null), live = rows.filter((x) => x.live);
       const rec = done.reduce((t, x) => { const r = scRes(x, me); t[r.w]++; return t; }, { W: 0, L: 0, T: 0 });
-      h = '<div class="scg-top"><div><div class="gp-label">🔎 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Stars, streak and records for each opponent are in the fixtures below. 🔎 Scout opens the full report.</div></div>' +
+      h = '<div class="scg-top"><div><div class="gp-label">🔎 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Stars, streak and records for each opponent are in the fixtures below. 🔎 Scout opens the full report.' + (on("plhq") ? ' <a href="#/plhq/' + esc(me) + '" style="font-weight:800;white-space:nowrap">⭐ Pro League HQ ›</a>' : "") + '</div></div>' +
         '<div class="scg-sum"><span><b>' + rec.W + "–" + rec.L + "</b><small>Fixtures so far</small></span>" + (mine ? "<span><b>#" + mine.rank + "</b><small>of " + ((ST.rows || []).length) + " in " + esc(lgName) + "</small></span>" : "") +
         "<span><b>" + (rows.length - done.length) + "</b><small>Left to play</small></span>" + (live.length ? '<span class="lv"><b>' + live.length + "</b><small>Live now</small></span>" : "") + "</div></div>";
       const byKey = {}; for (const x of rows) byKey[x.round + "|" + x.away_team_id + "|" + x.home_team_id] = x;
@@ -15965,6 +15967,210 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.hidden = !h;
   }
   const logoOf = (id, n) => { const src = logoSrc(String(id)); return src ? '<img class="sc-logo" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sc-logo nl">' + esc(honClub(n).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase()) + "</span>"; };
+  // ⭐ Pro League HQ (#/plhq, #/plhq/<club>; Slip, Dec 18: "a Pro League HQ … all the information they could want about
+  // their PL opponents", a switch between ProLeague games and ProLeague + BigLeague (plus good matches only), and a plain
+  // schedule of games left to start and games to be started against you). Phase 1: club chips, the game-set switch and the
+  // 📋 To do list, plus a ⭐ Pro League block on your own club's page (data-sbxsec="pl", the team page's ⭐ Pro League tab).
+  // In SmallBall's ProLeague fixtures the visiting club (@) starts the game: SmallBall shows Play on your away rows and
+  // "their visit" on your home rows. Read-only: ▶ Play as switches SmallBall's club picker, opens the ProLeague fixtures
+  // on the Games page and outlines SmallBall's own Play; the kit never presses it. Shares PL Scout's cached reads (SCO).
+  const PLHQ = { F: {}, ST: {}, busy: false, at: 0, club: "", pt: 0, n: 0, of: 0 };
+  const PLHQ_SETS = [["plbl", "⭐ PL + BigLeague", "ProLeague and BigLeague games"], ["pl", "⭐ ProLeague only", "ProLeague games only"], ["good", "🤝 Good matches", "good matches only (ProLeague or BigLeague)"]];
+  const plhqSet = () => { let v = ""; try { v = localStorage.getItem("sbx-plhq-set") || ""; } catch (_) {} return PLHQ_SETS.some((s) => s[0] === v) ? v : "plbl"; };
+  const plhqIn = (g, set) => !!g.finished_at && g.home_runs != null && (g.kind === "pro" || g.kind === "big") && (set === "pl" ? g.kind === "pro" : set === "good" ? !!g.good_match : true);
+  function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} }, 60); }
+  async function plhqLoad(force) {
+    if (PLHQ.busy || (!force && Date.now() - PLHQ.at < 120000)) return;
+    const ids = [...ownIds()]; if (!ids.length) return;
+    PLHQ.busy = true; PLHQ.n = 0; PLHQ.of = ids.length; plhqPaint();
+    try {
+      const q = ids.slice();
+      const one = async () => { while (q.length) { const id = q.shift(); try { const F = await getJSON("/teams/" + id + "/fixtures"); PLHQ.F[id] = Array.isArray(F) ? F : []; SCO.c["f" + id] = F; SCO.at["f" + id] = Date.now(); } catch (_) { if (!(id in PLHQ.F)) PLHQ.F[id] = null; } PLHQ.n++; plhqPaint(); } };
+      await Promise.all([one(), one(), one()]);   // three clubs at a time
+      const lgs = new Set(); ids.forEach((id) => { const F = PLHQ.F[id]; if (F && F.length) lgs.add(F[0].league_id); });
+      for (const lg of lgs) { try { const S = await getJSON("/season/standings?league=" + lg); PLHQ.ST[lg] = S; SCO.c["st" + lg] = S; SCO.at["st" + lg] = Date.now(); } catch (_) {} }
+      PLHQ.at = Date.now();
+    } finally { PLHQ.busy = false; plhqPaint(); }
+  }
+  // each opponent's games list (for form under the switch), three at a time, shared with PL Scout's cache
+  const PLHQG = { q: [], run: 0, want: {} };
+  function plhqGames(oid) {
+    const k = "g" + oid;
+    if (!PLHQG.want[k] && !SCO.busy[k] && Date.now() - (SCO.at[k] || 0) > 600000) { PLHQG.want[k] = 1; PLHQG.q.push(String(oid)); plhqPump(); }
+    return SCO.c[k];
+  }
+  function plhqPump() {
+    while (PLHQG.run < 3 && PLHQG.q.length) {
+      const oid = PLHQG.q.shift(), k = "g" + oid; PLHQG.run++;
+      getJSON("/games/all?club=" + oid).then((d) => { SCO.c[k] = d; }).catch(() => { if (!SCO.c[k]) SCO.c[k] = { _fail: 1 }; })
+        .finally(() => { PLHQG.run--; PLHQG.want[k] = 0; SCO.at[k] = Date.now(); plhqPaint(); plhqPump(); });
+    }
+  }
+  function plhqForm(oid, set) {
+    const G = plhqGames(oid); if (!G) return null; if (!G.rows) return { fail: 1 };
+    const R = G.rows.filter((g) => plhqIn(g, set)).map((g) => scRes(g, oid)), L10 = R.slice(0, 10);
+    let s = 0; while (s < R.length && R[s].w === R[0].w) s++;
+    const cnt = (A, w) => A.filter((r) => r.w === w).length;
+    return { n: R.length, w: cnt(R, "W"), l: cnt(R, "L"), n10: L10.length, w10: cnt(L10, "W"), l10: cnt(L10, "L"), stk: R.length ? R[0].w + s : "" };
+  }
+  const plhqClubs = () => [...ownIds()].filter((id) => PLHQ.F[id] && PLHQ.F[id].length);
+  function plhqItems(me) {
+    const F = PLHQ.F[me]; if (!F || !F.length) return [];
+    return F.map((x) => {
+      const away = String(x.away_team_id) === me, oid = String(away ? x.home_team_id : x.away_team_id), done = !!(x.game_id && x.home_runs != null);
+      return { me, x, away, oid, oname: away ? x.home_name : x.away_name, st: x.live ? "live" : done ? "done" : away ? "mine" : "theirs", lg: x.league_id, lgName: x.league_name || "ProLeague" };
+    }).sort((a, b) => a.x.round - b.x.round || (a.away ? -1 : 1));
+  }
+  const plhqRowOf = (lg, id) => (((PLHQ.ST[lg] || {}).rows) || []).find((t) => String(t.team_id) === String(id));
+  function plhqRow(it, set, multi) {
+    const r = plhqRowOf(it.lg, it.oid), s10 = r && r.star10 != null ? +r.star10 : null;
+    const f = it.st === "mine" || it.st === "theirs" ? plhqForm(it.oid, set) : null;
+    const fm = !f ? (it.st === "mine" || it.st === "theirs" ? '<small class="pq-f">Form …</small>' : "") : f.fail ? '<small class="pq-f">Form: couldn\'t load</small>' :
+      '<small class="pq-f' + (f.n < 5 ? " few" : "") + '" title="' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + ' this season">' + (f.n ? "Form <b>" + f.w10 + "–" + f.l10 + "</b> last " + f.n10 + (f.n > f.n10 ? " · " + f.w + "–" + f.l + " in " + f.n : "") + (f.stk ? " · " + f.stk : "") + (f.n < 5 ? " · only " + f.n + (f.n === 1 ? " game" : " games") : "") : "No games yet") + "</small>";
+    let act = "";
+    if (it.st === "mine") act = '<a class="sbx-k-btn sm pq-go" href="#/games" data-pqgo="' + esc(it.me) + ":" + esc(String(it.x.fixture_id)) + '" title="Switches to ' + esc(dueNm(it.me)) + ' and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined. You press Play.">▶ Play as ' + esc(dueNm(it.me)) + "</a>";
+    else if (it.st === "theirs") act = '<span class="pq-wait" title="In the ProLeague the visiting club starts the game">⏳ They start it</span>';
+    else if (it.st === "live") act = '<a class="pq-live" href="/training?watch=' + esc(String(it.x.game_id || "")) + '">🔴 Live · watch</a>';
+    else { const g = scRes(it.x, it.me); act = '<span class="pq-res ' + g.w + '">' + g.w + " " + g.a + "–" + g.b + '</span> <a class="pq-w" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch again">▶ Watch</a>'; }
+    return '<div class="pq-r ' + it.st + '"><span class="pq-rd" title="Round ' + esc(String(it.x.round)) + '"><b>' + esc(String(it.x.round)) + "</b><small>Rd</small></span>" +
+      '<span class="pq-o">' + logoOf(it.oid, it.oname) + '<span class="pq-ot"><span class="pq-l1"><span class="pq-ha">' + (it.away ? "@" : "vs") + '</span><a href="#/team/' + esc(it.oid) + '"><b>' + esc(honClub(it.oname)) + "</b></a>" + (s10 != null ? '<span class="pq-st" title="' + s10 + '-star club">' + s10 + "★</span>" : "") + "</span>" +
+      "<small>" + (it.away ? "At their park" : "At your park") + (r ? " · " + r.wins + "–" + r.losses + " · #" + r.rank + " in " + esc(it.lgName) : "") + (r && r.owner_nick ? " · " + esc(r.owner_nick) : "") + (multi ? ' · <i class="pq-me">' + esc(dueNm(it.me)) + "</i>" : "") + "</small>" + fm + "</span></span>" +
+      '<span class="pq-a">' + act + "</span></div>";
+  }
+  const plhqCount = (L) => ({ mine: L.filter((x) => x.st === "mine").length, theirs: L.filter((x) => x.st === "theirs").length, live: L.filter((x) => x.st === "live").length, done: L.filter((x) => x.st === "done").length });
+  function plhqTodo(L, set, multi, opts) {
+    const c = plhqCount(L), grp = (k, ic, t, sub) => { const R = L.filter((x) => x.st === k); return R.length ? '<div class="pq-g ' + k + '"><div class="pq-gh">' + ic + " <b>" + t + "</b> <span>" + R.length + "</span><small>" + sub + "</small></div>" + R.map((x) => plhqRow(x, set, multi)).join("") + "</div>" : ""; };
+    const done = L.filter((x) => x.st === "done");
+    return '<div class="pq-sum"><span class="' + (c.mine ? "hot" : "") + '"><b>' + c.mine + "</b>to start</span><span><b>" + c.theirs + "</b>coming at you</span>" + (c.live ? '<span class="lv"><b>' + c.live + "</b>live now</span>" : "") + "<span><b>" + c.done + "</b>played</span></div>" +
+      grp("mine", "▶", "Yours to start", "You're the visitor: you press Play") + grp("theirs", "⏳", "Theirs to start", "They visit you: they press Play") + grp("live", "🔴", "Live now", "") +
+      (!c.mine && !c.theirs && !c.live ? '<div class="pq-e">' + (c.done ? "🎉 Every ProLeague game is played." : "No ProLeague games yet.") + "</div>" : "") +
+      (done.length && !(opts && opts.noDone) ? '<details class="pq-g done"' + (PLHQ.dOpen ? " open" : "") + '><summary class="pq-gh">✅ <b>Played</b> <span>' + done.length + "</span><small>Tap to " + (PLHQ.dOpen ? "hide" : "show") + "</small></summary>" + done.slice().reverse().map((x) => plhqRow(x, set, multi)).join("") + "</details>" : "");
+  }
+  function plhqCss() {
+    if (document.getElementById("sbx-plhq-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-plhq-css";
+    st.textContent = `
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam){color:var(--ink,#e5e7eb);font:500 14px/1.4 var(--f-body,system-ui,sans-serif)}
+#sbx-hpage[data-kind="plhq"] .pq-top{background:var(--panel,#111a2e);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+#sbx-hpage[data-kind="plhq"] .pq-top h1{margin:0;flex:1 1 320px;min-width:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.3px;color:var(--ink,#fff);text-transform:uppercase}
+#sbx-hpage[data-kind="plhq"] .pq-top h1 small{display:block;font:500 13px/1.5 var(--f-body,system-ui,sans-serif);color:var(--ink-2,#b3bcd3);text-transform:none;letter-spacing:0;margin-top:6px}
+#sbx-hpage[data-kind="plhq"] .pq-top .st{font-size:12px;color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="plhq"] .pq-rf{border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink-2,#b3bcd3);border-radius:999px;padding:7px 13px;font:700 12.5px var(--f-body,system-ui,sans-serif);cursor:pointer}
+#sbx-hpage[data-kind="plhq"] .pq-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0}
+#sbx-hpage[data-kind="plhq"] .pq-chips{display:flex;flex-wrap:wrap;gap:6px}
+#sbx-hpage[data-kind="plhq"] .pq-chips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink-2,#b3bcd3);border-radius:999px;padding:6px 12px;font:700 13px var(--f-body,system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+#sbx-hpage[data-kind="plhq"] .pq-chips button small{font-weight:600;opacity:.75}
+#sbx-hpage[data-kind="plhq"] .pq-chips button i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e03131;color:#fff;font:800 11px/1 system-ui,sans-serif}
+#sbx-hpage[data-kind="plhq"] .pq-chips button.on{background:var(--blue-dark,#5b86f0);border-color:var(--blue,#7aa2ff);color:#fff}
+#sbx-hpage[data-kind="plhq"] .pq-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line,#2b3654);border-radius:999px;background:var(--panel,#111a2e);margin-left:auto}
+#sbx-hpage[data-kind="plhq"] .pq-seg button{border:0;background:transparent;color:var(--ink-2,#b3bcd3);border-radius:999px;padding:6px 12px;font:700 12.5px var(--f-body,system-ui,sans-serif);cursor:pointer;white-space:nowrap}
+#sbx-hpage[data-kind="plhq"] .pq-seg button.on{background:var(--blue,#7cb2e6);color:#fff}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-sum span{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:6px 14px;border-radius:12px;background:var(--panel,#2e3644);border:1px solid var(--line,rgba(255,255,255,.15));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#94a3b8)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-sum b{font:400 26px/1.05 Impact,Anton,sans-serif;color:var(--blue,#7cb2e6);letter-spacing:0}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-sum .hot b{color:#f59e0b}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-sum .lv b{color:#ef4444}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-g{margin:0 0 14px}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-gh{display:flex;align-items:baseline;gap:6px;margin:0 0 6px;font-size:15px;cursor:default;list-style:none}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) summary.pq-gh{cursor:pointer}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) summary.pq-gh::-webkit-details-marker{display:none}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-gh span{font-weight:800;color:var(--muted,#94a3b8)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-gh small{margin-left:4px;font-size:12px;color:var(--muted,#94a3b8)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r{display:flex;align-items:center;gap:12px;padding:8px 12px;margin:0 0 6px;border-radius:14px;background:var(--panel,#2e3644);border:1px solid var(--line,rgba(255,255,255,.15))}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r.mine{border-left:4px solid #f59e0b}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r.live{border-left:4px solid #ef4444}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-rd{flex:none;display:flex;flex-direction:column;align-items:center;width:40px;padding:4px 0;border-radius:10px;background:var(--ground,rgba(0,0,0,.2))}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-rd b{font:400 20px/1 Impact,Anton,sans-serif}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-rd small{font-size:10px;font-weight:700;color:var(--muted,#94a3b8);text-transform:uppercase}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-o{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-o .sc-logo{width:34px;height:34px;border-radius:10px;object-fit:contain;flex:none}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-o .sc-logo.nl{display:inline-grid;place-items:center;font:400 14px Impact,sans-serif;background:rgba(127,127,127,.2)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-ot{display:flex;flex-direction:column;min-width:0}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-l1{display:flex;align-items:center;gap:6px;min-width:0}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-l1 a{color:var(--blue,#7cb2e6);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-ha{flex:none;font-size:11px;font-weight:800;color:var(--muted,#94a3b8)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-st{flex:none;padding:1px 6px;border-radius:6px;background:#facc15;color:#422006;border:1px solid #a16207;font:900 12px/1.25 system-ui,sans-serif}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-ot small{font-size:12px;color:var(--muted,#94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-ot small.pq-f b{color:var(--ink,#e5e7eb)}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-ot small.few{opacity:.7}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-me{font-style:normal;color:var(--gold,#f0a500);font-weight:700}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-a{flex:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;white-space:nowrap}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) a.pq-go{background:var(--sbx-c-on,#16a34a);color:#fff !important}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-wait{color:var(--muted,#94a3b8);font-weight:700}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-live{color:#f87171 !important;text-decoration:none}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-res.W{color:#4ade80}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-res.L{color:#f87171}:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-res.T{color:var(--muted,#94a3b8)}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-w{color:var(--blue,#7cb2e6);text-decoration:none;font-size:12px}
+:is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-e{padding:14px;border-radius:14px;background:var(--panel,#2e3644);color:var(--muted,#94a3b8);margin:0 0 12px}
+#sbx-hpage[data-kind="plhq"] .pq-k{font-size:12px;color:var(--muted,#94a3b8);margin:6px 0 20px}
+#sbx-plteam{margin:18px 0;padding:14px 16px;border-radius:var(--r,16px);background:var(--panel-2,rgba(127,127,127,.08));border:1px solid var(--line,rgba(127,127,127,.3))}
+#sbx-plteam .pt-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 8px}
+#sbx-plteam .pt-h h2{margin:0;font:400 26px/1 Impact,Anton,sans-serif;letter-spacing:.01em}
+#sbx-plteam .pt-h small{color:var(--muted,#94a3b8)}#sbx-plteam .pt-h a{margin-left:auto;font-weight:800;color:var(--blue,#7cb2e6);text-decoration:none}
+html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r{flex-wrap:wrap}
+html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-a{width:100%;justify-content:flex-end}
+html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-top h1{font-size:30px}
+html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
+`;
+    document.head.appendChild(st);
+  }
+  function plhqRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "plhq") return;
+    plhqCss();
+    const ids = [...ownIds()], clubs = plhqClubs(), set = plhqSet();
+    if (PLHQ.club && PLHQ.club !== "all" && !clubs.includes(PLHQ.club) && PLHQ.at) PLHQ.club = "";
+    const cur = PLHQ.club === "all" && clubs.length > 1 ? "all" : clubs.includes(PLHQ.club) ? PLHQ.club : clubs[0] || "";
+    const multi = cur === "all", L = multi ? clubs.flatMap((id) => plhqItems(id)).sort((a, b) => a.x.round - b.x.round || (a.away ? -1 : 1)) : cur ? plhqItems(cur) : [];
+    const myRow = cur && !multi ? plhqRowOf(PLHQ.F[cur][0].league_id, cur) : null, lgName = cur && !multi ? PLHQ.F[cur][0].league_name || "ProLeague" : "";
+    let h = '<div class="pq-top"><h1>⭐ Pro League HQ<small>' + (multi ? "Every ProLeague game across your clubs." : cur ? esc(dueNm(cur)) + " · " + esc(lgName) + " League" + (myRow ? " · " + myRow.wins + "–" + myRow.losses + " · #" + myRow.rank + " of " + ((PLHQ.ST[PLHQ.F[cur][0].league_id] || {}).rows || []).length : "") : "Your ProLeague games to start, and who's coming at you.") + "</small></h1>" +
+      '<span class="st">' + (PLHQ.busy ? "Reading " + PLHQ.n + " of " + PLHQ.of + " clubs…" : PLHQ.at ? "Updated " + new Date(PLHQ.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="pq-rf" data-pqr="1">↻ Refresh</button></div>';
+    const chip = (id, t, n) => '<button type="button" data-pqc="' + esc(id) + '" class="' + (cur === id ? "on" : "") + '">' + t + (n ? "<i title=\"" + n + " to start\">" + n + "</i>" : "") + "</button>";
+    h += '<div class="pq-bar"><span class="pq-chips">' + (clubs.length > 1 ? chip("all", "All my PL clubs", clubs.reduce((t, id) => t + plhqCount(plhqItems(id)).mine, 0)) : "") +
+      clubs.map((id) => chip(id, esc(dueNm(id)) + " <small>" + esc(PLHQ.F[id][0].league_name || "") + "</small>", plhqCount(plhqItems(id)).mine)).join("") + "</span>" +
+      '<span class="pq-seg" title="Which games count for each opponent\'s form">' + PLHQ_SETS.map(([k, t]) => '<button type="button" data-pqs="' + k + '" class="' + (set === k ? "on" : "") + '">' + t + "</button>").join("") + "</span></div>";
+    if (!ids.length) h += '<div class="pq-e">Sign in to SmallBall to see your clubs.</div>';
+    else if (!clubs.length) h += '<div class="pq-e">' + (PLHQ.busy || !PLHQ.at ? "⏳ Looking for your ProLeague clubs…" : "None of your clubs is in a ProLeague right now. A club goes up from the top of the BigLeague table (5★ and up, with a winning good-match record).") + "</div>";
+    else h += plhqTodo(L, set, multi);
+    if (clubs.length) h += '<div class="pq-k">In the ProLeague the visiting club starts the game (<b>@</b> = you visit, so you press Play; <b>vs</b> = they visit you). <b>▶ Play as</b> switches to that club and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined; you press it. Form counts this season\'s ' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + "; exhibitions never count.</div>";
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+    if (!el.dataset.pqb) {
+      el.dataset.pqb = "1";
+      el.addEventListener("click", (e) => {
+        if (el.dataset.kind !== "plhq") return;
+        const g = e.target.closest("[data-pqgo]"); if (g) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const [me, fid] = g.dataset.pqgo.split(":"); plhqGo(me, fid); return; }
+        const c = e.target.closest("[data-pqc]"); if (c) { PLHQ.club = c.dataset.pqc; const want = "#/plhq/" + PLHQ.club; if (location.hash !== want) history.replaceState(null, "", want); plhqRender(); return; }
+        const s = e.target.closest("[data-pqs]"); if (s) { try { localStorage.setItem("sbx-plhq-set", s.dataset.pqs); } catch (_) {} plhqRender(); try { mountPlTeam(); } catch (_) {} return; }
+        if (e.target.closest("[data-pqr]")) { plhqLoad(true); return; }
+      });
+      el.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.pq-g.done")) { PLHQ.dOpen = e.target.open; } }, true);
+    }
+  }
+  // ▶ Play as: your club in SmallBall's picker, the Games page on its ⭐ ProLeague tab, and that fixture's own Play outlined
+  function plhqGo(me, fid) {
+    const sel = document.getElementById("who-team");
+    if (sel && sel.value !== me && [...sel.options].some((o) => o.value === me)) { sel.value = me; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    try { GSEC.k = "pro"; } catch (_) {}
+    setTimeout(() => {
+      location.hash = "#/games";
+      let n = 0; const t = setInterval(() => {
+        const fx = document.querySelector("main .gp-fix"); if (fx && fx.tagName === "DETAILS" && !fx.open) fx.open = true;
+        const b = fx && fx.querySelector('button.sbx-fxsc[data-scx="' + fid + '"]'), tr = b && b.closest("tr"), pb = tr && [...tr.querySelectorAll("button, a")].find((x) => !x.classList.contains("sbx-fxsc") && /^\s*play\s*$/i.test(x.textContent || ""));
+        if (pb || ++n > 60) { clearInterval(t); const tg = pb || fx; if (tg) { tg.scrollIntoView({ block: "center", behavior: "smooth" }); if (pb) { pb.classList.add("sbx-flash"); setTimeout(() => pb.classList.remove("sbx-flash"), 3200); } } }
+      }, 150);
+    }, 350);
+  }
+  // ⭐ Pro League on your own club's page: that club's games to start and games coming at it, with a link to the HQ.
+  // A direct child of main tagged data-sbxsec="pl", so the team page tabs give it its own ⭐ Pro League tab.
+  function mountPlTeam() {
+    const main = document.querySelector("main#view") || document.querySelector("main"), m = /^#\/team\/(\d+)/.exec(location.hash || ""), id = m && m[1];
+    let el = document.getElementById("sbx-plteam");
+    if (!on("plhq") || !main || !id || !ownIds().has(id) || !main.querySelector(":scope > .teamhead")) { el?.remove(); return; }
+    plhqLoad(false);
+    const F = PLHQ.F[id]; if (!F || !F.length) { el?.remove(); return; }
+    plhqCss();
+    const set = plhqSet(), L = plhqItems(id), c = plhqCount(L), r = plhqRowOf(F[0].league_id, id);
+    const h = '<div class="pt-h"><h2>⭐ Pro League</h2><small>' + esc(F[0].league_name || "ProLeague") + " League" + (r ? " · " + r.wins + "–" + r.losses + " · #" + r.rank : "") + " · " + c.done + " of " + L.length + ' played</small><a href="#/plhq/' + esc(id) + '">⭐ Pro League HQ ›</a></div>' + plhqTodo(L, set, false, { noDone: true });
+    if (!el) { el = document.createElement("section"); el.id = "sbx-plteam";
+      el.addEventListener("click", (e) => { const g = e.target.closest("[data-pqgo]"); if (!g || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const [me, fid] = g.dataset.pqgo.split(":"); plhqGo(me, fid); }); }
+    if (el.dataset.sbxsec !== "pl") el.dataset.sbxsec = "pl";
+    if (el.parentNode !== main) main.appendChild(el);
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  }
+  setInterval(() => { try { if (document.hidden) return; mountPlTeam(); if (SBXR.kind === "plhq") plhqLoad(false); } catch (_) {} }, 2500);
   const PL_CATS = [["pog", "⭐ Player of the game", "cap"], ["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["avg", "Average", "stance"], ["ops", "OPS", "swing"],
     ["b2", "Doubles", "sprint"], ["b3", "Triples", "slide"], ["bb", "Walks", "loosen"], ["pk", "Strikeouts (P)", "windup"], ["w", "Wins (P)", "stretch"], ["ip", "Innings", "set"], ["ra9", "Runs / 9 (P)", "windup"], ["e", "Sure hands", "scoop"]];
   const PL_ALT = { swing: "stance", stance: "swing", windup: "stretch", stretch: "windup", set: "gun", cap: "clap", sprint: "slide", slide: "sprint", loosen: "breather", scoop: "high" };
@@ -18996,7 +19202,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
   const SBXR = { kind: "", from: "#/", mo: null };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|tickets|sbsn)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|tickets|sbsn|plhq)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -19066,6 +19272,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (on("tourpage")) kit.push(row('href="#/tourneys"', "🏆", "Tournaments", "Every SBTC tournament"));
     if (on("allclubs")) kit.push(row('href="#/myclubs"', "📋", "Master Team List", "All your clubs in one table"));
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
+    if (on("plhq")) kit.push(row('href="#/plhq"', "⭐", "Pro League HQ", "ProLeague games to start and who's coming at you"));
     // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
       kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "🔔", "Alerts", "Games due, challenges, finals, TP · email or 📲 phone")); }
@@ -19106,7 +19313,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
       if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; sbxUnhide(main); }
@@ -19120,7 +19327,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
@@ -19132,6 +19339,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chanPaint, chanPaint);
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
+    } else if (r.kind === "plhq") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; plhqRender(); plhqLoad(false);
     } else if (r.kind === "clubs") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); acRender(); if (kindChanged || !AC.t) { acLoad(false); clearInterval(AC.t); AC.t = setInterval(() => { if (!document.hidden && SBXR.kind === "clubs") acLoad(false); }, 300000); }
     } else if (r.kind === "sbtc") {

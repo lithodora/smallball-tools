@@ -1,0 +1,85 @@
+// ⭐ Pro League HQ check: loads the Club Kit on a stand-in SmallBall page with three clubs (two in a ProLeague) and
+// checks #/plhq (club chips, the game-set switch, Yours to start / Theirs to start / Live / Played, form under the switch,
+// ▶ Play as) and the ⭐ Pro League part on your own club's page (data-sbxsec="pl").
+// usage: node tools/plhq-test.mjs [shot.png]
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
+if (!pw) { console.error("playwright-core not found"); process.exit(2); }
+import fs from "fs"; import os from "os"; import path from "path"; import url from "url";
+const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..");
+const ext = path.join(root, "club-kit/extension"), shot = process.argv[2] || "";
+let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), "ckplq-"));
+const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb">
+<header class="top"><nav id="nav"><a href="#/">Home</a><a href="#/games">Games</a><a href="#/shop">Shop</a></nav>
+<select id="who-team"><option value="101">Sliders</option><option value="102">Farm Kids</option><option value="103">Powder Pigs</option></select></header>
+<main id="view"><h1>SmallBall</h1></main></body></html>`;
+const fx = (id, lg, ln, rows) => rows.map(([rd, away, opp, oname, st], i) => ({ fixture_id: lg * 100 + i, round: rd, league_id: lg, league_name: ln,
+  away_team_id: away ? id : opp, home_team_id: away ? opp : id, away_name: away ? "Me" : oname, home_name: away ? oname : "Me",
+  game_id: st === "done" || st === "live" ? 9000 + i : null, live: st === "live", home_runs: st === "done" ? 3 : null, away_runs: st === "done" ? 5 : null }));
+const FX = {
+  101: fx(101, 7, "Junior", [[1, true, 201, "Angry Birds", "done"], [1, false, 202, "Turtles", "done"], [2, true, 203, "Cuban Missiles", ""], [2, false, 204, "McBabys", ""], [3, true, 205, "Roughriders", "live"], [3, false, 206, "Babylon", ""]]),
+  102: [],
+  103: fx(103, 8, "Senior", [[1, true, 301, "Yankees 1960", ""], [1, false, 302, "Wizards", "done"]]),
+};
+const ST = (lg, ids) => ({ rows: ids.map((id, i) => ({ team_id: id, name: "Club " + id, wins: 5 - i, losses: i, rank: i + 1, star10: 9 - (i % 4), owner_nick: "owner" + id })) });
+const GAMES = (id) => ({ rows: [["pro", 1, 4, 2], ["big", 0, 1, 6], ["big", 1, 7, 1], ["pro", 0, 2, 3], ["exhibition", 1, 9, 0]].map(([kind, good, a, b], i) => ({ game_id: id * 10 + i, kind, good_match: !!good, finished_at: "2026-12-1" + i, home_team_id: id, away_team_id: 999, home_runs: a, away_runs: Math.floor(b), home_name: "X", away_name: "Y" })) });
+await ctx.route("**/*", async (r) => {
+  const u = new URL(r.request().url());
+  if (u.host !== "play.smallball.com") return r.abort();
+  const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  let m;
+  if ((m = u.pathname.match(/^\/teams\/(\d+)\/fixtures$/))) return j(FX[m[1]] || []);
+  if (u.pathname === "/season/standings") return j(u.searchParams.get("league") === "7" ? ST(7, [205, 101, 203, 201, 202, 204, 206]) : ST(8, [301, 103, 302]));
+  if (u.pathname === "/games/all") return j(GAMES(+u.searchParams.get("club")));
+  if (/^\/(teams|games|season)\//.test(u.pathname)) return j({});
+  return r.fulfill({ contentType: "text/html", body: PAGE });
+});
+const errs = [];
+const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+await p.goto("https://play.smallball.com/"); await p.evaluate(() => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); });
+await p.goto("https://play.smallball.com/#/plhq"); await p.waitForTimeout(5000);
+const page = () => p.evaluate(() => { const e = document.getElementById("sbx-hpage"); if (!e) return null;
+  return { kind: e.dataset.kind, txt: e.textContent, chips: [...e.querySelectorAll("[data-pqc]")].map((b) => b.textContent + (b.classList.contains("on") ? "*" : "")),
+    set: (e.querySelector("[data-pqs].on") || {}).dataset?.pqs, groups: [...e.querySelectorAll(".pq-g")].map((g) => g.className + ":" + g.querySelectorAll(".pq-r").length),
+    play: [...e.querySelectorAll("[data-pqgo]")].map((a) => a.dataset.pqgo), forms: [...e.querySelectorAll(".pq-f")].map((x) => x.textContent), hidden: [...document.querySelectorAll("main > h1")].every((h) => h.style.display === "none") }; });
+let s = await page();
+ok(s && s.kind === "plhq", "#/plhq opens the Pro League HQ page", s && s.kind);
+ok(s && s.hidden, "SmallBall's own page under it is hidden");
+ok(s && s.chips.length === 3 && /All my PL clubs/.test(s.chips[0]) && !s.chips.some((c) => /Farm Kids/.test(c)), "chips: All + the two ProLeague clubs (not the club with no fixtures)", s && s.chips);
+ok(s && s.set === "plbl", "the switch starts on ⭐ PL + BigLeague", s && s.set);
+ok(s && /^Sliders.*\*$/.test(s.chips[1]), "first PL club picked", s && s.chips);
+ok(s && s.groups.join("|") === "pq-g mine:1|pq-g theirs:2|pq-g live:1|pq-g done:2", "groups: 1 yours, 2 theirs, 1 live, 2 played", s && s.groups);
+ok(s && s.play.length === 1 && s.play[0] === "101:702", "▶ Play as only on the away fixture you start", s && s.play);
+ok(s && /Form 2–2 last 4/.test(s.forms[0] || ""), "PL + BigLeague form: 4 games, exhibition left out", s && s.forms);
+ok(s && /1to start2coming at you1live now2played/.test(s.txt), "summary: 1 to start, 2 coming at you, 1 live, 2 played", s && s.txt.slice(0, 300));
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-hq.png"), fullPage: true });
+await p.evaluate(() => document.querySelector('[data-pqs="pl"]').click()); await p.waitForTimeout(300); s = await page();
+ok(s && s.set === "pl" && /Form 1–1 last 2/.test(s.forms[0] || ""), "⭐ ProLeague only: 2 games", s && s.forms);
+await p.evaluate(() => document.querySelector('[data-pqs="good"]').click()); await p.waitForTimeout(300); s = await page();
+ok(s && s.set === "good" && /Form 2–0 last 2/.test(s.forms[0] || "") && /only 2 games/.test(s.forms[0] || ""), "🤝 Good matches: 2 games, small sample marked", s && s.forms);
+await p.evaluate(() => document.querySelector('[data-pqc="all"]').click()); await p.waitForTimeout(300); s = await page();
+ok(s && s.play.length === 2 && /Powder Pigs/.test(s.txt), "All my PL clubs: both clubs' games, tagged with the club", s && s.play);
+ok(/#\/plhq\/all$/.test(p.url()), "the chip goes in the address", p.url());
+await p.reload(); await p.waitForTimeout(4000); s = await page();
+ok(s && s.set === "good" && s.play.length === 2, "the switch and the club are remembered on reload", s && [s.set, s.play]);
+// ▶ Play as
+await p.evaluate(() => { document.getElementById("who-team").value = "101"; document.querySelector('[data-pqgo="103:800"]').click(); }); await p.waitForTimeout(900);
+ok(/#\/games$/.test(p.url()) && (await p.evaluate(() => document.getElementById("who-team").value)) === "103", "▶ Play as switches the club and opens the Games page", [p.url()]);
+// team page
+await p.evaluate(() => { location.hash = "#/team/101"; document.querySelector("main").innerHTML = '<div class="teamhead">Sliders</div><h2>The squad</h2><div>men</div><h2>Settings</h2><div>s</div>'; });
+await p.waitForTimeout(3500);
+const t = await p.evaluate(() => { const e = document.getElementById("sbx-plteam"); return e && { sec: e.dataset.sbxsec, last: e.parentNode.lastElementChild === e, inMain: e.parentNode.tagName, txt: e.textContent, play: e.querySelectorAll("[data-pqgo]").length, done: !!e.querySelector(".pq-g.done") }; });
+ok(t && t.sec === "pl" && t.inMain === "MAIN", "own club page: ⭐ Pro League part in main, data-sbxsec=pl", t);
+ok(await p.evaluate(() => /Pro League/.test((document.getElementById("sbx-tsec") || {}).textContent || "")), "the team page tabs show a ⭐ Pro League tab");
+ok(t && /Pro League HQ ›/.test(t.txt) && t.play === 1 && !t.done, "it lists that club's games to start, links to the HQ, no played list", t);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-team.png"), fullPage: true });
+await p.evaluate(() => { location.hash = "#/team/201"; }); await p.waitForTimeout(3000);
+ok(!(await p.$("#sbx-plteam")), "not on other clubs' pages");
+await p.evaluate(() => { location.hash = "#/team/102"; }); await p.waitForTimeout(3000);
+ok(!(await p.$("#sbx-plteam")), "not on your club that isn't in a ProLeague");
+ok(!errs.length, "no page errors", errs);
+await ctx.close();
+console.log(fail ? fail + " FAILED" : "all good"); process.exit(fail ? 1 : 0);

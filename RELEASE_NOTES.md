@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⭐ **Pro League HQ** (Club Kit 1.242.0): a new page with every ProLeague game you still have to start (▶ Play as), the games your opponents still have to start against you, what's live and what's played, and each opponent's record and form, with a switch for ProLeague + BigLeague, ProLeague only or good matches. Also on your club's page as the ⭐ Pro League tab. Find it in SmallBall.club ▾ or on the PL Scout card on the Games page.
 
 ## December 18, 2026 (Club Kit 1.241.0: 🗂️ team page tabs)
 - 🗂️ **Team page tabs on computers** (Club Kit 1.241.0): your club page has tabs under the header: 🧢 Squad & Lineup (the Lineup Builder sits right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements and 🔋 Passive, plus ☰ All for the whole page the old way. Phones and iPads get the same tabs (Squad now holds the lineup). Turn them off in ⚙ Settings → 🏠 Club page.
