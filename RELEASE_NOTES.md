@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.283.1: full names in chat)
 - 👤 **Names with spaces show in full** (Club Kit 1.283.1, Slip: “A users name with a space in it got cut off. His name is the game”): Community Channel chat and 👀 who’s watching no longer cut handles like “The Game” to “The”; only a real first + last name is shortened.
 
 ## December 19, 2026 (Club Kit 1.283.0: ⏩ watch faster on phones and iPads)
