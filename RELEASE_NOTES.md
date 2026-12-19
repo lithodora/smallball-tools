@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.16 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.17 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧱 **Hold the Hill page and alerts update again** (HoldTheHill.gs 4.17): the Hill's board got too big for one Google Sheet cell, so from 6:50 AM MT Dec 19 the live leaderboard and the alerts stopped updating while Discord kept posting. The board is now saved in pieces. Also fixed: the bet list and 🎯 Prop of the Hour stopped when two choices had the same name.
 - 🔁 **The Hold the Hill page keeps updating** (HoldTheHill.gs 4.16): when GitHub turned the Hill's save away once, the live leaderboard page stopped updating for good (Discord kept posting). Now the Hill tries again every hour by itself, and GitHub's "busy" answers don't stop it at all.
 
 ## December 19, 2026 (Club Kit 1.283.3: 📺 the channel lets you finish the game)
