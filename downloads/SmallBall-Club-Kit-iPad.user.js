@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.270.1
+// @version      1.271.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.270.1";   // filled in by the build
+  const KIT_VERSION = "1.271.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4035,6 +4035,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.271.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: a hidden test mode for trying new phone trainer ideas before they come to everyone. Nothing changes for you."] },
     { v: "1.270.1", d: "Dec 19", items: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."],
       mob: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."] },
     { v: "1.270.0", d: "Dec 19", items: ["📈 <b>Gains and losses on the Squad tab:</b> the team page Skill board now shows every point each man gained (+) and lost (−) per skill, over 24 hours, 3 days, 7 days or 14 days, with a 📈📉 Club row adding them up. The kit now keeps 15 days of skill snapshots for it."],
@@ -6332,13 +6333,14 @@ const SBX_TABLET = true;
     const W = w.clientWidth || st.offsetWidth; if (!W) return;
     const z = dtzCur(), k = z ? z[5] : 2, mx = 1024 - 1024 / k, my = 768 - 768 / k;
     const x = Math.max(0, Math.min(mx, z ? z[3] : DTZ.fx)), y = Math.max(0, Math.min(my, z ? z[4] : DTZ.fy)), s = (W * k) / 1024;
-    const sig = [W, k, x, y].join(",");
+    const cut = k === 1 && document.getElementById("sbx-labhdr") ? 126 : 0;   // 🧪 Lab header replaces DT's own scoreboard strip
+    const sig = [W, k, x, y, cut].join(",");
     if (sig !== DTZ.sig) {
       const kChange = !DTZ.sig || DTZ.sig.split(",")[1] !== String(k);
-      w.style.height = Math.round((W * 768) / 1024) + "px";
+      w.style.height = Math.round((W * (768 - cut)) / 1024) + "px";
       st.style.transition = anim && !kChange ? "transform .28s ease" : "none";
       st.style.maxWidth = "none"; st.style.flex = "none"; st.style.width = (k === 1 ? "" : W * k + "px");
-      st.style.transform = k === 1 ? "" : "translate(" + (-x * s).toFixed(1) + "px," + (-y * s).toFixed(1) + "px)";
+      st.style.transform = k === 1 ? (cut ? "translateY(" + (-cut * W / 1024).toFixed(1) + "px)" : "") : "translate(" + (-x * s).toFixed(1) + "px," + (-y * s).toFixed(1) + "px)";
       DTZ.sig = sig; document.documentElement.classList.toggle("sbx-dtz-in", k > 1);
     }
     const bar = document.getElementById("sbx-dtzbar"); if (!bar) return;
@@ -6474,9 +6476,129 @@ const SBX_TABLET = true;
     if (row.dataset.h !== html) { row.dataset.h = html; row.innerHTML = html; }
   }
   function dkTop() { return [...document.querySelectorAll("#dt .dt-desk .dk-s button")].filter((b) => !b.closest(".dk-cmds")); }
+  // 🧪 Lab (Slip, Dec 19: "a private mobile kit version … mainly testing for public … a script I can use to flip on testing").
+  // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
+  // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
+  const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
+  const LAB_F = [["hdr", "📋 DT header: the kit's own board in place of SmallBall's top scoreboard (Man, Skill board, Gains, Losses, Highs & lows, History)", 1]];
+  function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
+  // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
+  // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
+  // loss factory, session highs and lows"). It sits between the zone bar and the field; in 🔭 All the field moves up so
+  // SmallBall's own scoreboard strip (the top 126 of DT's 768) is out of sight. Read-only: a name tap only picks the man.
+  const LABH_SK = ["⚾", "🧤", "💪", "🏃", "🎯", "💥", "🤝"], LABH_NM = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
+  const LABH_V = [["man", "👤", "Man"], ["board", "📊", "Board"], ["gain", "📈", "Gains"], ["loss", "📉", "Losses"], ["hilo", "↕️", "Highs & lows"], ["hist", "📜", "History"]];
+  const LABH = { v: "", ses: null, menu: false };
+  function labHdrWant() { return labOn("hdr") && !atOff("dt") && dtFlow() && !!document.getElementById("sbx-dtz"); }
+  function labSes(D) {   // this session's start, highs and lows per man (kept for 8 hours per club, so a reload keeps it)
+    const key = "sbx-lab-ses-" + D.team; let S = LABH.ses;
+    if (!S || S.team !== D.team) { try { S = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { S = null; } if (!S || Date.now() - (S.t || 0) > 8 * 36e5) S = { team: D.team, t: Date.now(), b: {}, hi: {}, lo: {} }; LABH.ses = S; }
+    let ch = false;
+    for (const m of D.men || []) { const s = (m.s || []).map((v) => +v || 0); if (!s.length) continue; const k = String(m.pid);
+      if (!S.b[k]) { S.b[k] = s.slice(); S.hi[k] = s.slice(); S.lo[k] = s.slice(); ch = true; continue; }
+      s.forEach((v, j) => { if (v > S.hi[k][j]) { S.hi[k][j] = v; ch = true; } if (v < S.lo[k][j]) { S.lo[k][j] = v; ch = true; } }); }
+    if (ch) { S.t = Date.now(); try { localStorage.setItem(key, JSON.stringify(S)); } catch (_) {} }
+    return S;
+  }
+  const labF = (v) => { v = +v || 0; return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1); };
+  const labD = (d) => (Math.abs(d) < 0.05 ? "" : (d > 0 ? "+" : "−") + labF(Math.abs(d)));
+  const labNm = (n) => String(n || "").split(/\s+/).slice(-1)[0];
+  function labHdrHtml(D, S) {
+    const men = (D.men || []).filter((m) => Array.isArray(m.s)), act = men.find((m) => m.act), v = LABH.v || "man", fm = D.fm || 100;
+    const dl = (m) => { const b = S.b[String(m.pid)] || m.s; return m.s.map((x, j) => (+x || 0) - (+b[j] || 0)); };
+    const tabs = '<div class="sbx-lh-t">' + LABH_V.map(([k, ic, nm]) => '<button type="button" data-lhv="' + k + '"' + (k === v ? ' class="sbx-lh-on"' : "") + ">" + ic + (k === v ? " " + nm : "") + "</button>").join("") + '<button type="button" data-lhv="lab" class="sbx-lh-lab">🧪</button></div>';
+    let body = "";
+    const pickRow = (m, inner) => '<button type="button" class="sbx-lh-r' + (m.act ? " sbx-lh-act" : "") + '" data-lhpick="' + esc(String(m.pid)) + '"><b>' + esc(labNm(m.name)) + "</b>" + inner + "</button>";
+    if (v === "man") {
+      if (!act) body = '<div class="sbx-lh-mu">👆 Tap a man on the field or a card to see him here.</div>';
+      else { const d = dl(act), k = String(act.pid), hi = S.hi[k] || act.s, lo = S.lo[k] || act.s, stn = DT_STN.find((x) => x[0] === act.w);
+        body = '<div class="sbx-lh-mh"><b>' + esc(act.name) + "</b><span>" + esc((stn ? stn[1] + " " : "") + (act.wl || "")) + '</span><span class="sbx-lh-tp"><i><u style="width:' + Math.round(Math.min(100, (act.tp / fm) * 100)) + '%"></u></i>' + act.tp + " TP</span></div>" +
+          '<div class="sbx-lh-sk">' + act.s.map((x, j) => { const on = stn && stn[3] === j;
+            return '<span class="sbx-lh-c' + (on ? " sbx-lh-cur" : "") + '"><em>' + LABH_SK[j] + '</em><b style="color:' + dtKcol(+x || 0) + '">' + labF(x) + "</b>" + (labD(d[j]) ? '<small class="' + (d[j] > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + labD(d[j]) + "</small>" : "<small>&nbsp;</small>") +
+              '<small class="sbx-lh-mu">' + (Math.abs(hi[j] - lo[j]) >= 0.05 ? labF(lo[j]) + "–" + labF(hi[j]) : "&nbsp;") + "</small></span>"; }).join("") + "</div>"; }
+    } else if (v === "board") {
+      const avg = LABH_SK.map((_, j) => men.reduce((a, m) => a + (+m.s[j] || 0), 0) / Math.max(1, men.length)), best = LABH_SK.map((_, j) => Math.max(...men.map((m) => +m.s[j] || 0)));
+      body = '<div class="sbx-lh-tb"><div class="sbx-lh-hd"><b></b>' + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>" +
+        men.map((m) => pickRow(m, m.s.map((x, j) => '<span style="color:' + dtKcol(+x || 0) + '"' + ((+x || 0) >= best[j] - 1e-6 ? ' class="sbx-lh-best"' : "") + ">" + labF(x) + "</span>").join(""))).join("") +
+        '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Avg</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div></div>";
+    } else if (v === "gain" || v === "loss") {
+      const sg = v === "gain" ? 1 : -1, rows = men.map((m) => { const d = dl(m), p = d.map((x, j) => [j, x * sg]).filter(([, x]) => x >= 0.05).sort((a, b) => b[1] - a[1]); return { m, p, t: p.reduce((a, [, x]) => a + x, 0) }; }).filter((r) => r.t > 0).sort((a, b) => b.t - a.t);
+      body = !rows.length ? '<div class="sbx-lh-mu">' + (v === "gain" ? "No gains yet this session." : "No losses this session. 👍") + "</div>" :
+        '<div class="sbx-lh-tb">' + rows.map((r) => pickRow(r.m, '<span class="' + (v === "gain" ? "sbx-lh-up" : "sbx-lh-dn") + ' sbx-lh-tot">' + (sg > 0 ? "+" : "−") + labF(r.t) + '</span><span class="sbx-lh-w">' + r.p.map(([j, x]) => LABH_SK[j] + (sg > 0 ? "+" : "−") + labF(x)).join(" ") + "</span>")).join("") + "</div>";
+    } else if (v === "hilo") {
+      body = '<div class="sbx-lh-tb"><div class="sbx-lh-hd"><b></b>' + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>" +
+        men.map((m) => { const k = String(m.pid), hi = S.hi[k] || m.s, lo = S.lo[k] || m.s; return pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < hi[j] - 0.05;
+          return Math.abs(hi[j] - lo[j]) < 0.05 ? '<span class="sbx-lh-mu">' + labF(hi[j]) + "</span>" : '<span class="sbx-lh-hl' + (below ? " sbx-lh-dn" : "") + '"><i>' + labF(hi[j]) + "</i><i>" + labF(lo[j]) + "</i></span>"; }).join("")); }).join("") +
+        '<div class="sbx-lh-mu">Two numbers = session high over session low (grey = no change yet). Red = he is below his high right now.</div></div>';
+    } else if (v === "hist") {
+      const L = (tpLogAll()[D.team] || {}), ses = (L.sessions || []).filter((s) => s.before && s.after).slice(-5), who = act ? String(act.pid) : null;
+      const col = (s) => LABH_SK.map((_, j) => { let t = 0; for (const id of Object.keys(s.after)) { if (who && id !== who) continue; const b = s.before[id], a = s.after[id]; if (b && a) t += Math.max(0, (a[j] || 0) - (b[j] || 0)); } return t; });
+      const now = LABH_SK.map((_, j) => men.filter((m) => !who || String(m.pid) === who).reduce((a, m) => a + Math.max(0, dl(m)[j]), 0));
+      const cols = ses.map((s) => [new Date(s.at).toLocaleDateString([], { month: "numeric", day: "numeric" }), col(s)]).concat([["Now", now]]);
+      body = '<div class="sbx-lh-mu">' + (act ? esc(act.name) : "Whole club") + " · skill points gained per session" + (ses.length ? "" : " (past sessions show once the kit has seen a few)") + "</div>" +
+        '<div class="sbx-lh-tb sbx-lh-hi"><div class="sbx-lh-hd"><b></b>' + cols.map(([n]) => "<em>" + esc(n) + "</em>").join("") + "</div>" +
+        LABH_SK.map((ic, j) => '<div class="sbx-lh-r"><b>' + ic + " " + LABH_NM[j] + "</b>" + cols.map(([, c]) => "<span" + (c[j] >= 0.05 ? ' class="sbx-lh-up"' : "") + ">" + (c[j] >= 0.05 ? "+" + labF(c[j]) : "·") + "</span>").join("") + "</div>").join("") + "</div>";
+    }
+    const menu = !LABH.menu ? "" : '<div class="sbx-lh-menu"><b>🧪 Lab (only you see this)</b>' + LAB_F.map(([k, nm]) => '<label><input type="checkbox" data-labf="' + k + '"' + (labOn(k) ? " checked" : "") + "> " + esc(nm) + "</label>").join("") +
+      '<button type="button" data-lhv="laboff">Turn the Lab off</button><small>Turn it back on: open a SmallBall page with ?sbx_lab=1 on the end.</small></div>';
+    return tabs + menu + '<div class="sbx-lh-b">' + body + "</div>";
+  }
+  function labHdr() {
+    let h = document.getElementById("sbx-labhdr"); const want = labHdrWant();
+    document.documentElement.classList.toggle("sbx-labhdr", want);
+    if (!want) { if (h) { h.remove(); DTZ.sig = ""; try { dtzApply(false); } catch (_) {} } return; }
+    const D = dtMen(); if (!D || !D.men) return;
+    if (!LABH.v) { try { LABH.v = localStorage.getItem("sbx-lab-hdrv") || "man"; } catch (_) { LABH.v = "man"; } }
+    if (!h) { h = document.createElement("div"); h.id = "sbx-labhdr"; h.addEventListener("click", labHdrClick); h.addEventListener("change", labHdrClick); labHdrCss(); DTZ.sig = ""; }
+    const w = document.getElementById("sbx-dtz"); if (w.previousElementSibling !== h) w.insertAdjacentElement("beforebegin", h);
+    const html = labHdrHtml(D, labSes(D));
+    if (h.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { const b = h.querySelector(".sbx-lh-b"), sc = b ? b.scrollTop : 0; h.dataset.h = html; h.innerHTML = html; const nb = h.querySelector(".sbx-lh-b"); if (nb) nb.scrollTop = sc; }
+    try { dtzApply(false); } catch (_) {}
+  }
+  async function labHdrClick(e) {
+    const t = e.target; if (!t || !t.closest) return;
+    const f = t.closest("[data-labf]"); if (f && e.type === "change") { try { localStorage.setItem("sbx-lab-" + f.dataset.labf, f.checked ? "1" : "0"); } catch (_) {} labHdr(); return; }
+    if (e.type !== "click") return;
+    const v = t.closest("[data-lhv]"); if (v) { const k = v.dataset.lhv;
+      if (k === "lab") LABH.menu = !LABH.menu; else if (k === "laboff") { try { localStorage.setItem("sbx-lab", "0"); } catch (_) {} location.reload(); return; }
+      else { LABH.v = k; LABH.menu = false; try { localStorage.setItem("sbx-lab-hdrv", k); } catch (_) {} }
+      const h = document.getElementById("sbx-labhdr"); if (h) h.dataset.h = ""; labHdr(); return; }
+    const p = t.closest("[data-lhpick]"); if (p) { await dtCmd({ op: "active", pid: p.dataset.lhpick }); setTimeout(() => { try { labHdr(); } catch (_) {} }, 80); }
+  }
+  function labHdrCss() {
+    if (document.getElementById("sbx-labhdr-css")) return; const c = document.createElement("style"); c.id = "sbx-labhdr-css";
+    c.textContent = `#sbx-labhdr{all:initial;box-sizing:border-box;display:block;width:100%;background:#0b1220;border-top:1px solid #1f2a44;font:600 12px/1.25 system-ui,-apple-system,sans-serif;color:#e5e7eb}
+#sbx-labhdr#sbx-labhdr *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
+#sbx-labhdr#sbx-labhdr button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sbx-labhdr#sbx-labhdr .sbx-lh-t{display:flex;gap:4px;padding:5px 6px 3px;overflow-x:auto;scrollbar-width:none}
+#sbx-labhdr#sbx-labhdr .sbx-lh-t button{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:0 9px;border-radius:999px;background:#1f2a44;font:700 13px/1 system-ui,-apple-system,sans-serif;white-space:nowrap}
+#sbx-labhdr#sbx-labhdr .sbx-lh-t button.sbx-lh-on{background:#facc15;color:#111}#sbx-labhdr#sbx-labhdr .sbx-lh-t .sbx-lh-lab{margin-left:auto;background:#3b0764}
+#sbx-labhdr#sbx-labhdr .sbx-lh-b{max-height:168px;overflow-y:auto;padding:2px 6px 6px;overscroll-behavior:contain}
+#sbx-labhdr#sbx-labhdr .sbx-lh-mu{color:#94a3b8;font-weight:500;padding:3px 2px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-up{color:#4ade80!important}#sbx-labhdr#sbx-labhdr .sbx-lh-dn{color:#f87171!important}
+#sbx-labhdr#sbx-labhdr .sbx-lh-mh{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}#sbx-labhdr#sbx-labhdr .sbx-lh-mh b{font-weight:800;font-size:14px}#sbx-labhdr#sbx-labhdr .sbx-lh-mh span{color:#94a3b8}
+#sbx-labhdr#sbx-labhdr .sbx-lh-tp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:#e5e7eb!important}#sbx-labhdr#sbx-labhdr .sbx-lh-tp i{display:inline-block;width:46px;height:6px;border-radius:4px;background:#1f2a44;overflow:hidden}#sbx-labhdr#sbx-labhdr .sbx-lh-tp u{display:block;height:100%;background:#22c55e}
+#sbx-labhdr#sbx-labhdr .sbx-lh-sk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-c{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;border-radius:8px;background:#111a2e}#sbx-labhdr#sbx-labhdr .sbx-lh-c.sbx-lh-cur{outline:2px solid #facc15;outline-offset:-2px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-c em{font-style:normal;font-size:15px}#sbx-labhdr#sbx-labhdr .sbx-lh-c b{font-weight:800;font-size:14px}#sbx-labhdr#sbx-labhdr .sbx-lh-c small{font-size:10px;font-weight:700}
+#sbx-labhdr#sbx-labhdr .sbx-lh-tb{display:flex;flex-direction:column}
+#sbx-labhdr#sbx-labhdr .sbx-lh-hd,#sbx-labhdr#sbx-labhdr .sbx-lh-r{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));align-items:center;gap:2px;padding:2px 0;text-align:center;width:100%}
+#sbx-labhdr#sbx-labhdr .sbx-lh-hi .sbx-lh-hd,#sbx-labhdr#sbx-labhdr .sbx-lh-hi .sbx-lh-r{grid-template-columns:96px repeat(6,minmax(0,1fr))}
+#sbx-labhdr#sbx-labhdr .sbx-lh-hd em{font-style:normal;color:#94a3b8;font-size:12px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-r{border-top:1px solid #16213a;font-weight:700}#sbx-labhdr#sbx-labhdr .sbx-lh-r b{text-align:left;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-labhdr#sbx-labhdr .sbx-lh-act{background:#facc1522}#sbx-labhdr#sbx-labhdr .sbx-lh-best{text-decoration:underline;text-decoration-thickness:2px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-avg{color:#cbd5e1;background:#111a2e}
+#sbx-labhdr#sbx-labhdr .sbx-lh-tot{font-weight:800}#sbx-labhdr#sbx-labhdr .sbx-lh-w{grid-column:3/-1;text-align:left;color:#cbd5e1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-labhdr#sbx-labhdr .sbx-lh-hl{display:flex;flex-direction:column;line-height:1.05}#sbx-labhdr#sbx-labhdr .sbx-lh-hl i{font-style:normal}#sbx-labhdr#sbx-labhdr .sbx-lh-hl i+i{font-size:10px;color:#94a3b8}
+#sbx-labhdr#sbx-labhdr .sbx-lh-menu{display:flex;flex-direction:column;gap:6px;margin:2px 6px 4px;padding:8px;border-radius:10px;background:#1e1036;border:1px solid #6b21a8}
+#sbx-labhdr#sbx-labhdr .sbx-lh-menu label{display:flex;gap:6px;align-items:flex-start;font-weight:600}#sbx-labhdr#sbx-labhdr .sbx-lh-menu input{all:revert;margin-top:2px}
+#sbx-labhdr#sbx-labhdr .sbx-lh-menu button{align-self:flex-start;padding:6px 10px;border-radius:999px;background:#7f1d1d}#sbx-labhdr#sbx-labhdr .sbx-lh-menu small{color:#c4b5fd;font-weight:500}`;
+    document.head.appendChild(c);
+  }
   function dtRails() {
     try { dtzSync(); } catch (_) {}
     try { dkSlim(); } catch (_) {}
+    try { labHdr(); } catch (_) {}
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }

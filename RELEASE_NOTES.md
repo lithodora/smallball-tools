@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.270.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.270.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.270.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.270.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.271.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.271.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.271.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.271.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 👑 **More ways to build reign points** (HoldTheHill.gs 4.15): long reigns aren't the only way to rack up reign points now. Take the hill and your new reign starts with points: ⚡ **quick regain** if you lost it this season not long ago (back within 12 hours +250, 24 hours +150, 3 days +75, a week +40) and 🔁 **reign count** that grows every time you take it this season (2nd reign +100, 3rd +200, 4th +300, no cap). Title wins, the Bell, the Ace's Revenge and the Assassins playoff all count, and the points count everywhere reign points do (the Bench Clearer Cup, Revenge, Bounty Hunter). The commish can tune both in Config (REGAIN_BONUS, REIGN_BONUS).
 - 🩺 **Lockout League health** (League Central + Tournament Central 4.28): a new 🩺 Health section at the bottom of League Central, and the same box at the bottom of the Lockout League Round-Up. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
+
+## December 19, 2026 (Club Kit 1.271.0: 🧪 hidden test mode)
+- 🧪 **Behind the scenes** (Club Kit 1.271.0): a hidden test mode (the 🧪 Lab) in the phone edition for trying new trainer ideas before they come to everyone. Its first test is a new board above the Deluxe Trainer's field. Nothing changes for players.
 
 ## December 19, 2026 (Club Kit 1.270.1: 📊 Skill board under the squad)
 - 📊 **Skill board under the squad, phones too** (Club Kit 1.270.1, Slip: “Don’t see it on mobile squad page”): the team page Skill board (gains and losses, Team avg, range switch) only lived in an old recap view that nothing opened anymore. It now sits right under your own club’s squad list on every device.
