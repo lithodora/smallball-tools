@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.278.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.278.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.278.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.278.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.278.2: 🧪 Apply to him)
+- 🧪 **Behind the scenes** (Club Kit 1.278.2): in the hidden phone test mode, 🤖 Auto him now sends his baseballs and (re)starts him, and reads ✅ Apply to him when he's already on AutoTrain, so new balls take effect right away (DT only reads them when a man starts); ⏹ stops him. Nothing changes for anyone else.
 
 ## December 19, 2026 (Club Kit 1.278.1: 🧪 slider picks from the card)
 - 🧪 **Behind the scenes** (Club Kit 1.278.1): in the hidden phone test mode, the baseball slider loses its row of skill tabs: tap a skill or ball on the man's card above to pick it (outlined in blue, 🔒 on locked balls), and 🤖 Auto him closes the slider. Nothing changes for anyone else.

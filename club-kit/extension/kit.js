@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.278.1";   // filled in by the build
+  const KIT_VERSION = "1.278.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3754,6 +3754,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.278.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.1", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.278.0", d: "Dec 19", k: "small", items: ["🎨 <b>Star colors:</b> a second pick (and vote) in the ⭐ Star Style Trial: Tier colors, Classic gold, Heat scale (cool blue to hot red), Level colors (gold rating, green + or ▲, red − or ▼) or Plain. ⚙ → 🖼️ Logos & badges → ⭐ Star style."] },
     { v: "1.277.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -5839,7 +5840,13 @@
       const pd = t.closest("[data-bpd]"); if (pd) { const [id, k] = pd.dataset.bpd.split(":"), S1 = labLockMerge(act.pid, dtBpSched(act)), N = +k > 0 ? labInc(act.pid, S1, id) : SBXCB.dec(S1, id);
         if (id in lk) labSkLockSet(act.pid, id, N[id]); return dtBpCommit(act, labLockMerge(act.pid, N)); }
       // Slip (10:25 AM): "Auto him should shut the baseball slider".
-      if (t.closest('[data-bpx="auto1"]')) { const on = !act.au, r = await dtCmd({ op: "auto1", pid: act.pid, on }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } else if (on) DTU.bp = false; B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
+      // Slip (10:30 AM): "Slider didn't seem to save baseballs. Kept going to running instead of catch … Clicking auto him is the
+      // confirmation. If he's already autotrain then clicking to confirm change is good." DT works out an AutoTrain man's reps
+      // per station once, when he starts, so new balls only count after a (re)start: the button sends his balls, then starts
+      // him again (✅ Apply to him when he's already going). ⏹ stops him.
+      if (t.closest('[data-bpx="stop1"]')) { await dtCmd({ op: "auto1", pid: act.pid, on: false }); B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
+      if (t.closest('[data-bpx="auto1"]')) { const S1 = labLockMerge(act.pid, dtBpSched(act)); await dtCmd({ op: "sched", pid: act.pid, sched: S1 }); act.sched = S1;
+        const on = true, r = await dtCmd({ op: "auto1", pid: act.pid, on }); if (!r || !r.ok) { DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); } else if (on) DTU.bp = false; B0.dataset.sig = ""; dtRails(); setTimeout(dtRails, 300); return; }
     }
     const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
@@ -5885,7 +5892,7 @@
       B.innerHTML = '<div class="bx"><div class="sbx-bpl-sl"><span class="sbx-bpl-nm">' + SB[2] + '</span><input type="range" min="0" max="' + max + '" step="1" value="' + Math.min(c, max) + '" data-bpsl="' + sel + '" aria-label="' + SB[2] + ' baseballs"><b class="sbx-bpl-v">' + c + "</b>" +
         '<button type="button" class="sbx-bpl-l' + (L1 ? " on" : "") + '" data-bplk="' + sel + '" title="' + (L1 ? "Unlock " + SB[2] : "Lock " + SB[2] + ": keeps these balls even when a plan changes everyone") + '">' + (L1 ? "🔒 Locked" : "🔓 Lock") + '</button><button type="button" class="dn" data-bpx="done" title="Close (' + n + '/10 balls)">✓</button></div>' +
         '<div class="sbx-bpl-hint">👆 Tap a skill above to switch · ' + n + "/10 balls</div>" +
-        '<div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="sbx-bpl-go' + (act.au ? " on" : "") + '">' + (act.au ? "⏹ Stop him" : "🤖 Auto him") + "</button></div></div>"; return; }
+        '<div class="ft"><button type="button" data-bpx="clear">↺ Clear</button><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="auto1" class="sbx-bpl-go">' + (act.au ? "✅ Apply to him" : "🤖 Auto him") + "</button>" + (act.au ? '<button type="button" data-bpx="stop1" class="sbx-bpl-stop" title="Stop his AutoTrain">⏹</button>' : "") + "</div></div>"; return; }
     B.innerHTML = '<div class="bx"><div class="hd"><b>⚾ ' + esc(act.name) + '</b><span class="bt">' + n + '/10 balls</span><button type="button" class="dn" data-bpx="done">Done</button></div>' +
       '<div class="sub">AutoTrain spends his TP in these shares. Slide or tap − / +.</div>' +
       DT_BPS.map(([id, si, nm]) => { const c = +S[id] || 0, v = Math.round(act.s[si]);
@@ -6585,6 +6592,7 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #f59e0b;box-shadow:0 2px 6px #000a}
 #sbx-dtbp.sbx-bpl input[data-bpsl]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #f59e0b}
 #sbx-dtbp.sbx-bpl .sbx-bpl-sl .sbx-bpl-l{height:30px;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap}#sbx-dtbp.sbx-bpl .sbx-bpl-sl .sbx-bpl-l.on{background:#b45309;border-color:#b45309;color:#fff}
+#sbx-dtbp.sbx-bpl .ft .sbx-bpl-stop{flex:0 0 40px}
 #sbx-dtbp.sbx-bpl .ft .sbx-bpl-go{flex:1.6;background:#16a34a;border-color:#16a34a;color:#fff;font-size:14px!important}
 #sbx-dtbp.sbx-bpl .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #sbx-dtbp.sbx-bpl .c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:10px;background:#111a2e}#sbx-dtbp.sbx-bpl .c i{font-style:normal;font-size:16px}
