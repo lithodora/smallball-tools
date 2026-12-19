@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📲 **Challenged and box-score emails now point to SB Alerts** (Tournament Central 4.19): each one ends with a tip that the SB Alerts app shows the same games live and every box score for free, with phone alerts instead of email. Email still works for anyone who wants it.
 
 ## December 18, 2026 (Club Kit 1.250.1: 🌐 SmallBall.club menu highlights)
 - 🌐 **SmallBall.club ▾ menu trimmed to the highlights** (Club Kit 1.250.1, computer and iPad): each of Play, Watch, Stats, Community and Club Kit shows its few main links, with All of … at the bottom for the rest.
