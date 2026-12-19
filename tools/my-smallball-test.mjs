@@ -12,7 +12,7 @@ const ext = path.join(root, "club-kit/extension"), shot = process.argv[2] || "";
 let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "ckmy-"));
 const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb"><style>/* SmallBall-like page styles that must not leak into kit menus */ .nm,.hd,.tp,.ic,.st,.sx,.b{display:block;border:2px solid #c7c2ff;border-radius:999px;padding:8px 14px;background:#fff;color:#ddd;min-height:30px} span{letter-spacing:.2em} hr{height:20px;background:red}</style>
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title><style>/* SmallBall-like page styles that must not leak into kit menus */ /* SmallBall's own rules (2026-12) */ .note{border-left:4px solid blue;background:#eee;padding:12px 16px} .chip{border:1px solid #ccc;border-radius:999px;background:#fff} .nm,.hd,.tp,.ic,.st,.sx,.b{display:block;border:2px solid #c7c2ff;border-radius:999px;padding:8px 14px;background:#fff;color:#ddd;min-height:30px} span{letter-spacing:.2em} hr{height:20px;background:red}</style></head><body style="background:#1b2230;color:#e5e7eb">
 <header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/season">Season</a><a id="nav-training" href="/training">Training</a><a href="#/community">Community</a><a href="#/shop">Shop</a></nav>
 <select id="who-team"><option value="101">Sliders</option><option value="102">Farm Kids</option><option value="103">Powder Pigs</option></select></header>
 <main id="view"><h1>SmallBall home</h1></main></body></html>`;
@@ -110,6 +110,9 @@ await drop("season"); await p.click('#sbx-tmenu [data-nd="ssec:pro"]'); await p.
 ok(/#\/season$/.test(p.url()), "a Season menu line opens the Season page", p.url());
 await drop("games"); await p.click('#sbx-tmenu [data-nd="gsec:tour"]'); await p.waitForTimeout(1200);
 ok(/#\/games$/.test(p.url()), "a Games menu line opens the Games page", p.url());
+// 🛡 style guard: SmallBall's own .nm/.note/.chip look must not reach the kit's own boxes
+ok(await p.evaluate(() => { const d = document.createElement("div"); d.id = "sbx-guardtest"; d.innerHTML = '<span class="nm">a</span><div class="note">b</div><button class="chip">c</button>'; document.body.appendChild(d);
+  const bad = [...d.children].filter((e) => { const cs = getComputedStyle(e); return cs.borderTopWidth !== "0px" && cs.borderTopStyle !== "none" && /nm|note/.test(e.className) || cs.backgroundColor === "rgb(255, 255, 255)"; }); d.remove(); return !!document.getElementById("sbx-sbguard") && !bad.length; }), "SmallBall's own styles for shared names don't reach the kit's boxes (style guard)");
 ok(!errs.length, "no page errors", errs);
 await ctx.close();
 console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
