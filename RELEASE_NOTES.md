@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👍 **Reactions in the Community chat** (Club Kit 1.254.0): on the 💬 chat page, press ☺+ on a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them; they're kept on the SBSN relay for 30 days.
 
 ## December 19, 2026 (Club Kit 1.253.0: 💬 friendlier chat page, @ tags, 🔔 Mentions)
 - 💬 **A friendlier chat page** (Club Kit 1.253.0): the chat sits inside the page like the kit's other pages (not over the whole window), with faces, messages grouped by person, day lines and a side panel (SBSN, drops up for grabs, Messages, who's here today). 🏷️ **Tag people** with @: pick a name as you type; a message that tags you lights up, and a new 🔔 Mentions tab lists every message that tags you.

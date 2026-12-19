@@ -42,7 +42,10 @@ import { DurableObject } from 'cloudflare:workers';
 const RX = ['🔥', '😱', '⚾', '👏', '😂', '💪'];
 const VID = /^[a-z0-9]{6,20}$/;
 const RXM = ['🔥', '😂', '👏', '😱'];
-const VK = /^[a-z0-9]{16,40}$/;   // each kit's private room key: viewer ids are seen by others, this never is
+const VK = /^[a-z0-9]{16,40}$/;
+// 👍 reactions on SmallBall's own Community chat (Slip, Dec 19: "reactions inside the SB community chat itself", kit-only).
+// SmallBall's chat has no reactions, so the Club Kit keeps them here, by SmallBall's message id. Only kit users see them.
+const SBRX = ['👍', '😂', '🔥', '⚾', '👏', '😮'];   // each kit's private room key: viewer ids are seen by others, this never is
 // 🛡 Community Channel mods: only the SHA-256 of Slip's mod key lives here (the key itself is in his private kit only).
 const MOD_HASH = '047bec4e82e2d81140e4deae4f881c35fb4c34446183b9e099c4bb67edf4d4bc';
 async function modOk(k) {
@@ -637,7 +640,39 @@ export class SbsnLive extends DurableObject {
     }
     return J({ error: 'Unknown action.' }, 400);
   }
+  // 👍 /sbrx (its own object, "sbrx"): reactions on SmallBall Community chat messages, kept in storage ('x:<message id>'
+  // = { emoji: [viewer ids] }) for 30 days. GET ?ids=1,2,3&v=<viewer> → { r: { id: [{emoji: count}, [mine]] } };
+  // POST { do: 'rx', id, e, v } turns that viewer's emoji on or off.
+  async sbrx(req) {
+    const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?', S = this.ctx.storage;
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    const view = (id, X, v) => [Object.fromEntries(Object.entries(X || {}).filter(([, L]) => L.length).map(([e, L]) => [e, L.length])), Object.keys(X || {}).filter((e) => v && X[e].includes(v))];
+    if (req.method === 'GET') {
+      if (!this.limit('g:' + ip, 60, 60000)) return J({ ok: false, slow: true }, 429);
+      const ids = String(url.searchParams.get('ids') || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 120), v = url.searchParams.get('v') || '';
+      const out = {};
+      for (let i = 0; i < ids.length; i += 100) {
+        const got = await S.get(ids.slice(i, i + 100).map((n) => 'x:' + n));
+        for (const [k, X] of got) { const r = view(0, X && X.r, VID.test(v) ? v : ''); if (Object.keys(r[0]).length) out[k.slice(2)] = r; }
+      }
+      return J({ ok: true, r: out, em: SBRX });
+    }
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || o.do !== 'rx') return J({ error: 'Bad request.' }, 400);
+    const id = Number(o.id);
+    if (!Number.isInteger(id) || id <= 0 || SBRX.indexOf(o.e) < 0 || !VID.test(o.v || '')) return J({ error: 'Bad reaction.' }, 400);
+    if (!this.limit('r:' + o.v, 6, 5000) || !this.limit('ri:' + ip, 30, 10000)) return J({ ok: false, slow: true }, 429);
+    const k = 'x:' + id, X = (await S.get(k)) || { r: {}, t: now }, L = X.r[o.e] || [];
+    const i = L.indexOf(o.v); if (i >= 0) L.splice(i, 1); else { if (L.length >= 500) return J({ ok: false, full: true }, 429); L.push(o.v); }
+    X.r[o.e] = L; X.t = now; if (!Object.values(X.r).some((x) => x.length)) await S.delete(k); else await S.put(k, X);
+    if (!this.sbrxSwept || now - this.sbrxSwept > 864e5) {   // once a day: forget reactions older than 30 days
+      this.sbrxSwept = now; const all = await S.list({ prefix: 'x:', limit: 2000 }), old = [...all].filter(([, x]) => !x || now - (x.t || 0) > 30 * 864e5).map(([kk]) => kk);
+      for (let j = 0; j < old.length; j += 128) await S.delete(old.slice(j, j + 128));
+    }
+    return J({ ok: true, id, r: view(id, X.r, o.v) });
+  }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/sbrx') return this.sbrx(req);
     if (new URL(req.url).pathname === '/room') return this.room(req);
     if (new URL(req.url).pathname === '/pm') return this.pm(req);
     if (new URL(req.url).pathname === '/club') return this.club(req);
@@ -665,6 +700,12 @@ export default {
       const stub = relay(env, 'room'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
       if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
       const r = await stub.fetch('https://relay/room' + url.search, { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 4096) : undefined });
+      return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+    }
+    if (url.pathname === '/sbrx') {   // 👍 reactions on SmallBall's Community chat (kit only): their own object ("sbrx"), never cached
+      const stub = relay(env, 'sbrx'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 1024) return out({ error: 'Too big.' }, 413);
+      const r = await stub.fetch('https://relay/sbrx' + url.search, { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 1024) : undefined });
       return out(await r.text(), r.status, { 'cache-control': 'no-store' });
     }
     if (url.pathname === '/pm') {   // ✉️ owner-to-owner messages: its own object ("pm"), never cached
