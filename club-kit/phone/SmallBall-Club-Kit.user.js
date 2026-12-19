@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.280.3
+// @version      1.281.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.280.3";   // filled in by the build
+  const KIT_VERSION = "1.281.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1792,6 +1792,14 @@ const SBX_MOBILE = true;
       #sbx-pcards .pc-sk .pc-100 small { font: 700 8.5px/1.1 system-ui, sans-serif; letter-spacing: -.3px; white-space: nowrap; }
       #sbx-pcards .pc-sk .pc-100 u { text-decoration: none; }
       #sbx-pcards .pc-sk :is(em, u).up { color: #16a34a; } #sbx-pcards .pc-sk :is(em, u).dn { color: #dc2626; }
+      #sbx-sqrng, #sbx-sqrng * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+      #sbx-sqrng { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px !important; font-size: 13px; }
+      #sbx-sqrng .sqr-l { color: var(--ink-2, inherit); } #sbx-sqrng .up { color: #16a34a; font-weight: 800; } #sbx-sqrng .dn { color: #dc2626; font-weight: 800; }
+      #sbx-sqrng .sqr-b { display: inline-flex; border: 1px solid #94a3b8 !important; border-radius: 999px; overflow: hidden; }
+      #sbx-sqrng button { padding: 4px 11px !important; font-weight: 700; cursor: pointer; }
+      #sbx-sqrng button + button { border-left: 1px solid #94a3b8 !important; }
+      #sbx-sqrng button[aria-pressed="true"] { background: #2563eb !important; color: #fff !important; }
+      #sbx-sqrng .sqr-n { font-size: 11px; opacity: .7; }
       table.squad.sbx-sqab th[data-sbx-ab] { font-size: 0 !important; }
       table.squad.sbx-sqab th[data-sbx-ab] > * { display: none !important; }
       table.squad.sbx-sqab th[data-sbx-ab]::before { content: attr(data-sbx-ab); font-size: 13px; }
@@ -4061,6 +4069,8 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.281.0", d: "Dec 19", items: ["📅 <b>Pick the range for skill changes:</b> under The squad label, a 24 h / 3 days / 7 days / 14 days switch says what the + gained, − lost and net numbers in the squad list cover (7 days to start)."],
+      mob: ["📅 <b>Pick the range for skill changes:</b> under The squad label, a 24 h / 3 days / 7 days / 14 days switch says what the + gained, − lost and net numbers in the squad list cover (7 days to start)."] },
     { v: "1.280.3", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.280.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.280.1", d: "Dec 19", items: ["🔤 <b>Squad list skill names match the Lineup builder:</b> PIT, GLV, THR, SPD, SKL, POW, CON in the squad table and the phone player cards."],
@@ -13851,10 +13861,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     t.classList.add("sbx-sqab"); for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
     const d = team != null && PROF[team] && PROF[team].data;
     const clear = () => { t.classList.remove("sbx-sq100"); t.querySelectorAll("td[data-sbx-v]").forEach((td) => { delete td.dataset.sbxV; delete td.dataset.sbxD; delete td.dataset.sbxN; delete td.dataset.sbxNet; delete td.dataset.sbxGl; td.removeAttribute("title"); }); };
-    if (!d || !Array.isArray(d.roster) || !byId) { clear(); return; }
+    const rowEl = document.getElementById("sbx-sqrng");
+    if (!d || !Array.isArray(d.roster) || !byId) { clear(); rowEl?.remove(); return; }
     const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
     const cols = heads.map((h) => (h in SQ_SK ? SQ_SK[h] : -1)); if (!cols.some((q) => q >= 0)) { clear(); return; }
-    const { GG, LL, from } = skillGL(team, d, 7), since = from ? (Date.now() - from < 7 * 864e5 - 36e5 ? "since " + new Date(from).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "in the last 7 days") : "";
+    // 📅 the range toggle under the squad label (Slip, Dec 19: "make it obvious it's showing gains/loss/net for last X Days")
+    const RNG = (() => { try { const v = +localStorage.getItem("sbx-sq-rng"); return [1, 3, 7, 14].includes(v) ? v : 7; } catch (_) { return 7; } })();
+    const RNGW = RNG === 1 ? "24 hours" : RNG + " days";
+    const { GG, LL, from } = skillGL(team, d, RNG), since = from ? (Date.now() - from < RNG * 864e5 - 36e5 ? "since " + new Date(from).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "in the last " + RNGW) : "";
+    const h2 = Array.from(document.querySelectorAll("main h2")).find((x) => /^\s*the squad/i.test(x.textContent));
+    let sqv = "skills"; try { sqv = localStorage.getItem(SQUAD_VIEW) || "skills"; } catch (_) {}
+    if (!/^(skills|all)$/.test(sqv)) rowEl?.remove();
+    else if (h2) { let row = rowEl; if (!row) { row = document.createElement("div"); row.id = "sbx-sqrng";
+        row.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sqrng]"); if (!b) return; e.stopPropagation(); try { localStorage.setItem("sbx-sq-rng", b.dataset.sqrng); } catch (_) {} squadSkills(t, team, byId); if (MOBILE) { try { playerCards(t); } catch (_) {} } }); }
+      if (row.previousElementSibling !== h2) h2.insertAdjacentElement("afterend", row);
+      const rh = '<span class="sqr-l">Skills: 0–100 with <b class="up">+gained</b> <b class="dn">−lost</b> and <b>net</b> over the last</span><span class="sqr-b">' + [[1, "24 h"], [3, "3 days"], [7, "7 days"], [14, "14 days"]].map(([v, l]) => '<button type="button" data-sqrng="' + v + '" aria-pressed="' + (v === RNG) + '">' + l + "</button>").join("") + "</span>" + (from && Date.now() - from < RNG * 864e5 - 36e5 ? '<span class="sqr-n">kit records start ' + esc(new Date(from).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + "</span>" : "");
+      if (row.dataset.h !== rh) { row.dataset.h = rh; row.innerHTML = rh; } }
     t.classList.add("sbx-sq100");
     for (const tr of t.querySelectorAll("tbody tr.man[data-pid]")) {
       const p = byId[tr.dataset.pid]; if (!p) continue;
