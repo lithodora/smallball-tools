@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.275.0";   // filled in by the build
+  const KIT_VERSION = "1.275.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3751,6 +3751,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.275.1", d: "Dec 19", k: "small", items: ["⭐ Star Style Trial: until you cast your final vote (even for Simple), the star style picker comes back once a day as a reminder."] },
     { v: "1.275.0", d: "Dec 19", k: "small", items: ["⭐ <b>Star Style Trial (5 days, until Dec 24):</b> try six ways to show star ratings (Simple, +/− text, +/− chips, arrows text, arrow chips, Simple + decimal) on your club cards, the Master Team List, club pages and the League center, then 🗳 vote for the Club Kit's new default. Your pick stays your setting: ⚙ → 🖼️ Logos & badges → ⭐ Star style. (Replaces the 📶 Star levels test switch.)"] },
     { v: "1.274.0", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
     { v: "1.273.2", d: "Dec 19", k: "small", items: ["🧪 Behind the scenes: more work on the hidden test mode for phone trainer ideas. Nothing changes for you."] },
@@ -11913,7 +11914,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   // The picker: six styles with examples, Use this, and (during the trial) 🗳 Cast my final vote.
   function sstyPicker() {
-    sstyLs(SSTY_SEEN, "1");
+    sstyLs(SSTY_SEEN, String(Date.now()));
     const trial = sstyTrial(), days = Math.max(1, Math.ceil((SSTY_END - Date.now()) / 864e5)), voted = sstyLs(SSTY_VOTED);
     const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;background:#fdf6e3;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}#sbx-modal .sbx-sstl{display:grid;grid-template-columns:120px 1fr 40px;gap:6px;align-items:center;font-size:12px;margin-top:4px}#sbx-modal .sbx-sstl i{display:block;height:7px;border-radius:4px;background:#facc15;min-width:2px}#sbx-modal .sbx-sstl em{font-style:normal;opacity:.8;text-align:right}</style>';
     const paint = () => {
@@ -11936,9 +11937,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     wire();
     return ov;
   }
-  // Once per player during the trial: the picker pops up on SmallBall's main pages (not the trainer or a game).
+  // During the trial the picker pops up on SmallBall's main pages (not the trainer or a game) until the player casts
+  // a final vote (even for Simple): first visit, then again once a day (Slip, Dec 19). Opening it from ⚙ counts as seen.
   function sstyPop() {
-    if (!sstyTrial() || sstyLs(SSTY_SEEN) || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
+    if (!sstyTrial() || sstyLs(SSTY_VOTED) || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
+    const seen = +sstyLs(SSTY_SEEN) || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
     if (!sstyPop.t0) { sstyPop.t0 = Date.now(); return; }
     if (Date.now() - sstyPop.t0 < 6000 || !popTurn("ssty")) return;
     sstyPicker();

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.275.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.275.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.275.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.275.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.275.1: ⭐ trial reminder)
+- ⭐ **Star Style Trial reminder** (Club Kit 1.275.1, Slip’s ask): until you press 🗳 Cast my final vote (even for Simple), the star style picker comes back once a day on SmallBall’s main pages. After you vote it stops.
 
 ## December 19, 2026 (Club Kit 1.275.0: ⭐ Star Style Trial)
 - ⭐ **Star Style Trial** (Club Kit 1.275.0, Slip’s ask): for five days (until Thursday, December 24) every Club Kit player can try six ways to show star ratings and vote for the kit’s new default. **Simple** (today’s look), **+/− text** and **+/− chips** (★9+, ★7, ★5− in each rating’s own color), **arrows text** and **arrow chips** (★9▲, ★7, ★5▼), and **Simple + decimal** (★7.4: where the club sits inside its rating, .0 at the bottom to .9 at the top). A club in the bottom 3 stars of its rating gets − or ▼, the top 3 get + or ▲, the middle 4 show just the rating. The picker pops up once; it’s also at ⚙ → 🖼️ Logos & badges → ⭐ Star style. Your pick shows on your club cards, the 📋 Master Team List, a badge on any club’s page and the League center star lists, and it stays your setting after the trial. 🗳 **Cast my final vote** sends your pick (you can change it until the trial ends) and shows how everyone voted. Replaces the 📶 Star levels test switch from 1.272.0.
