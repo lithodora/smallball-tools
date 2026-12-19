@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.267.1";   // filled in by the build
+  const KIT_VERSION = "1.268.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3738,6 +3738,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.268.0", d: "Dec 19", k: "small", items: ["🔄 <b>Around the horn, easier:</b> 🔄 Rotate in fresh men swaps the most tired drill men for the freshest men not in the drill (the men coming out go where the new men were, so tired men go to rest). Each spot has its own 🔄 too, and the pickers show every man's TP, freshest first.", "💪/🧤 <b>Flip Arm and Glove in one tap:</b> while Around the horn is on, a button beside it in the Drill row cycles Both reps → 💪 Arm only → 🧤 Glove only.", "👋 <b>Heads-up when a trainer opens</b> with 👟 Cleats Off or Arm/Glove only on, and those show in the orange Not training strip too."] },
     { v: "1.267.1", d: "Dec 19", items: ["🔢 <b>Whole numbers stay whole:</b> SmallBall sends skills as whole numbers, so the Skill board, man card and Lineup builder show 83 again instead of 83.0. A decimal only shows when SmallBall sends one, and averages keep theirs. Live skill re-reads stay on."],
       mob: ["🔢 <b>Whole numbers stay whole:</b> SmallBall sends skills as whole numbers, so the Skill board, man card and Lineup builder show 83 again instead of 83.0. A decimal only shows when SmallBall sends one, and averages keep theirs. Live skill re-reads stay on."] },
     { v: "1.267.0", d: "Dec 19", k: "small", mob: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training. 📌 Pinned men in the rest area stay put when you use the magnet again."], items: ["⛔ <b>See what isn't training:</b> when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field to remind you the run won't train Running.", "📌 <b>Fix:</b> pinned men in the rest area stay put when you use the magnet again (SmallBall's magnet now pulls the rest area too)."] },
