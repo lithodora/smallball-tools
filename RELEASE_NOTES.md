@@ -2,20 +2,22 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.250.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.250.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.250.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.250.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.251.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.251.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.251.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.251.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.20 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🧭 Club Kit: hover menus on SmallBall's Games, Season, Training, Community and My SmallBall links (computers).
+
+## December 18, 2026 (Club Kit 1.251.0: 🧭 drop-downs on SmallBall's menu)
+- 🧭 **Drop-down menus on SmallBall's own links** (Club Kit 1.251.0, computers): point at Games, Season, Training, Community or My SmallBall and its menu opens. Games jumps straight to BigLeague, ProLeague, Tournaments, Leagues, Exhibition or Pro League HQ; Season to Season Overview, ProLeague rankings, Star Lists and the Star, Country and Stadium Leagues; Training has ClipBoard, Training Log, Train › (your ★ favorites, straight to the trainer) and Lineup Builder; Community has Chat, Messages and Forums; My SmallBall has My clubs, Due up and Messages. Clicking the link itself works as before.
 - 📧 **One place to turn emails on or off** (SB Alerts + Tournament Central 4.20): a new 📧 Emails card near the top of your SB Alerts settings shows whether emails are on, has one big button to turn them all off (or back on), and holds the table of which alerts come by email or phone. Every alert email's footer now says 📧 Turn emails on or off and opens that card.
 - 📲 **Challenged and box-score emails now point to SB Alerts** (Tournament Central 4.19): each one ends with a tip that the SB Alerts app shows the same games live and every box score for free, with phone alerts instead of email. Email still works for anyone who wants it.
 
