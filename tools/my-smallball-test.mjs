@@ -12,8 +12,8 @@ const ext = path.join(root, "club-kit/extension"), shot = process.argv[2] || "";
 let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "ckmy-"));
 const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb">
-<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/season">Season</a><a href="/training">Training</a><a href="#/community">Community</a><a href="https://forum.example/" target="_blank">Forums</a><a href="#/shop">Shop</a></nav>
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>SmallBall</title></head><body style="background:#1b2230;color:#e5e7eb"><style>/* SmallBall-like page styles that must not leak into kit menus */ .nm,.hd,.tp,.ic,.st,.sx,.b{display:block;border:2px solid #c7c2ff;border-radius:999px;padding:8px 14px;background:#fff;color:#ddd;min-height:30px} span{letter-spacing:.2em} hr{height:20px;background:red}</style>
+<header class="top"><a class="logo" href="#/"><img alt="SmallBall" width="120" height="30"></a><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/season">Season</a><a id="nav-training" href="/training">Training</a><a href="#/community">Community</a><a href="#/shop">Shop</a></nav>
 <select id="who-team"><option value="101">Sliders</option><option value="102">Farm Kids</option><option value="103">Powder Pigs</option></select></header>
 <main id="view"><h1>SmallBall home</h1></main></body></html>`;
 const now = Date.now(), iso = (ms) => new Date(ms).toISOString();
@@ -90,7 +90,7 @@ const drop = async (k) => { await p.mouse.move(900, 700); await p.waitForTimeout
   return p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && { k: m.dataset.k, nd: [...m.querySelectorAll("[data-nd]")].map((a) => a.dataset.nd), txt: m.textContent }; }); };
 let d = await drop("teams"); ok(d && /Team Explorer/.test(d.txt) && await p.evaluate(() => !!document.querySelector("#sbx-tmenu [data-ndq]")), "Teams menu has a search box and the Team Explorer", d && d.txt);
 await p.click("#sbx-tmenu [data-ndq]"); await p.keyboard.type("hog"); await p.waitForTimeout(800); await p.mouse.move(1200, 900); await p.waitForTimeout(700);
-d = await p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && [...m.querySelectorAll(".sxr [data-nd]")].map((a) => a.dataset.nd + " " + a.textContent); });
+d = await p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && [...m.querySelectorAll(".tq-sxr [data-nd]")].map((a) => a.dataset.nd + " " + a.textContent); });
 ok(d && d.length === 1 && /team:555/.test(d[0]) && /Hog Callers/.test(d[0]), "typing an owner or club name finds the club (menu stays open while typing)", d);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-search.png"), clip: { x: 0, y: 0, width: 700, height: 420 } });
 await p.keyboard.press("Enter"); await p.waitForTimeout(1200); ok(/#\/team\/555$/.test(p.url()), "Enter on one match opens that club", p.url());
@@ -98,12 +98,14 @@ ok(await p.evaluate(() => { const x = document.getElementById("sbx-explorer"); r
 d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
 d = await drop("season"); ok(d && d.nd.includes("ssec:lc") && d.nd.includes("ssec:pro") && /Star Lists/.test(d.txt), "Season menu has Season Overview, ProLeague rankings, Star Lists", d);
 d = await drop("training"); ok(d && d.nd.includes("plan") && d.nd.includes("log") && d.nd.filter((x) => /^train:/.test(x)).length === 3 && d.nd.includes("lineup"), "Training menu has ClipBoard, Training Log, Train › clubs, Lineup Builder", d);
-await p.hover('#sbx-tmenu .sub > a'); await p.waitForTimeout(400);
-ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .fly")).display === "block"), "Train › opens the clubs flyout");
+await p.hover('#sbx-tmenu .tq-sub > a'); await p.waitForTimeout(400);
+ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .tq-fly")).display === "block"), "Train › opens the clubs flyout");
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-training.png"), clip: { x: 0, y: 0, width: 900, height: 360 } });
 d = await drop("community"); ok(d && d.nd.includes("chat") && d.nd.includes("pm") && /Forums/.test(d.txt), "Community menu has Chat, Messages, Forums", d);
 d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm", "My SmallBall menu has My clubs, Due up, Messages", d);
 ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
+ok(await p.evaluate(() => { const x = document.getElementById("sbx-forums"); return !x || getComputedStyle(x).display === "none"; }), "the separate Forums link is gone from the top menu on a computer");
+d = await drop("training"); ok(d && await p.evaluate(() => [...document.querySelectorAll("#sbx-tmenu span")].every((x) => getComputedStyle(x).borderTopWidth === "0px" && getComputedStyle(x).backgroundColor !== "rgb(255, 255, 255)")), "SmallBall's own page styles don't leak into the menu");
 await drop("season"); await p.click('#sbx-tmenu [data-nd="ssec:pro"]'); await p.waitForTimeout(1200);
 ok(/#\/season$/.test(p.url()), "a Season menu line opens the Season page", p.url());
 await drop("games"); await p.click('#sbx-tmenu [data-nd="gsec:tour"]'); await p.waitForTimeout(1200);
