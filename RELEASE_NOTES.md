@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.266.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.266.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.266.4 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.266.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.24 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.266.4: 🔭 zoom zones match the Send bar)
+- 🔭 **Matching icons** (Club Kit 1.266.4, Slip's ask): on phones, the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere: ⚾ Pitch, 🧤 Catch, 💪 Throw, 🏃 Run, 🎯 Bat Skill, 💥 Power, 🤝 Contact.
 
 ## December 19, 2026 (Club Kit 1.266.3: 👆 Send buttons you can feel)
 - 👆 **Send buttons you can feel** (Club Kit 1.266.3, Slip's ask): on phones, the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no).
@@ -52,7 +55,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 👆 **Swipe zones or ✋ drag men** (Club Kit 1.262.0, phones): a button on the Deluxe Trainer's zone bar switches what one finger does on the field. ✋ Drag men is the Deluxe Trainer as always. 👆 Swipe zones lets you swipe the field from zone to zone (swipe down to see the whole field), and you move men with the Send bar. A tap still picks a man.
 
 ## December 19, 2026 (Club Kit 1.261.0: 🔭 Zoom zones in the Deluxe Trainer on phones)
-- 🔭 **Zoom zones in the Deluxe Trainer** (Club Kit 1.261.0, phones): the Deluxe Trainer is small on a phone, so a zone bar now sits under the field. Tap 🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond or ⚾ Pen & Circle and the field zooms in on that part, with its scoreboard. Swipe the bar (or the field with two fingers) to slide zone to zone. Double-tap the field to zoom in there, and again to zoom out. Each station's latest result shows under the bar: all of them on 🔭 All, plus that man's best and average when you're zoomed in. Your taps still pick the right man. Turn it off under ⚙ → 🏋️ Trainer.
+- 🔭 **Zoom zones in the Deluxe Trainer** (Club Kit 1.261.0, phones): the Deluxe Trainer is small on a phone, so a zone bar now sits under the field. Tap 😴 Rest, 💪 Throwing lane, 🎯 Skill cage, 💥 Cages & Gun, 🏃 Diamond or ⚾ Pen & Circle and the field zooms in on that part, with its scoreboard. Swipe the bar (or the field with two fingers) to slide zone to zone. Double-tap the field to zoom in there, and again to zoom out. Each station's latest result shows under the bar: all of them on 🔭 All, plus that man's best and average when you're zoomed in. Your taps still pick the right man. Turn it off under ⚙ → 🏋️ Trainer.
 
 ## December 19, 2026 (Club Kit 1.260.0: 🔋 TP filling alerts in the trainer)
 - 🔋 **TP filling alerts, set from the trainer** (Club Kit 1.260.0, Tournament Central 4.25): ⚙ → 🔔 TP alerts has a new 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It's the same setting as on the SB Alerts page, so you only get the alert once. Tapping the phone alert, or the 🏋️ Train link in the email, now opens that club's trainer. Sign in to SB Alerts once and the row fills in.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.266.3
+// @version      1.266.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.266.3";   // filled in by the build
+  const KIT_VERSION = "1.266.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4032,6 +4032,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.266.4", d: "Dec 19", k: "small", items: ["🔭 Phones: the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere."] },
     { v: "1.266.3", d: "Dec 19", k: "small", items: ["👆 Phones: the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no)."] },
     { v: "1.266.2", d: "Dec 19", items: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."],
       mob: ["🔢 <b>Decimals and live skills for everyone:</b> the Deluxe Trainer Skill board, man card and Lineup builder now show skills to one decimal (floored like DT), and the kit re-reads each man’s real skills while DT is open (picked man every 10 s, the rest every minute), so a resting man’s numbers stay true. Turn it off in ⚙ Settings › 🧝 Deluxe Trainer › 🔢 Decimals + live skills."] },
@@ -4048,7 +4049,7 @@ const SBX_MOBILE = true;
     { v: "1.263.1", d: "Dec 19", k: "small", items: ["🎯 <b>Pocket Trainer opens in Focus mode:</b> the 🏋️ Train button in SB Pocket Trainer (smallball.club/pocket/) now opens the trainer with the Asst. Trainer's 🎯 Focus mode on."] },
     { v: "1.263.0", d: "Dec 19", k: "small", items: ["☀️ <b>The screen stays on while you train (phones and iPads):</b> a phone that dimmed and locked mid-session stopped training. Now, while a trainer is running, the Club Kit keeps the screen awake, and lets go as soon as you leave. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.262.0", d: "Dec 19", k: "small", items: ["👆 <b>Swipe zones or ✋ drag men (Deluxe Trainer zoom zones, phones):</b> a new button on the zone bar switches how one finger works on the field. ✋ Drag men is DT as always. 👆 Swipe zones lets one finger swipe the field from zone to zone (swipe down for 🔭 All), and you move men with the Send bar. A plain tap still picks a man."] },
-    { v: "1.261.0", d: "Dec 19", k: "big", items: ["🔭 <b>Zoom zones in the Deluxe Trainer (phones):</b> a zone bar sits under the field. Tap a zone (🛋 Rest, 🎯 Throwing lane, 🏏 Skill cage, 💥 Cages & Gun, 🏟 Diamond, ⚾ Pen & Circle) and the field zooms in on it, scoreboard and all. Swipe the bar, or swipe the field with two fingers, to slide to the next zone. Double-tap the field to zoom in on that spot, and double-tap again to zoom back out. Under the bar, each station's latest result shows, with that man's best and average when you're zoomed in. Turn it off under ⚙ → 🏋️ Trainer."] },
+    { v: "1.261.0", d: "Dec 19", k: "big", items: ["🔭 <b>Zoom zones in the Deluxe Trainer (phones):</b> a zone bar sits under the field. Tap a zone (😴 Rest, 💪 Throwing lane, 🎯 Skill cage, 💥 Cages & Gun, 🏃 Diamond, ⚾ Pen & Circle) and the field zooms in on it, scoreboard and all. Swipe the bar, or swipe the field with two fingers, to slide to the next zone. Double-tap the field to zoom in on that spot, and double-tap again to zoom back out. Under the bar, each station's latest result shows, with that man's best and average when you're zoomed in. Turn it off under ⚙ → 🏋️ Trainer."] },
     { v: "1.260.0", d: "Dec 19", k: "small", items: ["🔋 <b>TP filling alerts, set from the trainer:</b> ⚙ → 🔔 TP alerts now has a 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It is the same setting as in SB Alerts, so you only ever get it once, and tapping the alert now opens that club's trainer. Needs your SB Alerts sign-in (the row links to it)."] },
     { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
       mob: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."] },
@@ -6276,8 +6277,8 @@ const SBX_MOBILE = true;
   // a clipping box and slid to a zone: DT redraws its canvas sharp at the new size and maps taps through the canvas's own
   // on-screen box, so picks still land on the right man. Zones are in DT's 1024×768 field and each frames its station's
   // scoreboard (Slip: "make sure the throwing stats show up from the scoreboard"). Nothing is drawn over the field.
-  const DTZ_Z = [["all", "🔭", "All", 0, 0, 1], ["rest", "🛋", "Rest", 0, 126, 2], ["lane", "🎯", "Throwing lane", 172, 126, 2], ["skill", "🏏", "Skill cage", 512, 126, 2],
-    ["cages", "💥", "Cages & Gun", 512, 384, 2], ["dia", "🏟", "Diamond", 256, 300, 2], ["pen", "⚾", "Pen & Circle", 0, 384, 2]];
+  const DTZ_Z = [["all", "🔭", "All", 0, 0, 1], ["rest", "😴", "Rest", 0, 126, 2], ["lane", "💪", "Throwing lane", 172, 126, 2], ["skill", "🎯", "Skill cage", 512, 126, 2],
+    ["cages", "💥", "Cages & Gun", 512, 384, 2], ["dia", "🏃", "Diamond", 256, 300, 2], ["pen", "⚾", "Pen & Circle", 0, 384, 2]];
   const DTZ = { z: "all", fx: 0, fy: 0, sig: "", bsig: "", tap: null, two: null, sw: 0, one: null, pass: 0 };
   // ✋ / 👆 (Slip, Dec 19: "Drag man mode or swipe zones mode"): ✋ Drag men = DT as it is (move men by hand on the field);
   // 👆 Swipe zones = one finger swipes the field from zone to zone and men are moved with the Send bar (a tap still picks a man).
@@ -6343,8 +6344,8 @@ const SBX_MOBILE = true;
   }
   // Our own numbers for the zone's station(s) (Slip: "If you need to put our own numbers for throwing on zoom mode that's
   // good too"): the latest result there, whose it was, and that man's best and average this session (the bridge's station stats).
-  const DTZ_ST = { lane: [["lane", "🎯 Lane"]], skill: [["skill", "🏏 Skill cage"]], cages: [["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"]], pen: [["pen", "⚾ Pen"]], rest: [["track", "🏃 Track"]], dia: [["track", "🏃 Track"]] };
-  const DTZ_ALL = [["pen", "⚾ Pen"], ["lane", "🎯 Lane"], ["skill", "🏏 Skill"], ["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"], ["track", "🏃 Track"]];
+  const DTZ_ST = { lane: [["lane", "💪 Throw"]], skill: [["skill", "🎯 Skill cage"]], cages: [["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"]], pen: [["pen", "⚾ Pen"]], rest: [["track", "🏃 Track"]], dia: [["track", "🏃 Track"]] };
+  const DTZ_ALL = [["pen", "⚾ Pen"], ["lane", "💪 Throw"], ["skill", "🎯 Skill"], ["power", "💥 Power"], ["contY", "🤝 Contact"], ["gun", "🧤 Gun"], ["track", "🏃 Track"]];
   function dtzStats() {
     const bar = document.getElementById("sbx-dtzbar"); if (!bar) return;
     let row = document.getElementById("sbx-dtzst"); const all = DTZ.z === "all", S = all ? DTZ_ALL : DTZ_ST[DTZ.z];
@@ -23068,7 +23069,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     balanced: { label: "⚖️ Balanced", w: { bc: 5, bs: 5, bp: 5, r: 4, d: 5, tp: 0 }, order: "classic", tip: "A bit of everything." },
     moneyball: { label: "📊 Moneyball", w: { bc: 8, bs: 7, bp: 4, r: 2, d: 4, tp: 0 }, order: "best", tip: "Get on base. Contact and batting skill first." },
     smallball: { label: "🏃 Small Ball", w: { bc: 7, bs: 4, bp: 1, r: 9, d: 6, tp: 0 }, order: "speed", tip: "Speed and contact, and a good glove." },
-    power: { label: "💣 Power", w: { bc: 3, bs: 4, bp: 10, r: 2, d: 3, tp: 0 }, order: "classic", tip: "Swing for the fences." },
+    power: { label: "💥 Power", w: { bc: 3, bs: 4, bp: 10, r: 2, d: 3, tp: 0 }, order: "classic", tip: "Swing for the fences." },
     defense: { label: "🧤 Defense first", w: { bc: 4, bs: 4, bp: 3, r: 3, d: 10, tp: 0 }, order: "classic", tip: "Best gloves and arms on the field." },
     passive: { label: "🔋 Passive Training", w: { bc: 4, bs: 4, bp: 4, r: 3, d: 4, tp: 10 }, order: "classic", tip: "Play the men with the most TP so it gets spent." },
   };
