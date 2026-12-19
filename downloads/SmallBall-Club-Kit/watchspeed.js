@@ -102,9 +102,17 @@
   const liveNow = () => liveAt && Math.round(liveAt.clk + (Date.now() - liveAt.t) * 1.6);
   const paintLive = () => {
     for (const four of document.querySelectorAll('#sc-speed [data-speed="4"], #stage-ctl [data-speed="4"]')) {
-      const row = four.parentElement; if (!row) continue;
+      let row = four.parentElement; if (!row) continue;
+      // The visible row's ⏩ Live sits in its own group at the left of the bar, so it never shifts 3×–8× when it comes
+      // and goes (Slip, Dec 19: keep 8× in one place so five quick taps land).
+      if (row.id === "sc-speed" && row.parentElement && row.parentElement.id === "stage-ctl") {
+        let g = row.parentElement.querySelector(":scope > .sbws-lvg");
+        if (!g && liveAt && HAD_AT) { g = document.createElement("div"); g.className = "sc-grp sbws-lvg"; row.parentElement.prepend(g); }
+        if (!g) continue;
+        row = g;
+      }
       let b = row.querySelector(":scope > .sbws-live");
-      if (!liveAt || !HAD_AT) { if (b) b.remove(); continue; }   // only on a replay: the live view is already live
+      if (!liveAt || !HAD_AT) { if (b) b.remove(); if (row.classList.contains("sbws-lvg")) row.remove(); continue; }   // only on a replay: the live view is already live
       if (!b) {
         b = document.createElement("button"); b.type = "button"; b.className = "sbws-live"; b.textContent = "⏩ Live";
         b.title = "Club Kit: jump to where the live game is now";
@@ -220,7 +228,7 @@
   const say = (txt, ms) => {
     const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
     let n = ctl.querySelector(":scope > .sbws-say");
-    if (!n) { n = document.createElement("div"); n.className = "sc-grp sbws-say"; ctl.prepend(n); }
+    if (!n) { n = document.createElement("div"); n.className = "sbws-say"; ctl.append(n); }   // floats above the bar: never moves a button (Slip: "the 8x button was liking to move around")
     n.textContent = txt; clearTimeout(n._t); n._t = setTimeout(() => n.remove(), ms || 4000);
   };
   const setKS = (v, own) => {
@@ -250,8 +258,9 @@
     if (document.getElementById("sbws-lv-css") || !document.head) return;
     const st = document.createElement("style"); st.id = "sbws-lv-css";
     st.textContent = 'body[data-mode="watch"][data-live="1"] #sc-speed{display:flex!important}' +
-      "#stage-ctl .sbws-say{color:#fff;font:600 10px/1.3 var(--f-body,sans-serif);padding:5px 9px;max-width:330px;align-self:center;background:rgba(200,16,46,.85);border-radius:12px}" +
-      "@media (max-width:820px){#stage-ctl:has(.sbws-gu),#stage-ctl:has(.sbws-say){left:6px;right:6px;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}#stage-ctl:has(.sbws-gu) button{min-width:30px;padding:7px 8px}}" +
+      "#stage-ctl .sbws-say{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;color:#fff;font:600 10px/1.3 var(--f-body,sans-serif);padding:5px 9px;width:max-content;max-width:min(330px,92vw);background:rgba(200,16,46,.9);border-radius:12px;pointer-events:none}" +
+      "#stage-ctl button.sbws-spd[data-speed=\"8\"]{font-size:12px;font-weight:700;min-width:36px;padding:6px 11px}" +
+      "@media (max-width:820px){#stage-ctl:has(.sbws-gu){left:6px;right:6px;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}#stage-ctl:has(.sbws-gu) button{min-width:30px;padding:7px 8px}}" +
       "#stage-ctl .sbws-gu{align-items:center}#stage-ctl .sbws-gu .sbws-gl{color:#ffd166;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap}#stage-ctl .sbws-gu button{white-space:nowrap}";
     document.head.appendChild(st);
   };

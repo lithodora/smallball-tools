@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.283.1";   // filled in by the build
+  const KIT_VERSION = "1.283.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3775,6 +3775,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.283.2", d: "Dec 19", k: "fix", items: ["⏩ The 8× button stays in one place (tips float above the speed buttons now) and is a little bigger to tap."] },
     { v: "1.283.1", d: "Dec 19", k: "fix", items: ["👤 <b>Names with spaces show in full:</b> in the Community Channel chat and 👀 who's watching, a name like “The Game” no longer gets cut to “The”. Only a real first and last name still shows as the first name."] },
     { v: "1.283.0", d: "Dec 19", k: "small", mob: ["⏩ <b>Watch faster on your phone and iPad:</b> 3×, 5× and 8× are in the game player's speed buttons now, live games too (they stay LIVE and stop at the live moment). Running low on time? Press 8× five times."], items: ["⏩ <b>Watch faster on phones and iPads too:</b> the 3×, 5× and 8× speeds (live games included, still LIVE) now come with the phone and iPad editions."] },
     { v: "1.282.0", d: "Dec 19", items: ["👤 <b>Tap a man in the squad list for his details:</b> in Skills you get his skills window (0–100, star, + gained − lost and net for the range you picked, his rank on the club and the club average); in Stats you get his stats window (each stat with his club rank and the club best). Switch between them in the window; SmallBall’s own player view is one tap away."],
