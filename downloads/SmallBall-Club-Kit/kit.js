@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.270.0";   // filled in by the build
+  const KIT_VERSION = "1.270.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1900,25 +1900,25 @@
       #sbx-notes .nt-foot { display: flex; gap: 4px; align-items: center; font-size: 11px; opacity: .75; }
       #sbx-notes .nt-at { margin-right: auto; }
       #sbx-notes .nt-foot button { border: 0; background: transparent; cursor: pointer; font-size: 12px; padding: 2px 4px; color: inherit; }
-      #sbx-recap .sb-card { border: 1px solid rgba(127,127,127,.3); border-radius: 14px; padding: 12px 14px; margin: 10px 0 14px; background: rgba(127,127,127,.05); }
-      #sbx-recap .sb-card h4 { margin: 0 0 8px; font-size: 14px; }
-      #sbx-recap table.sb-grid { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
-      #sbx-recap .sb-grid th { text-align: right; padding: 2px 8px 2px 0; font-weight: 600; white-space: nowrap; }
-      #sbx-recap .sb-grid thead th { text-align: center; font-size: 11px; opacity: .7; padding: 0 0 2px; }
-      #sbx-recap .sb-grid td.sb-c { width: 52px; height: 24px; text-align: center; border-radius: 6px; }
-      #sbx-recap .sb-grid sup { font-size: 10px; font-weight: 800; margin-left: 2px; vertical-align: 4px; }
-      #sbx-recap .sb-grid sup.up, #sbx-recap .sb-card .up { color: #22c55e; } #sbx-recap .sb-grid sup.dn, #sbx-recap .sb-card .dn { color: #f59e0b; }
-      #sbx-recap .sb-grid td.sb-c[style*="color:#fff"] sup.up { color: #bbf7d0; } #sbx-recap .sb-grid td.sb-c[style*="color:#fff"] sup.dn { color: #fde68a; }
-      #sbx-recap .sb-grid td.sb-c.hit { outline: 2px solid #facc15; outline-offset: -2px; font-weight: 800; }
-      #sbx-recap .sb-grid td.sb-pos { font-size: 11px; opacity: .65; padding-right: 6px; text-align: left; }
-      #sbx-recap .sb-grid td.sb-tp { padding-left: 8px; font-size: 12px; opacity: .85; white-space: nowrap; }
-      #sbx-recap .sb-tpbar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: rgba(127,127,127,.2); margin-right: 6px; vertical-align: middle; overflow: hidden; }
-      #sbx-recap .sb-tpbar i { display: block; height: 100%; background: #16a34a; }
-      #sbx-recap .sb-grid tr.sb-avg td, #sbx-recap .sb-grid tr.sb-avg th { font-weight: 800; text-align: center; padding-top: 4px; border-top: 1px solid rgba(127,127,127,.3); }
-      #sbx-recap .sb-grid tr.sb-avg th { text-align: right; }
-      #sbx-recap .sb-rng { display: inline-flex; gap: 3px; margin: 0 8px; vertical-align: middle; } #sbx-recap .sb-rng button { min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font: 700 11.5px system-ui, sans-serif; cursor: pointer; } #sbx-recap .sb-rng button[aria-pressed="true"] { background: #facc15; color: #111; border-color: #facc15; }
-      #sbx-recap .sb-key { display: flex; align-items: center; gap: 6px; font-size: 11px; opacity: .65; margin-top: 6px; }
-      #sbx-recap .sb-key i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(37,99,235,.08), rgba(37,99,235,.9)); }
+      :is(#sbx-recap, #sbx-sboard) .sb-card { border: 1px solid rgba(127,127,127,.3); border-radius: 14px; padding: 12px 14px; margin: 10px 0 14px; background: rgba(127,127,127,.05); }
+      :is(#sbx-recap, #sbx-sboard) .sb-card h4 { margin: 0 0 8px; font-size: 14px; }
+      :is(#sbx-recap, #sbx-sboard) table.sb-grid { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid th { text-align: right; padding: 2px 8px 2px 0; font-weight: 600; white-space: nowrap; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid thead th { text-align: center; font-size: 11px; opacity: .7; padding: 0 0 2px; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-c { width: 52px; height: 24px; text-align: center; border-radius: 6px; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid sup { font-size: 10px; font-weight: 800; margin-left: 2px; vertical-align: 4px; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid sup.up, :is(#sbx-recap, #sbx-sboard) .sb-card .up { color: #22c55e; } :is(#sbx-recap, #sbx-sboard) .sb-grid sup.dn, :is(#sbx-recap, #sbx-sboard) .sb-card .dn { color: #f59e0b; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-c[style*="color:#fff"] sup.up { color: #bbf7d0; } :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-c[style*="color:#fff"] sup.dn { color: #fde68a; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-c.hit { outline: 2px solid #facc15; outline-offset: -2px; font-weight: 800; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-pos { font-size: 11px; opacity: .65; padding-right: 6px; text-align: left; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid td.sb-tp { padding-left: 8px; font-size: 12px; opacity: .85; white-space: nowrap; }
+      :is(#sbx-recap, #sbx-sboard) .sb-tpbar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: rgba(127,127,127,.2); margin-right: 6px; vertical-align: middle; overflow: hidden; }
+      :is(#sbx-recap, #sbx-sboard) .sb-tpbar i { display: block; height: 100%; background: #16a34a; }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid tr.sb-avg td, :is(#sbx-recap, #sbx-sboard) .sb-grid tr.sb-avg th { font-weight: 800; text-align: center; padding-top: 4px; border-top: 1px solid rgba(127,127,127,.3); }
+      :is(#sbx-recap, #sbx-sboard) .sb-grid tr.sb-avg th { text-align: right; }
+      :is(#sbx-recap, #sbx-sboard) .sb-rng { display: inline-flex; gap: 3px; margin: 0 8px; vertical-align: middle; } :is(#sbx-recap, #sbx-sboard) .sb-rng button { min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font: 700 11.5px system-ui, sans-serif; cursor: pointer; } :is(#sbx-recap, #sbx-sboard) .sb-rng button[aria-pressed="true"] { background: #facc15; color: #111; border-color: #facc15; }
+      :is(#sbx-recap, #sbx-sboard) .sb-key { display: flex; align-items: center; gap: 6px; font-size: 11px; opacity: .65; margin-top: 6px; }
+      :is(#sbx-recap, #sbx-sboard) .sb-key i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(37,99,235,.08), rgba(37,99,235,.9)); }
       #sbx-recap .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
       #sbx-recap .sp-tile { border: 1px solid rgba(127,127,127,.25); border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
       #sbx-recap .sp-tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; }
@@ -1972,6 +1972,7 @@
       #sbx-cmp td.sk { text-align: left; font-size: 12px; } #sbx-cmp td.sk span { margin-right: 6px; font-weight: 700; }
       #sbx-pitch .sbx-muted { opacity: .65; font-size: 12px; margin: 6px 2px; }
       #sbx-pitch .sbx-pitch-scroll { overflow-x: auto; }
+      #sbx-sboard { margin: 6px 0 18px; } #sbx-sboard .sbx-pitch-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
       table.sbx-ptab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
       table.sbx-ptab th { text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; opacity: .7; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.3); white-space: nowrap; cursor: help; }
       table.sbx-ptab td { text-align: right; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.15); white-space: nowrap; }
@@ -3739,6 +3740,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.270.1", d: "Dec 19", items: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."],
+      mob: ["📊 <b>The Skill board shows up under your squad again:</b> on computers and phones, right below the squad list of your own clubs, with the 📈📉 gains and losses, Team avg and the 24 h / 3 / 7 / 14 day switch. It had been tucked in an old view nothing opened."] },
     { v: "1.270.0", d: "Dec 19", items: ["📈 <b>Gains and losses on the Squad tab:</b> the team page Skill board now shows every point each man gained (+) and lost (−) per skill, over 24 hours, 3 days, 7 days or 14 days, with a 📈📉 Club row adding them up. The kit now keeps 15 days of skill snapshots for it."],
       mob: ["📈 <b>Gains and losses on the Squad tab:</b> the team page Skill board now shows every point each man gained (+) and lost (−) per skill, over 24 hours, 3 days, 7 days or 14 days, with a 📈📉 Club row adding them up. The kit now keeps 15 days of skill snapshots for it."] },
     { v: "1.269.0", d: "Dec 19", items: ["🔢 <b>Skills to one decimal, best estimate:</b> SmallBall only shares whole numbers, so the kit now estimates the decimal. It pins it each time a skill ticks up or down, then fills in from his reps and rest time, learning each man’s learn and leak rates as you train. Not perfect, but a fair picture, and it sharpens over days. Shown on the Deluxe Trainer Skill board, man card and Lineup builder (⚙ Settings › 🧝 Deluxe Trainer › 🔢 to turn off)."],
@@ -5471,7 +5474,7 @@
   document.addEventListener("click", (e) => {
     const p = e.target.closest && e.target.closest("[data-pasrep],[data-rookie]"); if (!p) return;
     if (p.dataset.pasrep && p.dataset.last) { try { localStorage.setItem("sbx-pas-seen-" + p.dataset.pasrep, p.dataset.last); } catch (_) {} }
-    const target = p.dataset.rookie ? "#sbx-recap .sb-grid" : "#sbx-recap .pz";
+    const target = p.dataset.rookie ? ":is(#sbx-recap, #sbx-sboard) .sb-grid" : "#sbx-recap .pz";
     e.preventDefault(); e.stopPropagation();
     try { const v = localStorage.getItem("sbx-squad-view") || ""; if (v !== "recap") { localStorage.setItem("sbx-squad-prev", v || "skills"); localStorage.setItem("sbx-squad-view", "recap"); } } catch (_) {}
     const t = document.querySelector("main table.squad"); if (t) squadView(t);
@@ -12601,6 +12604,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
     return '<div class="trd lf ' + mode + '">' + head + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
   }
+  // 📊 The Skill board under your own club's squad (every view, computers and phones). Slip, Dec 19: "Don't see it on mobile
+  // squad page": it only lived in an old recap view nothing opened any more.
+  let sbLoading = 0;
+  function sboardMount() {
+    const m = location.hash.match(/^#\/team\/(\d+)/), t = document.querySelector("main table.squad");
+    let box = document.getElementById("sbx-sboard");
+    if (!m || !t || !ownIds().has(m[1])) { box?.remove(); return; }
+    const team = Number(m[1]), host = t.closest(".scroll") || t;
+    if (!PROF[team] || !PROF[team].data) { if (Date.now() - sbLoading > 15000) { sbLoading = Date.now(); profileOf(team, 5 * 6e4).then(() => sboardMount()).catch(() => {}); } return; }
+    const html = skillBoard(team); if (!html) return;
+    if (!box) { box = document.createElement("div"); box.id = "sbx-sboard";
+      box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sbrng]"); if (!b) return; try { localStorage.setItem("sbx-sb-rng", b.dataset.sbrng); } catch (_) {} box.dataset.h = ""; sboardMount(); }); }
+    const after = document.getElementById("sbx-recap") || document.getElementById("sbx-cmp") || document.getElementById("sbx-pitch") || host;
+    if (box.previousElementSibling !== after) after.insertAdjacentElement("afterend", box);
+    if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
+  }
+  everyVis(() => { try { sboardMount(); } catch (_) {} }, 3000);
   function skillBoard(team) {
     const d = PROF[team] && PROF[team].data; if (!d || !Array.isArray(d.roster)) return "";
     const tr = d.trained || {}, { max } = tpManRates(d);

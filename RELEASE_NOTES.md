@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.270.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.270.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.270.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.270.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.270.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.270.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.270.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.270.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.28 |
@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🩺 **Lockout League health** (League Central + Tournament Central 4.28): a new 🩺 Health section at the bottom of League Central, and the same box at the bottom of the Lockout League Round-Up. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
+
+## December 19, 2026 (Club Kit 1.270.1: 📊 Skill board under the squad)
+- 📊 **Skill board under the squad, phones too** (Club Kit 1.270.1, Slip: “Don’t see it on mobile squad page”): the team page Skill board (gains and losses, Team avg, range switch) only lived in an old recap view that nothing opened anymore. It now sits right under your own club’s squad list on every device.
 
 ## December 19, 2026 (Club Kit 1.270.0: 📈 squad gains and losses)
 - 📈 **Gains and losses on the Squad tab** (Club Kit 1.270.0, Slip’s ask): the team page Skill board shows each man’s +gained and −lost per skill (every rise and drop between the kit’s snapshots, like the Loss Factory) with a 24 h / 3 days / 7 days / 14 days switch and a 📈📉 Club totals row (gained, lost, net). Skill snapshots are now kept 15 days (was 7). The training log is unchanged.
