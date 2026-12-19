@@ -29,6 +29,8 @@ const PAUSE = Number(arg("pause", 350));     // ms between box scores
 const COOKIE = (process.env.SB_COOKIE || "").trim().replace(/^cookie:\s*/i, "");   // "name=value; …" (a leading "cookie:" is fine)
 const TOP = 25;
 const HON = arg("honors", path.join(path.dirname(OUT), "honors.json"));
+const PLACES = arg("places", path.join(path.dirname(OUT), "places.json"));   // 🌍🏟 Country and Stadium leagues (Club Kit Season page)
+const PMAX = Number(arg("pmax", 150));       // club profiles looked up per run for places.json
 const TDIR = arg("teams", path.join(path.dirname(OUT), "teams"));    // 📈 club stat trends, 32 files
 const SHARDS = 32;
 // one club's line for one game: [game id, finished (s), good match 0/1, result 1/0/-1, runs, runs allowed,
@@ -325,12 +327,42 @@ async function main() {
   }
   if (reachedOld && todo.length < MAX) { W.back_done = true; W.tl_back = true; }
   // each club's star rating (BigLeague table and the star lists), for the same-star ranks
-  const star = {};
+  const star = {}, srow = {};
   if (!authFail) {
-    try { for (const r of (await getJSON("/season/standings?league=0", true)).rows || []) if (r.star10) star[r.team_id] = +r.star10; } catch (e) { if (e.auth) authFail = e; }
-    for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) star[r.team_id] = +r.star10 || st; } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
+    try { for (const r of (await getJSON("/season/standings?league=0", true)).rows || []) { if (r.star10) star[r.team_id] = +r.star10; srow[r.team_id] = r; } } catch (e) { if (e.auth) authFail = e; }
+    for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) { star[r.team_id] = +r.star10 || st; srow[r.team_id] = Object.assign({}, srow[r.team_id], r); } } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
   }
   const teamFiles = writeTeams(W, star);
+  // 🌍🏟 Country and Stadium leagues: every club playing this season with its country, home park, star rating and record.
+  // Country comes free in the star lists; the home park only from the club's profile, so a few clubs are looked up per
+  // run (new ones first, then the oldest look-up past a day) and the file fills in over a few hours.
+  let placesNew = 0;
+  try {
+    let PL = null; try { PL = JSON.parse(fs.readFileSync(PLACES, "utf8")); } catch (_) {}
+    const C = (PL && PL.c) || {}, AT = W.pat = W.pat || {}, now = Date.now(), seen = new Set([...Object.keys(W.L || {}), ...Object.keys(star)]);
+    for (const [id, r] of Object.entries(srow)) { const c = C[id] = C[id] || {}; if (r.name) c.n = r.name; if (r.owner_nick) c.o = r.owner_nick; if (r.country_a2) c.c2 = r.country_a2; if (r.country_name) c.cn = r.country_name; }
+    const due = [...seen].filter((id) => !(now - (AT[id] || 0) < 86400000)).sort((a, b) => (C[a] ? 1 : 0) - (C[b] ? 1 : 0) || (AT[a] || 0) - (AT[b] || 0)).slice(0, PMAX);
+    for (const id of due) {
+      if (authFail) break;
+      try { const pr = await getJSON("/teams/" + id + "/profile", true), c = C[id] = C[id] || {};
+        c.n = pr.name || c.n || ""; c.o = pr.owner_nick || c.o || ""; if (pr.country_a2 || pr.country_code) c.c2 = pr.country_a2 || pr.country_code; if (pr.country_name) c.cn = pr.country_name;
+        c.pk = +pr.home_park_id || 0; if (pr.home_park_name) c.pkn = pr.home_park_name; if (pr.star10) c.ps = +pr.star10; AT[id] = now; placesNew++; }
+      catch (e) { if (e.auth) authFail = e; else AT[id] = now; }
+      await sleep(PAUSE);
+    }
+    // rows: [club id, name, star (1–10), country code, country name, home park id, owner, wins, losses]; clubs not seen this season stay in `c` only
+    const rows = [];
+    for (const id of seen) {
+      const c = C[id]; if (!c) continue;
+      let w = 0, l = 0; for (const L of (W.L || {})[id] || []) { if (L[3] > 0) w++; else if (L[3] < 0) l++; }
+      if (!w && !l && srow[id]) { w = +srow[id].wins || 0; l = +srow[id].losses || 0; }
+      rows.push([+id, c.n || (W.T[id] || {}).n || "", star[id] || c.ps || 0, c.c2 || "", c.cn || "", c.pk || 0, c.o || "", w, l]);
+    }
+    rows.sort((a, b) => b[2] - a[2] || a[0] - b[0]);
+    const out = { v: 1, season_id: W.season_id, season: season.name, cols: ["id", "name", "star", "c2", "country", "park", "owner", "w", "l"], rows, c: C };
+    if (PL) delete PL.updated_at;
+    if (JSON.stringify(PL) !== JSON.stringify(out)) fs.writeFileSync(PLACES, JSON.stringify(Object.assign({ updated_at: new Date().toISOString() }, out)));
+  } catch (e) { console.log("places.json: " + (e.message || e)); }
   // 📈 Sim Watch: the whole league's totals by day, for scripts/sim-watch.mjs (past days carried over from the old file)
   try { const SIMF = path.join(path.dirname(OUT), "sim.json"); let ps = null; try { ps = JSON.parse(fs.readFileSync(SIMF, "utf8")); } catch (_) {}
     const ns = simDays(W, ps); if (!ps || JSON.stringify(ps.days) !== JSON.stringify(ns.days)) fs.writeFileSync(SIMF, JSON.stringify(ns)); } catch (e) { console.log("sim.json: " + (e.message || e)); }
@@ -356,7 +388,7 @@ async function main() {
   try { dayPrune(W); fs.writeFileSync(WORK, JSON.stringify(W)); } catch (_) {}
   try { const DF = path.join(path.dirname(OUT), "daily.json"), dd = daily(W); let pd = null; try { pd = JSON.parse(fs.readFileSync(DF, "utf8")); } catch (_) {}
     if (!pd || JSON.stringify(pd.days) !== JSON.stringify(dd.days)) fs.writeFileSync(DF, JSON.stringify(dd)); } catch (e) { console.log("daily.json: " + (e.message || e)); }
-  console.log(`season ${season.name}: +${added} games, +${newNh} no-hitters, ${teamFiles} club files, ${Object.keys(W.tld || {}).length} games with team lines (${W.games} in all, ${Object.keys(W.P).length} players)${W.back_done ? "" : ", still filling in the season"}${authFail ? " · " + authFail.message : ""}${same ? " · no change" : ""}`);
+  console.log(`season ${season.name}: +${added} games, +${newNh} no-hitters, ${teamFiles} club files, ${placesNew} club places, ${Object.keys(W.tld || {}).length} games with team lines (${W.games} in all, ${Object.keys(W.P).length} players)${W.back_done ? "" : ", still filling in the season"}${authFail ? " · " + authFail.message : ""}${same ? " · no change" : ""}`);
   if (authFail && !added) process.exitCode = 1;
 }
 main().catch((e) => { console.error(e.message || e); process.exitCode = 1; });
