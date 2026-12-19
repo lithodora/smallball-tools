@@ -23,6 +23,7 @@ const GAMES = (id) => ({ rows: [
   { game_id: id * 10 + 3, kind: "big", home_team_id: id, away_team_id: 902, home_name: "Club " + id, away_name: "Fresh", home_runs: 9, away_runs: 0, finished_at: iso(now - 10 * 60e3) }] });
 await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url());
+  if (u.host === "smallball.club" && u.pathname === "/owners/owners.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify({ owners: [{ n: "Hogziller", teams: [{ id: 555, n: "Hog Callers" }] }, { n: "Slip", teams: [{ id: 101, n: "Sliders" }] }] }) });
   if (u.host !== "play.smallball.com") return r.abort();
   const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
   let m;
@@ -87,7 +88,14 @@ ok(await p.evaluate(() => !document.getElementById("sbx-tmenu")), "the Teams men
 // 🧭 every link's drop-down: Games tabs, Season tabs, Training (Train › flyout), Community, My SmallBall; Shop has none
 const drop = async (k) => { await p.mouse.move(900, 700); await p.waitForTimeout(500); await p.hover('#nav a[data-sbx-drop="' + k + '"]'); await p.waitForTimeout(900);
   return p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && { k: m.dataset.k, nd: [...m.querySelectorAll("[data-nd]")].map((a) => a.dataset.nd), txt: m.textContent }; }); };
-let d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
+let d = await drop("teams"); ok(d && /Team Explorer/.test(d.txt) && await p.evaluate(() => !!document.querySelector("#sbx-tmenu [data-ndq]")), "Teams menu has a search box and the Team Explorer", d && d.txt);
+await p.click("#sbx-tmenu [data-ndq]"); await p.keyboard.type("hog"); await p.waitForTimeout(800); await p.mouse.move(1200, 900); await p.waitForTimeout(700);
+d = await p.evaluate(() => { const m = document.getElementById("sbx-tmenu"); return m && [...m.querySelectorAll(".sxr [data-nd]")].map((a) => a.dataset.nd + " " + a.textContent); });
+ok(d && d.length === 1 && /team:555/.test(d[0]) && /Hog Callers/.test(d[0]), "typing an owner or club name finds the club (menu stays open while typing)", d);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-search.png"), clip: { x: 0, y: 0, width: 700, height: 420 } });
+await p.keyboard.press("Enter"); await p.waitForTimeout(1200); ok(/#\/team\/555$/.test(p.url()), "Enter on one match opens that club", p.url());
+ok(await p.evaluate(() => { const x = document.getElementById("sbx-explorer"); return !x || getComputedStyle(x).display === "none"; }), "the separate Explorer link is gone from the top menu on a computer");
+d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
 d = await drop("season"); ok(d && d.nd.includes("ssec:lc") && d.nd.includes("ssec:pro") && /Star Lists/.test(d.txt), "Season menu has Season Overview, ProLeague rankings, Star Lists", d);
 d = await drop("training"); ok(d && d.nd.includes("plan") && d.nd.includes("log") && d.nd.filter((x) => /^train:/.test(x)).length === 3 && d.nd.includes("lineup"), "Training menu has ClipBoard, Training Log, Train › clubs, Lineup Builder", d);
 await p.hover('#sbx-tmenu .sub > a'); await p.waitForTimeout(400);

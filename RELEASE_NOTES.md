@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔎 Club Kit 1.251.1: club search box and 🔭 Team Explorer in the Teams menu (computers).
 
 ## December 18, 2026 (Club Kit 1.251.0: 🧭 drop-downs on SmallBall's menu)
 - 🧭 **Drop-down menus on SmallBall's own links** (Club Kit 1.251.0, computers): point at Games, Season, Training, Community or My SmallBall and its menu opens. Games jumps straight to BigLeague, ProLeague, Tournaments, Leagues, Exhibition or Pro League HQ; Season to Season Overview, ProLeague rankings, Star Lists and the Star, Country and Stadium Leagues; Training has ClipBoard, Training Log, Train › (your ★ favorites, straight to the trainer) and Lineup Builder; Community has Chat, Messages and Forums; My SmallBall has My clubs, Due up and Messages. Clicking the link itself works as before.
