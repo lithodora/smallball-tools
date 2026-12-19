@@ -34,6 +34,8 @@ await ctx.route("**/*", async (r) => {
   if ((m = u.pathname.match(/^\/teams\/(\d+)\/fixtures$/))) return j(FX[m[1]] || []);
   if (u.pathname === "/season/standings") return j(u.searchParams.get("league") === "7" ? ST(7, [205, 101, 203, 201, 202, 204, 206]) : ST(8, [301, 103, 302]));
   if (u.pathname === "/games/all") return j(GAMES(+u.searchParams.get("club")));
+  if ((m = u.pathname.match(/^\/teams\/(\d+)\/profile$/))) return j({ name: "Club " + m[1], owner_nick: "owner" + m[1], star10: 8, home_park: "Centennial Field", history: [{ league_name: "Junior", rank: 4, wins: 20, losses: 9, moved: "in" }, { rank: 120, wins: 30, losses: 12 }],
+    roster: [{ slot: 0, name: "Ace Arm", position: "P", overall: 8, career: { innings_pitched: 90, earned_runs: 30 } }, { slot: 1, name: "Big Bat", position: "1B", overall: 9, career: { at_bats: 300, hits: 99, home_runs: 20, rbi: 70 } }], batting_order: [1, 0], field_pos: [0, 1] });
   if (/^\/(teams|games|season)\//.test(u.pathname)) return j({});
   return r.fulfill({ contentType: "text/html", body: PAGE });
 });
@@ -65,6 +67,32 @@ ok(s && s.play.length === 2 && /Powder Pigs/.test(s.txt), "All my PL clubs: both
 ok(/#\/plhq\/all$/.test(p.url()), "the chip goes in the address", p.url());
 await p.reload(); await p.waitForTimeout(4000); s = await page();
 ok(s && s.set === "good" && s.play.length === 2, "the switch and the club are remembered on reload", s && [s.set, s.play]);
+// 🔎 Opponents tab
+await p.evaluate(() => document.querySelector('[data-pqc="101"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqs="plbl"]').click()); await p.waitForTimeout(200);
+await p.evaluate(() => document.querySelector('[data-pqt="opp"]').click()); await p.waitForTimeout(400);
+let o = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { cards: e.querySelectorAll(".pq-oc").length, tab: (e.querySelector("[data-pqt].on") || {}).dataset?.pqt, open: e.querySelectorAll(".pq-rep").length, chips: [...e.querySelectorAll(".pq-fxc")].map((x) => x.textContent) }; });
+ok(o.tab === "opp" && o.cards === 6 && o.open === 0, "Opponents: one closed card per opponent", o);
+ok(o.chips.some((c) => /Rd 2 @ · ▶ you start/.test(c)) && o.chips.some((c) => /W 5–3/.test(c)), "cards show each fixture: who starts or the result", o.chips);
+await p.evaluate(() => document.querySelector('[data-pqo="101|203"]').click()); await p.waitForTimeout(2500);
+o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); return r && { txt: r.textContent, tape: [...r.querySelectorAll(".pq-tape tbody tr")].map((t) => t.textContent), log: r.querySelectorAll(".pq-log a").length, lineup: r.querySelectorAll(".scg-man").length, l10: /Last 10 games/.test(r.textContent) }; });
+ok(o && o.tape.length === 9 && o.tape.some((t) => /Record.*2–2/.test(t)), "tale of the tape: 9 lines, record under the switch", o && o.tape);
+ok(o && /usually plays/.test(o.txt) && /Junior #4/.test(o.txt) && /came up/.test(o.txt), "when they play + their seasons", o && o.txt.slice(0, 400));
+ok(o && o.log === 4 && o.lineup === 2 && !o.l10, "game log (4, no exhibition), lineup from PL Scout, no doubled last-10", o && [o.log, o.lineup, o.l10]);
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-opp.png"), fullPage: true });
+await p.evaluate(() => document.querySelector('[data-pqs="pl"]').click()); await p.waitForTimeout(400);
+o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); return r && { log: r.querySelectorAll(".pq-log a").length }; });
+ok(o && o.log === 2, "ProLeague only: the game log narrows", o);
+await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqsc="101|204"]').click()); await p.waitForTimeout(600);
+o = await p.evaluate(() => ({ tab: (document.querySelector("[data-pqt].on") || {}).dataset?.pqt, open: document.querySelector(".pq-oc.op")?.id }));
+ok(o.tab === "opp" && o.open === "pq-oc-101-204", "🔎 Scout on a To do row opens that opponent", o);
+await p.evaluate(() => { location.hash = "#/plhq/101?o=206"; }); await p.waitForTimeout(800);
+o = await p.evaluate(() => document.querySelector(".pq-oc.op")?.id);
+ok(o === "pq-oc-101-206", "#/plhq/<club>?o=<opponent> opens that card", o);
+await p.evaluate(() => document.querySelector('[data-pqc="all"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqs="good"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
 // ▶ Play as
 await p.evaluate(() => { document.getElementById("who-team").value = "101"; document.querySelector('[data-pqgo="103:800"]').click(); }); await p.waitForTimeout(900);
 ok(/#\/games$/.test(p.url()) && (await p.evaluate(() => document.getElementById("who-team").value)) === "103", "▶ Play as switches the club and opens the Games page", [p.url()]);
@@ -74,6 +102,7 @@ await p.waitForTimeout(3500);
 const t = await p.evaluate(() => { const e = document.getElementById("sbx-plteam"); return e && { sec: e.dataset.sbxsec, last: e.parentNode.lastElementChild === e, inMain: e.parentNode.tagName, txt: e.textContent, play: e.querySelectorAll("[data-pqgo]").length, done: !!e.querySelector(".pq-g.done") }; });
 ok(t && t.sec === "pl" && t.inMain === "MAIN", "own club page: ⭐ Pro League part in main, data-sbxsec=pl", t);
 ok(await p.evaluate(() => /Pro League/.test((document.getElementById("sbx-tsec") || {}).textContent || "")), "the team page tabs show a ⭐ Pro League tab");
+ok(await p.evaluate(() => !!document.querySelector('#sbx-plteam a.pq-sc[href="#/plhq/101?o=203"]')), "team page rows link 🔎 Scout to the HQ");
 ok(t && /Pro League HQ ›/.test(t.txt) && t.play === 1 && !t.done, "it lists that club's games to start, links to the HQ, no played list", t);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-team.png"), fullPage: true });
 await p.evaluate(() => { location.hash = "#/team/201"; }); await p.waitForTimeout(3000);
