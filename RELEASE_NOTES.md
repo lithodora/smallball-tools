@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📣 **Season 486 Slow Pitch announcements** (Tournament Central 4.12): one post in the Slow Pitch channel about the new Major League name and the two-clubs-per-owner rule, and one saying the brackets are drawn tomorrow at 9 AM Eastern, with how many clubs are in so far.
 
 ## December 18, 2026 (Club Kit 1.240.2: 🌙 readable chat in 2005 Night)
 - 🌙 **2005 Night: chat is easy to read again** (Club Kit 1.240.2): the ⚾ Game and 🌐 Community chat beside the game had light bubbles with light text at night. Now they're dark bubbles with light text, and the 2005 wings' other light spots (chips, cards, your highlighted row) go dark at night too.
