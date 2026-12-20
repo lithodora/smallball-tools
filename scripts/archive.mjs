@@ -22,6 +22,7 @@
 // is public; a box score needs the logged-in SB_COOKIE (same secret as Player leaders). Goes slow, capped per run;
 // the first runs of a season backfill the games already played.
 //   node scripts/archive.mjs [--out docs/realstats] [--max 700] [--pause 350] [--from-ndjson file]   (--from-ndjson: local test only)
+import { betLines, readGames } from "./bet-lines.mjs";
 import fs from "fs";
 import path from "path";
 import { context, line, TIERS, inTier, GL, C, MATCH, LEAGUE, modeOK } from "../docs/realstats/stats.mjs";
@@ -345,6 +346,7 @@ async function main() {
   } else delete index.all;
   index.parks = PARKS;
   writeJ(path.join(OUT, "tidbits.json"), tidbits(games, OW.c, PARKS));   // ☀ for the Morning Round-Up
+  { const R = readGames(OUT), L = betLines(R.games, PARKS), old = readJ(path.join(OUT, "lines.json"), null); if (old && old.games === L.games) L.at = old.at; writeJ(path.join(OUT, "lines.json"), L); }   // 🎰 SBSN Dinger lines by park (scripts/bet-lines.mjs)
   if (added || wrote) index.updated_at = new Date().toISOString();
   writeJ(path.join(OUT, "index.json"), index);
   console.log(`Season ${sn}: ${listed} listed (${pages} pages${S.listed ? ", season total " + S.listed : ""}), ${todo.length} to read, ${added} added, ${games.length} kept, ${b.players} players, ${b.clubs} clubs, ${wrote} files changed${S.complete ? "" : " (backfill still going)"}.`);
