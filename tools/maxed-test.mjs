@@ -1,8 +1,9 @@
 // 🚩 Maxed men check: the Club Kit on stand-in trainer pages (Standard, then Deluxe). The test plays SmallBall's receipts
 // and cards; the kit should spot maxed skills (at 100, or stalled), say so beside the field and send the man to rest
 // (AutoTrain: skip those balls). Since Dec 20 it's a phone 🧪 Lab feature only.
-// Run: node tools/maxed-test.mjs club-kit/extension            (computer kit: must stay quiet, Lab is phone-only)
-//      node tools/maxed-test.mjs --phone club-kit/phone/SmallBall-Club-Kit.user.js [shot.png]   (Lab on: full checks)
+// Since Dec 20 (1.287.0) on for every phone/iPad kit; computers stay quiet.
+// Run: node tools/maxed-test.mjs club-kit/extension            (computer kit: must stay quiet)
+//      node tools/maxed-test.mjs --phone club-kit/phone/SmallBall-Club-Kit.user.js [shot.png]   (phone: full checks)
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
@@ -29,7 +30,7 @@ await ctx.route("**/*", async (r) => { const u = new URL(r.request().url()); if 
 const errs = []; const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 await p.goto("https://play.smallball.com/"); await p.evaluate(() => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now()));
   localStorage.setItem("sbx-maxd", JSON.stringify({ 2: { catch_skill: [60, 75] } })); });   // Al: 75 reps on Catching since his last new high
-await p.goto("https://play.smallball.com/training?team=101" + (PHONE ? "&sbx_lab=1" : "")); if (PHONE) await p.addScriptTag({ content: code }); await p.waitForTimeout(3500);
+await p.goto("https://play.smallball.com/training?team=101" + ""); if (PHONE) await p.addScriptTag({ content: code }); await p.waitForTimeout(3500);
 if (!PHONE) {   // computer kit: the Lab is phone-only, so nothing may be said or moved
   await p.evaluate(() => { window.__rc(1, "swing_power", 4); window.__rc(1, "contact_odds", 4); }); await p.waitForTimeout(1800);
   const r0 = await p.evaluate(() => window.__rest), b0 = await p.evaluate(() => document.querySelectorAll("#sbx-tpa .sbx-tpa-i").length);

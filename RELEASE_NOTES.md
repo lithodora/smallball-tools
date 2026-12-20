@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🚩 **Maxed men stop wasting TP, on phones and iPads** (Club Kit 1.287.0, Slip: “Add to main mobile kit”): out of the Lab and on for every phone and iPad kit. A 🚩 note with the numbers behind the call, then he walks to rest (AutoTrain skips those balls). Switches in ⚙ → 🔔 TP alerts. Computers: not yet.
 
 ## December 20, 2026 (Club Kit 1.286.2: 🚩 red flag for maxed men)
 - 🚩 **Maxed men get a red flag** instead of 💯 (Club Kit 1.286.2, Slip: “What about just a red flag”), in the heads-up, the DT men list and the switches. Still a phone 🧪 Lab test.

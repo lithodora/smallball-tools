@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.286.2";   // filled in by the build
+  const KIT_VERSION = "1.287.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3785,6 +3785,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.287.0", d: "Dec 20", k: "big", items: [], mob: ["🚩 <b>Maxed men stop wasting TP:</b> when a man\'s training is going into a skill that can\'t climb (already 100, or no new best in a long while: his ceiling), a 🚩 note pops up beside the field with the numbers behind it, and he walks to rest. In AutoTrain he just skips those balls. 🚩 marks him in the DT men list. Send him back and he stays. Switches: ⚙ → 🔔 TP alerts."] },
     { v: "1.286.2", d: "Dec 20", k: "fix", items: ["🚩 <b>Maxed men get a red flag</b> instead of 💯 (Lab testers)."] },
     { v: "1.286.1", d: "Dec 20", k: "fix", items: ["💯 <b>Maxed men moved to testing:</b> the maxed-men heads-up and rest from 1.286.0 is switched off for now while it\'s tested on real clubs. It comes back for everyone once the numbers check out."] },
     { v: "1.286.0", d: "Dec 20", k: "big", items: ["💯 <b>Maxed men stop wasting TP:</b> when a man\'s TP is going into a skill that can\'t climb (already 100, or no new point in a long while: his ceiling), the trainer says so beside the field and sends him to rest. In AutoTrain he just skips those balls and moves on. Works in the Standard and Deluxe Trainers; 💯 marks him in the DT men list. Send him back and he stays. Switches: ⚙ → 🔔 TP alerts."] },
@@ -5502,7 +5503,8 @@
   const kitMxRest = () => { try { return localStorage.getItem("sbx-mx-rest") !== "0"; } catch (_) { return true; } };
   // 🧪 Dec 20 (Slip: "push this to the mobile lab to test out the theory"): Lab only for now (phone kit, ?sbx_lab=1, 🧪 menu
   // switch "mx"). The kit tells the trainer helper with <html data-sbx-mx="1">; without it nothing is said or moved.
-  const kitMxLab = () => { try { return labOn("mx"); } catch (_) { return false; } };
+  // Dec 20 (Slip: "Add to main mobile kit"): on for every phone and iPad kit; computers still only via the Lab (none yet).
+  const kitMxLab = () => { try { return MOBILE || TABLET || labOn("mx"); } catch (_) { return false; } };
   setInterval(() => { try { const r = document.documentElement, v = kitMxLab(); if (v && r.dataset.sbxMx !== "1") r.dataset.sbxMx = "1"; else if (!v && r.dataset.sbxMx) delete r.dataset.sbxMx; } catch (_) {} }, 1500);
   document.addEventListener("sbx-maxed", (ev) => { try {
     if (!isTrainer() || !kitMxAlert() || !kitMxLab()) return; const d = JSON.parse(ev.detail || "{}"); if (!d || !d.name) return;
@@ -6394,7 +6396,7 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["mx", "🚩 Maxed men: a heads-up when a man's TP goes into a skill that can't climb (at 100, or no new best in ~60 reps), with the numbers behind it, and he goes to rest (AutoTrain skips those balls)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
