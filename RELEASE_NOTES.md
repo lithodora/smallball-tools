@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🐞 **Clip sim bugs for the Commish** (Club Kit 1.289.0, Slip's ask): a 🐞 Bug button beside 📼 Clip under the field (and in the wings) opens the clip trimmer in bug mode. Say what looked wrong, 🎥 record just the field (the video saves to your computer, sized for Discord), and 📋 copy a report with a link that opens the game right at the bug, then post both in the Discord. A small note reminds watchers about it for a few days. Bug clips never go to SmallBall Tonight.
 - ♠️ **Every time the Ace keeps the hill is a defense** (HoldTheHill.gs 4.21): a challenger who wins by too little (through Brass Knuckles or on the Bell), an Ace's Revenge that falls short, and a tied title game now each count as a reign defense with its usual points. The Ace on the mound now got the defenses they missed.
 - 🏆 **SmallBall Fantasy test scoring board** (website only, unlisted: smallball.club/fantasy/test/, Slip's ask): every man on an active Pro League club scored from his Good matches+ games, with draft prices and the best $100 roster so far, for tuning the points before picks open. The Real Stats robot re-scores it every half hour; the points live in docs/fantasy/rules.json.
 
