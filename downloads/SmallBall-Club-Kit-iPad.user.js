@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.287.1
+// @version      1.287.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.287.1";   // filled in by the build
+  const KIT_VERSION = "1.287.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4269,6 +4269,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.287.2", d: "Dec 19", items: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."],
+      mob: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."] },
     { v: "1.287.1", d: "Dec 19", items: ["🔙 <b>Squad list back to star levels:</b> the squad table and phone cards show SmallBall’s skill levels again. Tap a man for his 0–100 skills with + gained, − lost and net per skill, and pick 24 h / 3 / 7 / 14 days right in that window."],
       mob: ["🔙 <b>Squad list back to star levels:</b> the squad table and phone cards show SmallBall’s skill levels again. Tap a man for his 0–100 skills with + gained, − lost and net per skill, and pick 24 h / 3 / 7 / 14 days right in that window."] },
     { v: "1.287.0", d: "Dec 20", k: "big", items: [], mob: ["🚩 <b>Maxed men stop wasting TP:</b> when a man\'s training is going into a skill that can\'t climb (already 100, or no new best in a long while: his ceiling), a 🚩 note pops up beside the field with the numbers behind it, and he walks to rest. In AutoTrain he just skips those balls. 🚩 marks him in the DT men list. Send him back and he stays. Switches: ⚙ → 🔔 TP alerts."] },
@@ -14517,7 +14519,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // a net number"). Own clubs only (needs the profile). The cell's own text stays (other parts read it); CSS shows our numbers.
   const SQ_SK = { P: 0, C: 1, T: 2, R: 3, BS: 4, BP: 5, BC: 6 }, SQGL = { k: "", v: null }, SQ_LIST_100 = false;
   // the Lineup builder's 3-letter skill names (Slip, Dec 19: "same 3 letter abbreviation for skills that we use on lineup builder")
-  const SQ_AB = { P: "PIT", C: "GLV", T: "THR", R: "SPD", BS: "SKL", BP: "POW", BC: "CON" };
+  const SQ_AB = { P: "PIT", C: "GLV", T: "THR", R: "SPD", BS: "SKL", BP: "POW", BC: "CON" }, SQ_AB_ON = false;   // off again (Slip, Dec 20: old P/C/T on the squad list)
   function skillGL(team, d, days) {   // every rise and drop between the kit's snapshots (tplog skh) over the last `days`, plus now
     const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk), now = Date.parse(d.server_time || "") || Date.now();
     const key = team + "|" + days + "|" + K.length + "|" + (K.length ? K[K.length - 1].at : 0) + "|" + d.roster.map((m) => m.player_id + ":" + SITE_SK.map((k) => Math.round(+m[k] || 0)).join(",")).join(";");
@@ -14530,7 +14532,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     SQGL.k = key; SQGL.v = { GG, LL, from: pts.length > 1 ? pts[0].at : null }; return SQGL.v;
   }
   function squadSkills(t, team, byId) {
-    t.classList.add("sbx-sqab"); for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
+    if (!SQ_AB_ON) { t.classList.remove("sbx-sqab"); } else { t.classList.add("sbx-sqab"); } if (SQ_AB_ON) for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
     const d = team != null && PROF[team] && PROF[team].data;
     const clear = () => { t.classList.remove("sbx-sq100"); t.querySelectorAll("td[data-sbx-v]").forEach((td) => { delete td.dataset.sbxV; delete td.dataset.sbxD; delete td.dataset.sbxN; delete td.dataset.sbxNet; delete td.dataset.sbxGl; td.removeAttribute("title"); }); };
     const rowEl = document.getElementById("sbx-sqrng");
@@ -14639,8 +14641,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
       const sk = sv === "stats" ? "" : SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
         if (c && c.dataset.sbxV) { const gl = c.dataset.sbxGl || "", net = c.dataset.sbxNet || "";   // 🔢 0–100 + 7-day gains/losses/net
-          return '<span class="pc-100" title="' + esc(c.title || nm) + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + (SQ_AB[h] || h) + (net && net !== "0" ? '<em class="' + (c.dataset.sbxN || "") + '">' + esc(net) + "</em>" : "") + "</i><b>" + esc(c.dataset.sbxV) + "</b>" + (gl ? '<small>' + esc(gl).replace(/(\+\d+)/, '<u class="up">$1</u>').replace(/(−\d+)/, '<u class="dn">$1</u>') + "</small>" : "") + "</span>"; }
-        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + (SQ_AB[h] || h) + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
+          return '<span class="pc-100" title="' + esc(c.title || nm) + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + ((SQ_AB_ON && SQ_AB[h]) || h) + (net && net !== "0" ? '<em class="' + (c.dataset.sbxN || "") + '">' + esc(net) + "</em>" : "") + "</i><b>" + esc(c.dataset.sbxV) + "</b>" + (gl ? '<small>' + esc(gl).replace(/(\+\d+)/, '<u class="up">$1</u>').replace(/(−\d+)/, '<u class="dn">$1</u>') + "</small>" : "") + "</span>"; }
+        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + ((SQ_AB_ON && SQ_AB[h]) || h) + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
       const st = ST.map((h) => "<span" + stc(r, h) + "><i>" + esc(h) + "</i> " + esc(txt(r, h)) + "</span>").join("");
       const mood = txt(r, "Mood");
       return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +

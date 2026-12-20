@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.287.2: P/C/T names on the squad list)
+- 🔤 **Squad list skill names back to P, C, T, R, BS, BP, BC** (Club Kit 1.287.2, Slip asked for the old short names).
 
 ## December 19, 2026 (Club Kit 1.287.1: squad list back to star levels)
 - 🔙 **Squad list back to star levels** (Club Kit 1.287.1, Slip: “Roll the squad skill displays back in cards and table style. When you click on them show their cumulative gains and losses for each skill”): 0–100 and +/− net moved out of the list into the tap window, which now has its own 24 h / 3 / 7 / 14 day switch. Lineup builder skill names stay.
