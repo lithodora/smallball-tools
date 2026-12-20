@@ -33,7 +33,7 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   each taking that starter's position. Your pitcher stays, and a swap only happens when the bench man has
   20+ more TP. It fills in the form only; press Save yourself. Turn it off in ⚙ under Features.
 
-📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0; roles, presets, looks and help in 1.284.0)
+📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0; roles, presets, looks and help in 1.285.0)
   SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers.
   Full guide with pictures: https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html
   Open it with 📋 ClipBoard on your club page, a club card, the Standard Trainer or the Deluxe

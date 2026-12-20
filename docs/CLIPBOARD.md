@@ -1,4 +1,4 @@
-# 📋 Assistant Trainer ClipBoard (Club Kit 1.284.0)
+# 📋 Assistant Trainer ClipBoard (Club Kit 1.285.0)
 
 How the ClipBoard is built, what it stores, and how another tool can read it. Player-facing help is in the
 ClipBoard itself (the **?** button), on the website (`docs/club-kit/clipboard.html`) and in
@@ -36,7 +36,7 @@ The Training Plan sheet is SmallBall's own DT ClipBoard sheet, one man at a time
 (the name opens a roster menu; ← → keys step too), Schedule (a preset menu), the Ball bag, the seven stations in
 DT's order, **Apply to** + **Give … these balls**, Clear, folded notes, and the **Whole team** table (open by
 default: roles, ✎ for a man with his own balls, counts of set / Not set / 0 baseballs). Scouting report and the
-career line moved to the Player Record sheet in 1.284.0.
+career line moved to the Player Record sheet in 1.285.0.
 
 ### Apply to (roles, #1112)
 
@@ -111,7 +111,7 @@ the preset worked out for the roster, or blank).
 Every edit goes to `drafts[id]` stamped with `day`. A draft only counts on its own day (`cbDraftOf`). When the
 ClipBoard opens on a later day (`cbAge`): a preset's old draft is dropped (presets are worked out afresh each day);
 a saved plan's draft or a non-empty scratch sheet moves to `stale[id]`, and the top strip offers **Bring them back**
-(becomes today's draft) or **Drop them**. Before 1.284.0 a Start over / blank sheet could reappear on later days
+(becomes today's draft) or **Drop them**. Before 1.285.0 a Start over / blank sheet could reappear on later days
 (12.1); the pick is also dated, so it can't.
 
 ## Storage
@@ -122,7 +122,7 @@ All on this device, in `localStorage`. All keys below are in the kit's Backup.
 
 ```js
 {
-  v: 2,                                      // schema version (1.284.0); absent = 1, read the same way
+  v: 2,                                      // schema version (1.285.0); absent = 1, read the same way
   plans:   [{ id, name, def, men: { [pid]: spread }, from, at }],  // saved plans
   week:    { "0".."6": planId | "preset:<k>" },   // weekly schedule, 0 = Sunday; a preset is worked out on the day
   pick:    { id, day: "YYYY-MM-DD", at } | null,   // the plan picked up top: beats the schedule on that day only ("_" = blank sheet)
@@ -161,7 +161,7 @@ Long-term objectives stay where they were: `sbx-trainplan[team][pid] = { focus, 
 k: "dt"|"st" }]` (stretches of time a trainer page was open for that club) and, on new sessions, `trainer: "dt"|"st"`
 when exactly one kind of mark covers the session. Older sessions are never classified after the fact.
 
-**Backup** now includes `sbx-tplog-v1` (it was skipped before 1.284.0, although this file said otherwise). On
+**Backup** now includes `sbx-tplog-v1` (it was skipped before 1.285.0, although this file said otherwise). On
 Restore it is merged per club (`tpMerge`): whichever side has the later session or snapshot wins for that club, so
 restoring an old backup can't wipe newer training history. Snapshots (`skh`) are kept for 15 days, 150 per club.
 
@@ -239,7 +239,7 @@ On first open per club, `sbx-dt-days` (day plans + week) and `sbx-dt-plans` (DT 
 leaves the rest Not set; Fix weak spots is worked out per man from that day's skills; DT saves keep their men (a name
 clash gets " (DT)"). The old keys are not changed or deleted. `sbx-pw-load` is no longer read or written.
 
-1.284.0 needs no migration step: v1 clubs read as before; drafts without `day` count as earlier days the first time
+1.285.0 needs no migration step: v1 clubs read as before; drafts without `day` count as earlier days the first time
 the ClipBoard opens (saved-plan drafts go to `stale`, so nothing is lost).
 
 ## Tests

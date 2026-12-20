@@ -277,7 +277,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 </div>
 
 <h2 id="bracket"><span class="n">4</span> The bracket</h2>
-<div class="card" style="margin-bottom:12px"><p><b>The real 2026–27 field:</b> 12 schools, seeds 1–4 get a bye, and 5–12 play the first round. <b>SBTC results decide who moves on.</b> If SBTC Iowa wins but the real Iowa loses, SBTC Iowa keeps going. It's the alternate-universe bracket, played on the real game days.</p><p class="note">A school with no clubs forfeits its quarters. A dead-even game sends the higher seed on.</p></div>
+<div class="card" style="margin-bottom:12px"><p><b>The real 2026–27 field:</b> 12 schools, seeds 1–4 get a bye, and 5–12 play the first round. <b>SBTC results decide who moves on.</b> If SBTC Iowa wins but the real Iowa loses, SBTC Iowa keeps going. It's the alternate-universe bracket, played on the real game days.</p><p class="note">A school with no clubs forfeits its quarters, and a club that doesn't start both its games loses to one that did. A dead-even game sends the higher seed on.</p></div>
 <div class="br" id="bk"><p class="note">Loading the bracket…</p></div>
 
 <footer>A SmallBall Tournament Central preview · not affiliated with the College Football Playoff · made by Slip for the SmallBall community</footer>
@@ -325,7 +325,7 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
   var fin=g.status==='final'||(g.status==='open'&&g.played>0),won=g.status==='final'&&(g.w===k||(g.w==='tie'&&k==='a'));
   return '<div'+(won?' class="win"':'')+'>'+(S[s.school]?'<span class="sd">'+S[s.school][3]+'</span>':'')+badge(s.school,1)+(won?'🏆 ':'')+e(s.school)+(fin?'<span class="sc">'+(k==='a'?g.ta:g.tb)+'</span>':'<span class="cnt'+(s.clubs.length>=SIZE?' full':'')+'">'+(s.clubs[0]?e(s.clubs[0].o)+' · '+e(s.clubs[0].id):'open')+'</span>')+'</div>';
  }
- function card(g){var st=g.status==='final'?'FINAL':g.status==='open'?'🔴 Live · '+(g.played||0)+' of 4 quarters in · play by '+tm(g.air):'Window opens '+tm(g.open)+' · play by '+tm(g.air);
+ function card(g){var st=g.status==='final'?'FINAL'+(g.fx?' · 🏳️ '+(g.fx==='a'?g.a.school:g.b.school)+' didn\u2019t start its games':''):g.status==='open'?'🔴 Live · '+(g.played||0)+' of 4 quarters in · play by '+tm(g.air):'Window opens '+tm(g.open)+' · play by '+tm(g.air);
   var qs=g.q&&g.q.length?(g.q||[]).map(function(q){return '<div class="qrow"><span>Q'+q.n+' · '+e(q.by==='a'?g.a.school:g.b.school)+' started</span><b>'+(q.played?q.ra+'–'+q.rb:'—')+'</b></div>'}).join(''):'';
   return '<div class="m'+(g.id==='F'?' final':'')+'"><div class="cc">'+e(g.label.replace(/^First round · .*/,'First round'))+'</div>'+side(g,g.a,'a')+side(g,g.b,'b')+qs+'<div class="when">'+e(st)+'</div></div>'}
  function paintBracket(){var G=games();if(!G.length)return;var col=function(t,p){var L=G.filter(function(g){return g.id.indexOf(p)===0});return '<div class="col"><h4>'+t+'</h4><div class="list">'+L.map(card).join('')+'</div></div>'};

@@ -15,7 +15,7 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
-### 📋 Assistant Trainer ClipBoard (1.153.0, Phase 2 in 1.284.0)
+### 📋 Assistant Trainer ClipBoard (1.153.0, Phase 2 in 1.285.0)
 
 `extension/clipboard-core.js` (the planning rules, `window.SBXCB`) and `extension/clipboard-help.js` (the in-window
 guide, `window.SBXCB_HELP`; `node scripts/build-clipboard-help.mjs` copies it into `docs/club-kit/clipboard.html`),

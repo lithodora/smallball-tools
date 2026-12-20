@@ -161,18 +161,9 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     g += '<g class="bobx"><circle cx="194" cy="74" r="28" fill="#c98b4b"/><path d="M168 62q-14 24 0 36 4-20 6-32zM220 62q14 24 0 36-4-20-6-32z" fill="#7a4a22"/><ellipse cx="194" cy="88" rx="13" ry="10" fill="#e7c08f"/><circle cx="194" cy="81" r="5" fill="#222"/><circle cx="184" cy="68" r="3.5" fill="#222"/><circle cx="204" cy="68" r="3.5" fill="#222"/><path d="M174 48l10-13 10 12 10-12 10 13z" fill="#ffd166"/></g>';
     return g + '<rect y="256" width="400" height="24" fill="rgba(255,255,255,.08)"/></svg>';
   }
-  var NIGHTS = [   // must match HOLIDAY_TWISTS_ in HoldTheHill.gs (ET days)
-    ['Dec 21', '🎄 Tree Lighting', 'Every Hill game pays double Brawl Bucks.'],
-    ['Dec 22', '🦌 Reindeer Games', 'Reach one extra spot up the ladder.'],
-    ['Dec 23', '🔔 Silver Bells', 'The mound opens fast: a new spot every hour.'],
-    ['Dec 24', '🎅 Christmas Eve', 'Lose a ladder charge and you drop just 1 spot.'],
-    ['Dec 25', '🎁 Christmas Day', 'Double Brawl Bucks and a half-price shop.'],
-    ['Dec 26', '🥊 Boxing Day', 'No rematch wait: run it back right away.'],
-    ['Dec 27', '🍪 Cookie Day', 'Double 🔥 Hill streak pay.'],
-    ['Dec 28', '🛷 Sledding Hill', 'Reach two extra spots up.'],
-    ['Dec 29', '☕ Cocoa Break', 'Lose at the Ace and only drop to #3, no recovery wait.'],
-    ['Dec 30', '🛍️ After-Christmas Sale', 'Everything in the shop is half price.'],
-    ['Dec 31', '🪩 Ball Drop', 'The mound opens wide and games pay double. On the mound at midnight ET wins.']];
+  // 🎁 Slip, Dec 19: the twists are a surprise, unwrapped (and approved by Slip) one day at a time. Only today's shows, from board.json.
+  function nights() { var out = [], t = D().twist; for (var i = 0; i < 11; i++) { var d = new Date(DAY0 + i * 864e5 + 12 * 36e5), lab = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), md = ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+    out.push(t && t.day === md ? [lab, t.icon + ' ' + t.name, t.what] : [lab, Date.now() > DAY0 + (i + 1) * 864e5 ? '🎄 Unwrapped' : '🎁 Wrapped', Date.now() > DAY0 + (i + 1) * 864e5 ? 'That one\'s done.' : 'A surprise, unwrapped at midnight ET.']); } return out; }
   var XITEMS = [   // the same powers as the regular items, in holiday wrapping; everyone starts with one of each
     ['🥜 Nutcracker', 'Brass Knuckles: the next challenger needs 1 more run.'],
     ['❄️ Snow Plow', 'Margin Eraser: win your charge by any amount.'],
@@ -204,7 +195,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
       + '<p>Season 1\'s final buzzer sounds Sunday night, Dec 20 (11:59 PM Mountain). Right after, the Holiday Ladder opens: a fresh climb in sign-up order, a new twist every day, and a stocking full of holiday items for everyone. It\'s its own little season between seasons, and its final order is where <b>Season 2</b> starts.</p>'
       + '<div class="perks"><span>🎁 <b>One of each holiday item</b> to start</span><span>🧳 Your regular items are <b>saved for Season 2</b></span><span>🪜 The final order <b>starts Season 2</b></span><span>🪩 Winner decided at the <b>ball drop</b> (midnight ET)</span></div>'
       + '<div class="kick" id="xk">' + (now < TREE_ON ? 'THE TREE LIGHTS UP IN' : now < BALL ? 'BALL DROP IN' : 'HAPPY NEW YEAR') + '</div><div class="clk" id="xc"></div></div><div>' + treeSVG() + '</div></div>'
-      + '<h4>A twist every day</h4>' + cards(NIGHTS, on) + '<h4>🎅 Holiday items</h4>' + cards(XITEMS)
+      + '<h4>🎁 A surprise twist every day</h4>' + cards(nights(), on) + '<h4>🎅 Holiday items</h4>' + cards(XITEMS)
       + '<p style="margin:8px 0 0">👥 Every season change is back to <b>one club per owner</b> on Hold the Hill (homegrown clubs too). Newcomers join at the bottom.</p></div>'
       + '<h2 class="bb">⛰️ Then: Season 2 kicks off</h2>'
       + '<div class="tz dog"><div><div class="kick">SEASON 2 · JAN 1 – FEB 7 · THE CLASSIC HILL</div><h3>Back to the Hill</h3>'
