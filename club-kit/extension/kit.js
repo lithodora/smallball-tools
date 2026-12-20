@@ -3673,11 +3673,12 @@
         '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
         '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div></section>";
     })() : "";
-    // 📋 ClipBoard: its look and the Standard Trainer guide (the same settings as the ClipBoard's own 🎨 panel)
-    const cbS = on("tplan") && (!q || match("clipboard look appearance style scorecard modern dark light classic clean guide format percent baseballs estimated tp assistant trainer")) ? '<section id="ss-clipboard"><h3>📋 Assistant Trainer ClipBoard</h3><p>How the ClipBoard looks and how the Standard Trainer guide shows each man\'s balls. Also in the ClipBoard itself (🎨). Saves as you change it.</p>' +
+    // 📋 ClipBoard: its look, the Standard Trainer guide and the Training log location (the ClipBoard itself has no look button: a look is a setting)
+    const cbS = on("tplan") && (!q || match("clipboard look appearance style scorecard modern dark light classic clean guide format percent baseballs estimated tp assistant trainer training log location site colors")) ? '<section id="ss-clipboard"><h3>📋 Assistant Trainer ClipBoard</h3><p>How the ClipBoard looks, how the Standard Trainer guide shows each man\'s balls, and where the training log shows. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">🎨 Look</b><select data-cbset="look">' + CB_LOOKS.map(([k, nm, d]) => '<option value="' + k + '"' + (cbLook() === k ? " selected" : "") + ">" + esc(nm) + " · " + esc(d) + "</option>").join("") + "</select>" +
-      '<label><input type="checkbox" data-cbset="tint"' + (cbTint() ? " checked" : "") + "> Pick up my 🎨 Site colors accent</label></div>" +
-      '<div class="s-row"><b style="min-width:140px">📋 ST guide</b><select data-cbset="fmt">' + CB_FMTS.map(([k, l]) => '<option value="' + k + '"' + (cbFmt() === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select><span class="muted">On the Trainer Board\'s man card and the live board. A guide only: the Standard Trainer sets nothing.</span></div></section>' : "";
+      '<label><input type="checkbox" data-cbset="tint"' + (cbTint() ? " checked" : "") + "> Use my Site colors (only where they stay easy to read)</label></div>" +
+      '<div class="s-row"><b style="min-width:140px">📋 ST guide</b><select data-cbset="fmt">' + CB_FMTS.map(([k, l]) => '<option value="' + k + '"' + (cbFmt() === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select><span class="muted">On the Trainer Board\'s man card and the live board. A guide only: the Standard Trainer sets nothing.</span></div>' +
+      '<div class="s-row"><b style="min-width:140px">📜 Training log</b><select data-cbset="logloc">' + [["both", "Club page and ClipBoard"], ["team", "Club page only"], ["clip", "ClipBoard only"]].map(([k, l]) => '<option value="' + k + '"' + (cbLogLoc() === k ? " selected" : "") + ">" + l + "</option>").join("") + '</select><span class="muted">Where the training log shows. The kit keeps the history either way.</span></div></section>' : "";
     const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"]], cbS ? [["clipboard", "📋 ClipBoard"]] : [], [["tpa", "🔔 TP alerts"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
@@ -3717,7 +3718,7 @@
     el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(), k = b.dataset.pal; p.preset = palCl(k) ? "classic" : k; if (palCl(k)) try { localStorage.setItem("sb.theme", k === "classicnight" ? "dark" : "light"); document.querySelector('.theme-switch [data-theme-set="' + (k === "classicnight" ? "dark" : "light") + '"]')?.click(); } catch (_) {} if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
     el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
     const tzs = el.querySelector("[data-tz]"); if (tzs) tzs.onchange = () => { try { if (tzs.value) localStorage.setItem(TZ_KEY, tzs.value); else localStorage.removeItem(TZ_KEY); } catch (_) {} };
-    el.querySelectorAll("[data-cbset]").forEach((c) => (c.onchange = () => { const k = c.dataset.cbset; try { localStorage.setItem(k === "look" ? CB_LOOK : k === "fmt" ? CB_FMT : CB_TINT, k === "tint" ? (c.checked ? "1" : "0") : c.value); } catch (_) {} try { cbLookApply(); atRedraw(); } catch (_) {} }));
+    el.querySelectorAll("[data-cbset]").forEach((c) => (c.onchange = () => { const k = c.dataset.cbset; try { localStorage.setItem(k === "look" ? CB_LOOK : k === "fmt" ? CB_FMT : k === "logloc" ? CB_LOG : CB_TINT, k === "tint" ? (c.checked ? "1" : "0") : c.value); } catch (_) {} try { cbLookApply(); if (k === "logloc") cbLogApply(); atRedraw(); if (cbHost()) cbDraw(); } catch (_) {} }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
     const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
@@ -3781,7 +3782,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.285.0", d: "Dec 19", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard (also in ⚙ settings → 📋 ClipBoard), and a <b>?</b> guide inside it. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets, six looks (🎨) and a ? guide are in the ClipBoard too."] },
+    { v: "1.285.0", d: "Dec 20", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard, each with its own frame, type and buttons: pick one in ⚙ settings → 📋 ClipBoard. <b>?</b> opens a manager's handbook: the contents, then a chapter at a time with Previous, Contents and Next. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets and a ? handbook are in the ClipBoard too; six looks are in ⚙ settings → 📋 ClipBoard."] },
     { v: "1.284.2", d: "Dec 19", items: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."],
       mob: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."] },
     { v: "1.284.1", d: "Dec 19", items: ["📜 <b>Training log Skill board shows one net number:</b> each man’s skill and the Club row now show just the net change over the range you pick (hover for gained and lost), like the board used to."],
@@ -7461,15 +7462,18 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   const CB_BALLSVG = '<svg class="atc-bi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#fff" stroke="#b8b0a2"></circle><path d="M5.4 3.4c2.4 2 2.8 5 1.7 8-.7 1.9-1.9 3.4-3.4 4.3M14.6 3.4c-2.4 2-2.8 5-1.7 8 .7 1.9 1.9 3.4 3.4 4.3" fill="none" stroke="#d2232a" stroke-width="1.2" stroke-dasharray="1.5 1.1"></path></svg>';
   const CB_SCRATCH = "_";   // the blank sheet: a day with no plan chosen and nothing on the schedule (never saved by itself)
   function cbCss() {
-    const IMP0 = "Impact,Anton,'Oswald','Bebas Neue','Arial Narrow Bold','Arial Narrow','Franklin Gothic Medium',sans-serif", INT0 = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-    const HAND0 = "Caveat,'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive", MONO0 = "'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
+    // Fonts (Lithodora, Dec 19: "don't assume any decorative font is installed"): every stack runs through the fonts each
+    // platform ships (Windows: Impact / Segoe; macOS and iOS: Avenir Next Condensed / Helvetica; Android: Roboto and its
+    // condensed face; Linux: Liberation / DejaVu) to a generic family. Nothing is downloaded.
+    const IMP0 = "Impact,Haettenschweiler,'Arial Narrow Bold','Avenir Next Condensed','Roboto Condensed','sans-serif-condensed','Liberation Sans Narrow','DejaVu Sans Condensed','Arial Narrow',Arial,sans-serif", INT0 = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans',sans-serif";
+    const HAND0 = "'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS','Noteworthy','Comic Neue',system-ui,sans-serif", MONO0 = "ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono','Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
     // 🎨 Every colour and type face is a token on :host (Phase 2): the SmallBall look below is the default, and each
     // other look (cbLooksCss) only swaps tokens and a few board details, so all six share one layout and one set of rules.
     const IMP = "var(--fdisp)", INT = "var(--fbody)", HAND = "var(--fhand)", MONO = "var(--fmono)";
     const RED = "var(--red)", BLUE = "var(--blue)", PAPER = "var(--paper)", INK = "var(--ink)", MUT = "var(--mut)", RULE = "var(--rule)", ALT = "var(--alt)", INKH = "var(--inkh)";
     const TOK = ":host{--fdisp:" + IMP0 + ";--fbody:" + INT0 + ";--fhand:" + HAND0 + ";--fmono:" + MONO0 + ";--red:#d2232a;--blue:#1d4fbf;--acc:var(--red);--paper:#fffdf6;--ink:#1b2414;--mut:#647359;--rule:#e4ebf4;--alt:#f6f1e4;--inkh:#1d3a8f;" +
       "--sub:#4b5a42;--line:#c8d3c0;--field:#fff;--hi:#fff6dc;--sel:#dce7ff;--note:#f1f5f9;--warnbg:#fde8e8;--warnfg:#991b1b;--okbg:#e8f0e2;--okfg:#1d7a1d;--faint:#b9c3b0;--faint2:#dfe3d8;--amber:#9a5b00;--dis:#e8f0e2;--disfg:#8b9483;--meter:#e4dcc6;--up:#15803d;--chipbg:#fff;" +
-      "--board:repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 9px),linear-gradient(160deg,#c08048,#8e5628 55%,#6d3f1a),#8e5628;--margin:#f0a9a9;--paperglow:#fff;--bag:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 7px),#3d2a16;--bagfg:#e8f0e2;--baglbl:#f3e6c8;--bagi:#c9dbb9;--link:var(--blue);--head:var(--blue);--navstripe:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50%);--nameshadow:2px 2px 0 #1d4fbf33;--radius:20px}";
+      "--board:repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 9px),linear-gradient(160deg,#c08048,#8e5628 55%,#6d3f1a),#8e5628;--margin:#f0a9a9;--paperglow:#fff;--bag:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 7px),#3d2a16;--bagfg:#e8f0e2;--baglbl:#f3e6c8;--bagi:#c9dbb9;--link:var(--blue);--head:var(--blue);--navstripe:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50%);--nameshadow:2px 2px 0 #1d4fbf33;--radius:20px;--cols:minmax(0,1fr) 46px 44px minmax(110px,240px) 44px}";
     return [TOK,
       ":host{all:initial;color-scheme:var(--scheme,light);position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
       "*,*::before,*::after{box-sizing:border-box;min-width:0}",
@@ -7507,7 +7511,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       ".atc-note{margin:4px 0 0;padding:6px 10px;border-radius:8px;background:var(--note);font:500 13px/1.35 " + INT + ";color:" + INK + "}",
       ".atc-note.atc-warn{background:var(--warnbg)}",
       // the man's heading: big round arrows, his name in the SmallBall hand
-      ".atc-nav{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;margin:0 -26px 0 -46px;padding:16px 18px 12px 46px;background:" + PAPER + ";box-shadow:0 1px 0 " + RULE + "}",
+      ".atc-nav{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;margin:0 -26px 0 -46px;padding:16px 18px 12px 46px;background:" + PAPER + ";box-shadow:0 1px 0 " + RULE + "}",
       ".atc-nav::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--navstripe)}",
       ".atc-arr{flex:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3f72e0," + BLUE + " 70%);border:2px solid #fff;color:#fff;font:700 32px/1 " + INT + ";box-shadow:0 4px 0 #0b2a75,0 8px 14px #0004;display:flex;align-items:center;justify-content:center;padding-bottom:4px}",
       ".atc-arr:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2a75}",
@@ -7553,7 +7557,8 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       ".atc-left{font:700 22px/1 " + HAND + ";color:#ffd23a;white-space:nowrap}",
       ".atc-sch{display:grid;gap:2px;margin:4px 0 6px}",
       ".atc-ball em.atc-num{justify-self:center;min-width:38px;text-align:center;font:800 16px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:5px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,var(--chipbg));border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
-      ".atc-ball{display:grid;grid-template-columns:minmax(0,1fr) 46px 44px minmax(130px,290px) 44px;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
+      ".atc-ball,.atc-bhead{grid-template-columns:var(--cols)}",
+      ".atc-ball{display:grid;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
       ".atc-ball:nth-child(odd){background:" + ALT + "}",
       ".atc-stn{display:block;font:italic 400 18px/1.1 " + IMP + ";color:" + INK + ";letter-spacing:.02em;background:none;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       ".atc-stn small{display:block;font:500 12px " + INT + ";font-style:normal;color:" + MUT + ";letter-spacing:0}",
@@ -7609,7 +7614,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       // Phase 2 pieces: Apply to, roles, panels, help, looks
       ".atc-tools{margin-left:auto;display:inline-flex;gap:6px}",
       ".atc-ic{min-width:34px;height:30px;padding:0 8px;border-radius:15px;border:1px solid var(--line);background:var(--field);color:var(--link);font:800 15px/1 " + INT + "}.atc-ic[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}",
-      ".atc-scope{display:inline-flex;align-items:center;gap:6px;font:600 12px " + INT + ";color:" + MUT + ";text-transform:uppercase;letter-spacing:.04em}.atc-scope select{margin:0;min-height:36px;font:700 14px " + INT + ";color:" + INK + ";text-transform:none;letter-spacing:0}",
+      ".atc-scope{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:600 12px " + INT + ";color:" + MUT + ";text-transform:uppercase;letter-spacing:.04em}.atc-scope select{margin:0;max-width:210px;min-height:36px;font:700 14px " + INT + ";color:" + INK + ";text-transform:none;letter-spacing:0}",
       ".atc-schh .atc-flex{margin-bottom:8px}",
       ".atc-chip{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--field);color:" + INK + ";font:600 14px " + INT + "}.atc-chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.atc-chip b{color:" + RED + ";margin-left:2px}",
       ".atc-rbox{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--alt)}.atc-rname{font:700 16px " + INT + ";color:" + INK + "}",
@@ -7617,14 +7622,28 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       ".atc-own{color:" + RED + ";font-size:12px}",
       ".atc-fold{margin:14px 0 4px}.atc-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.atc-fold>summary::-webkit-details-marker{display:none}.atc-fold>summary .atc-nl{margin:0}.atc-fold>summary::after{content:'▸';font:700 16px " + INT + ";color:var(--link)}.atc-fold[open]>summary::after{content:'▾'}",
       ".atc-ped{display:grid;gap:4px;padding:8px 0}.atc-pedr{display:grid;grid-template-columns:minmax(0,1fr) 40px 30px 40px;align-items:center;gap:8px}.atc-pedr span{font:600 14px " + INT + "}.atc-pedr small{color:" + MUT + ";font-weight:500}.atc-pedr b{text-align:center;font:800 16px " + INT + "}",
-      ".atc-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}",
-      ".atc-lk{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--field);text-align:left;color:" + INK + "}.atc-lk[aria-checked=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}.atc-lk i{display:block;height:40px;border-radius:8px;border:1px solid #0002}.atc-lk b{font:700 14px " + INT + "}.atc-lk small{font:500 12px " + INT + ";color:" + MUT + "}",
-      ".atc-help-grid{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}",
-      ".atc-help-toc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:sticky;top:96px}.atc-help-toc b{font:700 12px " + INT + ";text-transform:uppercase;letter-spacing:.05em;color:" + MUT + ";margin:8px 0 2px}.atc-help-toc .atc-lnk{text-align:left;text-decoration:none}.atc-help-toc .atc-lnk[aria-current=true]{text-decoration:underline;color:" + RED + "}",
-      ".atc-help h2{margin-top:6px}.atc-help p,.atc-help li{font:15px/1.5 " + INT + ";color:var(--sub)}.atc-help ol,.atc-help ul{margin:0 0 10px;padding-left:20px}.atc-help b{color:" + INK + "}.atc-help kbd{font:600 13px " + MONO + ";padding:1px 5px;border:1px solid var(--line);border-radius:5px;background:var(--field)}",
+      ".atc-brand,.atc-bhead{display:none}",
+      // 📖 the manager's handbook
+      ".atc-help p,.atc-help li{font:15px/1.55 " + INT + ";color:var(--sub)}.atc-help ol,.atc-help ul{margin:0 0 12px;padding-left:22px}.atc-help li{margin:3px 0}.atc-help b{color:" + INK + "}.atc-help kbd{font:600 13px " + MONO + ";padding:1px 5px;border:1px solid var(--line);border-radius:5px;background:var(--field)}",
+      ".atc-hb-intro{margin-top:8px}",
+      ".atc-hb-toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:2px 0 10px}",
+      ".atc-hb-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}",
+      ".atc-hb-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;border-radius:10px;text-align:left;font:600 16px/1.3 " + INT + ";color:" + INK + "}",
+      ".atc-hb-item:hover,.atc-hb-item:focus-visible{background:var(--note)}.atc-hb-item .atc-bi{width:20px;height:20px;filter:none}.atc-hb-item span{flex:1}",
+      ".atc-hb-kind{margin:12px 0 0;font:700 12px " + INT + ";text-transform:uppercase;letter-spacing:.06em;color:" + MUT + "}",
+      ".atc-hb-ch h2{margin-top:4px}",
+      ".atc-hb-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin:22px 0 8px;padding-top:12px;border-top:1px solid var(--line)}",
+      ".atc-hb-nav{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--link);font:700 15px/1.25 " + INT + ";text-align:left}",
+      ".atc-hb-nav small{font:700 11px " + INT + ";text-transform:uppercase;letter-spacing:.06em;color:" + MUT + "}",
+      ".atc-hb-nav:hover{border-color:var(--link)}.atc-hb-next{align-items:flex-end;text-align:right}.atc-hb-toc-b{align-items:center;text-align:center}.atc-hb-none{visibility:hidden}",
+      ".atc-hb-online{margin:10px 0 18px}",
+      // a focused control never ends up under the sticky heading or the footer
+      ".atc-paper{scroll-padding:96px 0 110px}",
+      ".atc-tools{flex:none}",
       "a.atc-lnk{display:inline}",
       "@media (max-width:620px){",
-      ".atc-help-grid{grid-template-columns:1fr}.atc-help-toc{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 12px}.atc-help-toc b{flex:1 1 100%}",
+      ".atc-hb-toc{grid-template-columns:1fr}.atc-hb-pager{grid-template-columns:1fr 1fr}.atc-hb-toc-b{grid-column:1/-1;order:-1}.atc-hb-none{display:none}.atc-hb-nav{min-height:48px}",
+      ".atc-tabs button{min-height:32px}",
       ".atc-scope span{display:none}",
       ".atc-shade{padding:24px 4px 4px}",
       ".atc-clip{padding:28px 6px 6px;border-radius:14px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}",
@@ -7635,7 +7654,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       ".atc-arr{width:44px;height:44px;font-size:28px}",
       ".atc-name{font-size:28px}.atc-title{font-size:24px}.atc-sub{font-size:12px}",
       ".atc-sk{grid-template-columns:1fr}",
-      ".atc-ball{grid-template-columns:minmax(0,1fr) 40px 36px 98px 36px;gap:5px;padding:2px}.atc-ball em.atc-num{min-width:34px;font-size:14px;padding:4px 4px}",
+      ":host{--cols:minmax(0,1fr) 40px 36px minmax(76px,98px) 36px}.atc-ball{gap:5px;padding:2px}.atc-ball em.atc-num{min-width:34px;font-size:14px;padding:4px 4px}",
       ".atc-pm{width:36px;height:36px;font-size:20px}",
       ".atc-balls .atc-bi{width:18px;height:18px}",
       ".atc-bag{gap:6px;padding:8px}.atc-bag .atc-bi{width:18px;height:18px}.atc-bag>span{font-size:14px}.atc-left{font-size:20px}",
@@ -7649,41 +7668,129 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       "@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
     ].join("\n") + "\n" + cbLooksCss();
   }
-  // 🎨 The other five looks: tokens, plus the board details that make each one itself. Same layout and rules for all.
+  // 🎨 The other five looks (Lithodora, Dec 19 "appearance, not colour themes"): each changes the frame, type, navigation,
+  // buttons, the allocation controls, borders and density, not only colours. Same markup, same controls, same rules.
+  // "&" below stands for :host([data-look=<look>]) so each look's block reads like a small stylesheet of its own.
   function cbLooksCss() {
-    const SYS = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", flat = (k) => ":host([data-look=" + k + "]) ";
-    const modern = (k) => [
-      flat(k) + ".atc-clamp{display:none}",
-      flat(k) + ".atc-clip{padding:14px;background:var(--board);box-shadow:0 24px 60px #0008;border:1px solid var(--line)}",
-      flat(k) + ".atc-paper{background-image:none;box-shadow:none;padding:0 22px}",
-      flat(k) + ".atc-nav{margin:0 -22px;padding:14px 18px 10px}" + flat(k) + ".atc-foot{margin:14px -22px 0;padding:10px 18px 12px}",
-      flat(k) + ":is(h2,h3,.atc-name,.atc-title,.atc-stn,.atc-go,.atc-nl,.atc-bag>span){font-style:normal;font-weight:750;letter-spacing:0}" + flat(k) + ":is(h2,h3,.atc-nl){text-transform:none}",
-      flat(k) + ":is(.atc-name,.atc-title){color:var(--ink);text-shadow:none}",
-      flat(k) + ".atc-cx{right:-10px;top:-10px;width:40px;height:40px;font-size:17px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 12px #0004}",
-      flat(k) + ".atc-arr{box-shadow:0 3px 8px #0003;border:0}",
-      flat(k) + ".atc-ball:nth-child(odd){background:var(--alt)}" + flat(k) + ".atc-bag{box-shadow:none}",
-      "@media (max-width:620px){" + flat(k) + ".atc-paper{padding:0 10px}" + flat(k) + ".atc-nav{margin:0 -10px;padding:12px 8px 9px}" + flat(k) + ".atc-foot{margin:12px -10px 0;padding:8px}}",
-    ].join("\n");
+    const SYS = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans',sans-serif";
+    const SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,Cambria,'Noto Serif','DejaVu Serif','Times New Roman',serif";
+    const MONOS = "'Courier New',Courier,ui-monospace,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace";
+    const at = (k, css) => css.replace(/&/g, ":host([data-look=" + k + "]) ").replace(/:host\(\[data-look=(\w+)\]\) \{/g, ":host([data-look=$1]){");
+    // shared by the four "plain type" looks: name on the left with small square arrows, plain headings, flat buttons,
+    // the column heads over the stations, no handwriting
+    const plain = (k) => at(k, [
+      "&.atc-nav{justify-content:flex-start;gap:6px}&.atc-nav::before{display:none}",
+      "&.atc-who{order:0;align-items:flex-start;text-align:left}&.atc-arr{order:1}",
+      "&.atc-arr{width:38px;height:38px;border-radius:8px;font:600 24px/1 var(--fbody);padding:0 0 3px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}",
+      "&.atc-arr:disabled{opacity:.4;background:var(--field)}&.atc-arr:active{transform:none;box-shadow:none}",
+      "&.atc-menu{left:0;transform:none}",
+      "&.atc-name{font:700 30px/1.1 var(--fdisp);font-style:normal;color:var(--ink);text-shadow:none;letter-spacing:0;padding:0}&.atc-name small{font-size:14px}",
+      "&.atc-title{font:700 26px/1.1 var(--fdisp);font-style:normal;color:var(--ink);text-shadow:none;letter-spacing:0}",
+      "&.atc-sub{text-transform:none;letter-spacing:0;font-weight:500}",
+      "&:is(h2,h3,.atc-nl){font:700 20px/1.2 var(--fdisp);font-style:normal;letter-spacing:0;text-transform:none;color:var(--ink);border-bottom:0;padding:0}&h3{font-size:17px}",
+      "&.atc-stn{font:600 15px/1.2 var(--fbody);font-style:normal;letter-spacing:0;color:var(--ink)}",
+      "&.atc-bhead{display:grid;gap:8px;padding:8px 4px 6px;font:700 11px/1 var(--fbody);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}&.atc-bhead span:nth-child(2){text-align:center}&.atc-bhead span:nth-child(3){grid-column:3/6;text-align:center}",
+      "&.atc-ball{border-radius:0;min-height:46px}&.atc-ball:nth-child(odd){background:none}",
+      "&.atc-bag{border-radius:8px;box-shadow:none;padding:9px 12px}&.atc-bag>span{font:700 12px var(--fbody);font-style:normal;letter-spacing:.07em}&.atc-left{font:700 15px var(--fbody)}",
+      "&.atc-btn{border-radius:8px;box-shadow:none}&.atc-btn:not(:disabled):active{transform:none}",
+      "&.atc-auto{border-radius:8px}&.atc-go{border-radius:8px;box-shadow:none;font:700 17px/1 var(--fbody);font-style:normal;letter-spacing:0}&.atc-go:active{transform:none;box-shadow:none}",
+      "&.atc-tabs button{text-transform:none;letter-spacing:0;font-size:13.5px}",
+      "&textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);background:var(--field)}&textarea.atc-hand.atc-small{min-height:72px}",
+      "&.atc-st td:first-child{font:600 14px var(--fbody);color:var(--ink)}&.atc-st th{border-radius:0!important}",
+      "&.atc-hb-item{font-size:15px}",
+      "&.atc-paper{padding:0 24px}&.atc-nav{margin:0 -24px;padding:14px 24px 10px}&.atc-foot{margin:14px -24px 0;padding:10px 24px 12px}",
+    ].join(""));
+    // no clipboard at all: an app window with a title line, the ✕ in it, and the paper filling the rest
+    const app = (k, title) => at(k, [
+      "&.atc-clamp{display:none}",
+      "&.atc-clip{padding:52px 0 0;overflow:hidden;background:var(--paper);border:1px solid var(--line);box-shadow:0 24px 60px #0008}",
+      "&.atc-clip::before{content:'" + title + "';position:absolute;left:22px;top:17px;right:64px;font:700 16px/1.2 var(--fbody);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "&.atc-cx{right:12px;top:10px;width:34px;height:34px;border-radius:8px;font-size:16px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}",
+      "&.atc-paper{border-radius:0;background-image:none;box-shadow:none;padding:0 22px;border-top:1px solid var(--line)}",
+      "&.atc-nav{margin:0 -22px;padding:14px 22px 10px}&.atc-foot{margin:14px -22px 0;padding:10px 22px 12px}",
+    ].join(""));
+    // Modern: the − balls + controls are one stepper; skill numbers stand plain
+    const stepper = (k) => at(k, [
+      "&.atc-ball{column-gap:0}&.atc-ball em.atc-num{margin-right:14px}",
+      "&.atc-pm{width:100%;height:36px;border-radius:0;box-shadow:none;font:600 20px/1 var(--fbody);background:var(--field);border:1px solid var(--line)}",
+      "&.atc-pm.atc-minus{color:var(--ink);border-radius:8px 0 0 8px;border-right:0}&.atc-pm.atc-plus{color:var(--blue);border-radius:0 8px 8px 0;border-left:0}",
+      "&.atc-pm:disabled{color:var(--faint);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--hi)}",
+      "&.atc-balls{height:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--field)}",
+      "&.atc-ball{border-bottom:1px solid var(--rule)}",
+    ].join(""));
     return [
-      // 2 Clean ClipBoard: the same clipboard, metal board, plain white paper, no handwriting
-      ":host([data-look=clean]){--board:linear-gradient(160deg,#c3c9d0,#8d959e 60%,#737b84);--paper:#ffffff;--margin:transparent;--rule:#eef1f4;--alt:#f5f7fa;--ink:#1f2933;--mut:#5f6b78;--sub:#3e4c59;--line:#d3d9e0;--inkh:#1f2933;--fhand:" + SYS + ";--bag:#2f3640;--bagfg:#e6e9ee;--baglbl:#e6e9ee;--bagi:#b8c0ca;--nameshadow:none}",
-      ":host([data-look=clean]) .atc-paper{background-image:none}:host([data-look=clean]) textarea.atc-hand{font:500 16px/1.5 var(--fbody);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field)}:host([data-look=clean]) .atc-st td:first-child{font:600 15px var(--fbody)}",
-      // 3 Modern Light
-      ":host([data-look=light]){--board:#e9edf3;--paper:#ffffff;--margin:transparent;--rule:#edf0f4;--alt:#f6f8fb;--ink:#111827;--mut:#5b6472;--sub:#374151;--line:#d5dbe3;--inkh:#1e3a8a;--red:#dc2626;--blue:var(--site-l,#2563eb);--acc:var(--blue);--fdisp:" + SYS + ";--fhand:" + SYS + ";--bag:#1f2937;--bagfg:#e5e7eb;--baglbl:#e5e7eb;--bagi:#9ca3af;--navstripe:var(--blue);--radius:16px}",
-      modern("light"),
-      flat("light") + "textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)}" + flat("light") + ".atc-st td:first-child{font:600 14px var(--fbody);color:var(--ink)}",
-      // 4 Modern Dark
-      ":host([data-look=dark]){--scheme:dark;--board:#0c1016;--paper:#171d26;--paperglow:transparent;--margin:transparent;--rule:#262f3b;--alt:#1d2530;--ink:#e6ebf2;--mut:#9aa7b6;--sub:#c3ccd8;--line:#364152;--field:#10151c;--hi:#2a3445;--sel:#1e3a66;--note:#222c3a;--warnbg:#3b1d1d;--warnfg:#fecaca;--okbg:#14301f;--okfg:#86efac;--faint:#5b6573;--faint2:#38414d;--amber:#fbbf24;--dis:#232b36;--disfg:#7b8796;--meter:#2a3340;--up:#4ade80;--chipbg:#171d26;--inkh:#bfdbfe;--red:#ef4444;--blue:#2563eb;--link:var(--site-d,#93c5fd);--head:var(--site-d,#93c5fd);--acc:var(--site-d,#60a5fa);--fdisp:" + SYS + ";--fhand:" + SYS + ";--bag:#0b0f14;--bagfg:#e5e7eb;--baglbl:#e5e7eb;--bagi:#9ca3af;--navstripe:var(--acc);--radius:16px}",
-      modern("dark"),
-      flat("dark") + "textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);background:var(--field)}" + flat("dark") + "textarea.atc-hand::placeholder{color:var(--mut)}" + flat("dark") + ".atc-st td:first-child{font:600 14px var(--fbody);color:var(--ink)}" + flat("dark") + ".atc-arr:disabled{background:#2a3340}",
-      // 5 Baseball Scorecard: a scorebook page on a green board, boxed grid, serif headings, pencil notes
-      ":host([data-look=score]){--board:linear-gradient(160deg,#2f5d3a,#1f3d27);--paper:#f7f1df;--paperglow:transparent;--margin:transparent;--rule:#c9d6c0;--alt:#efe7cf;--ink:#1f2f22;--mut:#55664f;--sub:#34452f;--line:#a9bca0;--field:#fffbee;--inkh:#33413a;--red:#b3261e;--blue:#1f4d2b;--acc:#b3261e;--fdisp:Georgia,'Times New Roman',serif;--bag:#2a3a2c;--navstripe:linear-gradient(90deg,#1f4d2b 0 70%,#b3261e 70%);--nameshadow:none;--radius:12px}",
-      ":host([data-look=score]) .atc-paper{background-image:repeating-linear-gradient(0deg,transparent 0 31px,var(--rule) 31px 32px),repeating-linear-gradient(90deg,transparent 0 63px,#dfe7d8 63px 64px)}",
-      ":host([data-look=score]) .atc-ball{border:1px solid var(--rule);border-radius:0;margin-top:-1px}:host([data-look=score]) .atc-st td{border:1px solid var(--rule)}:host([data-look=score]) .atc-st th{border-radius:0!important}:host([data-look=score]) :is(h2,h3,.atc-nl){font-style:normal;font-weight:700}:host([data-look=score]) .atc-name{font-style:normal;font-weight:700}",
-      // 6 Club Kit Classic: the kit's own panels (⚙ settings, Trainer Board): navy, cream text, gold, system font
-      ":host([data-look=kit]){--scheme:dark;--board:#0b1220;--paper:#111a2e;--paperglow:transparent;--margin:transparent;--rule:rgba(255,255,255,.08);--alt:#15203a;--ink:#f4ebd9;--mut:#94a3b8;--sub:#d6cdbb;--line:#334155;--field:#13254a;--hi:#1e2b4a;--sel:#1d3466;--note:#1b2742;--warnbg:#3a1420;--warnfg:#fecdd3;--okbg:#12301f;--okfg:#86efac;--faint:#64748b;--faint2:#334155;--amber:#facc15;--dis:#1b2742;--disfg:#64748b;--meter:#1e293b;--up:#4ade80;--chipbg:#111a2e;--inkh:#fde68a;--red:#cc0000;--blue:#2563eb;--link:var(--site-d,#fde68a);--head:var(--site-d,#facc15);--acc:#facc15;--fdisp:" + SYS + ";--fhand:" + SYS + ";--fbody:" + SYS + ";--bag:#0b1220;--bagfg:#f4ebd9;--baglbl:#fde68a;--bagi:#94a3b8;--navstripe:#facc15;--radius:14px}",
-      modern("kit"),
-      flat("kit") + ".atc-clip{border:1px solid rgba(255,255,255,.1)}" + flat("kit") + ":is(h2,h3,.atc-nl,.atc-name,.atc-title){font-weight:900}" + flat("kit") + ":is(.atc-name,.atc-title){color:#f4ebd9}" + flat("kit") + "textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);background:var(--field)}" + flat("kit") + ".atc-st td:first-child{font:700 14px var(--fbody);color:var(--ink)}" + flat("kit") + ".atc-go{background:#facc15;color:#1b1300;box-shadow:0 4px 0 #a16207}" + flat("kit") + ".atc-cx{background:rgba(255,255,255,.12);color:#f4ebd9;border:0}" + flat("kit") + ".atc-arr:disabled{background:#1e293b}",
+      // 2 Clean ClipBoard: still a clipboard (a lighter board, a small flat clip), but quiet paper, plain type, square controls
+      ":host([data-look=clean]){--board:linear-gradient(160deg,#bba98c,#9d8b6e);--paper:#fefefa;--paperglow:transparent;--margin:transparent;--rule:#e2e2da;--alt:#f4f4ef;--ink:#20262b;--mut:#5b5f5a;--sub:#3b4147;--line:#cfd0c7;--inkh:#20262b;--red:#b4302d;--blue:#244da6;--acc:#2d5b5e;--link:var(--site-l,#244da6);--head:#20262b;--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#ecebe4;--bagfg:#20262b;--baglbl:#3b4147;--bagi:#5b5f5a;--nameshadow:none;--radius:14px;--cols:minmax(0,1fr) 46px 36px minmax(100px,220px) 36px}",
+      plain("clean"),
+      at("clean", [
+        "&.atc-clip{padding:30px 12px 12px}",
+        "&.atc-clamp{width:130px;height:26px;top:-10px;border-radius:6px;background:linear-gradient(#f3f4f5,#c4c8cc);border:1px solid #9aa0a6;box-shadow:0 3px 6px #0004}&.atc-clamp::before{display:none}&.atc-clamp::after{top:9px;width:40px;height:6px}",
+        "&.atc-cx{right:10px;top:-2px;width:30px;height:30px;border-radius:6px;font-size:15px;background:#fefefa;color:#20262b;border:1px solid #9d8b6e;box-shadow:none}",
+        "&.atc-paper{border-radius:4px;background-image:none;box-shadow:0 1px 0 #d9d6cc,0 6px 14px #0003}",
+        "&.atc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}",
+        "&.atc-pm{width:34px;height:34px;border-radius:4px;box-shadow:none;background:var(--field);border:1px solid var(--line);font:600 20px/1 var(--fbody)}&.atc-pm.atc-minus{color:var(--red);background:var(--field)}&.atc-pm.atc-plus{color:var(--ink);background:var(--field)}&.atc-pm:disabled{color:var(--faint);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--alt)}",
+        "&.atc-ball{border-bottom:1px solid var(--rule)}",
+        "&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--acc)}",
+        "&.atc-btn.atc-blue{background:var(--field);color:var(--acc);border-color:var(--acc)}",
+        "&.atc-go{background:var(--acc)}&.atc-auto[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}",
+      ].join("")),
+      // 3 Modern Light: an app screen
+      ":host([data-look=light]){--board:#ffffff;--paper:#ffffff;--paperglow:transparent;--margin:transparent;--rule:#e9edf2;--alt:#f5f7fa;--ink:#111827;--mut:#5b6472;--sub:#374151;--line:#d5dbe3;--field:#ffffff;--hi:#eef2f8;--inkh:#111827;--red:#c62828;--blue:var(--site-l,#2457d6);--acc:var(--blue);--link:var(--blue);--head:#111827;--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#f1f4f8;--bagfg:#111827;--baglbl:#111827;--bagi:#5b6472;--navstripe:var(--blue);--radius:14px;--cols:minmax(0,1fr) 56px 36px minmax(90px,190px) 36px}",
+      plain("light"), app("light", "Assistant Trainer ClipBoard"), stepper("light"),
+      at("light", "&.atc-top{margin:0 -22px;padding:12px 22px 10px;background:var(--alt);border-bottom:1px solid var(--line)}&.atc-tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--blue)}&.atc-ball em.atc-num{background:none;border:0;font-size:16px;color:var(--ink);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--c) 80%,transparent);border-radius:0;padding:3px 2px}&.atc-btn.atc-blue{background:var(--field);color:var(--blue);border-color:var(--line)}&.atc-go{background:var(--blue)}"),
+      // 4 Modern Dark: the same app screen, dark
+      ":host([data-look=dark]){--scheme:dark;--board:#151b24;--paper:#151b24;--paperglow:transparent;--margin:transparent;--rule:#252e3a;--alt:#1b2330;--ink:#e6ebf2;--mut:#9aa7b6;--sub:#c3ccd8;--line:#344052;--field:#111720;--hi:#243043;--sel:#1e3a66;--note:#222c3a;--warnbg:#3b1d1d;--warnfg:#fecaca;--okbg:#14301f;--okfg:#86efac;--faint:#5b6573;--faint2:#38414d;--amber:#fbbf24;--dis:#232b36;--disfg:#8a95a3;--meter:#2a3340;--up:#4ade80;--chipbg:#151b24;--inkh:#e6ebf2;--red:#f87171;--blue:#3b82f6;--link:var(--site-d,#93c5fd);--head:#e6ebf2;--acc:var(--site-d,#93c5fd);--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#111720;--bagfg:#e5e7eb;--baglbl:#e5e7eb;--bagi:#9ca3af;--navstripe:var(--acc);--radius:14px;--cols:minmax(0,1fr) 56px 36px minmax(90px,190px) 36px}",
+      plain("dark"), app("dark", "Assistant Trainer ClipBoard"), stepper("dark"),
+      at("dark", "&.atc-top{margin:0 -22px;padding:12px 22px 10px;background:var(--alt);border-bottom:1px solid var(--line)}&.atc-tabs button[aria-selected=true]{color:var(--link);border-bottom-color:var(--acc)}&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--link)}&.atc-pm.atc-plus{color:var(--link)}&.atc-ball em.atc-num{background:none;border:0;font-size:16px;color:var(--ink);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--c) 80%,transparent);border-radius:0;padding:3px 2px}&.atc-btn.atc-blue{background:var(--field);color:var(--link);border-color:var(--line)}&.atc-go{background:#93c5fd;color:#0b1220}&.atc-auto[aria-pressed=true]{background:#1e3a66;border-color:#3b82f6}&textarea.atc-hand::placeholder{color:var(--mut)}"),
+      // 5 Baseball Scorecard: a bound scorebook, spiral down the left, ledger columns, serif heads, typewriter numbers
+      ":host([data-look=score]){--board:#244a32;--paper:#f6f1e1;--paperglow:transparent;--margin:transparent;--rule:#cfd6c4;--alt:#efe8d3;--ink:#1f2a22;--mut:#53604f;--sub:#33402f;--line:#7d8f77;--field:#fffdf3;--hi:#ebe3c8;--inkh:#1f2a22;--red:#a52a22;--blue:#244a32;--acc:#244a32;--link:#244a32;--head:#244a32;--fdisp:" + SERIF + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--fmono:" + MONOS + ";--bag:#ece4cc;--bagfg:#1f2a22;--baglbl:#1f2a22;--bagi:#53604f;--nameshadow:none;--radius:6px;--cols:minmax(0,1fr) 58px 34px minmax(90px,200px) 34px}",
+      plain("score"),
+      at("score", [
+        "&.atc-clamp{display:none}",
+        "&.atc-clip{padding:50px 12px 12px 44px;border-radius:6px 10px 10px 6px;box-shadow:0 24px 50px #000a,inset -4px 0 0 #1a3726}",
+        "&.atc-clip::after{content:'';position:absolute;left:10px;top:24px;bottom:24px;width:26px;background:repeating-linear-gradient(180deg,transparent 0 16px,#dfe3dc 16px 20px,#9aa39a 20px 21px,transparent 21px 40px);border-radius:3px}",
+        "&.atc-clip::before{content:'Assistant Trainer · Scorebook';position:absolute;left:46px;top:16px;right:60px;font:700 17px/1.2 var(--fdisp);letter-spacing:.12em;text-transform:uppercase;color:#efe6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+        "&.atc-cx{right:10px;top:9px;width:32px;height:32px;border-radius:3px;font-size:15px;background:#f6f1e1;color:#1f2a22;border:1px solid #1a3726;box-shadow:none}",
+        "&.atc-paper{border-radius:2px;background-image:none;box-shadow:inset 6px 0 8px -6px #0004,0 4px 10px #0005}",
+        "&:is(h2,h3,.atc-nl,.atc-name,.atc-title){font-family:var(--fdisp);color:var(--head)}&:is(h2,h3,.atc-nl){text-transform:uppercase;letter-spacing:.1em;font-size:17px}&.atc-name,&.atc-title{color:var(--ink);font-weight:700}",
+        "&.atc-nav{border-bottom:2px solid var(--blue);box-shadow:0 3px 0 -1px var(--paper),0 4px 0 -1px var(--blue)}",
+        "&.atc-tabs{gap:0 3px;border-bottom:1px solid var(--line)}&.atc-tabs button{padding:5px 11px;border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;background:var(--alt);color:var(--sub);font-weight:700;margin-bottom:-1px}&.atc-tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);border-color:var(--blue);border-bottom:1px solid var(--paper)}",
+        "&.atc-bag{background:var(--bag);border:1px solid var(--line);border-radius:0}&.atc-left{color:var(--ink);font-family:var(--fdisp)}",
+        "&.atc-bhead{gap:0;padding:0;border:1px solid var(--blue);background:var(--blue);color:#f6f1e1}&.atc-bhead span{padding:8px;border-right:1px solid #ffffff40}&.atc-bhead span:last-child{border-right:0}",
+        "&.atc-sch{gap:0;margin-top:0}",
+        "&.atc-ball{gap:0;padding:0;min-height:44px;border:1px solid var(--line);border-top:0;background:var(--field)}&.atc-ball:nth-child(odd){background:var(--field)}",
+        "&.atc-ball>*{align-self:stretch;display:flex;align-items:center;justify-content:center}",
+        "&.atc-stn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 8px;border-right:1px solid var(--line);font-size:14px}",
+        "&.atc-ball em.atc-num{justify-self:stretch;min-width:0;width:100%;border:0;border-right:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--c) 22%,var(--field));font:700 16px/1 var(--fmono);color:var(--ink)}",
+        "&.atc-pm{width:26px;height:26px;margin:auto;border-radius:2px;box-shadow:none;background:var(--field);border:1px solid var(--line);font:700 17px/1 var(--fbody)}&.atc-pm.atc-minus{color:var(--red);background:var(--field)}&.atc-pm.atc-plus{color:var(--ink);background:var(--field)}&.atc-pm:disabled{color:var(--line);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--hi)}",
+        "&.atc-btn{border-radius:2px}&.atc-btn.atc-blue{background:var(--blue);border-color:var(--blue)}&.atc-go{border-radius:2px;background:var(--blue)}&.atc-auto{border-radius:2px}&.atc-auto[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}",
+        "&.atc-st td{border:1px solid var(--rule)}&.atc-st th{background:var(--blue)}",
+        "&.atc-foot{border-top:3px double var(--blue)}",
+      ].join("")),
+      // 6 Club Kit Classic: the kit's own ⚙ settings look (navy page, #111a2e cards, cream text, gold pills, blue banner)
+      ":host([data-look=kit]){--scheme:dark;--board:rgba(8,14,28,.97);--paper:#0b1220;--paperglow:transparent;--margin:transparent;--rule:rgba(255,255,255,.08);--alt:#111a2e;--ink:#f4ebd9;--mut:#a3b1c6;--sub:#d6cdbb;--line:#2b3a5c;--field:#0f1830;--hi:#1e2b4a;--sel:#1d3466;--note:#16223d;--warnbg:#3a1420;--warnfg:#fecdd3;--okbg:#12301f;--okfg:#86efac;--faint:#64748b;--faint2:#334155;--amber:#facc15;--dis:#16223d;--disfg:#7c8aa3;--meter:#1e293b;--up:#4ade80;--chipbg:#111a2e;--inkh:#f4ebd9;--red:#ef4444;--blue:#2457d6;--link:var(--site-d,#facc15);--head:#f4ebd9;--acc:var(--site-d,#facc15);--fdisp:" + SYS + ";--fhand:" + SYS + ";--fbody:" + SYS + ";--bag:#111a2e;--bagfg:#f4ebd9;--baglbl:#f4ebd9;--bagi:#a3b1c6;--navstripe:#facc15;--radius:16px;--cols:minmax(0,1fr) 46px 36px minmax(90px,210px) 36px}",
+      plain("kit"), app("kit", "📋 Assistant Trainer"),
+      at("kit", [
+        "&.atc-clip{padding:58px 0 0;background:var(--paper);border:1px solid rgba(255,255,255,.1)}",
+        "&.atc-clip::before{left:0;top:12px;right:auto;max-width:calc(100% - 70px);padding:8px 34px 8px 18px;background:linear-gradient(90deg,#1d4fbf,#2563eb);color:#fff;font:900 15px/1.2 var(--fbody);letter-spacing:.04em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}",
+        "&.atc-cx{background:rgba(255,255,255,.1);color:#f4ebd9;border:0}",
+        "&.atc-paper{padding:0 16px;border-top:1px solid rgba(255,255,255,.08)}&.atc-foot{margin:14px -16px 0;padding:10px 16px 12px}",
+        "&.atc-nav{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#111a2e;border:1px solid var(--line);box-shadow:0 6px 12px #0006}",
+        "&:is(h2,h3,.atc-nl){font-weight:900;text-transform:uppercase;letter-spacing:.03em;font-size:17px}&:is(.atc-name,.atc-title){font-weight:900}",
+        "&.atc-tabs{gap:6px}&.atc-tabs button{padding:6px 12px;border-radius:10px;border:0;background:#16223d;color:var(--ink);font-weight:700}&.atc-tabs button[aria-selected=true]{background:#facc15;color:#1b1300}",
+        "&.atc-sch{gap:6px}&.atc-ball{border:1px solid var(--line);border-radius:12px;background:#111a2e;padding:3px 8px}&.atc-ball:nth-child(odd){background:#111a2e}",
+        "&.atc-bhead{border:0;padding:8px 9px 4px}",
+        "&.atc-pm{width:34px;height:34px;border-radius:9px;box-shadow:none;font:700 20px/1 var(--fbody)}&.atc-pm.atc-minus{background:#4a1d2a;color:#fecdd3}&.atc-pm.atc-plus{background:#2457d6;color:#fff}&.atc-pm:disabled{background:#16223d;color:#4b5b78}",
+        "&.atc-bag{background:#111a2e;border:1px solid var(--line);border-radius:12px}&.atc-left{color:#facc15}",
+        "&.atc-btn{border-radius:10px}&.atc-btn.atc-blue{background:#2457d6;border-color:#2457d6}&.atc-auto{border-radius:10px}&.atc-auto[aria-pressed=true]{background:#2457d6;border-color:#2457d6}",
+        "&.atc-go{background:#facc15;color:#1b1300;border-radius:10px;font-weight:900}",
+        "&.atc-st th{background:#1d4fbf}",
+      ].join("")),
+      "@media (max-width:620px){" + ["clean", "score", "light", "dark"].map((k) => at(k, "&.atc-paper{padding:0 10px}&.atc-nav{margin:0 -10px;padding:12px 10px 9px}&.atc-foot{margin:12px -10px 0;padding:8px 10px}&.atc-top{margin:0 -10px;padding:10px}")).join("") +
+        ["clean", "light", "dark", "score", "kit"].map((k) => at(k, "&.atc-name{font-size:24px}&.atc-arr{width:36px;height:36px}")).join("") +
+        at("score", "&.atc-clip{padding:46px 6px 6px 30px}&.atc-clip::after{left:4px;width:20px}&.atc-clip::before{left:32px;font-size:14px}") +
+        at("kit", "&.atc-paper{padding:0 10px}&.atc-foot{margin:12px -10px 0;padding:8px 10px}&.atc-clip::before{font-size:13px}") +
+        ":host([data-look=clean]),:host([data-look=light]),:host([data-look=dark]),:host([data-look=score]),:host([data-look=kit]){--cols:minmax(0,1fr) 44px 32px minmax(70px,96px) 32px}}",
     ].join("\n");
   }
   const cbHost = () => document.getElementById("sbx-cb");
@@ -7738,8 +7845,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   function cbTopHtml(team, C) {
     const mine = [...ownIds()].map(Number); if (!mine.includes(team)) mine.unshift(team);
     const keys = ["plan", "week", "rec"].concat(cbLogLoc() === "team" ? [] : ["res"]);
-    const tabs = '<div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (!CB.panel && CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") +
-      '<span class="atc-tools"><button type="button" class="atc-ic" data-cbpanel="look" aria-pressed="' + (CB.panel === "look") + '" title="Appearance" aria-label="Appearance">🎨</button><button type="button" class="atc-ic" data-cbpanel="help" aria-pressed="' + (CB.panel === "help") + '" title="Help: how the ClipBoard works" aria-label="Help">?</button></span></div>';
+    // a title line some looks show (Modern, Scorebook, Club Kit Classic: the words come from the look's CSS); hidden in the others
+    const tabs = '<div class="atc-brand" aria-hidden="true"></div><div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (!CB.panel && CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") +
+      '<span class="atc-tools"><button type="button" class="atc-ic" data-cbpanel="help" aria-pressed="' + (CB.panel === "help") + '" title="Help: how the ClipBoard works" aria-label="Help">?</button></span></div>';
     const club = mine.length > 1 ? '<label>Club <select data-cbteam aria-label="Club">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" : "";
     const dt = dtInfo(), sw = dt && Number(dt.team) === team && document.getElementById("dt-dlg") ? '<button type="button" class="atc-lnk" data-cb="native" title="Close this one and open SmallBall\'s own Deluxe Trainer ClipBoard">Switch to SmallBall\'s ClipBoard</button>' : "";
     if (!C) return '<div class="atc-top">' + tabs + club + sw + "</div>";
@@ -7861,7 +7969,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     return cbNavHtml(team, C, R, p) +
       '<div class="atc-schh"><h2>Schedule</h2><span class="atc-flex">' + scope + presets + "</span></div>" +
       "<p>10 balls a day. Deal them to the stations; the trainer reads them as shares of his TP." + (S ? "" : ' <span class="atc-unset">Not set yet: deal him a ball or pick a preset.</span>') + "</p>" +
-      bag + '<div class="atc-sch">' + rows + "</div>" +
+      bag + '<div class="atc-bhead" aria-hidden="true"><span>Training station</span><span>Skill</span><span>Baseball allocation</span></div><div class="atc-sch">' + rows + "</div>" +
       '<div class="atc-row">' + give + '<button type="button" class="atc-btn" data-cb="zero"' + (SC.k === "me" && S && !n ? " disabled" : "") + (empty ? " disabled" : "") + ' title="' + clearT + '">Clear' + (SC.k === "me" ? "" : " " + (SC.role ? esc(rn) : "everyone")) + "</button></div>" + ask + toast +
       // Notes on him: folded to one line so the sheet stays short; the same notes as Player Record and the trainer's 📝 Notes
       '<details class="atc-fold" data-cbnotes' + (CB.notes ? " open" : "") + '><summary><span class="atc-nl">Notes on him</span> <span class="atc-small">' + esc(note ? note.slice(0, 60) + (note.length > 60 ? "…" : "") : "none yet") + '</span></summary><textarea id="atc-note" class="atc-hand atc-small" data-cbnote data-cbkeep="note" maxlength="400" aria-label="Notes on him" placeholder="What you notice about him…">' + esc(note) + "</textarea></details>" +
@@ -7883,13 +7991,14 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   }
   // ── Panels: Roles, Training presets, Appearance and Help open in place of the sheet (the ✕ and Esc still close the
   // ClipBoard; ← Back returns to the sheet). Opening or closing one never changes the man, the plan or your edits.
-  const CB_PANELS = { roles: "Roles", presets: "Training presets", look: "Appearance", help: "Help" };
+  const CB_PANELS = { roles: "Roles", presets: "Training presets", help: "Manager's handbook" };
   function cbPanelHtml(team, C, R) {
-    const k = CB.panel, back = '<button type="button" class="atc-lnk" data-cbpanel="">← Back to ' + esc(CB_SHEETS[CB.sheet] || "the ClipBoard") + "</button>";
-    const head = '<div class="atc-nav"><div class="atc-who"><div class="atc-title">' + esc(CB_PANELS[k]) + '</div><div class="atc-sub">' + (k === "roles" ? esc(nameOfClub(team) || "Club " + team) : k === "presets" ? "Every club on this device" : k === "look" ? "This device" : "Assistant Trainer ClipBoard") + "</div></div></div>";
+    const k = CB_PANELS[CB.panel] ? CB.panel : "help", back = '<button type="button" class="atc-lnk" data-cbpanel="">← Back to ' + esc(CB_SHEETS[CB.sheet] || "the ClipBoard") + "</button>";
+    const head = '<div class="atc-nav"><div class="atc-who"><div class="atc-title">' + esc(CB_PANELS[k]) + '</div><div class="atc-sub">' + (k === "roles" ? esc(nameOfClub(team) || "Club " + team) : k === "presets" ? "Every club on this device" : "Assistant Trainer ClipBoard") + "</div></div></div>";
     const msg = CB.toast ? '<p class="atc-toast" role="status">' + CB.toast + "</p>" : "";
-    const body = k === "roles" ? cbRolesHtml(team, R) : k === "presets" ? cbPresetsHtml(team, C, R) : k === "look" ? cbLookHtml() : cbHelpHtml();
-    return head + '<div class="atc-row" style="margin-top:6px">' + back + "</div>" + msg + body + '<div class="atc-row" style="margin:16px 0 18px">' + back + "</div>";
+    const body = k === "roles" ? cbRolesHtml(team, R) : k === "presets" ? cbPresetsHtml(team, C, R) : cbHelpHtml();
+    // the handbook has one way back, right under its header (its chapters end with Previous · Contents · Next instead)
+    return head + '<div class="atc-row atc-back" style="margin-top:6px">' + back + "</div>" + msg + body + (k === "help" ? "" : '<div class="atc-row" style="margin:16px 0 18px">' + back + "</div>");
   }
   // 👥 Roles: your own groups of men (any size, a man can be in several), plus the built-in Pitchers.
   function cbRolesHtml(team, R) {
@@ -7934,30 +8043,31 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       '<div class="atc-flex"><input type="text" data-cbpnew data-cbkeep="pnew" maxlength="40" placeholder="Name, e.g. Power + Run" aria-label="New preset name" style="width:200px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="pnew"' + (mine && SBXCB.tot(mine) ? "" : " disabled") + ">Make it from " + esc(first || "his") + "'s balls</button></div>" +
       (mine && SBXCB.tot(mine) ? '<p class="atc-small">' + esc(first) + " has " + esc(cbStnText(mine)) + ". You can change it after.</p>" : '<p class="atc-small">Deal the man on the Training Plan some balls first; the new preset starts from them.</p>');
   }
-  // 🎨 Appearance: six looks for the same ClipBoard (nothing moves, only the colours and type change).
-  const CB_LOOKS = [["smallball", "SmallBall", "The wooden clipboard and ruled paper (the default)", "linear-gradient(135deg,#8e5628 0 30%,#fffdf6 30% 75%,#d2232a 75%)"], ["clean", "Clean ClipBoard", "The clipboard with plain white paper", "linear-gradient(135deg,#9aa3ad 0 30%,#ffffff 30% 75%,#1d4fbf 75%)"],
-    ["light", "Modern Light", "Flat and light, no clipboard", "linear-gradient(135deg,#eef1f6 0 30%,#ffffff 30% 75%,#2563eb 75%)"], ["dark", "Modern Dark", "Flat and dark, easy at night", "linear-gradient(135deg,#0f141b 0 30%,#1a212b 30% 75%,#60a5fa 75%)"],
-    ["score", "Baseball Scorecard", "A scorebook page: green ink, boxed grid", "linear-gradient(135deg,#2f5d3a 0 30%,#f7f1df 30% 75%,#1f4d2b 75%)"], ["kit", "Club Kit Classic", "The Club Kit's own navy and gold", "linear-gradient(135deg,#0b1220 0 30%,#111a2e 30% 75%,#facc15 75%)"]];
+  // 🎨 Appearance: six looks for the same ClipBoard (the frame, type and controls differ; cbLooksCss draws them).
+  const CB_LOOKS = [["smallball", "SmallBall", "The wooden clipboard and ruled paper (the default)", "linear-gradient(135deg,#8e5628 0 30%,#fffdf6 30% 75%,#d2232a 75%)"], ["clean", "Clean ClipBoard", "The clipboard, with quiet paper and plain type", "linear-gradient(135deg,#9aa3ad 0 30%,#ffffff 30% 75%,#1d4fbf 75%)"],
+    ["light", "Modern Light", "A flat app screen, light", "linear-gradient(135deg,#eef1f6 0 30%,#ffffff 30% 75%,#2563eb 75%)"], ["dark", "Modern Dark", "The same app screen, dark (easy at night)", "linear-gradient(135deg,#0f141b 0 30%,#1a212b 30% 75%,#60a5fa 75%)"],
+    ["score", "Baseball Scorecard", "A bound scorebook: ledger columns, serif type", "linear-gradient(135deg,#2f5d3a 0 30%,#f7f1df 30% 75%,#1f4d2b 75%)"], ["kit", "Club Kit Classic", "The Club Kit's own panels: navy, gold and blue", "linear-gradient(135deg,#0b1220 0 30%,#111a2e 30% 75%,#facc15 75%)"]];
   const cbLook = () => { try { const v = localStorage.getItem(CB_LOOK) || ""; return CB_LOOKS.some((x) => x[0] === v) ? v : "smallball"; } catch (_) { return "smallball"; } };
   const cbTint = () => { try { return localStorage.getItem(CB_TINT) !== "0"; } catch (_) { return true; } };
   const CB_FMTS = [["compact", "Compact (⚾ Power 7, Skill 3)"], ["balls", "Baseballs (⚾⚾⚾ icons)"], ["pct", "Percentages (Bat Power 70%)"], ["tp", "Estimated TP (Bat Power ≈ 35 TP)"]];
   const cbFmt = () => { try { const v = localStorage.getItem(CB_FMT) || ""; return CB_FMTS.some((x) => x[0] === v) ? v : "compact"; } catch (_) { return "compact"; } };
-  function cbLookHtml() {
-    const cur = cbLook();
-    return '<div class="atc-looks" role="radiogroup" aria-label="ClipBoard look">' + CB_LOOKS.map(([k, nm, d, g]) => '<button type="button" role="radio" class="atc-lk" data-cblook="' + k + '" aria-checked="' + (cur === k) + '"><i style="background:' + g + '"></i><b>' + nm + "</b><small>" + d + "</small></button>").join("") + "</div>" +
-      '<p style="margin-top:10px"><label class="atc-flex"><input type="checkbox" data-cbtint' + (cbTint() ? " checked" : "") + "> Pick up the accent of my 🎨 Site colors (Club Kit settings) in Modern Light, Modern Dark and Club Kit Classic</label></p>" +
-      '<p><label class="atc-flex">Standard Trainer guide shows each man\'s balls as <select data-cbfmt aria-label="Standard Trainer guide format">' + CB_FMTS.map(([k, l]) => '<option value="' + k + '"' + (cbFmt() === k ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label></p>" +
-      '<p class="atc-small">Also in ⚙ Club Kit settings → 🏋️ Trainer. Looks and the guide are saved on this device.</p>' + cbLogLocHtml();
-  }
   // ❓ Help: the ClipBoard guide that ships with the kit (clipboard-help.js; the website page is built from the same file).
+  // 📖 A manager's handbook (Lithodora, Dec 19): the contents fill the page (Topics and How do I…, two columns where there's
+  // room), a chapter replaces them and uses the whole width, and each chapter ends with Previous · Contents · Next naming
+  // the real chapters, in the contents' order. Only CB.help changes: never the man, the plan or anything saved.
   function cbHelpHtml() {
     const H = (typeof window !== "undefined" && window.SBXCB_HELP) || null;
     if (!H) return '<p>The guide isn\'t in this copy of the kit. <a class="atc-lnk" href="' + CB_DOCS + '" target="_blank" rel="noopener">Read it online</a>.</p>';
-    const all = H.topics.concat(H.walks), cur = all.find((x) => x.id === CB.help) || null;
-    const toc = '<div class="atc-help-toc"><b>Topics</b>' + H.topics.map((t) => '<button type="button" class="atc-lnk" data-cbhelp="' + t.id + '"' + (cur === t ? ' aria-current="true"' : "") + ">" + esc(t.title) + "</button>").join("") +
-      "<b>How do I…</b>" + H.walks.map((t) => '<button type="button" class="atc-lnk" data-cbhelp="' + t.id + '"' + (cur === t ? ' aria-current="true"' : "") + ">" + esc(t.title) + "</button>").join("") + "</div>";
-    const page = cur ? '<article class="atc-help" aria-live="polite"><h2>' + esc(cur.title) + "</h2>" + cur.html + "</article>" : '<article class="atc-help"><h2>' + esc(H.title) + "</h2>" + H.intro + "</article>";
-    return '<div class="atc-help-grid">' + toc + page + '</div><p class="atc-small" style="margin-top:12px"><a class="atc-lnk" href="' + CB_DOCS + '" target="_blank" rel="noopener">The full guide online</a> (the same text, with pictures).</p>';
+    const all = H.topics.concat(H.walks), i = all.findIndex((x) => x.id === CB.help), cur = i >= 0 ? all[i] : null;
+    const online = '<p class="atc-small atc-hb-online"><a class="atc-lnk" href="' + CB_DOCS + '" target="_blank" rel="noopener">The full guide online</a> (the same text, with pictures).</p>';
+    if (!cur) {
+      const list = (t, L) => '<section class="atc-hb-col"><h3>' + t + '</h3><ul class="atc-hb-list">' + L.map((x) => '<li><button type="button" class="atc-hb-item" data-cbhelp="' + x.id + '">' + CB_BALLSVG + "<span>" + esc(x.title) + "</span></button></li>").join("") + "</ul></section>";
+      return '<div class="atc-help atc-hb-intro">' + H.intro + '</div><nav class="atc-hb-toc" aria-label="Contents">' + list("Topics", H.topics) + list("How do I…", H.walks) + "</nav>" + online;
+    }
+    const prev = all[i - 1], next = all[i + 1], kind = i < H.topics.length ? "Topic" : "How do I…";
+    const nb = (x, cls, arrow) => (x ? '<button type="button" class="atc-hb-nav ' + cls + '" data-cbhelp="' + x.id + '"><small>' + (cls === "atc-hb-prev" ? "Previous" : "Next") + "</small><span>" + (cls === "atc-hb-prev" ? "← " : "") + esc(x.title) + (cls === "atc-hb-next" ? " →" : "") + "</span></button>" : '<span class="atc-hb-nav ' + cls + ' atc-hb-none" aria-hidden="true"></span>');
+    return '<article class="atc-help atc-hb-ch" aria-labelledby="atc-hb-t"><p class="atc-hb-kind">' + kind + " · " + (i + 1) + " of " + all.length + '</p><h2 id="atc-hb-t">' + esc(cur.title) + "</h2>" + cur.html + "</article>" +
+      '<nav class="atc-hb-pager" aria-label="Chapters">' + nb(prev, "atc-hb-prev") + '<button type="button" class="atc-hb-nav atc-hb-toc-b" data-cbhelp=""><small>Contents</small><span>Table of contents</span></button>' + nb(next, "atc-hb-next") + "</nav>" + online;
   }
   var CB_DOCS = "https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html";
   // ⚾ The field, at the bottom of every sheet: AutoTrain on or off, and Take it to the field. What goes is what the
@@ -8131,9 +8241,8 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const dl = t.closest("[data-cbdel]"); if (dl) { CB.delAsk = dl.dataset.cbdel; cbDraw(); return; }
     const dy = t.closest("[data-cbdelyes]"); if (dy) { const did = dy.dataset.cbdelyes, nm = (cbSaved(C, did) || {}).name || ""; C.plans = C.plans.filter((p) => p.id !== did); delete C.drafts[did]; for (const d of Object.keys(C.week)) if (String(C.week[d]) === did) delete C.week[d]; if (C.pick && C.pick.id === did) C.pick = null; cbPut(team, C); if (CB.planId === did) CB.planId = ""; CB.delAsk = ""; CB.msg = "Deleted “" + esc(nm) + "”. Days that used it now have no plan."; cbDraw(); return; }
     if (CB.ask && !t.closest('[data-cb="askyes"],[data-cb="askno"]') && t.closest("button,select,[data-cbman]")) CB.ask = null;
-    const pn = t.closest("[data-cbpanel]"); if (pn) { const v = pn.dataset.cbpanel; CB.panel = CB.panel === v && v ? "" : v; CB.toast = ""; CB.menu = false; CB.preEd = ""; CB.preDel = ""; CB.roleDel = ""; CB.top = true; cbDraw(); return; }
+    const pn = t.closest("[data-cbpanel]"); if (pn) { const v = pn.dataset.cbpanel; CB.panel = CB.panel === v && v ? "" : v; if (v === "help") CB.help = ""; CB.toast = ""; CB.menu = false; CB.preEd = ""; CB.preDel = ""; CB.roleDel = ""; CB.top = true; cbDraw(); return; }
     const hp = t.closest("[data-cbhelp]"); if (hp) { CB.help = hp.dataset.cbhelp; CB.top = true; cbDraw(); return; }
-    const lk = t.closest("[data-cblook]"); if (lk) { try { localStorage.setItem(CB_LOOK, lk.dataset.cblook); } catch (_) {} cbLookApply(); cbDraw(); return; }
     const rl = t.closest("[data-cbrole]"); if (rl) { const r = cbRoles(team, R).find((x) => x.id === rl.dataset.cbrole); if (r) cbRoleSet(team, r.id, CB.pid, !r.men.includes(CB.pid)); cbDraw(); return; }
     const rr = t.closest("[data-cbrrm]"); if (rr) { const [rid, pid] = rr.dataset.cbrrm.split("|"); cbRoleSet(team, rid, pid, false); cbDraw(); return; }
     const rd = t.closest("[data-cbrdel]"); if (rd) { CB.roleDel = rd.dataset.cbrdel; cbDraw(); return; }
@@ -8218,8 +8327,6 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     if (t.matches("[data-cbradd]")) { if (t.value) cbRoleSet(team, t.dataset.cbradd, t.value, true); cbDraw(); return; }
     if (t.matches("[data-cbrname]")) { const nm = t.value.trim().slice(0, 30), rid = t.dataset.cbrname; if (nm) cbRolesPut(team, (L) => L.map((r) => (r.id === rid ? Object.assign({}, r, { name: nm }) : r))); cbDraw(); return; }
     if (t.matches("[data-cbpname]")) { const nm = t.value.trim().slice(0, 40), pk = t.dataset.cbpname; if (nm) cbPrePut((c) => { const u = (c.custom || []).find((x) => x.k === pk); if (u) u.name = nm; }); cbDraw(); return; }
-    if (t.matches("[data-cbtint]")) { try { localStorage.setItem(CB_TINT, t.checked ? "1" : "0"); } catch (_) {} cbLookApply(); return; }
-    if (t.matches("[data-cbfmt]")) { try { localStorage.setItem(CB_FMT, t.value); } catch (_) {} atRedraw(); return; }
     if (t.matches("[data-cbplan]")) { cbPick(team, t.value); CB.msg = ""; cbDraw(); return; }
     if (t.matches("[data-cbrename]")) { const nm = t.value.trim().slice(0, 40), pid = t.dataset.cbrename, i = C.plans.findIndex((p) => p.id === pid); if (nm && i >= 0) { C.plans[i].name = nm; if (C.drafts[pid]) C.drafts[pid].name = nm; cbPut(team, C); } cbDraw(); return; }
     if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday];

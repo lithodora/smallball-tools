@@ -38,7 +38,8 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   Full guide with pictures: https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html
   Open it with 📋 ClipBoard on your club page, a club card, the Standard Trainer or the Deluxe
   Trainer's Club Kit row. Opening it never changes anyone's balls. Nothing needs setting up first.
-  The ? button at the top opens the full guide inside the ClipBoard; 🎨 changes its look.
+  The ? button at the top opens the manager's handbook: contents, then one chapter at a time with
+  Previous, Contents and Next. ⚙ Club Kit settings → 📋 ClipBoard picks the look.
   - One man at a time: ‹ › (or the ← → keys) step through the roster; tap his name to jump to anyone.
     + deals a ball (from the bag, else off his biggest other station), − puts one back, Clear = 0 balls.
     Balls are shares: 3 Bullpen + 1 Throwing lane is about 75% / 25% of his TP.
@@ -82,8 +83,10 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
     which trainer when the kit saw it; a dash where the kit has no data; snapshots up to 15 days). Training log location: club page, ClipBoard or both.
   Your old day plans, week and DT TP-plan saves come over by themselves the first time (they're kept as
   they were). Plans, roles, presets and the training log are saved on this device and go in ⚙ Backup.
-  Looks: SmallBall (default), Clean ClipBoard, Modern Light, Modern Dark, Baseball Scorecard, Club Kit
-  Classic (also in ⚙ settings → 📋 ClipBoard).
+  Looks (⚙ Club Kit settings → 📋 ClipBoard, with Use my Site colors, the ST guide format and the Training log
+  location): SmallBall (default, the wooden clipboard), Clean ClipBoard (quiet paper, plain type), Modern Light and
+  Modern Dark (an app screen), Baseball Scorecard (a bound scorebook) and Club Kit Classic (the kit's own navy and
+  gold panels). Only fonts your device already has are used.
 
 🏋️ TRAINER OR QUICK TRAIN? (1.26.0)
   Training Effectiveness now tells the two apart. ⚡ Quick Train: the club's "last trained" time didn't move.

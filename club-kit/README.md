@@ -23,7 +23,7 @@ both loaded before `kit.js` here and in both mobile editions, plus the "📋 Ass
 TP-plan table and the full-page planner, and imports their saved data once (left in place). The window is a
 Shadow DOM modelled on the native DT ClipBoard sheet (one man at a time), so page styles can't reach it. Storage
 (`sbx-clipboard` v2, `sbx-cb-roles`, `sbx-cb-presets`, `sbx-cb-look`…), roles, presets, looks, the one plan resolver, the hand-off to the trainer, the DT read-back and how another tool reads the plan:
-[`docs/CLIPBOARD.md`](../docs/CLIPBOARD.md). Tests: `node tools/clipboard-test.mjs`, `node tools/clipboard-ui-test.mjs`, `node tools/clipboard-phase2-test.mjs`.
+[`docs/CLIPBOARD.md`](../docs/CLIPBOARD.md). Tests: `node tools/clipboard-test.mjs`, `node tools/clipboard-ui-test.mjs`, `node tools/clipboard-phase2-test.mjs`, `node tools/clipboard-look-test.mjs`.
 
 ### SmallBall SFX pack (1.120.0)
 

@@ -10,10 +10,11 @@ ClipBoard itself (the **?** button), on the website (`docs/club-kit/clipboard.ht
 |---|---|
 | `club-kit/extension/clipboard-core.js` | The rules, with no page, storage or game calls: spreads, the +/− bag rules, the preset library (built-in + edited + custom), team default + each man's own, group apply and its impact count, status (Not set / 0 baseballs), resolve, today's plan, labels, guide formats, TP targets, read-back check, the Pitcher name rule, role list clean-up, import from the old planners. Sets `window.SBXCB`. |
 | `club-kit/extension/clipboard-help.js` | The ClipBoard guide (15 topics, 12 walkthroughs) as data. Sets `window.SBXCB_HELP`. The same text is copied into the website guide by `node scripts/build-clipboard-help.mjs`. |
-| `club-kit/extension/kit.js`, section "📋 Assistant Trainer ClipBoard" | The ClipBoard window (four sheets and four panels: Roles, Presets, Looks, Help), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide on the Trainer Board and the dock, trainer-type marks, the ClipBoard part of Club Kit settings. |
+| `club-kit/extension/kit.js`, section "📋 Assistant Trainer ClipBoard" | The ClipBoard window (four sheets and three panels: Roles, Presets, the Help handbook), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide on the Trainer Board and the dock, trainer-type marks, the ClipBoard part of Club Kit settings. |
 | `club-kit/extension/trainer-bridge.js` | Unchanged. Its `sched` op sets a man's DT baseballs (`m.sched` and DT's own `localStorage["sb.dt.balls.<pid>"]`), `auto` presses DT's own AutoTrain, and `<html data-sbx-dt-men>` publishes every man's `sched` twice a second, which is what the read-back uses. |
 | `tools/clipboard-test.mjs` | Node tests for `clipboard-core.js`. |
 | `tools/clipboard-ui-test.mjs` | Chrome tests on stand-in pages (club page, Deluxe Trainer stand-in driven through the real bridge, Standard Trainer). |
+| `tools/clipboard-look-test.mjs` | Chrome tests for the final look pass: settings, the six looks (structure differs, not just colour), font fallbacks, sideways overflow on a computer / phone / 200% zoom with long names, all twelve men reachable, the handbook. Saves screenshots when given a folder. |
 | `tools/clipboard-phase2-test.mjs` | Chrome tests for roles, group apply, presets, dated drafts, per-club AutoTrain, Help, the six looks (contrast measured), Backup, the ST guide. Saves screenshots when given a folder. |
 
 `clipboard-core.js` and `clipboard-help.js` load before `kit.js` in `manifest.json` and in both mobile editions
@@ -74,19 +75,42 @@ does**: saving stores resolved spreads, never a preset reference.
 **Unsaved plan**, otherwise the preset or saved plan's name, plus "(unsaved changes)" when `dirty`. The ST notes
 panel shows no plan heading for an unnamed plan, and "No training plan today" when nothing is set.
 
-### Looks
+### Looks (set in Club Kit settings)
 
-🎨 opens **Looks**: `smallball` (default), `clean`, `light`, `dark`, `score`, `kit`, stored in `sbx-cb-look`. All looks
-are CSS custom properties on the Shadow DOM host (`data-look`); the default look's tokens are the 1.283 colours
-(the muted text was darkened to `#647359` for 4.5:1). **Use my Site colors** (`sbx-cb-tint`, default on) lets the
-`kit` and `light`/`dark` looks pick up the kit's Site colors, but only when the colour still gives 4.5:1 against its
-background. The same three settings sit in Club Kit settings → 📋 ClipBoard. Every look is measured by
-`tools/clipboard-phase2-test.mjs` (text ≥ 4.5:1, buttons ≥ 4.5:1).
+The look is a setting, not a ClipBoard sheet: **⚙ Club Kit settings → 📋 ClipBoard** has the look (`sbx-cb-look`:
+`smallball` (default), `clean`, `light`, `dark`, `score`, `kit`), **Use my Site colors** (`sbx-cb-tint`, default on),
+the ST guide format (`sbx-cb-stfmt`) and the Training log location (`sbx-cb-logloc`). The 🎨 button and Appearance
+sheet of 1.285.0's first build are gone; the keys and values are unchanged.
 
-### Help
+A look is more than colours (Lithodora, Dec 19). The host carries `data-look`; `cbLooksCss()` gives each look its own
+block. Same markup and controls in all six; what changes:
 
-**?** opens the guide from `clipboard-help.js` (topics + walkthroughs + a link to the website guide). Help only
-changes `CB.panel`/`CB.help`; it never changes the man on screen, the plan or any stored key (tested).
+| Look | Frame | Type | Man heading | ± controls | Stations |
+|---|---|---|---|---|---|
+| `smallball` | wooden board, metal clamp, ruled paper with a margin line | condensed sporty heads, handwriting notes | centred, big round arrows | round red / blue | striped rows |
+| `clean` | lighter board, small flat clip, plain paper | system sans | left, small square arrows | square outlined | column heads, ruled rows |
+| `light` / `dark` | no clipboard: an app window with a title bar | system sans | left, small square arrows | one − balls + stepper | column heads, ruled rows, plain skill numbers with a star-colour underline |
+| `score` | green scorebook cover, spiral binding, "Scorebook" title | serif heads, typewriter skill numbers | left, small square arrows; folder tabs | small squared | ledger: dark column heads, boxed cells |
+| `kit` | the kit's ⚙ settings panel: navy, blue slanted banner | system sans, heavy heads | a card | rounded squares (red / blue) | each station a card; gold pill tabs |
+
+Tokens (`--paper`, `--ink`, `--cols` (the station grid, shared by the column heads), `--fdisp`, `--fbody`, …) sit on
+`:host`; a look block sets them and the structural rules under `:host([data-look=<k>])`. **Use my Site colors**
+sets `--site-l` / `--site-d` on the host only when the accent gives 4.5:1 against that look's paper; `clean`, `light`,
+`dark` and `kit` use them for links and accents, the SmallBall and Scorecard looks keep their own.
+
+**Fonts.** Nothing is downloaded. Every stack runs through faces each platform ships (Windows: Impact, Segoe;
+macOS / iOS: Avenir Next Condensed, Helvetica; Android: Roboto, Roboto Condensed; Linux: Liberation, DejaVu) and
+ends in a generic family. `tools/clipboard-look-test.mjs` checks every look with generic families only and with a
+wide Linux face (DejaVu Sans), on a computer and a phone, for sideways overflow.
+
+### Help (the manager's handbook)
+
+**?** opens the handbook from `clipboard-help.js`: first the contents (Topics and How do I…, two columns where there
+is room, one on phones; each item a full-width button with the kit's SVG baseball as its bullet), then one chapter
+at a time across the full width, opened at its top, ending with **Previous · Contents · Next** buttons that name the
+chapters (topics then walkthroughs, the contents' order; none before the first or after the last). One
+**← Back to <sheet>** link sits under the header. Help changes only `CB.panel` and `CB.help`: never the club, man,
+plan, drafts, Apply to or anything stored (tested).
 
 **Styling is isolated.** The window is a Shadow DOM (`mode: "open"`) under `<div id="sbx-cb">`: page and kit
 stylesheets can't reach inside, and its own `atc-…` classes can't reach out or collide with the native DT's `dt-…`
@@ -248,6 +272,7 @@ the ClipBoard opens (saved-plan drafts go to `stale`, so nothing is lost).
 node tools/clipboard-test.mjs                    # the rules (87 checks)
 node tools/clipboard-ui-test.mjs                 # Chrome, stand-in pages (108 checks)
 node tools/clipboard-phase2-test.mjs [ext] [dir] # Chrome: roles, presets, looks, help, backup, ST guide (67 checks)
+node tools/clipboard-look-test.mjs [ext] [dir]   # Chrome: the six looks, fonts, layout on phone / 200% zoom, the handbook, settings (45 checks)
 ```
 
 Needs the owner's signed-in testing on the real trainer: what DT does with 0 baseballs for a man, rookie-ticket

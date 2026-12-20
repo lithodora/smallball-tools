@@ -8,7 +8,7 @@
   const HELP = {
     title: "The Assistant Trainer ClipBoard",
     intro:
-      "<p>The ClipBoard is SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. You give each man <b>10 baseballs</b> a day across seven stations, and the trainer reads them as shares of his TP. Pick a topic on the left, or a <b>How do I…</b> walkthrough.</p>" +
+      "<p>The ClipBoard is SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. You give each man <b>10 baseballs</b> a day across seven stations, and the trainer reads them as shares of his TP. This handbook has <b>Topics</b> and <b>How do I…</b> walkthroughs: pick one below. Each chapter ends with <b>Previous</b>, <b>Contents</b> and <b>Next</b>; <b>← Back</b> at the top returns to the ClipBoard just as you left it.</p>" +
       "<p>Nothing on the ClipBoard trains by itself. Only <b>Take it to the field</b> sends anything to a trainer, and only <b>AutoTrain ON</b> (Deluxe Trainer) presses DT's own AutoTrain.</p>",
     topics: [
       T("start", "Getting started",
@@ -17,7 +17,7 @@
         "<li>Deal his balls with <b>−</b> and <b>+</b>, or pick a <b>Preset</b>.</li>" +
         "<li>Press <b>Give everyone these balls</b> to give the whole team the same balls, then walk to the men who need something different.</li>" +
         "<li>Press <b>Take it to the field</b>.</li></ol>" +
-        "<p>The four sheets: <b>Training Plan</b> (the balls), <b>Weekly Schedule</b> (which plan each day uses), <b>Player Record</b> (scouting report, roles, objectives, notes) and <b>Training Results</b> (what the kit saw happen). 🎨 changes the look; ? is this guide.</p>"),
+        "<p>The four sheets: <b>Training Plan</b> (the balls), <b>Weekly Schedule</b> (which plan each day uses), <b>Player Record</b> (scouting report, roles, objectives, notes) and <b>Training Results</b> (what the kit saw happen). <b>?</b> opens this handbook. How the ClipBoard looks is in ⚙ Club Kit settings → 📋 ClipBoard.</p>"),
       T("balls", "Baseball allocations",
         "<p>Each man has a bag of <b>10 baseballs</b>. Every ball you deal goes to a station: Power cage (Bat Power), Skill cage (Bat Skill), Contact cage (Bat Contact), Bullpen (Pitching), Throwing lane (Throwing), Catching gun (Catching) and Track (Running).</p>" +
         "<ul><li>Balls are <b>shares</b>, not amounts: 6 Pitching + 2 Throwing is 75% / 25% of his TP. One Running ball alone puts all his TP on Running. The kit never stretches a partial bag to 10.</li>" +
@@ -67,7 +67,7 @@
       T("st", "Standard Trainer",
         "<p>The Standard Trainer has no baseballs, so the ClipBoard is a <b>guide</b> there: nothing is set for you and nothing trains by itself.</p>" +
         "<ul><li>Pick a man and his Trainer Board card shows today's balls for him (📋 line). Change something on the ClipBoard and the guide follows.</li>" +
-        "<li>Tap the 📋 line to switch how it reads: <b>Compact</b> (⚾ Power 7, Skill 3), <b>Baseballs</b> (⚾ icons), <b>Percentages</b> (Bat Power 70%), <b>Estimated TP</b> (Bat Power ≈ 35 TP, from his TP at the start of the session when the kit saw it, else his TP now). It's also in 🎨 and ⚙ settings.</li>" +
+        "<li>Tap the 📋 line to switch how it reads: <b>Compact</b> (⚾ Power 7, Skill 3), <b>Baseballs</b> (⚾ icons), <b>Percentages</b> (Bat Power 70%), <b>Estimated TP</b> (Bat Power ≈ 35 TP, from his TP at the start of the session when the kit saw it, else his TP now). It's also in ⚙ Club Kit settings → 📋 ClipBoard.</li>" +
         "<li>📝 <b>Notes</b> beside the trainer lists everyone's balls and your notes.</li>" +
         "<li>It also says whether you've taken the plan to the field, and if the ClipBoard has changed since.</li></ul>"),
       T("dt", "Deluxe Trainer",
@@ -87,8 +87,15 @@
         "<li>Net change needs a skill snapshot from the start of the period. The kit keeps up to 15 days of snapshots (150 per club), and says how far back it goes for him.</li>" +
         "<li>Results are what happened, not what the plan asked for. The plan for today is shown above them.</li></ul>"),
       T("look", "Appearance",
-        "<p>🎨 picks one of six looks: <b>SmallBall</b> (the default wooden clipboard), <b>Clean ClipBoard</b>, <b>Modern Light</b>, <b>Modern Dark</b>, <b>Baseball Scorecard</b> and <b>Club Kit Classic</b>. Everything stays in the same place; only colours and type change.</p>" +
-        "<p>With <b>Pick up the accent of my 🎨 Site colors</b> on, Modern Light, Modern Dark and Club Kit Classic use your Site colors accent where it's easy to read. Also in ⚙ Club Kit settings → 📋 ClipBoard.</p>"),
+        "<p>The ClipBoard's look is a setting, so it lives with the rest of your settings: <b>⚙ Club Kit settings → 📋 ClipBoard</b>. There you'll find:</p>" +
+        "<ul><li><b>Look</b>: one of six (below).</li><li><b>Use my Site colors</b>: lets the modern looks and Club Kit Classic pick up your Club Kit Site colors, only where they stay easy to read.</li><li><b>ST guide</b>: how the Standard Trainer guide shows each man's balls.</li><li><b>Training log</b>: where the training log shows (club page, ClipBoard or both).</li></ul>" +
+        "<p>The six looks do the same things with the same buttons; they differ in how they're drawn:</p>" +
+        "<ul><li><b>SmallBall</b> (the default): the wooden clipboard, metal clip and ruled paper, in SmallBall's sporty type.</li>" +
+        "<li><b>Clean ClipBoard</b>: still a clipboard, with quiet paper, plain type and square, flat buttons.</li>" +
+        "<li><b>Modern Light</b>: an app screen with no clipboard, a title bar and one − balls + control per station.</li>" +
+        "<li><b>Modern Dark</b>: the same app screen in dark colours, easy at night.</li>" +
+        "<li><b>Baseball Scorecard</b>: a bound scorebook with a spiral, ledger columns, serif headings and typewriter numbers.</li>" +
+        "<li><b>Club Kit Classic</b>: the Club Kit's own panels: navy cards, gold tabs, the blue banner and plain type that's easy to read.</li></ul>"),
       T("backup", "Backup and your data",
         "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log.</li>" +
         "<li>Restoring a backup on another device brings it all over.</li>" +
@@ -106,7 +113,7 @@
       T("w-dt", "Load a plan into the Deluxe Trainer", "<ol><li>Open the ClipBoard in the Deluxe Trainer (or open it anywhere and press Take it to the field: DT opens with it).</li><li>Set <b>AutoTrain ON</b> if you want DT's AutoTrain pressed once every man reads back the same.</li><li>Press <b>Take it to the field</b> and read the ✔ or the list.</li></ol>"),
       T("w-st", "Follow a plan on the Standard Trainer", "<ol><li>Take it to the field from the ClipBoard (or just open the Standard Trainer: the guide follows today's plan).</li><li>Pick a man: his card shows his balls. Tap the 📋 line for percentages or estimated TP.</li><li>Train him yourself; the guide never moves anyone.</li></ol>"),
       T("w-start", "Start again from nothing", "<ol><li>Press <b>Start over</b> at the top.</li><li>Today is a blank sheet: everyone Not set. Saved plans and the week are kept.</li></ol>"),
-      T("w-look", "Change how the ClipBoard looks", "<ol><li>Press 🎨 at the top right.</li><li>Pick a look. Your plan and the man on screen don't change.</li></ol>"),
+      T("w-look", "Change how the ClipBoard looks", "<ol><li>Open ⚙ <b>Club Kit settings</b> and go to <b>📋 ClipBoard</b>.</li><li>Pick a <b>Look</b>. Your plans and the man on screen don't change.</li><li>Optional: <b>Use my Site colors</b>, the <b>ST guide</b> format and where the <b>Training log</b> shows are in the same place.</li></ol>"),
     ],
   };
   root.SBXCB_HELP = HELP;

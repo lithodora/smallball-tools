@@ -171,8 +171,8 @@ const H = await p.evaluate(() => [...document.getElementById("sbx-cb").shadowRoo
 ok(H.length === 27 && H.includes("Roles") && H.includes("Pitcher designation") && H.includes("Backup and your data"), "Help: 15 topics and 12 walkthroughs (" + H.length + ")");
 await p.click(S$('[data-cbhelp="roles"]')); await p.waitForTimeout(120);
 ok(/Apply to/.test(await txt()) && /never change your lineup/.test(await txt()), "a topic opens in place");
-await p.keyboard.press("Tab"); await p.click(S$('[data-cbhelp="w-pitchers"]')); await p.waitForTimeout(100);
-await p.click(S$('[data-cbpanel="help"]')); await p.waitForTimeout(120);
+await p.click(S$('.atc-hb-next')); await p.waitForTimeout(100);
+await p.click(S$('.atc-back [data-cbpanel=""]')); await p.waitForTimeout(120);
 ok(JSON.stringify(await cb()) === before && (await who()) === man && (await p.locator(S$("[data-cbplan]")).inputValue()) === plan0 && !!(await p.locator(S$(".atc-ball")).count()), "opening and closing Help changes nothing: same man, same plan, same data");
 
 // ── Six looks ──
@@ -180,18 +180,18 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (u) => 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 await go("11");
 for (const k of ["smallball", "clean", "light", "dark", "score", "kit"]) {
-  await panel("look"); await p.click(S$('[data-cblook="' + k + '"]')); await p.waitForTimeout(150); await panel("look");
+  await p.evaluate((k) => localStorage.setItem("sbx-cb-look", k), k); await reopen(); await go("11");
   const c = await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot, pp = getComputedStyle(r.querySelector(".atc-paper")), g = (s) => getComputedStyle(r.querySelector(s));
     return { look: document.getElementById("sbx-cb").getAttribute("data-look"), paper: pp.backgroundColor, ink: g(".atc-stn").color, sub: g(".atc-stn small").color, link: g(".atc-lnk").color, head: g("h2").color, blue: g(".atc-btn.atc-blue").backgroundColor, onblue: g(".atc-btn.atc-blue").color }; });
   const r1 = ratio(c.ink, c.paper), r2 = ratio(c.sub, c.paper), r3 = ratio(c.link, c.paper), r4 = ratio(c.onblue, c.blue);
   ok(c.look === k && r1 >= 7 && r2 >= 4.5 && r3 >= 4.5 && r4 >= 4.5, "look " + k + ": text " + r1.toFixed(1) + ":1, small text " + r2.toFixed(1) + ", links " + r3.toFixed(1) + ", button text " + r4.toFixed(1));
   await p.screenshot({ path: path.join(shots, "cb-look-" + k + ".png") });
 }
-ok((await p.evaluate(() => localStorage.getItem("sbx-cb-look"))) === "kit", "the look is saved on this device (sbx-cb-look)");
+ok(!(await p.locator(S$('[data-cbpanel="look"]')).count()) && !(await p.locator(S$("[data-cblook]")).count()), "the ClipBoard has no 🎨 button or Appearance sheet (looks are in Club Kit settings)");
 await p.evaluate(() => localStorage.setItem("sbx-palette", JSON.stringify({ preset: "harbor" }))); await reopen();
 ok(await p.evaluate(() => document.getElementById("sbx-cb").style.getPropertyValue("--site-d") === "#66c6c6"), "Site colors: Harbor's accent is picked up on a dark look");
 await p.evaluate(() => { localStorage.setItem("sbx-cb-look", "light"); }); await reopen();
-ok(await p.evaluate(() => getComputedStyle(document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-lnk")).color) === "rgb(37, 99, 235)", "…but not on Modern Light, where that light accent wouldn't read (contrast kept)");
+ok(await p.evaluate(() => getComputedStyle(document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-lnk")).color) === "rgb(36, 87, 214)", "…but not on Modern Light, where that light accent wouldn't read (contrast kept)");
 await p.evaluate(() => { localStorage.setItem("sbx-cb-look", "smallball"); localStorage.removeItem("sbx-palette"); }); await reopen();
 ok(await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot; return getComputedStyle(r.querySelector(".atc-name")).color === "rgb(210, 35, 42)"; }), "back on the SmallBall look, nothing of the other looks leaks in (his name is SmallBall red)");
 await panel("roles"); ok(await p.evaluate(() => getComputedStyle(document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-title")).color === "rgb(210, 35, 42)"), "…panel titles too"); await panel("");

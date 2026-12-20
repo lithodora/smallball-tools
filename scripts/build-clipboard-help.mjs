@@ -18,7 +18,7 @@ const item = (x, pre) => `<details class="hg" id="${pre}${x.id}"><summary>${esc(
 const out = [
   A,
   `<h2 id="guide">The whole guide</h2>`,
-  `<p>This is the same guide as the <b>?</b> button inside the ClipBoard.</p>`,
+  `<p>This is the same handbook as the <b>?</b> button inside the ClipBoard.</p>`,
   `<h3>How do I…</h3>`,
   ...HELP.walks.map((x) => item(x, "how-")),
   `<h3>Topics</h3>`,
