@@ -8,13 +8,15 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.29 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.19 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🏳️ **CFB Playoff: start your games or forfeit** (SmallBallTournament.gs 4.30, Slip: “reverse the BYU Indiana game. BYU should win since they started their games”): a club that starts both its games beats a club that doesn't, whatever the runs say. BYU–Indiana is now a BYU win, and BYU plays Georgia in the Peach Bowl. The bracket page marks it as a forfeit.
 
 ## December 19, 2026 (Club Kit 1.284.0: 🔔 TP alerts start off)
 - 🔔 **TP alerts start off** (Club Kit 1.284.0, SmallBallTournament.gs 4.29, Slip: “Default to off for TP spending and filling alerts”): the trainer's TP spending alerts (25%, 10%, empty) and the 🔋 TP filling alerts from SB Alerts are now off until you turn them on. Spending alerts: ⚙ Settings → 🏋️ Trainer. Filling alerts: pick a level in ⚙ → 🔔 TP alerts or on SB Alerts. A filling level you already picked stays as it is.
