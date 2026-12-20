@@ -1,0 +1,43 @@
+{
+  "note": "SmallBall Fantasy scoring. Tune the numbers here: the robot (scripts/fantasy.mjs) and the page both read this file.",
+  "games": "near",
+  "gamesLabel": "Good matches+ (good matches plus clubs within 1 star)",
+  "pool": "Men on Pro League clubs (First through Junior), by the latest season snapshot",
+  "hit": {
+    "single": 1,
+    "double": 2,
+    "triple": 3,
+    "hr": 4,
+    "rbi": 1,
+    "bb": 1,
+    "k": -0.5
+  },
+  "pitch": {
+    "inning": 0.5,
+    "k": 0.5,
+    "run": -0.5,
+    "hit": -0.25,
+    "walk": -0.25,
+    "hrAllowed": -0.5,
+    "win": 2,
+    "shutout": 2
+  },
+  "active": {
+    "note": "Only men on clubs that keep up with their Pro League games can be picked",
+    "share": 0.4,
+    "minPlayed": 1,
+    "recentDays": 2
+  },
+  "price": {
+    "cap": 100,
+    "low": 3,
+    "high": 20,
+    "unknown": 5,
+    "minGames": 5
+  },
+  "roster": {
+    "hitters": 6,
+    "pitchers": 3,
+    "perClub": 2
+  }
+}

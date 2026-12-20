@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏆 **SmallBall Fantasy test scoring board** (website only, unlisted: smallball.club/fantasy/test/, Slip's ask): every man on an active Pro League club scored from his Good matches+ games, with draft prices and the best $100 roster so far, for tuning the points before picks open. The Real Stats robot re-scores it every half hour; the points live in docs/fantasy/rules.json.
 
 ## December 20, 2026 (Club Kit 1.288.0: 🔢 decimal chips)
 - 🔢 **Decimal chips** (Club Kit 1.288.0, Slip’s ask): a seventh look in the ⭐ Star Style Trial, the star rating with its small decimal (★7.4) in a colored chip, all one width. It’s in the vote too.

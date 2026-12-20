@@ -1,7 +1,8 @@
 # 📚 SmallBall Real Stats robot: every 30 minutes, saves each new finished SmallBall game (BigLeague, Pro League,
 # exhibitions; flagged good match / within 1 star / Pro League) into docs/realstats/ (box scores, player game logs, clubs, leaders, the stats-search
 # summary) for smallball.club/realstats/. Never saves skills, mood or fit. Needs the repo secret SB_COOKIE (the
-# Player leaders robot's). Read-only on SmallBall. Commits only docs/realstats/, as "Real Stats update", when it changed.
+# Player leaders robot's). Read-only on SmallBall. Then scores SmallBall Fantasy from those files (scripts/fantasy.mjs).
+# Commits only docs/realstats/ and docs/fantasy/, as "Real Stats update", when it changed.
 name: Real Stats
 
 on:
@@ -31,9 +32,11 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
           node scripts/archive.mjs --max 1500 --pause 350
+      - name: Score SmallBall Fantasy (test board)
+        run: node scripts/fantasy.mjs || echo "Fantasy scoring failed; Real Stats still commits."
       - name: Commit the archive
         run: |
-          git add docs/realstats/ 2>/dev/null || true
+          git add docs/realstats/ docs/fantasy/ 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "Real Stats update"
