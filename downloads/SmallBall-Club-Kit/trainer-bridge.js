@@ -153,6 +153,8 @@
   // and (sbx-mx-rest, on to start) sends him to rest with the trainer's own move (Deluxe: goRest; Standard: toRestArea).
   // AutoTrain instead drops his balls at stations that only feed a maxed skill and DT moves him on itself. Once per man and
   // maxed set per session: send him back yourself and he stays. The kit's heads-up switch is sbx-mx.
+  // 🧪 Dec 20 (Slip: "push this to the mobile lab to test out the theory"): it only acts while the kit sets
+  // <html data-sbx-mx="1"> (the phone kit's 🧪 Lab, ?sbx_lab=1). Reps are still counted for everyone, so the numbers are ready.
   const MX = { d: null, dirty: false, saved: 0, team: null, rec: new Map(), done: new Set(), cur: {}, links: new WeakSet() };
   const mxRestOn = () => lsv("sbx-mx-rest", "1") !== "0";
   const MX_ST = { power: "swing_power", skill: "swing_skill", contY: "contact_odds", pen: "pitch_skill", lane: "pass_power", gun: "catch_skill", track: "run_speed" };
@@ -183,11 +185,12 @@
     const t = dtNow(), S = t ? null : trainer(); if (!t && !S) { MX.cur = {}; return; }
     const L = t ? ((t.host && t.host.link) || t.link || (t.srv && t.srv.link)) : S.link; mxLink(L);
     const team = t ? t.teamId : S.teamId; if (team !== MX.team) { MX.team = team; MX.rec.clear(); MX.done.clear(); }
-    const cfg = (L && L.config) || (t && t.srv && t.srv.config) || {}, cap = +cfg.skill_cap || 100, rest = mxRestOn(), cur = {}, now = Date.now();
+    const cfg = (L && L.config) || (t && t.srv && t.srv.config) || {}, cap = +cfg.skill_cap || 100, rest = mxRestOn(), cur = {}, now = Date.now(), live = document.documentElement.dataset.sbxMx === "1";
     for (const m of (t ? t.men : S.field.men) || []) { if (!m || m.pid == null || m.gone) continue;
       const c = t ? t.srv.card(m.pid) : L && L.cards && L.cards.get(m.pid); if (!c) continue;
-      mxCard(c); const mk = mxMaxed(m.pid, c, cap); if (!mk.length) continue; cur[m.pid] = mk.map((k) => DT_SK.indexOf(k));
-      const pid = String(m.pid), base = { pid, name: m.name || "", team, sk: mk.map((k) => MX_NM[k]), cap: mk.every((k) => Math.floor(+c[k]) >= cap) };
+      mxCard(c); const mk = mxMaxed(m.pid, c, cap); if (!mk.length || !live) continue; cur[m.pid] = mk.map((k) => DT_SK.indexOf(k));
+      const P = mxDb()[m.pid] || {}, pid = String(m.pid), base = { pid, name: m.name || "", team, sk: mk.map((k) => MX_NM[k]), cap: mk.every((k) => Math.floor(+c[k]) >= cap),
+        why: mk.map((k) => [MX_NM[k], Math.floor(+c[k]), (P[k] || [])[0], (P[k] || [])[1] || 0, mxLim(m.pid, k), cap]) };
       if (t && m.auto && m.left) {   // AutoTrain: drop his balls at stations that only feed a maxed skill; DT moves him on (or rests him) itself
         const skip = Object.keys(MX_ST).filter((id) => mk.includes(MX_ST[id]) && (+m.left[id] || 0) > 0); if (!skip.length) continue;
         const key = pid + ":auto:" + skip.join(","); if (MX.done.has(key)) continue; MX.done.add(key);
