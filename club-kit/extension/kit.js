@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.287.3";   // filled in by the build
+  const KIT_VERSION = "1.288.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3785,6 +3785,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.288.0", d: "Dec 20", k: "small", items: ["🔢 <b>Decimal chips:</b> a seventh look in the ⭐ Star Style Trial: the star rating with its small decimal (★7.4) in a colored chip, all one width. Try it and vote in ⚙ → 🖼️ Logos &amp; badges → ⭐ Star style."] },
     { v: "1.287.3", d: "Dec 19", k: "fix", items: [], mob: ["🚩 <b>Maxed men check paused:</b> the 🚩 heads-up and the walk to rest are switched off for now while we fine-tune it."] },
     { v: "1.287.2", d: "Dec 19", items: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."],
       mob: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."] },
@@ -12613,7 +12614,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // ⭐ Star styles (Slip, Dec 19): six ways to show a club's star rating, picked per player (localStorage sbx-starstyle).
   // A rating covers 10 club stars (7★ = 61–70). Levels: bottom 3 = low (− / ▼), middle 4 = no mark, top 3 = high (+ / ▲).
   // "dec" adds a small .0–.9 (61 stars = 7.0, 70 = 7.9). 5-day trial with a vote (bot /starvote) until SSTY_END.
-  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "A + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"]];
+  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "A + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"], ["dcc", "Decimal chips", "The decimal in a colored chip, all one width (Slip, Dec 20)"]];
   // 🎨 Star colors (Slip, Dec 19): a second pick + vote. tier = each rating its own color (TIER_COLORS), gold = every
   // rating gold, heat = cool blue (low) to hot red (high), level = gold rating with a green + / ▲ and red − / ▼, mono = plain ink.
   const SCLR = [["tier", "Tier colors", "Each star rating its own color"], ["gold", "Classic gold", "Every rating in SmallBall gold"], ["heat", "Heat scale", "Cool blue for low ratings up to hot red for high ones"], ["level", "Level colors", "Gold rating, green + or ▲, red − or ▼"], ["mono", "Plain", "No color: the page's own text color"]];
@@ -12649,7 +12650,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const L = L0 && L0.t === t ? L0 : null, big = sz === "big" ? " sbx-sbbig" : "";
     const tip = L ? L.tip : t + "★ club";
     const cc = sclrOf(t, cl);
-    if (st === "dec") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + cc + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
+    if (st === "dec" || st === "dcc") return '<span class="sbx-sb sbx-sbd' + (st === "dcc" ? " sbx-sbc" : "") + big + '" style="--c:' + cc + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
     if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
     const ar = st === "art" || st === "arc", chip = st === "pmc" || st === "arc";
     const mk = !L || L.k === "mi" ? "" : ar ? (L.k === "hi" ? "▲" : "▼") : (L.k === "hi" ? "+" : "−");
