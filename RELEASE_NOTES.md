@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🚩 **Maxed men get a red flag** instead of 💯 (Club Kit 1.286.2, Slip: “What about just a red flag”), in the heads-up, the DT men list and the switches. Still a phone 🧪 Lab test.
 - 👑 **Quick-regain and reign-count points start with the Holiday Ladder** (HoldTheHill.gs 4.20): none for the rest of Season 1, and the ones already handed out in Season 1 were taken back.
 
 ## December 20, 2026 (Club Kit 1.286.1: 💯 maxed men moved to the phone Lab for testing)

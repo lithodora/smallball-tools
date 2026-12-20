@@ -1,4 +1,4 @@
-// 💯 Maxed men check: the Club Kit on stand-in trainer pages (Standard, then Deluxe). The test plays SmallBall's receipts
+// 🚩 Maxed men check: the Club Kit on stand-in trainer pages (Standard, then Deluxe). The test plays SmallBall's receipts
 // and cards; the kit should spot maxed skills (at 100, or stalled), say so beside the field and send the man to rest
 // (AutoTrain: skip those balls). Since Dec 20 it's a phone 🧪 Lab feature only.
 // Run: node tools/maxed-test.mjs club-kit/extension            (computer kit: must stay quiet, Lab is phone-only)
@@ -41,7 +41,7 @@ const box = () => p.evaluate(() => [...document.querySelectorAll("#sbx-tpa .sbx-
 await p.evaluate(() => { window.__rc(1, "swing_power", 4); window.__rc(1, "contact_odds", 4); window.__rc(3, "run_speed", 8); }); await p.waitForTimeout(1600);
 let r = await p.evaluate(() => window.__rest); let b = await box();
 ok(r.some(([pid]) => pid === 1), "Standard: maxed batter (all 100) goes to rest", r);
-ok(b.some((t) => /💯 Smith is maxed in Bat Skill, Bat Power, Bat Contact/.test(t) && /off to rest/.test(t) && /Bat Power 100 \(the cap\)/.test(t)), "Standard: heads-up names him, his skills and the numbers", b);
+ok(b.some((t) => /🚩 Smith is maxed in Bat Skill, Bat Power, Bat Contact/.test(t) && /off to rest/.test(t) && /Bat Power 100 \(the cap\)/.test(t)), "Standard: heads-up names him, his skills and the numbers", b);
 ok(!r.some(([pid]) => pid === 3), "Standard: a man still growing is left alone", r);
 if (shot) await p.screenshot({ path: shot });
 await p.evaluate(() => { window.__rc(2, "catch_skill", 7); }); await p.waitForTimeout(1600);
@@ -74,6 +74,6 @@ ok(d.men && d.men.find((m) => m.pid === 7).mx.join() === "0" && d.men.find((m) =
 // switches
 await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "tpa" }))); await p.waitForTimeout(800);
 const sw = await p.evaluate(() => document.querySelectorAll('#ss-tpa [data-mxset]').length);
-ok(sw === 2 || sw === 0, "⚙ TP alerts: the two 💯 switches for Lab testers (if that section shows on phones)", sw);
+ok(sw === 2 || sw === 0, "⚙ TP alerts: the two 🚩 switches for Lab testers (if that section shows on phones)", sw);
 ok(!errs.length, "no page errors", errs);
 await ctx.close(); console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
