@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.285.0
+// @version      1.286.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.285.0";   // filled in by the build
+  const KIT_VERSION = "1.286.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4146,7 +4146,7 @@ const SBX_TABLET = true;
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
-    const tpaS = !q || match("tp alerts training points out of tp empty level percent filling refill full sb alerts 25 10 chime buzz vibrate pop-up notification club spent pocket trainer") ? (() => {
+    const tpaS = !q || match("tp alerts training points out of tp empty level percent filling refill full sb alerts 25 10 chime buzz vibrate pop-up notification club spent pocket trainer maxed max 100 ceiling wasted rest") ? (() => {
       const c = tpaCfg(), rows = [["l0", "Level 1"], ["l1", "Level 2"], ["l2", "Level 3"]];
       const lvSel = (i) => '<select data-tpa-lv="' + i + '">' + [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75].map((v) => '<option value="' + v + '"' + (c.lv[i] === v ? " selected" : "") + ">" + (v ? v + "% left" : "Off") + "</option>").join("") + "</select>";
       const hw = (id) => [["c", "🔔 Chime"], ["b", "📳 Buzz"], ["p", "🖥️ Pop-up"]].map(([k2, l]) => '<label><input type="checkbox" data-tpa-how="' + id + ":" + k2 + '"' + ((c.how[id] || {})[k2] ? " checked" : "") + "> " + l + "</label>").join("");
@@ -4155,7 +4155,9 @@ const SBX_TABLET = true;
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-tpa-on="empty"' + (c.empty ? " checked" : "") + "> <b>Empty</b></label>" + hw("e") + "</div>" +
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-tpa-on="ce"' + (c.ce ? " checked" : "") + "> <b>Club empty</b></label>" + hw("ce") + '<span class="muted">Everyone is out, with a ✅ Finish button.</span></div>' +
         '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
-        '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div></section>";
+        '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div>" +
+        '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-mxset="sbx-mx"' + (kitMxAlert() ? " checked" : "") + '> <b>💯 Maxed men</b></label><span class="muted">A heads-up when a man\'s TP is going into a skill that can\'t climb: at 100, or no new point in a long while (his ceiling). Works even with TP alerts off.</span></div>' +
+        '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-mxset="sbx-mx-rest"' + (kitMxRest() ? " checked" : "") + '> <b>😴 …go to rest</b></label><span class="muted">And send him to rest (or have AutoTrain skip those balls) so no TP is wasted. Once per man each session: send him back and he stays.</span></div></section>';
     })() : "";
     // 📋 ClipBoard: its look, the Standard Trainer guide and the Training log location (the ClipBoard itself has no look button: a look is a setting)
     const cbS = on("tplan") && (!q || match("clipboard look appearance style scorecard modern dark light classic clean guide format percent baseballs estimated tp assistant trainer training log location site colors")) ? '<section id="ss-clipboard"><h3>📋 Assistant Trainer ClipBoard</h3><p>How the ClipBoard looks, how the Standard Trainer guide shows each man\'s balls, and where the training log shows. Saves as you change it.</p>' +
@@ -4220,6 +4222,7 @@ const SBX_TABLET = true;
       else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
     } catch (_) {} paintSettings(); }));
     tpfWire();
+    el.querySelectorAll("[data-mxset]").forEach((c) => (c.onchange = () => { try { localStorage.setItem(c.dataset.mxset, c.checked ? "1" : "0"); } catch (_) {} }));
     el.querySelectorAll("[data-tpa-lv],[data-tpa-how],[data-tpa-on],[data-tpa-who]").forEach((i) => (i.onchange = async () => {
       const c = tpaCfg();
       if (i.dataset.tpaLv != null) c.lv[+i.dataset.tpaLv] = +i.value;
@@ -4266,6 +4269,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.286.0", d: "Dec 20", k: "big", items: ["💯 <b>Maxed men stop wasting TP:</b> when a man\'s TP is going into a skill that can\'t climb (already 100, or no new point in a long while: his ceiling), the trainer says so beside the field and sends him to rest. In AutoTrain he just skips those balls and moves on. Works in the Standard and Deluxe Trainers; 💯 marks him in the DT men list. Send him back and he stays. Switches: ⚙ → 🔔 TP alerts."] },
     { v: "1.285.0", d: "Dec 20", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard, each with its own frame, type and buttons: pick one in ⚙ settings → 📋 ClipBoard. <b>?</b> opens a manager's handbook: the contents, then a chapter at a time with Previous, Contents and Next. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets and a ? handbook are in the ClipBoard too; six looks are in ⚙ settings → 📋 ClipBoard."] },
     { v: "1.284.2", d: "Dec 19", items: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."],
       mob: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."] },
@@ -5937,7 +5941,7 @@ const SBX_TABLET = true;
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "sbx-tpa"; document.body.appendChild(wrap); }
     const it = document.createElement("div");
     it.className = "sbx-tpa-i" + (e.id === "e" || e.id === "ce" ? " sbx-tpa-out" : e.hot ? " sbx-tpa-hot" : "");
-    it.innerHTML = '<div class="sbx-tpa-t"><b>🔔 ' + esc(e.t) + "</b><span>" + esc(e.s) + "</span></div>" +
+    it.innerHTML = '<div class="sbx-tpa-t"><b>' + (e.ic || "🔔") + " " + esc(e.t) + "</b><span>" + esc(e.s) + "</span></div>" +
       (e.fin ? '<button type="button" class="sbx-tpa-go" data-tpa="fin">✅ Finish</button>' : "") +
       '<button type="button" data-tpa="mute" title="' + (TPA.soundOff ? "Chime back on" : "No chime for this session") + '">' + (TPA.soundOff ? "🔔" : "🔇") + '</button><button type="button" data-tpa="set" title="TP alert settings">⚙</button><button type="button" data-tpa="x" title="Close">✕</button>';
     it.addEventListener("click", (ev) => {
@@ -5972,6 +5976,22 @@ const SBX_TABLET = true;
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && TPA.hidN) { TPA.hidN = 0; tpaTitle(); } const w = document.getElementById("sbx-tpa"); if (w) tpaPlace(w); });
     addEventListener("resize", () => { const w = document.getElementById("sbx-tpa"); if (w) tpaPlace(w); });
   })();
+  // 💯 Maxed men (Slip, Dec 20: players burn TP on men who are maxed out). The trainer helper says when a man's TP is going
+  // into skills that can't climb (at 100, or no new point in a long while: his ceiling) and whether it sent him to rest or
+  // had AutoTrain skip those balls. Same heads-up box as TP alerts, beside the field. Switches (on to start): ⚙ → 🔔 TP
+  // alerts → 💯 Maxed men heads-up (sbx-mx) and 😴 Maxed men go to rest (sbx-mx-rest, read by the trainer helper).
+  const kitMxAlert = () => { try { return localStorage.getItem("sbx-mx") !== "0"; } catch (_) { return true; } };
+  const kitMxRest = () => { try { return localStorage.getItem("sbx-mx-rest") !== "0"; } catch (_) { return true; } };
+  document.addEventListener("sbx-maxed", (ev) => { try {
+    if (!isTrainer() || !kitMxAlert()) return; const d = JSON.parse(ev.detail || "{}"); if (!d || !d.name) return;
+    const sk = (d.sk || []).join(", "), why = d.cap ? "already 100, as high as it goes" : "no new point in a long while: he's at his ceiling";
+    const s = d.act === "rest" ? "His TP there was buying nothing (" + why + "), so he's off to rest. Send him back if you want him there." :
+      d.act === "skip" ? "AutoTrain skips his " + (d.st || []).join(", ") + " balls (" + why + "). His TP goes to the rest of his plan." :
+      "His TP there is buying nothing (" + why + "). Put him where he can still grow.";
+    tpaBox({ id: "mx", hot: true, ic: "💯", t: tpaShort(d.name) + " is maxed in " + sk, s });
+    if (!TPA.soundOff) { try { chime(); } catch (_) {} }
+    if (document.visibilityState === "hidden") { TPA.hidN++; tpaTitle(); }
+  } catch (_) {} });
   // Show the pick right away (the trainer confirms it on the next redraw): the man you pressed lights up, the others go dark.
   const kitMarkPick = (el, cls) => { try { const box = el && el.closest("[id^='sbx-'],.sbx-rail,.sbx-tbs"); if (!box) return; box.querySelectorAll("." + cls).forEach((x) => { if (x !== el) x.classList.remove(cls); }); el.classList.add(cls); } catch (_) {} };
   // ↕ Sort: the kit's own pop-up menu (Slip, Dec 2: the dropdown kept closing). The board and dock redraw every second
@@ -6339,6 +6359,7 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dec"]')) { try { localStorage.setItem("sbx-dt-live", dtDecOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
@@ -7272,12 +7293,12 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtSpentOn(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
-          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
+          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="💯 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">💯</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
@@ -7287,6 +7308,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
         '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="The kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔄 Live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">💯 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
@@ -25501,6 +25523,69 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
     }
   } catch (_) {} }, 400);
+  // 💯 Maxed men (Slip, Dec 20: "players burn TP when they are maxed out… a maxed out notification… automatically send
+  // them to rest"). SmallBall caps a skill at 100 (its training config's skill_cap), and below that a man stops climbing once
+  // his reps only win back what he leaks (his ceiling; SmallBall's own player card calls it "maxed"). SmallBall only shares
+  // whole numbers, so the kit counts the reps SmallBall applies to each skill (its own receipts) since that skill last made a
+  // new high. A skill at the cap, or with about four points' worth of reps and no new high, counts as maxed. Kept per man in
+  // localStorage sbx-maxd {pid: {skill: [best whole number, reps since]}}, so he's known the next day too; a skill that
+  // leaked 2+ points starts fresh. When most of a man's recent reps go into maxed skills, the kit says so beside the field
+  // and (sbx-mx-rest, on to start) sends him to rest with the trainer's own move (Deluxe: goRest; Standard: toRestArea).
+  // AutoTrain instead drops his balls at stations that only feed a maxed skill and DT moves him on itself. Once per man and
+  // maxed set per session: send him back yourself and he stays. The kit's heads-up switch is sbx-mx.
+  const MX = { d: null, dirty: false, saved: 0, team: null, rec: new Map(), done: new Set(), cur: {}, links: new WeakSet() };
+  const mxRestOn = () => lsv("sbx-mx-rest", "1") !== "0";
+  const MX_ST = { power: "swing_power", skill: "swing_skill", contY: "contact_odds", pen: "pitch_skill", lane: "pass_power", gun: "catch_skill", track: "run_speed" };
+  const MX_NM = { pitch_skill: "Pitching", catch_skill: "Catching", pass_power: "Throwing", run_speed: "Running", swing_skill: "Bat Skill", swing_power: "Bat Power", contact_odds: "Bat Contact" };
+  const MX_SN = { power: "Power cage", skill: "Skill cage", contY: "Contact cage", pen: "Bullpen", lane: "Throwing lane", gun: "Catching gun", track: "Track" };
+  const mxDb = () => { if (!MX.d) { try { MX.d = JSON.parse(localStorage.getItem("sbx-maxd") || "{}") || {}; } catch (_) { MX.d = {}; } } return MX.d; };
+  function mxSave(force) { if (!MX.dirty || (!force && Date.now() - MX.saved < 10000)) return; MX.dirty = false; MX.saved = Date.now(); try { localStorage.setItem("sbx-maxd", JSON.stringify(MX.d)); } catch (_) {} }
+  setInterval(() => mxSave(false), 5000); addEventListener("pagehide", () => mxSave(true));
+  function mxCard(c) {
+    if (!c || c.player_id == null) return; const D = mxDb(), P = D[c.player_id] || (D[c.player_id] = {});
+    for (const k of DT_SK) { const w = Math.floor(+c[k]); if (!isFinite(w)) continue; const e = P[k];
+      if (!e || w > e[0] || w <= e[0] - 2) { P[k] = [w, 0]; MX.dirty = true; } }
+  }
+  function mxRep(pid, k, n) {
+    if (!DT_SK.includes(k) || !(n > 0)) return; const P = mxDb()[pid], e = P && P[k]; if (e) { e[1] += n; MX.dirty = true; }
+    const now = Date.now(), a = (MX.rec.get(String(pid)) || []).filter((x) => now - x[0] < 45000); a.push([now, k, n]); MX.rec.set(String(pid), a);
+  }
+  // reps without a new high before a skill counts as maxed: ~4 points' worth at his own learned rate (the kit's decimals
+  // estimate), 30–80; 60 until the kit has learned his rate
+  function mxLim(pid, k) { let lr = 0; try { const e = estDb()[pid]; lr = (e && e[k] && +e[k].lr) || 0; } catch (_) {} return lr > 0 ? Math.max(30, Math.min(80, Math.round(4 / lr))) : 60; }
+  function mxMaxed(pid, c, cap) { const P = mxDb()[pid] || {}; return DT_SK.filter((k) => { const w = Math.floor(+c[k]); return (isFinite(w) && w >= cap) || !!(P[k] && P[k][1] >= mxLim(pid, k)); }); }
+  function mxLink(L) {
+    if (!L || typeof L.on !== "function" || MX.links.has(L)) return; MX.links.add(L);
+    L.on("receipt", (r) => { try { if (r && r.status === "applied" && r.skill_key !== "rest") mxRep(r.player_id, r.skill_key, +r.reps_applied || 0); } catch (_) {} });
+  }
+  function mxTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-maxed", { detail: JSON.stringify(o) })); } catch (_) {} }
+  setInterval(() => { try {
+    const t = dtNow(), S = t ? null : trainer(); if (!t && !S) { MX.cur = {}; return; }
+    const L = t ? ((t.host && t.host.link) || t.link || (t.srv && t.srv.link)) : S.link; mxLink(L);
+    const team = t ? t.teamId : S.teamId; if (team !== MX.team) { MX.team = team; MX.rec.clear(); MX.done.clear(); }
+    const cfg = (L && L.config) || (t && t.srv && t.srv.config) || {}, cap = +cfg.skill_cap || 100, rest = mxRestOn(), cur = {}, now = Date.now();
+    for (const m of (t ? t.men : S.field.men) || []) { if (!m || m.pid == null || m.gone) continue;
+      const c = t ? t.srv.card(m.pid) : L && L.cards && L.cards.get(m.pid); if (!c) continue;
+      mxCard(c); const mk = mxMaxed(m.pid, c, cap); if (!mk.length) continue; cur[m.pid] = mk.map((k) => DT_SK.indexOf(k));
+      const pid = String(m.pid), base = { pid, name: m.name || "", team, sk: mk.map((k) => MX_NM[k]), cap: mk.every((k) => Math.floor(+c[k]) >= cap) };
+      if (t && m.auto && m.left) {   // AutoTrain: drop his balls at stations that only feed a maxed skill; DT moves him on (or rests him) itself
+        const skip = Object.keys(MX_ST).filter((id) => mk.includes(MX_ST[id]) && (+m.left[id] || 0) > 0); if (!skip.length) continue;
+        const key = pid + ":auto:" + skip.join(","); if (MX.done.has(key)) continue; MX.done.add(key);
+        if (rest) skip.forEach((id) => { m.left[id] = 0; });
+        mxTell(Object.assign(base, { act: rest ? "skip" : "none", st: skip.map((id) => MX_SN[id]) })); continue;
+      }
+      const stId = t ? (m.slot && m.slot.st ? m.slot.st.id : m.run || m.toTrack ? "track" : "") : "";
+      const atMax = !!(stId && MX_ST[stId] && mk.includes(MX_ST[stId]));
+      let all = 0, waste = 0; for (const [at, k, n] of MX.rec.get(pid) || []) if (now - at < 45000) { all += n; if (mk.includes(k)) waste += n; }
+      if (!atMax && !(all >= 6 && waste / all >= 0.75)) continue;
+      const key = pid + ":" + mk.join(","); if (MX.done.has(key)) continue; MX.done.add(key); MX.rec.delete(pid);
+      let act = "none";
+      if (rest && t) { if (stId && m.mode !== "held" && m.mode !== "rest" && typeof t.goRest === "function") { t.goRest(m); act = "rest"; } }
+      else if (rest) { const f = S.field; if (typeof f.toRestArea === "function" && m.spot !== "REST" && m.spot !== "BENCH" && m !== f.held) { f.toRestArea(m, null, "maxed: his TP buys nothing here"); try { if (typeof f.checkDeck === "function") f.checkDeck(); } catch (_) {} act = "rest"; } }
+      mxTell(Object.assign(base, { act, st: stId && MX_SN[stId] ? [MX_SN[stId]] : [] }));
+    }
+    MX.cur = cur;
+  } catch (_) {} }, 1000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
@@ -25985,7 +26070,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
