@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.288.0
+// @version      1.289.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.288.0";   // filled in by the build
+  const KIT_VERSION = "1.289.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -574,7 +574,7 @@ const SBX_MOBILE = true;
     ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
     ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
     ["clipnudge", "📼 Clip that? pop-ups: when a big moment happens in the game you're watching (a walk-off, a grand slam, a late lead change, a comeback, a one-run or shutout final…), a small card offers to clip it for SmallBall Tonight"],
-    ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video"],
+    ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video. Beside it, 🐞 Bug clips a sim bug for the Commish (video saved on your computer + a report to post in the Discord)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too"],
     ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game"],
     ["wspot", "📍 Keep my spot: a game you're watching behind live keeps its spot if you close the tab. Open it again and it picks up where it would be if it had kept playing (computer)"],
@@ -4268,6 +4268,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.289.0", d: "Dec 20", k: "big", items: ["🐞 <b>Clip sim bugs for the Commish.</b> Saw the game do something wrong (a ball through a glove, a wrong call, a runner in two places)? Tap <b>🐞 Bug</b> next to 📼 Clip under the field. Say what looked wrong, then 🎥 <b>Record the bug</b>: it replays the stretch and saves a video of just the field to your computer. 📋 <b>Copy report</b> copies your note plus a link that opens the game right at the bug. Post both in the 💬 Discord. Nothing is sent anywhere by itself."] },
     { v: "1.288.0", d: "Dec 20", k: "small", items: ["🔢 <b>Decimal chips:</b> a seventh look in the ⭐ Star Style Trial: the star rating with its small decimal (★7.4) in a colored chip, all one width. Try it and vote in ⚙ → 🖼️ Logos &amp; badges → ⭐ Star style."] },
     { v: "1.287.3", d: "Dec 19", k: "fix", items: [], mob: ["🚩 <b>Maxed men check paused:</b> the 🚩 heads-up and the walk to rest are switched off for now while we fine-tune it."] },
     { v: "1.287.2", d: "Dec 19", items: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."],
@@ -10083,7 +10084,31 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Dec 11 (Slip: "the default should be 5-10 seconds and a easier slider for the small moments. Let them be longer moments if they
   // explain what's happening. Pop up tag buttons"): opens on 8 s, the track shows the last 40 s (🔍 for all 3 min), drag the middle
   // to slide the whole clip, more than 20 s needs a "What happened?" note (12+ letters), tags pop up as big buttons
-  const CT_DEF = 8 * CT_S, CT_FREE = 20 * CT_S, CT_CLOSE = 40 * CT_S, ctLong = (T) => ((T && T.note) || "").trim().length >= 12;
+  const CT_DEF = 8 * CT_S, CT_FREE = 20 * CT_S, CT_CLOSE = 40 * CT_S, ctLong = (T) => !!(T && T.bug) || ((T && T.note) || "").trim().length >= 12;
+  // 🐞 Sim bugs (Dec 20, Slip: "Lets make the clip feature primarily for reporting simulator bugs to Commish. Clip it and upload
+  // to commissioners office… But first nudge for people to clip simulator bugs and post in discord for now"). The same trimmer in
+  // 🐞 bug mode: say what looked wrong, 🎥 record just the field, the video saves to your computer, 📋 copies a report with a replay
+  // link (the game at the clip's start) and 💬 opens the Discord to post both. Nothing goes to SmallBall Tonight or anywhere else by itself.
+  const BUG_DISCORD = SBTC_DISCORD, BUG_NOTE = 8, BUG_MB = 10, bugNoteOk = (T) => ((T && T.note) || "").trim().length >= BUG_NOTE;
+  function bugReport(T) {
+    const g = (T && T.g) || {}, gid = clipGid(), inn = ((document.querySelector("#inning") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 30);
+    return ["🐞 SmallBall sim bug", "What looked wrong: " + ((T && T.note) || "").trim(),
+      "Game: " + (g.away_name && g.home_name ? `${g.away_name} at ${g.home_name}` : "game") + ` (#${gid})` + (inn ? " · " + inn : "") + (CL.sc ? " · score " + CL.sc : ""),
+      `Watch it: https://play.smallball.com/training?watch=${gid}&at=${Math.max(0, Math.round((T && T.a) || 0))}`,
+      `Clip: ${Math.round(((T && T.b) - (T && T.a)) / CT_S) || 0} s · sent with the Club Kit ${KIT_VERSION}`].join("\n");
+  }
+  async function bugCopy(T) {
+    const txt = bugReport(T), d = document.getElementById("sbx-ctrim"), h = d && d.querySelector('[data-ct="hint"]');
+    let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {}
+    if (!ok) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (_) {} }
+    if (h) { h.textContent = ok ? "📋 Report copied. Paste it in the Discord" + (T.bugVid ? " and drag your video in with it." : ".") : "Couldn't copy: select the note and copy it yourself."; h.style.color = "#facc15"; }
+    try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ done: 1 })); } catch (_) {}
+    return ok;
+  }
+  function bugSave(T) {   // the recorded video lands in the browser's downloads
+    const v = T && T.bugVid; if (!v) return; const a = document.createElement("a"); a.href = v.url; a.download = v.name; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+  }
+  function bugDrop(T) { if (T && T.bugVid) { try { URL.revokeObjectURL(T.bugVid.url); } catch (_) {} T.bugVid = null; } }
   function ctView(T) { const lo = T.wide ? T.lo0 : Math.max(T.lo0, T.hi - CT_CLOSE); if (lo !== T.lo) { T.lo = lo; T.repaint = true; } }
   const CT_KINDS = [["clutch", "🎉 Clutch"], ["funny", "😂 Funny"], ["defense", "🧤 Defense"], ["milestone", "📈 Milestone"], ["wild", "🤯 Wild"]];
   CL.marks = []; CL.evTop = null;
@@ -10106,44 +10131,54 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (T.lo0 != null && T.a < T.lo && !T.wide) { T.wide = true; ctView(T); }   // the pick reaches back past the close-up: show all 3 min
   }
   function ctAround(m) { ctSet(m.ck - 6 * CT_S, m.ck + 2 * CT_S); }   // a play's line shows up just after it happens: mostly before it
-  async function clipTrimOpen() {
-    CL.tr = { busy: true }; ctPaint();
+  async function clipTrimOpen(bug) {
+    CL.tr = { busy: true, bug: !!bug }; ctPaint();
     try {
       const g = await clipGame(), hi = await clipClock(g), lo = Math.max(0, hi - CT_WIN), now = Date.now();
       clipWho(g).then((w) => { CL.who = w; }, () => {});
       const marks = CL.marks.map((m) => ({ ...m, ck: m.live ? hi - (now - m.wall) * 1.6 : m.ck })).filter((m) => m.ck >= lo && m.ck <= hi);
-      CL.tr = { g, lo, lo0: lo, hi: Math.max(hi, lo + CT_MIN), marks, a: 0, b: 0, note: "", kind: "", pick: "", wide: false }; ctView(CL.tr);
+      CL.tr = { g, lo, lo0: lo, hi: Math.max(hi, lo + CT_MIN), marks, a: 0, b: 0, note: "", kind: "", pick: "", wide: false, bug: !!bug }; ctView(CL.tr);
       const big = marks.filter((m) => m.big && hi - m.ck < 75 * CT_S).pop();
-      if (big) { ctAround(big); CL.tr.pick = "big"; } else { ctSet(hi - CT_DEF, hi); CL.tr.pick = "q8"; }
+      if (bug) { ctSet(hi - 15 * CT_S, hi); CL.tr.pick = "q15"; }   // 🐞 a bit more before it, so the Commish sees how it came about
+      else if (big) { ctAround(big); CL.tr.pick = "big"; } else { ctSet(hi - CT_DEF, hi); CL.tr.pick = "q8"; }
       if (/walk.?off|slam|homer|home run/i.test(Date.now() - (CL.whyAt || 0) < 60000 ? CL.why || "" : "")) CL.tr.kind = "clutch";
     } catch (e) { CL.tr = null; CL.open = false; toast({ ico: "📼", title: "Couldn't open the clip trimmer", text: String((e && e.message) || e).slice(0, 120), hot: true, ms: 7000 }); }
     ctPaint(); mountClip();
   }
-  function ctClose() { if (CL.rec) { const R = CL.rec; CL.rec = null; R.quit = true; clearTimeout(R.dead); clearInterval(R.draw); try { if (R.mr && R.mr.state !== "inactive") R.mr.stop(); } catch (_) {} } ctPvStop(); CL.tr = null; CL.open = false; document.getElementById("sbx-ctrim")?.remove(); mountClip(); }
+  function ctClose() { bugDrop(CL.tr); if (CL.rec) { const R = CL.rec; CL.rec = null; R.quit = true; clearTimeout(R.dead); clearInterval(R.draw); try { if (R.mr && R.mr.state !== "inactive") R.mr.stop(); } catch (_) {} } ctPvStop(); CL.tr = null; CL.open = false; document.getElementById("sbx-ctrim")?.remove(); mountClip(); }
   function ctPaint() {
     let d = document.getElementById("sbx-ctrim"); const T = CL.tr;
     if (!T || !clipOk()) { d?.remove(); return; }
-    if (!document.getElementById("sbx-ctrim-css")) { const st = document.createElement("style"); st.id = "sbx-ctrim-css"; st.textContent = "#sbx-ctrim{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483400;width:min(640px,96vw);box-sizing:border-box;padding:10px 14px 12px;border-radius:14px;background:#111a2e;color:#e5e7eb;border:2px solid #facc15;box-shadow:0 12px 34px rgba(0,0,0,.55);font:600 14px/1.3 system-ui,sans-serif}#sbx-ctrim *{box-sizing:border-box}#sbx-ctrim .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#sbx-ctrim .ttl b{color:#facc15}#sbx-ctrim .sp{flex:1}#sbx-ctrim button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#1e293b;color:#e5e7eb;cursor:pointer}#sbx-ctrim button.go{background:#facc15;color:#1b1300}#sbx-ctrim button.x{background:none;color:#94a3b8;padding:6px}#sbx-ctrim button.chip{border-radius:999px;padding:5px 10px;font-size:12px}#sbx-ctrim button.chip.lng{display:none}#sbx-ctrim.lng button.chip.lng{display:inline-block}#sbx-ctrim .tags button.chip{font-size:14px;padding:8px 12px;animation:sbxTagPop .32s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes sbxTagPop{from{transform:scale(.3);opacity:0}}#sbx-ctrim button.zm{padding:2px 6px;font-size:11px;background:#1e293b;color:#facc15}#sbx-ctrim button.chip.on{background:#facc15;color:#1b1300}#sbx-ctrim .trk{position:relative;height:44px;margin:24px 8px 4px;background:#1e293b;border-radius:8px;touch-action:none;cursor:pointer}#sbx-ctrim .sel{position:absolute;top:0;bottom:0;background:rgba(250,204,21,.2);pointer-events:none;border-radius:4px;background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(250,204,21,.2) 6px 8px)}#sbx-ctrim .hd{position:absolute;top:-7px;width:24px;margin-left:-12px;height:58px;background:#facc15;border-radius:6px;box-shadow:0 0 0 2px #111a2e;cursor:ew-resize;touch-action:none}#sbx-ctrim .hd:focus{outline:2px solid #fff}#sbx-ctrim .tk{position:absolute;top:8px;width:2px;height:28px;margin-left:-1px;background:#64748b;pointer-events:none}#sbx-ctrim .tk.big{background:#facc15}#sbx-ctrim .ml{position:absolute;top:-21px;transform:translateX(-50%);font:600 11px/1 system-ui,sans-serif;white-space:nowrap;background:none;padding:2px 3px;color:#cbd5e1}#sbx-ctrim .ml.big{color:#facc15}#sbx-ctrim .now{position:absolute;right:0;top:-4px;bottom:-4px;width:3px;background:#ef4444;pointer-events:none}#sbx-ctrim .lab{display:flex;justify-content:space-between;font:500 11px/1.2 system-ui,sans-serif;color:#94a3b8;margin:2px 8px 0}#sbx-ctrim textarea{width:100%;margin-top:8px;background:#0b1220;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:7px 8px;font:13px/1.3 system-ui,sans-serif;height:46px;resize:vertical}#sbx-ctrim .fine{font:500 11px/1.3 system-ui,sans-serif;color:#94a3b8;margin-top:6px}#sbx-ctrim .fine a{color:#facc15}#sbx-ctpv{position:fixed;z-index:2147483401;overflow:hidden;background:#000;border:2px solid #facc15;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.55)}#sbx-ctpv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}#sbx-ctpv .pvl{position:absolute;left:6px;top:6px;background:#0f1b33cc;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:4px 6px;border-radius:6px}html.sbx-m #sbx-ctrim{bottom:6px;padding:8px 10px}"; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-ctrim-css")) { const st = document.createElement("style"); st.id = "sbx-ctrim-css"; st.textContent = "#sbx-ctrim{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483400;width:min(640px,96vw);box-sizing:border-box;padding:10px 14px 12px;border-radius:14px;background:#111a2e;color:#e5e7eb;border:2px solid #facc15;box-shadow:0 12px 34px rgba(0,0,0,.55);font:600 14px/1.3 system-ui,sans-serif}#sbx-ctrim *{box-sizing:border-box}#sbx-ctrim .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#sbx-ctrim .ttl b{color:#facc15}#sbx-ctrim .sp{flex:1}#sbx-ctrim button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#1e293b;color:#e5e7eb;cursor:pointer}#sbx-ctrim button.go{background:#facc15;color:#1b1300}#sbx-ctrim button.x{background:none;color:#94a3b8;padding:6px}#sbx-ctrim button.chip{border-radius:999px;padding:5px 10px;font-size:12px}#sbx-ctrim button.chip.lng{display:none}#sbx-ctrim.lng button.chip.lng{display:inline-block}#sbx-ctrim .tags button.chip{font-size:14px;padding:8px 12px;animation:sbxTagPop .32s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes sbxTagPop{from{transform:scale(.3);opacity:0}}#sbx-ctrim button.zm{padding:2px 6px;font-size:11px;background:#1e293b;color:#facc15}#sbx-ctrim button.chip.on{background:#facc15;color:#1b1300}#sbx-ctrim .trk{position:relative;height:44px;margin:24px 8px 4px;background:#1e293b;border-radius:8px;touch-action:none;cursor:pointer}#sbx-ctrim .sel{position:absolute;top:0;bottom:0;background:rgba(250,204,21,.2);pointer-events:none;border-radius:4px;background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(250,204,21,.2) 6px 8px)}#sbx-ctrim .hd{position:absolute;top:-7px;width:24px;margin-left:-12px;height:58px;background:#facc15;border-radius:6px;box-shadow:0 0 0 2px #111a2e;cursor:ew-resize;touch-action:none}#sbx-ctrim .hd:focus{outline:2px solid #fff}#sbx-ctrim .tk{position:absolute;top:8px;width:2px;height:28px;margin-left:-1px;background:#64748b;pointer-events:none}#sbx-ctrim .tk.big{background:#facc15}#sbx-ctrim .ml{position:absolute;top:-21px;transform:translateX(-50%);font:600 11px/1 system-ui,sans-serif;white-space:nowrap;background:none;padding:2px 3px;color:#cbd5e1}#sbx-ctrim .ml.big{color:#facc15}#sbx-ctrim .now{position:absolute;right:0;top:-4px;bottom:-4px;width:3px;background:#ef4444;pointer-events:none}#sbx-ctrim .lab{display:flex;justify-content:space-between;font:500 11px/1.2 system-ui,sans-serif;color:#94a3b8;margin:2px 8px 0}#sbx-ctrim textarea{width:100%;margin-top:8px;background:#0b1220;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:7px 8px;font:13px/1.3 system-ui,sans-serif;height:46px;resize:vertical}#sbx-ctrim .fine{font:500 11px/1.3 system-ui,sans-serif;color:#94a3b8;margin-top:6px}#sbx-ctrim .fine a{color:#facc15}#sbx-ctpv{position:fixed;z-index:2147483401;overflow:hidden;background:#000;border:2px solid #facc15;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.55)}#sbx-ctpv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}#sbx-ctpv .pvl{position:absolute;left:6px;top:6px;background:#0f1b33cc;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:4px 6px;border-radius:6px}html.sbx-m #sbx-ctrim{bottom:6px;padding:8px 10px}#sbx-ctrim.bug{border-color:#fb923c}#sbx-ctrim.bug .ttl{color:#fdba74}#sbx-ctrim button.chip.bugc{background:#3b1d0a;color:#fdba74}#sbx-ctrim a.dc{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;background:#5865f2;color:#fff;text-decoration:none}"; document.head.appendChild(st); }
     if (!d) { d = document.createElement("div"); d.id = "sbx-ctrim"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Clip this play"); document.body.appendChild(d); ctWire(d); }
     if (T.busy) { d.innerHTML = '<div class="row"><span class="ttl">📼 Getting the spot in the game…</span></div>'; return; }
     T.repaint = false; const pc = (v) => (((v - T.lo) / (T.hi - T.lo)) * 100).toFixed(2) + "%", big = T.marks.filter((m) => m.big).pop(), vis = T.marks.map((m, i) => [m, i]).filter(([m]) => m.ck >= T.lo);
     const ago = Math.round((T.hi - T.lo) / CT_S), gid = clipGid(), who = CL.who || {};
     const up = `https://smallball.club/tonight/submit/?game=${gid}` + (who.club ? `&club=${who.club}&by=${encodeURIComponent(who.by || "")}` : "");
-    d.innerHTML = `<div class="row"><span class="ttl">📼 Clip this play · <b data-ct="len">${ctLen(T)}</b></span><span class="sp"></span>${CL.rec ? "" : `<button type="button" data-sbxtrim="pv" title="Play just this stretch in a small box">${CL.pv ? "■ Stop" : "▶ Preview"}</button>`}<button type="button" class="x" data-sbxtrim="x" title="Close" aria-label="Close">✕</button></div>`
+    const B = !!T.bug; d.classList.toggle("bug", B);
+    d.innerHTML = `<div class="row"><span class="ttl">${B ? "🐞 Clip a sim bug for the Commish" : "📼 Clip this play"} · <b data-ct="len">${ctLen(T)}</b></span><span class="sp"></span>${CL.rec ? "" : `<button type="button" data-sbxtrim="pv" title="Play just this stretch in a small box">${CL.pv ? "■ Stop" : "▶ Preview"}</button>`}<button type="button" class="x" data-sbxtrim="x" title="Close" aria-label="Close">✕</button></div>`
       + `<div class="trk" data-ct="trk">${vis.map(([m, i]) => `<span class="tk${m.big ? " big" : ""}" style="left:${pc(m.ck)}"></span><button type="button" class="ml${m.big ? " big" : ""}" style="left:${pc(m.ck)}" data-sbxtrim="m${i}" title="Clip around this play${m.name ? " (" + esc(m.name) + ")" : ""}">${esc(m.lab)}</button>`).join("")}`
       + `<div class="sel" data-ct="sel" style="left:${pc(T.a)};width:calc(${pc(T.b)} - ${pc(T.a)})"></div><span class="now" title="Where the game was when you pressed 📼 Clip"></span>`
       + `<span class="hd" data-ct="a" tabindex="0" role="slider" aria-label="Clip start" style="left:${pc(T.a)}"></span><span class="hd" data-ct="b" tabindex="0" role="slider" aria-label="Clip end" style="left:${pc(T.b)}"></span></div>`
       + `<div class="lab"><span>${ago >= 60 ? Math.round(ago / 60) + " min ago" : ago + " s ago"}</span><span>${vis.length ? "drag the ends or slide the middle · tap a play" : "drag the ends or slide the middle"} · <button type="button" class="zm" data-sbxtrim="zoom">${T.wide ? "🔍 Closer" : "🔍 Last 3 min"}</button></span><span>now</span></div>`
       + `<div class="row" style="margin-top:8px"><span class="fine" style="margin:0">Length:</span>${[["q5", "5 s"], ["q8", "8 s"], ["q10", "10 s"], ["q15", "15 s"], ["q20", "20 s"]].map(([v, l]) => `<button type="button" class="chip${T.pick === v ? " on" : ""}" data-sbxtrim="${v}">${esc(l)}</button>`).join("")}${[["q30", "30 s"], ["q60", "1 min"], ["q120", "2 min"]].map(([v, l]) => `<button type="button" class="chip lng${T.pick === v ? " on" : ""}" data-sbxtrim="${v}">✍ ${esc(l)}</button>`).join("")}${big ? `<button type="button" class="chip${T.pick === "big" ? " on" : ""}" data-sbxtrim="big">${esc("just the " + big.lab.replace(/^💥 /, ""))}</button>` : ""}</div>`
-      + `<div class="row tags" style="margin-top:8px"><span class="fine" style="margin:0">Tag it:</span>${CT_KINDS.map(([v, l], i) => `<button type="button" class="chip${T.kind === v ? " on" : ""}" style="animation-delay:${i * 60}ms" data-sbxkind="${v}">${l}</button>`).join("")}</div>`
-      + `<textarea id="sbx-ctrim-note" maxlength="200" placeholder="What happened? Needed for clips over 20 s. e.g. 'Pinch hitter ties it with 2 outs, third night in a row'">${esc(T.note)}</textarea>`
-      + `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${ctLong(T) ? "✍ Thanks! Clips can run up to 2 min." : "✍ Say what happened to clip more than 20 s."}</span><span class="sp"></span>${CT_VID ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install), then sends the video in">${CL.rec ? "■ Stop video" : "🎥 Make a video"}</button>` : ""}<button type="button" class="go" data-sbxtrim="send"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>${CL.busy ? "📼 Sending…" : "📼 Send to SmallBall Tonight"}</button></div>`
+      + (B ? `<div class="row tags" style="margin-top:8px"><span class="fine" style="margin:0">🐞 Sim bug report: something the game got wrong (a ball through a glove, a wrong call, a runner in two places…)</span><span class="sp"></span><button type="button" class="chip" data-sbxtrim="bug" title="Clip a great play for SmallBall Tonight instead">📼 Highlight instead</button></div>`
+        : `<div class="row tags" style="margin-top:8px"><span class="fine" style="margin:0">Tag it:</span>${CT_KINDS.map(([v, l], i) => `<button type="button" class="chip${T.kind === v ? " on" : ""}" style="animation-delay:${i * 60}ms" data-sbxkind="${v}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="chip bugc" data-sbxtrim="bug" title="Saw something the game got wrong? Clip it for the Commish">🐞 Sim bug?</button></div>`)
+      + `<textarea id="sbx-ctrim-note" maxlength="200" placeholder="${B ? "What looked wrong? e.g. 'Ball went right through the shortstop's glove' or 'Runner scored from 1st on an infield single'" : "What happened? Needed for clips over 20 s. e.g. 'Pinch hitter ties it with 2 outs, third night in a row'"}">${esc(T.note)}</textarea>`
+      + (B ? `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${esc(ctHint(T))}</span><span class="sp"></span>${CT_VID && !T.bugVid ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install). The video saves to your computer.">${CL.rec ? "■ Stop video" : "🎥 Record the bug"}</button>` : ""}${T.bugVid ? `<button type="button" data-sbxtrim="bsave" title="Save the video again">⬇ Video (${(T.bugVid.size / 1048576).toFixed(1)} MB)</button>` : ""}<button type="button" class="go" data-sbxtrim="bcopy"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>📋 Copy report</button><a class="dc" href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener" data-sbxtrim="bdc">💬 Discord</a></div>`
+        : `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${ctLong(T) ? "✍ Thanks! Clips can run up to 2 min." : "✍ Say what happened to clip more than 20 s."}</span><span class="sp"></span>${CT_VID ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install), then sends the video in">${CL.rec ? "■ Stop video" : "🎥 Make a video"}</button>` : ""}<button type="button" class="go" data-sbxtrim="send"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>${CL.busy ? "📼 Sending…" : "📼 Send to SmallBall Tonight"}</button></div>`)
       + (CL.rec ? `<div class="fine" data-ct="rec" style="color:#facc15">${esc(ctRecMsg())}</div>` : "")
-      + `<div class="fine">${CT_VID ? "📼 Send marks the spot. 🎥 Make a video replays your stretch and records just the field, then sends it in to be checked. " : ""}Nothing on SmallBall changes. Screen-recorded it yourself? <a href="${esc(up)}" target="_blank" rel="noopener">🎥 Upload your video</a></div>`;
+      + (B ? `<div class="fine">${CT_VID ? "🎥 Record the bug replays your stretch and records just the field; the video saves to your computer. " : ""}📋 Copy report copies what you wrote plus a link that opens this game right at the bug. Post both in the <a href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener">Discord</a> so the Commish can see it. Nothing is sent anywhere by itself.</div>`
+        : `<div class="fine">${CT_VID ? "📼 Send marks the spot. 🎥 Make a video replays your stretch and records just the field, then sends it in to be checked. " : ""}Nothing on SmallBall changes. Screen-recorded it yourself? <a href="${esc(up)}" target="_blank" rel="noopener">🎥 Upload your video</a></div>`);
     d.classList.toggle("lng", ctLong(T));
+  }
+  function ctHint(T) {
+    if (T.bugVid) return `✅ Video saved (${T.bugVid.name}). Now 📋 copy the report and post both in the Discord.` + (T.bugVid.size > BUG_MB * 1048576 ? ` It's over ${BUG_MB} MB, Discord's limit: record a shorter stretch.` : "");
+    return bugNoteOk(T) ? (CT_VID ? "👍 Now 🎥 record it, or just 📋 copy the report." : "👍 Now 📋 copy the report and post it in the Discord.") : "✍ First say what looked wrong (a few words).";
   }
   function ctLongShow() {   // ✍ a note unlocks clips over 20 s: show the long lengths and the hint without rebuilding the card (keeps typing focus)
     const d = document.getElementById("sbx-ctrim"), T = CL.tr; if (!d || !T) return; const L = ctLong(T); d.classList.toggle("lng", L);
+    if (T.bug) { const h = d.querySelector('[data-ct="hint"]'); if (h) { h.textContent = ctHint(T); h.style.color = ""; } return; }
     const h = d.querySelector('[data-ct="hint"]'); if (h) { h.textContent = L ? "✍ Thanks! Clips can run up to 2 min." : "✍ Say what happened to clip more than 20 s."; h.style.color = ""; }
   }
   function ctLen(T) { return ctFmt(T.b - T.a) + " long"; }
@@ -10177,9 +10212,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     d.addEventListener("click", (e) => {
       const T = CL.tr; if (!T || T.busy) return;
       const k = !CL.rec && e.target.closest("[data-sbxkind]"); if (k) { e.preventDefault(); T.kind = T.kind === k.dataset.sbxkind ? "" : k.dataset.sbxkind; for (const c of d.querySelectorAll("[data-sbxkind]")) c.classList.toggle("on", c.dataset.sbxkind === T.kind); return; }
-      const b = e.target.closest("[data-sbxtrim]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const v = b.dataset.sbxtrim;
+      const b = e.target.closest("[data-sbxtrim]"); if (!b) return; if (b.dataset.sbxtrim === "bdc") return; e.preventDefault(); e.stopPropagation(); const v = b.dataset.sbxtrim;
       if (v === "x") return ctClose();
       if (v === "send") return clipSendTrim();
+      if (v === "bug") { if (CL.rec) return; bugDrop(T); T.bug = !T.bug; if (T.bug) { try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ done: 1 })); } catch (_) {} } return ctPaint(); }
+      if (v === "bcopy" || v === "rec" && T.bug && !CL.rec) { if (!bugNoteOk(T)) { const h = d.querySelector('[data-ct="hint"]'); if (h) { h.textContent = "✍ First say what looked wrong (a few words), so the Commish knows what to look for."; h.style.color = "#facc15"; } d.querySelector("#sbx-ctrim-note")?.focus(); return; } if (v === "bcopy") { bugCopy(T); return; } }
+      if (v === "bsave") return bugSave(T);
       if (v === "rec") { if (CL.rec) ctRecStop("Stopped. Nothing was sent."); else ctRec(); return; }
       if (CL.rec) return;
       if (v === "pv") { if (CL.pv) ctPvStop(); else ctPv(); return ctPaint(); }
@@ -10238,9 +10276,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const k = Math.min(1, 960 / (sw.width || 960)), W = Math.max(2, Math.round((sw.width || 960) * k / 2) * 2), FH = Math.max(2, Math.round((sw.height || 540) * k / 2) * 2), BAR = 34;
       const c = document.createElement("canvas"); c.width = W; c.height = FH + BAR; const x = c.getContext("2d");
       const g = T.g || {}, cap = (g.away_name && g.home_name ? `${g.away_name} at ${g.home_name}` : "SmallBall game #" + clipGid()) + "  ·  " + ((dd.querySelector("#inning") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 30);
-      const draw = () => { try { x.fillStyle = "#0f1b33"; x.fillRect(0, FH, W, BAR); x.drawImage(sw, 0, 0, W, FH); x.fillStyle = "#facc15"; x.font = "700 15px system-ui,sans-serif"; x.fillText("📼 SmallBall Tonight", 10, FH + 22); x.fillStyle = "#e5e7eb"; x.font = "600 14px system-ui,sans-serif"; x.fillText(cap, 190, FH + 22); } catch (_) {} };
+      const draw = () => { try { x.fillStyle = "#0f1b33"; x.fillRect(0, FH, W, BAR); x.drawImage(sw, 0, 0, W, FH); x.fillStyle = T.bug ? "#fb923c" : "#facc15"; x.font = "700 15px system-ui,sans-serif"; x.fillText(T.bug ? "🐞 Sim bug" : "📼 SmallBall Tonight", 10, FH + 22); x.fillStyle = "#e5e7eb"; x.font = "600 14px system-ui,sans-serif"; x.fillText(cap, 190, FH + 22); } catch (_) {} };
       draw(); R.draw = setInterval(draw, 33);
-      let mr; try { mr = R.mr = new MediaRecorder(c.captureStream(30), { mimeType: CT_VID, videoBitsPerSecond: 2500000 }); mr.start(1000); }
+      let mr; try { mr = R.mr = new MediaRecorder(c.captureStream(30), { mimeType: CT_VID, videoBitsPerSecond: T.bug ? 1200000 : 2500000 }); mr.start(1000); }
       catch (e) { return ctRecStop("This browser couldn't record the game (" + String((e && e.name) || e).slice(0, 40) + "). Screen-record it yourself and use 🎥 Upload your video."); }
       mr.ondataavailable = (e) => { if (e.data && e.data.size) R.chunks.push(e.data); };
       mr.onstop = () => { if (!R.quit) ctRecSend(R); };
@@ -10252,7 +10290,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   async function ctRecSend(R) {
     const T = CL.tr; if (!T || CL.rec !== R) return;
-    const type = CT_VID.split(";")[0], blob = new Blob(R.chunks, { type }); R.size = blob.size; R.st = "up"; ctPaint();
+    const type = CT_VID.split(";")[0], blob = new Blob(R.chunks, { type }); R.size = blob.size; R.st = "up";
+    if (T.bug) {   // 🐞 the video stays on this computer: save it, then the player posts it in the Discord
+      CL.rec = null; ctPvStop();
+      if (!blob.size) { ctPaint(); return toast({ ico: "🐞", title: "No video", text: "The recording came out empty. 📋 Copy report still works: its link opens the game at the bug.", hot: true, ms: 9000 }); }
+      bugDrop(T); T.bugVid = { url: URL.createObjectURL(blob), size: blob.size, name: `smallball-bug-${clipGid()}-${Math.round(T.a / CT_S)}s.${/mp4/.test(type) ? "mp4" : "webm"}` };
+      bugSave(T); ctPaint(); return;
+    }
+    ctPaint();
     try {
       if (!blob.size) throw new Error("The recording came out empty");
       if (blob.size > 50 * 1048576) throw new Error("It came out over 50 MB: pick a shorter stretch");
@@ -10284,7 +10329,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-sbxclip]"); if (!b || !clipOk()) return; e.preventDefault(); e.stopPropagation();
-    const v = b.dataset.sbxclip; if (v === "menu") { clipNudgeHide(); if (CL.open || CL.tr) ctClose(); else { CL.open = true; clipTrimOpen(); } } else if (v === "x") clipNudgeHide(); else { clipNudgeHide(); clipSend(Number(v) || 10, b.dataset.kind || ""); }
+    const v = b.dataset.sbxclip;
+    if (v === "bug") { clipNudgeHide(); if (CL.tr && CL.tr.bug) ctClose(); else if (CL.tr && !CL.tr.busy) { if (!CL.rec) { CL.tr.bug = true; ctPaint(); mountClip(); } } else if (!CL.tr) { CL.open = true; clipTrimOpen(true); } return; }
+    if (v === "menu") { clipNudgeHide(); if (CL.open || CL.tr) ctClose(); else { CL.open = true; clipTrimOpen(); } } else if (v === "x") clipNudgeHide(); else { clipNudgeHide(); clipSend(Number(v) || 10, b.dataset.kind || ""); }
   }, true);
   function mountClip() {
     let g = document.getElementById("sbx-clip-grp");
@@ -10295,7 +10342,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!g) { g = document.createElement("div"); g.id = "sbx-clip-grp"; g.className = "sc-grp"; }
     if (g.previousElementSibling !== after) after.after(g);
     const ok = Date.now() - CL.done < 5000;
-    const h = `<button type="button" data-sbxclip="menu" class="${CL.open ? "on" : ""}" aria-expanded="${CL.open}" title="📼 Mark a great play for SmallBall Tonight on SBSN: drag the handles to pick exactly where it starts and ends, and say what happened. The top clips air as the Viewers' pick. Nothing is recorded, only the spot in the game.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>`;
+    const h = `<button type="button" data-sbxclip="menu" class="${CL.open && !(CL.tr && CL.tr.bug) ? "on" : ""}" aria-expanded="${CL.open}" title="📼 Mark a great play for SmallBall Tonight on SBSN: drag the handles to pick exactly where it starts and ends, and say what happened. The top clips air as the Viewers' pick. Nothing is recorded, only the spot in the game.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>` + bugBtn();
     if (CL.tr && !document.getElementById("sbx-ctrim")) ctPaint(); else if (CL.tr && !clipOk()) ctClose();
     if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }   // the wings carry a copy
     if (ok) setTimeout(mountClip, 5100);
@@ -10304,8 +10351,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function clipWing() {
     try { if (!clipOk()) return ""; } catch (_) { return ""; }
     const ok = Date.now() - CL.done < 5000;
-    return `<div class="wsz wclip" title="📼 Clip a great play for SmallBall Tonight on SBSN">` + `<button type="button" data-sbxclip="menu" class="${ok || CL.open ? "on" : ""}" title="📼 Mark a great play for SmallBall Tonight: drag the handles to pick exactly what to keep, and say what happened. The top clips air as the Viewers' pick.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>` + "</div>";
+    return `<div class="wsz wclip" title="📼 Clip a great play for SmallBall Tonight on SBSN">` + `<button type="button" data-sbxclip="menu" class="${ok || (CL.open && !(CL.tr && CL.tr.bug)) ? "on" : ""}" title="📼 Mark a great play for SmallBall Tonight: drag the handles to pick exactly what to keep, and say what happened. The top clips air as the Viewers' pick.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>` + bugBtn() + "</div>";
   }
+  function bugBtn() { return `<button type="button" data-sbxclip="bug" class="${CL.tr && CL.tr.bug ? "on" : ""}" title="🐞 Saw the game do something wrong (a ball through a glove, a wrong call…)? Clip it, then post it in the Discord for the Commish">🐞 Bug</button>`; }
+  // 🐞 the nudge: a few days in a row, one small note while you watch, until you try it or close it
+  function bugNudge() {
+    if (!clipOk() || !on("clipnudge") || CL.tr) return;
+    let st = {}; try { st = JSON.parse(localStorage.getItem("sbx-bug-nudge") || "{}") || {}; } catch (_) {}
+    if (st.done || (st.n || 0) >= 3 || Date.now() - (st.at || 0) < 20 * 3600000) return;
+    try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ n: (st.n || 0) + 1, at: Date.now() })); } catch (_) {}
+    toast({ ico: "🐞", title: "See a sim bug? Clip it!", text: "If the game does something wrong (a ball through a glove, a wrong call, a runner in two places), tap 🐞 Bug under the field. It records the play and copies a report with a replay link to post in the Discord for the Commish.", ms: 15000 });
+  }
+  if (clipGid()) setTimeout(bugNudge, 45000);
   // 📼 "Clip that?" (Slip, Dec 10: "Anyway for it to trigger an alert when walk offs or late lead changes in their game?"
   // + grand slams, high scoring, then his picks: Big swings, Late drama, the Fun ones). Read from the play-by-play and the
   // score as the game plays (never ahead of the picture): a small card under the field with 30 s / 1 min buttons, gone
