@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.287.2";   // filled in by the build
+  const KIT_VERSION = "1.287.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3785,6 +3785,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.287.3", d: "Dec 19", k: "fix", items: [], mob: ["🚩 <b>Maxed men check paused:</b> the 🚩 heads-up and the walk to rest are switched off for now while we fine-tune it."] },
     { v: "1.287.2", d: "Dec 19", items: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."],
       mob: ["🔤 <b>Squad list skill names back to P, C, T, R, BS, BP, BC</b> in the table and phone cards."] },
     { v: "1.287.1", d: "Dec 19", items: ["🔙 <b>Squad list back to star levels:</b> the squad table and phone cards show SmallBall’s skill levels again. Tap a man for his 0–100 skills with + gained, − lost and net per skill, and pick 24 h / 3 / 7 / 14 days right in that window."],
@@ -5508,7 +5509,7 @@
   // 🧪 Dec 20 (Slip: "push this to the mobile lab to test out the theory"): Lab only for now (phone kit, ?sbx_lab=1, 🧪 menu
   // switch "mx"). The kit tells the trainer helper with <html data-sbx-mx="1">; without it nothing is said or moved.
   // Dec 20 (Slip: "Add to main mobile kit"): on for every phone and iPad kit; computers still only via the Lab (none yet).
-  const kitMxLab = () => { try { return MOBILE || TABLET || labOn("mx"); } catch (_) { return false; } };
+  const kitMxLab = () => false;   // paused Dec 19 (Slip): maxed-men check runs only in his private kit for now
   setInterval(() => { try { const r = document.documentElement, v = kitMxLab(); if (v && r.dataset.sbxMx !== "1") r.dataset.sbxMx = "1"; else if (!v && r.dataset.sbxMx) delete r.dataset.sbxMx; } catch (_) {} }, 1500);
   document.addEventListener("sbx-maxed", (ev) => { try {
     if (!isTrainer() || !kitMxAlert() || !kitMxLab()) return; const d = JSON.parse(ev.detail || "{}"); if (!d || !d.name) return;
