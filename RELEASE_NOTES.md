@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.19 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.20 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👑 **Quick-regain and reign-count points start with the Holiday Ladder** (HoldTheHill.gs 4.20): none for the rest of Season 1, and the ones already handed out in Season 1 were taken back.
 
 ## December 20, 2026 (Club Kit 1.286.1: 💯 maxed men moved to the phone Lab for testing)
 - 🧪 **Maxed men moved to the phone Lab for testing** (Club Kit 1.286.1, Slip: “push this to the mobile lab to test out the theory”): the 💯 heads-up and trip to rest from 1.286.0 now only run for phone Lab testers (open SmallBall once with ?sbx_lab=1), and the heads-up shows the numbers behind each call (his skill, reps since his best, where the kit calls it). Off for everyone else until it checks out.
