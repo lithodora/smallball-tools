@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.288.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.288.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.288.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.288.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.288.0: 🔢 decimal chips)
+- 🔢 **Decimal chips** (Club Kit 1.288.0, Slip’s ask): a seventh look in the ⭐ Star Style Trial, the star rating with its small decimal (★7.4) in a colored chip, all one width. It’s in the vote too.
 
 ## December 19, 2026 (Club Kit 1.287.3: maxed men check paused)
 - 🚩 **Maxed men check paused** (Club Kit 1.287.3, Slip: “Remove the maxed men check on all but my private kit for now”): off on phone and iPad (it was already off on computers). Slip's private kit keeps it.

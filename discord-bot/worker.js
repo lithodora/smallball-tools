@@ -1309,7 +1309,7 @@ const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useles
 // ⭐ Star Style Trial (Dec 19–24, 2026): Club Kit players try six star looks and vote for the kit's default.
 //   POST /starvote { do: 'try'|'vote', id, v }   one row per kit (random id the kit keeps); 'vote' = final vote (can change until the end)
 //   GET  /starvote                                 { n, t: final votes per style, tc: per color (🎨 Star colors, c in the POST), trying, ends }
-const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
+const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec', 'dcc'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
 async function starVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
