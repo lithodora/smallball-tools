@@ -54,7 +54,25 @@
     { k: "all_contY", name: "All Contact", S: { contY: 10 } }, { k: "all_pen", name: "All Pitch", S: { pen: 10 } },
     { k: "all_lane", name: "All Throw", S: { lane: 10 } }, { k: "all_gun", name: "All Catch", S: { gun: 10 } }, { k: "all_track", name: "All Run", S: { track: 10 } },
   ];
-  const presetOf = (k) => PRESETS.find((p) => p.k === k) || null;
+  // ⚙ Configurable presets (device-wide, every club): sbx-cb-presets = { v: 1, edit: { k: spread }, custom: [{ k, name, S }] }.
+  // A built-in keeps its id and name; "edit" changes its baseballs (Restore = drop the edit). Custom presets get ids that
+  // start with "u" (never a built-in's). Fix weak spots can't be edited: it's worked out from each man's skills.
+  // usePresets() sets the library the rest of this file reads; with no config it's the built-ins exactly as above.
+  let LIB = PRESETS;
+  const BUILT = new Set(PRESETS.map((p) => p.k));
+  function presetLib(cfg) {
+    const c = cfg && typeof cfg === "object" ? cfg : {}, ed = c.edit && typeof c.edit === "object" ? c.edit : {};
+    const out = PRESETS.map((p) => (p.each || !isSpread(ed[p.k]) || !tot(norm(ed[p.k])) ? p : Object.assign({}, p, { S: norm(ed[p.k]), edited: true })));
+    for (const u of Array.isArray(c.custom) ? c.custom : []) {
+      if (!u || typeof u.k !== "string" || !/^u[\w-]{1,30}$/.test(u.k) || BUILT.has(u.k) || out.some((x) => x.k === u.k) || !isSpread(u.S) || !tot(norm(u.S))) continue;
+      out.push({ k: u.k, name: String(u.name || "My preset").slice(0, 40), S: norm(u.S), custom: true });
+    }
+    return out;
+  }
+  function usePresets(cfg) { LIB = presetLib(cfg); return LIB; }
+  const presets = () => LIB.slice();
+  const presetOf = (k) => LIB.find((p) => p.k === k) || null;
+  const builtinOf = (k) => PRESETS.find((p) => p.k === k) || null;
   // Old day-plan kind names that aren't presets any more ("My own mix" = the editor itself).
   const KIND_ALIAS = { custom: null };
 
@@ -95,6 +113,56 @@
     if (everyone && plan.def) { plan.def = f(plan.def); for (const p of pids) if (men[p]) men[p] = f(men[p]); return plan; }
     for (const p of pids) men[p] = f(effective(plan, p) || zero());
     return plan;
+  }
+  // 👥 Apply to a group (a role, or any list of men): each man in pids gets the balls as his own spread. The team default
+  // is never touched, even when the group happens to be the whole roster (that's what Give everyone is for), and there's
+  // no role layer left behind: the men simply hold those balls, and the last thing you did to a man wins.
+  //   op = { kind: "spread", S } | { kind: "preset", k, skills } | { kind: "zero" }
+  function applyTo(plan0, pids, op) {
+    const plan = clone(plan0), men = plan.men || (plan.men = {});
+    const P = op.kind === "preset" ? presetOf(op.k) : null; if (op.kind === "preset" && !P) return plan;
+    for (const p of pids || []) men[String(p)] = P && P.each ? weak((op.skills || {})[p]) : op.kind === "zero" ? zero() : norm(P ? P.S : op.S);
+    return tidy(plan);
+  }
+  // What an apply would do, before you do it: how many men change, how many already hold exactly that, how many were
+  // Not set, how many had balls that get replaced (over), and of those how many were their own, not the team's.
+  // op is an applyTo op, { kind: "giveall", ... }, or { kind: "after", plan } (the plan as it would be).
+  function impact(plan, pids, op) {
+    const after = op.kind === "after" ? op.plan : op.kind === "giveall" ? giveAll(plan, pids, op.S, op.each, op.skills) : applyTo(plan, pids, op), o = { n: (pids || []).length, change: 0, same: 0, unset: 0, over: 0, own: 0 };
+    for (const p of pids || []) { const a = effective(plan, p), b = effective(after, p), keep = !!a && !!b && same(a, b); if (!a) o.unset++; if (keep) o.same++; else o.change++; if (a && !keep) { o.over++; if (hasOwn(plan, p)) o.own++; } }
+    return o;
+  }
+  // The plan's name as people see it: a blank sheet with nothing on it, an unnamed sheet you've dealt balls on
+  // ("Unsaved plan"), or the preset / saved plan's own name, with a mark when there are unsaved changes.
+  function label(o) {
+    const any = !!(o && o.plan && (o.plan.def || Object.keys(o.plan.men || {}).length));
+    if (!o || o.id === "_" || !o.id) return any ? "Unsaved plan" : "Blank sheet";
+    return String(o.name || "Plan") + (o.dirty ? " (unsaved changes)" : "");
+  }
+  // How a man's balls read in the trainer. mode: "compact" (Power 7, Skill 3) · "pct" (Bat Power 70%) · "tp" (Bat Power
+  // ≈ 35 TP, from tp). Shares are of the balls he has (relative weights), never of 10. Not set and 0 baseballs say so.
+  const ST_ORDER = ["power", "skill", "contY", "pen", "lane", "gun", "track"];
+  const SHORT = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pitching", lane: "Throwing", gun: "Catching", track: "Running" };
+  const LONG = { power: "Bat Power", skill: "Bat Skill", contY: "Bat Contact", pen: "Pitching", lane: "Throwing", gun: "Catching", track: "Running" };
+  function fmt(S, mode, tp) {
+    if (!S) return "Not set"; if (!tot(S)) return "0 baseballs";
+    const n = tot(S), on = ST_ORDER.filter((id) => S[id] > 0);
+    if (mode === "pct") return on.map((id) => LONG[id] + " " + Math.round((100 * S[id]) / n) + "%").join(", ");
+    if (mode === "tp") return on.map((id) => LONG[id] + " ≈ " + Math.round((Math.max(0, +tp || 0) * S[id]) / n) + " TP").join(", ");
+    return on.map((id) => SHORT[id] + " " + S[id]).join(", ");
+  }
+  // ⚾ The built-in Pitcher role, from the kit's pitcher tags (sbx-ptag: 1 = tagged, 0 = untagged by hand) and the old
+  // naming habit ("(P)" or "**" in his name): a hand tag always wins over the name.
+  const nameSaysP = (n) => /\(P\)|\*\*/.test(String(n || ""));
+  const isPitcher = (tag, name) => tag === 1 || (tag !== 0 && nameSaysP(name));
+  // Custom roles, as stored: [{ id, name, men: [pid] }], ids kept, names trimmed, men unique strings.
+  function normRoles(list) {
+    const out = [], seen = new Set();
+    for (const r of Array.isArray(list) ? list : []) {
+      if (!r || typeof r.id !== "string" || !r.id || r.id === "pitcher" || seen.has(r.id)) continue; seen.add(r.id);
+      out.push(Object.assign({}, r, { id: r.id, name: String(r.name || "Role").trim().slice(0, 30) || "Role", men: [...new Set((Array.isArray(r.men) ? r.men : []).map(String))] }));
+    }
+    return out;
   }
   // What the picked men hold right now: one spread, or "mixed" with the low and high for each skill.
   function mix(plan, pids) {
@@ -171,7 +239,7 @@
     }
     return { plans, week, notes };
   }
-  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, isPreset, presetPlan, mix, status, resolve, today, targets, shares, verify, migrate };
+  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presets, presetLib, usePresets, presetOf, builtinOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, applyTo, impact, label, fmt, nameSaysP, isPitcher, normRoles, isPreset, presetPlan, mix, status, resolve, today, targets, shares, verify, migrate };
   root.SBXCB = Object.freeze(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

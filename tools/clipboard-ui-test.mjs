@@ -89,8 +89,11 @@ const balls = (sid) => p.evaluate((sid) => document.getElementById("sbx-cb").sha
 const pre = async (k) => { await p.selectOption(S$("[data-cbpreset]"), k); await p.waitForTimeout(150); };
 const draft = async (id = "_") => (await cb()).drafts[id];
 let C = await cb();
+// Phase 2: the scouting report and career line live on Player Record now (the Training Plan keeps the balls)
+await p.click(S$('[data-cbsheet="rec"]')); await p.waitForTimeout(150);
 { const nums = await p.evaluate(() => [...document.getElementById("sbx-cb").shadowRoot.querySelectorAll(".atc-sk em.atc-num")].map((e) => [e.textContent, getComputedStyle(e).getPropertyValue("--c").trim(), getComputedStyle(e).backgroundColor]));
   ok(nums.length === 7 && nums[0][0] === "80" && nums[0][1] === "#ec4899" && nums[1][0] === "40" && nums[1][1] === "#16a34a" && nums.every((n) => n[2] !== "rgba(0, 0, 0, 0)"), "the scouting report shows each skill's number in a star-coloured chip (" + nums.map((n) => n[0]).join(" ") + ")"); }
+await p.click(S$('[data-cbsheet="plan"]')); await p.waitForTimeout(150);
 ok(C && C.plans.length === 3 && C.plans.some((x) => x.name === "Hit Monday" && x.def && x.def.power === 3) && C.plans.some((x) => x.name === "Old DT table"), "the old day plans and the DT table save came over (everyone → team default)");
 ok(C.week[1] === "p1", "the old week came over");
 ok(/Not set/.test(await txt()) && /Brought over 3 plans/.test(await txt()), "the import note names the Not set men");
@@ -100,7 +103,7 @@ ok((await p.locator(S$("[role=tab]")).count()) === 4, "four sheets, as small tab
 const look = await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot, st = r.querySelector(".atc-stn"), cs = getComputedStyle(st), h = getComputedStyle(r.querySelector("h2")), pm = getComputedStyle(r.querySelector(".atc-plus")), sm = getComputedStyle(st.querySelector("small"));
   return { bg: cs.backgroundColor, rad: cs.borderRadius, pad: cs.paddingLeft, col: cs.color, it: cs.fontStyle, fs: cs.fontSize, h2: h.color, plus: pm.backgroundColor, prad: pm.borderRadius, smc: sm.color, smbg: sm.backgroundColor, host: !!document.querySelector("#sbx-cb .atc-stn") }; });
 ok(look.bg === "rgba(0, 0, 0, 0)" && look.rad === "0px" && look.pad === "0px" && look.col === "rgb(27, 36, 20)" && look.it === "italic" && look.fs === "18px", "station names: no inherited pill, ink colour, italic 18px (page .nm / span rules can't reach them) " + JSON.stringify(look));
-ok(look.h2 === "rgb(29, 79, 191)" && look.plus === "rgb(29, 79, 191)" && look.prad === "50%" && look.smc === "rgb(107, 122, 98)" && look.smbg === "rgba(0, 0, 0, 0)", "headings blue, + buttons round blue, skill subtitles muted: the page's rules don't leak in");
+ok(look.h2 === "rgb(29, 79, 191)" && look.plus === "rgb(29, 79, 191)" && look.prad === "50%" && look.smc === "rgb(100, 115, 89)" && look.smbg === "rgba(0, 0, 0, 0)", "headings blue, + buttons round blue, skill subtitles muted (a touch darker since Phase 2, 4.5:1 on the paper): the page's rules don't leak in");
 ok(!look.host, "the ClipBoard's own elements aren't reachable by page selectors (Shadow DOM)");
 // Opens on today's working configuration: today has nothing scheduled (only Monday is) → a blank sheet
 const dow = new Date().getDay();
@@ -108,8 +111,11 @@ if (dow !== 1) ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "_" &&
 else await p.selectOption(S$("[data-cbplan]"), "_");
 // the sheet: native heading, scouting report, stats, schedule, bag, stations, notes
 ok((await who()).includes("1 Sam Vimes") && /P · bats righty · TP 90% · 1 of 4/i.test(await txt()), "his heading: full name (leading number kept), position, bats, TP, 1 of 4");
-ok(/Scouting report/i.test(await txt()) && (await p.locator(S$(".atc-sk > div")).count()) === 8, "scouting report: seven skills and mood");
-ok(/Career/.test(await txt()) && /\.316/.test(await txt()), "career line at the plate");
+await p.click(S$('[data-cbsheet="rec"]')); await p.waitForTimeout(150);
+ok(/Scouting report/i.test(await txt()) && (await p.locator(S$(".atc-sk > div")).count()) === 8, "Player Record: scouting report, seven skills and mood");
+ok(/Career/.test(await txt()) && /\.316/.test(await txt()), "Player Record: career line at the plate");
+await p.click(S$('[data-cbsheet="plan"]')); await p.waitForTimeout(150);
+ok(!/Scouting report/i.test(await txt()) && !/Career/.test(await txt()), "the Training Plan no longer carries the scouting report or career line");
 ok((await p.locator(S$(".atc-ball")).count()) === 7 && /Power cage[\s\S]*Skill cage[\s\S]*Contact cage[\s\S]*Bullpen[\s\S]*Throwing lane[\s\S]*Catching gun[\s\S]*Track/.test(await txt()), "the seven stations in DT's order");
 ok(/keep pitching/.test(await p.locator(S$("[data-cbnote]")).inputValue()), "M: his notes are on his sheet");
 // A: Hitting on the first man, then Give everyone these balls
@@ -145,10 +151,12 @@ D = await draft(); ok(D.men["14"] && SBXtot(D.men["14"]) === 0 && /10 to deal/.t
 // a man dealt back to exactly the team's balls simply follows the team again
 await pre("hit"); D = await draft(); ok(!D.men["14"], "dealing a man the team's exact balls drops his own");
 // F: presets and Fix weak spots
-ok((await p.locator(S$("[data-cbpreset] option")).count()) === 14, "F: every preset is there (13 + the label)");
+ok((await p.locator(S$("[data-cbpreset] option")).count()) === 15, "F: every preset is there (13 + the label + ⚙ Edit presets…)");
 await pre("weak");
 ok(/Give everyone their weak spots/.test(await txt()), "F: after Fix weak spots the button says it's worked out per man");
 await p.click(S$('[data-cb="giveall"]')); await p.waitForTimeout(150);
+ok(/men's balls get replaced/.test(await txt()), "Give everyone asks first when men who have balls would lose them, with the counts");
+await p.click(S$('[data-cb="askyes"]')); await p.waitForTimeout(150);
 D = await draft(); ok(!D.def && Object.keys(D.men).length === 4 && D.men["11"].pen === 0 && D.men["13"].power === 4, "F: Fix weak spots given to everyone is worked out for each man from his own skills");
 await p.click(S$('[data-cb="start"]')); await p.waitForTimeout(150);
 ok(/Start over with a blank sheet\?/.test(await txt()) && !!(await draft()), "Start over with unsaved changes asks once first");
@@ -157,7 +165,7 @@ ok(!(await draft()) && /Not set/.test(await txt()), "Start over clears the whole
 // G: whole-team overview
 await p.click(S$('[data-cb="menu"]')); await p.click(S$('.atc-menu [data-cbman="11"]')); await p.waitForTimeout(100);
 await pre("hit"); await p.click(S$('[data-cb="giveall"]')); await pre("pitch"); await p.waitForTimeout(100);
-await p.click(S$(".atc-over > summary")); await p.waitForTimeout(150);
+ok(await p.evaluate(() => document.getElementById("sbx-cb").shadowRoot.querySelector(".atc-over").open), "G: Whole team is open to start");
 const ov = await p.evaluate(() => [...document.getElementById("sbx-cb").shadowRoot.querySelectorAll(".atc-ov tr[data-cbman]")].map((r) => r.innerText.replace(/\s+/g, " ")));
 ok(ov.length === 4 && /Carrot.* 3 3 3 · · · 1/.test(ov[3]), "G: the overview shows each man's balls as BP BS BC P T C R " + JSON.stringify(ov));
 ok((await p.locator(S$(".atc-ov td.atc-dif")).count()) > 0, "G: a man whose balls differ from the team's is marked");
@@ -299,7 +307,7 @@ await p2.goto("https://play.smallball.com/training?team=77");
 await p2.evaluate((req) => sessionStorage.setItem("sbx-cb-xfer", JSON.stringify({ id: "x1", team: "77", at: Date.now(), planId: "p2", name: "Arms", dirty: false, req, auto: true })), want.men ? { 11: { pen: 6, lane: 2, gun: 1, track: 1 }, 13: { track: 6, gun: 2, lane: 2 } } : {});
 await p2.goto("https://play.smallball.com/training?team=77&dt=1&stuck=13"); await p2.waitForTimeout(6000);
 const f = await p2.evaluate(() => ({ box: (document.getElementById("sbx-cbdt") || {}).innerText || "", auto: window.__sbDt.auto }));
-ok(/didn't fully load/.test(f.box) && /Nobby Nobbs/.test(f.box) && !f.auto, "a man DT won't take: the box names him and AutoTrain isn't pressed");
+ok(/not every man's balls read back the same/.test(f.box) && /Nobby Nobbs/.test(f.box) && !f.auto, "a man DT won't take: the box names him and AutoTrain isn't pressed");
 ok(/Try again/.test(f.box), "the failure box offers Try again");
 // stale hand-off and other club: nothing loaded
 for (const [q, x, re, label] of [["", { at: Date.now() - 11 * 60e3, team: "77" }, /more than 10 minutes/, "a hand-off over 10 minutes old loads nothing and says so"], ["&dtteam=88", { at: Date.now(), team: "77" }, /was for/, "a hand-off for another club loads nothing and says so"]]) {
@@ -325,7 +333,8 @@ ok(!!(await p3.evaluate(() => sessionStorage.getItem("sbx-cb-xfer"))), "…and t
   await p3.waitForTimeout(4500);
   const N = await p3.evaluate(() => { const el = document.getElementById("sbx-atnotes"); if (!el) return null; const m = el.querySelector('[data-pn="13"]'); return { head: el.querySelector(".nt-plan").textContent, club: el.querySelector("[data-club-note]").value, note: m && m.value, line: m && m.closest(".nt-m").textContent, open: !!el.querySelector("[data-cbopen]") }; });
   ok(N && N.note === "Works on his jump" && N.club === "Club note from the ClipBoard", "Training notes beside the trainer show the ClipBoard's notes (his and the club's)");
-  ok(N && /Arms/.test(N.head) && /Running 6/.test(N.line), "…with today's ClipBoard plan on top and his balls under his name (" + (N && N.line) + ")");
+  // Phase 2: the notes follow the ClipBoard's working plan (one resolver); the hand-off here carried balls that differ from it
+  ok(N && /changed since you took it to the field/.test(N.head) && /⚾/.test(N.line), "…with today's ClipBoard plan on top (and a word that it changed since it went to the field) and his balls under his name (" + (N && N.head + " / " + N.line) + ")");
   await p3.addStyleTag({ content: "#sbx-tb,#sbx-dock,.sbx-tbs{display:none!important}" });   // the stand-in page's canvas sits at the far left, under the notes
   // a trainer shortcut on the page that eats keys must not stop typing in the notes
   await p3.evaluate(() => document.addEventListener("keydown", (e) => { if (e.key.length === 1) e.preventDefault(); }));
@@ -337,7 +346,7 @@ ok(!!(await p3.evaluate(() => sessionStorage.getItem("sbx-cb-xfer"))), "…and t
   await p3.evaluate((d) => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); const C = a[77]; C.week[d] = C.plans[0] && C.plans[0].id; C.pick = { id: "_", day: new Date().toLocaleDateString("en-CA"), at: Date.now() }; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); document.activeElement && document.activeElement.blur(); }, dow);
   await p3.waitForTimeout(4500);
   const blank = await p3.evaluate(() => { const el = document.getElementById("sbx-atnotes"); return el.querySelector(".nt-plan").textContent + " | " + el.querySelector('[data-pn="13"]').closest(".nt-m").textContent; });
-  ok(/Blank sheet/.test(blank) && /Not set/.test(blank), "after Start over the notes show the blank sheet, not the scheduled plan (" + blank + ")");
+  ok(/No training plan today/.test(blank) && !/Not set|⚾/.test(blank), "after Start over the notes say No training plan today, not the scheduled plan (" + blank + ")");
   await p3.locator('#sbx-atnotes [data-cbman="13"]').click(); await p3.waitForTimeout(700);
   const rec = await p3.evaluate(() => { const sr = document.getElementById("sbx-cb") && document.getElementById("sbx-cb").shadowRoot; const t = sr && sr.querySelector("[data-cbnote]"); return t ? t.value : null; });
   ok(rec === "Works on his jump and reads", "tapping his name opens his Player Record on the ClipBoard, same note");
