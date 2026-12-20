@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.284.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.284.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.284.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.284.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.284.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.284.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 🏳️ **CFB Playoff: start your games or forfeit** (SmallBallTournament.gs 4.30, Slip: “reverse the BYU Indiana game. BYU should win since they started their games”): a club that starts both its games beats a club that doesn't, whatever the runs say. BYU–Indiana is now a BYU win, and BYU plays Georgia in the Peach Bowl. The bracket page marks it as a forfeit.
+
+## December 19, 2026 (Club Kit 1.284.2: Training log Skill board back to before)
+- 📜 **Training log Skill board back to its earlier look** (Club Kit 1.284.2, Slip: “Yeah go with before”): 24-hour change per skill, whole Starters avg; range buttons, Club row and Team avg row removed there (the squad list keeps its own switch).
 
 ## December 19, 2026 (Club Kit 1.284.1: one net number on the Training log Skill board)
 - 📜 **One net number on the Training log Skill board** (Club Kit 1.284.1, a player via Slip: “one net number not gains and losses separately”): man cells and the 📈📉 Club net row show only the net change over the picked range; hover shows gained and lost.
