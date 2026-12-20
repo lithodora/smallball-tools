@@ -139,6 +139,8 @@ export default {
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
+    if (url.pathname === '/starvote') return starVoteRoute(req, env);
+    if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
@@ -1304,6 +1306,36 @@ async function ownersGoalsRoute(req, env) {
 // Optional: set Worker variable HILLFB_CHANNEL (a channel ID) and each new answer also posts there.
 const HFB_PICKS = ['season', 'plays', 'like', 'dislike', 'fav', 'okitems', 'useless', 'newitems', 'newyes', 'newmaybe', 'newno'];
 const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'newi_note', 'new_idea', 'other', 'name', 'club'];
+// ⭐ Star Style Trial (Dec 19–24, 2026): Club Kit players try six star looks and vote for the kit's default.
+//   POST /starvote { do: 'try'|'vote', id, v }   one row per kit (random id the kit keeps); 'vote' = final vote (can change until the end)
+//   GET  /starvote                                 { n, t: final votes per style, tc: per color (🎨 Star colors, c in the POST), trying, ends }
+const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
+async function starVoteRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async () => { try { return JSON.parse((await kv.get('starvote')) || '{}'); } catch (e) { return {}; } };
+  if (req.method === 'GET') {
+    const all = await read(), t = {}, tc = {}, trying = {}; let n = 0;
+    STARVOTE_STYLES.forEach((k) => { t[k] = 0; trying[k] = 0; }); STARVOTE_COLORS.forEach((k) => { tc[k] = 0; });
+    Object.values(all).forEach((r) => { if (r.f) { t[r.f] = (t[r.f] || 0) + 1; n++; if (r.fc) tc[r.fc] = (tc[r.fc] || 0) + 1; } else if (r.v) trying[r.v] = (trying[r.v] || 0) + 1; });
+    return out({ n, t, tc, trying, kits: Object.keys(all).length, ends: STARVOTE_END }, 200, { 'cache-control': 'public, max-age=30' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  if (Date.now() > STARVOTE_END) return out({ error: 'The Star Style Trial is over. Thanks for voting!' }, 410);
+  const o = await req.json().catch(() => ({}));
+  const id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40), v = String(o.v || '');
+  if (!id || !STARVOTE_STYLES.includes(v) || (o.do !== 'try' && o.do !== 'vote')) return out({ error: 'Bad vote.' }, 400);
+  if (!(await clanLimit(env, req, 'starvote', 60))) return out({ error: 'That\'s a lot of clicking for one hour. Try again later.' }, 429);
+  const all = await read(), row = all[id] || {};
+  const c = STARVOTE_COLORS.includes(String(o.c || '')) ? String(o.c) : '';
+  row.v = v; if (c) row.c = c; row.at = Date.now(); if (o.do === 'vote') { row.f = v; if (c) row.fc = c; }
+  all[id] = row;
+  const keys = Object.keys(all); if (keys.length > 5000) keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 5000).forEach((k) => delete all[k]);
+  await kv.put('starvote', JSON.stringify(all));
+  return out({ ok: true, v: row.v, f: row.f || null, fc: row.fc || null });
+}
 async function hillFbRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1350,6 +1382,40 @@ async function hillFbRoute(req, env, ctx) {
 //   POST /realstats/miss { key, do: 'all' }           every entry (admin key = SHARED_SECRET)
 //   POST /realstats/miss { key, do: 'done', q, fix? } mark one taught (kept, greyed, with what was done)
 //   POST /realstats/miss { key, do: 'drop', q }       remove one
+// 🌙 Grown-Up Time flagged list (Slip, Dec 19): a Club Kit that turns on the hidden Grown-Up Time on the game player (hyper
+// speed, inning by inning, instant spoilers) lands here, so the Bookie can keep an eye on Dinger bets. Kit POST {do:'on'|'off',
+// dev, nick, clubs, ver}; admin POST {do:'all'|'drop', key, dev}. KV 'grownup' = [{dev, nick, clubs, on, first, last, ons, offs}].
+// Turning it off keeps the row (marked off): once flagged, Slip decides.
+async function grownRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const o = await req.json().catch(() => ({}));
+  const read = async () => { try { return JSON.parse((await kv.get('grownup')) || '[]'); } catch (e) { return []; } };
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const dev = clean(o.dev, 40).replace(/[^a-z0-9]/gi, '');
+  if (o.do === 'all' || o.do === 'drop') {
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'grownadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const all = await read();
+    if (o.do === 'all') return out({ ok: true, all });
+    const i = all.findIndex((r) => r.dev === dev); if (i < 0) return out({ error: 'Not found.' }, 404);
+    all.splice(i, 1); await kv.put('grownup', JSON.stringify(all)); return out({ ok: true });
+  }
+  if (o.do !== 'on' && o.do !== 'off') return out({ error: 'Unknown action.' }, 400);
+  if (dev.length < 6) return out({ error: 'No device id.' }, 400);
+  if (!(await clanLimit(env, req, 'grownup', 30))) return out({ error: 'Too many in one hour.' }, 429);
+  const all = await read(), now = Date.now(), nick = clean(o.nick, 40);
+  const clubs = (Array.isArray(o.clubs) ? o.clubs : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 40);
+  let r = all.find((x) => x.dev === dev);
+  if (!r) { if (o.do === 'off') return out({ ok: true }); r = { dev, first: now, ons: 0, offs: 0 }; all.push(r); }
+  if (nick) r.nick = nick; if (clubs.length) r.clubs = clubs; if (o.ver) r.ver = clean(o.ver, 20);
+  r.on = o.do === 'on'; r.last = now; if (r.on) r.ons++; else r.offs++;
+  all.sort((a, b) => a.last - b.last);
+  await kv.put('grownup', JSON.stringify(all.slice(-1000)));
+  return out({ ok: true });
+}
 async function rsMissRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
@@ -1540,12 +1606,29 @@ async function skyRoute(req, env, url) {
 // else comes back E_RECIPIENT_NOT_ALLOWED and the script sends that one through Google instead.
 // GET /mail?key=<SHARED_SECRET> → { ready, from }.  POST { secret, to, subject, html?, text?, name?, replyTo?, inReplyTo?,
 // references?, unsub? } → { ok: true, id } or { ok: false, code, why }.
+// 📊 Email counter (Slip, Dec 19: "can we check how many emails we've sent so far?" … "start rationing emails"): every email the
+// bot sends adds 1 to this month's tally (UTC calendar month, like Cloudflare's bill), split by sender name (Round-Up, On Deck,
+// Challenged, Hold the Hill…) and by day. KV 'mailn:YYYY-MM' = { n, k: { name: count }, d: { 'DD': count } }. Read-then-write, so two
+// sends in the same instant can count as one: close enough for a budget. GET /mail?key= returns it as `count`.
+const mailMonth = () => new Date().toISOString().slice(0, 7);
+async function mailCountGet(env, month) {
+  try { const o = JSON.parse((await clanKV(env).get('mailn:' + (month || mailMonth()))) || 'null'); return Object.assign({ month: month || mailMonth(), n: 0, k: {}, d: {} }, o || {}); }
+  catch (e) { return { month: month || mailMonth(), n: 0, k: {}, d: {} }; }
+}
+async function mailCountAdd(env, name) {
+  try {
+    const m = mailMonth(), o = await mailCountGet(env, m), k = String(name || 'SmallBall.club').slice(0, 60), d = new Date().toISOString().slice(8, 10);
+    o.n = (o.n || 0) + 1; o.k[k] = (o.k[k] || 0) + 1; o.d[d] = (o.d[d] || 0) + 1;
+    await clanKV(env).put('mailn:' + m, JSON.stringify(o), { expirationTtl: 400 * 86400 });
+    return o.n;
+  } catch (e) { return 0; }
+}
 async function mailRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   const from = String(env.MAIL_FROM || 'alerts@smallball.club').trim();
   if (req.method === 'GET') {
     if (!env.SHARED_SECRET || new URL(req.url).searchParams.get('key') !== env.SHARED_SECRET) return out({ ok: false, why: 'not allowed' }, 403);
-    return out({ ready: !!(env.EMAIL && env.EMAIL.send), from });
+    return out({ ready: !!(env.EMAIL && env.EMAIL.send), from, count: await mailCountGet(env) });   // 📊 this month's sends (Dec 19)
   }
   if (req.method !== 'POST') return out({ ok: false, why: 'POST only' }, 405);
   const o = await req.json().catch(() => ({}));
@@ -1567,7 +1650,8 @@ async function mailRoute(req, env) {
   if (Object.keys(H).length) msg.headers = H;
   try {
     const r = await env.EMAIL.send(msg);
-    return out({ ok: true, id: (r && r.messageId) || '' });
+    const n = await mailCountAdd(env, msg.from.name);
+    return out({ ok: true, id: (r && r.messageId) || '', month: n });
   } catch (e) {
     return out({ ok: false, code: String((e && e.code) || 'ERROR'), why: String((e && e.message) || e).slice(0, 300) }, 502);
   }

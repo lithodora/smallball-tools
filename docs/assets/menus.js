@@ -11,14 +11,14 @@
   // My SmallBall lives on play.smallball.com (the Club Kit), never in this header. `cols: true` = one column per group
   // on computers (one list on phones).
   // [address, label, class, icon] ('dot' = the red live dot on Watch), as in Slip's mockup (Dec 18)
-  var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰']];
+  var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
     'play/': ['hill/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
-    'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'support/', 'privacy/']
+    'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'privacy/']
   };
   var MENUS = {
     // Slip's mockup (Dec 18): three short columns (Leagues | Tournaments | Hill extras + Just for fun) and a How to play
@@ -31,6 +31,7 @@
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/', 'hub'],
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/', 'hub'],
+        ['📜', 'Matchup HQ', 'The all-time story between two teams', 'league/matchup/', 'hub'],
         ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/', 'hub'],
         ['🌐', 'More leagues around SmallBall', 'Run by other groups', 'featured/?k=league'],
         ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
@@ -58,6 +59,7 @@
         ['➕', [['Submit a league or tournament', 'featured/submit/']]]] },
     'live/': { label: 'Watch', groups: [
       ['SBSN', [
+        ['📺', 'Community Channel', 'Watch one game together with every kit user, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
@@ -83,6 +85,7 @@
         ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
         ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]],
       ['Talk', [
+        ['📺', 'Community Watch-a-Long', 'Watch a game together with everyone, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
         ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
         ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
@@ -98,10 +101,10 @@
         ['🏟️', 'Skin gallery', 'Ballparks made by players', 'skins/'],
         ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
         ['📧', 'Email and phone alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
+        ['🏋️', 'Pocket Trainer', 'Your clubs by TP, one tap to train each · Home Screen app', 'pocket/'],
         ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html']]],
       ['Help', [
-        ['📚', 'All guides', 'Start here', 'guides/'],
-        ['🐭', 'Support SmallBall.Club', 'Keep the SmallMice running', 'support/']]]] }
+        ['📚', 'All guides', 'Start here', 'guides/']]]] }
   };
 
   // Drop-down styles. Pages with their own menu get them under ".menu "; the site bar's shadow box gets them bare.
@@ -110,6 +113,7 @@
       p + '.ddb{font:inherit;color:#aab5cd;background:none;border:0;padding:9px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1;white-space:nowrap}' +
       p + '.ddb:hover,' + p + '.dd.open .ddb{color:#f4ebd9;background:#15264a}' +
       p + '.ddb.kit{color:#fff;background:#c8102e}' + p + '.ddb.kit:hover{background:#e01636}' +
+      p + 'a.sup{color:#1a1206!important;background:#f2b705!important;font-weight:700}' + p + 'a.sup:hover,' + p + 'a.sup.on{background:#ffd23a!important}' +
       p + '.ddb.on,' + p + '.ddb[aria-current]{color:#0e1b33;background:#f4ebd9}' +
       p + '.ddb:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
       p + '.car{font-size:.75em;opacity:.8}' +

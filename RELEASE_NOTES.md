@@ -2,19 +2,274 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.247.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.247.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.247.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.247.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.284.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.284.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.284.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.16 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.19 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- 📋 **ClipBoard roles, presets, looks and help** (Club Kit 1.285.0, Lithodora, Issue #1112): **Apply to** on the Training Plan sheet sends a preset, Give … these balls or Clear to one man, everyone, or a role. **Pitchers** is built in (the same list as the P chips on names) and you can make your own roles like Bullpen or Infield; a man can be in several. The ClipBoard asks before it overwrites men who already have balls, and a role never changes the team's own balls. **⚙ Edit presets…** changes any training preset (Restore puts a built-in back) or makes your own; saved plans never change when a preset does. The **Standard Trainer** Trainer Board now shows the picked man's balls for today (Compact, Baseballs, Percentage or Estimated TP). **Six looks** (SmallBall, Clean ClipBoard, Modern Light, Modern Dark, Baseball Scorecard, Club Kit Classic), each with its own frame, type and controls, picked in ⚙ Club Kit settings → 📋 ClipBoard (with Use my Site colors, the ST guide format and the Training log location); only fonts your device already has. A **?** manager's handbook inside the ClipBoard: the contents, then one chapter at a time with Previous, Contents and Next. Also: AutoTrain is set per club; the sheet says Blank sheet / Unsaved plan / the plan's name; changes left from an earlier day are offered back instead of reappearing or vanishing (a blank sheet no longer sticks to later days); ⚙ Backup now includes the training log, roles and presets (restoring an old backup keeps newer training history); Training Results says "estimated", shows a dash where there's no data and how far back snapshots go; the scouting report and career line moved to the Player Record.
+- 🏳️ **CFB Playoff: start your games or forfeit** (SmallBallTournament.gs 4.30, Slip: “reverse the BYU Indiana game. BYU should win since they started their games”): a club that starts both its games beats a club that doesn't, whatever the runs say. BYU–Indiana is now a BYU win, and BYU plays Georgia in the Peach Bowl. The bracket page marks it as a forfeit.
+
+## December 19, 2026 (Club Kit 1.284.2: Training log Skill board back to before)
+- 📜 **Training log Skill board back to its earlier look** (Club Kit 1.284.2, Slip: “Yeah go with before”): 24-hour change per skill, whole Starters avg; range buttons, Club row and Team avg row removed there (the squad list keeps its own switch).
+
+## December 19, 2026 (Club Kit 1.284.1: one net number on the Training log Skill board)
+- 📜 **One net number on the Training log Skill board** (Club Kit 1.284.1, a player via Slip: “one net number not gains and losses separately”): man cells and the 📈📉 Club net row show only the net change over the picked range; hover shows gained and lost.
+
+## December 19, 2026 (Club Kit 1.284.0: 🔔 TP alerts start off)
+- 🔔 **TP alerts start off** (Club Kit 1.284.0, SmallBallTournament.gs 4.29, Slip: “Default to off for TP spending and filling alerts”): the trainer's TP spending alerts (25%, 10%, empty) and the 🔋 TP filling alerts from SB Alerts are now off until you turn them on. Spending alerts: ⚙ Settings → 🏋️ Trainer. Filling alerts: pick a level in ⚙ → 🔔 TP alerts or on SB Alerts. A filling level you already picked stays as it is.
+- 🎁 **Holiday Ladder twists are a surprise** (HoldTheHill.gs 4.19): each day's twist stays wrapped until that day, and only runs once the commish OKs it. The leaderboard's What's next tab shows wrapped gifts until each one opens.
+- ⏳ **Season 1's big finish on Hold the Hill** (HoldTheHill.gs 4.18): a countdown to the final buzzer in the Hill feed (24, 12, 6, 3 and 1 hours, then 30 and 10 minutes out) and a big ticking clock on the Live Hold the Hill Leaderboard for the last 48 hours. On a season's last day, **4 surprise Bells** ring with no warning, 45 minutes each, at random times: anyone on the climb can charge the Ace while one rings. The final buzzer post says the 🎄 Holiday Ladder opens next. The 🌱 Farm Hill keeps every club an owner has; only Hold the Hill goes to one club per owner.
+- 🧱 **Hold the Hill page and alerts update again** (HoldTheHill.gs 4.17): the Hill's board got too big for one Google Sheet cell, so from 6:50 AM MT Dec 19 the live leaderboard and the alerts stopped updating while Discord kept posting. The board is now saved in pieces. Also fixed: the bet list and 🎯 Prop of the Hour stopped when two choices had the same name.
+- 🔁 **The Hold the Hill page keeps updating** (HoldTheHill.gs 4.16): when GitHub turned the Hill's save away once, the live leaderboard page stopped updating for good (Discord kept posting). Now the Hill tries again every hour by itself, and GitHub's "busy" answers don't stop it at all.
+
+## December 19, 2026 (Club Kit 1.283.3: 📺 the channel lets you finish the game)
+- 📺 **The Community Channel lets you finish the game** (Club Kit 1.283.3, Slip: “Community channel is cutting off games for watchers before they finish”): the channel moved on at SmallBall's own end time for a game, but most watchers are a little behind that (the game opens a few seconds late, a tab in the background slows the player, a replay runs longer than guessed), so they lost the last outs. Now each watcher's channel keeps the game on until it shows FINAL on their screen (plus a few seconds), then goes to the next game, with “⏳ Finishing this game · up next …” under the game line. A game somebody picks on purpose (⏭ Next game, a Lockout League cut-in, On Air) still switches right away.
+- 📺 **SmallBall.club menus** (website only, Slip: “Community channel should show up under watch and community drop downs”): Watch now lists 📺 Community Channel and Community lists 📺 Community Watch-a-Long, both opening play.smallball.com/#/sbsn.
+
+## December 19, 2026 (Club Kit 1.283.2: ⏩ a steady 8×)
+- ⏩ **8× stays put** (Club Kit 1.283.2, Slip: “the 8x button was liking to move around”): tips now float above the speed buttons instead of pushing them over, the ⏩ Live button sits at the left end so it can't shift them either, and 8× is a little bigger to tap.
+
+## December 19, 2026 (Club Kit 1.283.1: full names in chat)
+- 👤 **Names with spaces show in full** (Club Kit 1.283.1, Slip: “A users name with a space in it got cut off. His name is the game”): Community Channel chat and 👀 who’s watching no longer cut handles like “The Game” to “The”; only a real first + last name is shortened.
+
+## December 19, 2026 (Club Kit 1.283.0: ⏩ watch faster on phones and iPads)
+- ⏩ **Watch faster on the go** (Club Kit 1.283.0, phone and iPad editions, Slip: “most folks with no time are on the go”): the game player's speed buttons get 3×, 5× and 8× on phones and iPads too, replays and live games alike. A live game stays LIVE and the speed stops at the live moment. Running low on time? Press 8× five times. Switch: ⚙ → 📺 Game player → ⏩ Watch faster.
+
+## December 19, 2026 (Club Kit 1.282.0: squad skills and stats windows)
+- 👤 **Skills and stats windows from the squad list** (Club Kit 1.282.0, Slip: “Clicking on players when in skill mode should open up detail window for their skills and then when in stats open stats window”): tap a man (row on computers, card on phones) for his skills window in Skills/All or his stats window in Stats, with club rank, club average/best and a button to SmallBall’s own player view. Skills window is for your own clubs; other clubs keep SmallBall’s view in Skills.
+
+## December 19, 2026 (Club Kit 1.281.0: squad skill range switch)
+- 📅 **Range switch for squad skill changes** (Club Kit 1.281.0, Slip: “make it obvious it’s showing gains/loss/net for last X Days. Have it be a toggle below the squad skills label”): a labeled 24 h / 3 / 7 / 14 days switch under The squad, 7 days to start.
+
+## December 19, 2026 (Club Kit 1.280.3: 🧪 Lab: Skill board first)
+- 🧪 **Behind the scenes** (Club Kit 1.280.3): Phone Lab: when the trainer opens with no man picked, the top scoreboard starts on the 📊 Skill board. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.280.2: 🧪 Lab: new trainer toolbar)
+- 🧪 **Behind the scenes** (Club Kit 1.280.2): Phone Lab: the trainer toolbar is now ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training; More opens every other trainer button. Background training starts on. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.280.1: Lineup builder skill names in the squad list)
+- 🔤 **Same skill names as the Lineup builder** (Club Kit 1.280.1, Slip: “same 3 letter abbreviation for skills that we use on lineup builder”): the squad table headers and phone player cards read PIT, GLV, THR, SPD, SKL, POW, CON.
+
+## December 19, 2026 (Club Kit 1.280.0: skills in the squad list)
+- 🔢 **Skills in the squad list** (Club Kit 1.280.0, Slip: “incorporated to the squad list not an additional feature… 0-100 skill number… + and - for skill gain loss over last 7 days and a net number”): own clubs’ squad list shows each skill as 0–100 with 7-day gains, losses and net, in the computer table and the phone cards. The separate Skill board under the squad is retired.
+
+## December 19, 2026 (Club Kit 1.279.1: 🧪 Lab: station numbers at the bottom, Finish fixed)
+- 🧪 **Behind the scenes** (Club Kit 1.279.1): Phone Lab: the station numbers row (Pen, Throw, Skill, Power, Contact, Gun) now sits at the bottom under the trainer buttons. ✅ Finish on the toolbar is a green outline (so it no longer looks like the green 🤖 Auto) and opens the wrap-up straight away. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.279.0: ⭐ star badges everywhere)
+- ⭐ **Star badges everywhere** (Club Kit 1.279.0, Slip’s ask): SmallBall’s long ★★★★ star rows on its own pages (Games lists, Pro League and star lists, club pages, match-ups) and the kit’s own star chips (club tabs, Playing as, PL Scout, PL HQ) now show one star badge in your ⭐ Star style and 🎨 color, with the + / − or ▲ / ▼ level wherever the club’s stars are known. Off switch: ⚙ → 📋 Games, Season & Explorer → ★ Star rows.
+
+## December 19, 2026 (Club Kit 1.278.5: 🧪 ball strip)
+- 🧪 **Behind the scenes** (Club Kit 1.278.5): in the hidden phone test mode, the baseball slider is now a strip of 10 balls you touch and drag (they fill under your finger and on his card) instead of the phone's own slider, ✓ saves what's showing, the kit warns if DT doesn't keep his balls, and the 🔁 / 📌 buttons are gone from the board's selector. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.278.4: whole-number skills again)
+- 🔢 **Estimated decimals retired** (Club Kit 1.278.4, Slip: “Decimals seem to only be 0.9 now… bail on decimals everywhere so be it”): skills show as whole numbers again. SmallBall only shares whole numbers, and the kit’s estimate showed .9 nearly everywhere. Live skill re-reads (⚙ › 🧝 Deluxe Trainer › 🔄 Live skills), team averages, leak flags and squad gains/losses stay.
+
+## December 19, 2026 (Club Kit 1.278.3: 🧪 smoother ball mixing)
+- 🧪 **Behind the scenes** (Club Kit 1.278.3): in the hidden phone test mode, the baseball slider deals from a bag: a skill you've set stays put while you set the next one, an All button puts every free ball on one skill, and Auto him / Apply to him stops, re-sends his balls, restarts him and walks him to his biggest pile if his station has none now. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.278.2: 🧪 Apply to him)
+- 🧪 **Behind the scenes** (Club Kit 1.278.2): in the hidden phone test mode, 🤖 Auto him now sends his baseballs and (re)starts him, and reads ✅ Apply to him when he's already on AutoTrain, so new balls take effect right away (DT only reads them when a man starts); ⏹ stops him. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.278.1: 🧪 slider picks from the card)
+- 🧪 **Behind the scenes** (Club Kit 1.278.1): in the hidden phone test mode, the baseball slider loses its row of skill tabs: tap a skill or ball on the man's card above to pick it (outlined in blue, 🔒 on locked balls), and 🤖 Auto him closes the slider. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.278.0: 🎨 Star colors)
+- 🎨 **Star colors** (Club Kit 1.278.0, Slip’s ask): the ⭐ Star Style Trial now has a second pick and vote for colors. **Tier colors** (each rating its own color), **Classic gold**, **Heat scale** (cool blue for low ratings up to hot red), **Level colors** (gold rating with a green + or ▲ and a red − or ▼) or **Plain**. 🗳 Cast my final vote sends both picks; both stay your settings (⚙ → 🖼️ Logos & badges → ⭐ Star style). Colors show with every style but Simple.
+- 🤖 Discord bot: `/starvote` counts color votes too.
+
+## December 19, 2026 (Club Kit 1.277.0: 🧪 baseball slider)
+- 🧪 **Behind the scenes** (Club Kit 1.277.0): in the hidden phone test mode, the baseball panel is a slim row of skill tabs with one big slider and a 🔒 for the picked skill (no more tiny + / −), then Clear, Even and 🤖 Auto him; the board's grip snaps between the short board and the full list, with a ⤢ Full button too. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.276.0: 🧪 per-skill baseball locks)
+- 🧪 **Behind the scenes** (Club Kit 1.276.0): in the hidden phone test mode, each skill in the baseball panel has its own 🔒: a locked skill keeps its balls when a plan, Even, Clear or the ClipBoard's Take it to the field changes them, and the ClipBoard shows the locks. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.275.3: ⭐ trial colors)
+- ⭐ **Star Style Trial colors** (Club Kit 1.275.3, Slip: “not washed out”): chips have a stronger fill, border and text on light pages and darker chips in 🌙 2005 Night; Simple + decimal uses each rating’s own color, like the rest of the card.
+
+## December 19, 2026 (Club Kit 1.275.2: 🧪 test mode man card)
+- 🧪 **Behind the scenes** (Club Kit 1.275.2): in the hidden phone test mode, picking a man pops his card into the board up top; tapping his baseballs opens a quick baseball panel there (+ / − per skill, Clear, Even, 🔒 Lock, 🤖 Auto him); a drag seam under the board makes it taller with ↺ to snap back; the zoom bar is hidden. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.275.1: ⭐ trial reminder)
+- ⭐ **Star Style Trial reminder** (Club Kit 1.275.1, Slip’s ask): until you press 🗳 Cast my final vote (even for Simple), the star style picker comes back once a day on SmallBall’s main pages. After you vote it stops.
+
+## December 19, 2026 (Club Kit 1.275.0: ⭐ Star Style Trial)
+- ⭐ **Star Style Trial** (Club Kit 1.275.0, Slip’s ask): for five days (until Thursday, December 24) every Club Kit player can try six ways to show star ratings and vote for the kit’s new default. **Simple** (today’s look), **+/− text** and **+/− chips** (★9+, ★7, ★5− in each rating’s own color), **arrows text** and **arrow chips** (★9▲, ★7, ★5▼), and **Simple + decimal** (★7.4: where the club sits inside its rating, .0 at the bottom to .9 at the top). A club in the bottom 3 stars of its rating gets − or ▼, the top 3 get + or ▲, the middle 4 show just the rating. The picker pops up once; it’s also at ⚙ → 🖼️ Logos & badges → ⭐ Star style. Your pick shows on your club cards, the 📋 Master Team List, a badge on any club’s page and the League center star lists, and it stays your setting after the trial. 🗳 **Cast my final vote** sends your pick (you can change it until the trial ends) and shows how everyone voted. Replaces the 📶 Star levels test switch from 1.272.0.
+- 🤖 Discord bot: new `/starvote` vote box for the trial (goes live on merge).
+
+## December 19, 2026 (Club Kit 1.274.0: 🧪 test mode toolbar)
+- 🧪 **Behind the scenes** (Club Kit 1.274.0): the hidden phone test mode folds the trainer's three button rows into one scrolling toolbar with ✅ Finish in the middle, moves the board flipper to a slim ◀ ▶ row under the board (with 🔁 auto-rotate and 📌 always show the picked man), shows the club's average gain or loss per man, starts on 3 days until this session has changes, and stops redrawing while you scroll. Nothing changes for anyone else.
+
+## December 19, 2026 (Club Kit 1.273.2: 🧪 test mode panels)
+- 🧪 **Behind the scenes** (Club Kit 1.273.2): the hidden phone test mode's new Deluxe Trainer board now holds Gains and Losses over this session, 24 hours, 3, 7 and 14 days, a Skill board with team averages, and the man card; each can grow, float in its own window, or move. Nothing changes for players.
+
+## December 19, 2026 (Club Kit 1.273.1: ⏳ a speed tip)
+- ⏳ **Running low on time? Many responsibilities?** (Club Kit 1.273.1, computers): the first time each day you press 8× on the game player, a tip tells you how to get even faster speeds: press 8× five times.
+
+## December 19, 2026 (Club Kit 1.273.0: ⏩ live speeds are back)
+- ⏩ **Speeds are back on live games** (Club Kit 1.273.0, computers, Slip: “Folks miss the speed”): 2×, 3×, 4×, 5× and 8× work on a live game again, and the game **stays LIVE** (SmallBall's live badge and crowd, the LIVE tag on the Community Channel and SBSN) instead of turning into a replay. Open a live game from the start (⏮ From the start) or from 📍 your spot and it speeds you up until you reach the live moment, then drops back to 1× and stays live. At the live moment the speeds do nothing (there's nothing to skip yet).
+
+## December 19, 2026 (Club Kit 1.272.0: 📶 star levels test)
+- 📶 **Star levels (test)** (Club Kit 1.272.0, Slip’s ask): a new switch in ⚙ → 🖼️ Logos & badges splits each star rating into three levels. A 7★ club is **7−** with 61–63 stars (low), **7** with 64–67 (middle) and **7+** with 68–70 (high); every other rating works the same way. With it on, the level shows on your club cards, the 📋 Master Team List, a 📶 chip beside the stars on any club’s page, and the League center star lists. Off to start while we try it out.
+- 👑 **More ways to build reign points** (HoldTheHill.gs 4.15): long reigns aren't the only way to rack up reign points now. Take the hill and your new reign starts with points: ⚡ **quick regain** if you lost it this season not long ago (back within 12 hours +250, 24 hours +150, 3 days +75, a week +40) and 🔁 **reign count** that grows every time you take it this season (2nd reign +100, 3rd +200, 4th +300, no cap). Title wins, the Bell, the Ace's Revenge and the Assassins playoff all count, and the points count everywhere reign points do (the Bench Clearer Cup, Revenge, Bounty Hunter). The commish can tune both in Config (REGAIN_BONUS, REIGN_BONUS).
+- 🩺 **Lockout League health** (League Central + Tournament Central 4.28): a new 🩺 Health section at the bottom of League Central, and the same box at the bottom of the Lockout League Round-Up. It shows reps, teams with reps out of 30, teams still open, how many teams started at least 1 game each day, and each team's days with a start this series. A team is green when it starts on more days than not, which is the goal.
+
+## December 19, 2026 (Club Kit 1.271.0: 🧪 hidden test mode)
+- 🧪 **Behind the scenes** (Club Kit 1.271.0): a hidden test mode (the 🧪 Lab) in the phone edition for trying new trainer ideas before they come to everyone. Its first test is a new board above the Deluxe Trainer's field. Nothing changes for players.
+
+## December 19, 2026 (Club Kit 1.270.1: 📊 Skill board under the squad)
+- 📊 **Skill board under the squad, phones too** (Club Kit 1.270.1, Slip: “Don’t see it on mobile squad page”): the team page Skill board (gains and losses, Team avg, range switch) only lived in an old recap view that nothing opened anymore. It now sits right under your own club’s squad list on every device.
+
+## December 19, 2026 (Club Kit 1.270.0: 📈 squad gains and losses)
+- 📈 **Gains and losses on the Squad tab** (Club Kit 1.270.0, Slip’s ask): the team page Skill board shows each man’s +gained and −lost per skill (every rise and drop between the kit’s snapshots, like the Loss Factory) with a 24 h / 3 days / 7 days / 14 days switch and a 📈📉 Club totals row (gained, lost, net). Skill snapshots are now kept 15 days (was 7). The training log is unchanged.
+
+## December 19, 2026 (Club Kit 1.269.0: 🔢 estimated decimals)
+- 🔢 **Estimated decimals** (Club Kit 1.269.0, Slip’s ask): SmallBall only shares whole-number skills, so the kit estimates the fraction. Each whole-number flip pins it (a gain = just past N.0, a leak = just under N+1); between flips it moves by reps applied × his learn rate − hours × his leak rate, both learned per man and skill from flip to flip and kept between sessions. A skill with no flip seen yet shows its whole number. Labelled as an estimate (not exact) on the Skill board and in ⚙ Settings.
+
+## December 19, 2026 (Club Kit 1.268.0: 🔄 Around the horn, easier)
+- 🔄 **Rotate in fresh men** (Club Kit 1.268.0, Slip's ask): in the ⚾ Around the horn setup, one tap swaps the most tired drill men for the freshest men not in the drill (never the pitcher, catcher or batter). The men coming out go where the new men were, so tired men head to the rest area. Each spot has its own 🔄 button too, and the pickers show every man's TP, freshest first. You press it; nothing rotates by itself.
+- 💪/🧤 **Flip Arm and Glove in one tap** (Club Kit 1.268.0): while Around the horn is on, a button beside it in the trainer's Drill row cycles Both reps → 💪 Arm only → 🧤 Glove only.
+- 👋 **Heads-up when a trainer opens** (Club Kit 1.268.0): if 👟 Cleats Off or Arm/Glove only is on, a note pops up above the field once when the trainer opens, and the orange Not training strip lists them.
+
+## December 19, 2026 (Club Kit 1.267.1: 🔢 whole numbers stay whole)
+- 🔢 **Whole numbers stay whole** (Club Kit 1.267.1, from Slip’s phone screenshot): SmallBall’s API sends whole-number skills (DT cards and live re-reads alike), so 1.266.x showed 83.0 everywhere. Skills now show one decimal only when SmallBall sends one; team averages keep theirs.
+
+## December 19, 2026 (Club Kit 1.267.0: ⛔ see what isn't training)
+- ⛔ **See what isn't training** (Club Kit 1.267.0, Slip's ask): when 👟 Cleats Off is on, an orange strip under the trainer buttons says Running isn't training (and how many reps it held back), and the button gets an orange ring. Use the magnet with Cleats Off on and a note pops up above the field (never on it) to remind you that run won't train Running.
+- 📌 **Fix: pins vs the magnet** (Club Kit 1.267.0): SmallBall's magnet now pulls the rest area too, so pinned men resting there could get pulled onto the field. Pinned men are now left out of the magnet entirely, rest area included.
+
+## December 19, 2026 (Club Kit 1.266.4: 🔭 zoom zones match the Send bar)
+- 🔭 **Matching icons** (Club Kit 1.266.4, Slip's ask): on phones, the Deluxe Trainer zoom-zone buttons and numbers now use the same icons as the Send bar (😴 Rest, 💪 Throw, 🎯 Skill, 💥 Cages, 🏃 Diamond, ⚾ Pen), and so does the Lineup Builder's 💥 Power style, so each skill has one icon everywhere: ⚾ Pitch, 🧤 Catch, 💪 Throw, 🏃 Run, 🎯 Bat Skill, 💥 Power, 🤝 Contact.
+
+## December 19, 2026 (Club Kit 1.266.3: 👆 Send buttons you can feel)
+- 👆 **Send buttons you can feel** (Club Kit 1.266.3, Slip's ask): on phones, the Deluxe Trainer's Send buttons now light up gold the moment you tap one, buzz on Android, turn blue as the man's new spot, and a line under them says where he's going (red if SmallBall said no).
+
+## December 19, 2026 (Club Kit 1.266.2: 🔢 decimals + live skills for everyone)
+- 🔢 **Decimals + live skills on for everyone** (Club Kit 1.266.2, Slip’s call): what was DarkElf-only (one decimal on the Skill board, man card and Lineup builder, plus the live read-only re-read of each man’s skills in the Deluxe Trainer) is now the default, with a 🔢 switch to turn it off. 💧 leak flags and the below-today’s-best Finish list stay in 🧝 DarkElf Mode.
+
+## December 19, 2026 (Club Kit 1.266.1: 🧹 slim trainer row fix)
+- 🧹 **Fix** (Club Kit 1.266.1): on phones, the slim button row under the Deluxe Trainer now shows each button's state right away (AutoTrain, Sound and Names lit or dimmed) after you tap it. Before, the look could lag one tap behind.
+
+## December 19, 2026 (Club Kit 1.266.0: 📊 team averages, decimals in the Lineup builder)
+- 📊 **Team average per skill** (Club Kit 1.266.0, Slip’s ask): a 📊 Team avg row on the Deluxe Trainer Skill board, the Asst. Trainer skills view and the team page Skill board (which also shows its Starters avg to one decimal now). ⚠ marks the team’s weakest skill (Pitching left out, since only pitchers train it). With 🧝 DarkElf Mode on, the Lineup builder (team page and the trainer’s 🧩 Lineup) shows skills to one decimal.
+
+## December 19, 2026 (Club Kit 1.265.0: 🧹 a tidier Deluxe Trainer on phones)
+- 🧹 **A tidier Deluxe Trainer on phones**: SmallBall's panel under the field (the big club banner, Team TP bar and eight big buttons) is now one slim row: Team TP, 🤖 AutoTrain, 🧢 Positions, 😴 Rest all, 🔊 Sound and 🏷 Names. Each one presses SmallBall's own button. ClipBoard, Lineup and Close are left out because the kit's own 📋 ClipBoard, 🧩 Lineup and ✅ Finish do those. Turn it off under ⚙ → 🏋️ Trainer.
+
+## December 19, 2026 (Club Kit 1.264.0: 🧝 DarkElf Mode live skills + 💧 leak flags)
+- 🧝 **DarkElf Mode live skills** (Club Kit 1.264.0): skills leak a little all the time, but the Deluxe Trainer only refreshes a man when his rep lands. With 🧝 DarkElf Mode on, the kit re-reads each man's real skills (picked man every 10 s, everyone else every minute; read-only), shows them floored like DT, puts a blue 💧 on any skill below his best this session (with where to top it up), and the ✅ Finish wrap-up lists men below today's best.
+
+## December 19, 2026 (Club Kit 1.263.4: 🧝 steadier DT Skill board, decimals in DarkElf Mode)
+- 🧝 **Steadier Skill board** (Club Kit 1.263.4, from DarkElf's list): the Deluxe Trainer Skill board's Where column no longer flips to Walking for men strolling in the rest area, and has a fixed width, so the skill columns stop jumping. With 🧝 DarkElf Mode on, skills show to one decimal.
+
+## December 19, 2026 (Club Kit 1.263.1–1.263.3: 🎯 Pocket Trainer opens in Focus mode)
+- 🔭 **The zoom-zone bar sits above the field** (Club Kit 1.263.3, phones): each station's numbers stay just under the field.
+- 🃏 **Phones: SmallBall's roster list under the Deluxe Trainer starts hidden** (Club Kit 1.263.2): its season lines ran over the card buttons, and the men strip and Send bar already do that job. The 🃏 SmallBall's roster switch in the men list brings it back.
+- 🎯 **Pocket Trainer opens in Focus mode** (Club Kit 1.263.1): the 🏋️ Train button in SB Pocket Trainer now opens the trainer with the Asst. Trainer's Focus mode on, even if you'd turned it off before.
+
+## December 19, 2026 (Club Kit 1.263.0: ☀️ screen stays on while you train)
+- ☀️ **The screen stays on while you train** (Club Kit 1.263.0, phones and iPads): when a phone dimmed and locked in the middle of a session, training stopped. While a trainer is running, the Club Kit now keeps the screen awake, and it lets go as soon as you leave the trainer. Turn it off under ⚙ → 🏋️ Trainer.
+
+## December 19, 2026 (🏋️ SB Pocket Trainer app)
+- 🏋️ **SB Pocket Trainer** (smallball.club/pocket/, Tournament Central 4.26): a Home Screen app for training. It lists every club on your SB Alerts list by team TP, fullest first, and a 🏋️ Train button opens that club in SmallBall's trainer with one tap (in Safari on iPhone, so the Club Kit is there). It also sets your 🔋 TP filling alert (the same setting as SB Alerts) and refreshes when you come back to it. Sign in with your SB Alerts email. It's in the Club Kit menu on the website, and the SB Alerts app's 🏋️ tile now opens it.
+
+## December 19, 2026 (Club Kit 1.262.0: 👆 Swipe zones or ✋ drag men)
+- 👆 **Swipe zones or ✋ drag men** (Club Kit 1.262.0, phones): a button on the Deluxe Trainer's zone bar switches what one finger does on the field. ✋ Drag men is the Deluxe Trainer as always. 👆 Swipe zones lets you swipe the field from zone to zone (swipe down to see the whole field), and you move men with the Send bar. A tap still picks a man.
+
+## December 19, 2026 (Club Kit 1.261.0: 🔭 Zoom zones in the Deluxe Trainer on phones)
+- 🔭 **Zoom zones in the Deluxe Trainer** (Club Kit 1.261.0, phones): the Deluxe Trainer is small on a phone, so a zone bar now sits under the field. Tap 😴 Rest, 💪 Throwing lane, 🎯 Skill cage, 💥 Cages & Gun, 🏃 Diamond or ⚾ Pen & Circle and the field zooms in on that part, with its scoreboard. Swipe the bar (or the field with two fingers) to slide zone to zone. Double-tap the field to zoom in there, and again to zoom out. Each station's latest result shows under the bar: all of them on 🔭 All, plus that man's best and average when you're zoomed in. Your taps still pick the right man. Turn it off under ⚙ → 🏋️ Trainer.
+
+## December 19, 2026 (Club Kit 1.260.0: 🔋 TP filling alerts in the trainer)
+- 🔋 **TP filling alerts, set from the trainer** (Club Kit 1.260.0, Tournament Central 4.25): ⚙ → 🔔 TP alerts has a new 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It's the same setting as on the SB Alerts page, so you only get the alert once. Tapping the phone alert, or the 🏋️ Train link in the email, now opens that club's trainer. Sign in to SB Alerts once and the row fills in.
+
+## December 19, 2026 (Club Kit 1.259.1: 🛠 DT man stuck by a cage)
+- 🛠 **No more man stuck by a cage** (Club Kit 1.259.1): a man who ran out of TP just as his last AutoTrain ball ended was left standing beside the station (often the top-right skill cage). He now walks to rest with the others.
+
+## December 19, 2026 (Club Kit 1.259.0: 🔔 TP alerts in the trainer)
+- 🔔 **TP alerts in the trainer** (Club Kit 1.259.0, Pocket Trainer part 1, Slip's ask): a heads-up as TP runs down, at 25% left, 10% left and empty, plus Club empty with a ✅ Finish button. It sits beside the field, never on it; chime, Android buzz, and on computers a pop-up and a tab-title count when the trainer tab is in the back. Levels (up to three, 5–75%), each man or the club total, and what each level does are all in ⚙ → 🔔 TP alerts. TP bars in the Asst. Trainer turn yellow, orange, then grey.
+
+## December 19, 2026 (Club Kit 1.258.0: 🧝 DarkElf Mode button + settings)
+- 🧝 **DarkElf Mode is easy to find** (Club Kit 1.258.0): a 🧝 DarkElf button on the kit's Deluxe Trainer bar (lit when on), and a 🧝 Deluxe Trainer section in ⚙ settings with all four DT switches (search darkelf, chime or rest).
+
+## December 19, 2026 (Club Kit 1.257.0: 🔔 DT skill chime, 🧝 DarkElf Mode, roomier rest areas)
+- 🔔 **Deluxe Trainer skill chime** (Club Kit 1.257.0, asked for by DarkElf): DT's old star chime when a man really gains a skill point (not a part point, and not a point won back after a leak). Off, the man you picked, or everyone; 🧝 **DarkElf Mode** turns it on for the man you picked.
+- 🛋 **Roomier DT rest areas** (Club Kit 1.257.0): resting men each get their own spot instead of a tight clump, so you can grab the one you want.
+- 😮‍💨 **0 TP walks to rest** (Club Kit 1.257.0): DT left a man who ran out of TP standing at his station, so AutoTrain couldn't send the next man in. Now he walks to rest after a moment and AutoTrain carries on. Each of these has a switch in the DT men list.
+
+## December 19, 2026 (Club Kit 1.256.0: 🔴 live games open at the live moment)
+- 🔴 **Live games open at the live moment** (Club Kit 1.256.0, computers): with ⏩ Watch faster on, clicking a live game used to start it from the first pitch; now it opens where the game is right now, from anywhere. ⏮ From the start under the field still lets you watch it all faster. New ⚙ switches: 🔴 **Auto catch up to live** (a game you're watching behind live hops to the live moment once you catch up) and 📍 **Keep my spot** (close the tab while behind live and it picks up where it would be now).
+
+## December 19, 2026 (Club Kit 1.255.0: 📱 phone menu matches the computer menus)
+- 📱 **Phone ☰ MENU matches the computer menus** (Club Kit 1.255.0): My SmallBall, Teams, Training, Games, Season, Community and Shop with the same names; tap one to open the same list a computer shows (club search and favorites, Train a favorite, the Games and Season tabs, Chat and Messages). SmallBall.club is six buttons: Play, Watch, Stats, Community, Club Kit, 🐭 Support.
+- 🧢 **One header everywhere** (Club Kit 1.254.1): the trainer and the game page show SmallBall's header just like the other pages (logo, menu band, club picker with Master Team List and Ticket inventory, then 🌙 and ⏳ Season), instead of a slim version that looked different and jumped around. Computers and iPad.
+
+## December 19, 2026 (Club Kit 1.254.0: 👍 reactions in the Community chat)
+- 👍 **Reactions in the Community chat** (Club Kit 1.254.0): on the 💬 chat page, press ☺+ on a message for 👍 😂 🔥 ⚾ 👏 😮. Only Club Kit users see them; they're kept on the SBSN relay for 30 days.
+
+## December 19, 2026 (Club Kit 1.253.0: 💬 friendlier chat page, @ tags, 🔔 Mentions)
+- 💬 **A friendlier chat page** (Club Kit 1.253.0): the chat sits inside the page like the kit's other pages (not over the whole window), with faces, messages grouped by person, day lines and a side panel (SBSN, drops up for grabs, Messages, who's here today). 🏷️ **Tag people** with @: pick a name as you type; a message that tags you lights up, and a new 🔔 Mentions tab lists every message that tags you.
+
+## December 19, 2026 (Club Kit 1.252.0: 💬 full-screen chat with tabs)
+- 💬 **Full-screen chat with tabs** (Club Kit 1.252.0): Chat and Messages in the Community menu open one big chat page with tabs across the top: 🌐 Community Chat · 🎟 Ticket Drops (only the drops) · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. SmallBall's Community page has the same tabs under its heading instead of the floating pill. The Community menu also gets 📺 Community Watch-a-Long, 📰 Home Plate News (newest edition) + the 🗞️ HPN archive, and 🟣 SBSN on Twitch (red with LIVE while SBSN is on).
+
+## December 18, 2026 (Club Kit 1.251.3: 🛡 kit parts keep their own look)
+- 🛡 **Kit parts keep their own look** (Club Kit 1.251.3): a few kit parts shared style names with SmallBall's page, so SmallBall's borders and boxes could leak in, like they did in the new menus. The kit now blocks that inside its own parts.
+- 📜 **Lockout League history** (Tournament Central 4.24): every series is saved in full (each day, each game and its score) to a public history file, so Matchup HQ can show the all-time story between two teams.
+- 📣 **SBMLB update report** (Tournament Central 4.23): the list of who got the SBMLB update email, and which reps have no verified email, never went out because the email had already finished sending. It goes to Slip now, with his own copy of the email.
+- 🧰 **Ecosystem report: Club Kit users spotted in the last 30 days** (Tournament Central 4.22 + Active Owners robot): the kit number no longer restarts with each SmallBall season; this season's count shows beside it.
+
+## December 19, 2026 (website: 📜 Matchup HQ)
+- 📜 **Matchup HQ** (smallball.club/league/matchup/): the all-time story between two Lockout League teams. Their series record, game days and games won, runs, team leaders, the biggest blowout and closest game, every series they've played and the next one coming, plus a rivalry chirp board that never resets. Either team's reps can chirp; everyone can read. Rivalry chirps also show up in 💬 League Community with a 📜 tag.
+- 🗣 Series HQ now shows every game of the series and links to the two teams' Matchup HQ.
+
+## December 18, 2026 (Club Kit 1.251.2: menu drop-downs fix)
+- 🧭 **Fix:** the new drop-downs on SmallBall's menu showed their lines as empty boxes, and Training had no menu. Both fixed. Forums now lives in the Community menu instead of its own link (computers).
+- 📲 **League and CFB pages point to SB Alerts**: the Lockout League team page (Alerts card), League Central and the CFB Playoff page now say "Get alerts on your phone at SB Alerts" with a link that fills in your email and clubs. Their own email switches stay where they are.
+
+## December 18, 2026 (Club Kit 1.251.1: 🔎 club search in the Teams menu)
+- 🔎 **Find any club from the Teams menu** (Club Kit 1.251.1, computers): point at Teams and a search box sits at the top. Type a club name, an owner or a club ID and pick the club. 🔭 Team Explorer moved into the Teams menu too.
+
+## December 18, 2026 (Club Kit 1.251.0: 🧭 drop-downs on SmallBall's menu)
+- 🧭 **Drop-down menus on SmallBall's own links** (Club Kit 1.251.0, computers): point at Games, Season, Training, Community or My SmallBall and its menu opens. Games jumps straight to BigLeague, ProLeague, Tournaments, Leagues, Exhibition or Pro League HQ; Season to Season Overview, ProLeague rankings, Star Lists and the Star, Country and Stadium Leagues; Training has ClipBoard, Training Log, Train › (your ★ favorites, straight to the trainer) and Lineup Builder; Community has Chat, Messages and Forums; My SmallBall has My clubs, Due up and Messages. Clicking the link itself works as before.
+- 📧 **One place to turn emails on or off** (SB Alerts + Tournament Central 4.20): a new 📧 Emails card near the top of your SB Alerts settings shows whether emails are on, has one big button to turn them all off (or back on), and holds the table of which alerts come by email or phone. Every alert email's footer now says 📧 Turn emails on or off and opens that card.
+- 📲 **Challenged and box-score emails now point to SB Alerts** (Tournament Central 4.19): each one ends with a tip that the SB Alerts app shows the same games live and every box score for free, with phone alerts instead of email. Email still works for anyone who wants it.
+
+## December 18, 2026 (Club Kit 1.250.1: 🌐 SmallBall.club menu highlights)
+- 🌐 **SmallBall.club ▾ menu trimmed to the highlights** (Club Kit 1.250.1, computer and iPad): each of Play, Watch, Stats, Community and Club Kit shows its few main links, with All of … at the bottom for the rest.
+- 🩺 **The desk report is now a twice-a-day ecosystem report** (Tournament Central 4.21): a scoreboard of every part of SmallBall (games and good matches a day, clubs playing, owners starting games, Hill + Farm, Lockout League, tournaments, CFB Playoff, email readers, SB Alerts app, Club Kit) with ▲ growing / ► steady / ▼ slipping and two-week bars, then a section for each (every open tournament's clubs, the Hill, the League, the CFB Playoff). A new 🩺 Desk History tab keeps each report's numbers so every number compares with a day and a week ago.
+- ⛰️ **Hill Round-Up by email** (Tournament Central 4.17): turn on ⛰️ in SB Alerts and get your Hold the Hill and Farm news twice a day, morning and midday: who charged you, your open charges and deadlines with ▶ Play, who you can charge, the mound and the Bell, wagers and your latest results. If you already get the ☀ Morning Round-Up or ⚾ On Deck by email, it rides inside those instead of a separate email. Hill players get one invite email with a one-tap Turn on button. Behind the scenes the bot now counts every email it sends each month, and separate Hill emails pause if the month gets close to the plan's limit.
+- ⚾ **SB Alerts: today's winning % on Lockout League games in Due Up**: each league row shows your team's and the other team's record and winning % so far today (▲ when you lead), so you can decide whether to press Play now.
+
+## December 18, 2026 (Club Kit 1.250.0: 🧢 Teams menu)
+- 🧢 **Teams menu** (Club Kit 1.250.0): SmallBall's Team link now reads Teams. On a computer, point at it and your ★ favorite clubs drop down (stars, TP, ⚡ when ready to train) with 📋 Master Team List at the bottom; click a club to go straight to it.
+
+## December 18, 2026 (Club Kit 1.249.4: 🏠 My SmallBall phone cards)
+- 🏠 **My SmallBall on phones and iPads** (Club Kit 1.249.4) now looks like the Master Team List there: one card per club with Play and Train up top, the TP bar, a Train line, good matches and ProLeague.
+
+## December 18, 2026 (Club Kit 1.249.3: 🌐 SmallBall.club menu cleanup)
+- 🌐 **SmallBall.club ▾ menu, cleaned up** (Club Kit 1.249.3, computer and iPad): just the website's five menus (Play, Watch, Stats, Community, Club Kit), with each menu's links in two tidy columns, names only. Watch shows LIVE when SBSN is on, and the menu always follows the website's current menus.
+
+## December 18, 2026 (Club Kit 1.249.2: 🏠 My SmallBall fixes)
+- 🏠 **My SmallBall fixes** (Club Kit 1.249.2): play.smallball.com opens on My SmallBall every time you open or reload it, not only the first time in a visit, the ▶ Go to game buttons on ⚡ Due up are easy to read, and the My SmallBall menu link always opens your team list.
+
+## December 18, 2026 (Club Kit 1.249.1: 🏠 My SmallBall = your Master Team List)
+- 🏠 **My SmallBall is now your Master Team List, kept simple** (Club Kit 1.249.1): tabs for 🧢 My clubs, ⚡ Due up (games you can start now, with ▶ Go to game) and ✉️ Messages, and ★ Favorites / All clubs. Play and Train sit right by each club's name, with a ready-to-train note under the TP bar. **My SmallBall** is now the first link in SmallBall's menu, in front of Team; the gold My badge on the logo is gone.
+
+## December 18, 2026 (Club Kit 1.249.0: 🗂️ Season page with Country and Stadium Leagues)
+- 🗂️ **Season page, tidied** (Club Kit 1.249.0): the Season page opens on 📊 Season Overview (the League center), then ⚾ BigLeague, 🏆 ProLeague, 📋 Lists, ⭐ Star Leagues and two new tabs: 🌍 Country Leagues and 🏟 Stadium Leagues, every club from one country or one home ballpark ranked by star rating. The Overview card and Ladder tab are gone (☰ All still shows the whole page). The stadium lists fill in over the first few hours.
+
+## December 18, 2026 (Club Kit 1.248.0: 🏠 My SmallBall · 🧭 site menus like the mockup)
+- 🏠 **My SmallBall** (Club Kit 1.248.0): play.smallball.com now opens on your own home page: welcome back (what happened since your last visit), big buttons, ⚡ Due Up with Go to game, your latest finals with box scores (no spoilers), what's on now, messages and your clan; All clubs / ★ Favorites / one club. A gold My badge by SmallBall's logo brings you back. Prefer SmallBall's own home? Switch the Start page at the bottom of the page or in ⚙ Settings.
 - 🛠 **Fit to screen no longer makes the game wiggle** (Club Kit 1.247.2): with ⤢ Fit on, the field and the wings beside it could shrink and grow by a pixel or two several times a second on some window sizes, because the fit followed SmallBall's rounded canvas size. It now uses the player's fixed shape, so the field holds still.
 
 ## December 18, 2026 (Club Kit 1.247.1: ⭐ Pro League HQ without round numbers · Tournament Central 4.16 · 🏠 new home page)

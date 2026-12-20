@@ -108,7 +108,7 @@ jobs:
           node scripts/longest-homers.mjs --max 120
       - name: Commit the leaderboard
         run: |
-          git add docs/players/ docs/owners/owners.json docs/sky/sky.json docs/sky/anim/ 2>/dev/null || true
+          git add docs/players/ docs/owners/owners.json docs/owners/kit-seen.json docs/sky/sky.json docs/sky/anim/ 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "Player leaders update"

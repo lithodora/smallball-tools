@@ -33,7 +33,7 @@
     if (!m || m.pid == null || typeof txt !== "string") return; const i = txt.indexOf(" \u00b7 "); if (i < 0) return;
     const nm = txt.slice(0, i), rest = txt.slice(i + 3), k = (DT_SAY.find(([p]) => nm.startsWith(p)) || [])[1]; if (!k) return;
     const v = parseFloat((rest.match(/-?\d+(\.\d+)?/) || [])[0]), S = DTK.st || (DTK.st = {}), P = S[m.pid] || (S[m.pid] = {}), o = P[k] || (P[k] = { n: 0, sum: 0, best: null, last: "" });
-    o.last = rest; if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
+    o.last = rest; o.t = Date.now(); if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
   }
   function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
   setInterval(() => { try {
@@ -43,6 +43,7 @@
     // "Throwing lane · 210 ft, on line", "Skill cage · on target 64%", "Track · lap in 12.3 s"). Read-only: the kit keeps each
     // man's last, best and average for this DT session.
     if (!t.__sbxSay && typeof t.sayFor === "function") { const sf = t.sayFor; t.sayFor = function (m, txt, ...a) { try { dtStat(m, txt); } catch (_) {} return sf.call(this, m, txt, ...a); }; t.__sbxSay = true; }
+    dtxHook(t);
     if (!t.__sbxRep && typeof t.rep === "function") { const rp = t.rep; t.rep = function (...a) { DTK.log.push(performance.now()); if (DTK.log.length > 2000) DTK.log.splice(0, 1000); return rp.apply(this, a); }; t.__sbxRep = true; }
     const men = (t.men || []).filter((m) => m && m.pid != null);
     if (DTK.team !== t.teamId || !DTK.base) {
@@ -62,6 +63,86 @@
     const v = JSON.stringify({ team: DTK.team, spent, gained, min: Math.round((Date.now() - DTK.at) / 60000), bg: Math.round((DTK.bgMs || 0) / 60000) });
     if (r.dataset.sbxDtSum !== v) r.dataset.sbxDtSum = v;
   } catch (_) {} }, 1000);
+  // 🧝 DarkElf Mode and DT smoothing (Slip, Dec 19, asked for by DarkElf, who trains one man at a time with him picked).
+  // 🔔 Skill chime: DT's own per-gain "stars" sound only ever played in the old DT; the new one is silent. The kit rings a
+  // small bell when a man really gains a point: his skill passes the highest whole number he has had since DT opened
+  // (DT's yellow star also fires on part of a point, or on a point won back after a leak). Off / picked man / everyone
+  // (localStorage sbx-dt-chime off|pick|all; "everyone" rings at most every 1.5 s). 🧝 DarkElf Mode (sbx-dt-darkelf "1")
+  // turns the chime on for the picked man. It uses DT's own stars sound, plus a bell when he reaches a new star (60, 70…).
+  // 🛋 Roomier rest areas (on for everyone, sbx-dt-roomy "0" = off): DT drops resting men at random inside two small
+  // circles (radius 30), so they clump and are hard to grab. The kit gives each resting man his own spot in DT's own two
+  // rest areas (still DT's goRest/walkTo, same areas), and he stands still there instead of drifting back into the clump.
+  // 😮‍💨 0 TP → rest (on for everyone, sbx-dt-0rest "0" = off): DT turns a spent man's AutoTrain off but leaves him standing
+  // at his station ("he waits here"), so the next AutoTrain man can't get in. After 1.5 s under 1 TP he walks to rest (also when DT left him idle beside the station) (DT's own
+  // goRest), which frees the station; DT's own AutoTrain then sends its next man. The catch circle is left alone.
+  const DTX = { hi: {}, team: 0, chimeAt: 0, spent: new Map(), actx: null };
+  const lsv = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
+  const dtChimeMode = () => { const c = lsv("sbx-dt-chime", "off"); return c === "off" && lsv("sbx-dt-darkelf", "0") === "1" ? "pick" : c; };
+  const dtRoomy = () => lsv("sbx-dt-roomy", "1") !== "0";
+  const dtSpentRest = () => lsv("sbx-dt-0rest", "1") !== "0";
+  // DT's rest areas are {x:48,y:205} (top-left corner, outside the track) and {x:200,y:305} (by the REST sign, left of the
+  // wall), on DT's 1024×768 field. Spots are feet, nearest the old centre first, about a man's width apart.
+  const DT_REST = [
+    [[55, 194], [23, 194], [86, 189], [58, 236], [23, 236], [23, 277], [23, 319], [23, 360], [23, 401]],
+    [[196, 302], [160, 302], [194, 266], [158, 261], [124, 302], [154, 347], [118, 347], [115, 389]]];
+  // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
+  const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
+  function dtChime(big) { try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const a = DTX.actx || (DTX.actx = new AC()); if (a.state === "suspended") a.resume();
+    const t0 = a.currentTime + 0.02, notes = big ? [1318.5, 1568, 2093] : [1568, 2093];
+    notes.forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s = t0 + i * 0.11; o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.2, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.9);
+      o.connect(g); g.connect(a.destination); o.start(s); o.stop(s + 0.95); });
+  } catch (_) {} }
+  function dtGain(t, c) {
+    if (!c || c.player_id == null) return; if (DTX.team !== t.teamId) { DTX.team = t.teamId; DTX.hi = {}; }
+    const pid = c.player_id, H = DTX.hi[pid] || (DTX.hi[pid] = {}); let up = false, big = false;
+    for (const k of DT_SK) { const v = Math.floor(+c[k]); if (!isFinite(v)) continue;
+      if (H[k] == null) { const pv = t.seen && t.seen.get ? +t.seen.get(pid + ":" + k) : NaN; H[k] = isFinite(pv) ? Math.floor(pv) : v; }
+      if (v > H[k]) { if (Math.floor(v / 10) > Math.floor(H[k] / 10)) big = true; H[k] = v; up = true; } }
+    if (!up) return; const mode = dtChimeMode(); if (mode !== "pick" && mode !== "all") return;
+    if (mode === "pick") { const a = t.men && t.men[t.active]; if (!a || a.pid !== pid) return; }
+    const now = performance.now(); if (now - DTX.chimeAt < (mode === "all" ? 1500 : 250)) return; DTX.chimeAt = now; DTX.rang = (DTX.rang || 0) + 1;
+    // DT's own "stars" sound (the old DT chime) when DT's sound is on; the kit's bell when DT is muted, and on a new star
+    if (!t.muted && typeof t.sound === "function") { try { t.sound({ kind: "ui", what: "stars" }); } catch (_) {} if (big) dtChime(true); } else dtChime(big);
+  }
+  function dtRestSpot(t, m, e) {
+    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
+    const free = (a) => DT_REST[a].map((_, i) => a + ":" + i).filter((id) => !taken.has(id));
+    const order = e === 0 || e === 1 ? [e, 1 - e] : [0, 1].sort((x, y) => free(y).length / DT_REST[y].length - free(x).length / DT_REST[x].length);
+    for (const a of order) { const f = free(a); if (f.length) return f[0]; }
+    return null;
+  }
+  function dtxHook(t) {
+    if (t.__sbxDtx) return; t.__sbxDtx = true;
+    if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
+    if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
+    if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
+      t.goRest = function (m, e, ...a) {
+        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m, e); } catch (_) {}
+        if (!id) return gr.call(this, m, e, ...a);
+        const [ai, si] = id.split(":").map(Number), p = DT_REST[ai][si];
+        this.leave(m); m.__sbxRs = id;
+        this.walkTo(m, p[0], p[1], () => { m.mode = "rest"; m.restNext = Infinity; m.dir = 4; }, !1);
+      }; }
+  }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t || !t.__sbxDtx) return; const roomy = dtRoomy(), spent = dtSpentRest(), now = performance.now();
+    for (const m of t.men || []) { if (!m || m.pid == null || m.mode === "held") continue;
+      // 🛋 a man who reached rest some other way (dragged there, or before the kit hooked in) gets his own spot too
+      if (m.mode === "rest") { if (roomy && !m.__sbxRs) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
+        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; } continue; }
+      if (!spent) continue;
+      // also a man DT left idle beside a station (Slip, Dec 19: "sticking at the skill cage top right"): when his last
+      // AutoTrain ball there ends, DT sets him idle off the slot, then turns his AutoTrain off at 0 TP, so he just stands there.
+      const byStation = m.mode === "idle" && !m.slot && !m.post && !m.bench && DT_SLOTS.some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 60);
+      const atSt = (m.slot && m.slot.st && m.slot.st.kind !== "circle") || m.run || m.toTrack || byStation;
+      if (!atSt || +t.srv.fitLeft(m.pid) >= 1) { DTX.spent.delete(m.pid); continue; }
+      const s0 = DTX.spent.get(m.pid); if (!s0) { DTX.spent.set(m.pid, now); continue; }
+      if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
+    }
+  } catch (_) {} }, 400);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
@@ -72,13 +153,17 @@
     if (!D || !L || typeof L.fitLeft !== "function") { if (r.dataset.sbxStTp) delete r.dataset.sbxStTp; stTpSig = ""; return; }
     const o = {}; for (const m of D.field.men || []) { if (m.pid == null || m.gone || (L.cards && L.cards.has && !L.cards.has(m.pid))) continue; const v = +L.fitLeft(m.pid); if (isFinite(v)) o[m.pid] = Math.max(0, Math.round(v)); }
     const v = JSON.stringify(o); if (v !== stTpSig) { stTpSig = v; r.dataset.sbxStTp = v; }
+    // 🔔 TP alerts: who each man is and how full a full bar is, for the kit's heads-ups (changes rarely)
+    const nm = {}; for (const m of D.field.men || []) if (m.pid != null && m.name) nm[m.pid] = m.name;
+    const fm = typeof L.fitMax === "function" ? +L.fitMax() || 100 : +((L.config || {}).fit_max) || 100, w = JSON.stringify({ fm, nm });
+    if (r.dataset.sbxStMen !== w) r.dataset.sbxStMen = w;
   } catch (_) {} }
   setInterval(stFocusPub, 250); setInterval(stTpPub, 500);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill", "sbx-drillreps"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
   // ⚙️ Trainer Options (Slip, Dec 2): set-and-forget switches as toggle rows with a one-line note, in two groups.
   const KIT_SUB = { "sbx-keepp": "A no-TP pitcher keeps throwing batting practice", "sbx-keepall": "Nobody walks off when TP runs out", "sbx-bumprest": "The man you swap out goes to rest", "sbx-bgtrain": "Keeps training when you switch tabs", "sbx-nochase": "Batted balls go back to the pitcher" };
   function kitBar() {
@@ -229,6 +314,22 @@
     if (!xy || !isFinite(xy.x)) xy = { x: r.x, y: r.y };
     try { f.hold(man); f.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} D.dirty = true; } catch (_) {}
   }
+  // 🧲 Pins vs the magnet (Slip, Dec 19: "the pin doesn't keep folks on rest area pinned from magnet anymore"):
+  // SmallBall's magnet now pulls the rest area too (magnetTakesRest), and a quick magnet puts resting men it pulled on a
+  // free field spot, before the put-back below could see a bunch. SmallBall's setMagnet() skips the man you're carrying
+  // and men who are "gone", so while a magnet starts, pinned men count as gone for that instant and are never pulled.
+  const MAG = { f: null, on: false };
+  function magHook(f) {
+    if (!f || MAG.f === f || typeof f.setMagnet !== "function") return;
+    const orig = f.setMagnet; MAG.f = f; MAG.on = true;
+    f.setMagnet = function () {
+      if (!this.magnet) { try { blkMagnetNote(); } catch (_) {} }
+      const pins = pinSet(), skip = pins.size ? (this.men || []).filter((m) => !m.gone && pins.has(String(m.pid))) : [];
+      skip.forEach((m) => { m.gone = true; });
+      try { return orig.apply(this, arguments); } finally { skip.forEach((m) => { m.gone = false; }); }
+    };
+  }
+  setInterval(() => { const D = trainer(); if (D && D.field) magHook(D.field); else { MAG.f = null; MAG.on = false; } }, 250);
   setInterval(() => {
     const D = trainer(); if (!D || !D.field) { PIN.rec.clear(); PIN.hist = []; return; }
     const f = D.field, now = Date.now(), pins = pinSet(), men = (f.men || []).filter((m) => !m.gone && isFinite(m.x));
@@ -236,7 +337,7 @@
     for (const k of [...PIN.rec.keys()]) if (!pins.has(k)) PIN.rec.delete(k);
     const snap = new Map(men.map((m) => [String(m.pid), { spot: m.spot, x: m.x, y: m.y }]));
     PIN.hist.push({ t: now, snap }); while (PIN.hist.length > 6) PIN.hist.shift();
-    if (!pins.size) return;
+    if (!pins.size || MAG.on) return;   // the magnet hook keeps pinned men out of it; nothing to put back
     // Mass move with nobody held: most men changed spot or moved since ~0.4 s ago = a magnet
     const old = PIN.hist[0];
     if (!PIN.pend && old && now - old.t >= 300 && !PIN.win.held && !PIN.win.kit && men.length >= 4) {
@@ -443,8 +544,81 @@
     if (m.mode === "run" || m.toTrack) return ["track", "Track"];
     if (m.mode === "rest") return ["rest", "Rest"];
     if (m.post) return ["dia", "Diamond"];
+    // 🧝 DarkElf (Dec 19): a man strolling inside the rest area (or walking to his rest spot) reads Rest, not Walking, so
+    // the Skill board's Where column doesn't flicker
+    if (m.mode === "walk" && (m.__sbxRs || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
+  }
+  // 🧝 DarkElf Mode: a live re-read of each man's real skills (read-only GET /players/{id}, the same read DT makes after
+  // every rep; the kit never hands it to DT). DT only refreshes a man when his rep lands, so a resting man's numbers go
+  // stale while his skills keep leaking. Picked man every 10 s, the rest every 60 s. Also keeps each man's session best.
+  const DTL = { team: 0, live: {}, dc: {}, hi: {}, at: {}, busy: false, last: 0 };
+  const dtElf = () => lsv("sbx-dt-darkelf", "") === "1";
+  const dtLiveOn = () => lsv("sbx-dt-live", "1") !== "0";   // 🔢 decimals + live re-reads: on for everyone (Slip, Dec 19)
+  function dtlReset(team) { DTL.team = team; DTL.live = {}; DTL.dc = {}; DTL.hi = {}; DTL.at = {}; }
+  function dtLiveTick() { try {
+    const t = dtNow();
+    // count reps per man and skill from DT's own receipts (its link to SmallBall emits one per applied rep batch)
+    const LK = t && ((t.host && t.host.link) || t.link || (t.srv && t.srv.link));
+    if (LK && typeof LK.on === "function" && !LK.__sbxEst) { LK.__sbxEst = 1; LK.on("receipt", (r) => { try { if (r && r.status === "applied" && dtLiveOn()) estReps(r.player_id, r.skill_key, +r.reps_applied || 0); } catch (_) {} }); } if (!t || !dtLiveOn() || document.hidden || DTL.busy) return;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const now = Date.now(); if (now - DTL.last < 2500) return;
+    const act = t.men && t.men[t.active]; let pick = null;
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const a = DTL.at[m.pid] || 0;
+      if (now - a >= (m === act ? 10000 : 60000) && (!pick || a < (DTL.at[pick.pid] || 0))) pick = m; }
+    if (!pick) return;
+    const pid = pick.pid, team = t.teamId; DTL.busy = true; DTL.last = now; DTL.at[pid] = now;
+    fetch(location.origin + "/players/" + encodeURIComponent(pid), { credentials: "same-origin", headers: { "x-account-id": "1" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { if (c && DTL.team === team && (c.player_id == null || String(c.player_id) === String(pid)) && DT_SK.every((k) => isFinite(+c[k]))) DTL.live[pid] = { s: DT_SK.map((k) => Math.floor(+c[k] * 10 + 1e-6) / 10), at: Date.now() }; })
+      .catch(() => {}).finally(() => { DTL.busy = false; });
+  } catch (_) { DTL.busy = false; } }
+  setInterval(dtLiveTick, 1000);
+  // 🔢 Estimated decimals (Slip, Dec 19: "fractions are displayed as best they can… not perfect but a representation").
+  // SmallBall only sends whole numbers. The kit pins the fraction at each whole-number flip (a gain flip = just past N.0,
+  // a leak flip = just under N+1) and moves it between flips by reps applied × his learn rate − hours × his leak rate.
+  // Both rates are learned per man and skill from flip to flip and kept in localStorage (sbx-sk-est), so they sharpen
+  // over days. A skill with no flip seen yet shows its whole number. Read-only: nothing is sent anywhere.
+  const EST_KEY = "sbx-sk-est", EST = { d: null, dirty: false, saved: 0 };
+  const estDb = () => { if (!EST.d) { try { EST.d = JSON.parse(localStorage.getItem(EST_KEY) || "{}") || {}; } catch (_) { EST.d = {}; } } return EST.d; };
+  function estSave(force) { if (!EST.dirty || (!force && Date.now() - EST.saved < 10000)) return; EST.dirty = false; EST.saved = Date.now(); try { localStorage.setItem(EST_KEY, JSON.stringify(EST.d)); } catch (_) {} }
+  setInterval(() => estSave(false), 5000); addEventListener("pagehide", () => estSave(true));
+  // per man: { k: { w, f, at, r, a (anchored: 1 up / -1 down), ar (reps at anchor), lr (per rep), lh (per hour), fa (flip time), fr (reps since flip) } }
+  function estRow(pid, k) { const D = estDb(), M = D[pid] || (D[pid] = {}); return M[k] || (M[k] = { w: null, f: 0, at: 0, r: 0, a: 0, lr: 0, lh: 0, fa: 0, fr: 0 }); }
+  function estAvg(k, f) { const D = estDb(); let s = 0, n = 0; for (const pid in D) { const e = D[pid][k]; if (e && e[f] > 0) { s += e[f]; n++; } } return n ? s / n : 0; }
+  function estReps(pid, k, n) { if (!DT_SK.includes(k) || !(n > 0)) return; const e = estRow(pid, k); e.r += n; e.fr += n; EST.dirty = true; }
+  function estOne(pid, k, w, now) {
+    const e = estRow(pid, k);
+    if (e.w == null) { e.w = w; e.at = now; e.fr = 0; EST.dirty = true; return w; }
+    if (w !== e.w) {
+      const dw = w - e.w, hrs = Math.max(1 / 3600, (now - (e.fa || now)) / 36e5), lr = e.lr || estAvg(k, "lr"), lh = e.lh || estAvg(k, "lh");
+      if (dw === 1 && e.a === 1 && e.fr > 0) { const v = (1 + hrs * lh) / e.fr; if (v > 0 && v < 1) e.lr = e.lr ? e.lr * 0.6 + v * 0.4 : v; }
+      if (dw === -1 && e.a === -1 && e.fa) { const v = (1 + e.fr * lr) / hrs; if (v > 0 && v < 5) e.lh = e.lh ? e.lh * 0.6 + v * 0.4 : v; }
+      e.a = dw > 0 ? 1 : -1; e.f = dw > 0 ? 0.02 : 0.98; e.w = w; e.at = now; e.fa = now; e.fr = 0; e.ar = e.r; EST.dirty = true;
+    }
+    if (!e.a) return w;
+    const lr = e.lr || estAvg(k, "lr") || 0.1, lh = e.lh || estAvg(k, "lh") || 0.02;
+    const f = e.f + (e.r - (e.ar || 0)) * lr - Math.max(0, now - e.at) / 36e5 * lh;
+    return w + Math.max(0, Math.min(0.9, Math.floor(f * 10 + 1e-6) / 10));
+  }
+  function estAll(pid, s) {   // whole numbers in, best-estimate decimals out (a value SmallBall sends with decimals passes through)
+    const now = Date.now(); return s.map((v, j) => (Number.isInteger(v) ? estOne(pid, DT_SK[j], v, now) : v));
+  }
+  try { window.__sbxEst = { db: estDb }; } catch (_) {}
+  function dtLiveS(t, pid, c) {   // DT's card to one decimal (floored, like DT), or the live read when it is newer
+    const dt = DT_SK.map((k) => Math.floor((+c[k] || 0) * 10 + 1e-6) / 10);
+    if (!dtLiveOn() || c.player_id == null) return dt;
+    if (DTL.team !== t.teamId) dtlReset(t.teamId);
+    const sig = dt.join(","), d = DTL.dc[pid]; if (!d || d.sig !== sig) DTL.dc[pid] = { sig, at: Date.now() };
+    const L = DTL.live[pid], s = L && L.at > DTL.dc[pid].at ? L.s : dt;
+    const H = DTL.hi[pid] || (DTL.hi[pid] = s.slice()); s.forEach((v, j) => { if (v > H[j]) H[j] = v; });
+    return s;
+  }
+  function dtLeak(pid, s) {   // skills now below this session's best (a whole point shown, e.g. 100 → 99.8)
+    if (!dtElf()) return {}; const H = DTL.hi[pid]; if (!H) return {};
+    const lk = []; s.forEach((v, j) => { if (Math.floor(v + 1e-6) < Math.floor(H[j] + 1e-6)) lk.push([j, v, H[j]]); });
+    return { hi: H, lk };
   }
   let dtMenSig = "";
   // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
@@ -452,8 +626,8 @@
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
-    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
+    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
@@ -658,6 +832,64 @@
     if (b.title !== t) b.title = t;
   }
   setInterval(() => { try { const D = trainer(); if (D) gaHook(D); gaButton(); } catch (_) {} }, 500);
+  // ⛔ Not training now (Slip, Dec 19: "make cleats off and this obvious when they are blocking certain skills"): while a
+  // kit switch is holding reps back, an orange strip at the end of the kit's trainer row says which skills aren't
+  // training and why. Off the field, like every kit piece. Each switch adds a line to BLK.list.
+  const BLK = { list: [], noteAt: 0, noteT: 0 };
+  BLK.list.push(() => gaOn() ? "🏃 Running (👟 Cleats Off" + (GA.dropped ? ", " + GA.dropped + (GA.dropped === 1 ? " rep" : " reps") + " held back" : "") + ")" : "");
+  function blkCss() {
+    if (document.getElementById("sbx-blk-css") || !document.head) return;
+    const st = document.createElement("style"); st.id = "sbx-blk-css";
+    st.textContent = "#sbx-blk{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;font:800 11.5px/1.25 system-ui,sans-serif;white-space:normal}" +
+      "#sbx-blk.sbx-blk-flash{animation:sbxBlkFlash .5s ease-in-out 6 alternate}@keyframes sbxBlkFlash{from{box-shadow:0 0 0 rgba(251,146,60,0)}to{box-shadow:0 0 14px 4px rgba(251,146,60,.95)}}" +
+      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-batreps[aria-pressed=true],#sbx-drillreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
+      "#sbx-blk-note{position:fixed;z-index:2147483600;max-width:440px;padding:9px 13px;border-radius:12px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 13px/1.35 system-ui,sans-serif;pointer-events:none;transition:opacity .4s}" +
+      "#sbx-blk-note[hidden]{display:none!important}";
+    document.head.appendChild(st);
+  }
+  function blkPaint() {
+    const bar = document.getElementById("sbx-trnkit"); let el = document.getElementById("sbx-blk");
+    const parts = trainer() ? BLK.list.map((f) => { try { return f() || ""; } catch (_) { return ""; } }).filter(Boolean) : [];
+    if (!bar || !parts.length) { if (el) el.remove(); return; }
+    blkCss();
+    if (!el) { el = document.createElement("span"); el.id = "sbx-blk"; el.title = "These kit switches hold reps back: those skills get no reps and cost no TP until you turn the switch off."; }
+    if (el.parentElement !== bar) bar.appendChild(el);
+    const t = "⛔ Not training: " + parts.join(" · ");
+    if (el.textContent !== t) el.textContent = t;
+  }
+  setInterval(() => { try { blkPaint(); blkOpenNudge(); } catch (_) {} }, 500);
+  // 👋 Heads-up (Slip, Dec 19: "a cleats off and BP coach alert/nudge when being used"): when a club's trainer opens
+  // (or you switch clubs) with any of these switches on, the same note pops up once, so nobody forgets one is on.
+  function blkOpenNudge() {
+    const D = trainer(), club = D ? String(D.teamId || "") : "";
+    if (!D) { BLK.club = ""; return; }
+    if (!club || BLK.club === club) return;
+    if (!D.field || !(D.field.men || []).length) return;   // wait until the men are out
+    BLK.club = club;
+    const parts = BLK.list.map((f) => { try { return f() || ""; } catch (_) { return ""; } }).filter(Boolean);
+    if (parts.length) blkNote("👋 Heads up, not training right now: " + parts.join(" · ") + ". Turn those switches off in the kit's Drill row to train them.");
+  }
+  // 🧲 + 👟 (Slip, Dec 19: "alert someone using the magnet that cleats off is enabled"): the magnet is how you train
+  // Running, so a magnet with Cleats Off on pops a note above (or below) the field, never on it, and flashes the strip.
+  function blkMagnetNote() {
+    if (!gaOn() || Date.now() - BLK.noteAt < 12000) return; BLK.noteAt = Date.now();
+    blkNote("👟 Cleats Off is on: this magnet run won't train Running (no reps, no TP). Turn Cleats Off off in the kit's Drill row to train Running.");
+  }
+  function blkNote(text) {
+    blkCss();
+    let el = document.getElementById("sbx-blk-note");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-blk-note"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = text;
+    el.hidden = false; el.style.opacity = "1";
+    const cv = document.getElementById("stage"), r = cv && cv.getBoundingClientRect();
+    const w = Math.min(440, innerWidth - 16); el.style.width = w + "px";
+    const h = el.offsetHeight || 60;
+    let x = r ? r.left + r.width / 2 - w / 2 : (innerWidth - w) / 2, y = 8;
+    if (r) { if (r.top - h - 6 >= 4) y = r.top - h - 6; else if (r.bottom + 6 + h <= innerHeight - 4) y = r.bottom + 6; else if (r.left >= w + 12) { x = r.left - w - 6; y = r.top + 8; } else if (innerWidth - r.right >= w + 12) { x = r.right + 6; y = r.top + 8; } else y = Math.max(4, r.top - h - 6); }
+    el.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, x))) + "px"; el.style.top = Math.round(y) + "px";
+    const b = document.getElementById("sbx-blk"); if (b) { b.classList.remove("sbx-blk-flash"); void b.offsetWidth; b.classList.add("sbx-blk-flash"); }
+    clearTimeout(BLK.noteT); BLK.noteT = setTimeout(() => { el.style.opacity = "0"; setTimeout(() => { el.hidden = true; }, 450); }, 6000);
+  }
   // 🧢 Catch drill (Dec 1; was a private beta): one drill at a time. SmallBall gives every practice two catch
   // balls (one starts with SS, one with CF) and plays catch with them (its decide()); the drill only picks the target,
   // through SmallBall's own throwTo. ⚾ Around the horn keeps the balls going around the infield spots you include and
@@ -682,6 +914,50 @@
     return drlSlots(st).some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
   }
   function drlSlots(st) { return st.mode ? DRL_SPOTS[st.mode].filter((x) => !(st.skip[st.mode] || []).includes(x)) : []; }
+  // 🔄 Rotating (Slip, Dec 19: "easier to rotate folks in and out of the infield positions"): one tap swaps in the
+  // freshest man not in the drill (not P, C, the batter or on deck). SmallBall's own swap sends the man coming out
+  // to where the new man was (rest area, bench or a field spot), so a tired man goes to rest. You press it; nothing
+  // rotates by itself.
+  const drlTp = (D, m) => { try { const L = D.link; if (L && typeof L.fitLeft === "function" && (!L.cards || !L.cards.has || L.cards.has(m.pid))) return Math.max(0, Math.round(+L.fitLeft(m.pid) || 0)); } catch (_) {} return -1; };
+  function drlFresh(D, taken) {
+    const f = D.field, S = DRL_SPOTS.horn, out = ["P", "C", "BOX", "DECK"];
+    return f.men.filter((m) => !m.gone && m !== f.held && !S.includes(m.spot) && !out.includes(m.spot) && !taken.has(m) && drlTp(D, m) >= 1)
+      .sort((a, b) => drlTp(D, b) - drlTp(D, a))[0] || null;
+  }
+  function drlSwapIn(D, x, taken) {
+    const cur = manAt(D.field, x), nx = drlFresh(D, taken || new Set()); if (!nx) return null;
+    if (cur && drlTp(D, cur) >= drlTp(D, nx) && !cur.sat && cur.spot !== "REST") return null;   // he's still the freshest
+    try { place(D, nx, x); } catch (_) { return null; }
+    const st = drlGet(); st.pick[x] = String(nx.pid); drlSet(st);
+    return nx;
+  }
+  function drlRotate() {
+    const D = trainer(); if (!D) return 0;
+    const S = drlSlots(drlGet()), taken = new Set(); let n = 0;
+    // most tired spot first, so the freshest man goes where he's needed most
+    S.slice().sort((a, b) => { const ma = manAt(D.field, a), mb = manAt(D.field, b); return (ma ? drlTp(D, ma) : -1) - (mb ? drlTp(D, mb) : -1); })
+      .forEach((x) => { const m = drlSwapIn(D, x, taken); if (m) { taken.add(m); n++; } });
+    DRL.kickAt = 0; DRL.rotN = n; DRL.rotAt = Date.now(); return n;
+  }
+  const DRL_REPS = [["", "🤝 Both reps"], ["arm", "💪 Arm only"], ["glove", "🧤 Glove only"]];
+  // 💪/🧤 flip on the kit bar (Slip, Dec 19: "easier flip from arm to glove"): one button beside ⚾ Around the horn,
+  // only while the drill is on. Click: Both → Arm only → Glove only → Both.
+  function drlRepsButton() {
+    let b = document.getElementById("sbx-drillreps");
+    const st = drlGet();
+    if (!document.getElementById("pr-fb") || !st.mode) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-drillreps"; b.type = "button";
+      b.addEventListener("click", () => { const s2 = drlGet(), i = DRL_REPS.findIndex((r) => r[0] === s2.reps); s2.reps = DRL_REPS[(i + 1) % DRL_REPS.length][0]; drlSet(s2); if (DRL.box) DRL.box.dataset.sig = ""; drlRepsButton(); });
+    }
+    kitPlace(b);
+    const r = DRL_REPS.find((q) => q[0] === st.reps) || DRL_REPS[0], v = String(!!st.reps);
+    if (b.textContent !== r[1]) b.textContent = r[1];
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    const t = "Around the horn reps: " + r[1].replace(/^\S+\s/, "") + ". Click for " + (DRL_REPS[(DRL_REPS.indexOf(r) + 1) % DRL_REPS.length][1].replace(/^\S+\s/, "")) + ".";
+    if (b.title !== t) b.title = t;
+  }
+  BLK.list.push(() => { const st = drlGet(); return st.mode && st.reps ? (st.reps === "arm" ? "🧤 the drill men's catching (⚾ Around the horn: 💪 Arm only)" : "💪 the drill men's throwing (⚾ Around the horn: 🧤 Glove only)") : ""; });
   function drlSeq(S) { return S.length > 2 ? S.concat(S.slice(1, -1).reverse()) : S.slice(); }
   // ↺ Reset (Slip, Dec 1: "make it easier to reset around the horn players"): every spot back in the drill, and the
   // man picked for each spot (remembered in sbx-drill.pick) is sent back there, the same as picking him again, which
@@ -770,6 +1046,8 @@
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dx]")) { DRL.open = false; drlButton(); return; }
         if (e.target.closest("[data-dr]")) { drlReset(); el.dataset.sig = ""; return; }
+        if (e.target.closest("[data-drot]")) { drlRotate(); el.dataset.sig = ""; return; }
+        const nx = e.target.closest("[data-dn]"); if (nx) { const D2 = trainer(); if (D2) { const st = drlGet(), sk = new Set(st.skip[st.mode] || []); sk.delete(nx.dataset.dn); st.skip[st.mode] = [...sk]; drlSet(st); DRL.rotN = drlSwapIn(D2, nx.dataset.dn) ? 1 : 0; DRL.rotAt = Date.now(); DRL.kickAt = 0; } el.dataset.sig = ""; return; }
         const k = e.target.closest("[data-dk]"); if (k) { const st = drlGet(); st.reps = k.dataset.dk; drlSet(st); el.dataset.sig = ""; drlButton(); return; }
         const a = e.target.closest("[data-dm]"); if (!a) return;
         const st = drlGet(); st.mode = a.dataset.dm; drlSet(st); el.dataset.sig = ""; drlButton();
@@ -786,7 +1064,7 @@
     const fr = typeof derbyFree === "function" ? derbyFree() : null;   // top right of the open part of the field
     if (fr && !DRL.mob) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", T = fr.top + 8 + "px"; if (el.style.right !== R) el.style.right = R; if (el.style.top !== T) el.style.top = T; }
     const st = drlGet(), men = D.field.men.filter((m) => !m.gone);
-    const sig = JSON.stringify(st) + "|" + men.map((m) => m.pid + ":" + m.spot).join(",") + "|" + (DRL.why || "");
+    const sig = JSON.stringify(st) + "|" + men.map((m) => m.pid + ":" + m.spot + ":" + Math.floor(drlTp(D, m) / 5)).join(",") + "|" + (DRL.why || "") + "|" + (DRL.rotAt || 0);
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
     const tab = (k, t) => '<button type="button" data-dm="' + k + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 6px;border-radius:999px;cursor:pointer;border:1.5px solid #34d399;' + (st.mode === k ? "background:#34d399;color:#04201a" : "background:transparent;color:#a7f3d0") + '">' + t + "</button>";
@@ -795,11 +1073,14 @@
     else {
       const skip = st.skip[st.mode] || [];
       h += '<button type="button" data-dr title="Send each man you picked out to his spot (resting men too) to throw and catch" style="margin-top:8px;width:100%;font:900 12.5px system-ui,sans-serif;padding:7px;border-radius:10px;cursor:pointer;border:2px solid #fde68a;background:#16a34a;color:#fff">▶ Send them out to throw and catch</button>';
-      h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), or skip it.</div>";
+      h += '<button type="button" data-drot title="Swap the most tired drill men for the freshest men not in the drill (not P, C or the batter). The men coming out go where the new men were: rest area, bench or the field." style="margin-top:6px;width:100%;font:900 12px system-ui,sans-serif;padding:6px;border-radius:10px;cursor:pointer;border:2px solid #34d399;background:#065f46;color:#ecfdf5">🔄 Rotate in fresh men</button>';
+      if (DRL.rotAt && Date.now() - DRL.rotAt < 8000) h += '<div style="margin-top:4px;color:#a7f3d0;font-weight:700">' + (DRL.rotN ? "🔄 Swapped in " + DRL.rotN + " fresh " + (DRL.rotN === 1 ? "man" : "men") + "." : "🔄 Everyone in the drill is already the freshest available.") + "</div>";
+      h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), tap 🔄 for the freshest man, or skip it.</div>";
       for (const x of DRL_SPOTS[st.mode]) {
         const cur = manAt(D.field, x), sk = skip.includes(x);
-        const opts = '<option value="skip"' + (sk ? " selected" : "") + ">— skip —</option>" + men.filter((m) => m.spot !== "BOX").map((m) => '<option value="' + m.pid + '"' + (!sk && cur === m ? " selected" : "") + ">" + cageEsc(short(m.name)) + " · " + m.spot + "</option>").join("");
-        h += '<label style="display:flex;align-items:center;gap:6px;margin-top:5px"><b style="width:26px">' + x + '</b><select data-ds="' + x + '" style="flex:1;min-width:0;font:600 11px system-ui,sans-serif;background:#062e22;color:#ecfdf5;border:1px solid #34d399;border-radius:6px;padding:2px 4px">' + opts + "</select></label>";
+        const tpOf = (m) => { const v = drlTp(D, m); return v < 0 ? "" : " · " + v + " TP"; };
+        const opts = '<option value="skip"' + (sk ? " selected" : "") + ">— skip —</option>" + men.filter((m) => m.spot !== "BOX").sort((a, b) => (b === cur) - (a === cur) || drlTp(D, b) - drlTp(D, a)).map((m) => '<option value="' + m.pid + '"' + (!sk && cur === m ? " selected" : "") + ">" + cageEsc(short(m.name)) + " · " + m.spot + tpOf(m) + "</option>").join("");
+        h += '<label style="display:flex;align-items:center;gap:6px;margin-top:5px"><b style="width:26px">' + x + '</b><select data-ds="' + x + '" style="flex:1;min-width:0;font:600 11px system-ui,sans-serif;background:#062e22;color:#ecfdf5;border:1px solid #34d399;border-radius:6px;padding:2px 4px">' + opts + '</select><button type="button" data-dn="' + x + '" title="Swap in the freshest man not in the drill" style="flex:none;font:800 11px system-ui,sans-serif;padding:2px 6px;border-radius:6px;cursor:pointer;border:1px solid #34d399;background:#065f46;color:#ecfdf5">🔄</button></label>';
       }
       const rk = (k, t, tip) => '<button type="button" data-dk="' + k + '" title="' + tip + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 4px;border-radius:999px;cursor:pointer;border:1.5px solid #fbbf24;' + (st.reps === k ? "background:#fbbf24;color:#1c1300" : "background:transparent;color:#fde68a") + '">' + t + "</button>";
       h += '<div class="hd" style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
@@ -809,7 +1090,7 @@
     }
     el.innerHTML = h;
   }
-  setInterval(() => { try { const D = trainer(); if (D) { drHook(D.field); if (drlGet().mode) { if (!DRL.kickAt || Date.now() - DRL.kickAt > 1000) { DRL.kickAt = Date.now(); drlKick(D); } } else DRL.why = ""; } drlButton(); } catch (_) {} }, 500);
+  setInterval(() => { try { const D = trainer(); if (D) { drHook(D.field); if (drlGet().mode) { if (!DRL.kickAt || Date.now() - DRL.kickAt > 1000) { DRL.kickAt = Date.now(); drlKick(D); } } else DRL.why = ""; } drlButton(); drlRepsButton(); } catch (_) {} }, 500);
   document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
   // ⏸ One trainer per club (⚙ "onetab", on to start): if the same club's trainer is open in two tabs, only one of them
   // trains, so a club can't train twice at once. The tab that was there first keeps going; the newer one pauses (the

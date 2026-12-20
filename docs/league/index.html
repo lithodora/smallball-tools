@@ -48,6 +48,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 details{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px 16px;margin-top:22px}
 summary{cursor:pointer;font:800 18px/1.2 Barlow,system-ui,sans-serif}
 details li{margin:0 0 6px}
+.hz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}.hz div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--muted)}.hz b{display:block;font:800 22px/1.1 Barlow,system-ui,sans-serif;color:var(--ink)}
+.ht{width:100%;border-collapse:collapse;font-size:14px}.ht td,.ht th{padding:6px 4px;border-top:1px solid var(--edge);text-align:left}.ht th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-top:0}.ht .ok{color:#22c55e;font-weight:700}.ht .lo{color:#ffb020;font-weight:700}.hbar{display:inline-block;height:8px;border-radius:4px;background:#22c55e;vertical-align:middle;margin-right:6px}
 .fine{font-size:13px;color:var(--muted);margin-top:22px}
 .pick{display:block;margin:0 0 10px}.pick select{font:inherit;padding:6px 8px;border-radius:8px;background:#15264a;color:var(--ink);border:1px solid var(--edge)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -82,13 +84,13 @@ table.st th,table.st td{padding:6px 8px;text-align:right;border-top:1px solid #2
 .sch ul{list-style:none;margin:0;padding:0;font-size:14px}.sch li{padding:3px 0;border-top:1px dashed #22345c;display:flex;justify-content:space-between;gap:8px}.sch li.me{color:var(--gold);font-weight:700}
 section[id]{scroll-margin-top:56px}
 table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowrap}
-</style><script src="../assets/sitebar.js" defer></script></head>
+</style><script src="../assets/sitebar.js?v=20261219q" defer></script></head>
 <body>
 <div class="wrap">
 <p class="kick">SmallBall MLB Lockout League</p>
 <h1>⚾ League Central</h1>
 <div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">Up to 3 games per club a day</span></div>
-<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="series/">🗣 Series HQ</a><a href="community/">💬 Community</a><a href="#rules">📖 How it works</a><a href="feedback/">🗣️ Feedback</a></nav>
+<nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="series/">🗣 Series HQ</a><a href="matchup/">📜 Matchups</a><a href="community/">💬 Community</a><a href="#rules">📖 How it works</a><a href="#health">🩺 Health</a><a href="feedback/">🗣️ Feedback</a></nav>
 <div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 <section class="now live" id="now">
   <h3 id="live-h">Lockout League <em id="cd"></em></h3>
@@ -131,9 +133,10 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <li><b>Teamwork.</b> Teammates with challenges left take the matchups a busy teammate can't. Recruit friends: bigger cities rest easier.</li>
   <li><b>Results find themselves.</b> Finished SmallBall games between two paired cities' clubs count on their own. Nothing to report.</li>
 </ul>
-<p>Series emails: turn them on from <a href="join/">your team page</a>. If the big leagues come back, the league follows the real schedule.</p>
+<p>Series emails: turn them on from <a href="join/">your team page</a>. 📲 Want alerts on your phone instead? <a href="../alerts/">Get them at SB Alerts</a> (free; add it to your Home Screen). If the big leagues come back, the league follows the real schedule.</p>
 </details>
 
+<section id="health" style="margin-top:22px"><div id="health-wrap" hidden><h2>🩺 League health</h2><div id="health-box"></div></div></section>
 <p class="fine">The SmallBall MLB Lockout League is a fan-run SmallBall community league. It is not affiliated with or endorsed by Major League Baseball or any of its clubs, and team names are used only to say which team each crew roots for. The badges are our own (team colors and letters), not team logos.</p>
 </div>
 <script>
@@ -324,7 +327,35 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     $('offs').textContent = cur.length && off.length ? 'Off this series (odd number of teams, it rotates): ' + off.map(function (c) { return c.team; }).join(', ') + '.' : '';
   }
   function navFix() { [['today', 'mine-wrap'], ['scoreboard', 'series-wrap'], ['standings', 'stand-wrap']].forEach(function (x) { var a = document.querySelector('#nav a[href="#' + x[0] + '"]'); if (a) a.hidden = $(x[1]).hidden; }); }
-  function paint(D) { LAST = D; draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); navFix(); }
+  // 🩺 League health (Slip, Dec 19: "a health report for reps, teams, teams needed to fill, and then stats on X mlb clubs started
+  // at least 1 game. And a total start percentage for each team/series ... goal is both mlb teams start at least one game more days than not")
+  function health(D) {
+    var W = D.window, cur = (D.series || []).filter(function (s) { return s.w === W && s.status !== 'drawn' && s.rost; });
+    var act = D.active || 0, need = Math.max(0, 30 - act), now = Date.now(), DAY = 864e5;
+    var started = function (s, side, d) { var u = (d && d.used) || {}; return (s.rost[side] || []).some(function (c) { return (u[c] || 0) > 0; }); };
+    var games = [], rows = [], today = null;
+    cur.forEach(function (s) {
+      var nd = (s.days && s.days.length) || 1, di = Math.min(nd - 1, Math.floor((now - s.start) / DAY)), st = { a: 0, h: 0 }, n = 0;
+      (s.days || []).forEach(function (d, i) {
+        if (d.off) return;
+        if (d.done) { n++; ['a', 'h'].forEach(function (k) { var y = started(s, k, d); if (y) st[k]++; games[i] = games[i] || { y: 0, of: 0 }; games[i].of++; if (y) games[i].y++; }); }
+        else if (i === di) { today = today || { y: 0, of: 0, i: i }; ['a', 'h'].forEach(function (k) { today.of++; if (started(s, k, d)) today.y++; }); }
+      });
+      rows.push({ s: s, n: n, a: st.a, h: st.h });
+    });
+    var pc = function (y, of) { return of ? Math.round(100 * y / of) : 0; };
+    var tot = rows.reduce(function (o, r) { o.y += r.a + r.h; o.of += 2 * r.n; return o; }, { y: 0, of: 0 });
+    var tile = function (big, small) { return '<div><b>' + big + '</b>' + small + '</div>'; };
+    var html = '<div class="hz">' + tile(D.reps || 0, 'reps') + tile(act + ' / 30', 'MLB teams with reps') + tile(need, need ? 'teams still open' + (act % 2 ? ' · 1 more makes it even' : '') : 'every team filled') +
+      (today ? tile(today.y + ' / ' + today.of, 'teams started a game today') : '') + (tot.of ? tile(pc(tot.y, tot.of) + '%', 'of team-days with a start, this series') : '') + '</div>';
+    if (games.some(Boolean)) html += '<p class="fine" style="margin:0 0 6px">Teams that started at least 1 game: ' + games.map(function (g, i) { return g ? '<b style="color:var(--ink)">Game ' + (i + 1) + '</b> ' + g.y + ' of ' + g.of : ''; }).filter(String).join(' · ') + '</p>';
+    var cell = function (y, n) { if (!n) return '<td>–</td>'; var p = pc(y, n); return '<td class="' + (y * 2 > n ? 'ok' : 'lo') + '"><span class="hbar" style="width:' + Math.max(4, p * 0.5) + 'px' + (y * 2 > n ? '' : ';background:#ffb020') + '"></span>' + y + '/' + n + ' · ' + p + '%</td>'; };
+    if (rows.length) html += '<table class="ht"><tr><th>Series</th><th>Away started</th><th>Home started</th><th>Series</th></tr>' + rows.map(function (r) { var s = r.s;
+      return '<tr><td>' + badge(s.away) + ' @ ' + badge(s.home) + '</td>' + cell(r.a, r.n) + cell(r.h, r.n) + '<td>' + (r.n ? pc(r.a + r.h, 2 * r.n) + '%' : '–') + '</td></tr>'; }).join('') + '</table>';
+    html += '<p class="fine" style="margin:8px 0 0">🎯 <b>The goal:</b> each team starts at least one game on more days than not (green). Finished games only; today counts once it ends. A team doesn\'t have to start every day (games the other team starts count for both), so 100% isn\'t the bar.</p>';
+    $('health-box').innerHTML = html; $('health-wrap').hidden = !cur.length && !act;
+  }
+  function paint(D) { LAST = D; draw(D); if (!D) { navFix(); return; } liveCard(D); schedule(D); offs(D); $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); health(D); navFix(); }
   draw(null);
   // 🏠 Team Clubhouses (Dec 17): signed-in reps see unread team-chat messages on the nav link and their team cards
   function clubUnread() { var me = null; try { me = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { } if (!me || !me.e || !me.k) return;
