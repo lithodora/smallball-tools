@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.284.0
+// @version      1.284.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.284.0";   // filled in by the build
+  const KIT_VERSION = "1.284.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4070,6 +4070,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.284.1", d: "Dec 19", items: ["📜 <b>Training log Skill board shows one net number:</b> each man’s skill and the Club row now show just the net change over the range you pick (hover for gained and lost), like the board used to."],
+      mob: ["📜 <b>Training log Skill board shows one net number:</b> each man’s skill and the Club row now show just the net change over the range you pick (hover for gained and lost), like the board used to."] },
     { v: "1.284.0", d: "Dec 19", items: ["🔔 <b>TP alerts start off:</b> the trainer's TP spending alerts (25%, 10%, empty) and SB Alerts' 🔋 TP filling alerts now start off. Turn them on under 🏋️ Trainer in ⚙ Settings, and pick levels in ⚙ → 🔔 TP alerts. A TP filling level you already picked in SB Alerts stays as it is."] },
     { v: "1.283.3", d: "Dec 19", k: "fix", items: ["📺 <b>The Community Channel lets you finish the game:</b> when a game's time is up, your channel keeps it on until it shows FINAL on your screen, then goes to the next game (\"⏳ Finishing this game · up next…\" shows meanwhile). ⏭ Next game still skips right away."] },
     { v: "1.283.2", d: "Dec 19", k: "fix", items: ["⏩ The 8× button stays in one place (tips float above the speed buttons now) and is a little bigger to tap."] },
@@ -13613,7 +13615,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (let x = 1; x < pts.length; x++) { const a = pts[x - 1].sk, b = pts[x].sk; for (const id of Object.keys(b)) { const p0 = a[id], p1 = b[id]; if (!p0 || !p1) continue;
       for (let q = 0; q < 7; q++) { const dl = (+p1[q] || 0) - (+p0[q] || 0); if (dl > 0) (GG[id] || (GG[id] = z7()))[q] += dl; else if (dl < 0) (LL[id] || (LL[id] = z7()))[q] -= dl; } } }
     const glFrom = pts.length > 1 ? pts[0].at : null;
-    const chg = (id, i) => { const g = GG[id] ? GG[id][i] : 0, l = LL[id] ? LL[id][i] : 0; return (g ? `<sup class="up">+${g}</sup>` : "") + (l ? `<sup class="dn">−${l}</sup>` : ""); };
+    const chg = (id, i) => { const g = GG[id] ? GG[id][i] : 0, l = LL[id] ? LL[id][i] : 0, n = g - l; return n > 0 ? `<sup class="up" title="+${g} gained, −${l} lost">+${n}</sup>` : n < 0 ? `<sup class="dn" title="+${g} gained, −${l} lost">−${-n}</sup>` : ""; };   // one net number (Slip, Dec 20: "one net number not gains and losses separately")
     const men = d.roster.slice().sort((a, b) => (a.position ? POS_ORDER.indexOf(a.position) : 99) - (b.position ? POS_ORDER.indexOf(b.position) : 99) || a.slot - b.slot);
     // Colors run from 0 to the club's best number (at least 50), so a young club's spread still shows.
     const top = Math.max(50, ...d.roster.flatMap((m) => SITE_SK.map((k) => +m[k] || 0)));
@@ -13629,9 +13631,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const avgChg = (k, i) => { if (!base) return ""; const L2 = starters.filter((m) => base[m.player_id]); if (!L2.length) return ""; const dl = L2.reduce((a, m) => a + (+m[k] || 0) - base[m.player_id][i], 0) / L2.length; return Math.abs(dl) >= 0.5 ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl).toFixed(1)}</sup>` : ""; };
     const TA = kitTeamAvg(d.roster.map((m) => SITE_SK.map((k) => +m[k] || 0)));
     const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${avg(k, starters).toFixed(1)}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` +
-      (glFrom ? `<tr class="sb-avg" title="Every point gained and lost across the club over the range picked"><th>📈📉 Club</th><td></td>${SITE_SK.map((k, i) => { const g = Object.values(GG).reduce((a, x) => a + x[i], 0), l = Object.values(LL).reduce((a, x) => a + x[i], 0), n = g - l; return `<td style="font-size:11px;white-space:nowrap"><span class="up">+${g}</span> <span class="dn">−${l}</span><br><b class="${n > 0 ? "up" : n < 0 ? "dn" : ""}">${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}</b></td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "") +
+      (glFrom ? `<tr class="sb-avg" title="Every point gained and lost across the club over the range picked"><th>📈📉 Club net</th><td></td>${SITE_SK.map((k, i) => { const g = Object.values(GG).reduce((a, x) => a + x[i], 0), l = Object.values(LL).reduce((a, x) => a + x[i], 0), n = g - l; return `<td style="white-space:nowrap" title="+${g} gained, −${l} lost"><b class="${n > 0 ? "up" : n < 0 ? "dn" : ""}">${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}</b></td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "") +
       (TA ? `<tr class="sb-avg" title="${KIT_AVG_TIP}"><th>📊 Team avg</th><td>${d.roster.length}</td>${TA.a.map((v, i) => `<td${i === TA.w ? ' style="color:#b45309;box-shadow:inset 0 0 0 2px #f59e0b"' : ""}>${i === TA.w ? "⚠ " : ""}${v.toFixed(1)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>` : "");
-    const chgNote = glFrom ? ` · <span class="up">+gained</span> <span class="dn">−lost</span> ${now - glFrom < SBR * 864e5 - 36e5 ? `since ${new Date(glFrom).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : `in the last ${SBR === 1 ? "24 hours" : SBR + " days"}`}${dtDecOn() && KIT_EST_ON ? ` · <span title="${KIT_EST_NOTE}" style="cursor:help;text-decoration:underline dotted">decimals = best estimate</span>` : ""}` : ` · gains and losses show once the kit has a few hours of records`;
+    const chgNote = glFrom ? ` · <span class="up">+</span>/<span class="dn">−</span> = net change ${now - glFrom < SBR * 864e5 - 36e5 ? `since ${new Date(glFrom).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : `in the last ${SBR === 1 ? "24 hours" : SBR + " days"}`}${dtDecOn() && KIT_EST_ON ? ` · <span title="${KIT_EST_NOTE}" style="cursor:help;text-decoration:underline dotted">decimals = best estimate</span>` : ""}` : ` · gains and losses show once the kit has a few hours of records`;
     const rngBtns = `<span class="sb-rng" role="group" aria-label="Gains and losses over">${[[1, "24 h"], [3, "3 days"], [7, "7 days"], [14, "14 days"]].map(([v, l]) => `<button type="button" data-sbrng="${v}" aria-pressed="${SBR === v}">${l}</button>`).join("")}</span>`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
     return `<section class="sb-card"><h4>Skill board ${rngBtns}<span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
