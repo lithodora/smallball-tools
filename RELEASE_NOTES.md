@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 19, 2026 (Club Kit 1.287.1: squad list back to star levels)
+- 🔙 **Squad list back to star levels** (Club Kit 1.287.1, Slip: “Roll the squad skill displays back in cards and table style. When you click on them show their cumulative gains and losses for each skill”): 0–100 and +/− net moved out of the list into the tap window, which now has its own 24 h / 3 / 7 / 14 day switch. Lineup builder skill names stay.
 
 ## December 20, 2026 (Club Kit 1.287.0: 🚩 maxed men stop wasting TP on phones and iPads)
 - 🚩 **Maxed men stop wasting TP, on phones and iPads** (Club Kit 1.287.0, Slip: “Add to main mobile kit”): out of the Lab and on for every phone and iPad kit. A 🚩 note with the numbers behind the call, then he walks to rest (AutoTrain skips those balls). Switches in ⚙ → 🔔 TP alerts. Computers: not yet.
