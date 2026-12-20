@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 **Maxed men moved to the phone Lab for testing** (Club Kit 1.286.1, Slip: “push this to the mobile lab to test out the theory”): the 💯 heads-up and trip to rest from 1.286.0 now only run for phone Lab testers (open SmallBall once with ?sbx_lab=1), and the heads-up shows the numbers behind each call (his skill, reps since his best, where the kit calls it). Off for everyone else until it checks out.
 
 ## December 20, 2026 (Club Kit 1.286.0: 💯 maxed men stop wasting TP)
 - 💯 **Maxed men stop wasting TP** (Club Kit 1.286.0, Slip: “players burn TP when they are maxed out… Automatically send them to rest”): when a man's training is going into a skill that can't climb (already 100, or no new point after about four points' worth of reps: his ceiling), the Standard and Deluxe Trainers show a 💯 heads-up beside the field and send him to rest; AutoTrain skips just those balls. Once per man per session, so you can send him back. Switches in ⚙ → 🔔 TP alerts (both on to start).
