@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌍 **Country and Stadium Leagues easier to read** (Club Kit 1.289.1, Slip's report): on the Season page, club names in those two lists showed dark blue on the navy box in the 2005 day look. They are light again in every look.
 
 ## December 20, 2026 (Club Kit 1.289.0: 🐞 clip sim bugs; Hill 4.21)
 - 🐞 **Clip sim bugs for the Commish** (Club Kit 1.289.0, Slip's ask): a 🐞 Bug button beside 📼 Clip under the field (and in the wings) opens the clip trimmer in bug mode. Say what looked wrong, 🎥 record just the field (the video saves to your computer, sized for Discord), and 📋 copy a report with a link that opens the game right at the bug, then post both in the Discord. A small note reminds watchers about it for a few days. Bug clips never go to SmallBall Tonight.

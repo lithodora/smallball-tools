@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.289.0
+// @version      1.289.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.289.0";   // filled in by the build
+  const KIT_VERSION = "1.289.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4268,6 +4268,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.289.1", d: "Dec 20", k: "fix", items: ["🌍 <b>Country and Stadium Leagues easier to read:</b> on the Season page, club names in those two lists were dark blue on the navy box in the 2005 day look. They are light again in every look."] },
     { v: "1.289.0", d: "Dec 20", k: "big", items: ["🐞 <b>Clip sim bugs for the Commish.</b> Saw the game do something wrong (a ball through a glove, a wrong call, a runner in two places)? Tap <b>🐞 Bug</b> next to 📼 Clip under the field. Say what looked wrong, then 🎥 <b>Record the bug</b>: it replays the stretch and saves a video of just the field to your computer. 📋 <b>Copy report</b> copies your note plus a link that opens the game right at the bug. Post both in the 💬 Discord. Nothing is sent anywhere by itself."] },
     { v: "1.288.0", d: "Dec 20", k: "small", items: ["🔢 <b>Decimal chips:</b> a seventh look in the ⭐ Star Style Trial: the star rating with its small decimal (★7.4) in a colored chip, all one width. Try it and vote in ⚙ → 🖼️ Logos &amp; badges → ⭐ Star style."] },
     { v: "1.287.3", d: "Dec 19", k: "fix", items: [], mob: ["🚩 <b>Maxed men check paused:</b> the 🚩 heads-up and the walk to rest are switched off for now while we fine-tune it."] },
@@ -23675,7 +23676,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       + ".sbx-plc .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.sbx-plc .chips button{border:1px solid #334155;background:#0b1220;color:#e5e7eb;border-radius:999px;padding:6px 11px;font:700 13px system-ui,sans-serif;cursor:pointer}"
       + ".sbx-plc .chips button i{font-style:normal;opacity:.65;margin-left:4px;font-weight:600}.sbx-plc .chips button.on{background:#facc15;border-color:#facc15;color:#111827}.sbx-plc .chips button.on i{opacity:.8}"
       + ".sbx-plc table{width:100%;border-collapse:collapse;font-size:14px}.sbx-plc th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.7;padding:6px 6px;border-bottom:1px solid #334155}"
-      + ".sbx-plc td{padding:7px 6px;border-bottom:1px solid rgba(51,65,85,.6)}.sbx-plc td.rk{width:34px;font-weight:900;color:#facc15}.sbx-plc td a{color:#e5e7eb;font-weight:800;text-decoration:none}.sbx-plc td a:hover{text-decoration:underline}"
+      + ".sbx-plc td{padding:7px 6px;border-bottom:1px solid rgba(51,65,85,.6)}.sbx-plc td.rk{width:34px;font-weight:900;color:#facc15}:is(#sbx-ss-cty,#sbx-ss-pk) td a{color:#e5e7eb;font-weight:800;text-decoration:none}:is(#sbx-ss-cty,#sbx-ss-pk) td a:hover{color:#fff;text-decoration:underline}"
       + ".sbx-plc td.st b{display:inline-block;min-width:34px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-weight:900}.sbx-plc td.o{opacity:.8}.sbx-plc .ft{margin:8px 2px 0;font-size:12px;opacity:.65}"
       + ".sbx-plc .more{margin:10px 0 0;border:1px solid #c9a227;background:transparent;color:#facc15;border-radius:999px;padding:7px 14px;font:800 13px system-ui,sans-serif;cursor:pointer}.sbx-plc .e{padding:14px 4px;opacity:.85}"
       + "html.sbx-m .sbx-plc table{font-size:12.5px}html.sbx-m .sbx-plc td,html.sbx-m .sbx-plc th{padding:6px 3px}html.sbx-m .sbx-plc td.o{display:none}html.sbx-m .sbx-plc th.o{display:none}";
