@@ -143,6 +143,69 @@
       if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
     }
   } catch (_) {} }, 400);
+  // 💯 Maxed men (Slip, Dec 20: "players burn TP when they are maxed out… a maxed out notification… automatically send
+  // them to rest"). SmallBall caps a skill at 100 (its training config's skill_cap), and below that a man stops climbing once
+  // his reps only win back what he leaks (his ceiling; SmallBall's own player card calls it "maxed"). SmallBall only shares
+  // whole numbers, so the kit counts the reps SmallBall applies to each skill (its own receipts) since that skill last made a
+  // new high. A skill at the cap, or with about four points' worth of reps and no new high, counts as maxed. Kept per man in
+  // localStorage sbx-maxd {pid: {skill: [best whole number, reps since]}}, so he's known the next day too; a skill that
+  // leaked 2+ points starts fresh. When most of a man's recent reps go into maxed skills, the kit says so beside the field
+  // and (sbx-mx-rest, on to start) sends him to rest with the trainer's own move (Deluxe: goRest; Standard: toRestArea).
+  // AutoTrain instead drops his balls at stations that only feed a maxed skill and DT moves him on itself. Once per man and
+  // maxed set per session: send him back yourself and he stays. The kit's heads-up switch is sbx-mx.
+  const MX = { d: null, dirty: false, saved: 0, team: null, rec: new Map(), done: new Set(), cur: {}, links: new WeakSet() };
+  const mxRestOn = () => lsv("sbx-mx-rest", "1") !== "0";
+  const MX_ST = { power: "swing_power", skill: "swing_skill", contY: "contact_odds", pen: "pitch_skill", lane: "pass_power", gun: "catch_skill", track: "run_speed" };
+  const MX_NM = { pitch_skill: "Pitching", catch_skill: "Catching", pass_power: "Throwing", run_speed: "Running", swing_skill: "Bat Skill", swing_power: "Bat Power", contact_odds: "Bat Contact" };
+  const MX_SN = { power: "Power cage", skill: "Skill cage", contY: "Contact cage", pen: "Bullpen", lane: "Throwing lane", gun: "Catching gun", track: "Track" };
+  const mxDb = () => { if (!MX.d) { try { MX.d = JSON.parse(localStorage.getItem("sbx-maxd") || "{}") || {}; } catch (_) { MX.d = {}; } } return MX.d; };
+  function mxSave(force) { if (!MX.dirty || (!force && Date.now() - MX.saved < 10000)) return; MX.dirty = false; MX.saved = Date.now(); try { localStorage.setItem("sbx-maxd", JSON.stringify(MX.d)); } catch (_) {} }
+  setInterval(() => mxSave(false), 5000); addEventListener("pagehide", () => mxSave(true));
+  function mxCard(c) {
+    if (!c || c.player_id == null) return; const D = mxDb(), P = D[c.player_id] || (D[c.player_id] = {});
+    for (const k of DT_SK) { const w = Math.floor(+c[k]); if (!isFinite(w)) continue; const e = P[k];
+      if (!e || w > e[0] || w <= e[0] - 2) { P[k] = [w, 0]; MX.dirty = true; } }
+  }
+  function mxRep(pid, k, n) {
+    if (!DT_SK.includes(k) || !(n > 0)) return; const P = mxDb()[pid], e = P && P[k]; if (e) { e[1] += n; MX.dirty = true; }
+    const now = Date.now(), a = (MX.rec.get(String(pid)) || []).filter((x) => now - x[0] < 45000); a.push([now, k, n]); MX.rec.set(String(pid), a);
+  }
+  // reps without a new high before a skill counts as maxed: ~4 points' worth at his own learned rate (the kit's decimals
+  // estimate), 30–80; 60 until the kit has learned his rate
+  function mxLim(pid, k) { let lr = 0; try { const e = estDb()[pid]; lr = (e && e[k] && +e[k].lr) || 0; } catch (_) {} return lr > 0 ? Math.max(30, Math.min(80, Math.round(4 / lr))) : 60; }
+  function mxMaxed(pid, c, cap) { const P = mxDb()[pid] || {}; return DT_SK.filter((k) => { const w = Math.floor(+c[k]); return (isFinite(w) && w >= cap) || !!(P[k] && P[k][1] >= mxLim(pid, k)); }); }
+  function mxLink(L) {
+    if (!L || typeof L.on !== "function" || MX.links.has(L)) return; MX.links.add(L);
+    L.on("receipt", (r) => { try { if (r && r.status === "applied" && r.skill_key !== "rest") mxRep(r.player_id, r.skill_key, +r.reps_applied || 0); } catch (_) {} });
+  }
+  function mxTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-maxed", { detail: JSON.stringify(o) })); } catch (_) {} }
+  setInterval(() => { try {
+    const t = dtNow(), S = t ? null : trainer(); if (!t && !S) { MX.cur = {}; return; }
+    const L = t ? ((t.host && t.host.link) || t.link || (t.srv && t.srv.link)) : S.link; mxLink(L);
+    const team = t ? t.teamId : S.teamId; if (team !== MX.team) { MX.team = team; MX.rec.clear(); MX.done.clear(); }
+    const cfg = (L && L.config) || (t && t.srv && t.srv.config) || {}, cap = +cfg.skill_cap || 100, rest = mxRestOn(), cur = {}, now = Date.now();
+    for (const m of (t ? t.men : S.field.men) || []) { if (!m || m.pid == null || m.gone) continue;
+      const c = t ? t.srv.card(m.pid) : L && L.cards && L.cards.get(m.pid); if (!c) continue;
+      mxCard(c); const mk = mxMaxed(m.pid, c, cap); if (!mk.length) continue; cur[m.pid] = mk.map((k) => DT_SK.indexOf(k));
+      const pid = String(m.pid), base = { pid, name: m.name || "", team, sk: mk.map((k) => MX_NM[k]), cap: mk.every((k) => Math.floor(+c[k]) >= cap) };
+      if (t && m.auto && m.left) {   // AutoTrain: drop his balls at stations that only feed a maxed skill; DT moves him on (or rests him) itself
+        const skip = Object.keys(MX_ST).filter((id) => mk.includes(MX_ST[id]) && (+m.left[id] || 0) > 0); if (!skip.length) continue;
+        const key = pid + ":auto:" + skip.join(","); if (MX.done.has(key)) continue; MX.done.add(key);
+        if (rest) skip.forEach((id) => { m.left[id] = 0; });
+        mxTell(Object.assign(base, { act: rest ? "skip" : "none", st: skip.map((id) => MX_SN[id]) })); continue;
+      }
+      const stId = t ? (m.slot && m.slot.st ? m.slot.st.id : m.run || m.toTrack ? "track" : "") : "";
+      const atMax = !!(stId && MX_ST[stId] && mk.includes(MX_ST[stId]));
+      let all = 0, waste = 0; for (const [at, k, n] of MX.rec.get(pid) || []) if (now - at < 45000) { all += n; if (mk.includes(k)) waste += n; }
+      if (!atMax && !(all >= 6 && waste / all >= 0.75)) continue;
+      const key = pid + ":" + mk.join(","); if (MX.done.has(key)) continue; MX.done.add(key); MX.rec.delete(pid);
+      let act = "none";
+      if (rest && t) { if (stId && m.mode !== "held" && m.mode !== "rest" && typeof t.goRest === "function") { t.goRest(m); act = "rest"; } }
+      else if (rest) { const f = S.field; if (typeof f.toRestArea === "function" && m.spot !== "REST" && m.spot !== "BENCH" && m !== f.held) { f.toRestArea(m, null, "maxed: his TP buys nothing here"); try { if (typeof f.checkDeck === "function") f.checkDeck(); } catch (_) {} act = "rest"; } }
+      mxTell(Object.assign(base, { act, st: stId && MX_SN[stId] ? [MX_SN[stId]] : [] }));
+    }
+    MX.cur = cur;
+  } catch (_) {} }, 1000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
@@ -627,7 +690,7 @@
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, ...dtLeak(m.pid, s) }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }

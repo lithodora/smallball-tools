@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.285.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.285.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.285.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.285.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.286.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.286.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.286.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.286.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.286.0: 💯 maxed men stop wasting TP)
 - 💯 **Maxed men stop wasting TP** (Club Kit 1.286.0, Slip: “players burn TP when they are maxed out… Automatically send them to rest”): when a man's training is going into a skill that can't climb (already 100, or no new point after about four points' worth of reps: his ceiling), the Standard and Deluxe Trainers show a 💯 heads-up beside the field and send him to rest; AutoTrain skips just those balls. Once per man per session, so you can send him back. Switches in ⚙ → 🔔 TP alerts (both on to start).
 
 ## December 19, 2026 (Club Kit 1.285.0: 📋 ClipBoard roles, presets, six looks and a handbook)
