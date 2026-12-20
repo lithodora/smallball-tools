@@ -143,7 +143,7 @@
       if (now - s0 < 1500) continue; DTX.spent.delete(m.pid); t.goRest(m);
     }
   } catch (_) {} }, 400);
-  // 💯 Maxed men (Slip, Dec 20: "players burn TP when they are maxed out… a maxed out notification… automatically send
+  // 🚩 Maxed men (Slip, Dec 20: "players burn TP when they are maxed out… a maxed out notification… automatically send
   // them to rest"). SmallBall caps a skill at 100 (its training config's skill_cap), and below that a man stops climbing once
   // his reps only win back what he leaks (his ceiling; SmallBall's own player card calls it "maxed"). SmallBall only shares
   // whole numbers, so the kit counts the reps SmallBall applies to each skill (its own receipts) since that skill last made a

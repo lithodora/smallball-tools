@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.286.1";   // filled in by the build
+  const KIT_VERSION = "1.286.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3672,7 +3672,7 @@
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-tpa-on="ce"' + (c.ce ? " checked" : "") + "> <b>Club empty</b></label>" + hw("ce") + '<span class="muted">Everyone is out, with a ✅ Finish button.</span></div>' +
         '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
         '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div>" +
-        (!kitMxLab() ? "" : '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-mxset="sbx-mx"' + (kitMxAlert() ? " checked" : "") + '> <b>💯 Maxed men</b></label><span class="muted">A heads-up when a man\'s TP is going into a skill that can\'t climb: at 100, or no new point in a long while (his ceiling). Works even with TP alerts off.</span></div>' +
+        (!kitMxLab() ? "" : '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-mxset="sbx-mx"' + (kitMxAlert() ? " checked" : "") + '> <b>🚩 Maxed men</b></label><span class="muted">A heads-up when a man\'s TP is going into a skill that can\'t climb: at 100, or no new point in a long while (his ceiling). Works even with TP alerts off.</span></div>' +
         '<div class="s-row"><label style="min-width:110px"><input type="checkbox" data-mxset="sbx-mx-rest"' + (kitMxRest() ? " checked" : "") + '> <b>😴 …go to rest</b></label><span class="muted">And send him to rest (or have AutoTrain skip those balls) so no TP is wasted. Once per man each session: send him back and he stays.</span></div>') + '</section>';
     })() : "";
     // 📋 ClipBoard: its look, the Standard Trainer guide and the Training log location (the ClipBoard itself has no look button: a look is a setting)
@@ -3785,6 +3785,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.286.2", d: "Dec 20", k: "fix", items: ["🚩 <b>Maxed men get a red flag</b> instead of 💯 (Lab testers)."] },
     { v: "1.286.1", d: "Dec 20", k: "fix", items: ["💯 <b>Maxed men moved to testing:</b> the maxed-men heads-up and rest from 1.286.0 is switched off for now while it\'s tested on real clubs. It comes back for everyone once the numbers check out."] },
     { v: "1.286.0", d: "Dec 20", k: "big", items: ["💯 <b>Maxed men stop wasting TP:</b> when a man\'s TP is going into a skill that can\'t climb (already 100, or no new point in a long while: his ceiling), the trainer says so beside the field and sends him to rest. In AutoTrain he just skips those balls and moves on. Works in the Standard and Deluxe Trainers; 💯 marks him in the DT men list. Send him back and he stays. Switches: ⚙ → 🔔 TP alerts."] },
     { v: "1.285.0", d: "Dec 20", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard, each with its own frame, type and buttons: pick one in ⚙ settings → 📋 ClipBoard. <b>?</b> opens a manager's handbook: the contents, then a chapter at a time with Previous, Contents and Next. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets and a ? handbook are in the ClipBoard too; six looks are in ⚙ settings → 📋 ClipBoard."] },
@@ -5493,10 +5494,10 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && TPA.hidN) { TPA.hidN = 0; tpaTitle(); } const w = document.getElementById("sbx-tpa"); if (w) tpaPlace(w); });
     addEventListener("resize", () => { const w = document.getElementById("sbx-tpa"); if (w) tpaPlace(w); });
   })();
-  // 💯 Maxed men (Slip, Dec 20: players burn TP on men who are maxed out). The trainer helper says when a man's TP is going
+  // 🚩 Maxed men (Slip, Dec 20: players burn TP on men who are maxed out). The trainer helper says when a man's TP is going
   // into skills that can't climb (at 100, or no new point in a long while: his ceiling) and whether it sent him to rest or
   // had AutoTrain skip those balls. Same heads-up box as TP alerts, beside the field. Switches (on to start): ⚙ → 🔔 TP
-  // alerts → 💯 Maxed men heads-up (sbx-mx) and 😴 Maxed men go to rest (sbx-mx-rest, read by the trainer helper).
+  // alerts → 🚩 Maxed men heads-up (sbx-mx) and 😴 Maxed men go to rest (sbx-mx-rest, read by the trainer helper).
   const kitMxAlert = () => { try { return localStorage.getItem("sbx-mx") !== "0"; } catch (_) { return true; } };
   const kitMxRest = () => { try { return localStorage.getItem("sbx-mx-rest") !== "0"; } catch (_) { return true; } };
   // 🧪 Dec 20 (Slip: "push this to the mobile lab to test out the theory"): Lab only for now (phone kit, ?sbx_lab=1, 🧪 menu
@@ -5511,7 +5512,7 @@
       "His TP there is buying nothing (" + why + "). Put him where he can still grow.";
     // 🧪 the numbers behind the call, so a tester can check it against SmallBall's own player card (maxed / room to grow)
     const nums = (d.why || []).map(([nm, w, hi, r, lim, cap]) => nm + " " + w + (w >= cap ? " (the cap)" : ": " + r + " reps since his best (" + hi + "), calls it at " + lim)).join(" · ");
-    tpaBox({ id: "mx", hot: true, ic: "💯", t: tpaShort(d.name) + " is maxed in " + sk, s: s + (nums ? " 🧪 " + nums : "") });
+    tpaBox({ id: "mx", hot: true, ic: "🚩", t: tpaShort(d.name) + " is maxed in " + sk, s: s + (nums ? " 🧪 " + nums : "") });
     if (!TPA.soundOff) { try { chime(); } catch (_) {} }
     if (document.visibilityState === "hidden") { TPA.hidN++; tpaTitle(); }
   } catch (_) {} });
@@ -6393,7 +6394,7 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["mx", "💯 Maxed men: a heads-up when a man's TP goes into a skill that can't climb (at 100, or no new best in ~60 reps), with the numbers behind it, and he goes to rest (AutoTrain skips those balls)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["nozb", "🙈 Hide the zoom bar (whole field only)", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["mx", "🚩 Maxed men: a heads-up when a man's TP goes into a skill that can't climb (at 100, or no new best in ~60 reps), with the numbers behind it, and he goes to rest (AutoTrain skips those balls)", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
@@ -6821,7 +6822,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
-          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="💯 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">💯</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
+          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
@@ -6831,7 +6832,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
         '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="The kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔄 Live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
-        (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">💯 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
+        (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
