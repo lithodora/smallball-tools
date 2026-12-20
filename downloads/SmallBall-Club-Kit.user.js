@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.284.2
+// @version      1.285.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -171,7 +171,25 @@ const SBX_MOBILE = true;
     { k: "all_contY", name: "All Contact", S: { contY: 10 } }, { k: "all_pen", name: "All Pitch", S: { pen: 10 } },
     { k: "all_lane", name: "All Throw", S: { lane: 10 } }, { k: "all_gun", name: "All Catch", S: { gun: 10 } }, { k: "all_track", name: "All Run", S: { track: 10 } },
   ];
-  const presetOf = (k) => PRESETS.find((p) => p.k === k) || null;
+  // ⚙ Configurable presets (device-wide, every club): sbx-cb-presets = { v: 1, edit: { k: spread }, custom: [{ k, name, S }] }.
+  // A built-in keeps its id and name; "edit" changes its baseballs (Restore = drop the edit). Custom presets get ids that
+  // start with "u" (never a built-in's). Fix weak spots can't be edited: it's worked out from each man's skills.
+  // usePresets() sets the library the rest of this file reads; with no config it's the built-ins exactly as above.
+  let LIB = PRESETS;
+  const BUILT = new Set(PRESETS.map((p) => p.k));
+  function presetLib(cfg) {
+    const c = cfg && typeof cfg === "object" ? cfg : {}, ed = c.edit && typeof c.edit === "object" ? c.edit : {};
+    const out = PRESETS.map((p) => (p.each || !isSpread(ed[p.k]) || !tot(norm(ed[p.k])) ? p : Object.assign({}, p, { S: norm(ed[p.k]), edited: true })));
+    for (const u of Array.isArray(c.custom) ? c.custom : []) {
+      if (!u || typeof u.k !== "string" || !/^u[\w-]{1,30}$/.test(u.k) || BUILT.has(u.k) || out.some((x) => x.k === u.k) || !isSpread(u.S) || !tot(norm(u.S))) continue;
+      out.push({ k: u.k, name: String(u.name || "My preset").slice(0, 40), S: norm(u.S), custom: true });
+    }
+    return out;
+  }
+  function usePresets(cfg) { LIB = presetLib(cfg); return LIB; }
+  const presets = () => LIB.slice();
+  const presetOf = (k) => LIB.find((p) => p.k === k) || null;
+  const builtinOf = (k) => PRESETS.find((p) => p.k === k) || null;
   // Old day-plan kind names that aren't presets any more ("My own mix" = the editor itself).
   const KIND_ALIAS = { custom: null };
 
@@ -212,6 +230,56 @@ const SBX_MOBILE = true;
     if (everyone && plan.def) { plan.def = f(plan.def); for (const p of pids) if (men[p]) men[p] = f(men[p]); return plan; }
     for (const p of pids) men[p] = f(effective(plan, p) || zero());
     return plan;
+  }
+  // 👥 Apply to a group (a role, or any list of men): each man in pids gets the balls as his own spread. The team default
+  // is never touched, even when the group happens to be the whole roster (that's what Give everyone is for), and there's
+  // no role layer left behind: the men simply hold those balls, and the last thing you did to a man wins.
+  //   op = { kind: "spread", S } | { kind: "preset", k, skills } | { kind: "zero" }
+  function applyTo(plan0, pids, op) {
+    const plan = clone(plan0), men = plan.men || (plan.men = {});
+    const P = op.kind === "preset" ? presetOf(op.k) : null; if (op.kind === "preset" && !P) return plan;
+    for (const p of pids || []) men[String(p)] = P && P.each ? weak((op.skills || {})[p]) : op.kind === "zero" ? zero() : norm(P ? P.S : op.S);
+    return tidy(plan);
+  }
+  // What an apply would do, before you do it: how many men change, how many already hold exactly that, how many were
+  // Not set, how many had balls that get replaced (over), and of those how many were their own, not the team's.
+  // op is an applyTo op, { kind: "giveall", ... }, or { kind: "after", plan } (the plan as it would be).
+  function impact(plan, pids, op) {
+    const after = op.kind === "after" ? op.plan : op.kind === "giveall" ? giveAll(plan, pids, op.S, op.each, op.skills) : applyTo(plan, pids, op), o = { n: (pids || []).length, change: 0, same: 0, unset: 0, over: 0, own: 0 };
+    for (const p of pids || []) { const a = effective(plan, p), b = effective(after, p), keep = !!a && !!b && same(a, b); if (!a) o.unset++; if (keep) o.same++; else o.change++; if (a && !keep) { o.over++; if (hasOwn(plan, p)) o.own++; } }
+    return o;
+  }
+  // The plan's name as people see it: a blank sheet with nothing on it, an unnamed sheet you've dealt balls on
+  // ("Unsaved plan"), or the preset / saved plan's own name, with a mark when there are unsaved changes.
+  function label(o) {
+    const any = !!(o && o.plan && (o.plan.def || Object.keys(o.plan.men || {}).length));
+    if (!o || o.id === "_" || !o.id) return any ? "Unsaved plan" : "Blank sheet";
+    return String(o.name || "Plan") + (o.dirty ? " (unsaved changes)" : "");
+  }
+  // How a man's balls read in the trainer. mode: "compact" (Power 7, Skill 3) · "pct" (Bat Power 70%) · "tp" (Bat Power
+  // ≈ 35 TP, from tp). Shares are of the balls he has (relative weights), never of 10. Not set and 0 baseballs say so.
+  const ST_ORDER = ["power", "skill", "contY", "pen", "lane", "gun", "track"];
+  const SHORT = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pitching", lane: "Throwing", gun: "Catching", track: "Running" };
+  const LONG = { power: "Bat Power", skill: "Bat Skill", contY: "Bat Contact", pen: "Pitching", lane: "Throwing", gun: "Catching", track: "Running" };
+  function fmt(S, mode, tp) {
+    if (!S) return "Not set"; if (!tot(S)) return "0 baseballs";
+    const n = tot(S), on = ST_ORDER.filter((id) => S[id] > 0);
+    if (mode === "pct") return on.map((id) => LONG[id] + " " + Math.round((100 * S[id]) / n) + "%").join(", ");
+    if (mode === "tp") return on.map((id) => LONG[id] + " ≈ " + Math.round((Math.max(0, +tp || 0) * S[id]) / n) + " TP").join(", ");
+    return on.map((id) => SHORT[id] + " " + S[id]).join(", ");
+  }
+  // ⚾ The built-in Pitcher role, from the kit's pitcher tags (sbx-ptag: 1 = tagged, 0 = untagged by hand) and the old
+  // naming habit ("(P)" or "**" in his name): a hand tag always wins over the name.
+  const nameSaysP = (n) => /\(P\)|\*\*/.test(String(n || ""));
+  const isPitcher = (tag, name) => tag === 1 || (tag !== 0 && nameSaysP(name));
+  // Custom roles, as stored: [{ id, name, men: [pid] }], ids kept, names trimmed, men unique strings.
+  function normRoles(list) {
+    const out = [], seen = new Set();
+    for (const r of Array.isArray(list) ? list : []) {
+      if (!r || typeof r.id !== "string" || !r.id || r.id === "pitcher" || seen.has(r.id)) continue; seen.add(r.id);
+      out.push(Object.assign({}, r, { id: r.id, name: String(r.name || "Role").trim().slice(0, 30) || "Role", men: [...new Set((Array.isArray(r.men) ? r.men : []).map(String))] }));
+    }
+    return out;
   }
   // What the picked men hold right now: one spread, or "mixed" with the low and high for each skill.
   function mix(plan, pids) {
@@ -288,9 +356,130 @@ const SBX_MOBILE = true;
     }
     return { plans, week, notes };
   }
-  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, isPreset, presetPlan, mix, status, resolve, today, targets, shares, verify, migrate };
+  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presets, presetLib, usePresets, presetOf, builtinOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, applyTo, impact, label, fmt, nameSaysP, isPitcher, normRoles, isPreset, presetPlan, mix, status, resolve, today, targets, shares, verify, migrate };
   root.SBXCB = Object.freeze(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+// SmallBall Club Kit: ❓ the Assistant Trainer ClipBoard guide. ONE source for both the guide inside the ClipBoard (? button)
+// and the website page docs/club-kit/clipboard.html, whose guide part is rebuilt from this file by
+//   node scripts/build-clipboard-help.mjs
+// Plain data only (no page, no storage). Loaded before kit.js (manifest and the phone/iPad builds). Player words, no jargon.
+(function (root) {
+  "use strict";
+  const T = (id, title, html) => ({ id, title, html });
+  const HELP = {
+    title: "The Assistant Trainer ClipBoard",
+    intro:
+      "<p>The ClipBoard is SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. You give each man <b>10 baseballs</b> a day across seven stations, and the trainer reads them as shares of his TP. This handbook has <b>Topics</b> and <b>How do I…</b> walkthroughs: pick one below. Each chapter ends with <b>Previous</b>, <b>Contents</b> and <b>Next</b>; <b>← Back</b> at the top returns to the ClipBoard just as you left it.</p>" +
+      "<p>Nothing on the ClipBoard trains by itself. Only <b>Take it to the field</b> sends anything to a trainer, and only <b>AutoTrain ON</b> (Deluxe Trainer) presses DT's own AutoTrain.</p>",
+    topics: [
+      T("start", "Getting started",
+        "<ol><li>Open 📋 <b>ClipBoard</b> from your club page, a club card, the Standard Trainer or the Deluxe Trainer.</li>" +
+        "<li>The <b>Training Plan</b> sheet shows one man at a time. Step through the roster with the big <b>‹ ›</b> arrows (or ← →), or tap his name to pick anyone.</li>" +
+        "<li>Deal his balls with <b>−</b> and <b>+</b>, or pick a <b>Preset</b>.</li>" +
+        "<li>Press <b>Give everyone these balls</b> to give the whole team the same balls, then walk to the men who need something different.</li>" +
+        "<li>Press <b>Take it to the field</b>.</li></ol>" +
+        "<p>The four sheets: <b>Training Plan</b> (the balls), <b>Weekly Schedule</b> (which plan each day uses), <b>Player Record</b> (scouting report, roles, objectives, notes) and <b>Training Results</b> (what the kit saw happen). <b>?</b> opens this handbook. How the ClipBoard looks is in ⚙ Club Kit settings → 📋 ClipBoard.</p>"),
+      T("balls", "Baseball allocations",
+        "<p>Each man has a bag of <b>10 baseballs</b>. Every ball you deal goes to a station: Power cage (Bat Power), Skill cage (Bat Skill), Contact cage (Bat Contact), Bullpen (Pitching), Throwing lane (Throwing), Catching gun (Catching) and Track (Running).</p>" +
+        "<ul><li>Balls are <b>shares</b>, not amounts: 6 Pitching + 2 Throwing is 75% / 25% of his TP. One Running ball alone puts all his TP on Running. The kit never stretches a partial bag to 10.</li>" +
+        "<li><b>+</b> takes a ball from the bag; with the bag empty it moves one from the station holding the most. <b>−</b> puts one back in the bag.</li>" +
+        "<li><b>Not set</b> = you haven't given him anything yet (the kit sends nothing for him, so the trainer keeps what it had). <b>0 baseballs</b> = you cleared him on purpose; it is sent as 0. Neither one means rest.</li>" +
+        "<li>The number beside each station is his skill there, in the same star colours as the squad.</li></ul>"),
+      T("roles", "Roles",
+        "<p>Roles are your own groups of men, like Bullpen, Starters or Speed guys. A man can be in any number of roles, and a role can be any size.</p>" +
+        "<ul><li>Make, rename and delete roles with <b>Roles…</b> (Training Plan) or <b>Manage roles…</b> (Player Record). Add or take out men there, or tap the role chips on a man's Player Record.</li>" +
+        "<li>On the Training Plan, <b>Apply to</b> chooses who a <b>Preset</b>, <b>Clear</b> and the blue <b>Give</b> button reach: just him, everyone, or a role. − and + always change only the man on screen.</li>" +
+        "<li>Giving a role balls gives <b>each man in it</b> those balls as his own. The team's balls stay as they were, even if the role holds the whole roster. There's nothing left over afterwards: if you later change one man, or give everyone new balls, the last thing you did wins.</li>" +
+        "<li>When men who already have balls would lose them, the ClipBoard tells you how many first, and waits for <b>Apply</b>.</li>" +
+        "<li>Roles never change your lineup, positions or anything in SmallBall.</li></ul>"),
+      T("pitcher", "Pitcher designation",
+        "<p><b>Pitchers</b> is a built-in role on every club. It is the kit's pitcher tag, the <b>P</b> chip you see on the squad, the Lineup Builder and the Trainer Board.</p>" +
+        "<ul><li>A man is a pitcher if you tagged him, or if his name has <b>(P)</b> or <b>**</b> in it, unless you untagged him by hand (an untag always wins).</li>" +
+        "<li>Tag or untag him from his Player Record (Pitchers chip), the Roles panel, or ⚾ on his Trainer Board card: all three are the same switch, so phones and iPads can do it too.</li>" +
+        "<li>Being a pitcher doesn't change Fix weak spots: that preset still counts Pitching only for men whose best skill is Pitching.</li></ul>"),
+      T("presets", "Presets",
+        "<p>Presets fill in balls for you: Hitting day, Pitching day, Defense day, Speed day, Balanced day, Fix weak spots, and the All-one-skill presets. Pick one from <b>Preset…</b> on the Training Plan, or put one on a day of the Weekly Schedule.</p>" +
+        "<ul><li><b>⚙ Edit presets…</b> (at the bottom of the Preset list) lets you change a preset's balls, <b>Restore</b> it to how it came, or make your own from the balls on the man on screen. Your own presets can be renamed and deleted.</li>" +
+        "<li>Presets are shared by all your clubs on this device.</li>" +
+        "<li>A saved team plan keeps its own balls, so changing a preset never changes a saved plan. A day on the Weekly Schedule that names a preset uses the preset as it is on that day.</li>" +
+        "<li>Deleting one of your presets tells you which schedule days use it; those days then have no plan.</li></ul>"),
+      T("weak", "Fix weak spots",
+        "<p>Fix weak spots gives each man 4 / 3 / 3 balls on his three lowest skills. Pitching only counts for a man whose best skill is Pitching.</p>" +
+        "<ul><li>It is worked out from each man's own skills, so it is never one set of balls for the team.</li>" +
+        "<li>It is worked out again when you pick it, and each time the ClipBoard opens on a day that has it on the schedule. Changes you make to it that day are kept for that day.</li>" +
+        "<li>Saving it as a team plan keeps the balls as they were worked out at that moment.</li>" +
+        "<li>After Fix weak spots, the blue button reads <b>Give everyone their weak spots</b>: every man gets his own.</li></ul>"),
+      T("saved", "Saved plans",
+        "<ul><li><b>Save team plan</b> keeps what's on the ClipBoard as a named plan. <b>Save changes</b> updates the saved plan you're on (it tells you which weekdays use it). <b>Save as new plan</b> makes a copy. <b>Undo changes</b> goes back to the saved plan.</li>" +
+        "<li>Saving never changes the Weekly Schedule. You don't have to save to take a plan to the field.</li>" +
+        "<li>A saved plan can have a <b>team default</b> (Give everyone these balls) and men with their own balls (✎ in Whole team). A man who joins later gets the team default, or is Not set when there's none. Men are kept by player, never by roster slot, so a rename changes nothing.</li>" +
+        "<li>Copy, rename and delete plans on the Weekly Schedule sheet.</li></ul>"),
+      T("week", "Weekly schedule",
+        "<ul><li>Each weekday can take a preset or one of your saved plans. Today's row is highlighted.</li>" +
+        "<li>Choosing another plan from <b>Plan</b> at the top changes <b>today only</b>; the week stays as it is. Tomorrow goes back to its schedule.</li>" +
+        "<li><b>Weekly presets…</b> fills the whole week in one go; <b>Clear the week</b> empties it.</li>" +
+        "<li>A day with nothing on it opens on a blank sheet.</li></ul>"),
+      T("working", "Working plans and labels",
+        "<p>What the ClipBoard shows is your <b>working plan</b> for today. The name at the top tells you what it is:</p>" +
+        "<ul><li><b>Blank sheet</b>: nobody has any balls yet.</li><li><b>Unsaved plan</b>: balls you dealt on a blank sheet, not saved under a name.</li>" +
+        "<li>A preset's name, or a saved plan's name; <b>✎ Unsaved changes</b> means you changed it today and haven't saved.</li></ul>" +
+        "<p>Unsaved work belongs to the day you did it. Tomorrow the ClipBoard opens on tomorrow's schedule. If you left unsaved changes on a saved plan (or an unsaved sheet), the ClipBoard keeps them and offers <b>Bring them back</b> or <b>Drop them</b>.</p>" +
+        "<p><b>Start over</b> gives today a blank sheet. Saved plans, the week, notes and history are untouched.</p>"),
+      T("st", "Standard Trainer",
+        "<p>The Standard Trainer has no baseballs, so the ClipBoard is a <b>guide</b> there: nothing is set for you and nothing trains by itself.</p>" +
+        "<ul><li>Pick a man and his Trainer Board card shows today's balls for him (📋 line). Change something on the ClipBoard and the guide follows.</li>" +
+        "<li>Tap the 📋 line to switch how it reads: <b>Compact</b> (⚾ Power 7, Skill 3), <b>Baseballs</b> (⚾ icons), <b>Percentages</b> (Bat Power 70%), <b>Estimated TP</b> (Bat Power ≈ 35 TP, from his TP at the start of the session when the kit saw it, else his TP now). It's also in ⚙ Club Kit settings → 📋 ClipBoard.</li>" +
+        "<li>📝 <b>Notes</b> beside the trainer lists everyone's balls and your notes.</li>" +
+        "<li>It also says whether you've taken the plan to the field, and if the ClipBoard has changed since.</li></ul>"),
+      T("dt", "Deluxe Trainer",
+        "<ul><li><b>Take it to the field</b> sets each man's balls on DT's own ClipBoard, then reads every man back. A ✔ means the balls DT holds now are the ones you asked for; it does not mean any training happened.</li>" +
+        "<li>Opened from elsewhere, the plan waits up to 10 minutes for this club's Deluxe Trainer in the same tab, and is used once.</li>" +
+        "<li>If anyone doesn't match, or isn't in the Deluxe Trainer, you get a list with <b>Try again</b>. AutoTrain is then not pressed.</li>" +
+        "<li><b>AutoTrain ON</b> (per club) presses DT's own AutoTrain once every man reads back the same. The kit never trains for you otherwise.</li>" +
+        "<li>Changed balls in DT afterwards? <b>Copy these changes onto the ClipBoard</b>. <b>Switch to SmallBall's ClipBoard</b> opens DT's own.</li></ul>"),
+      T("record", "Player Record",
+        "<ul><li>His <b>scouting report</b> (stars, numbers, mood) and career line.</li><li><b>Today's balls</b>, and which plan they come from.</li>" +
+        "<li><b>Roles</b>: tap a role to put him in or take him out.</li>" +
+        "<li><b>Long-term objectives</b>: tick skills and set TP goals. Plans never change them. TP per skill is the kit's estimate.</li>" +
+        "<li><b>Notes on him</b> and <b>Club notes</b>: the same notes as the Training Plan and the trainer's 📝 Notes.</li></ul>"),
+      T("results", "Training Results",
+        "<ul><li>What the kit saw: <b>Gains seen</b> (rises it watched happen), <b>TP (est.)</b> (its estimate of which skill the TP went to), <b>Net</b> (start of the period against now, losses included) and each session's before and after.</li>" +
+        "<li><b>–</b> means the kit has nothing for that (it wasn't watching); <b>0</b> means it watched and nothing happened.</li>" +
+        "<li>Net change needs a skill snapshot from the start of the period. The kit keeps up to 15 days of snapshots (150 per club), and says how far back it goes for him.</li>" +
+        "<li>Results are what happened, not what the plan asked for. The plan for today is shown above them.</li></ul>"),
+      T("look", "Appearance",
+        "<p>The ClipBoard's look is a setting, so it lives with the rest of your settings: <b>⚙ Club Kit settings → 📋 ClipBoard</b>. There you'll find:</p>" +
+        "<ul><li><b>Look</b>: one of six (below).</li><li><b>Use my Site colors</b>: lets the modern looks and Club Kit Classic pick up your Club Kit Site colors, only where they stay easy to read.</li><li><b>ST guide</b>: how the Standard Trainer guide shows each man's balls.</li><li><b>Training log</b>: where the training log shows (club page, ClipBoard or both).</li></ul>" +
+        "<p>The six looks do the same things with the same buttons; they differ in how they're drawn:</p>" +
+        "<ul><li><b>SmallBall</b> (the default): the wooden clipboard, metal clip and ruled paper, in SmallBall's sporty type.</li>" +
+        "<li><b>Clean ClipBoard</b>: still a clipboard, with quiet paper, plain type and square, flat buttons.</li>" +
+        "<li><b>Modern Light</b>: an app screen with no clipboard, a title bar and one − balls + control per station.</li>" +
+        "<li><b>Modern Dark</b>: the same app screen in dark colours, easy at night.</li>" +
+        "<li><b>Baseball Scorecard</b>: a bound scorebook with a spiral, ledger columns, serif headings and typewriter numbers.</li>" +
+        "<li><b>Club Kit Classic</b>: the Club Kit's own panels: navy cards, gold tabs, the blue banner and plain type that's easy to read.</li></ul>"),
+      T("backup", "Backup and your data",
+        "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log.</li>" +
+        "<li>Restoring a backup on another device brings it all over.</li>" +
+        "<li>Nothing is sent anywhere, and nothing on the ClipBoard changes SmallBall until you take it to the field.</li></ul>"),
+    ],
+    walks: [
+      T("w-team", "Give the whole team the same balls", "<ol><li>Training Plan: deal the first man's balls (or pick a preset with <b>Apply to: Everyone</b>).</li><li>Press <b>Give everyone these balls</b>. If some men had their own balls, check the counts and press <b>Apply to everyone</b>.</li><li>Press <b>Take it to the field</b>.</li></ol>"),
+      T("w-pitchers", "Give my pitchers their own balls", "<ol><li>Make sure your pitchers carry the P chip (Player Record → Pitchers, or Roles…).</li><li>Training Plan: set <b>Apply to</b> to <b>Pitchers</b>.</li><li>Pick <b>Pitching day</b> from Preset…, or deal balls on any man and press <b>Give Pitchers these balls</b>.</li><li>Everyone else keeps their balls.</li></ol>"),
+      T("w-role", "Make a role (like Bullpen)", "<ol><li>Training Plan → <b>Roles…</b>.</li><li>Type a name under <b>New role</b> and press <b>Add role</b>.</li><li>Use <b>+ Add a player…</b> for each man, or tap the role on each man's Player Record.</li></ol>"),
+      T("w-one", "Change one man only", "<ol><li>Go to him with ‹ › or tap his name.</li><li>Leave <b>Apply to</b> on him, and use − and + or a preset. He now has his own balls (✎ in Whole team).</li></ol>"),
+      T("w-preset", "Change a preset or make my own", "<ol><li>Preset… → <b>⚙ Edit presets…</b>.</li><li><b>Change</b> a preset and use − and +; <b>Restore</b> puts a built-in back.</li><li>To make one: deal balls on a man, type a name and press <b>Make it from his balls</b>.</li></ol>"),
+      T("w-week", "Set up my week", "<ol><li>Weekly Schedule sheet.</li><li>Pick a preset or saved plan for each day, or use <b>Weekly presets…</b>.</li><li>Each day the ClipBoard opens on that day's plan.</li></ol>"),
+      T("w-today", "Do something different today only", "<ol><li>Pick another plan from <b>Plan</b> at the top (or change balls).</li><li>The week stays as it is; tomorrow goes back to its schedule.</li></ol>"),
+      T("w-save", "Keep a plan for later", "<ol><li>Set the balls.</li><li>Press <b>Save team plan</b> and give it a name.</li><li>Put it on a weekday on the Weekly Schedule if you like.</li></ol>"),
+      T("w-dt", "Load a plan into the Deluxe Trainer", "<ol><li>Open the ClipBoard in the Deluxe Trainer (or open it anywhere and press Take it to the field: DT opens with it).</li><li>Set <b>AutoTrain ON</b> if you want DT's AutoTrain pressed once every man reads back the same.</li><li>Press <b>Take it to the field</b> and read the ✔ or the list.</li></ol>"),
+      T("w-st", "Follow a plan on the Standard Trainer", "<ol><li>Take it to the field from the ClipBoard (or just open the Standard Trainer: the guide follows today's plan).</li><li>Pick a man: his card shows his balls. Tap the 📋 line for percentages or estimated TP.</li><li>Train him yourself; the guide never moves anyone.</li></ol>"),
+      T("w-start", "Start again from nothing", "<ol><li>Press <b>Start over</b> at the top.</li><li>Today is a blank sheet: everyone Not set. Saved plans and the week are kept.</li></ol>"),
+      T("w-look", "Change how the ClipBoard looks", "<ol><li>Open ⚙ <b>Club Kit settings</b> and go to <b>📋 ClipBoard</b>.</li><li>Pick a <b>Look</b>. Your plans and the man on screen don't change.</li><li>Optional: <b>Use my Site colors</b>, the <b>ST guide</b> format and where the <b>Training log</b> shows are in the same place.</li></ol>"),
+    ],
+  };
+  root.SBXCB_HELP = HELP;
+  if (typeof module !== "undefined" && module.exports) module.exports = HELP;
 })(typeof window !== "undefined" ? window : globalThis);
 // SmallBall Club Kit: quick club tabs, a readable club selector, club logos, a club dashboard, stadium records
 // and a foldable games list.
@@ -300,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.284.2";   // filled in by the build
+  const KIT_VERSION = "1.285.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -411,7 +600,7 @@ const SBX_MOBILE = true;
     ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🗂️ League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
-    ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
+    ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Asst. Trainer Kit: the 📋 Assistant Trainer ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
@@ -3967,11 +4156,17 @@ const SBX_MOBILE = true;
         '<div class="s-row"><b style="min-width:110px">Count</b><select data-tpa-who>' + [["man", "each man"], ["club", "the club's total TP"], ["both", "both"]].map(([v, l]) => '<option value="' + v + '"' + (c.who === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
         '<div class="s-row" id="sbx-tpf">' + tpfRow() + "</div></section>";
     })() : "";
-    const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"], ["tpa", "🔔 TP alerts"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
+    // 📋 ClipBoard: its look, the Standard Trainer guide and the Training log location (the ClipBoard itself has no look button: a look is a setting)
+    const cbS = on("tplan") && (!q || match("clipboard look appearance style scorecard modern dark light classic clean guide format percent baseballs estimated tp assistant trainer training log location site colors")) ? '<section id="ss-clipboard"><h3>📋 Assistant Trainer ClipBoard</h3><p>How the ClipBoard looks, how the Standard Trainer guide shows each man\'s balls, and where the training log shows. Saves as you change it.</p>' +
+      '<div class="s-row"><b style="min-width:140px">🎨 Look</b><select data-cbset="look">' + CB_LOOKS.map(([k, nm, d]) => '<option value="' + k + '"' + (cbLook() === k ? " selected" : "") + ">" + esc(nm) + " · " + esc(d) + "</option>").join("") + "</select>" +
+      '<label><input type="checkbox" data-cbset="tint"' + (cbTint() ? " checked" : "") + "> Use my Site colors (only where they stay easy to read)</label></div>" +
+      '<div class="s-row"><b style="min-width:140px">📋 ST guide</b><select data-cbset="fmt">' + CB_FMTS.map(([k, l]) => '<option value="' + k + '"' + (cbFmt() === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select><span class="muted">On the Trainer Board\'s man card and the live board. A guide only: the Standard Trainer sets nothing.</span></div>' +
+      '<div class="s-row"><b style="min-width:140px">📜 Training log</b><select data-cbset="logloc">' + [["both", "Club page and ClipBoard"], ["team", "Club page only"], ["clip", "ClipBoard only"]].map(([k, l]) => '<option value="' + k + '"' + (cbLogLoc() === k ? " selected" : "") + ">" + l + "</option>").join("") + '</select><span class="muted">Where the training log shows. The kit keeps the history either way.</span></div></section>' : "";
+    const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"]], cbS ? [["clipboard", "📋 ClipBoard"]] : [], [["tpa", "🔔 TP alerts"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + (!q || match("chips bottom buttons round hill farm tournaments chat live sbsn twitch where position top left right") ? chipsSec() : "") + groups + radio + audio + opts + tpaS + dtS + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + (!q || match("chips bottom buttons round hill farm tournaments chat live sbsn twitch where position top left right") ? chipsSec() : "") + groups + radio + audio + opts + cbS + tpaS + dtS + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
@@ -4006,6 +4201,7 @@ const SBX_MOBILE = true;
     el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(), k = b.dataset.pal; p.preset = palCl(k) ? "classic" : k; if (palCl(k)) try { localStorage.setItem("sb.theme", k === "classicnight" ? "dark" : "light"); document.querySelector('.theme-switch [data-theme-set="' + (k === "classicnight" ? "dark" : "light") + '"]')?.click(); } catch (_) {} if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
     el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
     const tzs = el.querySelector("[data-tz]"); if (tzs) tzs.onchange = () => { try { if (tzs.value) localStorage.setItem(TZ_KEY, tzs.value); else localStorage.removeItem(TZ_KEY); } catch (_) {} };
+    el.querySelectorAll("[data-cbset]").forEach((c) => (c.onchange = () => { const k = c.dataset.cbset; try { localStorage.setItem(k === "look" ? CB_LOOK : k === "fmt" ? CB_FMT : k === "logloc" ? CB_LOG : CB_TINT, k === "tint" ? (c.checked ? "1" : "0") : c.value); } catch (_) {} try { cbLookApply(); if (k === "logloc") cbLogApply(); atRedraw(); if (cbHost()) cbDraw(); } catch (_) {} }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
     const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
@@ -4069,6 +4265,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.285.0", d: "Dec 20", k: "big", items: ["📋 <b>ClipBoard roles:</b> <b>Apply to</b> sends a preset, Give … these balls or Clear to one man, everyone, or a role. <b>Pitchers</b> is built in (the same as the P chips) and you can make your own roles (a man can be in several). It asks before overwriting men who already have balls.", "⚙ <b>Edit presets:</b> change any training preset (Restore puts it back) or make your own. Saved plans never change when a preset does.", "⚾ <b>Standard Trainer guide:</b> the Trainer Board shows the man you pick and his balls for today. Tap it for Compact, Baseballs, Percentage or Estimated TP.", "🎨 <b>Six looks</b> for the ClipBoard, each with its own frame, type and buttons: pick one in ⚙ settings → 📋 ClipBoard. <b>?</b> opens a manager's handbook: the contents, then a chapter at a time with Previous, Contents and Next. AutoTrain is now per club; changes left from an earlier day come back as Bring them back / Drop them; ⚙ Backup now includes the training log, roles and presets."], mob: ["📋 <b>ClipBoard roles:</b> Apply to sends balls to one man, everyone, or a role (Pitchers is built in, make your own). ⚙ Edit presets and a ? handbook are in the ClipBoard too; six looks are in ⚙ settings → 📋 ClipBoard."] },
     { v: "1.284.2", d: "Dec 19", items: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."],
       mob: ["📜 <b>Training log Skill board back to its earlier look:</b> each skill with its change in the last 24 hours and whole-number Starters averages, without the range buttons, Club row and Team avg row (by request)."] },
     { v: "1.284.1", d: "Dec 19", items: ["📜 <b>Training log Skill board shows one net number:</b> each man’s skill and the Club row now show just the net change over the range you pick (hover for gained and lost), like the board used to."],
@@ -5123,7 +5320,17 @@ const SBX_MOBILE = true;
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|tplog|park-cache|passive|hc|seen-version|live-hidden|live-min)/;   // caches and history, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|seen-version|live-hidden|live-min)/;   // caches, not settings
+  // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
+  // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
+  // club by club, whichever log has the later session or snapshot is kept (tpMerge).
+  const BACKUP_HIST = /^sbx-tplog-v1$/;
+  function tpMerge(mine, theirs) {
+    let a = {}, b = {}; try { a = JSON.parse(mine || "{}") || {}; } catch (_) {} try { b = JSON.parse(theirs || "{}") || {}; } catch (_) {}
+    const last = (L) => Math.max(0, ...((L && L.sessions) || []).map((x) => +x.at || 0), ...((L && L.skh) || []).map((x) => +x.at || 0));
+    for (const t of Object.keys(b)) if (!a[t] || last(b[t]) > last(a[t])) a[t] = b[t];
+    return JSON.stringify(a);
+  }
   const BIG_KEYS = /^sbx-skins$/;   // stadium pictures: optional, they can be large
   const b64e = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
   const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
@@ -5145,7 +5352,7 @@ const SBX_MOBILE = true;
     return "SBXKIT1:" + b64e(JSON.stringify({ v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), ls: ls, ext: ext }));
   }
   function openBackup() {
-    const ov = sbxModal("💾 Back up / restore your Club Kit", `<div class="muted">Your clubs, notes, feature switches, saved lineups and other settings, as one code. Copy it somewhere safe, or paste it on another device (Chrome, phone or iPad) to set the kit up the same way.</div>
+    const ov = sbxModal("💾 Back up / restore your Club Kit", `<div class="muted">Your clubs, notes, feature switches, saved lineups, ClipBoard plans, roles and presets, the training log and other settings, as one code. Copy it somewhere safe, or paste it on another device (Chrome, phone or iPad) to set the kit up the same way.</div>
       <p><b>Back up</b> <label class="muted" style="margin-left:8px"><input type="checkbox" data-pics> include logos and stadium pictures (bigger)</label></p>
       <textarea readonly data-out placeholder="Press Make a backup code"></textarea>
       <div class="acts"><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy</button><button class="b go" type="button" data-mk>Make a backup code</button></div>
@@ -5174,7 +5381,7 @@ const SBX_MOBILE = true;
       const btn = $("[data-rs]");
       if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Yes, replace my settings"; msg("This backup is from " + esc(d.from || "?") + " (" + esc(d.kit || "?") + "), " + esc(String(d.at || "").slice(0, 10)) + ". Press again to restore."); return; }
       try {
-        Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, d.ls[k]); });
+        Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, BACKUP_HIST.test(k) ? tpMerge(localStorage.getItem(k), d.ls[k]) : d.ls[k]); });
         const ext = d.ext || {};
         if (hasChromeStorage) { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) await new Promise((res) => chrome.storage.local.set(put, res)); }
         else { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) lsSet(put); }
@@ -5356,9 +5563,9 @@ const SBX_MOBILE = true;
   }
   // Totals for one man since a day (inclusive): TP spent, gains and TP per skill.
   function ttrkSum(team, pid, since) {
-    const T = ttrkAll()[team], o = { tp: 0, g: SKL.map(() => 0), a: SKL.map(() => 0), u: 0 };
+    const T = ttrkAll()[team], o = { tp: 0, g: SKL.map(() => 0), a: SKL.map(() => 0), u: 0, seen: false };
     if (!T) return o;
-    for (const [day, D] of Object.entries(T.days)) { if (since && day < since) continue; const M = D[pid]; if (!M) continue; o.tp += M.tp; o.u += M.u; M.g.forEach((x, i) => (o.g[i] += x)); M.a.forEach((x, i) => (o.a[i] += x)); }
+    for (const [day, D] of Object.entries(T.days)) { if (since && day < since) continue; const M = D[pid]; if (!M) continue; o.seen = true; o.tp += M.tp; o.u += M.u; M.g.forEach((x, i) => (o.g[i] += x)); M.a.forEach((x, i) => (o.a[i] += x)); }
     const P = T.pend && T.pend[pid]; if (P && (!since || P.day >= since)) o.u += Math.round(P.tp);
     o.tp = Math.round(o.tp); o.a = o.a.map((x) => Math.round(x));
     return o;
@@ -7550,16 +7757,30 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // Editing here edits the ClipBoard's notes. Tap a name (or 📋) to open his sheet on the ClipBoard.
   // Today's ClipBoard plan for this club, as the Standard Trainer sees it: the plan taken to the field here today, else
   // today's pick or schedule (unsaved changes included, like the ClipBoard shows it). { name, field, men: { pid: spread } } or null.
-  function cbTodayFor(team) {
-    const C = cbClub(team), n = cbNow(), S = C.session, R = cbRoster(team), pids = R.map((p) => String(p.player_id));
+  // 🧭 THE plan resolver (one for everything: the ClipBoard, the club page, ST notes, the Trainer Board guide, the DT
+  // hand-off and notices, Training Results). Which configuration is today's working plan, for this club, as seen from
+  // here ("st" / "dt" = that trainer is open in this tab, "" = anywhere else):
+  //   1. the plan you took to the field in this trainer today, unless you picked something after that;
+  //   2. else today's pick (a preset, a saved plan, or Start over's blank sheet);
+  //   3. else this weekday's schedule; 4. else the blank sheet.
+  // Today's unsaved changes ride along (drafts only count on their own day).
+  function cbWork(team, here) {
+    const C = cbClub(team), n = cbNow(), S = C.session, okId = (id) => id === CB_SCRATCH || SBXCB.isPreset(id) || !!cbSaved(C, id);
     const later = C.pick && C.pick.day === n.day && (+C.pick.at || 0) > ((S && +S.at) || 0);
-    if (!later && S && S.mode === "st" && S.day === n.day) return { name: S.name || "Today's plan", field: true, men: S.req || {} };
-    // Start over today = the blank sheet (and whatever you've dealt on it since), like the ClipBoard shows it
-    if (C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH) { const b = C.drafts[CB_SCRATCH] || cbBase(C, CB_SCRATCH); return { name: b.name || "Blank sheet", field: false, men: SBXCB.resolve(b, pids) }; }
-    const T = cbToday(C); if (!T) return null;
-    const id = T.plan.id, pre = SBXCB.isPreset(id), dr = C.drafts[id];
-    const plan = dr && !(pre && dr.day !== n.day) ? dr : cbSaved(C, id) || (pre ? SBXCB.presetPlan(id.slice(7), pids, cbSkills(R)) : null);
-    return plan ? { name: plan.name || T.plan.name || "Today's plan", field: false, men: SBXCB.resolve(plan, pids) } : null;
+    if (!later && here && S && S.day === n.day && S.mode === here && okId(S.planId)) return { C, id: S.planId, src: "field" };
+    if (C.pick && C.pick.day === n.day && okId(C.pick.id)) return { C, id: C.pick.id, src: "pick" };
+    const T = cbToday(C); return T ? { C, id: T.plan.id, src: T.src } : { C, id: CB_SCRATCH, src: "" };
+  }
+  // Today's plan for a club, ready to show: { id, src, label, named, dirty, any, plan, men: { pid: spread }, field,
+  // changed }. field = taken to the field in this trainer today; changed = the ClipBoard has moved on since then.
+  function cbTodayFor(team, here) {
+    here = here == null ? "st" : here;
+    const W = cbWork(team, here), C = W.C, R = cbRoster(team), pids = R.map((p) => String(p.player_id)), plan = cbShown(C, W.id, team);
+    if (!plan) return null;
+    const dirty = cbDirty(C, W.id), any = !!(plan.def || Object.keys(plan.men || {}).length), men = SBXCB.resolve(plan, pids), S = C.session, n = cbNow();
+    const field = !!(S && S.day === n.day && S.mode === here && W.src === "field");
+    const changed = field && pids.some((p) => JSON.stringify(men[p] || null) !== JSON.stringify((S.req || {})[p] || null));
+    return { id: W.id, src: W.src, plan, dirty, any, men, field, changed, named: W.id !== CB_SCRATCH, label: SBXCB.label({ id: W.id, name: plan.name, dirty, plan }), name: plan.name };
   }
   function mountTrainNotes(team) {
     let el = document.getElementById("sbx-atnotes");
@@ -7579,12 +7800,13 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     el.dataset.sig = sig;
     const roster = cbRoster(team);
     const men = roster.map((p) => { const pid = String(p.player_id), P = plan[pid] || {}, f = (P.focus || []).map((k) => (SKL.find((x) => x[0] === k) || [])[2]).filter(Boolean);
-      const balls = TD ? '<div class="at-sub nt-l">⚾ ' + esc(cbStnText(TD.men[pid] || null)) + "</div>" : "";
+      const balls = TD && TD.any ? '<div class="at-sub nt-l">⚾ ' + esc(cbStnText(TD.men[pid] || null)) + "</div>" : "";
       return '<div class="nt-m"><button type="button" class="nt-nm" data-cbman="' + pid + '" title="Open his sheet on the ClipBoard">' + esc(p.name) + "</button>" + balls + (f.length ? '<div class="at-sub nt-l">🎯 ' + esc(f.join(", ")) + "</div>" : "") +
         '<textarea data-pn="' + pid + '" rows="2" maxlength="400" placeholder="Notes on him">' + esc(P.note || "") + "</textarea></div>"; }).join("");
-    const sub = TD ? "📋 " + esc(TD.name) + (TD.field ? "" : " (not taken to the field)") : "📋 No ClipBoard plan today";
+    // an unnamed plan has no heading of its own (its balls are under each name); nothing dealt at all = no plan today
+    const sub = !TD || !TD.any ? "📋 No training plan today" : TD.named ? "📋 " + esc(TD.label) + (TD.field ? (TD.changed ? " (changed since you took it to the field)" : "") : " (not taken to the field)") : "";
     el.innerHTML = '<div class="sd-h"><b>📝 Notes</b><span class="at-sub"></span><button type="button" data-cbopen title="Open the ClipBoard">📋</button><button type="button" data-fold title="Fold">‹</button></div><div class="sd-b">' +
-      '<div class="at-sub nt-l nt-plan">' + sub + "</div>" +
+      (sub ? '<div class="at-sub nt-l nt-plan">' + sub + "</div>" : "") +
       '<textarea data-club-note rows="3" maxlength="800" placeholder="Club notes: what the club is working on">' + esc((plan._club || {}).note || "") + "</textarea>" + men + "</div>";
     el.querySelector("[data-fold]").onclick = () => atSideSet({ n: false });
     el.querySelector("[data-cbopen]").onclick = () => cbOpen(team, "plan");
@@ -7612,16 +7834,52 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   //   pick:   { id, day: "YYYY-MM-DD", at } | null                  the plan chosen for today (beats the schedule)
   //   drafts: { planId: plan }                                      unsaved edits, per plan
   //   session:{ mode: "dt"|"st", at, day, planId, name, dirty, req: { pid: spread }, auto, check } | null
-  //   mig, migNote, migSeen }                                       the one-time import from the old planners
+  //   mig, migNote, migSeen,                                        the one-time import from the old planners
+  //   auto: true|false,                                             this club's AutoTrain (unset = the old device-wide sbx-cb-autotrain)
+  //   stale: { planId: plan },                                      unsaved changes from an earlier day, kept until you restore or drop them
+  //   v: 2 }                                                        schema (2 = drafts carry their day; older entries read the same)
+  // Every draft carries day: "YYYY-MM-DD" and counts only on that day (Phase 2, Dec 19 2026): yesterday's unsaved work
+  // never stands in for today's schedule. Also: sbx-cb-roles (roles per club), sbx-cb-presets (preset edits and custom
+  // presets, every club on this device), sbx-cb-look / sbx-cb-tint (appearance), sbx-cb-stfmt (Standard Trainer guide format).
   // A spread = { pen, gun, lane, track, skill, power, contY } (DT station names, P C T R BS BP BC). docs/CLIPBOARD.md.
   // (var and function declarations: the club page, tpLog and the trainer reach these from code above this section)
   var CB_KEY = "sbx-clipboard", CB_LOG = "sbx-cb-logloc", CB_AUTO = "sbx-cb-autotrain", CB_XFER = "sbx-cb-xfer", CB_XFER_MS = 10 * 60e3;
   var CB_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   function cbAll() { try { return JSON.parse(localStorage.getItem(CB_KEY) || "{}") || {}; } catch (_) { return {}; } }
-  function cbClub(team) { const a = cbAll()[team] || {}; return { plans: Array.isArray(a.plans) ? a.plans : [], week: a.week || {}, pick: a.pick || null, drafts: a.drafts || {}, session: a.session || null, mig: a.mig || 0, migNote: a.migNote || "", migSeen: a.migSeen || 0 }; }
-  function cbPut(team, C) { const a = cbAll(); a[team] = C; try { localStorage.setItem(CB_KEY, JSON.stringify(a)); } catch (_) {} }
+  // (fields the kit doesn't know yet are carried along untouched, so a newer kit's data survives an older one's save)
+  function cbClub(team) { const a = cbAll()[team] || {}; return Object.assign({}, a, { plans: Array.isArray(a.plans) ? a.plans : [], week: a.week || {}, pick: a.pick || null, drafts: a.drafts || {}, session: a.session || null, mig: a.mig || 0, migNote: a.migNote || "", migSeen: a.migSeen || 0, stale: a.stale || {} }); }
+  function cbPut(team, C) { const a = cbAll(); C.v = 2; if (C.stale && !Object.keys(C.stale).length) delete C.stale; a[team] = C; try { localStorage.setItem(CB_KEY, JSON.stringify(a)); } catch (_) {} cbTrainerRefresh(); }
+  // The trainer's guide, notes and live board follow ClipBoard edits right away (this tab, and other tabs via storage).
+  function cbTrainerRefresh() { try { if (isTrainer()) { document.querySelectorAll("#sbx-tb,#sbx-dock").forEach((x) => (x.dataset.sig = "")); atRedraw(); } } catch (_) {} }
+  addEventListener("storage", (e) => { if (/^sbx-(clipboard|cb-roles|cb-presets|cb-stfmt|ptag)$/.test(e.key || "")) cbTrainerRefresh(); });
   function cbLogLoc() { try { const v = localStorage.getItem(CB_LOG); return v === "team" || v === "clip" ? v : "both"; } catch (_) { return "both"; } }
-  function cbAutoOn() { try { return localStorage.getItem(CB_AUTO) === "1"; } catch (_) { return false; } }
+  // ⚾ AutoTrain is per club now; a club you never set follows the old one-for-every-club switch.
+  function cbAutoOn(team) { const a = team ? (cbAll()[team] || {}).auto : undefined; if (typeof a === "boolean") return a; try { return localStorage.getItem(CB_AUTO) === "1"; } catch (_) { return false; } }
+  // 👥 Roles (Issue 1112): localStorage "sbx-cb-roles" = { v: 1, [teamId]: [{ id, name, men: [pid] }] }. Plain groups of
+  // men you name yourself, for dealing balls to several men at once. They never change SmallBall's lineup or anything
+  // in the game. Pitchers is built in on every club and isn't stored here: it IS the kit's pitcher tags (sbx-ptag, the P
+  // chips) plus "(P)" / "**" names, so the ClipBoard, the Trainer Board, the squad and the Lineup Builder always agree.
+  var CB_ROLES = "sbx-cb-roles", CB_PRE = "sbx-cb-presets", CB_LOOK = "sbx-cb-look", CB_TINT = "sbx-cb-tint", CB_FMT = "sbx-cb-stfmt";
+  function cbRolesAll() { try { const a = JSON.parse(localStorage.getItem(CB_ROLES) || "{}"); return a && typeof a === "object" ? a : {}; } catch (_) { return {}; } }
+  const cbRolesOf = (team) => SBXCB.normRoles(cbRolesAll()[team]);
+  function cbRolesPut(team, fn) { const a = cbRolesAll(), L = fn(cbRolesOf(team)); a.v = 1; if (L.length) a[team] = L; else delete a[team]; try { localStorage.setItem(CB_ROLES, JSON.stringify(a)); } catch (_) {} }
+  // Every role on this club, Pitchers first: [{ id, name, men: [pid], builtin }]. Only men on the roster now count.
+  function cbRoles(team, R) {
+    R = R || cbRoster(team); const on = new Set(R.map((p) => String(p.player_id))), pm = pitchMap(team, R);
+    return [{ id: "pitcher", name: "Pitchers", builtin: true, men: R.filter((p) => pm[p.player_id]).map((p) => String(p.player_id)) }].concat(cbRolesOf(team).map((r) => Object.assign({}, r, { men: r.men.filter((p) => on.has(p)) })));
+  }
+  function cbRoleSet(team, rid, pid, yes) {
+    pid = String(pid);
+    if (rid === "pitcher") { ptagSet(team, pid, yes ? 1 : 0); return; }
+    cbRolesPut(team, (L) => L.map((r) => (r.id !== rid ? r : Object.assign({}, r, { men: yes ? [...new Set(r.men.concat(pid))] : r.men.filter((x) => x !== pid) }))));
+  }
+  // ⚙ Training Presets you've changed or made: one set for every club on this device. Saved plans keep their own balls,
+  // so changing a preset never changes a saved plan; a day that names a preset uses it as it is that day.
+  function cbPreCfg() { try { const c = JSON.parse(localStorage.getItem(CB_PRE) || "{}"); return c && typeof c === "object" ? c : {}; } catch (_) { return {}; } }
+  function cbPreLoad() { try { SBXCB.usePresets(cbPreCfg()); } catch (_) {} }
+  function cbPrePut(fn) { const c = cbPreCfg(); fn(c); c.v = 1; c.edit = c.edit || {}; c.custom = c.custom || []; try { localStorage.setItem(CB_PRE, JSON.stringify(c)); } catch (_) {} cbPreLoad(); CB.gen = {}; }
+  cbPreLoad();
+  addEventListener("storage", (e) => { if (e.key === CB_PRE) { cbPreLoad(); try { CB.gen = {}; } catch (_) {} } });
   function cbNow() { const d = new Date(); return { day: d.toLocaleDateString("en-CA"), dow: d.getDay() }; }
   function cbToday(C) { const n = cbNow(); return SBXCB.today(C, n.day, n.dow); }
   const cbNewId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -7646,20 +7904,29 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // What a working configuration starts from: a saved team plan as saved; a Training Preset ("preset:<k>") worked
   // out for today's roster (Fix weak spots from each man's skills now; recalculated each time the ClipBoard opens,
   // unless you've already changed it); or the blank sheet ("_", everyone Not set).
-  const cbBase = (C, id) => cbSaved(C, id) || (SBXCB.isPreset(id) ? cbGen(id) : id === "_" ? { id: "_", name: "Blank sheet", def: null, men: {} } : null);
-  function cbGen(id) {
+  const cbBase = (C, id, team) => cbSaved(C, id) || (SBXCB.isPreset(id) ? cbGen(id, team) : id === "_" ? { id: "_", name: "Blank sheet", def: null, men: {} } : null);
+  function cbGen(id, team) {
     // keyed by when the club was last read, so a fresh read (new skills, new roster) works the preset out again
-    const team = CB.team, k = team + "|" + id + "|" + ((PROF[team] && PROF[team].at) || 0); if (CB.gen[k]) return CB.gen[k];
+    team = team || CB.team; const k = team + "|" + id + "|" + ((PROF[team] && PROF[team].at) || 0); if (CB.gen[k]) return CB.gen[k];
     const R = cbRoster(team); return (CB.gen[k] = SBXCB.presetPlan(id.slice(7), R.map((p) => String(p.player_id)), cbSkills(R)));
   }
-  const cbShown = (C, id) => C.drafts[id] || cbBase(C, id);
-  const cbDirty = (C, id) => !!C.drafts[id];
+  // Unsaved changes count on the day you made them only (a draft without a day is from before Phase 2: an earlier day).
+  const cbDraftOf = (C, id) => { const d = C.drafts[id]; return d && d.day === cbNow().day ? d : null; };
+  const cbShown = (C, id, team) => cbDraftOf(C, id) || cbBase(C, id, team);
+  const cbDirty = (C, id) => !!cbDraftOf(C, id);
+  // Once a day: an earlier day's unsaved changes to a saved plan move to C.stale (offered back on that plan, never lost
+  // silently); an earlier day's blank sheet goes there too (one slot). A preset changed on an earlier day just ends.
+  function cbAge(team) {
+    const C = cbClub(team), d = cbNow().day; let ch = false;
+    for (const k of Object.keys(C.drafts)) { const x = C.drafts[k]; if (x && x.day === d) continue; ch = true; delete C.drafts[k]; if (!x || SBXCB.isPreset(k)) continue; if (k === CB_SCRATCH ? x.def || Object.keys(x.men || {}).length : cbSaved(C, k)) C.stale[k] = Object.assign({}, x, { day: x.day || "" }); }
+    if (ch) cbPut(team, C); return C;
+  }
   // Every change goes to the configuration's draft (your unsaved changes); Save changes writes a saved plan. A draft that
   // ends up the same as where it started goes away. A preset's draft is for that day only.
   function cbDraft(team, id, fn) {
     const C = cbClub(team), base = cbShown(C, id); if (!base) return;
     const np = fn(JSON.parse(JSON.stringify(base))); if (!np) return;
-    if (SBXCB.isPreset(id)) np.day = cbNow().day;
+    np.day = cbNow().day;
     if (cbCanon(np) === cbCanon(cbBase(C, id))) delete C.drafts[id]; else C.drafts[id] = np;
     cbPut(team, C);
   }
@@ -7674,72 +7941,81 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // (its global .nm pill is what turned the station names into dark pills) nor the kit's own rules can reach it, and
   // nothing in here can leak out. Every class is "atc-…" so nothing collides with the native DT's dt-* names either.
   // Everything the ClipBoard shows is styled explicitly below, light colour scheme, system font fallbacks only.
-  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", startAsk: false, menu: false, weak: null, gen: {} };
+  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", startAsk: false, menu: false, weak: null, gen: {}, scope: "me", ask: null, panel: "", help: "", preEd: "", preDel: "", roleDel: "", notes: false };
   const CB_BALLSVG = '<svg class="atc-bi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#fff" stroke="#b8b0a2"></circle><path d="M5.4 3.4c2.4 2 2.8 5 1.7 8-.7 1.9-1.9 3.4-3.4 4.3M14.6 3.4c-2.4 2-2.8 5-1.7 8 .7 1.9 1.9 3.4 3.4 4.3" fill="none" stroke="#d2232a" stroke-width="1.2" stroke-dasharray="1.5 1.1"></path></svg>';
   const CB_SCRATCH = "_";   // the blank sheet: a day with no plan chosen and nothing on the schedule (never saved by itself)
   function cbCss() {
-    const IMP = "Impact,Anton,'Oswald','Bebas Neue','Arial Narrow Bold','Arial Narrow','Franklin Gothic Medium',sans-serif", INT = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-    const HAND = "Caveat,'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive", MONO = "'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
-    const RED = "#d2232a", BLUE = "#1d4fbf", PAPER = "#fffdf6", INK = "#1b2414", MUT = "#6b7a62", RULE = "#e4ebf4", ALT = "#f6f1e4", INKH = "#1d3a8f";
-    return [
-      ":host{all:initial;color-scheme:light;position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
+    // Fonts (Lithodora, Dec 19: "don't assume any decorative font is installed"): every stack runs through the fonts each
+    // platform ships (Windows: Impact / Segoe; macOS and iOS: Avenir Next Condensed / Helvetica; Android: Roboto and its
+    // condensed face; Linux: Liberation / DejaVu) to a generic family. Nothing is downloaded.
+    const IMP0 = "Impact,Haettenschweiler,'Arial Narrow Bold','Avenir Next Condensed','Roboto Condensed','sans-serif-condensed','Liberation Sans Narrow','DejaVu Sans Condensed','Arial Narrow',Arial,sans-serif", INT0 = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans',sans-serif";
+    const HAND0 = "'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS','Noteworthy','Comic Neue',system-ui,sans-serif", MONO0 = "ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono','Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
+    // 🎨 Every colour and type face is a token on :host (Phase 2): the SmallBall look below is the default, and each
+    // other look (cbLooksCss) only swaps tokens and a few board details, so all six share one layout and one set of rules.
+    const IMP = "var(--fdisp)", INT = "var(--fbody)", HAND = "var(--fhand)", MONO = "var(--fmono)";
+    const RED = "var(--red)", BLUE = "var(--blue)", PAPER = "var(--paper)", INK = "var(--ink)", MUT = "var(--mut)", RULE = "var(--rule)", ALT = "var(--alt)", INKH = "var(--inkh)";
+    const TOK = ":host{--fdisp:" + IMP0 + ";--fbody:" + INT0 + ";--fhand:" + HAND0 + ";--fmono:" + MONO0 + ";--red:#d2232a;--blue:#1d4fbf;--acc:var(--red);--paper:#fffdf6;--ink:#1b2414;--mut:#647359;--rule:#e4ebf4;--alt:#f6f1e4;--inkh:#1d3a8f;" +
+      "--sub:#4b5a42;--line:#c8d3c0;--field:#fff;--hi:#fff6dc;--sel:#dce7ff;--note:#f1f5f9;--warnbg:#fde8e8;--warnfg:#991b1b;--okbg:#e8f0e2;--okfg:#1d7a1d;--faint:#b9c3b0;--faint2:#dfe3d8;--amber:#9a5b00;--dis:#e8f0e2;--disfg:#8b9483;--meter:#e4dcc6;--up:#15803d;--chipbg:#fff;" +
+      "--board:repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 9px),linear-gradient(160deg,#c08048,#8e5628 55%,#6d3f1a),#8e5628;--margin:#f0a9a9;--paperglow:#fff;--bag:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 7px),#3d2a16;--bagfg:#e8f0e2;--baglbl:#f3e6c8;--bagi:#c9dbb9;--link:var(--blue);--head:var(--blue);--navstripe:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50%);--nameshadow:2px 2px 0 #1d4fbf33;--radius:20px;--cols:minmax(0,1fr) 46px 44px minmax(110px,240px) 44px}";
+    return [TOK,
+      ":host{all:initial;color-scheme:var(--scheme,light);position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
       "*,*::before,*::after{box-sizing:border-box;min-width:0}",
       "button,select,input,textarea{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;-webkit-appearance:none;appearance:none}",
       "button{cursor:pointer;background:none;border:0;padding:0}button:disabled{cursor:default}",
-      "select{-webkit-appearance:menulist;appearance:auto;background:#fff;color:" + INK + ";border:1px solid #c8d3c0;border-radius:8px;min-height:34px;padding:0 6px;font:600 14px " + INT + ";max-width:100%}",
-      "input[type=text],input[type=number]{background:#fff;color:" + INK + ";border:1px solid #c8d3c0;border-radius:8px;min-height:34px;padding:0 8px;font:500 14px " + INT + ";max-width:100%}",
+      "select{-webkit-appearance:menulist;appearance:auto;background:var(--field);color:" + INK + ";border:1px solid var(--line);border-radius:8px;min-height:34px;padding:0 6px;font:600 14px " + INT + ";max-width:100%}",
+      "input[type=text],input[type=number]{background:var(--field);color:" + INK + ";border:1px solid var(--line);border-radius:8px;min-height:34px;padding:0 8px;font:500 14px " + INT + ";max-width:100%}",
       "input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:18px;height:18px;accent-color:" + BLUE + "}",
       "button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}",
-      "h2,h3{font:italic 400 22px/1.1 " + IMP + ";color:" + BLUE + ";letter-spacing:.04em;text-transform:uppercase;margin:18px 0 6px;padding:0 0 3px;border-bottom:3px solid " + RED + ";display:inline-block;background:none}",
+      "h2,h3{font:italic 400 22px/1.1 " + IMP + ";color:var(--head);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 6px;padding:0 0 3px;border-bottom:3px solid var(--acc);display:inline-block;background:none}",
       "h2{font-size:24px}",
-      "p{margin:0 0 10px;font:15px/1.4 " + INT + ";color:#4b5a42}",
+      "p{margin:0 0 10px;font:15px/1.4 " + INT + ";color:var(--sub)}",
       "table{border-collapse:collapse}",
       // the board, the clamp, the paper
       ".atc-paper:focus{outline:none}",
       ".atc-shade{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:30px 16px 14px}",
-      ".atc-clip{position:relative;width:100%;max-width:720px;height:100%;max-height:calc(100vh - 44px);display:flex;flex-direction:column;padding:36px 16px 16px;border-radius:20px;background:repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 9px),linear-gradient(160deg,#c08048,#8e5628 55%,#6d3f1a),#8e5628;box-shadow:0 30px 60px #000c,inset 0 2px 0 #ffffff40,inset 0 -3px 0 #00000040}",
+      ".atc-clip{position:relative;width:100%;max-width:720px;height:100%;max-height:calc(100vh - 44px);display:flex;flex-direction:column;padding:36px 16px 16px;border-radius:var(--radius);background:var(--board);box-shadow:0 30px 60px #000c,inset 0 2px 0 #ffffff40,inset 0 -3px 0 #00000040}",
       ".atc-clip.atc-short{height:auto}",
       ".atc-clamp{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:210px;height:54px;border-radius:12px 12px 20px 20px;background:linear-gradient(#f8fafc,#c7cdd3 45%,#8d959c);border:1px solid #6f777e;box-shadow:inset 0 -4px 0 #6f777e,0 6px 10px #0007;z-index:4;pointer-events:none}",
       ".atc-clamp::before{content:'';position:absolute;left:14px;right:14px;top:30px;height:6px;border-radius:4px;background:radial-gradient(circle,#555 2px,transparent 3px) 0 0/34px 6px repeat-x}",
       ".atc-clamp::after{content:'';position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:10px;border-radius:6px;background:#6f777e;box-shadow:inset 0 2px 2px #0006}",
       ".atc-cx{position:absolute;right:-16px;top:-16px;z-index:5;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ef3b42,#b91c1c);border:2px solid #fff;color:#fff;font:700 20px/1 " + INT + ";box-shadow:0 3px 0 #7d0e13,0 6px 12px #0004}",
-      ".atc-paper{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:6px;padding:0 26px 0 46px;color:" + INK + ";background-color:" + PAPER + ";background-image:linear-gradient(90deg,transparent 30px,#f0a9a9 30px,#f0a9a9 32px,transparent 32px),radial-gradient(circle at 20% 10%,#fff 0,transparent 60%),repeating-linear-gradient(180deg,transparent 0 31px," + RULE + " 31px 32px);background-attachment:local,local,local;box-shadow:0 2px 0 #e9e2cf,0 4px 0 #ddd5bf,0 10px 18px #0005}",
+      ".atc-paper{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:6px;padding:0 26px 0 46px;color:" + INK + ";background-color:" + PAPER + ";background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 32px,transparent 32px),radial-gradient(circle at 20% 10%,var(--paperglow) 0,transparent 60%),repeating-linear-gradient(180deg,transparent 0 31px," + RULE + " 31px 32px);background-attachment:local,local,local;box-shadow:0 2px 0 #e9e2cf,0 4px 0 #ddd5bf,0 10px 18px #0005}",
       // the subordinate strip: sheets, club, plan
       ".atc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 0 4px;font:500 13px " + INT + ";color:" + MUT + "}",
       ".atc-tabs{display:flex;flex-wrap:wrap;gap:2px 14px;flex:1 1 100%}",
       ".atc-tabs button{font:700 12px/1.6 " + INT + ";letter-spacing:.06em;text-transform:uppercase;color:" + MUT + ";border-bottom:2px solid transparent}",
-      ".atc-tabs button[aria-selected=true]{color:" + BLUE + ";border-bottom-color:" + RED + "}",
+      ".atc-tabs button[aria-selected=true]{color:var(--link);border-bottom-color:var(--acc)}",
       ".atc-top label{display:inline-flex;align-items:center;gap:6px;font:600 12px " + INT + ";color:" + MUT + ";text-transform:uppercase;letter-spacing:.04em}",
       ".atc-top select{min-height:32px;font-size:14px;max-width:230px}",
-      ".atc-state{font:500 13px " + INT + ";color:" + MUT + "}.atc-state b{color:#9a5b00}",
-      ".atc-lnk{font:600 13px " + INT + ";color:" + BLUE + ";text-decoration:underline;text-underline-offset:2px;padding:2px 0}",
+      ".atc-state{font:500 13px " + INT + ";color:" + MUT + "}.atc-state b{color:var(--amber)}",
+      ".atc-lnk{font:600 13px " + INT + ";color:var(--link);text-decoration:underline;text-underline-offset:2px;padding:2px 0}",
       ".atc-lnk.atc-redl{color:" + RED + "}",
-      ".atc-lnk:disabled{color:#9aa592;text-decoration:none}",
-      ".atc-note{margin:4px 0 0;padding:6px 10px;border-radius:8px;background:#f1f5f9;font:500 13px/1.35 " + INT + ";color:" + INK + "}",
-      ".atc-note.atc-warn{background:#fde8e8}",
+      ".atc-lnk:disabled{color:var(--disfg);text-decoration:none}",
+      ".atc-note{margin:4px 0 0;padding:6px 10px;border-radius:8px;background:var(--note);font:500 13px/1.35 " + INT + ";color:" + INK + "}",
+      ".atc-note.atc-warn{background:var(--warnbg)}",
       // the man's heading: big round arrows, his name in the SmallBall hand
-      ".atc-nav{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;margin:0 -26px 0 -46px;padding:16px 18px 12px 46px;background:" + PAPER + ";box-shadow:0 1px 0 " + RULE + "}",
-      ".atc-nav::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg," + RED + " 0 50%," + BLUE + " 50%)}",
+      ".atc-nav{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;margin:0 -26px 0 -46px;padding:16px 18px 12px 46px;background:" + PAPER + ";box-shadow:0 1px 0 " + RULE + "}",
+      ".atc-nav::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--navstripe)}",
       ".atc-arr{flex:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3f72e0," + BLUE + " 70%);border:2px solid #fff;color:#fff;font:700 32px/1 " + INT + ";box-shadow:0 4px 0 #0b2a75,0 8px 14px #0004;display:flex;align-items:center;justify-content:center;padding-bottom:4px}",
       ".atc-arr:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2a75}",
-      ".atc-arr:disabled{background:#c8d3c0;box-shadow:none;opacity:.55}",
+      ".atc-arr:disabled{background:var(--line);box-shadow:none;opacity:.55}",
       ".atc-who{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}",
-      ".atc-name{font:italic 400 40px/1.05 " + IMP + ";color:" + RED + ";text-shadow:2px 2px 0 #1d4fbf33;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 4px}",
+      ".atc-name{font:italic 400 40px/1.05 " + IMP + ";color:" + RED + ";text-shadow:var(--nameshadow);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 4px}",
       ".atc-name small{font:400 15px " + INT + ";color:" + MUT + ";font-style:normal;margin-left:6px;vertical-align:middle;text-shadow:none}",
-      ".atc-title{font:italic 400 32px/1.05 " + IMP + ";color:" + RED + ";text-shadow:2px 2px 0 #1d4fbf33;letter-spacing:.01em}",
-      ".atc-sub{font:600 13px " + INT + ";color:#5b6650;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}",
-      ".atc-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;z-index:6;width:min(340px,80vw);max-height:min(420px,55vh);overflow:auto;background:#fff;border:1px solid #c8d3c0;border-radius:10px;box-shadow:0 12px 28px #0004;padding:4px;text-align:left}",
+      ".atc-title{font:italic 400 32px/1.05 " + IMP + ";color:" + RED + ";text-shadow:var(--nameshadow);letter-spacing:.01em}",
+      ".atc-sub{font:600 13px " + INT + ";color:var(--sub);letter-spacing:.04em;text-transform:uppercase;margin-top:3px}",
+      ".atc-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;z-index:6;width:min(340px,80vw);max-height:min(420px,55vh);overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #0004;padding:4px;text-align:left}",
       ".atc-menu button{display:flex;width:100%;gap:8px;align-items:baseline;padding:7px 10px;border-radius:8px;font:500 14px " + INT + ";color:" + INK + ";text-align:left}",
-      ".atc-menu button:hover,.atc-menu button:focus-visible{background:#f1f5f9}",
+      ".atc-menu button:hover,.atc-menu button:focus-visible{background:var(--note)}",
       ".atc-menu button[aria-current=true]{font-weight:800;background:" + ALT + "}",
       ".atc-menu button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atc-menu button small{color:" + MUT + ";font-size:12px}.atc-menu button em{font-style:normal;color:" + RED + ";font-size:12px;font-weight:700}",
       // scouting report and stats, as on the native sheet
       ".atc-sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}",
       ".atc-sk div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid " + RULE + "}",
-      ".atc-sk span{font:600 15px " + INT + ";color:#2b3424}",
+      ".atc-sk span{font:600 15px " + INT + ";color:var(--ink)}",
       ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap;margin-left:auto}",
-      ".atc-sk em.atc-num{flex:none;margin-left:8px;min-width:34px;text-align:center;font:800 15px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
-      ".atc-sk b i{font-style:normal;color:#dfe3d8}",
+      ".atc-sk em.atc-num{flex:none;margin-left:8px;min-width:34px;text-align:center;font:800 15px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,var(--chipbg));border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
+      ".atc-sk b i{font-style:normal;color:var(--faint2)}",
       ".atc-sk b.fresh{color:#55b866}.atc-sk b.fresh.half{color:#14632d}",
       ".atc-sk b.atc-mood{font:700 18px " + INT + "}",
       ".atc-key{font:13px " + INT + ";color:" + MUT + ";margin:6px 0 0}.atc-key i{font-style:normal;color:#55b866;font-size:16px}.atc-key i.half{color:#14632d;margin-left:10px}",
@@ -7751,83 +8027,117 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       ".atc-st td:first-child{font:700 20px/1 " + HAND + ";color:" + INKH + ";text-align:left}",
       ".atc-st td.atc-l,.atc-st th.atc-l{text-align:left}",
       ".atc-st td.atc-txt{font:500 14px " + INT + ";white-space:normal}",
-      ".atc-st tr.atc-pk{cursor:pointer}.atc-st tr.atc-pk:hover td{background:#fff6dc}.atc-st tr.atc-on td{background:#dce7ff}",
-      ".atc-up{color:#15803d;font-weight:700}.atc-dn{color:" + RED + ";font-weight:700}",
+      ".atc-st tr.atc-pk{cursor:pointer}.atc-st tr.atc-pk:hover td{background:var(--hi)}.atc-st tr.atc-on td{background:var(--sel)}",
+      ".atc-up{color:var(--up);font-weight:700}.atc-dn{color:" + RED + ";font-weight:700}",
       // the schedule: the ball bag and the seven stations
       ".atc-schh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 12px}",
-      ".atc-schh select{margin-bottom:8px;min-height:36px;font:700 14px " + INT + ";border-color:" + BLUE + ";color:" + BLUE + "}",
+      ".atc-schh select{margin-bottom:8px;min-height:36px;font:700 14px " + INT + ";border-color:var(--link);color:var(--link)}",
       ".atc-bi{width:26px;height:26px;flex:none;filter:drop-shadow(1px 3px 2px rgba(40,25,5,.45)) drop-shadow(0 1px 0 rgba(0,0,0,.2))}",
-      ".atc-bag{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0 10px;border-radius:14px;color:#e8f0e2;background:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 7px),#3d2a16;box-shadow:inset 0 3px 8px #000a,0 1px 0 #fff}",
-      ".atc-bag>span{font:italic 400 16px " + IMP + ";color:#f3e6c8;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}",
+      ".atc-bag{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0 10px;border-radius:14px;color:var(--bagfg);background:var(--bag);box-shadow:inset 0 3px 8px #000a,0 1px 0 #fff}",
+      ".atc-bag>span{font:italic 400 16px " + IMP + ";color:var(--baglbl);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}",
       ".atc-bagb{display:flex;flex-wrap:wrap;gap:3px;flex:1;min-height:26px;align-items:center}",
-      ".atc-bagb i{font:500 13px " + INT + ";font-style:normal;color:#c9dbb9}",
+      ".atc-bagb i{font:500 13px " + INT + ";font-style:normal;color:var(--bagi)}",
       ".atc-left{font:700 22px/1 " + HAND + ";color:#ffd23a;white-space:nowrap}",
       ".atc-sch{display:grid;gap:2px;margin:4px 0 6px}",
-      ".atc-ball em.atc-num{justify-self:center;min-width:38px;text-align:center;font:800 16px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:5px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
-      ".atc-ball{display:grid;grid-template-columns:minmax(0,1fr) 46px 44px minmax(130px,290px) 44px;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
+      ".atc-ball em.atc-num{justify-self:center;min-width:38px;text-align:center;font:800 16px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:5px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,var(--chipbg));border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
+      ".atc-ball,.atc-bhead{grid-template-columns:var(--cols)}",
+      ".atc-ball{display:grid;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
       ".atc-ball:nth-child(odd){background:" + ALT + "}",
       ".atc-stn{display:block;font:italic 400 18px/1.1 " + IMP + ";color:" + INK + ";letter-spacing:.02em;background:none;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       ".atc-stn small{display:block;font:500 12px " + INT + ";font-style:normal;color:" + MUT + ";letter-spacing:0}",
       ".atc-pm{width:40px;height:40px;border-radius:50%;font:700 22px/1 " + INT + ";color:#fff;border:0;box-shadow:0 3px 0 #0005;display:flex;align-items:center;justify-content:center;justify-self:center}",
       ".atc-pm.atc-plus{background:" + BLUE + "}.atc-pm.atc-minus{background:" + RED + "}",
-      ".atc-pm:disabled{background:#c8d3c0;box-shadow:none}",
+      ".atc-pm:disabled{background:var(--line);box-shadow:none}",
       ".atc-pm:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0005}",
       ".atc-balls{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;min-height:26px}",
-      ".atc-balls em{color:#b9c3b0;font-style:normal}",
+      ".atc-balls em{color:var(--faint);font-style:normal}",
       ".atc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}",
-      ".atc-btn{min-height:44px;padding:0 20px;border-radius:20px;font:700 15px " + INT + ";color:" + INK + ";background:#fff;border:1px solid #c8d3c0;box-shadow:0 3px 0 #0003}",
+      ".atc-btn{min-height:44px;padding:0 20px;border-radius:20px;font:700 15px " + INT + ";color:" + INK + ";background:var(--field);border:1px solid var(--line);box-shadow:0 3px 0 #0003}",
       ".atc-btn.atc-sm{min-height:34px;padding:0 13px;font-size:14px;border-radius:16px;box-shadow:0 2px 0 #0002}",
       ".atc-btn.atc-blue{background:" + BLUE + ";border-color:" + BLUE + ";color:#fff}",
       ".atc-btn.atc-red{background:" + RED + ";border-color:" + RED + ";color:#fff}",
-      ".atc-btn:disabled{background:#e8f0e2;border-color:#d4d9cf;color:#8b9483;box-shadow:none}",
+      ".atc-btn:disabled{background:var(--dis);border-color:var(--line);color:var(--disfg);box-shadow:none}",
       ".atc-btn:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0003}",
-      ".atc-toast{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#e8f0e2;font:600 14px " + INT + ";color:#1d7a1d}",
-      ".atc-toast.atc-warn{background:#fde8e8;color:#991b1b}",
+      ".atc-toast{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--okbg);font:600 14px " + INT + ";color:var(--okfg)}",
+      ".atc-toast.atc-warn{background:var(--warnbg);color:var(--warnfg)}",
       ".atc-unset{font:700 13px " + INT + ";color:" + RED + "}",
-      ".atc-nl{display:block;font:italic 400 20px/1.1 " + IMP + ";color:" + BLUE + ";letter-spacing:.04em;text-transform:uppercase;margin:18px 0 4px}",
+      ".atc-nl{display:block;font:italic 400 20px/1.1 " + IMP + ";color:var(--head);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 4px}",
       "textarea.atc-hand{display:block;width:100%;font:600 24px/32px " + HAND + ";color:" + INKH + ";border:0;border-radius:0;padding:0 2px;background:transparent;min-height:128px;resize:vertical;outline:none}",
-      "textarea.atc-hand::placeholder{color:#8fa2c7;opacity:1}",
+      "textarea.atc-hand::placeholder{color:var(--mut);opacity:1}",
       "textarea.atc-hand.atc-small{min-height:64px}",
       // the whole team, folded under the sheet
       ".atc-over{margin:18px 0 6px}",
       ".atc-over>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px}",
       ".atc-over>summary::-webkit-details-marker{display:none}",
       ".atc-over>summary h3{margin:0 0 6px}",
-      ".atc-over>summary::after{content:'▸';font:700 16px " + INT + ";color:" + BLUE + "}",
+      ".atc-over>summary::after{content:'▸';font:700 16px " + INT + ";color:var(--link)}",
       ".atc-over[open]>summary::after{content:'▾'}",
       ".atc-ov td{text-align:center}.atc-ov th{text-align:center}",
       ".atc-ov td.atc-nmc{font:600 14px " + INT + ";color:" + INK + ";text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis}",
       ".atc-ov td.atc-dif{color:" + RED + ";font-weight:700}",
-      ".atc-ov td.atc-zero{color:#b9c3b0}",
+      ".atc-ov td.atc-zero{color:var(--faint)}",
       // the field: sticky at the bottom of the paper
       ".atc-foot{position:sticky;bottom:0;z-index:3;margin:14px -26px 0 -46px;padding:10px 18px 12px 46px;background:" + PAPER + ";box-shadow:0 -1px 0 " + RULE + ",0 -8px 14px -10px #0003;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}",
-      ".atc-fline{flex:1 1 200px;font:500 12.5px/1.35 " + INT + ";color:" + MUT + "}.atc-fline b{color:#9a5b00}.atc-fline .atc-unset{font-size:12.5px}",
-      ".atc-auto{min-height:40px;padding:0 14px;border-radius:20px;font:700 13px " + INT + ";letter-spacing:.04em;text-transform:uppercase;color:" + INK + ";background:#fff;border:1px solid #c8d3c0}",
+      ".atc-fline{flex:1 1 200px;font:500 12.5px/1.35 " + INT + ";color:" + MUT + "}.atc-fline b{color:var(--amber)}.atc-fline .atc-unset{font-size:12.5px}",
+      ".atc-auto{min-height:40px;padding:0 14px;border-radius:20px;font:700 13px " + INT + ";letter-spacing:.04em;text-transform:uppercase;color:" + INK + ";background:var(--field);border:1px solid var(--line)}",
       ".atc-auto[aria-pressed=true]{background:" + BLUE + ";border-color:" + BLUE + ";color:#fff}",
       ".atc-go{min-height:46px;padding:0 22px;border-radius:20px;font:italic 400 20px/1 " + IMP + ";letter-spacing:.04em;color:#fff;background:" + RED + ";border:0;box-shadow:0 4px 0 #7d0e13}",
       ".atc-go:active{transform:translateY(2px);box-shadow:0 2px 0 #7d0e13}",
       ".atc-live{margin:12px 0 0}",
       // other sheets
       ".atc-days td{vertical-align:middle}.atc-days select{min-width:170px}",
-      ".atc-days tr.atc-today td{background:#fff6dc}",
+      ".atc-days tr.atc-today td{background:var(--hi)}",
       ".atc-plans td{vertical-align:middle}.atc-plans input[type=text]{width:100%;min-width:120px}",
       ".atc-flex{display:flex;flex-wrap:wrap;gap:6px;align-items:center}",
       ".atc-per{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}",
       ".atc-per button[aria-pressed=true]{background:" + BLUE + ";border-color:" + BLUE + ";color:#fff}",
-      ".atc-meter{height:6px;border-radius:4px;background:#e4dcc6;overflow:hidden;min-width:54px;display:block}.atc-meter i{display:block;height:100%;background:" + BLUE + "}",
+      ".atc-meter{height:6px;border-radius:4px;background:var(--meter);overflow:hidden;min-width:54px;display:block}.atc-meter i{display:block;height:100%;background:" + BLUE + "}",
       ".atc-small{font:500 12.5px/1.4 " + INT + ";color:" + MUT + "}",
       ".atc-load{padding:40px 0;text-align:center;font:600 15px " + INT + ";color:" + MUT + "}",
+      // Phase 2 pieces: Apply to, roles, panels, help, looks
+      ".atc-tools{margin-left:auto;display:inline-flex;gap:6px}",
+      ".atc-ic{min-width:34px;height:30px;padding:0 8px;border-radius:15px;border:1px solid var(--line);background:var(--field);color:var(--link);font:800 15px/1 " + INT + "}.atc-ic[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}",
+      ".atc-scope{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:600 12px " + INT + ";color:" + MUT + ";text-transform:uppercase;letter-spacing:.04em}.atc-scope select{margin:0;max-width:210px;min-height:36px;font:700 14px " + INT + ";color:" + INK + ";text-transform:none;letter-spacing:0}",
+      ".atc-schh .atc-flex{margin-bottom:8px}",
+      ".atc-chip{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--field);color:" + INK + ";font:600 14px " + INT + "}.atc-chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.atc-chip b{color:" + RED + ";margin-left:2px}",
+      ".atc-rbox{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--alt)}.atc-rname{font:700 16px " + INT + ";color:" + INK + "}",
+      ".atc-rc{display:inline-block;font-style:normal;font:800 10.5px/1 " + INT + ";padding:3px 5px;margin:0 2px 0 0;border-radius:6px;background:var(--note);color:var(--link);border:1px solid var(--line)}.atc-ov td.atc-rcs{text-align:left;white-space:nowrap}",
+      ".atc-own{color:" + RED + ";font-size:12px}",
+      ".atc-fold{margin:14px 0 4px}.atc-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.atc-fold>summary::-webkit-details-marker{display:none}.atc-fold>summary .atc-nl{margin:0}.atc-fold>summary::after{content:'▸';font:700 16px " + INT + ";color:var(--link)}.atc-fold[open]>summary::after{content:'▾'}",
+      ".atc-ped{display:grid;gap:4px;padding:8px 0}.atc-pedr{display:grid;grid-template-columns:minmax(0,1fr) 40px 30px 40px;align-items:center;gap:8px}.atc-pedr span{font:600 14px " + INT + "}.atc-pedr small{color:" + MUT + ";font-weight:500}.atc-pedr b{text-align:center;font:800 16px " + INT + "}",
+      ".atc-brand,.atc-bhead{display:none}",
+      // 📖 the manager's handbook
+      ".atc-help p,.atc-help li{font:15px/1.55 " + INT + ";color:var(--sub)}.atc-help ol,.atc-help ul{margin:0 0 12px;padding-left:22px}.atc-help li{margin:3px 0}.atc-help b{color:" + INK + "}.atc-help kbd{font:600 13px " + MONO + ";padding:1px 5px;border:1px solid var(--line);border-radius:5px;background:var(--field)}",
+      ".atc-hb-intro{margin-top:8px}",
+      ".atc-hb-toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:2px 0 10px}",
+      ".atc-hb-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}",
+      ".atc-hb-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;border-radius:10px;text-align:left;font:600 16px/1.3 " + INT + ";color:" + INK + "}",
+      ".atc-hb-item:hover,.atc-hb-item:focus-visible{background:var(--note)}.atc-hb-item .atc-bi{width:20px;height:20px;filter:none}.atc-hb-item span{flex:1}",
+      ".atc-hb-kind{margin:12px 0 0;font:700 12px " + INT + ";text-transform:uppercase;letter-spacing:.06em;color:" + MUT + "}",
+      ".atc-hb-ch h2{margin-top:4px}",
+      ".atc-hb-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin:22px 0 8px;padding-top:12px;border-top:1px solid var(--line)}",
+      ".atc-hb-nav{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--link);font:700 15px/1.25 " + INT + ";text-align:left}",
+      ".atc-hb-nav small{font:700 11px " + INT + ";text-transform:uppercase;letter-spacing:.06em;color:" + MUT + "}",
+      ".atc-hb-nav:hover{border-color:var(--link)}.atc-hb-next{align-items:flex-end;text-align:right}.atc-hb-toc-b{align-items:center;text-align:center}.atc-hb-none{visibility:hidden}",
+      ".atc-hb-online{margin:10px 0 18px}",
+      // a focused control never ends up under the sticky heading or the footer
+      ".atc-paper{scroll-padding:96px 0 110px}",
+      ".atc-tools{flex:none}",
+      "a.atc-lnk{display:inline}",
       "@media (max-width:620px){",
+      ".atc-hb-toc{grid-template-columns:1fr}.atc-hb-pager{grid-template-columns:1fr 1fr}.atc-hb-toc-b{grid-column:1/-1;order:-1}.atc-hb-none{display:none}.atc-hb-nav{min-height:48px}",
+      ".atc-tabs button{min-height:32px}",
+      ".atc-scope span{display:none}",
       ".atc-shade{padding:24px 4px 4px}",
       ".atc-clip{padding:28px 6px 6px;border-radius:14px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}",
       ".atc-clamp{width:150px;height:40px;top:-14px}.atc-clamp::before{top:22px;left:10px;right:10px;background-size:26px 6px}.atc-clamp::after{top:7px;width:34px;height:8px}",
       ".atc-cx{right:-4px;top:-12px;width:40px;height:40px;font-size:18px}",
-      ".atc-paper{padding:0 10px 0 28px;background-image:linear-gradient(90deg,transparent 17px,#f0a9a9 17px,#f0a9a9 19px,transparent 19px),radial-gradient(circle at 20% 10%,#fff 0,transparent 60%),repeating-linear-gradient(180deg,transparent 0 31px," + RULE + " 31px 32px)}",
+      ".atc-paper{padding:0 10px 0 28px;background-image:linear-gradient(90deg,transparent 17px,var(--margin) 17px,var(--margin) 19px,transparent 19px),radial-gradient(circle at 20% 10%,var(--paperglow) 0,transparent 60%),repeating-linear-gradient(180deg,transparent 0 31px," + RULE + " 31px 32px)}",
       ".atc-nav{margin:0 -10px 0 -28px;padding:13px 8px 9px 22px;gap:4px}",
       ".atc-arr{width:44px;height:44px;font-size:28px}",
       ".atc-name{font-size:28px}.atc-title{font-size:24px}.atc-sub{font-size:12px}",
       ".atc-sk{grid-template-columns:1fr}",
-      ".atc-ball{grid-template-columns:minmax(0,1fr) 40px 36px 98px 36px;gap:5px;padding:2px}.atc-ball em.atc-num{min-width:34px;font-size:14px;padding:4px 4px}",
+      ":host{--cols:minmax(0,1fr) 40px 36px minmax(76px,98px) 36px}.atc-ball{gap:5px;padding:2px}.atc-ball em.atc-num{min-width:34px;font-size:14px;padding:4px 4px}",
       ".atc-pm{width:36px;height:36px;font-size:20px}",
       ".atc-balls .atc-bi{width:18px;height:18px}",
       ".atc-bag{gap:6px;padding:8px}.atc-bag .atc-bi{width:18px;height:18px}.atc-bag>span{font-size:14px}.atc-left{font-size:20px}",
@@ -7839,6 +8149,131 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       "h2{font-size:22px}h3{font-size:20px}",
       "}",
       "@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
+    ].join("\n") + "\n" + cbLooksCss();
+  }
+  // 🎨 The other five looks (Lithodora, Dec 19 "appearance, not colour themes"): each changes the frame, type, navigation,
+  // buttons, the allocation controls, borders and density, not only colours. Same markup, same controls, same rules.
+  // "&" below stands for :host([data-look=<look>]) so each look's block reads like a small stylesheet of its own.
+  function cbLooksCss() {
+    const SYS = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans',sans-serif";
+    const SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,Cambria,'Noto Serif','DejaVu Serif','Times New Roman',serif";
+    const MONOS = "'Courier New',Courier,ui-monospace,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace";
+    const at = (k, css) => css.replace(/&/g, ":host([data-look=" + k + "]) ").replace(/:host\(\[data-look=(\w+)\]\) \{/g, ":host([data-look=$1]){");
+    // shared by the four "plain type" looks: name on the left with small square arrows, plain headings, flat buttons,
+    // the column heads over the stations, no handwriting
+    const plain = (k) => at(k, [
+      "&.atc-nav{justify-content:flex-start;gap:6px}&.atc-nav::before{display:none}",
+      "&.atc-who{order:0;align-items:flex-start;text-align:left}&.atc-arr{order:1}",
+      "&.atc-arr{width:38px;height:38px;border-radius:8px;font:600 24px/1 var(--fbody);padding:0 0 3px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}",
+      "&.atc-arr:disabled{opacity:.4;background:var(--field)}&.atc-arr:active{transform:none;box-shadow:none}",
+      "&.atc-menu{left:0;transform:none}",
+      "&.atc-name{font:700 30px/1.1 var(--fdisp);font-style:normal;color:var(--ink);text-shadow:none;letter-spacing:0;padding:0}&.atc-name small{font-size:14px}",
+      "&.atc-title{font:700 26px/1.1 var(--fdisp);font-style:normal;color:var(--ink);text-shadow:none;letter-spacing:0}",
+      "&.atc-sub{text-transform:none;letter-spacing:0;font-weight:500}",
+      "&:is(h2,h3,.atc-nl){font:700 20px/1.2 var(--fdisp);font-style:normal;letter-spacing:0;text-transform:none;color:var(--ink);border-bottom:0;padding:0}&h3{font-size:17px}",
+      "&.atc-stn{font:600 15px/1.2 var(--fbody);font-style:normal;letter-spacing:0;color:var(--ink)}",
+      "&.atc-bhead{display:grid;gap:8px;padding:8px 4px 6px;font:700 11px/1 var(--fbody);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}&.atc-bhead span:nth-child(2){text-align:center}&.atc-bhead span:nth-child(3){grid-column:3/6;text-align:center}",
+      "&.atc-ball{border-radius:0;min-height:46px}&.atc-ball:nth-child(odd){background:none}",
+      "&.atc-bag{border-radius:8px;box-shadow:none;padding:9px 12px}&.atc-bag>span{font:700 12px var(--fbody);font-style:normal;letter-spacing:.07em}&.atc-left{font:700 15px var(--fbody)}",
+      "&.atc-btn{border-radius:8px;box-shadow:none}&.atc-btn:not(:disabled):active{transform:none}",
+      "&.atc-auto{border-radius:8px}&.atc-go{border-radius:8px;box-shadow:none;font:700 17px/1 var(--fbody);font-style:normal;letter-spacing:0}&.atc-go:active{transform:none;box-shadow:none}",
+      "&.atc-tabs button{text-transform:none;letter-spacing:0;font-size:13.5px}",
+      "&textarea.atc-hand{font:500 15px/1.5 var(--fbody);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);background:var(--field)}&textarea.atc-hand.atc-small{min-height:72px}",
+      "&.atc-st td:first-child{font:600 14px var(--fbody);color:var(--ink)}&.atc-st th{border-radius:0!important}",
+      "&.atc-hb-item{font-size:15px}",
+      "&.atc-paper{padding:0 24px}&.atc-nav{margin:0 -24px;padding:14px 24px 10px}&.atc-foot{margin:14px -24px 0;padding:10px 24px 12px}",
+    ].join(""));
+    // no clipboard at all: an app window with a title line, the ✕ in it, and the paper filling the rest
+    const app = (k, title) => at(k, [
+      "&.atc-clamp{display:none}",
+      "&.atc-clip{padding:52px 0 0;overflow:hidden;background:var(--paper);border:1px solid var(--line);box-shadow:0 24px 60px #0008}",
+      "&.atc-clip::before{content:'" + title + "';position:absolute;left:22px;top:17px;right:64px;font:700 16px/1.2 var(--fbody);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "&.atc-cx{right:12px;top:10px;width:34px;height:34px;border-radius:8px;font-size:16px;background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}",
+      "&.atc-paper{border-radius:0;background-image:none;box-shadow:none;padding:0 22px;border-top:1px solid var(--line)}",
+      "&.atc-nav{margin:0 -22px;padding:14px 22px 10px}&.atc-foot{margin:14px -22px 0;padding:10px 22px 12px}",
+    ].join(""));
+    // Modern: the − balls + controls are one stepper; skill numbers stand plain
+    const stepper = (k) => at(k, [
+      "&.atc-ball{column-gap:0}&.atc-ball em.atc-num{margin-right:14px}",
+      "&.atc-pm{width:100%;height:36px;border-radius:0;box-shadow:none;font:600 20px/1 var(--fbody);background:var(--field);border:1px solid var(--line)}",
+      "&.atc-pm.atc-minus{color:var(--ink);border-radius:8px 0 0 8px;border-right:0}&.atc-pm.atc-plus{color:var(--blue);border-radius:0 8px 8px 0;border-left:0}",
+      "&.atc-pm:disabled{color:var(--faint);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--hi)}",
+      "&.atc-balls{height:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--field)}",
+      "&.atc-ball{border-bottom:1px solid var(--rule)}",
+    ].join(""));
+    return [
+      // 2 Clean ClipBoard: still a clipboard (a lighter board, a small flat clip), but quiet paper, plain type, square controls
+      ":host([data-look=clean]){--board:linear-gradient(160deg,#bba98c,#9d8b6e);--paper:#fefefa;--paperglow:transparent;--margin:transparent;--rule:#e2e2da;--alt:#f4f4ef;--ink:#20262b;--mut:#5b5f5a;--sub:#3b4147;--line:#cfd0c7;--inkh:#20262b;--red:#b4302d;--blue:#244da6;--acc:#2d5b5e;--link:var(--site-l,#244da6);--head:#20262b;--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#ecebe4;--bagfg:#20262b;--baglbl:#3b4147;--bagi:#5b5f5a;--nameshadow:none;--radius:14px;--cols:minmax(0,1fr) 46px 36px minmax(100px,220px) 36px}",
+      plain("clean"),
+      at("clean", [
+        "&.atc-clip{padding:30px 12px 12px}",
+        "&.atc-clamp{width:130px;height:26px;top:-10px;border-radius:6px;background:linear-gradient(#f3f4f5,#c4c8cc);border:1px solid #9aa0a6;box-shadow:0 3px 6px #0004}&.atc-clamp::before{display:none}&.atc-clamp::after{top:9px;width:40px;height:6px}",
+        "&.atc-cx{right:10px;top:-2px;width:30px;height:30px;border-radius:6px;font-size:15px;background:#fefefa;color:#20262b;border:1px solid #9d8b6e;box-shadow:none}",
+        "&.atc-paper{border-radius:4px;background-image:none;box-shadow:0 1px 0 #d9d6cc,0 6px 14px #0003}",
+        "&.atc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}",
+        "&.atc-pm{width:34px;height:34px;border-radius:4px;box-shadow:none;background:var(--field);border:1px solid var(--line);font:600 20px/1 var(--fbody)}&.atc-pm.atc-minus{color:var(--red);background:var(--field)}&.atc-pm.atc-plus{color:var(--ink);background:var(--field)}&.atc-pm:disabled{color:var(--faint);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--alt)}",
+        "&.atc-ball{border-bottom:1px solid var(--rule)}",
+        "&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--acc)}",
+        "&.atc-btn.atc-blue{background:var(--field);color:var(--acc);border-color:var(--acc)}",
+        "&.atc-go{background:var(--acc)}&.atc-auto[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}",
+      ].join("")),
+      // 3 Modern Light: an app screen
+      ":host([data-look=light]){--board:#ffffff;--paper:#ffffff;--paperglow:transparent;--margin:transparent;--rule:#e9edf2;--alt:#f5f7fa;--ink:#111827;--mut:#5b6472;--sub:#374151;--line:#d5dbe3;--field:#ffffff;--hi:#eef2f8;--inkh:#111827;--red:#c62828;--blue:var(--site-l,#2457d6);--acc:var(--blue);--link:var(--blue);--head:#111827;--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#f1f4f8;--bagfg:#111827;--baglbl:#111827;--bagi:#5b6472;--navstripe:var(--blue);--radius:14px;--cols:minmax(0,1fr) 56px 36px minmax(90px,190px) 36px}",
+      plain("light"), app("light", "Assistant Trainer ClipBoard"), stepper("light"),
+      at("light", "&.atc-top{margin:0 -22px;padding:12px 22px 10px;background:var(--alt);border-bottom:1px solid var(--line)}&.atc-tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--blue)}&.atc-ball em.atc-num{background:none;border:0;font-size:16px;color:var(--ink);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--c) 80%,transparent);border-radius:0;padding:3px 2px}&.atc-btn.atc-blue{background:var(--field);color:var(--blue);border-color:var(--line)}&.atc-go{background:var(--blue)}"),
+      // 4 Modern Dark: the same app screen, dark
+      ":host([data-look=dark]){--scheme:dark;--board:#151b24;--paper:#151b24;--paperglow:transparent;--margin:transparent;--rule:#252e3a;--alt:#1b2330;--ink:#e6ebf2;--mut:#9aa7b6;--sub:#c3ccd8;--line:#344052;--field:#111720;--hi:#243043;--sel:#1e3a66;--note:#222c3a;--warnbg:#3b1d1d;--warnfg:#fecaca;--okbg:#14301f;--okfg:#86efac;--faint:#5b6573;--faint2:#38414d;--amber:#fbbf24;--dis:#232b36;--disfg:#8a95a3;--meter:#2a3340;--up:#4ade80;--chipbg:#151b24;--inkh:#e6ebf2;--red:#f87171;--blue:#3b82f6;--link:var(--site-d,#93c5fd);--head:#e6ebf2;--acc:var(--site-d,#93c5fd);--fdisp:" + SYS + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--bag:#111720;--bagfg:#e5e7eb;--baglbl:#e5e7eb;--bagi:#9ca3af;--navstripe:var(--acc);--radius:14px;--cols:minmax(0,1fr) 56px 36px minmax(90px,190px) 36px}",
+      plain("dark"), app("dark", "Assistant Trainer ClipBoard"), stepper("dark"),
+      at("dark", "&.atc-top{margin:0 -22px;padding:12px 22px 10px;background:var(--alt);border-bottom:1px solid var(--line)}&.atc-tabs button[aria-selected=true]{color:var(--link);border-bottom-color:var(--acc)}&.atc-bag{background:var(--bag);border:1px solid var(--line)}&.atc-left{color:var(--link)}&.atc-pm.atc-plus{color:var(--link)}&.atc-ball em.atc-num{background:none;border:0;font-size:16px;color:var(--ink);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--c) 80%,transparent);border-radius:0;padding:3px 2px}&.atc-btn.atc-blue{background:var(--field);color:var(--link);border-color:var(--line)}&.atc-go{background:#93c5fd;color:#0b1220}&.atc-auto[aria-pressed=true]{background:#1e3a66;border-color:#3b82f6}&textarea.atc-hand::placeholder{color:var(--mut)}"),
+      // 5 Baseball Scorecard: a bound scorebook, spiral down the left, ledger columns, serif heads, typewriter numbers
+      ":host([data-look=score]){--board:#244a32;--paper:#f6f1e1;--paperglow:transparent;--margin:transparent;--rule:#cfd6c4;--alt:#efe8d3;--ink:#1f2a22;--mut:#53604f;--sub:#33402f;--line:#7d8f77;--field:#fffdf3;--hi:#ebe3c8;--inkh:#1f2a22;--red:#a52a22;--blue:#244a32;--acc:#244a32;--link:#244a32;--head:#244a32;--fdisp:" + SERIF + ";--fbody:" + SYS + ";--fhand:" + SYS + ";--fmono:" + MONOS + ";--bag:#ece4cc;--bagfg:#1f2a22;--baglbl:#1f2a22;--bagi:#53604f;--nameshadow:none;--radius:6px;--cols:minmax(0,1fr) 58px 34px minmax(90px,200px) 34px}",
+      plain("score"),
+      at("score", [
+        "&.atc-clamp{display:none}",
+        "&.atc-clip{padding:50px 12px 12px 44px;border-radius:6px 10px 10px 6px;box-shadow:0 24px 50px #000a,inset -4px 0 0 #1a3726}",
+        "&.atc-clip::after{content:'';position:absolute;left:10px;top:24px;bottom:24px;width:26px;background:repeating-linear-gradient(180deg,transparent 0 16px,#dfe3dc 16px 20px,#9aa39a 20px 21px,transparent 21px 40px);border-radius:3px}",
+        "&.atc-clip::before{content:'Assistant Trainer · Scorebook';position:absolute;left:46px;top:16px;right:60px;font:700 17px/1.2 var(--fdisp);letter-spacing:.12em;text-transform:uppercase;color:#efe6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+        "&.atc-cx{right:10px;top:9px;width:32px;height:32px;border-radius:3px;font-size:15px;background:#f6f1e1;color:#1f2a22;border:1px solid #1a3726;box-shadow:none}",
+        "&.atc-paper{border-radius:2px;background-image:none;box-shadow:inset 6px 0 8px -6px #0004,0 4px 10px #0005}",
+        "&:is(h2,h3,.atc-nl,.atc-name,.atc-title){font-family:var(--fdisp);color:var(--head)}&:is(h2,h3,.atc-nl){text-transform:uppercase;letter-spacing:.1em;font-size:17px}&.atc-name,&.atc-title{color:var(--ink);font-weight:700}",
+        "&.atc-nav{border-bottom:2px solid var(--blue);box-shadow:0 3px 0 -1px var(--paper),0 4px 0 -1px var(--blue)}",
+        "&.atc-tabs{gap:0 3px;border-bottom:1px solid var(--line)}&.atc-tabs button{padding:5px 11px;border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;background:var(--alt);color:var(--sub);font-weight:700;margin-bottom:-1px}&.atc-tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);border-color:var(--blue);border-bottom:1px solid var(--paper)}",
+        "&.atc-bag{background:var(--bag);border:1px solid var(--line);border-radius:0}&.atc-left{color:var(--ink);font-family:var(--fdisp)}",
+        "&.atc-bhead{gap:0;padding:0;border:1px solid var(--blue);background:var(--blue);color:#f6f1e1}&.atc-bhead span{padding:8px;border-right:1px solid #ffffff40}&.atc-bhead span:last-child{border-right:0}",
+        "&.atc-sch{gap:0;margin-top:0}",
+        "&.atc-ball{gap:0;padding:0;min-height:44px;border:1px solid var(--line);border-top:0;background:var(--field)}&.atc-ball:nth-child(odd){background:var(--field)}",
+        "&.atc-ball>*{align-self:stretch;display:flex;align-items:center;justify-content:center}",
+        "&.atc-stn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 8px;border-right:1px solid var(--line);font-size:14px}",
+        "&.atc-ball em.atc-num{justify-self:stretch;min-width:0;width:100%;border:0;border-right:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--c) 22%,var(--field));font:700 16px/1 var(--fmono);color:var(--ink)}",
+        "&.atc-pm{width:26px;height:26px;margin:auto;border-radius:2px;box-shadow:none;background:var(--field);border:1px solid var(--line);font:700 17px/1 var(--fbody)}&.atc-pm.atc-minus{color:var(--red);background:var(--field)}&.atc-pm.atc-plus{color:var(--ink);background:var(--field)}&.atc-pm:disabled{color:var(--line);background:var(--field)}&.atc-pm:not(:disabled):active{transform:none;box-shadow:none;background:var(--hi)}",
+        "&.atc-btn{border-radius:2px}&.atc-btn.atc-blue{background:var(--blue);border-color:var(--blue)}&.atc-go{border-radius:2px;background:var(--blue)}&.atc-auto{border-radius:2px}&.atc-auto[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}",
+        "&.atc-st td{border:1px solid var(--rule)}&.atc-st th{background:var(--blue)}",
+        "&.atc-foot{border-top:3px double var(--blue)}",
+      ].join("")),
+      // 6 Club Kit Classic: the kit's own ⚙ settings look (navy page, #111a2e cards, cream text, gold pills, blue banner)
+      ":host([data-look=kit]){--scheme:dark;--board:rgba(8,14,28,.97);--paper:#0b1220;--paperglow:transparent;--margin:transparent;--rule:rgba(255,255,255,.08);--alt:#111a2e;--ink:#f4ebd9;--mut:#a3b1c6;--sub:#d6cdbb;--line:#2b3a5c;--field:#0f1830;--hi:#1e2b4a;--sel:#1d3466;--note:#16223d;--warnbg:#3a1420;--warnfg:#fecdd3;--okbg:#12301f;--okfg:#86efac;--faint:#64748b;--faint2:#334155;--amber:#facc15;--dis:#16223d;--disfg:#7c8aa3;--meter:#1e293b;--up:#4ade80;--chipbg:#111a2e;--inkh:#f4ebd9;--red:#ef4444;--blue:#2457d6;--link:var(--site-d,#facc15);--head:#f4ebd9;--acc:var(--site-d,#facc15);--fdisp:" + SYS + ";--fhand:" + SYS + ";--fbody:" + SYS + ";--bag:#111a2e;--bagfg:#f4ebd9;--baglbl:#f4ebd9;--bagi:#a3b1c6;--navstripe:#facc15;--radius:16px;--cols:minmax(0,1fr) 46px 36px minmax(90px,210px) 36px}",
+      plain("kit"), app("kit", "📋 Assistant Trainer"),
+      at("kit", [
+        "&.atc-clip{padding:58px 0 0;background:var(--paper);border:1px solid rgba(255,255,255,.1)}",
+        "&.atc-clip::before{left:0;top:12px;right:auto;max-width:calc(100% - 70px);padding:8px 34px 8px 18px;background:linear-gradient(90deg,#1d4fbf,#2563eb);color:#fff;font:900 15px/1.2 var(--fbody);letter-spacing:.04em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}",
+        "&.atc-cx{background:rgba(255,255,255,.1);color:#f4ebd9;border:0}",
+        "&.atc-paper{padding:0 16px;border-top:1px solid rgba(255,255,255,.08)}&.atc-foot{margin:14px -16px 0;padding:10px 16px 12px}",
+        "&.atc-nav{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#111a2e;border:1px solid var(--line);box-shadow:0 6px 12px #0006}",
+        "&:is(h2,h3,.atc-nl){font-weight:900;text-transform:uppercase;letter-spacing:.03em;font-size:17px}&:is(.atc-name,.atc-title){font-weight:900}",
+        "&.atc-tabs{gap:6px}&.atc-tabs button{padding:6px 12px;border-radius:10px;border:0;background:#16223d;color:var(--ink);font-weight:700}&.atc-tabs button[aria-selected=true]{background:#facc15;color:#1b1300}",
+        "&.atc-sch{gap:6px}&.atc-ball{border:1px solid var(--line);border-radius:12px;background:#111a2e;padding:3px 8px}&.atc-ball:nth-child(odd){background:#111a2e}",
+        "&.atc-bhead{border:0;padding:8px 9px 4px}",
+        "&.atc-pm{width:34px;height:34px;border-radius:9px;box-shadow:none;font:700 20px/1 var(--fbody)}&.atc-pm.atc-minus{background:#4a1d2a;color:#fecdd3}&.atc-pm.atc-plus{background:#2457d6;color:#fff}&.atc-pm:disabled{background:#16223d;color:#4b5b78}",
+        "&.atc-bag{background:#111a2e;border:1px solid var(--line);border-radius:12px}&.atc-left{color:#facc15}",
+        "&.atc-btn{border-radius:10px}&.atc-btn.atc-blue{background:#2457d6;border-color:#2457d6}&.atc-auto{border-radius:10px}&.atc-auto[aria-pressed=true]{background:#2457d6;border-color:#2457d6}",
+        "&.atc-go{background:#facc15;color:#1b1300;border-radius:10px;font-weight:900}",
+        "&.atc-st th{background:#1d4fbf}",
+      ].join("")),
+      "@media (max-width:620px){" + ["clean", "score", "light", "dark"].map((k) => at(k, "&.atc-paper{padding:0 10px}&.atc-nav{margin:0 -10px;padding:12px 10px 9px}&.atc-foot{margin:12px -10px 0;padding:8px 10px}&.atc-top{margin:0 -10px;padding:10px}")).join("") +
+        ["clean", "light", "dark", "score", "kit"].map((k) => at(k, "&.atc-name{font-size:24px}&.atc-arr{width:36px;height:36px}")).join("") +
+        at("score", "&.atc-clip{padding:46px 6px 6px 30px}&.atc-clip::after{left:4px;width:20px}&.atc-clip::before{left:32px;font-size:14px}") +
+        at("kit", "&.atc-paper{padding:0 10px}&.atc-foot{margin:12px -10px 0;padding:8px 10px}&.atc-clip::before{font-size:13px}") +
+        ":host([data-look=clean]),:host([data-look=light]),:host([data-look=dark]),:host([data-look=score]),:host([data-look=kit]){--cols:minmax(0,1fr) 44px 32px minmax(70px,96px) 32px}}",
     ].join("\n");
   }
   const cbHost = () => document.getElementById("sbx-cb");
@@ -7846,12 +8281,12 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   const cbBallsHtml = (n) => (n ? CB_BALLSVG.repeat(n) : "<em>—</em>");
   function cbOpen(team, sheet) {
     const mine = [...ownIds()].map(Number); team = Number(team) || CB.team || Number(tplanTeam()) || mine[0] || 0; if (!team) return;
-    if (CB.team !== team) Object.assign(CB, { team, planId: "", pid: "", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", menu: false, weak: null });
+    if (CB.team !== team) Object.assign(CB, { team, planId: "", pid: "", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", menu: false, weak: null, scope: "me", ask: null, roleDel: "" });
     if (sheet) CB.sheet = sheet;
     // Presets are worked out afresh every time the ClipBoard opens (Fix weak spots from today's skills); a preset's
     // unsaved changes from an earlier day are dropped, today's are kept (they're what you set up).
     CB.gen = {}; CB.startAsk = false; CB.planId = "";   // re-read today's plan: your pick, else the schedule (or the trainer session)
-    { const C = cbClub(team), d = cbNow().day; let ch = false; for (const k of Object.keys(C.drafts)) if (SBXCB.isPreset(k) && C.drafts[k].day !== d) { delete C.drafts[k]; ch = true; } if (ch) cbPut(team, C); }
+    cbAge(team);
     let host = cbHost();
     if (!host) {
       host = document.createElement("div"); host.id = "sbx-cb";
@@ -7859,12 +8294,13 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       const st = document.createElement("style"); st.textContent = cbCss(); sr.appendChild(st);
       const box = document.createElement("div"); box.className = "atc-shade"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Assistant Trainer ClipBoard"); sr.appendChild(box);
       sr.addEventListener("click", cbClick); sr.addEventListener("change", cbChange); sr.addEventListener("keydown", cbKey);
-      sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; }, true);
+      sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; if (e.target && e.target.matches && e.target.matches("[data-cbnotes]")) CB.notes = e.target.open; }, true);
       // keys typed in the ClipBoard stay in it (the kit's and SmallBall's own shortcuts never see them)
       host.addEventListener("keydown", (e) => e.stopPropagation()); host.addEventListener("keyup", (e) => e.stopPropagation()); host.addEventListener("keypress", (e) => e.stopPropagation());
     }
     // Over the Deluxe Trainer: inside its fullscreen element when it's fullscreen (anything outside it isn't drawn).
     { const par = document.fullscreenElement || document.body; if (host.parentNode !== par) par.appendChild(host); }
+    cbLookApply(); CB.panel = ""; CB.ask = null;
     cbDraw();
     const sr = cbSR(), f = sr && sr.querySelector(".atc-paper"); if (f) f.focus({ preventScroll: true });
   }
@@ -7878,7 +8314,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     if (!ready) body = cbTopHtml(team, null) + '<div class="atc-load">Reading your club…</div>';
     else {
       const C = cbMigrateClub(team), R = cbRoster(team); cbPid(R);
-      body = cbTopHtml(team, C) + (CB.sheet === "week" ? cbWeekHtml(team, C) : CB.sheet === "rec" ? cbRecHtml(team, C, R) : CB.sheet === "res" ? cbResHtml(team, C, R) : cbPlanHtml(team, C, R)) + cbFootHtml(team, C, R);
+      body = cbTopHtml(team, C) + (CB.panel ? cbPanelHtml(team, C, R) : (CB.sheet === "week" ? cbWeekHtml(team, C) : CB.sheet === "rec" ? cbRecHtml(team, C, R) : CB.sheet === "res" ? cbResHtml(team, C, R) : cbPlanHtml(team, C, R)) + cbFootHtml(team, C, R));
     }
     const paper = sr.querySelector(".atc-paper"), sc = paper ? paper.scrollTop : 0, ae = sr.activeElement, keep = ae && ae.getAttribute && ae.getAttribute("data-cbkeep");
     // keep keyboard focus where it was across the redraw (the same control if it's still there, else the paper)
@@ -7892,7 +8328,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   function cbTopHtml(team, C) {
     const mine = [...ownIds()].map(Number); if (!mine.includes(team)) mine.unshift(team);
     const keys = ["plan", "week", "rec"].concat(cbLogLoc() === "team" ? [] : ["res"]);
-    const tabs = '<div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") + "</div>";
+    // a title line some looks show (Modern, Scorebook, Club Kit Classic: the words come from the look's CSS); hidden in the others
+    const tabs = '<div class="atc-brand" aria-hidden="true"></div><div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (!CB.panel && CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") +
+      '<span class="atc-tools"><button type="button" class="atc-ic" data-cbpanel="help" aria-pressed="' + (CB.panel === "help") + '" title="Help: how the ClipBoard works" aria-label="Help">?</button></span></div>';
     const club = mine.length > 1 ? '<label>Club <select data-cbteam aria-label="Club">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" : "";
     const dt = dtInfo(), sw = dt && Number(dt.team) === team && document.getElementById("dt-dlg") ? '<button type="button" class="atc-lnk" data-cb="native" title="Close this one and open SmallBall\'s own Deluxe Trainer ClipBoard">Switch to SmallBall\'s ClipBoard</button>' : "";
     if (!C) return '<div class="atc-top">' + tabs + club + sw + "</div>";
@@ -7907,30 +8345,34 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       const bits = [];
       if (saved) {
         const days = cbDaysUsing(C, id);
-        if (dirty) { bits.push("<b>✎ Not saved</b>", L("save", "Save changes"), L("saveas", "Save as new plan"), L("discard", "Undo changes")); }
+        if (dirty) { bits.push("<b>✎ Unsaved changes</b>", L("save", "Save changes"), L("saveas", "Save as new plan"), L("discard", "Undo changes")); }
         else bits.push(src ? "Saved team plan, " + esc(src) : "Saved team plan");
         if (dirty && days.length) bits.push('<span title="The Weekly Schedule uses this plan on these days">Saving changes also updates ' + (days.length > 1 ? days.slice(0, -1).join(", ") + " and " + days[days.length - 1] : days[0]) + "</span>");
       } else if (pre) {
         bits.push(dirty ? "<b>✎ Changed from the preset</b>" : "Training preset" + (src ? ", " + esc(src) : ""));
         bits.push(L("saveas", "Save team plan")); if (dirty) bits.push(L("discard", "Undo changes"));
       } else {
-        bits.push(dirty ? "<b>✎ Not saved</b>" : src ? esc(src) : "Blank sheet");
+        bits.push(any ? "<b>✎ Unsaved plan</b>" : "Blank sheet");
         if (any) bits.push(L("saveas", "Save team plan"));
       }
       if (any || dirty) bits.push(L("start", "Start over"));
       state = '<span class="atc-state">' + bits.join(dot) + "</span>";
     }
+    // unsaved changes from an earlier day: kept, never used for today by themselves, offered back here
+    const old = !dirty && C.stale && C.stale[id], oldDay = old && old.day ? new Date(old.day + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "an earlier day";
+    const staleN = old ? '<div class="atc-note" style="flex:1 1 100%">' + (scratch ? "You have an unsaved plan from " + esc(oldDay) + "." : "You have unsaved changes to " + esc(plan.name) + " from " + esc(oldDay) + ". Today uses the saved plan.") + " " + L("stalerest", "Bring them back") + dot + L("staledrop", "Drop them") + "</div>" : "";
     const mig = C.migNote && !C.migSeen ? '<div class="atc-note" style="flex:1 1 100%">' + esc(C.migNote) + ' <button type="button" class="atc-lnk" data-cb="migok">OK</button></div>' : "";
     const msg = CB.msg ? '<div class="atc-note" role="status" style="flex:1 1 100%">' + CB.msg + "</div>" : "";
-    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + sw + mig + msg + "</div>";
+    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + sw + staleN + mig + msg + "</div>";
   }
   // The days of the week that use a plan (from the Weekly Schedule; a plan has no days of its own).
   const cbDaysUsing = (C, id) => [1, 2, 3, 4, 5, 6, 0].filter((d) => String((C.week || {})[d]) === id).map((d) => CB_DAYS[d]);
   // Options for "which plan": Training Presets (worked out when used), then Saved Team Plans, then a blank sheet / none.
   function cbPlanOpts(C, sel, top) {
     const o = (v, t) => '<option value="' + esc(v) + '"' + (String(sel) === v ? " selected" : "") + ">" + esc(t) + (top && cbDirty(C, v) ? " ✎" : "") + "</option>";
-    return (top ? o(CB_SCRATCH, "Blank sheet") : '<option value="">No plan</option>') +
-      '<optgroup label="Training presets">' + SBXCB.PRESETS.map((p) => o("preset:" + p.k, p.name)).join("") + "</optgroup>" +
+    const sc = top && cbDraftOf(C, CB_SCRATCH), scAny = sc && (sc.def || Object.keys(sc.men || {}).length);
+    return (top ? o(CB_SCRATCH, scAny ? "Unsaved plan" : "Blank sheet") : '<option value="">No plan</option>') +
+      '<optgroup label="Training presets">' + SBXCB.presets().map((p) => o("preset:" + p.k, p.name)).join("") + "</optgroup>" +
       (C.plans.length ? '<optgroup label="Saved team plans">' + C.plans.map((p) => o(p.id, cbShown(C, p.id).name)).join("") + "</optgroup>" : "");
   }
   // Which plan the ClipBoard works on: what you picked; in the trainer, the one taken to the field this session; else
@@ -7938,11 +8380,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   const cbPlanOk = (C, id) => id === CB_SCRATCH || SBXCB.isPreset(id) || !!cbSaved(C, id);
   function cbPlanId(C) {
     if (cbPlanOk(C, CB.planId)) return CB.planId;
-    const S = C.session, n = cbNow(), T = cbToday(C);
-    // a choice you made after taking a plan to the field (a pick, or Start over) wins over that session's plan
-    const later = C.pick && C.pick.day === n.day && (+C.pick.at || 0) > (S && +S.at || 0);
-    CB.planId = !later && S && S.day === n.day && cbHere(CB.team) === S.mode && cbPlanOk(C, S.planId) ? S.planId : C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH ? CB_SCRATCH : T ? T.plan.id : CB_SCRATCH;
-    return CB.planId;
+    return (CB.planId = cbWork(CB.team, cbHere(CB.team)).id);
   }
   // The trainer that's open in this tab for this club, if any: "dt", "st" or "".
   const cbHere = (team) => { if (!isTrainer()) return ""; if (dtOpen()) { const i = dtInfo(); return i && String(i.team) === String(team) ? "dt" : ""; } return String(tplanTeam()) === String(team) ? "st" : ""; };
@@ -7981,10 +8419,21 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     return "<h3>At the plate and in the field</h3>" + '<div class="atc-wrap"><table class="atc-st"><tbody><tr><th></th><th>G</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>AVG</th><th>E</th></tr>' +
       "<tr><td>Career</td><td>" + d(g) + "</td><td>" + d(c.at_bats) + "</td><td>" + d(c.hits) + "</td><td>" + d(c.home_runs) + "</td><td>" + d(rbi) + "</td><td>" + d(c.walks) + "</td><td>" + d(c.strikeouts) + "</td><td>" + avg + "</td><td>" + d(c.errors) + "</td></tr></tbody></table></div>";
   }
+  // Who "Apply to" means right now: "me" = the man on screen, "all" = everyone, "r:<id>" = a role's men.
+  function cbScope(team, R) {
+    const roles = cbRoles(team, R), sc = CB.scope || "me", r = sc.indexOf("r:") === 0 ? roles.find((x) => "r:" + x.id === sc) : null;
+    if (sc.indexOf("r:") === 0 && !r) CB.scope = "me";
+    return { k: r ? sc : sc === "all" ? "all" : "me", role: r, roles, pids: r ? r.men : sc === "all" ? R.map((p) => String(p.player_id)) : [CB.pid] };
+  }
   function cbPlanHtml(team, C, R) {
     const p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return '<div class="atc-load">No players on this club yet.</div>';
-    const pid = CB.pid, id = cbPlanId(C), plan = cbShown(C, id), S = SBXCB.effective(plan, pid), n = S ? SBXCB.tot(S) : 0, left = SBXCB.BAG - n;
-    const presets = '<select data-cbpreset aria-label="Use a preset for him"><option value="">Preset…</option>' + SBXCB.PRESETS.map((x) => '<option value="' + x.k + '">' + x.name + "</option>").join("") + "</select>";
+    const pid = CB.pid, id = cbPlanId(C), plan = cbShown(C, id), S = SBXCB.effective(plan, pid), n = S ? SBXCB.tot(S) : 0, left = SBXCB.BAG - n, SC = cbScope(team, R), first = String(tidyNm(p.name)).replace(/^\d+\s+/, "").split(/\s+/)[0];
+    const presets = '<select data-cbpreset aria-label="Use a preset"><option value="">Preset…</option>' + SBXCB.presets().map((x) => '<option value="' + esc(x.k) + '">' + esc(x.name) + "</option>").join("") + '<option value="@edit">⚙ Edit presets…</option></select>';
+    // 👥 Apply to: him, everyone, or a role. Presets, Clear and the blue Give button follow it; − and + are always his.
+    const scope = '<label class="atc-scope">Apply to <select data-cbscope aria-label="Apply presets, Clear and Give to">' +
+      '<option value="me"' + (SC.k === "me" ? " selected" : "") + ">This player (" + esc(first) + ")</option>" + '<option value="all"' + (SC.k === "all" ? " selected" : "") + ">Everyone</option>" +
+      '<optgroup label="Roles">' + SC.roles.map((r) => '<option value="r:' + esc(r.id) + '"' + (SC.k === "r:" + r.id ? " selected" : "") + ">" + esc(r.name) + " (" + r.men.length + ")</option>").join("") + "</optgroup></select></label>" +
+      '<button type="button" class="atc-lnk" data-cbpanel="roles" title="Make, rename and fill roles">Roles…</button>';
     const bag = '<div class="atc-bag"><span>Ball bag</span><div class="atc-bagb">' + (left ? CB_BALLSVG.repeat(left) : "<i>empty: every ball is dealt</i>") + '</div><b class="atc-left">' + (!S ? "Not set" : left ? left + " to deal" : "All dealt") + "</b></div>";
     // 🌈 his skill number on each station row (Slip, Dec 12: "see skill rankings in same window as selecting baseballs"),
     // in the same star-coloured chip as the Scouting report, so you deal balls while looking at what each one trains
@@ -7993,35 +8442,121 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0, si = SKI[sid], sv = si == null ? null : skv[si]; sk = sid in LKp ? sk + " · 🔒 " + LKp[sid] + " locked" : sk;
       const chip = sv == null ? "<span></span>" : '<em class="atc-num" title="' + esc(sk) + " " + sv + '" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(sv / 10)))) + '">' + sv + "</em>";
       return '<div class="atc-ball"><span class="atc-stn">' + nm + "<small>" + sk + "</small></span>" + chip + '<button type="button" class="atc-pm atc-minus" data-cbd="' + sid + '" aria-label="Put a ball from ' + nm + ' back in the bag"' + (v ? "" : " disabled") + '>−</button><b class="atc-balls" aria-label="' + v + (v === 1 ? " ball" : " balls") + '">' + cbBallsHtml(v) + '</b><button type="button" class="atc-pm atc-plus" data-cbi="' + sid + '" aria-label="Deal a ball to ' + nm + '"' + (v >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>"; }).join("");
-    const isWeak = cbWeakNow(id, pid, S, p);
-    const give = '<button type="button" class="atc-btn atc-blue" data-cb="giveall"' + (S ? "" : " disabled") + ' title="' + (isWeak ? "Every man gets his own weak spots, worked out from his own skills" : "Every man on the roster gets these same balls") + '">' + (isWeak ? "Give everyone their weak spots" : "Give everyone these balls") + "</button>";
+    const isWeak = cbWeakNow(id, pid, S, p), rn = SC.role ? SC.role.name : "", empty = SC.role && !SC.role.men.length;
+    const give = '<button type="button" class="atc-btn atc-blue" data-cb="giveall"' + (S && !empty ? "" : " disabled") + ' title="' + (SC.role ? (empty ? "No one is in " + esc(rn) + " yet" : esc(rn) + ": each man gets " + (isWeak ? "his own weak spots" : "these same balls") + "; the team's balls stay as they are") : isWeak ? "Every man gets his own weak spots, worked out from his own skills" : "Every man on the roster gets these same balls") + '">' +
+      (SC.role ? "Give " + esc(rn) + (isWeak ? " their weak spots" : " these balls") : isWeak ? "Give everyone their weak spots" : "Give everyone these balls") + "</button>";
     const note = ((tplanAll()[team] || {})[pid] || {}).note || "";
+    const ask = CB.ask ? '<div class="atc-note atc-warn" role="alertdialog" aria-label="Check before applying">' + CB.ask.text + ' <span class="atc-flex" style="margin-top:6px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="askyes">' + esc(CB.ask.yes || "Apply") + '</button><button type="button" class="atc-btn atc-sm" data-cb="askno">Cancel</button></span></div>' : "";
     const toast = CB.toast ? '<p class="atc-toast" role="status">' + CB.toast + "</p>" : "";
-    return cbNavHtml(team, C, R, p) + '<div class="atc-sheet">' + cbScoutHtml(team, p) + cbStatsHtml(p) + "</div>" +
-      '<div class="atc-schh"><h2>Schedule</h2>' + presets + "</div>" +
-      "<p>10 balls a day. Deal them to the stations, and AutoTrain spends his TP there, in that share." + (S ? "" : ' <span class="atc-unset">Not set yet: deal him a ball or pick a preset.</span>') + "</p>" +
-      bag + '<div class="atc-sch">' + rows + "</div>" +
-      '<div class="atc-row">' + give + '<button type="button" class="atc-btn" data-cb="zero"' + (S && !n ? " disabled" : "") + ' title="Every ball back in the bag (0 baseballs for him)">Clear</button></div>' + toast +
-      '<label class="atc-nl" for="atc-note">Notes on him</label><textarea id="atc-note" class="atc-hand" data-cbnote data-cbkeep="note" maxlength="400" placeholder="What you notice about him…">' + esc(note) + "</textarea>" +
+    const clearT = SC.k === "me" ? "Every ball back in the bag (0 baseballs for him)" : "0 baseballs for " + (SC.role ? "everyone in " + esc(rn) : "everyone");
+    return cbNavHtml(team, C, R, p) +
+      '<div class="atc-schh"><h2>Schedule</h2><span class="atc-flex">' + scope + presets + "</span></div>" +
+      "<p>10 balls a day. Deal them to the stations; the trainer reads them as shares of his TP." + (S ? "" : ' <span class="atc-unset">Not set yet: deal him a ball or pick a preset.</span>') + "</p>" +
+      bag + '<div class="atc-bhead" aria-hidden="true"><span>Training station</span><span>Skill</span><span>Baseball allocation</span></div><div class="atc-sch">' + rows + "</div>" +
+      '<div class="atc-row">' + give + '<button type="button" class="atc-btn" data-cb="zero"' + (SC.k === "me" && S && !n ? " disabled" : "") + (empty ? " disabled" : "") + ' title="' + clearT + '">Clear' + (SC.k === "me" ? "" : " " + (SC.role ? esc(rn) : "everyone")) + "</button></div>" + ask + toast +
+      // Notes on him: folded to one line so the sheet stays short; the same notes as Player Record and the trainer's 📝 Notes
+      '<details class="atc-fold" data-cbnotes' + (CB.notes ? " open" : "") + '><summary><span class="atc-nl">Notes on him</span> <span class="atc-small">' + esc(note ? note.slice(0, 60) + (note.length > 60 ? "…" : "") : "none yet") + '</span></summary><textarea id="atc-note" class="atc-hand atc-small" data-cbnote data-cbkeep="note" maxlength="400" aria-label="Notes on him" placeholder="What you notice about him…">' + esc(note) + "</textarea></details>" +
       cbOverHtml(team, C, R, plan);
   }
-  // The whole team at a glance (folded away until you want it): every man's balls, BP BS BC P T C R like the
-  // stations. Red = different from the team's balls. Click a man to open his sheet.
+  // The whole team at a glance: every man's balls (BP BS BC P T C R like the stations), his roles, who is Not set and
+  // who has his own balls (✎; red numbers differ from the team's balls). Click a man to open his sheet.
   function cbOverHtml(team, C, R, plan) {
-    const st = SBXCB.status(plan, R.map((p) => String(p.player_id)));
-    const AB = { power: "BP", skill: "BS", contY: "BC", pen: "P", lane: "T", gun: "C", track: "R" }, head = "<tr><th>Player</th><th>Pos</th>" + CB_STN.map(([sid, , sk]) => '<th title="' + sk + '">' + AB[sid] + "</th>").join("") + "</tr>";
-    const rows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), own = plan.def && SBXCB.hasOwn(plan, pid);
-      return '<tr class="atc-pk' + (pid === CB.pid ? " atc-on" : "") + '" data-cbman="' + esc(pid) + '" tabindex="0"><td class="atc-nmc">' + esc(p.name) + "</td><td>" + esc(p.position || "–") + "</td>" +
-        (S ? CB_STN.map(([sid]) => { const lk = (labSkLock(pid) || {})[sid]; return '<td class="' + (own && S[sid] !== plan.def[sid] ? "atc-dif" : !S[sid] ? "atc-zero" : "") + '"' + (lk != null ? ' title="Locked in the trainer: ' + lk + '"' : "") + ">" + (lk != null ? "🔒" + lk : S[sid] || "·") + "</td>"; }).join("") : '<td colspan="7" class="atc-unset">Not set</td>') + "</tr>"; }).join("");
-    const sum = st.unset.length ? '<span class="atc-unset">' + st.unset.length + " Not set</span>" : "every man has his balls";
-    return '<details class="atc-over"' + (CB.over ? " open" : "") + ' data-cbover><summary><h3>Whole team</h3><span class="atc-small">' + sum + "</span></summary>" +
+    const pids = R.map((p) => String(p.player_id)), st = SBXCB.status(plan, pids), roles = cbRoles(team, R), own = plan.def ? pids.filter((x) => SBXCB.hasOwn(plan, x)).length : 0;
+    const AB = { power: "BP", skill: "BS", contY: "BC", pen: "P", lane: "T", gun: "C", track: "R" }, head = '<tr><th>Player</th><th>Pos</th><th title="Roles">Roles</th>' + CB_STN.map(([sid, , sk]) => '<th title="' + sk + '">' + AB[sid] + "</th>").join("") + "</tr>";
+    const rch = (pid) => roles.filter((r) => r.men.includes(pid)).map((r) => '<i class="atc-rc" title="' + esc(r.name) + '">' + esc(r.id === "pitcher" ? "P" : r.name.slice(0, 3)) + "</i>").join("");
+    const rows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), mine = plan.def && SBXCB.hasOwn(plan, pid);
+      return '<tr class="atc-pk' + (pid === CB.pid ? " atc-on" : "") + '" data-cbman="' + esc(pid) + '" tabindex="0"><td class="atc-nmc">' + esc(p.name) + (mine ? ' <b class="atc-own" title="Has his own balls (not the team\'s)">✎</b>' : "") + "</td><td>" + esc(p.position || "–") + '</td><td class="atc-rcs">' + rch(pid) + "</td>" +
+        (S ? CB_STN.map(([sid]) => { const lk = (labSkLock(pid) || {})[sid]; return '<td class="' + (mine && S[sid] !== plan.def[sid] ? "atc-dif" : !S[sid] ? "atc-zero" : "") + '"' + (lk != null ? ' title="Locked in the trainer: ' + lk + '"' : "") + ">" + (lk != null ? "🔒" + lk : S[sid] || "·") + "</td>"; }).join("") : '<td colspan="7" class="atc-unset">Not set</td>') + "</tr>"; }).join("");
+    const bits = [R.length + " players"]; if (st.unset.length) bits.push('<span class="atc-unset">' + st.unset.length + " Not set</span>"); if (st.zero.length) bits.push(st.zero.length + " on 0 baseballs"); if (own) bits.push(own + " with their own balls");
+    return '<details class="atc-over"' + (CB.over !== false ? " open" : "") + ' data-cbover><summary><h3>Whole team</h3><span class="atc-small">' + bits.join(" · ") + "</span></summary>" +
       '<div class="atc-wrap"><table class="atc-st atc-ov"><tbody>' + head + rows + "</tbody></table></div>" +
-      (plan.def ? '<p class="atc-small" style="margin-top:6px">Red numbers differ from the team\'s balls.</p>' : "") + "</details>";
+      '<p class="atc-small" style="margin-top:6px">' + (plan.def ? "Team balls: " + esc(cbStnText(plan.def)) + ". ✎ and red numbers = his own balls. " : "No team balls: each man has only what you gave him. ") + "Tap a man to open his sheet.</p></details>";
   }
+  // ── Panels: Roles, Training presets, Appearance and Help open in place of the sheet (the ✕ and Esc still close the
+  // ClipBoard; ← Back returns to the sheet). Opening or closing one never changes the man, the plan or your edits.
+  const CB_PANELS = { roles: "Roles", presets: "Training presets", help: "Manager's handbook" };
+  function cbPanelHtml(team, C, R) {
+    const k = CB_PANELS[CB.panel] ? CB.panel : "help", back = '<button type="button" class="atc-lnk" data-cbpanel="">← Back to ' + esc(CB_SHEETS[CB.sheet] || "the ClipBoard") + "</button>";
+    const head = '<div class="atc-nav"><div class="atc-who"><div class="atc-title">' + esc(CB_PANELS[k]) + '</div><div class="atc-sub">' + (k === "roles" ? esc(nameOfClub(team) || "Club " + team) : k === "presets" ? "Every club on this device" : "Assistant Trainer ClipBoard") + "</div></div></div>";
+    const msg = CB.toast ? '<p class="atc-toast" role="status">' + CB.toast + "</p>" : "";
+    const body = k === "roles" ? cbRolesHtml(team, R) : k === "presets" ? cbPresetsHtml(team, C, R) : cbHelpHtml();
+    // the handbook has one way back, right under its header (its chapters end with Previous · Contents · Next instead)
+    return head + '<div class="atc-row atc-back" style="margin-top:6px">' + back + "</div>" + msg + body + (k === "help" ? "" : '<div class="atc-row" style="margin:16px 0 18px">' + back + "</div>");
+  }
+  // 👥 Roles: your own groups of men (any size, a man can be in several), plus the built-in Pitchers.
+  function cbRolesHtml(team, R) {
+    const roles = cbRoles(team, R), nm = (pid) => esc(tidyNm(cbWho(pid, R)));
+    const box = (r) => {
+      const out = R.filter((p) => !r.men.includes(String(p.player_id)));
+      const title = r.builtin ? '<b class="atc-rname">⚾ Pitchers</b><span class="atc-small">Built in. The same as the kit\'s P chip (and "(P)" or "**" in a name), on the squad, the Lineup Builder and the Trainer Board.</span>'
+        : '<input type="text" data-cbrname="' + esc(r.id) + '" data-cbkeep="rn' + esc(r.id) + '" maxlength="30" value="' + esc(r.name) + '" aria-label="Role name" style="width:180px">' +
+          (CB.roleDel === r.id ? '<span class="atc-state"><b>Delete ' + esc(r.name) + "?</b> Nobody's balls change. </span>" + '<button type="button" class="atc-lnk atc-redl" data-cbrdelyes="' + esc(r.id) + '">Delete it</button><button type="button" class="atc-lnk" data-cb="rdelno">Keep</button>' : '<button type="button" class="atc-lnk atc-redl" data-cbrdel="' + esc(r.id) + '">Delete</button>');
+      return '<div class="atc-rbox"><div class="atc-flex">' + title + '<span class="atc-small">' + r.men.length + (r.men.length === 1 ? " player" : " players") + "</span></div>" +
+        '<div class="atc-flex" style="margin-top:6px">' + (r.men.length ? r.men.map((pid) => '<button type="button" class="atc-chip" data-cbrrm="' + esc(r.id) + "|" + esc(pid) + '" aria-label="Take ' + nm(pid) + " out of " + esc(r.name) + '">' + nm(pid) + " <b>×</b></button>").join("") : '<span class="atc-small">No one yet.</span>') +
+        (out.length ? '<select data-cbradd="' + esc(r.id) + '" aria-label="Add a player to ' + esc(r.name) + '"><option value="">+ Add a player…</option>' + out.map((p) => '<option value="' + esc(String(p.player_id)) + '">' + esc(p.name) + "</option>").join("") + "</select>" : "") + "</div></div>";
+    };
+    return "<p>Roles are your own groups, like Bullpen, Starters or Speed guys. On the Training Plan, <b>Apply to</b> a role gives every man in it a preset, Clear, or the balls on screen, in one go. Nothing about a role changes your lineup or anything in SmallBall, and a man can be in as many roles as you like.</p>" +
+      roles.map(box).join("") +
+      '<h3>New role</h3><div class="atc-flex"><input type="text" data-cbrnew data-cbkeep="rnew" maxlength="30" placeholder="Name, e.g. Bullpen" aria-label="New role name" style="width:200px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="rnew">Add role</button></div>';
+  }
+  // ⚙ Training presets: change a built-in's balls (Restore puts it back), make your own, rename or delete yours.
+  function cbPresetsHtml(team, C, R) {
+    const L = SBXCB.presets(), p = R.find((x) => String(x.player_id) === CB.pid), mine = p ? SBXCB.effective(cbShown(C, cbPlanId(C)), CB.pid) : null, first = p ? String(tidyNm(p.name)).split(/\s+/)[0] : "";
+    const ed = (P) => {
+      if (CB.preEd !== P.k) return "";
+      const S = P.S, n = SBXCB.tot(S);
+      return '<tr><td colspan="3"><div class="atc-ped">' + CB_STN.map(([sid, nm2, sk]) => '<div class="atc-pedr"><span>' + nm2 + " <small>" + sk + '</small></span><button type="button" class="atc-pm atc-minus" data-cbpe="dec|' + sid + '" aria-label="One less on ' + nm2 + '"' + (S[sid] && n > 1 ? "" : " disabled") + '>−</button><b>' + S[sid] + '</b><button type="button" class="atc-pm atc-plus" data-cbpe="inc|' + sid + '" aria-label="One more on ' + nm2 + '"' + (S[sid] >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>").join("") +
+        '<p class="atc-small">' + n + " of 10 balls. Saved as you change it.</p>" + '<button type="button" class="atc-btn atc-sm" data-cb="pedone">Done</button></div></td></tr>';
+    };
+    const refs = (k) => { const out = [], A = cbAll(); for (const t of Object.keys(A)) { const W = (A[t] || {}).week || {}; const d = [1, 2, 3, 4, 5, 6, 0].filter((x) => W[x] === "preset:" + k).map((x) => CB_DAYS[x].slice(0, 3)); if (d.length) out.push(esc(nameOfClub(Number(t)) || "Club " + t) + " " + d.join(", ")); } return out; };
+    const row = (P) => {
+      const B = SBXCB.builtinOf(P.k), tx = P.each ? "Worked out from each man's own skills, every day (can't be changed)" : esc(cbStnText(P.S));
+      let act = "";
+      if (!P.each) act += '<button type="button" class="atc-lnk" data-cbped="' + esc(P.k) + '">' + (CB.preEd === P.k ? "Close" : "Change") + "</button>";
+      if (B && P.edited) act += '<button type="button" class="atc-lnk" data-cbprest="' + esc(P.k) + '" title="Back to ' + esc(cbStnText(B.S)) + '">Restore</button>';
+      if (P.custom) act += CB.preDel === P.k ? "" : '<button type="button" class="atc-lnk atc-redl" data-cbpdel="' + esc(P.k) + '">Delete</button>';
+      const name = P.custom ? '<input type="text" data-cbpname="' + esc(P.k) + '" data-cbkeep="pn' + esc(P.k) + '" maxlength="40" value="' + esc(P.name) + '" aria-label="Preset name" style="width:160px">' : esc(P.name) + (P.edited ? ' <span class="atc-small">(changed)</span>' : "");
+      const del = CB.preDel === P.k ? (() => { const r = refs(P.k); return '<tr><td colspan="3"><div class="atc-note atc-warn"><b>Delete ' + esc(P.name) + "?</b> " + (r.length ? "It's on the Weekly Schedule: " + r.join("; ") + ". Those days will have no plan." : "No Weekly Schedule uses it.") + " Saved plans keep their balls. " + '<button type="button" class="atc-lnk atc-redl" data-cbpdelyes="' + esc(P.k) + '">Delete it</button> · <button type="button" class="atc-lnk" data-cb="pdelno">Keep</button></div></td></tr>'; })() : "";
+      return '<tr><td class="atc-l">' + name + '</td><td class="atc-l atc-txt">' + tx + '</td><td class="atc-l"><span class="atc-flex">' + act + "</span></td></tr>" + ed(P) + del;
+    };
+    const blt = L.filter((x) => !x.custom), cus = L.filter((x) => x.custom);
+    return "<p>One set of presets for all your clubs on this device. Changing a preset never changes a saved team plan. A day on the Weekly Schedule that uses a preset gets it as it is on that day.</p>" +
+      '<div class="atc-wrap"><table class="atc-st atc-plans"><tbody><tr><th class="atc-l">Preset</th><th class="atc-l">Balls</th><th></th></tr>' + blt.map(row).join("") + "</tbody></table></div>" +
+      "<h3>Your presets</h3>" + (cus.length ? '<div class="atc-wrap"><table class="atc-st atc-plans"><tbody><tr><th class="atc-l">Preset</th><th class="atc-l">Balls</th><th></th></tr>' + cus.map(row).join("") + "</tbody></table></div>" : "<p>None yet.</p>") +
+      '<div class="atc-flex"><input type="text" data-cbpnew data-cbkeep="pnew" maxlength="40" placeholder="Name, e.g. Power + Run" aria-label="New preset name" style="width:200px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="pnew"' + (mine && SBXCB.tot(mine) ? "" : " disabled") + ">Make it from " + esc(first || "his") + "'s balls</button></div>" +
+      (mine && SBXCB.tot(mine) ? '<p class="atc-small">' + esc(first) + " has " + esc(cbStnText(mine)) + ". You can change it after.</p>" : '<p class="atc-small">Deal the man on the Training Plan some balls first; the new preset starts from them.</p>');
+  }
+  // 🎨 Appearance: six looks for the same ClipBoard (the frame, type and controls differ; cbLooksCss draws them).
+  const CB_LOOKS = [["smallball", "SmallBall", "The wooden clipboard and ruled paper (the default)", "linear-gradient(135deg,#8e5628 0 30%,#fffdf6 30% 75%,#d2232a 75%)"], ["clean", "Clean ClipBoard", "The clipboard, with quiet paper and plain type", "linear-gradient(135deg,#9aa3ad 0 30%,#ffffff 30% 75%,#1d4fbf 75%)"],
+    ["light", "Modern Light", "A flat app screen, light", "linear-gradient(135deg,#eef1f6 0 30%,#ffffff 30% 75%,#2563eb 75%)"], ["dark", "Modern Dark", "The same app screen, dark (easy at night)", "linear-gradient(135deg,#0f141b 0 30%,#1a212b 30% 75%,#60a5fa 75%)"],
+    ["score", "Baseball Scorecard", "A bound scorebook: ledger columns, serif type", "linear-gradient(135deg,#2f5d3a 0 30%,#f7f1df 30% 75%,#1f4d2b 75%)"], ["kit", "Club Kit Classic", "The Club Kit's own panels: navy, gold and blue", "linear-gradient(135deg,#0b1220 0 30%,#111a2e 30% 75%,#facc15 75%)"]];
+  const cbLook = () => { try { const v = localStorage.getItem(CB_LOOK) || ""; return CB_LOOKS.some((x) => x[0] === v) ? v : "smallball"; } catch (_) { return "smallball"; } };
+  const cbTint = () => { try { return localStorage.getItem(CB_TINT) !== "0"; } catch (_) { return true; } };
+  const CB_FMTS = [["compact", "Compact (⚾ Power 7, Skill 3)"], ["balls", "Baseballs (⚾⚾⚾ icons)"], ["pct", "Percentages (Bat Power 70%)"], ["tp", "Estimated TP (Bat Power ≈ 35 TP)"]];
+  const cbFmt = () => { try { const v = localStorage.getItem(CB_FMT) || ""; return CB_FMTS.some((x) => x[0] === v) ? v : "compact"; } catch (_) { return "compact"; } };
+  // ❓ Help: the ClipBoard guide that ships with the kit (clipboard-help.js; the website page is built from the same file).
+  // 📖 A manager's handbook (Lithodora, Dec 19): the contents fill the page (Topics and How do I…, two columns where there's
+  // room), a chapter replaces them and uses the whole width, and each chapter ends with Previous · Contents · Next naming
+  // the real chapters, in the contents' order. Only CB.help changes: never the man, the plan or anything saved.
+  function cbHelpHtml() {
+    const H = (typeof window !== "undefined" && window.SBXCB_HELP) || null;
+    if (!H) return '<p>The guide isn\'t in this copy of the kit. <a class="atc-lnk" href="' + CB_DOCS + '" target="_blank" rel="noopener">Read it online</a>.</p>';
+    const all = H.topics.concat(H.walks), i = all.findIndex((x) => x.id === CB.help), cur = i >= 0 ? all[i] : null;
+    const online = '<p class="atc-small atc-hb-online"><a class="atc-lnk" href="' + CB_DOCS + '" target="_blank" rel="noopener">The full guide online</a> (the same text, with pictures).</p>';
+    if (!cur) {
+      const list = (t, L) => '<section class="atc-hb-col"><h3>' + t + '</h3><ul class="atc-hb-list">' + L.map((x) => '<li><button type="button" class="atc-hb-item" data-cbhelp="' + x.id + '">' + CB_BALLSVG + "<span>" + esc(x.title) + "</span></button></li>").join("") + "</ul></section>";
+      return '<div class="atc-help atc-hb-intro">' + H.intro + '</div><nav class="atc-hb-toc" aria-label="Contents">' + list("Topics", H.topics) + list("How do I…", H.walks) + "</nav>" + online;
+    }
+    const prev = all[i - 1], next = all[i + 1], kind = i < H.topics.length ? "Topic" : "How do I…";
+    const nb = (x, cls, arrow) => (x ? '<button type="button" class="atc-hb-nav ' + cls + '" data-cbhelp="' + x.id + '"><small>' + (cls === "atc-hb-prev" ? "Previous" : "Next") + "</small><span>" + (cls === "atc-hb-prev" ? "← " : "") + esc(x.title) + (cls === "atc-hb-next" ? " →" : "") + "</span></button>" : '<span class="atc-hb-nav ' + cls + ' atc-hb-none" aria-hidden="true"></span>');
+    return '<article class="atc-help atc-hb-ch" aria-labelledby="atc-hb-t"><p class="atc-hb-kind">' + kind + " · " + (i + 1) + " of " + all.length + '</p><h2 id="atc-hb-t">' + esc(cur.title) + "</h2>" + cur.html + "</article>" +
+      '<nav class="atc-hb-pager" aria-label="Chapters">' + nb(prev, "atc-hb-prev") + '<button type="button" class="atc-hb-nav atc-hb-toc-b" data-cbhelp=""><small>Contents</small><span>Table of contents</span></button>' + nb(next, "atc-hb-next") + "</nav>" + online;
+  }
+  var CB_DOCS = "https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html";
   // ⚾ The field, at the bottom of every sheet: AutoTrain on or off, and Take it to the field. What goes is what the
   // ClipBoard shows now, unsaved changes included.
   function cbFootHtml(team, C, R) {
-    const pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id), req = SBXCB.resolve(plan, pids), n = Object.keys(req).length, unset = pids.length - n, auto = cbAutoOn(), here = cbHere(team);
+    const pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id), req = SBXCB.resolve(plan, pids), n = Object.keys(req).length, unset = pids.length - n, auto = cbAutoOn(team), here = cbHere(team);
     let live = "";
     const S = C.session;
     if (here === "dt" && S && S.mode === "dt" && CB.sheet === "plan") {
@@ -8032,9 +8567,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const LKA = labSkLocks(), lkm = R.filter((p) => LKA[String(p.player_id)] && Object.keys(LKA[String(p.player_id)]).length);
     if (lkm.length) { const AB = { power: "Power", skill: "Bat Skill", contY: "Contact", pen: "Pitch", lane: "Throw", gun: "Catch", track: "Run" };
       live += '<div class="atc-note"><b>🔒 Locked skills:</b> ' + lkm.map((p) => esc(p.name) + " " + Object.entries(LKA[String(p.player_id)]).map(([sid, n]) => n + " " + AB[sid]).join(", ")).join(" · ") + ". Taking it to the field and AutoTrain keep these; his other balls fit around them.</div>"; }
-    const where = here === "dt" ? "Loads DT's ClipBoard now and checks every man." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens this club's trainer with it.";
+    const where = here === "dt" ? "Sets each man's balls on DT's ClipBoard now, then reads them back." : here === "st" ? "Shows each man's balls as a guide on the Trainer Board (the Standard Trainer sets nothing by itself)." : "Opens this club's trainer with it.";
     return live + '<div class="atc-foot"><div class="atc-fline">' + n + (n === 1 ? " man" : " men") + (unset ? ' · <span class="atc-unset">' + unset + " Not set</span> (the kit sends nothing for them, so DT keeps whatever its own ClipBoard has)" : "") + (cbDirty(C, id) ? " · <b>with unsaved changes</b>" : "") + ". " + where + "</div>" +
-      '<button type="button" class="atc-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer: once every man checks out, press DT\'s own AutoTrain. Only when you take it to the field.">AutoTrain ' + (auto ? "ON" : "OFF") + "</button>" +
+      '<button type="button" class="atc-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer, this club only: once every man\'s balls read back the same, press DT\'s own AutoTrain. Only when you take it to the field; the kit never trains by itself.">AutoTrain ' + (auto ? "ON" : "OFF") + "</button>" +
       '<button type="button" class="atc-go" data-cb="field"' + (n ? "" : " disabled") + ">Take it to the field</button></div>";
   }
   // Weekly Schedule: the seven days, each a saved plan or none, then the saved plans themselves.
@@ -8059,8 +8594,11 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const skills = SKL.map(([k, , nm], i) => { const v = Math.round(+p[SKL[i][1]] || 0), on = f.includes(k), B = +bud[k] || 0, used = tot.a[i];
       return "<tr><td>" + nm + "</td><td>" + v + '</td><td><span class="atc-meter"><i style="width:' + Math.min(100, v) + '%"></i></span></td><td class="atc-up">' + (wk.g[i] ? "+" + wk.g[i] : "") + '</td><td><input type="checkbox" data-cbfocus="' + k + '"' + (on ? " checked" : "") + ' aria-label="Long-term target: ' + nm + '"></td><td class="atc-l">' +
         (on ? '<input type="number" min="0" max="9999" step="5" data-cbbud="' + k + '" data-cbkeep="bud' + k + '" value="' + (B || "") + '" placeholder="TP" style="width:74px" aria-label="TP goal for ' + nm + '"> ' + (B ? '<span class="' + (used >= B ? "atc-up" : "") + '">' + used + " / " + B + " est.</span>" : used ? used + " est." : "") : "") + "</td></tr>"; }).join("");
-    return cbNavHtml(team, C, R, p) +
-      "<h3>Today's balls</h3><p>" + (S ? esc(cbStnText(S)) : '<span class="atc-unset">Not set</span>') + ' <button type="button" class="atc-lnk" data-cbsheet="plan">Change</button></p>' +
+    const roles = cbRoles(team, R), TL = SBXCB.label({ id: cbPlanId(C), name: plan && plan.name, dirty: cbDirty(C, cbPlanId(C)), plan });
+    return cbNavHtml(team, C, R, p) + '<div class="atc-sheet">' + cbScoutHtml(team, p) + cbStatsHtml(p) + "</div>" +
+      "<h3>Today's balls</h3><p>" + (S ? esc(cbStnText(S)) : '<span class="atc-unset">Not set</span>') + ' <span class="atc-small">(' + esc(TL) + ')</span> <button type="button" class="atc-lnk" data-cbsheet="plan">Change</button></p>' +
+      "<h3>Roles</h3><div class=\"atc-flex\">" + roles.map((r) => { const inR = r.men.includes(pid); return '<button type="button" class="atc-chip" data-cbrole="' + esc(r.id) + '" aria-pressed="' + inR + '" title="' + (inR ? "Take him out of " : "Put him in ") + esc(r.name) + '">' + (inR ? "✓ " : "+ ") + esc(r.name) + "</button>"; }).join("") + '<button type="button" class="atc-lnk" data-cbpanel="roles">Manage roles…</button></div>' +
+      '<p class="atc-small">Your own groups, for dealing balls to several men at once (Training Plan → Apply to). Pitchers is the kit\'s P chip; no role changes his position or anything in SmallBall.</p>' +
       "<h3>Long-term objectives</h3><p class=\"atc-small\">Separate from any day's balls; plans never change them. Tick a skill and set the TP you want on it over time" + (P.since ? " (counted since " + esc(P.since) + ")" : "") + ". TP per skill is the kit's estimate.</p>" +
       '<div class="atc-wrap"><table class="atc-st"><tbody><tr><th>Skill</th><th>Now</th><th></th><th title="Rises the kit saw in the last 7 days">7 days</th><th>Target</th><th class="atc-l">TP goal</th></tr>' + skills + "</tbody></table></div>" +
       (f.length ? '<div class="atc-row"><button type="button" class="atc-btn atc-sm" data-cb="since">Count from today</button></div>' : "") +
@@ -8077,7 +8615,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const perBtns = '<div class="atc-per" role="group" aria-label="Period">' + pers.map(([k, l]) => '<button type="button" class="atc-btn atc-sm" data-cbper="' + k + '" aria-pressed="' + (per === k) + '">' + l + "</button>").join("") + "</div>";
     const delta = (a, b) => { const d = b - a; return d > 0 ? '<span class="atc-up">+' + d + "</span>" : d < 0 ? '<span class="atc-dn">' + d + "</span>" : "0"; };
     const when = (at) => new Date(at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    const sessView = (s) => { const b = s.before && s.before[pid], a = s.after && s.after[pid], tp = s.spent && s.spent[pid] != null ? s.spent[pid] + " TP (measured)" : "not measured";
+    const sessView = (s) => { const b = s.before && s.before[pid], a = s.after && s.after[pid], tp = s.spent && s.spent[pid] != null ? s.spent[pid] + " TP (estimated from his TP before and after)" : "not seen";
       const head = "<p><b>" + when(s.at) + "</b> · " + cbTrainerName(team, s) + " · TP spent <b>" + tp + "</b>" + (s.gapH > 12 ? " · the kit read your club " + s.gapH + " h apart, so this may cover more than one session" : "") + "</p>";
       if (!b || !a) return head + '<p class="atc-small">The kit has this session\'s TP but not his skills before and after.</p>';
       const d = a.map((v, i) => v - b[i]), gain = d.reduce((x, y) => x + Math.max(0, y), 0), loss = d.reduce((x, y) => x + Math.min(0, y), 0), best = d.indexOf(Math.max(...d));
@@ -8091,13 +8629,18 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     else {
       const since = per === "today" ? todayKey() : daysAgo(+per - 1), o = ttrkSum(team, pid, since), sumG = o.g.reduce((a, b) => a + b, 0);
       const K = L.skh || [], cut = per === "today" ? new Date(new Date().toDateString()).getTime() : Date.now() - +per * 864e5, base = K.filter((k) => k.at <= cut && k.sk[pid]).slice(-1)[0] || null, first = K.find((k) => k.at >= cut && k.sk[pid]) || null;
-      const from = base || (per !== "30" ? first : null), now = cbSk(p);
-      body = "<p>TP spent (seen) <b>" + o.tp + '</b> · Gains seen <b class="atc-up">+' + sumG + "</b>" + (o.u ? " · TP not matched to a skill " + o.u : "") + "</p>" +
+      const from = base || (per !== "30" ? first : null), now = cbSk(p), mine = K.filter((k) => k && k.sk && k.sk[pid]), oldest = mine[0] || null;
+      // 0 = the kit was watching and saw nothing; – = the kit has nothing for that (it wasn't watching)
+      const seen = o.tp > 0 || sumG > 0 || o.seen, z = (v, pre) => (v ? (pre || "") + v : seen ? "0" : "–");
+      body = "<p>TP spent (estimated) <b>" + o.tp + '</b> · Gains seen <b class="atc-up">+' + sumG + "</b>" + (o.u ? " · TP not matched to a skill " + o.u : "") + "</p>" +
         '<div class="atc-wrap"><table class="atc-st"><tbody><tr><th>Skill</th><th title="Rises the kit saw happen">Gains seen</th><th title="The kit\'s estimate, from which skill rose after the TP went">TP (est.)</th><th title="Start of the period against now, losses included">Net</th><th>Now</th></tr>' +
-        SKL.map(([, , nm], i) => "<tr><td>" + nm + '</td><td class="atc-up">' + (o.g[i] ? "+" + o.g[i] : "") + "</td><td>" + (o.a[i] || "") + "</td><td>" + (from ? delta(from.sk[pid][i], now[i]) : "–") + "</td><td>" + now[i] + "</td></tr>").join("") + "</tbody></table></div>" +
-        '<p class="atc-small" style="margin-top:6px">' + (from ? "Net change since " + when(from.at) + " (the kit keeps skill snapshots for 7 days)." : "Net change: " + (per === "30" ? "the kit keeps skill snapshots for 7 days, so there's no 30-day starting point." : "no snapshot from the start of this period yet.")) + "</p>";
+        SKL.map(([, , nm], i) => "<tr><td>" + nm + '</td><td class="atc-up">' + z(o.g[i], "+") + "</td><td>" + z(o.a[i]) + "</td><td>" + (from ? delta(from.sk[pid][i], now[i]) : "–") + "</td><td>" + now[i] + "</td></tr>").join("") + "</tbody></table></div>" +
+        '<p class="atc-small" style="margin-top:6px">' + (from ? "Net change since " + when(from.at) + "." : "Net change: no skill snapshot from the start of this period, so it can't be worked out (–).") +
+        " The kit's skill snapshots of him " + (oldest ? "go back to " + when(oldest.at) + " (" + mine.length + " kept; it keeps up to 15 days, 150 snapshots per club)." : "haven't started yet.") + (seen ? "" : " – = the kit wasn't watching (no data), not zero.") + "</p>";
     }
-    return cbNavHtml(team, C, R, p) + "<h3>Training results</h3>" + perBtns + body +
+    const TD = cbTodayFor(team, cbHere(team)), tdS = TD && TD.men[pid];
+    const ctx = '<p class="atc-small">Today\'s plan: ' + (TD && TD.any ? esc(TD.label) + " · his balls " + esc(cbStnText(tdS || null)) : "none") + (TD && TD.field ? " · taken to the field" + (TD.changed ? " (changed since)" : "") : "") + ". Results below are what the kit saw, not what the plan asked for.</p>";
+    return cbNavHtml(team, C, R, p) + "<h3>Training results</h3>" + ctx + perBtns + body +
       '<p class="atc-small" style="margin-top:10px">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen; Net = start against end, losses included; TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.</p>' + cbLogLocHtml();
   }
   // The Training log location setting: on Training Results, and on Player Record too (Results is hidden when it's "Club page only").
@@ -8110,6 +8653,58 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // Are the balls on screen this man's Fix weak spots (just picked for him, or the Fix weak spots preset as worked out)?
   // Then "Give everyone" gives every man his own weak spots rather than a copy of his.
   const cbWeakNow = (id, pid, S, p) => !!S && ((CB.weak && CB.weak.plan === id && CB.weak.pid === pid && CB.weak.key === SBXCB.key(S)) || (id === "preset:weak" && !!p && SBXCB.same(S, SBXCB.weak(cbSk(p)))));
+  // 👥 Presets, Clear and the blue Give button, for whoever "Apply to" names. what = "preset" (k) | "zero" | "give".
+  // Him: as always. Everyone: the team's balls (Give everyone / a preset for the whole roster set the team default, as
+  // before). A role: each man in it gets them as his own balls; the team's balls are left alone even if the role
+  // happens to hold the whole roster. When men who already have balls would lose them, it asks first, with the counts.
+  function cbGroup(team, what, k, sure) {
+    const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id), skills = cbSkills(R), SC = cbScope(team, R);
+    const S = SBXCB.effective(plan, CB.pid), me = R.find((x) => String(x.player_id) === CB.pid), each = what === "give" && cbWeakNow(id, CB.pid, S, me);
+    const all = SC.k === "all" || (SC.k === "me" && what === "give");
+    if (SC.k === "me" && what !== "give") {   // just him, exactly as before
+      cbEditMan(team, what === "zero" ? { kind: "zero" } : { kind: "preset", k, skills });
+      const S2 = SBXCB.effective(cbShown(cbClub(team), id), CB.pid), P = SBXCB.presetOf(k);
+      CB.weak = what === "preset" && P && P.each && S2 ? { plan: id, pid: CB.pid, key: SBXCB.key(S2) } : null; CB.toast = ""; return;
+    }
+    if (what === "give" && !S) return;
+    const who = all ? pids : SC.pids, nm = all ? "Everyone" : esc(SC.role.name); if (!who.length) return;
+    const fn = all
+      ? (pl) => SBXCB.edit(pl, pids, pids, what === "give" ? { kind: "giveall", S, each, skills } : what === "zero" ? { kind: "zero" } : { kind: "preset", k, skills })
+      : (pl) => SBXCB.applyTo(pl, who, what === "give" ? (each ? { kind: "preset", k: "weak", skills } : { kind: "spread", S }) : what === "zero" ? { kind: "zero" } : { kind: "preset", k, skills });
+    const im = SBXCB.impact(plan, who, { kind: "after", plan: fn(plan) }), P = what === "preset" ? SBXCB.presetOf(k) : null;
+    const gave = what === "zero" ? "0 baseballs" : P ? P.name : each ? "their own weak spots" : cbStnText(S);
+    if (!im.change) { CB.toast = nm + ": all " + im.n + " already have " + esc(gave) + "."; return; }
+    if (im.over && !sure) {
+      CB.ask = { what, k, text: "<b>" + nm + " (" + im.n + (im.n === 1 ? " player" : " players") + "): " + esc(gave) + ".</b> " + im.over + (im.over === 1 ? " man's balls get" : " men's balls get") + " replaced" + (im.own ? " (" + im.own + " had his own)" : "") + "." +
+        (im.unset ? " " + im.unset + " Not set get these." : "") + (im.same ? " " + im.same + " already have them." : "") + (all ? " A man who joins later gets the team's balls." : " The team's balls and everyone else stay as they are."), yes: "Apply to " + (all ? "everyone" : SC.role.name) };
+      return;
+    }
+    cbDraft(team, id, fn); CB.ask = null; CB.weak = null;
+    CB.toast = nm + ": " + esc(gave) + " for " + im.change + (im.change === 1 ? " man" : " men") + (im.same ? " (" + im.same + " already had them)" : "") + "." + (all ? "" : " Change any man's own balls on his sheet.");
+  }
+  // Deleting one of your presets: every club's Weekly Schedule days and today's picks that used it are cleared (you saw
+  // which ones before saying yes), its unsaved changes go, and saved plans keep their balls.
+  function cbPresetDelete(k) {
+    const id = "preset:" + k, A = cbAll(), nm = (SBXCB.presetOf(k) || {}).name || "";
+    for (const t of Object.keys(A)) { const C = A[t]; if (!C || typeof C !== "object") continue; let ch = false;
+      for (const d of Object.keys(C.week || {})) if (C.week[d] === id) { delete C.week[d]; ch = true; }
+      if (C.pick && C.pick.id === id) { C.pick = null; ch = true; }
+      for (const o of [C.drafts, C.stale]) if (o && o[id]) { delete o[id]; ch = true; }
+      if (ch) A[t] = C; }
+    try { localStorage.setItem(CB_KEY, JSON.stringify(A)); } catch (_) {}
+    cbPrePut((c) => { c.custom = (c.custom || []).filter((x) => x.k !== k); if (c.edit) delete c.edit[k]; });
+    if (CB.planId === id) CB.planId = ""; CB.preDel = ""; CB.preEd = ""; CB.toast = "Deleted the preset " + esc(nm) + ".";
+  }
+  // The look goes on the ClipBoard's own host (its styles are inside the Shadow DOM), plus the Site colors accent.
+  function cbLookApply() {
+    const h = cbHost(); if (!h) return; h.setAttribute("data-look", cbLook());
+    // Site colors accent, only where it reads: a dark accent on the light looks, a light one on the dark looks (text 4.5:1+)
+    let acc = ""; try { const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset]; if (cbTint() && c && /^#[0-9a-f]{6}$/i.test(c.accent || "")) acc = c.accent; } catch (_) {}
+    const lum = (x) => { const v = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4))); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const L = acc ? lum(acc) : -1;
+    if (L >= 0 && (1.05) / (L + 0.05) >= 4.5) h.style.setProperty("--site-l", acc); else h.style.removeProperty("--site-l");
+    if (L >= 0 && (L + 0.05) / (0.0144 + 0.05) >= 4.5) h.style.setProperty("--site-d", acc); else h.style.removeProperty("--site-d");
+  }
   function cbGo(R, pid) { if (!pid || !R.some((p) => String(p.player_id) === pid)) return; CB.pid = pid; CB.menu = false; CB.sess = -1; CB.toast = ""; CB.top = true; }
   function cbClick(e) {
     const t = e.target, team = CB.team; if (!t || !t.closest) return;
@@ -8128,19 +8723,34 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const du = t.closest("[data-cbdup]"); if (du) { const src = cbShown(C, du.dataset.cbdup); if (src) { const p = Object.assign(JSON.parse(JSON.stringify(src)), { id: cbNewId(), name: (src.name + " copy").slice(0, 40), from: "new", at: Date.now() }); C.plans.push(p); cbPut(team, C); CB.msg = "Copied “" + esc(src.name) + "”" + (cbDirty(C, src.id) ? " (with its unsaved changes)" : "") + "."; } cbDraw(); return; }
     const dl = t.closest("[data-cbdel]"); if (dl) { CB.delAsk = dl.dataset.cbdel; cbDraw(); return; }
     const dy = t.closest("[data-cbdelyes]"); if (dy) { const did = dy.dataset.cbdelyes, nm = (cbSaved(C, did) || {}).name || ""; C.plans = C.plans.filter((p) => p.id !== did); delete C.drafts[did]; for (const d of Object.keys(C.week)) if (String(C.week[d]) === did) delete C.week[d]; if (C.pick && C.pick.id === did) C.pick = null; cbPut(team, C); if (CB.planId === did) CB.planId = ""; CB.delAsk = ""; CB.msg = "Deleted “" + esc(nm) + "”. Days that used it now have no plan."; cbDraw(); return; }
+    if (CB.ask && !t.closest('[data-cb="askyes"],[data-cb="askno"]') && t.closest("button,select,[data-cbman]")) CB.ask = null;
+    const pn = t.closest("[data-cbpanel]"); if (pn) { const v = pn.dataset.cbpanel; CB.panel = CB.panel === v && v ? "" : v; if (v === "help") CB.help = ""; CB.toast = ""; CB.menu = false; CB.preEd = ""; CB.preDel = ""; CB.roleDel = ""; CB.top = true; cbDraw(); return; }
+    const hp = t.closest("[data-cbhelp]"); if (hp) { CB.help = hp.dataset.cbhelp; CB.top = true; cbDraw(); return; }
+    const rl = t.closest("[data-cbrole]"); if (rl) { const r = cbRoles(team, R).find((x) => x.id === rl.dataset.cbrole); if (r) cbRoleSet(team, r.id, CB.pid, !r.men.includes(CB.pid)); cbDraw(); return; }
+    const rr = t.closest("[data-cbrrm]"); if (rr) { const [rid, pid] = rr.dataset.cbrrm.split("|"); cbRoleSet(team, rid, pid, false); cbDraw(); return; }
+    const rd = t.closest("[data-cbrdel]"); if (rd) { CB.roleDel = rd.dataset.cbrdel; cbDraw(); return; }
+    const ry = t.closest("[data-cbrdelyes]"); if (ry) { const rid = ry.dataset.cbrdelyes, nm = (cbRolesOf(team).find((x) => x.id === rid) || {}).name || ""; cbRolesPut(team, (L) => L.filter((x) => x.id !== rid)); if (CB.scope === "r:" + rid) CB.scope = "me"; CB.roleDel = ""; CB.toast = "Deleted the role " + esc(nm) + ". Nobody's balls changed."; cbDraw(); return; }
+    const pe = t.closest("[data-cbped]"); if (pe) { CB.preEd = CB.preEd === pe.dataset.cbped ? "" : pe.dataset.cbped; CB.preDel = ""; cbDraw(); return; }
+    const pb = t.closest("[data-cbpe]"); if (pb && CB.preEd) { const [dir, sid] = pb.dataset.cbpe.split("|"), P = SBXCB.presetOf(CB.preEd); if (P && !P.each) { const S2 = dir === "inc" ? SBXCB.inc(P.S, sid) : SBXCB.dec(P.S, sid); if (SBXCB.tot(S2)) cbPrePut((c) => { if (P.custom) { const u = (c.custom || []).find((x) => x.k === P.k); if (u) u.S = S2; } else { c.edit = c.edit || {}; const B = SBXCB.builtinOf(P.k); if (B && SBXCB.same(SBXCB.norm(B.S), S2)) delete c.edit[P.k]; else c.edit[P.k] = S2; } }); } cbDraw(); return; }
+    const prs = t.closest("[data-cbprest]"); if (prs) { const k2 = prs.dataset.cbprest; cbPrePut((c) => { if (c.edit) delete c.edit[k2]; }); CB.toast = "Put " + esc((SBXCB.presetOf(k2) || {}).name || "") + " back the way it came."; cbDraw(); return; }
+    const pdl = t.closest("[data-cbpdel]"); if (pdl) { CB.preDel = pdl.dataset.cbpdel; CB.preEd = ""; cbDraw(); return; }
+    const pdy = t.closest("[data-cbpdelyes]"); if (pdy) { cbPresetDelete(pdy.dataset.cbpdelyes); cbDraw(); return; }
     const a = t.closest("[data-cb]"); if (!a) return; const k = a.dataset.cb;
     if (k !== "delno") CB.delAsk = "";
     if (k !== "start" && k !== "startyes") CB.startAsk = false;
     if (k === "close") { cbClose(); return; }
     if (k === "native") { cbClose(); dtCmd({ op: "clip" }); return; }
     if (k === "menu") { CB.menu = !CB.menu; cbDraw(); if (CB.menu) { const sr = cbSR(), b = sr && sr.querySelector('.atc-menu [aria-current="true"]'); if (b) { b.focus(); b.scrollIntoView({ block: "nearest" }); } } return; }
-    if (k === "giveall") {
-      const plan = cbShown(C, id), S = SBXCB.effective(plan, CB.pid); if (!S) return;
-      const each = cbWeakNow(id, CB.pid, S, R.find((x) => String(x.player_id) === CB.pid));
-      cbDraft(team, id, (pl) => SBXCB.edit(pl, pids, pids, { kind: "giveall", S, each, skills: cbSkills(R) })); CB.weak = null;
-      CB.toast = each ? "Every man got his own weak spots, from his own skills." : "Everyone has these balls now (" + esc(cbStnText(S)) + "). Give any man his own by changing his balls.";
-    }
-    else if (k === "zero") { cbEditMan(team, { kind: "zero" }); CB.toast = ""; }
+    if (k === "giveall") cbGroup(team, "give");
+    else if (k === "zero") cbGroup(team, "zero");
+    else if (k === "askyes" && CB.ask) { const q = CB.ask; CB.ask = null; cbGroup(team, q.what, q.k, true); }
+    else if (k === "askno") { CB.ask = null; CB.toast = ""; }
+    else if (k === "rnew") { const inp = cbSR().querySelector("[data-cbrnew]"), nm = ((inp && inp.value) || "").trim().slice(0, 30); if (!nm) { CB.toast = "Give the role a name first."; } else { const rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); cbRolesPut(team, (L) => L.concat({ id: rid, name: nm, men: [], at: Date.now() })); CB.toast = "Made the role " + esc(nm) + ". Add players below, or from each man's Player Record."; } }
+    else if (k === "rdelno") CB.roleDel = "";
+    else if (k === "pnew") { const inp = cbSR().querySelector("[data-cbpnew]"), S = SBXCB.effective(cbShown(C, id), CB.pid), nm = ((inp && inp.value) || "").trim().slice(0, 40) || "My preset " + (SBXCB.presets().filter((x) => x.custom).length + 1);
+      if (S && SBXCB.tot(S)) { const nk = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); cbPrePut((c) => { c.custom = (c.custom || []).concat({ k: nk, name: nm, S: SBXCB.norm(S), at: Date.now() }); }); CB.preEd = nk; CB.toast = "Made the preset " + esc(nm) + " (" + esc(cbStnText(S)) + "). It's in every Preset list now, for all your clubs."; } }
+    else if (k === "pedone") CB.preEd = "";
+    else if (k === "pdelno") CB.preDel = "";
     else if (k === "save" && C.drafts[id]) { const i = C.plans.findIndex((p) => p.id === id); if (i >= 0) { C.plans[i] = Object.assign({}, C.drafts[id], { id, at: Date.now() }); delete C.drafts[id]; cbPut(team, C); const days = cbDaysUsing(C, id); CB.msg = "Saved the changes to “" + esc(C.plans[i].name) + "”." + (days.length ? " " + days.join(", ") + " use" + (days.length === 1 ? "s" : "") + " it, so " + (days.length === 1 ? "that day gets" : "those days get") + " the new balls too." : ""); } CB.saveAs = false; }
     else if (k === "saveas") CB.saveAs = !CB.saveAs;
     else if (k === "saveasok") {
@@ -8156,8 +8766,10 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     else if (k === "startno") CB.startAsk = false;
     else if (k === "new") { const p = { id: cbNewId(), name: "Team plan " + (C.plans.length + 1), def: null, men: {}, from: "new", at: Date.now() }; C.plans.push(p); cbPut(team, C); cbPick(team, p.id); CB.sheet = "plan"; CB.top = true; CB.msg = "New team plan: everyone is Not set. Deal the first man's balls, then Give everyone these balls."; }
     else if (k === "migok") { C.migSeen = 1; cbPut(team, C); }
+    else if (k === "stalerest" && C.stale[id]) { C.drafts[id] = Object.assign({}, C.stale[id], { day: cbNow().day }); delete C.stale[id]; cbPut(team, C); CB.msg = "Your earlier unsaved changes are back (still not saved)."; }
+    else if (k === "staledrop" && C.stale[id]) { delete C.stale[id]; cbPut(team, C); CB.msg = ""; }
     else if (k === "since") cbTplan(team, CB.pid, (x) => { x.since = todayKey(); });
-    else if (k === "auto") { try { localStorage.setItem(CB_AUTO, cbAutoOn() ? "0" : "1"); } catch (_) {} }
+    else if (k === "auto") { C.auto = !cbAutoOn(team); cbPut(team, C); }
     else if (k === "field") { cbField(team); return; }
     else if (k === "pullchg") { const S = C.session, D = dtMen(); if (S && D) cbDraft(team, id, (pl) => { for (const m of D.men || []) { const p = String(m.pid); if (S.req[p] && !SBXCB.same(SBXCB.norm(m.sched || {}), S.req[p])) (pl.men || (pl.men = {}))[p] = SBXCB.norm(m.sched || {}); } return pl; }); CB.msg = "Copied DT's changes onto the ClipBoard (not saved yet)."; }
     cbDraw();
@@ -8190,11 +8802,14 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   function cbChange(e) {
     const t = e.target, team = CB.team, C = cbClub(team);
     if (t.matches("[data-cbteam]")) { cbOpen(Number(t.value)); return; }
-    if (t.matches("[data-cbover]")) return;
-    if (t.matches("[data-cbpreset]")) { const k = t.value; if (!k) return; const R = cbRoster(team);
-      cbEditMan(team, { kind: "preset", k, skills: cbSkills(R) });
-      const S = SBXCB.effective(cbShown(cbClub(team), cbPlanId(C)), CB.pid), P = SBXCB.presetOf(k);
-      CB.weak = P && P.each && S ? { plan: cbPlanId(C), pid: CB.pid, key: SBXCB.key(S) } : null; CB.toast = ""; cbDraw(); return; }
+    if (t.matches("[data-cbover],[data-cbnotes]")) return;
+    if (t.matches("[data-cbpreset]")) { const k = t.value; if (!k) return; CB.ask = null;
+      if (k === "@edit") { CB.panel = "presets"; CB.top = true; cbDraw(); return; }
+      cbGroup(team, "preset", k); cbDraw(); return; }
+    if (t.matches("[data-cbscope]")) { CB.scope = t.value; CB.ask = null; CB.toast = ""; cbDraw(); return; }
+    if (t.matches("[data-cbradd]")) { if (t.value) cbRoleSet(team, t.dataset.cbradd, t.value, true); cbDraw(); return; }
+    if (t.matches("[data-cbrname]")) { const nm = t.value.trim().slice(0, 30), rid = t.dataset.cbrname; if (nm) cbRolesPut(team, (L) => L.map((r) => (r.id === rid ? Object.assign({}, r, { name: nm }) : r))); cbDraw(); return; }
+    if (t.matches("[data-cbpname]")) { const nm = t.value.trim().slice(0, 40), pk = t.dataset.cbpname; if (nm) cbPrePut((c) => { const u = (c.custom || []).find((x) => x.k === pk); if (u) u.name = nm; }); cbDraw(); return; }
     if (t.matches("[data-cbplan]")) { cbPick(team, t.value); CB.msg = ""; cbDraw(); return; }
     if (t.matches("[data-cbrename]")) { const nm = t.value.trim().slice(0, 40), pid = t.dataset.cbrename, i = C.plans.findIndex((p) => p.id === pid); if (nm && i >= 0) { C.plans[i].name = nm; if (C.drafts[pid]) C.drafts[pid].name = nm; cbPut(team, C); } cbDraw(); return; }
     if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday];
@@ -8233,11 +8848,11 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // The configuration on screen (unsaved edits included) goes to this tab's trainer for this club, once, for 10 minutes.
   function cbField(team) {
     const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id); if (!plan) return;
-    const X = { id: cbNewId(), team: String(team), at: Date.now(), planId: id, name: plan.name, dirty: cbDirty(C, id), req: SBXCB.resolve(plan, pids), auto: cbAutoOn(), names: Object.fromEntries(R.map((p) => [String(p.player_id), p.name])) };
+    const X = { id: cbNewId(), team: String(team), at: Date.now(), planId: id, name: SBXCB.label({ id, name: plan.name, dirty: cbDirty(C, id), plan }), dirty: cbDirty(C, id), req: SBXCB.resolve(plan, pids), auto: cbAutoOn(team), names: Object.fromEntries(R.map((p) => [String(p.player_id), p.name])) };
     try { sessionStorage.setItem(CB_XFER, JSON.stringify(X)); } catch (_) { CB.msg = "Couldn't hand the plan to the trainer (this browser blocked it)."; cbDraw(); return; }
     const here = cbHere(team);
     if (here === "dt") { try { sessionStorage.removeItem(CB_XFER); } catch (_) {} cbClose(); cbDtApply(team, X); return; }
-    if (here === "st") { cbStTake(team, X); CB.msg = "On the Standard Trainer now: each man's card shows his plan as a guide."; cbDraw(); return; }
+    if (here === "st") { cbStTake(team, X); CB.msg = "On the Standard Trainer now: pick a man and the Trainer Board shows his balls as a guide (📝 Notes lists everyone's). The Standard Trainer has no baseballs, so nothing is set for you."; cbDraw(); return; }
     cbClose(); location.href = "/training?team=" + encodeURIComponent(team);
   }
   const cbXfer = () => { try { return JSON.parse(sessionStorage.getItem(CB_XFER) || "null"); } catch (_) { return null; } };
@@ -8259,13 +8874,13 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       const ok = v.match && !out.length && !fail.length, name = (pid) => (X.names || {})[pid] || ((D.men || []).find((m) => String(m.pid) === pid) || {}).name || "#" + pid;
       let auto = "";
       if (X.auto) {
-        if (!ok) auto = "not started (not every player matched)";
+        if (!ok) auto = "not pressed (not every man's balls read back the same)";
         else if (D && D.auto) auto = "was already running, so DT keeps the split it started with until AutoTrain starts again";
-        else { const r = await dtCmd({ op: "auto", on: true }); auto = r && r.ok ? "started" : "didn't start: " + ((r && r.msg) || "no answer"); }
+        else { const r = await dtCmd({ op: "auto", on: true }); auto = r && r.ok ? "pressed (DT's own AutoTrain does the training)" : "didn't start: " + ((r && r.msg) || "no answer"); }
       }
       cbSession(team, X, "dt", { check: { ok: v.ok.length, bad: v.bad.map((b) => b.pid), missing: out.concat(v.missing), at: Date.now() }, autoSays: auto });
-      if (ok) { DTU.toast = "📋 " + X.name + " is on DT's ClipBoard · " + v.ok.length + " checked ✔" + (auto ? " · AutoTrain " + auto : ""); DTU.toastAt = Date.now(); }
-      else cbDtPanel(team, '<b>⚠️ ' + esc(X.name) + " didn't fully load.</b>" +
+      if (ok) { DTU.toast = "📋 " + X.name + ": balls set on DT's ClipBoard and read back the same for " + v.ok.length + (v.ok.length === 1 ? " man" : " men") + " ✔" + (auto ? " · AutoTrain " + auto : " · AutoTrain is off, so nothing trains until you start it"); DTU.toastAt = Date.now(); }
+      else cbDtPanel(team, '<b>⚠️ ' + esc(X.name) + ": not every man's balls read back the same.</b>" +
         '<ul style="margin:6px 0 6px 18px;padding:0">' + v.bad.map((b) => "<li>" + esc(name(b.pid)) + ": wanted " + esc(cbSpr(b.want)) + ", DT holds " + esc(cbSpr(b.got)) + "</li>").join("") +
         out.concat(v.missing).map((pid) => "<li>" + esc(name(pid)) + ": not in the Deluxe Trainer</li>").join("") + fail.map((f) => "<li>" + esc(name(f.pid)) + ": " + esc(f.msg) + "</li>").join("") + "</ul>" +
         (X.auto ? "AutoTrain " + esc(auto) + ". " : "") + "The others are set. Try again, or set these men in DT's own ClipBoard.", true);
@@ -8290,6 +8905,8 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       const i = dtInfo(), D = dtMen(); if (!i || !i.team || !D || !(D.men || []).length || CBD.busy) return;
       try { sessionStorage.removeItem(CB_XFER); } catch (_) {}
       if (String(i.team) !== String(X.team)) { cbDtPanel(String(i.team), "<b>Nothing was loaded.</b> The plan you took to the field (" + esc(X.name) + ") was for " + esc(nameOfClub(Number(X.team)) || "another club") + ", and the Deluxe Trainer opened " + esc(nameOfClub(Number(i.team)) || "a different club") + ".", false); return; }
+      // (a hand-off the Standard Trainer already used in this tab simply ends: nothing to warn about)
+      if (Date.now() - X.at > CB_XFER_MS && ((cbClub(String(i.team)).session || {}).xfer === X.id)) return;
       if (Date.now() - X.at > CB_XFER_MS) { cbDtPanel(String(i.team), "<b>Nothing was loaded.</b> The plan you took to the field (" + esc(X.name) + ") was more than 10 minutes old by the time the Deluxe Trainer opened. Take it to the field again from the ClipBoard.", false); return; }
       cbDtApply(String(i.team), X); return;
     }
@@ -8298,9 +8915,9 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   // Without a hand-off the trainer is left exactly as SmallBall has it. Once a day per club, DT mentions today's plan.
   setInterval(() => { try {
     if (!isTrainer() || !dtOpen() || cbXfer()) return; const i = dtInfo(); if (!i || !i.team) return;
-    const team = String(i.team), C = cbClub(team), T = cbToday(C), k = cbNow().day + "|" + team; if (!T || CBD.said === k) return;
+    const team = String(i.team), C = cbClub(team), T = cbTodayFor(team, "dt"), k = cbNow().day + "|" + team; if (!T || !T.any || CBD.said === k) return;
     CBD.said = k; if (C.session && C.session.day === cbNow().day && C.session.mode === "dt") return;
-    DTU.toast = "📋 Today's plan is " + T.plan.name + ". To use it: 📋 ClipBoard ▸ Take it to the field."; DTU.toastAt = Date.now();
+    DTU.toast = "📋 Today's plan is " + T.label + ". DT's balls are as SmallBall has them; to use it: 📋 ClipBoard ▸ Take it to the field."; DTU.toastAt = Date.now();
   } catch (_) {} }, 2500);
   // What this session is meant to train, man by man, for on-plan / off-plan: DT's own baseballs while DT is open, else
   // the plan taken to the Standard Trainer today. Null for a man = not known, and he's left out of the comparison.
@@ -8309,15 +8926,29 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     const S = cbClub(team).session; if (S && S.mode === "st" && S.day === cbNow().day) { const men = {}; for (const [p, x] of Object.entries(S.req || {})) if (SBXCB.tot(x)) men[p] = x; return { src: "st", label: S.name, men }; }
     return null;
   }
-  // Standard Trainer card line: his planned skills, the TP each would get from his TP at the start (by weight), and
-  // what he's spent. The targets are estimates of a split, not something the ST does by itself.
-  function cbStLine(team, p, base, spent) {
-    const I = cbIntent(team); if (!I || I.src !== "st") return "";
-    const S = I.men[String(p.player_id)];
-    if (!S) { const ses = cbClub(team).session, x = ses && ses.req[String(p.player_id)]; return '<div class="tg cbst">📋 ' + (x ? "0 baseballs" : "Not set") + "</div>"; }
-    const T = SBXCB.targets(S, base.tp);
-    return '<div class="tg cbst" title="From ' + esc(I.label) + ": his TP at the start split by baseballs (estimated targets). Spent so far: " + spent + ' TP.">📋 ' + SBXCB.SK.map(([id, L], i) => (S[id] ? L + " ≈" + T[i] : "")).filter(Boolean).join(" · ") + " TP</div>";
+  // 📋 Standard Trainer guide: today's working plan (the same resolver as the ClipBoard; edits on the ClipBoard show up
+  // right away) for one man, in the format picked in 🎨 Appearance (or by tapping the line). The Standard Trainer has no
+  // baseballs of its own, so this is only a guide: nothing is set, and the kit never trains for you. TP is his TP at the
+  // start of this session when the kit saw it, else his TP now (and it says which); it never claims what was spent.
+  function cbGuideText(S, tp, fmt) { return fmt === "balls" ? (!S ? "Not set" : !SBXCB.tot(S) ? "0 baseballs" : CB_STN.filter(([id]) => S[id]).map(([id, , sk]) => sk.replace(/^Bat /, "") + " " + "⚾".repeat(S[id])).join(" · ")) : SBXCB.fmt(S, fmt, tp); }
+  function cbGuide(team, p, tp, fromStart, cls) {
+    if (!on("tplan") || !p) return "";
+    let T = null; try { T = cbTodayFor(team, "st"); } catch (_) {}
+    if (!T) return "";
+    const f = cbFmt(), btn = 'data-tb="cbfmt" title="Tap to show it another way (Compact, Baseballs, Percentages, Estimated TP)"';
+    if (!T.any) return '<div class="' + cls + '"><button type="button" ' + btn + ' style="all:unset;cursor:pointer">📋 No training plan today</button> <button type="button" data-tb="cbopen" style="all:unset;cursor:pointer;text-decoration:underline">ClipBoard</button></div>';
+    const S = T.men[String(p.player_id)] || null, txt = cbGuideText(S, tp, f);
+    const head = (T.named ? T.label : "Today's plan") + (T.field ? (T.changed ? " · changed since you took it to the field" : " · taken to the field") : " · not taken to the field yet");
+    const tpN = f === "tp" && S && SBXCB.tot(S) ? " (of " + Math.round(tp) + " TP " + (fromStart ? "at the start" : "now") + ")" : "";
+    return '<div class="' + cls + '" title="' + esc(head + ". A guide only: the Standard Trainer has no baseballs, so nothing is set for you.") + '"><button type="button" ' + btn + ' style="all:unset;cursor:pointer">📋 ' + (f === "compact" ? "⚾ " : "") + esc(txt) + esc(tpN) + '</button> <small style="opacity:.7">' + esc(head) + "</small></div>";
   }
+  document.addEventListener("click", (e) => { try {
+    const b = e.target && e.target.closest && e.target.closest('#sbx-tb [data-tb="cbfmt"],#sbx-dock [data-tb="cbfmt"],.sbx-tbs [data-tb="cbfmt"],#sbx-tb [data-tb="cbopen"],#sbx-dock [data-tb="cbopen"]'); if (!b) return;
+    if (b.dataset.tb === "cbopen") { cbOpen(Number(tplanTeam()) || 0, "plan"); return; }
+    const L = CB_FMTS.map((x) => x[0]), nx = L[(L.indexOf(cbFmt()) + 1) % L.length]; try { localStorage.setItem(CB_FMT, nx); } catch (_) {}
+    document.querySelectorAll("#sbx-tb,#sbx-dock").forEach((x) => (x.dataset.sig = "")); atRedraw();
+  } catch (_) {} });
+  function cbStLine(team, p, base) { return cbGuide(team, p, base && base.tp != null ? base.tp : +p.tp || 0, !!base, "tg cbst"); }
   // Which trainer is open, for the TP log: a mark per stretch of time on a trainer page, kept in the club's existing
   // sbx-tplog-v1 entry (trk). tpLog tags a new session "dt" or "st" only when one kind of mark covers it.
   setInterval(() => { try {
@@ -10971,6 +11602,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-tb .az select,.sbx-tbs .az select{width:100%;background:#13213f;color:#f4ebd9;border:1px solid #2d4373;border-radius:.6em;padding:.3em .4em;font:700 .92em system-ui,sans-serif;cursor:pointer}#sbx-tb .az .dk-mode,.sbx-tbs .az .dk-mode{display:block}",
       "#sbx-tb .az .ls,.sbx-tbs .az .ls{font-size:.88em}#sbx-tb .az .ls .lh,.sbx-tbs .az .ls .lh{opacity:.6;text-transform:uppercase;letter-spacing:.07em;font-size:.85em;margin:.2em 0 .1em}#sbx-tb .az .ls button,.sbx-tbs .az .ls button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:.4em;width:100%;box-sizing:border-box;padding:.12em .3em;border-radius:.35em}#sbx-tb .az .ls button:hover,.sbx-tbs .az .ls button:hover{background:rgba(56,189,248,.15)}.sbx-tbs .az .ls button.sel{background:rgba(56,189,248,.25);outline:1px solid #38bdf8}#sbx-tb .az .ls button b,.sbx-tbs .az .ls button b{color:#4ade80}#sbx-tb .az .ls button b.y,.sbx-tbs .az .ls button b.y{color:#fde68a}",
       "#sbx-tb .sn button.pt,.sbx-tbs .sn button.pt{all:unset;cursor:pointer;font-size:.8em;margin-left:.5em;padding:.1em .4em;border-radius:.4em;border:1px solid rgba(255,255,255,.2);opacity:.8}#sbx-tb .sn button.pt.on,.sbx-tbs .sn button.pt.on{background:#38bdf8;color:#082f49;opacity:1}#sbx-tb .nx,.sbx-tbs .nx{font-size:.9em;margin-top:.25em;color:#a5b4fc}",
+      "#sbx-tb .sbx-cbg,.sbx-tbs .sbx-cbg{margin:.3em 0;padding:.3em .5em;border-radius:.45em;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);color:#fde68a;font-size:.92em;line-height:1.3}#sbx-tb .sbx-cbg small,.sbx-tbs .sbx-cbg small{display:block;color:#cbd5e1}",
       "#sbx-tb-tab{position:absolute;z-index:2147482985;all-unset:unset;cursor:pointer;background:rgba(8,14,28,.9);color:#fde68a;border:1px solid rgba(255,255,255,.15);border-top:0;border-radius:0 0 .7em .7em;padding:.3em .8em;font:900 12px system-ui,sans-serif}",
       "#sbx-dock.tbdrop{position:absolute!important;z-index:2147482984;overflow:auto;box-sizing:border-box;margin:0!important}",
       "#sbx-tb.thin{grid-template-columns:1fr 1.2fr}#sbx-tb.thin .fz g.sp text.w{display:none}#sbx-tb.thin .fz g.sp text.k{font-size:28px}",
@@ -11097,7 +11729,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tip = tbTip();
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
-    const sig = [selP ? selP.player_id : "", c.at, atEv.length, atBatV(), srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
+    const G = selP ? cbGuide(team, selP, S.base[selP.player_id] ? S.base[selP.player_id].tp : +selP.tp || 0, !!S.base[selP.player_id], "sbx-cbg") : "";
+    const sig = [G, selP ? selP.player_id : "", c.at, atEv.length, atBatV(), srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
     if (el.dataset.sig !== sig && !atSortBusy(el) && !kitPressed()) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
@@ -11117,7 +11750,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const isP = !!pm, ptb = '<button type="button" class="pt' + (isP ? " on" : "") + '" data-tb="ptag" data-v="' + (isP ? 0 : 1) + '" title="' + (isP ? "Untag him as a pitcher" : "Tag him as a pitcher (the P chip shows wherever he's listed)") + '">⚾ ' + (isP ? "Pitcher ✓" : "Tag pitcher") + "</button>";
         const weak = mine.filter((x) => x.v === low)[0], plan1 = f.length ? f.map((k) => (SKL.find((x) => x[0] === k) || [0, 0, k])[2]).join(", ") : "";
         const nx = '<div class="nx">' + (plan1 ? "🎯 Plan: " + esc(plan1) : weak ? "Next up: <b>" + esc(weak.nm) + "</b> (his weakest for " + esc(selP.position || "his spot") + ")" : "") + (pm ? "<br>⚾ " + esc(pm.tip) : "") + "</div>";
-        M = '<div class="z"><div class="sn">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + "</div>" +
+        M = '<div class="z"><div class="sn">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + "</div>" + G +
           '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "none spent") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + tpBar(tp) + rows + atBatLine(selP.player_id) +
           nx + (tip ? '<div class="tip">' + esc(tip) + "</div>" : "") + "</div>";
       }
@@ -11219,7 +11852,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const srt = atSort(), order = atOrder(roster, srt);
     if (tbOn) { document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-selbug")?.remove(); mountTBoard(team, c, roster, selP, S, plan, srt); }
     else { tbRemove(); if (on("tboard")) mountTBTab(); else document.getElementById("sbx-tb-tab")?.remove(); if (on("trails")) mountRails(team, roster, selP, S); else document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); }
-    const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + JSON.stringify(cbIntent(team)) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
+    let gsig = ""; try { const T = on("tplan") ? cbTodayFor(team, "st") : null; gsig = cbFmt() + JSON.stringify(T ? [T.label, T.field, T.changed, T.men] : null); } catch (_) {}
+    const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + JSON.stringify(cbIntent(team)) + "|" + gsig + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
     if (!tbOn) mountSelBug(team, c, roster, S, plan, selP);
     try { mountBatBoard(team, roster, selP); } catch (_) {}
     if (el.dataset.sig === dsig || atSortBusy(el) || kitPressed()) return;
@@ -11239,7 +11873,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const plain = cmp && !tg && f.length ? '<div class="tg">🎯 ' + f.map((k) => SKL.find((x) => x[0] === k)[2]).join(", ") + "</div>" : "";
       return '<div class="dk-m' + (fl ? " fl" : "") + (selP && selP.player_id === p.player_id ? " sel" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="Click to select him in the trainer"><div class="n">' + esc(p.name) + badges(team, p, roster) + ' <span class="p">' + esc(p.position || "bench") + "</span></div>" +
         '<div class="tp">' + tpBar(tp) + "<span><b>" + tp + "</b>" + (sp ? ' <span style="color:#f87171">−' + sp + "</span>" : "") + "</span></div>" +
-        (chips ? '<div class="gn">' + chips + "</div>" : "") + (cmp ? cbStLine(team, p, b, sp) : "") + tg + plain + "</div>";
+        (chips ? '<div class="gn">' + chips + "</div>" : "") + cbStLine(team, p, S.base[p.player_id]) + tg + plain + "</div>";
     }).join("");
     const feed = atEv.filter((e) => e.team === team && e.at >= S.at).slice(-40).reverse().map((e) => "<div>" + fmtT(e.at) + " · " + esc(e.name) + ": " + esc(e.k) + " " + e.from + " → <b>" + e.to + "</b></div>").join("") || '<div style="opacity:.6">Gains show up here as they land.</div>';
     const sortBtn = atSortPick(srt);

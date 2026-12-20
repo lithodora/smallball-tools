@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.284.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.284.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.284.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.284.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.285.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.285.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.285.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.285.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 19, 2026 (Club Kit 1.285.0: 📋 ClipBoard roles, presets, six looks and a handbook)
 - 📋 **ClipBoard roles, presets, looks and help** (Club Kit 1.285.0, Lithodora, Issue #1112): **Apply to** on the Training Plan sheet sends a preset, Give … these balls or Clear to one man, everyone, or a role. **Pitchers** is built in (the same list as the P chips on names) and you can make your own roles like Bullpen or Infield; a man can be in several. The ClipBoard asks before it overwrites men who already have balls, and a role never changes the team's own balls. **⚙ Edit presets…** changes any training preset (Restore puts a built-in back) or makes your own; saved plans never change when a preset does. The **Standard Trainer** Trainer Board now shows the picked man's balls for today (Compact, Baseballs, Percentage or Estimated TP). **Six looks** (SmallBall, Clean ClipBoard, Modern Light, Modern Dark, Baseball Scorecard, Club Kit Classic), each with its own frame, type and controls, picked in ⚙ Club Kit settings → 📋 ClipBoard (with Use my Site colors, the ST guide format and the Training log location); only fonts your device already has. A **?** manager's handbook inside the ClipBoard: the contents, then one chapter at a time with Previous, Contents and Next. Also: AutoTrain is set per club; the sheet says Blank sheet / Unsaved plan / the plan's name; changes left from an earlier day are offered back instead of reappearing or vanishing (a blank sheet no longer sticks to later days); ⚙ Backup now includes the training log, roles and presets (restoring an old backup keeps newer training history); Training Results says "estimated", shows a dash where there's no data and how far back snapshots go; the scouting report and career line moved to the Player Record.
 - 🏳️ **CFB Playoff: start your games or forfeit** (SmallBallTournament.gs 4.30, Slip: “reverse the BYU Indiana game. BYU should win since they started their games”): a club that starts both its games beats a club that doesn't, whatever the runs say. BYU–Indiana is now a BYU win, and BYU plays Georgia in the Peach Bowl. The bracket page marks it as a forfeit.
 
