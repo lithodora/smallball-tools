@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.20 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.21 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ♠️ **Every time the Ace keeps the hill is a defense** (HoldTheHill.gs 4.21): a challenger who wins by too little (through Brass Knuckles or on the Bell), an Ace's Revenge that falls short, and a tied title game now each count as a reign defense with its usual points. The Ace on the mound now got the defenses they missed.
 - 🏆 **SmallBall Fantasy test scoring board** (website only, unlisted: smallball.club/fantasy/test/, Slip's ask): every man on an active Pro League club scored from his Good matches+ games, with draft prices and the best $100 roster so far, for tuning the points before picks open. The Real Stats robot re-scores it every half hour; the points live in docs/fantasy/rules.json.
 
 ## December 20, 2026 (Club Kit 1.288.0: 🔢 decimal chips)
