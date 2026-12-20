@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.286.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.286.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.286.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.286.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.287.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.287.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.287.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.287.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.287.0: 🚩 maxed men stop wasting TP on phones and iPads)
 - 🚩 **Maxed men stop wasting TP, on phones and iPads** (Club Kit 1.287.0, Slip: “Add to main mobile kit”): out of the Lab and on for every phone and iPad kit. A 🚩 note with the numbers behind the call, then he walks to rest (AutoTrain skips those balls). Switches in ⚙ → 🔔 TP alerts. Computers: not yet.
 
 ## December 20, 2026 (Club Kit 1.286.2: 🚩 red flag for maxed men)
