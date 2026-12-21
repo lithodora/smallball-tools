@@ -136,7 +136,7 @@ if (fs.existsSync(cdir)) for (const f of fs.readdirSync(cdir)) { const d = readJ
 for (const [id, c] of Object.entries(clubs)) { c.last = lastDay[id] || ""; c.on = c.pl >= A.minPlayed && c.pl >= A.share * (lgMax[c.lg] || 0) && recent.has(c.last); }
 const inPool = Object.fromEntries(Object.entries(men).filter(([, m]) => clubs[m.t]));
 const $ = prices(inPool, prev);
-const today = days[days.length - 1] || "";
+const today = days[days.length - 1] || "", B_TODAY = today;
 const pool = Object.entries(inPool).map(([id, m]) => {
   const pts = r2(m.games.reduce((s, g) => s + g.pts, 0)), G = m.games.length;
   const day = r2(m.games.filter((g) => g.d === today).reduce((s, g) => s + g.pts, 0));
@@ -150,6 +150,17 @@ const roster = bestRoster(pool.filter((m) => m.G > 0 && clubs[m.t].on), (t) => c
 const dayPts = {};
 for (const [id, m] of Object.entries(inPool)) for (const g of m.games) { const x = dayPts[id] = dayPts[id] || {}; x[g.d] = r2((x[g.d] || 0) + g.pts); }
 const test = testLeague(readJ(path.join(OUT, "test-teams.json"), null), dayPts, days);
+// Real rosters saved on the pick page (bot /fantasy). Each man scores from his start day (the day after he was picked).
+const BOT = arg("bot", "https://smallball-bot.bamafan425.workers.dev");
+let league = (readJ(path.join(OUT, String(season), "board.json"), {}) || {}).league || null;
+try {
+  const r = await fetch(BOT + "/fantasy?s=" + season, { headers: { "User-Agent": "SmallBall-Tools Fantasy robot" } });
+  if (r.ok) { const j = await r.json();
+    league = { teams: (j.rosters || []).map((t) => { const men = t.men.map(([si, id, from]) => [si, id, from, r2(Object.entries(dayPts[id] || {}).reduce((s, [d, v]) => s + (d >= from ? v : 0), 0))]);
+      return { id: t.id, name: t.name, swaps: t.swaps || 0, total: r2(men.reduce((s, m) => s + m[3], 0)), day: r2(t.men.reduce((s, [, id, from]) => s + (B_TODAY >= from ? ((dayPts[id] || {})[B_TODAY] || 0) : 0), 0)), men }; })
+      .sort((a, b) => b.total - a.total || b.day - a.day) };
+  } else console.log("Rosters: the bot said " + r.status + "; keeping the last copy.");
+} catch (e) { console.log("Rosters: couldn't reach the bot (" + e.message + "); keeping the last copy."); }
 const board = {
   v: 1, season, name: sn.season ? sn.season.name : "Season " + season, closes_at: sn.season ? sn.season.closes_at : null, updated: new Date().toISOString(), today, days,
   games: R.games, leagues: LG,
@@ -157,7 +168,7 @@ const board = {
   ccols: ["n", "lg", "s10", "played", "active", "last"], lgMax,
   cols: ["id", "n", "t", "role", "G", "pts", "ppg", "day", "hi", "$"],
   men: pool.sort((a, b) => b.pts - a.pts).map((m) => [m.id, m.n, m.t, m.role, m.G, m.pts, m.ppg, m.day, m.hi, m.$]),
-  single: singles.slice(0, 40), best: roster, test,
+  single: singles.slice(0, 40), best: roster, test, league,
 };
 // keep the old "updated" time when nothing else changed, so the robot doesn't commit every half hour for nothing
 const oldB = readJ(path.join(OUT, String(season), "board.json"), null);

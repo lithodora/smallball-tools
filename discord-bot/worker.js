@@ -140,6 +140,7 @@ export default {
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
+    if (url.pathname === '/fantasy') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
@@ -1310,6 +1311,59 @@ const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useles
 //   POST /starvote { do: 'try'|'vote', id, v }   one row per kit (random id the kit keeps); 'vote' = final vote (can change until the end)
 //   GET  /starvote                                 { n, t: final votes per style, tc: per color (🎨 Star colors, c in the POST), trying, ends }
 const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec', 'dcc'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
+// 🏆 SmallBall Fantasy (Slip, Dec 21 2026): managers save a season roster from smallball.club/fantasy/test/ after the alerts
+// sign-in (Tournament Central do:'me', same as the Bet Board). Checked against the robot's own board.json + rules.json:
+// level slots, pitchers, cap, men per club, active clubs. A man picked today scores from the NEXT Eastern day, so a pick can
+// never grab points already on the board. GET /fantasy?s=<season> = every roster (team names only, no emails) for the robot.
+const etDayNow = (plus) => new Date(Date.now() + (plus || 0) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+async function fantasyRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const idx = await getJson('fantasy/index.json'); if (!idx || !idx.current) return out({ ok: false, error: 'Fantasy isn\'t open yet.' }, 503);
+  const url = new URL(req.url), season = String(Number(url.searchParams.get('s')) || idx.current), key = 'fantasy:' + season;
+  const read = async () => { try { return JSON.parse((await kv.get(key)) || '{}'); } catch (e) { return {}; } };
+  const pub = (r) => ({ id: r.id, name: r.name, men: r.men, at: r.at, swaps: r.swaps || 0 });
+  if (req.method === 'GET') { const all = await read(); return out({ season: +season, rosters: Object.values(all).map(pub) }, 200, { 'cache-control': 'public, max-age=60' }); }
+  if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
+  const b = await req.json().catch(() => ({}));
+  if (!(await clanLimit(env, req, 'fantasy', 60))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+  if (!me || !me.ok || !me.email) return out({ ok: false, error: (me && me.error) || 'Sign in again.' });
+  const hb = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fan|' + String(me.email).toLowerCase())));
+  const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const all = await read(), mine = all[id] || null;
+  if (String(b.do) === 'me') return out({ ok: true, season: +season, roster: mine ? pub(mine) : null });
+  if (String(b.do) !== 'save') return out({ ok: false, error: 'Unknown action.' }, 400);
+  const [B, R] = await Promise.all([getJson('fantasy/' + season + '/board.json'), getJson('fantasy/rules.json')]);
+  if (!B || !R) return out({ ok: false, error: 'Couldn\'t read the fantasy board. Try again in a minute.' });
+  const RO = R.roster, cols = B.cols, ccols = B.ccols, I = (k) => cols.indexOf(k), CI = (k) => ccols.indexOf(k);
+  const men = {}; for (const m of B.men) men[m[I('id')]] = m;
+  const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 32);
+  if (name.length < 2) return out({ ok: false, error: 'Give your team a name.' });
+  const pick = Array.isArray(b.men) ? b.men.slice(0, 20).map((x) => [Number(x && x[0]), Number(x && x[1])]) : [];
+  if (pick.length !== RO.slots.length) return out({ ok: false, error: 'Fill all ' + RO.slots.length + ' slots.' });
+  let spent = 0, pit = 0; const seen = {}, club = {};
+  for (const [si, mid] of pick) {
+    const sl = RO.slots[si], m = men[mid]; if (!sl || !m) return out({ ok: false, error: 'One of those men isn\'t on the board.' });
+    if (seen[si] != null || Object.values(seen).includes(mid)) return out({ ok: false, error: 'Each slot once and each man once.' });
+    seen[si] = mid;
+    const c = B.clubs[m[I('t')]]; if (!c || !c[CI('active')]) return out({ ok: false, error: m[I('n')] + '\'s club isn\'t active right now.' });
+    if (sl.lg.length && !sl.lg.includes(c[CI('lg')])) return out({ ok: false, error: m[I('n')] + ' can\'t go in the ' + sl.k + ' slot.' });
+    club[m[I('t')]] = (club[m[I('t')]] || 0) + 1; if (club[m[I('t')]] > RO.perClub) return out({ ok: false, error: 'At most ' + RO.perClub + ' men from one club.' });
+    spent += m[I('$')]; if (m[I('role')] === 'P') pit++;
+  }
+  if (R.price.cap && spent > R.price.cap) return out({ ok: false, error: 'That\'s $' + spent + ', over the $' + R.price.cap + ' cap.' });
+  if (pit !== RO.pitchers) return out({ ok: false, error: 'Pick exactly ' + RO.pitchers + ' pitchers (you have ' + pit + ').' });
+  // a man keeps his start day if he was already in that slot; anyone new scores from tomorrow (Eastern)
+  const was = {}; ((mine && mine.men) || []).forEach((x) => { was[x[0] + ':' + x[1]] = x[2]; });
+  const tomorrow = etDayNow(1), swaps = (mine ? mine.swaps || 0 : 0) + (mine ? pick.filter(([si, mid]) => !was[si + ':' + mid]).length : 0);
+  if (Object.values(all).some((r) => r.id !== id && String(r.name).toLowerCase() === name.toLowerCase())) return out({ ok: false, error: 'Another team already has that name.' });
+  all[id] = { id, name, men: pick.map(([si, mid]) => [si, mid, was[si + ':' + mid] || tomorrow]), at: Date.now(), swaps };
+  await kv.put(key, JSON.stringify(all));
+  return out({ ok: true, season: +season, roster: pub(all[id]), spent });
+}
 async function starVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });

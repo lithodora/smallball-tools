@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📝 **SmallBall Fantasy: pick your team** (test board, Slip's "Build next phase", Dec 21): sign in with your SmallBall alerts email, fill the 9 slots, save. Saved teams show on 🏁 Standings; a man you add scores from the next Eastern day. Needs the bot paste (new /fantasy route).
 - 🧪 **SmallBall Fantasy: level slots + test league** (test board, Slip's asks Dec 21): rosters are now one man per Pro League level (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex, 3 of them pitchers. Eight pretend test teams with different drafting styles play daily head-to-head matchups from Dec 22, so the game can be watched for a week before Season 487.
 
 ## December 21, 2026 (Club Kit 1.300.5: Standard Trainer test work)
