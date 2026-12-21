@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.21 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.22 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔔 **The Final Bell** (HoldTheHill.gs 4.22): on Season 1's last night the Bell rings and stays open to everyone until the final buzzer. One Bell fight at a time; once it's settled the mound opens again. Charges made before the buzzer still count when played after it.
 
 ## December 20, 2026 (Club Kit 1.291.1: 🥧 TP pies under the men, 🏟️ park picture in League center Scout)
 - 🏟️ **Park picture in the League center PL Scout too** (Club Kit 1.291.1, Slip said yes): the 🔭 PL Scout list on the Season page shows the park picture in each card's Where box, like the Scout report does.
