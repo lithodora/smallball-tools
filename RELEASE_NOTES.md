@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⬆⬇ **MLB Daily Dugout: More or Less** (Slip, Dec 21: "build build build"): a new daily pick'em tab. Each Lockout League day has six men with a points line (the middle of his Lockout days, plus a half point); call MORE or LESS on each before midnight Eastern. Scoreboard per day, More or Less leaders and perfect days; the 🧪 pretend managers play too.
 - 🎨 **MLB Daily Dugout: team colours everywhere** (Slip, Dec 21): every MLB team tag on the Today, Men and lineup lists now shows in that team's own colours with its letters (TOR, CIN, MIA…), not just on the swipe cards.
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.

@@ -49,4 +49,15 @@ if (!day) console.log("(no pick day in daily.json; Daily Dugout checks skipped)"
   ok((dl.days[day] || []).length === 1 && !JSON.stringify(dl).includes("example.com"), "public daily list has the lineup and no email");
   ok(((await dgo("POST", { do: "me", email: "x", k: "good" })).picks || {})[day], "my picks come back");
 }
+// ⬆⬇ More or Less
+{ const lines = (DJ.props || {})[DJ.pickDays[0]];
+  if (!lines) console.log("(no More or Less lines; checks skipped)"); else {
+    const picks = Object.fromEntries(lines.map(([id], i) => [id, i % 2 ? "l" : "m"]));
+    ok(/all/.test((await dgo("POST", { do: "mol", email: "x", k: "good", day: DJ.pickDays[0], name: "Dugout Dogs", picks: { [lines[0][0]]: "m" } })).error), "More or Less needs every line");
+    ok(/locked/.test((await dgo("POST", { do: "mol", email: "x", k: "good", day: DJ.today, name: "Dugout Dogs", picks })).error), "today's More or Less is locked");
+    const m1 = await dgo("POST", { do: "mol", email: "x", k: "good", day: DJ.pickDays[0], name: "Dugout Dogs", picks });
+    ok(m1.ok, "More or Less calls saved" + (m1.ok ? "" : " (" + m1.error + ")"));
+    const g = await dgo("GET"); ok((g.mol[DJ.pickDays[0]] || []).length === 1 && !JSON.stringify(g).includes("example.com"), "public More or Less list, no email");
+    ok(((await dgo("POST", { do: "me", email: "x", k: "good" })).mol || {})[DJ.pickDays[0]], "my More or Less calls come back");
+  } }
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

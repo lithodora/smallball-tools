@@ -85,11 +85,12 @@ for (const [id, q] of Object.entries(pts)) if (inPool.has(id)) { const o = {}; f
 
 // Saved picks (bot /fantasy?daily=1): score each entry, captain counts D.captain times.
 const BOT = arg("bot", "https://smallball-bot.bamafan425.workers.dev");
+let molSaved = (readJ(path.join(OUT, "daily.json"), {}) || {}).molSaved || {};
 const oldOut = readJ(path.join(OUT, "daily.json"), null);
 let saved = oldOut && oldOut.saved || null;
 try {
   const r = await fetch(BOT + "/fantasy?daily=1", { headers: { "User-Agent": "SmallBall-Tools Fantasy robot" } });
-  if (r.ok) saved = (await r.json()).days || {}; else console.log("Daily picks: the bot said " + r.status + "; keeping the last copy.");
+  if (r.ok) { const j = await r.json(); saved = j.days || {}; molSaved = j.mol || molSaved; } else console.log("Daily picks: the bot said " + r.status + "; keeping the last copy.");
 } catch (e) { console.log("Daily picks: couldn't reach the bot (" + e.message + "); keeping the last copy."); }
 // 🧪 Pretend managers (Slip, Dec 21: "build out some test matchups and teams for some testing over next week"): eight
 // styles draft a legal lineup for each day before it starts, saved in docs/fantasy/daily-test.json so a day's picks never
@@ -156,10 +157,53 @@ for (const [st, en] of Object.entries(windows).map(([a, b]) => [+a, b]).sort((a,
 }
 for (const x of Object.values(leaders)) Object.assign(x, rec[x.id] || { w: 0, l: 0, t: 0 });
 for (const [id, c] of Object.entries(clubs)) { const q = parks[id] || {}; c[3] = Number(Object.keys(q).sort((x, y) => q[y] - q[x])[0]) || 0; }
+// ⬆⬇ More or Less (Slip, Dec 21 "build build build"; the plan's daily pick'em): each pick day gets D.mol.lines men with a
+// points line (the middle of his Lockout days, plus .5 so there are no ties). Call MORE or LESS on each. Lines are saved
+// in docs/fantasy/daily-props.json once made and never move. A man with no Lockout game that day doesn't count.
+const M = D.mol || { lines: 6, minDays: 3 }, propFile = path.join(OUT, "daily-props.json"), props = readJ(propFile, {});
+let propNew = 0;
+for (const d of [today, ...pickDays]) {
+  if (props[d] || !dayClubs[d] || (d === today && Object.keys(props).length)) continue;
+  seed = (Number(d.replace(/-/g, "")) * 7) % 2147483647 || 1;
+  const cand = pool.filter((m) => dayClubs[d][m[2]] && Object.keys(pts[m[0]] || {}).length >= M.minDays)
+    .map((m) => { const v = Object.values(pts[m[0]]).sort((x, y) => x - y), mid = v[Math.floor(v.length / 2)]; return { id: m[0], t: m[2], role: m[3], line: Math.floor(mid) + 0.5, r: rnd() }; })
+    .sort((x, y) => x.r - y.r);
+  const out = [], clubs = new Set(), cities = new Set();
+  const take = (m) => { out.push([m.id, m.line]); clubs.add(m.t); (dayClubs[d][m.t] || []).forEach((c) => cities.add(c)); };
+  const arm = cand.find((m) => m.role === "P"); if (arm) take(arm);
+  for (const pass of [1, 2]) for (const m of cand) { if (out.length >= M.lines) break; if (out.some((x) => x[0] === m.id) || clubs.has(m.t)) continue;
+    if (pass === 1 && (dayClubs[d][m.t] || []).some((c) => cities.has(c))) continue; take(m); }
+  if (out.length) { props[d] = out; propNew++; }
+}
+for (const d of Object.keys(props)) if (d < keep) delete props[d];
+if (propNew) fs.writeFileSync(propFile, JSON.stringify(props));
+// 🧪 the pretend managers call More or Less too, once per day (saved in docs/fantasy/daily-mol-test.json, never changed)
+const molTestFile = path.join(OUT, "daily-mol-test.json"), molTest = readJ(molTestFile, {}); let molTestNew = 0;
+const statOf = Object.fromEntries(pool.map((m) => [m[0], { lPpg: m[6], form: m[7], lG: m[4] }]));
+for (const [d, lines] of Object.entries(props)) {
+  if (molTest[d]) continue; seed = (Number(d.replace(/-/g, "")) * 13) % 2147483647 || 1;
+  molTest[d] = TEST_STYLES.map(([id, name, style]) => ({ id, name, at: now, picks: Object.fromEntries(lines.map(([mid, line]) => { const st = statOf[mid] || {};
+    const c = style === "dice" ? (rnd() < 0.5 ? "m" : "l") : style === "form" || style === "grind" ? (st.form > line * 1.5 ? "m" : "l") : style === "deep" ? (st.lPpg > line ? "l" : "m") : style === "ace" ? "m" : (st.lPpg > line ? "m" : "l");
+    return [mid, c]; })) })); molTestNew++;
+}
+for (const d of Object.keys(molTest)) if (d < keep) delete molTest[d];
+if (molTestNew) fs.writeFileSync(molTestFile, JSON.stringify(molTest));
+molSaved = Object.assign({}, molSaved);
+for (const [d, list] of Object.entries(molTest)) molSaved[d] = [...(molSaved[d] || []).filter((e) => !String(e.id).startsWith("t")), ...list];
+// results: per day, each line's outcome ("m" more, "l" less, "" no game yet / void) and each player's score
+const molRes = {}, molBoard = {};
+for (const [d, lines] of Object.entries(props)) {
+  const res = Object.fromEntries(lines.map(([id, line]) => { const v = (pts[id] || {})[d]; return [id, v == null ? "" : v > line ? "m" : d < today ? "l" : ""]; }));   // today: MORE is final once he passes the line; LESS waits for the day to end
+  molRes[d] = res;
+  for (const e of (molSaved[d] || [])) { const hit = Object.entries(e.picks || {}).filter(([id, c]) => res[id] && res[id] === c).length, done = Object.entries(e.picks || {}).filter(([id]) => res[id]).length;
+    e.hit = hit; e.done = done;
+    if (d < today) { const x = molBoard[e.id] = molBoard[e.id] || { id: e.id, name: e.name, days: 0, hit: 0, calls: 0, perfect: 0 }; x.name = e.name; x.days++; x.hit += hit; x.calls += done; if (done && hit === done && done >= lines.length - 1) x.perfect++; } }
+}
 const out = {
   v: 1, updated: new Date().toISOString(), today, pickDays, rules: D, team, clubs, series,
   days: Object.fromEntries([today, ...pickDays].map((d) => [d, dayClubs[d] || {}])),
   cols: ["id", "n", "t", "role", "lG", "lPts", "lPpg", "form", "pos"], men: pool, pts: ptsOut, saved, entries,
+  props, molRes, molSaved, molLeaders: Object.values(molBoard).sort((x, y) => y.hit - x.hit || x.calls - y.calls),
   tests: TEST_STYLES.map(([id, name, style, why]) => ({ id, name, style, why })), matchups, leaders: Object.values(leaders).sort((a, b) => b.total - a.total),
 };
 if (oldOut && JSON.stringify({ ...oldOut, updated: 0 }) === JSON.stringify({ ...out, updated: 0 })) out.updated = oldOut.updated;

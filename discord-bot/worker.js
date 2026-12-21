@@ -1374,7 +1374,8 @@ async function fantasyRoute(req, env) {
 async function fantasyDaily(req, env, kv, out) {
   const key = 'fantasy:daily';
   const read = async () => { try { return JSON.parse((await kv.get(key)) || '{}'); } catch (e) { return {}; } };
-  if (req.method === 'GET') return out({ days: await read() }, 200, { 'cache-control': 'public, max-age=60' });
+  const readMol = async () => { try { return JSON.parse((await kv.get('fantasy:mol')) || '{}'); } catch (e) { return {}; } };
+  if (req.method === 'GET') return out({ days: await read(), mol: await readMol() }, 200, { 'cache-control': 'public, max-age=60' });
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
   if (!(await clanLimit(env, req, 'fantasy', 60))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
@@ -1384,7 +1385,22 @@ async function fantasyDaily(req, env, kv, out) {
   const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
   const all = await read(), today = etDayNow(0);
   const mineAll = {}; for (const [d, list] of Object.entries(all)) { const e = (list || []).find((x) => x.id === id); if (e) mineAll[d] = e; }
-  if (String(b.do) === 'me') return out({ ok: true, today, picks: mineAll });
+  if (String(b.do) === 'me') { const mol = await readMol(), molMine = {}; for (const [d, list] of Object.entries(mol)) { const e = (list || []).find((x) => x.id === id); if (e) molMine[d] = e; }
+    return out({ ok: true, today, picks: mineAll, mol: molMine }); }
+  // ⬆⬇ More or Less: { do: 'mol', day, name, picks: { manId: 'm'|'l' } } against the robot's lines for that day (daily.json props)
+  if (String(b.do) === 'mol') {
+    const Dj = await getJson('fantasy/daily.json'); if (!Dj || !Dj.props) return out({ ok: false, error: 'Couldn\'t read today\'s lines. Try again in a minute.' });
+    const day = String(b.day || ''), lines = Dj.props[day];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day <= today) return out({ ok: false, error: 'That day has started, so its calls are locked.' });
+    if (!lines) return out({ ok: false, error: 'No lines are set for that day yet.' });
+    const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 32); if (name.length < 2) return out({ ok: false, error: 'Give your team a name.' });
+    const picks = {}; for (const [mid] of lines) { const c = b.picks && b.picks[mid]; if (c === 'm' || c === 'l') picks[mid] = c; }
+    if (Object.keys(picks).length !== lines.length) return out({ ok: false, error: 'Call MORE or LESS on all ' + lines.length + ' lines.' });
+    const mol = await readMol(), keep = etDayNow(-14); for (const d of Object.keys(mol)) if (d < keep) delete mol[d];
+    const list = (mol[day] || []).filter((x) => x.id !== id); list.push({ id, name, picks, at: Date.now() }); mol[day] = list;
+    await kv.put('fantasy:mol', JSON.stringify(mol));
+    return out({ ok: true, day, entry: list[list.length - 1] });
+  }
   if (String(b.do) !== 'save') return out({ ok: false, error: 'Unknown action.' }, 400);
   const [Dj, R] = await Promise.all([getJson('fantasy/daily.json'), getJson('fantasy/rules.json')]);
   if (!Dj || !R || !R.daily) return out({ ok: false, error: 'Couldn\'t read the Daily Dugout board. Try again in a minute.' });

@@ -116,6 +116,20 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
 .dd-sspr{position:absolute;right:-2px;bottom:20px;width:34px;height:36px;object-fit:contain;image-rendering:pixelated;opacity:.3;pointer-events:none}.dd-deck,.dd-acts,.dd-lineup{user-select:none;-webkit-user-select:none}
 .dd-tspr{position:absolute;right:4px;bottom:4px;width:40px;height:44px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .dd-tile em{bottom:auto;top:24px}
+.dd-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.dd-mol{position:relative;background:linear-gradient(155deg,var(--tb) 60%,var(--ta));color:var(--tf);border:3px solid var(--chalk);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.dd-mnm{font:400 17px/1.05 Bungee,'Alfa Slab One',sans-serif;text-transform:uppercase;padding-right:54px;margin-top:4px;word-break:break-word}
+.dd-mcl{font-size:12px;opacity:.85;padding-right:54px}
+.dd-mline{display:flex;align-items:baseline;gap:5px;margin:6px 0 4px;flex-wrap:wrap}
+.dd-mline b{font:400 30px Bungee,'Alfa Slab One',sans-serif;color:#ffe066;text-shadow:0 2px 0 #0008}
+.dd-mline small{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:1px;opacity:.85}
+.dd-mgot{margin-left:auto;background:#0006;border-radius:6px;padding:1px 6px;font:700 13px 'Barlow Condensed',sans-serif}
+.dd-mgot.m{background:#1c5a34}.dd-mgot.l{background:#5a1020}
+.dd-mbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dd-mbtn button{border:2px solid #fff6;background:#0005;color:#fff;border-radius:10px;padding:9px 0;font:700 16px 'Barlow Condensed',sans-serif;cursor:pointer;min-height:44px}
+.dd-mbtn button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.dd-mbtn button.win{box-shadow:0 0 0 3px #7ee2a0}.dd-mbtn button.lose{box-shadow:0 0 0 3px #ff8a8a;opacity:.8}
+.dd-mbtn button:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -149,7 +163,7 @@ const et = new Date(D.updated).toLocaleString("en-US", { timeZone: "America/New_
 $("#sub").textContent = `Today is ${nice(D.today)} (Eastern) · updated ${et} ET · scoring is being tuned`;
 $("#pills").innerHTML = `<span class="dd-pill">⚾ Pick <b>${DR.picks}</b>: ${DR.picks - DR.pitchers} bats + ${DR.pitchers} arm</span><span class="dd-pill">⭐ Captain scores <b>${DR.captain}×</b></span><span class="dd-pill">🏟 At most <b>${DR.perClub}</b> from one club</span><span class="dd-pill">🔒 Locks at <b>midnight</b> Eastern</span>`;
 
-const TABS = [["pick", "📝 Pick"], ["today", "🔴 Today"], ["h2h", "⚔ Series matchups"], ["lead", "🏆 Leaders"], ["men", "👥 Men"]];
+const TABS = [["pick", "📝 Pick"], ["mol", "⬆⬇ More or Less"], ["today", "🔴 Today"], ["h2h", "⚔ Series matchups"], ["lead", "🏆 Leaders"], ["men", "👥 Men"]];
 let tab = localStorage.getItem("sbc-dd-tab") || "pick";
 const tabs = () => { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); };
 $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem("sbc-dd-tab", tab); tabs(); draw(); };
@@ -160,7 +174,7 @@ let PICKS = {}, day = D.pickDays[0] || "", SEL = [], CAP = 0, TEAM = localStorag
 const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
 const post = (body) => fetch(API + "/fantasy/daily", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
 const loadDay = () => { const e = PICKS[day]; SEL = e ? e.men.slice() : []; CAP = e ? e.cap : 0; if (e) TEAM = e.name; };
-async function loadMine() { if (!ME) return; const o = await post({ do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { PICKS = o.picks || {}; loadDay(); } draw(); }
+async function loadMine() { if (!ME) return; const o = await post({ do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { PICKS = o.picks || {}; MOLMINE = o.mol || {}; loadDay(); } draw(); }
 
 function signIn(v) {
   v.innerHTML = `<div class="dd-card" style="max-width:520px;padding:16px 18px"><h3 style="margin-top:4px">Sign in to pick your lineup</h3><p class="dd-cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a> (same sign-in as the season game and the Bet Board).</p>
@@ -179,6 +193,38 @@ const pose = (m) => m.role === "P" ? (m.id % 2 ? "windup" : "set") : POSES[m.id 
 const tc = (city) => TEAMC[city] || [String(city || "?").slice(0, 3).toUpperCase(), "#13203f", "#f4ecd8", "#f2b807"];
 const cityOf = (t, d) => ((D.days[d] || {})[t] || [])[0];
 const paint = (city) => { const [, bg, fg, ac] = tc(city); return `--tb:${bg};--tf:${fg};--ta:${ac}`; };
+let MOLMINE = {}, MOLDAY = "", MOLSEL = {}, molMsg = "";
+// ⬆⬇ More or Less (Slip, Dec 21 "build build build"): call MORE or LESS on each of the day's lines.
+function molView(v) {
+  const days = Object.keys(D.props || {}).sort(), open = (d) => d > D.today;
+  if (!days.length) { v.innerHTML = `<div class="dd-card"><div class="dd-empty">No lines yet. They come with each Lockout League day's draw.</div></div>`; return; }
+  if (!MOLDAY || !days.includes(MOLDAY)) MOLDAY = days.find(open) || days[days.length - 1];
+  const d = MOLDAY, lines = D.props[d] || [], res = (D.molRes || {})[d] || {}, mineE = MOLMINE[d], isOpen = open(d);
+  if (!Object.keys(MOLSEL).length && mineE) MOLSEL = Object.assign({}, mineE.picks);
+  const card = ([id, line]) => { const m = byId[id] || { n: "#" + id, t: "", role: "H", id }, c = cityOf(m.t, d), got = (D.pts[id] || {})[d], r = res[id], my = MOLSEL[id];
+    return `<div class="dd-mol" style="${paint(c)}"><img class="dd-tspr" src="../../realstats/img/s/${pose(m)}.png" alt="" style="width:52px;height:56px;right:8px;top:8px;bottom:auto">
+      <div class="dd-mtop"><span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <b style="font:700 13px 'Barlow Condensed',sans-serif">${tc(c)[0]}</b></div>
+      <div class="dd-mnm">${esc(m.n)}</div><div class="dd-mcl">${esc(clubName(m.t))}</div>
+      <div class="dd-mline"><small>LINE</small><b>${fmt(line)}</b><small>pts</small>${got != null ? `<span class="dd-mgot ${r || ""}">has ${fmt(got)}</span>` : ""}</div>
+      <div class="dd-mbtn"><button data-mol="${id}" data-c="m" class="${my === "m" ? "on" : ""}${r === "m" && my === "m" ? " win" : r === "l" && my === "m" ? " lose" : ""}" ${isOpen ? "" : "disabled"}>⬆ MORE</button><button data-mol="${id}" data-c="l" class="${my === "l" ? "on" : ""}${r === "l" && my === "l" ? " win" : r === "m" && my === "l" ? " lose" : ""}" ${isOpen ? "" : "disabled"}>⬇ LESS</button></div></div>`; };
+  const board = ((D.molSaved || {})[d] || []).slice().sort((x, y) => (y.hit || 0) - (x.hit || 0));
+  v.innerHTML = `<p class="dd-note" style="margin-top:0">Six Lockout League men, six lines. Each line is the middle of that man's Lockout days so far, plus a half point. Call <b>MORE</b> or <b>LESS</b> on each. Calls lock at midnight Eastern when the day starts. A man with no Lockout game that day doesn't count.</p>
+    <div class="bar"><select id="mdy">${days.map((x) => `<option value="${x}"${x === d ? " selected" : ""}>${nice(x)}${open(x) ? " · open" : x === D.today ? " · live" : " · final"}${MOLMINE[x] ? " ✅" : ""}</option>`).join("")}</select>
+      ${isOpen && ME ? `<input id="mtn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:120px"><button id="msv" class="dd-pill">${mineE ? "Save changes" : "Lock in my calls"}</button>` : ""}</div>
+    ${molMsg ? `<div style="color:${/^✅/.test(molMsg) ? "#7ee2a0" : "#ff8a8a"};margin:0 2px 8px">${esc(molMsg)}</div>` : ""}
+    ${isOpen && !ME ? `<div class="dd-card" style="margin-bottom:10px"><div class="dd-empty">Sign in on 📝 Pick to make your calls.</div></div>` : ""}
+    <div class="dd-mgrid">${lines.map(card).join("")}</div>
+    <h3>${isOpen ? "Calls in so far" : "Scoreboard"}</h3>
+    <div class="dd-card"><table><tbody>${board.map((e, i) => `<tr${e.id === myId() ? ' class="on"' : ""}><td>${i + 1}</td><td class="dd-nm">${esc(e.name)}</td><td class="n">${isOpen ? "locked in" : `${e.hit || 0} of ${e.done || 0} right`}</td></tr>`).join("") || `<tr><td class="dd-empty">Nobody yet.</td></tr>`}</tbody></table></div>
+    <h3>More or Less leaders</h3>
+    <div class="dd-card"><table><thead><tr><th>#</th><th>Manager</th><th class="n">Right</th><th class="n">Calls</th><th class="n">Perfect days</th></tr></thead><tbody>${(D.molLeaders || []).map((x, i) => `<tr><td>${i + 1}</td><td class="dd-nm">${esc(x.name)}</td><td class="n">${x.hit}</td><td class="n">${x.calls}</td><td class="n">${x.perfect}</td></tr>`).join("") || `<tr><td colspan="5" class="dd-empty">No finished days yet.</td></tr>`}</tbody></table></div>`;
+  $("#mdy").onchange = (e) => { MOLDAY = e.target.value; MOLSEL = {}; molMsg = ""; draw(); };
+  v.querySelectorAll("[data-mol]").forEach((el) => (el.onclick = () => { MOLSEL[el.dataset.mol] = el.dataset.c; molMsg = ""; draw(); }));
+  if ($("#mtn")) $("#mtn").oninput = (e) => { TEAM = e.target.value; };
+  if ($("#msv")) $("#msv").onclick = async () => { TEAM = $("#mtn").value.trim(); localStorage.setItem("sbc-dd-name", TEAM);
+    const o = await post({ do: "mol", email: ME.e, k: ME.k, day: d, name: TEAM, picks: MOLSEL });
+    if (!o.ok) molMsg = o.error || "That didn't save."; else { MOLMINE[d] = o.entry; molMsg = "✅ Locked in for " + nice(d) + ". You can change your calls until midnight Eastern."; } draw(); };
+}
 let MODE = localStorage.getItem("sbc-dd-mode") || "cards", GAME = "", ROLE = "", SKIP = new Set();
 function pickView(v) {
   if (!D.pickDays.length) { v.innerHTML = `<div class="dd-card"><div class="dd-empty">No Lockout League days are set past today yet. The next series is drawn at noon Eastern the day before it starts.</div></div>`; return; }
@@ -291,6 +337,7 @@ function draw() { draw0(); smoothAll($("#view")); }
 function draw0() {
   const v = $("#view");
   if (tab === "pick") return pickView(v);
+  if (tab === "mol") return molView(v);
   if (tab === "today") {
     const list = ((D.entries || {})[D.today] || []).slice().sort((x, y) => (y.id === myId()) - (x.id === myId()));
     v.innerHTML = `<p class="dd-note" style="margin-top:0">${nice(D.today)}: points so far from today's Lockout League games. Updates about every half hour.</p>` +

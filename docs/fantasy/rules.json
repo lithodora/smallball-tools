@@ -107,6 +107,11 @@
     "pitchers": 1,
     "captain": 2,
     "perClub": 2,
-    "keepDays": 14
+    "keepDays": 14,
+    "mol": {
+      "note": "⬆⬇ More or Less: lines per day and how many Lockout days a man needs before he gets a line.",
+      "lines": 6,
+      "minDays": 3
+    }
   }
 }
