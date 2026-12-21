@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🪜 **SBSN viewer levels** (Slip, Dec 21: "bursting at seams as we get close to levels/ 3 viewers, 5 viewers, 10 viewers, 20, etc."; Club Kit 1.309.2): the SBSN panel on twitch.tv shows the next viewer level (3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100…) with 🔥 1 more! at one away. On Air's top bar does the same and bursts (flashing, shaking) at 1 to go, with a LEVEL UP when we cross one.
 - 🎯 **SBSN peak goal in the Twitch panel** (Slip, Dec 21: "Peak viewership is a good goal… Gotta build hype"; Club Kit 1.309.1): the SBSN panel on twitch.tv shows Twitch viewers against the peak goal (25) in its header on every tab. On Air (Slip's broadcast) shows the same goal in its top bar and ticker.
 - 🌱 **Farm Hill plan for Season 2** (approved by Slip, built after Dec 25): Hill rules come to the Farm with softer settings, Farm items 40% off (Farm use only), and Farm games pay 25% more up to a daily cap. Plan: `hold-the-hill/FARM-SEASON-2.md`.
 - ⭐ **Master Team List: ★ 💤 🙈 on the left** (Club Kit 1.309.0, Slip, Dec 21: "move the ZZZ buttons and hide buttons AWAY from training and play" + "Add a star option"): the favorite, retire and hide buttons now sit at the far left of each club row, away from ▶ Play and 🏋️ Train. New ★ toggles a favorite (your club tabs and My SmallBall's ★ Favorites).

@@ -178,7 +178,7 @@
       font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #toast.on { opacity: 1; }
     #toast.bad { background: #5a1a22; }
-    .tw-pk { color: #fde68a; } .tw-pk.hot { color: #fb923c; } .tw-pk.ok { color: #86efac; }
+    .tw-pk { color: #fde68a; } .tw-pk.hot { color: #fb923c; } .tw-pk.ok { color: #fff; background: #c2410c; border-radius: 6px; padding: 0 4px; }
     .tw-gl { margin-top: 6px; }
     .tw-gr { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
     .tw-gb { height: 6px; border-radius: 999px; background: #22365c; overflow: hidden; margin-top: 3px; }
@@ -260,10 +260,13 @@
     const p = Math.max(0, Math.min(100, Math.round((100 * (num(have) || 0)) / goal)));
     return `<div class="tw-gl"><div class="tw-gr"><span>${esc(label)}</span><b>${have == null ? "–" : num(have)} / ${num(goal)}${num(have) >= goal ? " ✓" : ""}</b></div><div class="tw-gb"><i style="width:${p}%"></i></div></div>`;
   }
+  // 🪜 the next viewer level (3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100…), same ladder as On Air: hot at 2 to go, 🔥 at 1
+  const PK_LV = [3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
   function peakChip() {
-    const j = VW.j, N = (j && j.now) || {}, g = j && j.goals ? num(j.goals.twPeak) : 0;
-    if (!N.live || !g) return "";
-    const n = num(N.tw); return ` · <span class="tw-pk${n >= g ? " ok" : n >= Math.ceil(g * 0.7) ? " hot" : ""}" title="SBSN peak-viewer goal">🎯 <b>${n}</b>/${g}</span>`;
+    const j = VW.j, N = (j && j.now) || {};
+    if (!N.live) return "";
+    const n = num(N.tw), next = PK_LV.find((L) => L > n) || Math.ceil((n + 1) / 1000) * 1000, left = next - n;
+    return ` · <span class="tw-pk${left <= 1 ? " ok" : left <= 2 ? " hot" : ""}" title="SBSN's next viewer level">${left <= 1 ? "🔥 1 more!" : "🎯"} <b>${n}</b>/${next}</span>`;
   }
   function hypeHtml() {
     viewsLoad();
