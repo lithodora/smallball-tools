@@ -112,11 +112,12 @@
   // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
   // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
   // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
-  // Slip (Dec 21: "More men in the 10-12 stall. There's nice space there"): 1–6 in the top-left corner, 7–12 in two rows of
-  // three by the REST sign, 13+ down the left edge and under the second area.
-  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277],
-    [112, 296], [148, 296], [184, 296], [80, 346], [114, 346], [148, 346],
-    [23, 319], [23, 360], [23, 401], [86, 404], [122, 404]];
+  // Slip (Dec 21, 5:28 AM MT: "1-4 left of track 5-12 right side" + "stack 3 men 3 men then 2"): 1–4 in the top-left corner
+  // OUTSIDE DT's running path, 5–12 inside the track by the THROW board in rows of 3, 3, 2; nobody stands on the track, so a
+  // field skin's track can run through. 13–17 are overflow spots.
+  const DT_RO = [[20, 192], [54, 186], [20, 238], [20, 284],
+    [104, 258], [146, 258], [188, 258], [104, 302], [146, 302], [188, 302], [104, 346], [146, 346],
+    [230, 258], [122, 214], [160, 214], [188, 346], [20, 330]];
   function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
     if (i < 0) i = (t.men || []).indexOf(m); return i; }
   function dtRestNums(t) {

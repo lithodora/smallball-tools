@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.304.2
+// @version      1.305.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.304.2";   // filled in by the build
+  const KIT_VERSION = "1.305.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.305.0", d: "Dec 21", items: ["🔢 <b>New Deluxe Trainer rest spots:</b> men #1–4 rest in the top-left corner outside the running track, and #5–12 rest inside the track by the THROW board in rows of 3, 3 and 2. Nobody stands on the track any more. Same man, same spot, every time."] },
     { v: "1.304.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.304.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.304.0", d: "Dec 21", items: ["📊 <b>Averages on the Deluxe Trainer boards:</b> the THROW board’s second line now shows the man’s average throw instead of “on line / ft off”, and the POWER and PITCH boards trade their “best” line with his average every few seconds (average of his last 10). Skill and Contact boards already show a running on-target %."] },
@@ -26253,11 +26254,12 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
   // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
   // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
-  // Slip (Dec 21: "More men in the 10-12 stall. There's nice space there"): 1–6 in the top-left corner, 7–12 in two rows of
-  // three by the REST sign, 13+ down the left edge and under the second area.
-  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277],
-    [112, 296], [148, 296], [184, 296], [80, 346], [114, 346], [148, 346],
-    [23, 319], [23, 360], [23, 401], [86, 404], [122, 404]];
+  // Slip (Dec 21, 5:28 AM MT: "1-4 left of track 5-12 right side" + "stack 3 men 3 men then 2"): 1–4 in the top-left corner
+  // OUTSIDE DT's running path, 5–12 inside the track by the THROW board in rows of 3, 3, 2; nobody stands on the track, so a
+  // field skin's track can run through. 13–17 are overflow spots.
+  const DT_RO = [[20, 192], [54, 186], [20, 238], [20, 284],
+    [104, 258], [146, 258], [188, 258], [104, 302], [146, 302], [188, 302], [104, 346], [146, 346],
+    [230, 258], [122, 214], [160, 214], [188, 346], [20, 330]];
   function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
     if (i < 0) i = (t.men || []).indexOf(m); return i; }
   function dtRestNums(t) {

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.305.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.305.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.305.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.305.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.305.0: 🔢 new rest spots)
+- 🔢 **New Deluxe Trainer rest spots** (Club Kit 1.305.0, Slip's call): #1–4 rest in the top-left corner outside the running track, #5–12 inside the track by the THROW board in rows of 3, 3 and 2. Nobody stands on the track.
 
 ## December 21, 2026 (Club Kit 1.304.2: 🎰 Dinger winnings to Hill wallets, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): with 🧑‍🏫 BP Coach on, ⛔ Not training names the skills (⚾ Pitching, 🧤 Catching…) instead of "P and C reps" (Club Kit 1.304.2).
