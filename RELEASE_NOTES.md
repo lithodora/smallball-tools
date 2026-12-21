@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.301.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.301.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.301.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.301.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.302.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.302.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.302.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.302.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -23,6 +23,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏁 **SmallBall Fantasy test league is now season-long**: standings go by total points for the season only, with no matchups (Pro League games are spread out). Also fixed the 📝 My team tab losing your saved team after switching tabs.
 - 📝 **SmallBall Fantasy: pick your team** (test board, Slip's "Build next phase", Dec 21): sign in with your SmallBall alerts email, fill the 9 slots, save. Saved teams show on 🏁 Standings; a man you add scores from the next Eastern day. Needs the bot paste (new /fantasy route).
 - 🧪 **SmallBall Fantasy: level slots + test league** (test board, Slip's asks Dec 21): rosters are now one man per Pro League level (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex, 3 of them pitchers. Eight pretend test teams with different drafting styles play daily head-to-head matchups from Dec 22, so the game can be watched for a week before Season 487.
+
+## December 21, 2026 (Club Kit 1.302.0: 👋 welcome in the trainer grass)
+- 👋 **Welcome in the Deluxe Trainer grass** (Club Kit 1.302.0, Slip's call): when the trainer opens a club, "Welcome back, <your first name>" fades into the outfield grass, then the club name with "Now training", then it clears. About 7 seconds, nothing stays, drawn under the men. Switch: 👋 Welcome in the grass (⚙️ More on phones).
 
 ## December 21, 2026 (Club Kit 1.301.0: 📏 throw lane distances)
 - 📏 **Throw lane distances** (Club Kit 1.301.0, Slip's call): faint marks painted on the Deluxe Trainer's throwing lane, a tick every 25 ft and a number every 50 ft, counted from the thrower like the THROW board. They blend with the grass and sit under the men. Switch: 📏 Throw lane distances (⚙️ More on phones).
