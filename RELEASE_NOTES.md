@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Standard Trainer phone test (Lab only): resting men use SmallBall's usual rest area again, spread apart with no numbers (extra men use the 3 bench circles when free); ⚾ BP mode (🧑‍🏫 BP Coach + ⏭ Auto on deck) to try out (Club Kit 1.303.2).
 - 🎞 **Morning Round-Up: Rewatch** (Slip, Dec 21; Tournament Central 4.31): a new box with yesterday's 3 most dramatic games and 2 of the season's Classics (a new pair each day), each with ▶ Rewatch (SmallBall's replay) and 📊 Box score. It comes with the 📊 leaders section.
 
 ## December 21, 2026 (Club Kit 1.303.1: 🎞 Real Stats Classics, Collector Cards, Standard Trainer test work)

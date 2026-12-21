@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.303.1
+// @version      1.303.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.303.1";   // filled in by the build
+  const KIT_VERSION = "1.303.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.303.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.303.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.303.0", d: "Dec 21", items: ["🔥 <b>Throw heat map in the Deluxe Trainer:</b> the throwing lane glows softly where the man’s last 10 throws landed (hotter where they stack, newest brightest), and his average shows on a tab under the THROW board. Each man keeps his own. Off switch with the other DT switches."] },
     { v: "1.302.0", d: "Dec 21", items: ["👋 <b>Welcome in the Deluxe Trainer grass:</b> when the trainer opens a club, “Welcome back, &lt;your first name&gt;” fades into the outfield grass, then your club’s name with “Now training”, then the grass clears (about 7 seconds, nothing stays, nobody covered). Off switch with the other DT switches."] },
@@ -7102,7 +7103,7 @@ const SBX_MOBILE = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stbp", "⚾ BP mode in the Standard Trainer (test): 🧑‍🏫 BP Coach (the pitcher and catcher throw batting practice but send no reps and spend no TP) and ⏭ Auto on deck (when the on-deck circle opens, the next man in roster order with TP walks over from the bench or rest area). Both in the row under the field", 1], ["strestw", "🛋 Spread-out rest in the Standard Trainer: SmallBall's usual rest area by 1B with the men spread apart (no numbers); extra men use the 3 bench circles past 3B when they're free. Wins over the numbered-spot switches", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -24468,6 +24469,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfdrill button i { font-style: normal; font-size: 18px; line-height: 1; }
       #sbx-stfdrill button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-stfdrill button[aria-pressed="true"] { background: #b3261e; border-color: #b3261e; color: #fff; }
+      #sbx-stfdrill:has(> :nth-child(7)) button:not(.sbx-stf-fin) span { font-size: 10px; letter-spacing: -.02em; }
+      #sbx-stfdrill:has(> :nth-child(7)) button.sbx-stf-fin { flex: 1.2 1 0; }
       #sbx-stfdrill button.sbx-stf-fin { flex: 1.6 1 0; background: #16a34a; border-color: #16a34a; color: #fff; font-size: 13px; }
       #sbx-stfblk { all: initial; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px 7px; background: #0b1220; overflow-x: auto; scrollbar-width: none; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; color: #fed7aa; }
       #sbx-stfblk b { all: unset; flex: none; font: 900 10px/1 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fb923c; }
@@ -24519,8 +24522,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function mountStf() {
     const H = document.documentElement;
     // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
-    const ro = MOBILE && LAB && labOn("strest") && isTrainer();
-    const rv = labOn("strests") ? "S" : labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
+    const ro = MOBILE && LAB && (labOn("strest") || labOn("strestw")) && isTrainer();
+    const bpl = MOBILE && LAB && labOn("stbp") && isTrainer(); if (bpl && H.dataset.sbxBpLab !== "1") H.dataset.sbxBpLab = "1"; else if (!bpl && H.dataset.sbxBpLab) delete H.dataset.sbxBpLab;
+    const rv = labOn("strestw") ? "W" : labOn("strests") ? "S" : labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
     if (ro && H.dataset.sbxStrest !== rv) H.dataset.sbxStrest = rv; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
@@ -24556,7 +24560,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // screen. Probably right below trainer" · "Speed too" · "Maybe with a finish button there like DT. Cleats around horn and
   // speed icons. Eventually BP mode. And then finish"): a slim icon row right under the field. Each icon presses the kit's own
   // button (still in ⋯ More) and lights up with it, so they work exactly as before. ✅ Finish sits at the right end.
-  const STF_P = [["sbx-glovearm", "Cleats off"], ["sbx-drill", "Horn"], ["sbx-drillreps", ""], ["sbx-bpcoach", "BP coach"], ["sbx-bpdeck", "On deck"], ["sbx-speed", ""]];
+  const STF_P = [["sbx-glovearm", "Cleats"], ["sbx-drill", "Horn"], ["sbx-drillreps", ""], ["sbx-bpcoach", "BP"], ["sbx-bpdeck", "On deck"], ["sbx-speed", ""]];
   function stfDrill(want) {
     let dr = document.getElementById("sbx-stfdrill");
     if (!want) { dr?.remove(); return; }
@@ -26518,7 +26522,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill", "sbx-drillreps"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-bpcoach", "sbx-bpdeck", "sbx-drill", "sbx-drillreps"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
   // ⚙️ Trainer Options (Slip, Dec 2): set-and-forget switches as toggle rows with a one-line note, in two groups.
   const KIT_SUB = { "sbx-keepp": "A no-TP pitcher keeps throwing batting practice", "sbx-keepall": "Nobody walks off when TP runs out", "sbx-bumprest": "The man you swap out goes to rest", "sbx-bgtrain": "Keeps training when you switch tabs", "sbx-nochase": "Batted balls go back to the pitcher" };
   function kitBar() {
@@ -26648,12 +26652,13 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       if (!el.isConnected) TAGS.box.appendChild(el);
       // 🔢 numbered rest spots: a resting man's tag is small and reads his spot number + last name ("3 Marsh"), so the rest area stays readable
       const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < stRo().length ? String(m.name || "").trim().split(/\s+/).pop() : "";
+      const rw = !ln && m.spot === "REST" && stRoW();   // 🛋 spread out: resting tags hide too (shown when picked), no numbers
       const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + (ln ? ro + 1 + " " + ln : short(m.name)); if (el.textContent !== txt) el.textContent = txt;
-      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln ? " ro" : "") + (D.field.focus === m ? " fo" : "");
+      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln || rw ? " ro" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
       // Slip's phone (Dec 21): resting men's tags piled on top of each other; the spot numbers on the grass already say who's
       // who (roster order), so a resting man's tag only shows while he's the picked man.
-      const hideRo = !!ln && D.field.focus !== m; if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
+      const hideRo = (!!ln || rw) && D.field.focus !== m; if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
@@ -26920,6 +26925,21 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const ST_RO_L = [[-100, 100], [-130, 100], [-160, 100], [-100, 132], [-130, 132], [-160, 132], [-100, 164], [-130, 164], [-160, 164], [-100, 196], [-130, 196], [-160, 196]];
   const ST_RO_S = ST_RO_L.slice(0, 6).concat(ST_RO_R.slice(0, 6));   // ↔ split: roster #1–6 on the left (3B side), #7–12 on the right
   const stRo = () => { const v = document.documentElement.dataset.sbxStrest; return v === "S" ? ST_RO_S : v === "L" ? ST_RO_L : ST_RO_R; };
+  // 🛋 Spread out (Slip, Dec 21 5 AM MT: "Return to regular resting area setup but spread out. Use the three bench circles on left
+  // side if needed. No numbers"): SmallBall's own rest area by 1B, but spots ~30 ft apart instead of SmallBall's 19, first free spot
+  // first (not roster order), no numbers. Overflow goes to the three bench circles past 3B while no bench man sits there.
+  // html data-sbx-strest="W" (the kit's switch).
+  const ST_RW = [[115, 60], [145, 60], [175, 60], [130, 90], [160, 90], [190, 90], [135, 120], [162, 120], [190, 120], [168, 148]];
+  const ST_RW_BENCH = [[-110, 70], [-136, 80], [-162, 70]];   // SmallBall's bench seats 0–2 (ta(0..2)); measured on the stand-in trainer
+  const stRoW = () => document.documentElement.dataset.sbxStrest === "W";
+  function stRwSpot(P, m) {
+    const F = P.field, men = (F && F.men) || [], near = (a, x, y) => a && Math.hypot(a.x - x, a.y - y) < 6;
+    const taken = (x, y) => men.some((o) => o !== m && !o.gone && ((o.spot === "REST" && near(o.restAt, x, y)) || (o.spot === "BENCH" && near(o, x, y)) || (o.spot === "BENCH" && Math.hypot(o.x - x, o.y - y) < 14)));
+    const all = ST_RW.concat(ST_RW_BENCH);
+    if (m.spot === "REST" && m.restAt) for (const [x, y] of all) if (near(m.restAt, x, y) && !taken(x, y)) return { x, y };   // keeps his spot
+    for (const [x, y] of all) if (!taken(x, y)) return { x, y };
+    return null;
+  }
   const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L" || v === "S"; };
   function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
   function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < stRo().length ? { x: stRo()[i][0], y: stRo()[i][1] } : null; }
@@ -26927,8 +26947,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const F = P.field;
     if (F && !F.__sbxRo && typeof F.restSlot === "function" && typeof F.toRestArea === "function") { F.__sbxRo = true;
       const rs = F.restSlot, tr = F.toRestArea;
-      F.restSlot = function (m, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) return s; } } catch (_) {} return rs.call(this, m, ...a); };
-      F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
+      F.restSlot = function (m, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) return s; } else if (stRoW()) { const s = stRwSpot(P, m); if (s) return s; } } catch (_) {} return rs.call(this, m, ...a); };
+      F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } else if (stRoW() && !e) { const s = stRwSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
     if (!P.__sbxRoNums && typeof P.drawPlaces0 === "function") { P.__sbxRoNums = true; const dp = P.drawPlaces0;
       P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
         if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(stRo().length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
@@ -26936,10 +26956,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
           for (let i = 0; i < n; i++) { const q = v.ground(stRo()[i][0], stRo()[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
           g.restore(); } } catch (_) {} return out; }; }
   }
-  setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const on = stRoOn() && D.active;
+  setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const W = stRoW() && D.active, on = (stRoOn() || W) && D.active;
     for (const m of D.field.men || []) { if (!m || m.gone || m === D.field.held) continue;
       if (!on || m.spot !== "REST") { if (m.restNext === Infinity) m.restNext = D.field.clock || 0; continue; }   // switched off: SmallBall's own mingling again
-      const s = stRoSpot(D, m); if (!s) continue;
+      const s = W ? stRwSpot(D, m) : stRoSpot(D, m); if (!s) continue;
       // a man already resting somewhere else in the rest area walks to his own numbered spot
       if (!m.restAt || Math.hypot(m.restAt.x - s.x, m.restAt.y - s.y) > 3) { D.field.toRestArea(m, s, m.why || "resting"); continue; }
       // and stands still on it (SmallBall's resting men drift toward each other: restAlive waits for restNext)
@@ -27168,11 +27188,12 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!P || P.__sbxKeepP || (typeof P.shouldRest !== "function" && typeof P.checkSpent !== "function")) return;
     P.__sbxKeepP = true;
     // v0.8.14: checkSpent(m) sends a spent man to the rest area; skipping it keeps him playing (SmallBall's own playOn)
-    if (typeof P.checkSpent === "function") { const spent = P.checkSpent; P.checkSpent = function (m, ...more) { if (m && !m.gone && ((m.spot === "P" && kpOn()) || kaKeeps(m))) { if (this.fresh && !this.fresh(m)) m.playOn = true; return; } return spent.call(this, m, ...more); }; }
+    if (typeof P.checkSpent === "function") { const spent = P.checkSpent; P.checkSpent = function (m, ...more) { if (m && !m.gone && ((m.spot === "P" && kpOn()) || kaKeeps(m) || bpcKeeps(m))) { if (this.fresh && !this.fresh(m)) m.playOn = true; return; } return spent.call(this, m, ...more); }; }
     const should = P.shouldRest; if (typeof should !== "function") return;
     P.shouldRest = function (m, ...more) {
       if (m && m.spot === "P" && !m.sat && kpOn()) return false;
       if (kaKeeps(m)) return false;
+      if (bpcKeeps(m)) return false;
       return should.call(this, m, ...more);
     };
   }
@@ -27225,7 +27246,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   function gaHook(D) {
     const L = D && D.link; if (!L || GA.link === L || typeof L.queue !== "function") return;
     const qn = queueNext(L); GA.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return qn(this).call(this, pid, skill, n, ...more); };
+    L.queue = function (pid, skill, n, ...more) { try { if (bpcDrop(pid, skill)) { BPC.held += Number(n) || 0; return; } } catch (_) {} if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return qn(this).call(this, pid, skill, n, ...more); };
   }
   function gaButton() {
     const have = document.getElementById("sbx-glovearm");
@@ -27253,7 +27274,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const st = document.createElement("style"); st.id = "sbx-blk-css";
     st.textContent = "#sbx-blk{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;font:800 11.5px/1.25 system-ui,sans-serif;white-space:normal}" +
       "#sbx-blk.sbx-blk-flash{animation:sbxBlkFlash .5s ease-in-out 6 alternate}@keyframes sbxBlkFlash{from{box-shadow:0 0 0 rgba(251,146,60,0)}to{box-shadow:0 0 14px 4px rgba(251,146,60,.95)}}" +
-      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-batreps[aria-pressed=true],#sbx-drillreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
+      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-bpdeck[aria-pressed=true],#sbx-batreps[aria-pressed=true],#sbx-drillreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
       "#sbx-blk-note{position:fixed;z-index:2147483600;max-width:440px;padding:9px 13px;border-radius:12px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 13px/1.35 system-ui,sans-serif;pointer-events:none;transition:opacity .4s}" +
       "#sbx-blk-note[hidden]{display:none!important}";
     document.head.appendChild(st);
@@ -27413,6 +27434,83 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // clears sat). Then a free catch ball (on the ground, or held by an idle man outside the drill) goes to the first
   // drill man who can take it. Sandbox (real engine): sat-out infield + both balls on the ground → throwing in seconds.
   const manAt = (f, x) => f.men.find((m) => m.spot === x && !m.gone) || null;   // f.at() skips sat-out men
+  // ⚾ BP mode, from the private kit (Slip, Dec 21 5 AM MT: "give me BP mode to test in phone lab"): 🧑‍🏫 BP Coach + ⏭ Auto on
+  // deck, word for word, but only while the kit's 🧪 Lab switch sets <html data-sbx-bp-lab="1"> (phones, Lab on). Off everywhere else.
+  // 🧑‍🏫 BP Coach (Slip, Dec 19: "the pitcher and catcher don't send reps but throw and catch for batting practice.
+  // They won't lose TP to unwanted skills"; "plain on off switch", works like 👟 Cleats Off): while on, every rep the
+  // man at P or C earns (pitching, catching, throwing, running, anything) is held back. An unsent rep costs no TP and
+  // gives no gain, so the coaches keep their TP and the batter still trains as normal. Coaches also stay on their post
+  // when spent (like ⚾ Keep Player at Pitcher). Standard Trainer only (not in DT). Rest time ("rest") is never touched.
+  // localStorage sbx-bpcoach: "1" on (the old pc/p/c choices count as on).
+  const BPC = { key: "sbx-bpcoach", held: 0, skills: { pitch_skill: 1, catch_skill: 1, pass_power: 1, run_speed: 1, contact_odds: 1, swing_power: 1, swing_skill: 1 } };
+  const bpLab = () => document.documentElement.dataset.sbxBpLab === "1";   // public kit: 🧪 phone Lab only (the kit sets it)
+  const bpcOn = () => { if (!bpLab()) return false; try { const v = localStorage.getItem(BPC.key) || ""; return v !== "" && v !== "0"; } catch (_) { return false; } };
+  function bpcKeeps(m) { return !!(m && !m.gone && !m.sat && (m.spot === "P" || m.spot === "C") && bpcOn() && trainer()); }
+  function bpcDrop(pid, skill) {
+    if (!BPC.skills[skill] || !bpcOn()) return false;
+    const D = trainer(); if (!D || !D.field) return false;
+    return ["P", "C"].some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+  }
+  function bpcButton() {
+    let b = document.getElementById("sbx-bpcoach");
+    if (!document.getElementById("pr-fb") || !bpLab()) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-bpcoach"; b.type = "button"; b.textContent = "🧑‍🏫 BP Coach";
+      b.addEventListener("click", () => { try { localStorage.setItem(BPC.key, bpcOn() ? "0" : "1"); } catch (_) {} bpcButton(); });
+    }
+    if (b.textContent !== "🧑‍🏫 BP Coach") b.textContent = "🧑‍🏫 BP Coach";
+    kitPlace(b);
+    const v = String(bpcOn()), t = v === "true"
+      ? "🧑‍🏫 BP Coach is on: the pitcher and catcher just throw and catch batting practice. None of their reps are sent, so they spend no TP and gain nothing, and they stay put when spent (" + BPC.held + " reps held back so far). The batter trains as normal. Click to turn it off."
+      : "🧑‍🏫 BP Coach is off: the pitcher and catcher earn (and pay TP for) their own reps. Click to turn it on: they keep throwing and catching, but send no reps and spend no TP.";
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    if (b.title !== t) b.title = t;
+  }
+  setInterval(() => { try { bpcButton(); } catch (_) {} }, 500);
+  // ⏭ Auto on deck (Slip, Dec 20: "a ST++ batting practice mode that whenever the on deck circle opened up, a player
+  // with TP would be sent there"; "Automatic (private only)"; "we're sending them to stand on deck, not to train"):
+  // SmallBall moves the on-deck man into the box by itself (checkDeck) but never refills the circle. While on, when the
+  // circle is empty the kit sets the next man down there, the same as dragging him: roster order, taking turns (the one
+  // after the last man it sent), only from the bench or the rest area (fielders, P and C stay put), and only with 1+ TP.
+  // He trains only once SmallBall brings him up to bat. Pairs with 🧑‍🏫 BP Coach. Standard Trainer only.
+  // localStorage sbx-bpdeck "1" on.
+  const BPD = { key: "sbx-bpdeck", at: 0, last: "", n: 0 };
+  const bpdOn = () => { if (!bpLab()) return false; try { return localStorage.getItem(BPD.key) === "1"; } catch (_) { return false; } };
+  function bpdOrder(D) {
+    const f = D.field; let ro = [];
+    try { ro = ((D.link && D.link.team && D.link.team.roster) || []).map((r) => String(r && (r.player_id != null ? r.player_id : r.id != null ? r.id : r))); } catch (_) {}
+    const idx = (m) => { const i = ro.indexOf(String(m.pid)); return i < 0 ? 999 + f.men.indexOf(m) : i; };
+    return f.men.slice().sort((a, b) => idx(a) - idx(b));
+  }
+  function bpdNext(D) {
+    const f = D.field, all = bpdOrder(D), li = all.findIndex((m) => String(m.pid) === BPD.last);
+    const turn = li < 0 ? all : all.slice(li + 1).concat(all.slice(0, li + 1));
+    return turn.find((m) => !m.gone && m !== f.held && (m.spot === "BENCH" || m.spot === "REST") && !(m.doing && (m.doing.kind === "held" || m.doing.kind === "magnet")) && drlTp(D, m) >= 1) || null;
+  }
+  function bpdTick() {
+    if (!bpdOn() || !document.getElementById("pr-fb")) return;
+    const D = trainer(); if (!D || D.field.held || manAt(D.field, "DECK") || Date.now() - BPD.at < 1500) return;
+    const m = bpdNext(D); if (!m) return;
+    BPD.at = Date.now();
+    try { place(D, m, "DECK"); BPD.last = String(m.pid); BPD.n++; } catch (_) {}
+  }
+  setInterval(() => { try { bpdTick(); } catch (_) {} }, 700);
+  function bpdButton() {
+    let b = document.getElementById("sbx-bpdeck");
+    if (!document.getElementById("pr-fb") || !bpLab()) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-bpdeck"; b.type = "button"; b.textContent = "⏭ Auto on deck";
+      b.addEventListener("click", () => { try { localStorage.setItem(BPD.key, bpdOn() ? "0" : "1"); } catch (_) {} BPD.at = 0; bpdButton(); });
+    }
+    kitPlace(b);
+    const v = String(bpdOn()), t = v === "true"
+      ? "⏭ Auto on deck is on: whenever the on-deck circle opens, the next man in roster order with TP walks over from the bench or the rest area (" + BPD.n + " sent so far). He trains once SmallBall brings him up to bat. Click to turn it off."
+      : "⏭ Auto on deck is off. Click to turn it on: whenever the on-deck circle opens, the kit sends the next man in roster order with TP (bench or rest area only) to stand there. Pairs with 🧑‍🏫 BP Coach.";
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    if (b.title !== t) b.title = t;
+  }
+  setInterval(() => { try { bpdButton(); } catch (_) {} }, 500);
+  BLK.list.push(() => bpcOn() ? "⚾ P and C reps (🧑‍🏫 BP Coach" + (BPC.held ? ", " + BPC.held + (BPC.held === 1 ? " rep" : " reps") + " held back" : "") + ")" : "");
   function drlKick(D) {
     const f = D.field, S = drlSlots(drlGet()); DRL.why = "";
     if (S.length < 2) return;
