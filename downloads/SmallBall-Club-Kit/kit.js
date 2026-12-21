@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.290.2";   // filled in by the build
+  const KIT_VERSION = "1.291.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2411,7 +2411,7 @@
       #sbx-lc .sc-r { font-weight: 800; } #sbx-lc .sc-r.W { color: #22c55e; } #sbx-lc .sc-r.L { color: #ef4444; } #sbx-lc .sc-next { font-weight: 800; color: #facc15; } #sbx-lc .sc-up { opacity: .6; } #sbx-lc .sc-live { color: #f87171; font-weight: 800; } #sbx-lc .sc-chev { opacity: .5; }
       #sbx-lc tr.sc-x > td { padding: 0 !important; background: rgba(127,127,127,.05); }
       #sbx-lc .sc-card { padding: 12px 14px; border-left: 3px solid #facc15; } #sbx-lc .sc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; } #sbx-lc .sc-top b { font-size: 16px; } #sbx-lc .sc-top span { opacity: .75; font-size: 12.5px; } #sbx-lc .sc-top a { margin-left: auto; font-size: 12.5px; }
-      #sbx-lc .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } #sbx-lc .sc-sec { padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.1); margin-bottom: 8px; font-size: 13px; } #sbx-lc .sc-sec h5 { margin: 0 0 4px; font: 800 12px system-ui; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+      #sbx-lc .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } #sbx-lc .sc-sec { padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.1); margin-bottom: 8px; font-size: 13px; } #sbx-lc .sc-pkimg { display: block; width: 100%; height: 64px; object-fit: cover; border-radius: 8px; margin: 0 0 6px; background: rgba(0,0,0,.25); } #sbx-lc .sc-sec h5 { margin: 0 0 4px; font: 800 12px system-ui; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
       #sbx-lc .sc-l10 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 3px 14px; } #sbx-lc .sc-l10 > div { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-l10 small { opacity: .6; }
       #sbx-lc .sc-tr { display: flex; flex-wrap: wrap; gap: 6px 14px; } #sbx-lc .sc-tr small { opacity: .65; }
       #sbx-lc .sc-lu { width: 100%; border-collapse: collapse; font-size: 12.5px; } #sbx-lc .sc-lu th, #sbx-lc .sc-lu td { padding: 3px 6px; text-align: right; } #sbx-lc .sc-lu th:nth-child(2), #sbx-lc .sc-lu td:nth-child(2) { text-align: left; } #sbx-lc .sc-lu tr.p td { color: #fbbf24; }
@@ -3659,6 +3659,7 @@
       '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="pies"' + (dtPiesOn() ? " checked" : "") + '> <b>🥧 TP pies under men</b></label><span class="muted">A TP pie on the grass under each man on the field.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
@@ -3735,6 +3736,7 @@
       else if (k === "chime") { localStorage.setItem("sbx-dt-chime", c.value); if (c.value === "off") localStorage.setItem("sbx-dt-darkelf", "0"); }
       else if (k === "dec") localStorage.setItem("sbx-dt-live", c.checked ? "1" : "0");
       else if (k === "roomy") localStorage.setItem("sbx-dt-roomy", c.checked ? "1" : "0");
+      else if (k === "pies") localStorage.setItem("sbx-dt-pies", c.checked ? "1" : "0");
       else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
     } catch (_) {} paintSettings(); }));
     tpfWire();
@@ -3785,6 +3787,8 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.291.1", d: "Dec 20", k: "small", items: ["🏟️ <b>Park picture in the League center too:</b> the 🔭 PL Scout list on the Season page now shows a small picture of the park in each scouting card's 🏟️ Where box."] },
+    { v: "1.291.0", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies under the men in the Deluxe Trainer:</b> every man on the field has a little TP pie on the grass under his feet again: green, gold at 30% or less, an orange ring when he's out. It sits under him, so it never covers a player. Turn it off with 🥧 TP pies under men in the kit's men list or ⚙ → 🧝 Deluxe Trainer."] },
     { v: "1.290.2", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies are back in the Deluxe Trainer:</b> each man in the kit's men list now has a little TP pie beside his TP (green, gold when he's under 30%, an orange ring when he's out), like the pies on SmallBall's own roster cards. On phones that roster has been hidden since 1.263.2, so this brings the pies back under the field."] },
     { v: "1.290.1", d: "Dec 20", k: "small", items: ["🏟️ <b>See the ballpark in PL Scout:</b> the Ballpark box in a 🔎 Scout report (ProLeague fixtures on the Games page and Pro League HQ → Opponents) now shows a small picture of the park the game is played in, not just its name."] },
     { v: "1.290.0", d: "Dec 20", items: ["📰 <b>Pro League HQ: click a final score for the box score.</b> Every played game's score in the HQ (the Played list, the score chips on opponent cards and the Table, the game log and My season results) opens that game's box score."] },
@@ -5897,6 +5901,7 @@
     if (t.closest('[data-dtx="elf"]')) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dec"]')) { try { localStorage.setItem("sbx-dt-live", dtDecOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -6832,7 +6837,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -6845,6 +6850,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
         '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="The kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔄 Live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="pies" style="text-align:center;font-size:12px!important" title="A TP pie on the grass under each man\'s feet">🥧 TP pies under men: <b>' + (dtPiesOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
@@ -6924,6 +6930,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   const dtChime = () => { let c = "off"; try { c = localStorage.getItem("sbx-dt-chime") || "off"; } catch (_) {} return c === "off" && dtElfOn() ? "pick" : c; };
   const dtDecOn = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 decimals + live skill re-reads (on for everyone, Slip Dec 19)
   const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
+  const dtPiesOn = () => { try { return localStorage.getItem("sbx-dt-pies") !== "0"; } catch (_) { return true; } };
   const dtSpentOn = () => { try { return localStorage.getItem("sbx-dt-0rest") !== "0"; } catch (_) { return true; } };
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
   // Old DT TP-plan table saves (sbx-dt-plans, Dec 5): read once by the ClipBoard's migration, left in place.
@@ -17458,6 +17465,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), MP = scGet("p" + me, "/teams/" + me + "/profile", 600000);
     if (!P || P._fail) return '<div class="sc-load">' + (P && P._fail ? "Couldn't load this club right now." : "Scouting " + esc(honClub(row ? row.name : "")) + "…") + "</div>";
     const home = String(fx.home_team_id) === String(oid), park = home ? P.home_park : MP && MP.home_park;
+    // 🏟 the park's own picture in the Where box (Slip, Dec 20), same as PL Scout's Ballpark box
+    const pkId = +((home ? P.home_park_id : MP && MP.home_park_id) || 0) || +(Object.keys(PARKS).find((k) => PARKS[k] === park) || 0);
+    const pkPic = PARKS[pkId] ? '<img class="sc-pkimg" src="/parks/' + pkId + '/art.jpg" alt="' + esc(PARKS[pkId]) + '" title="' + esc(park || PARKS[pkId]) + '" loading="lazy">' : "";
     const sec = (t, b) => '<div class="sc-sec"><h5>' + t + "</h5>" + b + "</div>";
     const form = scForm(oid) || [];
     const G = (SCO.c["g" + oid] || {}).rows || [];
@@ -17484,7 +17494,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<div class="sc-card">' +
       '<div class="sc-top"><b>' + esc(honClub(P.name)) + "</b> " + scStars(+P.star10 || 0) + ' <span>' + (P.stars || "?") + " stars · " + esc(P.owner_nick || "") + (P.country_name ? " · " + esc(P.country_name) : "") + '</span><a href="#/team/' + esc(String(oid)) + '">Team page ›</a></div>' +
       '<div class="sc-grid">' +
-      sec("🏟️ Where", (home ? "At <b>their</b> park" : "At <b>your</b> park") + (park ? ": " + esc(park) : "") + (home ? "" : " (you're home)")) +
+      sec("🏟️ Where", pkPic + (home ? "At <b>their</b> park" : "At <b>your</b> park") + (park ? ": " + esc(park) : "") + (home ? "" : " (you're home)")) +
       sec("📊 " + esc(lg.name) + " League", row ? "#" + row.rank + " · " + row.wins + "–" + row.losses + " · runs " + (row.runs_for ?? 0) + "–" + (row.runs_against ?? 0) + (row.outlook === "up" ? " · ▲ going up" : row.outlook === "down" ? " · ▼ dropping" : "") : "–") +
       sec("📚 Last season", lastSeason) +
       sec("🤝 You vs them", h2hTxt) +
