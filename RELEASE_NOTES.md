@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.303.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.303.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.303.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.303.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,8 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🧪 Standard Trainer phone test (Lab only): resting men use SmallBall's usual rest area again, spread apart with no numbers (extra men use the 3 bench circles when free); ⚾ BP mode (🧑‍🏫 BP Coach + ⏭ Auto on deck) to try out (Club Kit 1.303.2).
+- 🧪 Standard Trainer phone test (Lab only): resting men use SmallBall's usual rest area again, spread apart with no numbers (extra men use the 3 bench circles when free); ⚾ BP mode (🧑‍🏫 BP Coach + ⏭ Auto on deck) to try out (Club Kit 1.304.1).
 - 🎞 **Morning Round-Up: Rewatch** (Slip, Dec 21; Tournament Central 4.31): a new box with yesterday's 3 most dramatic games and 2 of the season's Classics (a new pair each day), each with ▶ Rewatch (SmallBall's replay) and 📊 Box score. It comes with the 📊 leaders section.
+
+## December 21, 2026 (Club Kit 1.304.0: 📊 board averages)
+- 📊 **Averages on the Deluxe Trainer boards** (Club Kit 1.304.0, Slip's call): the THROW board shows the man's average throw where "on line / ft off" was, and the POWER and PITCH boards trade their "best" line with his average every few seconds (his last 10). The 1.303.0 tab under the THROW board is gone. Same switch as the heat map.
 
 ## December 21, 2026 (Club Kit 1.303.1: 🎞 Real Stats Classics, Collector Cards, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): the bottom bar is just 😴 Rest all (it turns into 🏃 Send all to field once everyone is resting) and ⋯ More; Field balls and A-Bat moved into More; ⛔ Not training lists only the skills that are off; ⚙️ Trainer Options opens as its own sheet instead of off the bottom of the screen (Club Kit 1.303.1).
