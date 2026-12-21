@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔢 **Numbered rest spots in the Deluxe Trainer** (Club Kit 1.297.0, Slip's call): with 🛋 Roomier rest on, man #1 on the roster always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. In 🧪 Lab test mode on phones, the Standard Trainer gets the same numbered rest spots plus a new Focus layout (four big buttons at the bottom, everything else under ⋯ More, ✅ Finish up top, your men in one swipe row).
 
 ## December 20, 2026 (Club Kit 1.296.0: 📱 new phone Deluxe Trainer)
 - 📱 **The Deluxe Trainer on phones gets a new layout** (Club Kit 1.296.0, Slip's call; it was in 🧪 Lab test mode): a top board with 📊 Skill board, 📈 Gains, 📉 Losses and the 🧍 Man card (tap a skill icon to sort, again to flip, ↕ to reset); tap a station to zoom in, swipe with your thumb to the next station, tap the grass to zoom back out (men still pick up and drag as before); one toolbar with ⏩, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training; station numbers under the field.
