@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.4 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.300.4: 🥧 pies turn again)
 - 🥧 **The DT's TP pies turn slowly again** (Club Kit 1.300.4, Slip's catch): like the old Deluxe Trainer's pies, one turn every 2.4 seconds (the same pace as SmallBall's own TP ring), so a small slice of TP isn't hidden behind a man's legs.
 
 ## December 21, 2026 (Club Kit 1.300.3)
