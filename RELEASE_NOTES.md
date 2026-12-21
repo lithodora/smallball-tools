@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.35 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.36 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.32 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👵👦 **Lockout League made easy for everyone** (Slip, Dec 21: "nice and easy to navigate for youngsters to old folks"; website + Tournament Central 4.36): League Central opens with a Start here card (3 steps and a Join button for newcomers; your matchup, today's score in words and your ▶ Play buttons for reps), one line per series, a big bottom menu on phones (Home, My games, Standings, Chat, Help) on every league page, an A / A+ text size button, and no small print under 13px. Every score names its teams ("Red Sox lead today, 3–0"). The Lockout League Round-Up puts your games first, says the day's score in wins (every game counts for both teams), and Best of the SBMLB uses team names and owner · club ID.
 - 🃏 **Collector Card on every Real Stats player page** (Slip, Dec 21): each man's SmallBall.club Collector Card for the season, built from his Real Stats (per 10 games up top, his season line under it, ★ club stars, RC on a rookie's first season), on his most-played park. 📸 Share his card makes a picture for Discord.
 - 🎄 **Holiday items say what they are** (HoldTheHill.gs 4.31, Slip's ask): each holiday item now shows its regular name too, like ❄️ Snow Plow (Margin Eraser), in the Discord bot, the Master Form, the shop and the leaderboard.
 - 🗞 **Best of the SBMLB looks like a sports page** (Slip, Dec 21; Tournament Central 4.34): each game is a headline ("Anaheim walks off on Sacramento, 14–13") and a line score with each side's MLB team badge and colour, winner in bold; close game days get a Wins/Runs box and series a W/L strip. On League Central, the Morning Round-Up and the Lockout League Round-Up.
