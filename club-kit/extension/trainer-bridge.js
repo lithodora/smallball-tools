@@ -1927,4 +1927,35 @@
     };
     document.addEventListener("fullscreenchange", undo); document.addEventListener("webkitfullscreenchange", undo);
   })();
+  // 🔢 One tie rule for every skill sort (Slip, Dec 20, 2026: "a universal skill sort list rule … roster order everywhere").
+  // Men tied on the sorted number go in roster order (the order SmallBall lists the club's men) instead of batting order
+  // (Deluxe Trainer lists) or player ID (Standard Trainer list). Display order only; nothing is sent. Off: sbx-tie-ro = "0".
+  (() => {
+    const tieOn = () => { try { return localStorage.getItem("sbx-tie-ro") !== "0"; } catch (_) { return true; } };
+    const tieRuns = (list, val, ri) => { const out = []; let i = 0;
+      while (i < list.length) { let j = i + 1; const v = val(list[i]); while (j < list.length && val(list[j]) === v) j++;
+        const run = list.slice(i, j); if (run.length > 1) run.sort((a, b) => ri(a) - ri(b)); out.push(...run); i = j; }
+      return out; };
+    const order = (team) => ((team && team.roster) || []).map((x) => x.player_id);
+    setInterval(() => { try {
+      const t = window.__sbDt;   // Deluxe: roster sheet + scoreboard list both come from squad()
+      if (t && !t.__sbxTie && typeof t.squad === "function") { const sq = t.squad; t.__sbxTie = true;
+        t.squad = function (...a) { const L = sq.apply(this, a); try { const k = this.sortBy;
+          if (!tieOn() || !Array.isArray(L) || k === "order" || k === "pos") return L;
+          const R = order(this.srv && this.srv.team); if (!R.length) return L;
+          const ri = (m) => { const i = R.indexOf(m.pid); return i < 0 ? 1e4 : i; };
+          const val = (m) => k === "fit" ? this.fitPct(m) : ((this.card(m) || {})[k] ?? 0);
+          return tieRuns(L, val, ri); } catch (_) { return L; } }; }
+      const D = window.smallballPractice;   // Standard: boardList() (field list + phone squad list via squadAll)
+      if (D && !D.__sbxTie && typeof D.boardList === "function") { const bl = D.boardList; D.__sbxTie = true;
+        D.boardList = function (...a) { const res = bl.apply(this, a); try { const k = this.sortKey, all = this.squadAll, L = this.link;
+          if (!tieOn() || !res || !all || !Array.isArray(all.rows) || k === "order" || k === "pos" || !L) return res;
+          const R = order(L.team); if (!R.length) return res;
+          const ri = (r) => { const i = R.indexOf(r.pid); return i < 0 ? 1e4 : i; };
+          const val = (r) => { if (k === "fit") return L.fitLeft(r.pid); const c = L.cards && L.cards.get(r.pid); return c ? (k === "mood" ? c.mood : c[k]) : 0; };
+          all.rows = tieRuns(all.rows, val, ri);
+          if (Array.isArray(res.rows)) res.rows = all.rows.slice(this.listTop, this.listTop + res.rows.length);
+        } catch (_) {} return res; }; }
+    } catch (_) {} }, 500);
+  })();
 })();

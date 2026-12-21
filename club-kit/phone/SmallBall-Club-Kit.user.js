@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.293.1
+// @version      1.294.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.293.1";   // filled in by the build
+  const KIT_VERSION = "1.294.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1569,6 +1569,10 @@ const SBX_MOBILE = true;
         text-transform: none; letter-spacing: 0; opacity: .7; }
       h2 .sbx-seg button + button { border-left: 1px solid rgba(127,127,127,.35); }
       h2 .sbx-seg button.on { background: #2563eb; color: #fff; opacity: 1; }
+      h2 .sbx-sqro { font: inherit; font-size: 12px; font-weight: 700; margin-left: 8px; padding: 3px 10px; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; vertical-align: middle; opacity: .8; }
+      h2 .sbx-sqro[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; opacity: 1; }
+      .sbx-rn { font-style: normal; }
+      .sbx-rn::before { content: attr(data-n); display: inline-block; min-width: 1.5em; margin-right: 6px; padding: 0 4px; border-radius: 6px; background: #1f2937; color: #fde68a; font: 700 11px/1.6 system-ui, sans-serif; text-align: center; vertical-align: 1px; }
       .sbx-opps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; padding-top: 8px; margin-top: 2px; border-top: 1px solid rgba(127,127,127,.2); }
       .sbx-opps .k { opacity: .65; margin-right: 4px; }
       .sbx-opps .op { text-decoration: none; color: inherit; display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 9px; border-radius: 999px; background: rgba(127,127,127,.12); white-space: nowrap; }
@@ -4280,6 +4284,8 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.294.0", d: "Dec 20", items: ["🔢 <b>One tie rule for every skill sort</b>: men tied on a skill now line up in roster order everywhere (Deluxe Trainer lists, Standard Trainer list, team page squad table, kit Skill board), so a row of 100s always comes out the same way. New <b>🔢 Roster #</b> button by The squad: numbers each man by roster spot and opens your squad in roster order."],
+      mob: ["🔢 <b>One tie rule for every skill sort</b>: men tied on a skill now line up in roster order everywhere (Deluxe Trainer lists, Standard Trainer list, team page squad table, kit Skill board), so a row of 100s always comes out the same way. New <b>🔢 Roster #</b> button by The squad: numbers each man by roster spot and opens your squad in roster order."] },
     { v: "1.293.1", d: "Dec 20", k: "fix", items: ["🎛 <b>Fit to screen lines up the buttons:</b> with ⤢ Fit on, the bar of buttons under the game sat off to the left of the game. It lines up right under it now. Also fixed: the bar could show 📺 View twice, with 📌 Watch while I browse missing; each button shows once again."], mob: [] },
     { v: "1.293.0", d: "Dec 20", k: "small", items: ["🧍 <b>XL players in the trainers, and bigger TP pies:</b> a 🧍 button on the Deluxe Trainer bar (and in its men list) draws the men M, L or XL, and the TP pies under them are bigger and grow with them. The Standard trainer gets a 🧍 size button beside 🧰 Asst. Trainer and a TP pie under every man (SmallBall's own TP ring, which it showed only under the man you picked)."] },
     { v: "1.292.0", d: "Dec 20", items: ["😤 <b>Grumpy Mode and pop-ups your way:</b> ⚙ → 📣 Pop-ups now has All, <b>1️⃣ Once each</b> (every kind of kit pop-up shows one time, then never again) and <b>😤 Grumpy</b> (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every pop-up also has a 🔕 Don't show me this one again link. Everything still works, it just keeps quiet. The 🎄 lights stay up: we're grumpy, not the Grinch."] },
@@ -14740,8 +14746,51 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       let v = "skills"; try { v = localStorage.getItem(SQUAD_VIEW) || "skills"; } catch (_) {}
       if (sqManPop(t, tr, v === "stats" ? "stats" : "skills")) { e.preventDefault(); e.stopPropagation(); } } catch (_) {} }, true); }
     try { squadSkills(t, mine ? team : null, byId); } catch (e) { console.warn("[Club Kit] squad skills", e); }
+    try { squadTies(t, c && c.data && c.data.roster); } catch (_) {}
+    try { squadRoster(t, c && c.data && c.data.roster); } catch (e) { console.warn("[Club Kit] squad roster", e); }
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
     try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
+  }
+  // 🔢 One tie rule for every skill sort (Slip, Dec 20): after SmallBall sorts the squad table, men tied on that column go in
+  // roster order (same rule the bridge gives the trainer lists). Own clubs only (roster order from the profile). Off: sbx-tie-ro "0".
+  function squadTies(t, roster) {
+    t._sbxRo = (roster || []).map((p) => String(p.player_id));
+    if (t.dataset.sbxTie) return; t.dataset.sbxTie = "1";
+    const fix = (e) => { const th = e.target.closest && e.target.closest("thead th.sortable"); if (!th || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      setTimeout(() => { try {
+        let off = false; try { off = localStorage.getItem("sbx-tie-ro") === "0"; } catch (_) {}
+        const R = t._sbxRo || [], body = t.tBodies[0], i = [...th.parentNode.cells].indexOf(th); if (off || !R.length || !body || i < 0) return;
+        const val = (r) => { const c = r.cells[i]; return c ? String(c.dataset.v ?? c.textContent ?? "").trim() : ""; };
+        const ri = (r) => { const x = R.indexOf(r.dataset.pid); return x < 0 ? 1e4 : x; };
+        const rows = [...body.rows], out = []; let a = 0;
+        while (a < rows.length) { let b = a + 1; const v = val(rows[a]); while (b < rows.length && val(rows[b]) === v) b++;
+          const run = rows.slice(a, b); if (run.length > 1) run.sort((x, y) => ri(x) - ri(y)); out.push(...run); a = b; }
+        if (out.some((r, x) => r !== rows[x])) body.append(...out);
+      } catch (_) {} }, 0); };
+    t.addEventListener("click", fix); t.addEventListener("keydown", fix);
+  }
+  // 🔢 Roster order + roster numbers on the squad page (Slip, Dec 20: "an option to default your squad page to the original
+  // roster order so you always know that order. And add a number. Many old timers added numbers in front of players").
+  // Own clubs only; off to start (switch sbx-sq-ro, the 🔢 button by The squad). The number is an empty <i> drawn by CSS, so the
+  // name's text (read by other parts) never changes. Opening the page sorts once; a header click after that is left alone.
+  const SQRO = "sbx-sq-ro";
+  const sqRoOn = () => { try { return localStorage.getItem(SQRO) === "1"; } catch (_) { return false; } };
+  function squadRoster(t, roster) {
+    const ids = (roster || []).map((p) => String(p.player_id)), on1 = !!(sqRoOn() && ids.length);
+    const h = Array.from(document.querySelectorAll("main h2")).find((x) => /^\s*the squad/i.test(x.textContent));
+    let b = h && h.querySelector("[data-sqro]");
+    if (h && ids.length && !b) { b = document.createElement("button"); b.type = "button"; b.className = "sbx-sqro"; b.dataset.sqro = "1";
+      b.title = "Show each man's roster number and open the squad in roster order (the order SmallBall lists your club). Ties in any skill sort use this order too.";
+      b.textContent = "🔢 Roster #"; h.appendChild(b);
+      b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(SQRO, sqRoOn() ? "0" : "1"); } catch (_) {} t.dataset.sbxRoSort = ""; squadRoster(t, roster); if (MOBILE || TABLET) { try { playerCards(t); } catch (_) {} } }; }
+    if (b) b.setAttribute("aria-pressed", on1 ? "true" : "false");
+    const heads = t.tHead ? Array.from(t.tHead.rows[0].cells) : [], ni = heads.findIndex((c) => /^\s*name\s*$/i.test(c.textContent));
+    const rows = Array.from(t.querySelectorAll("tbody tr.man[data-pid]"));
+    for (const r of rows) { const c = ni >= 0 && r.cells[ni]; if (!c) continue; let i = c.querySelector(":scope > .sbx-rn"); const x = ids.indexOf(r.dataset.pid);
+      if (!on1 || x < 0) { if (i) i.remove(); continue; }
+      if (!i) { i = document.createElement("i"); i.className = "sbx-rn"; c.prepend(i); } if (i.dataset.n !== String(x + 1)) i.dataset.n = String(x + 1); }
+    if (on1 && t.dataset.sbxRoSort !== "1") { t.dataset.sbxRoSort = "1"; const body = t.tBodies[0], sorted = rows.slice().sort((a, b2) => ids.indexOf(a.dataset.pid) - ids.indexOf(b2.dataset.pid));
+      if (body && sorted.some((r, k) => r !== rows[k])) body.append(...sorted); }
   }
   // 🔢 Squad list skills as 0–100 numbers with 7-day gains, losses and net (Slip, Dec 19: "incorporated to the squad list
   // not an additional feature … 0-100 skill number for each skill and then a + and - for skill gain loss over last 7 days and
@@ -14857,7 +14906,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
     const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
     if (!rows.length) return;
-    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent + Array.from(r.querySelectorAll("td[data-sbx-v]")).map((c) => c.dataset.sbxV + (c.dataset.sbxD || "")).join(",")).join("|");
+    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent + (((r.querySelector(".sbx-rn") || {}).dataset || {}).n || "") + Array.from(r.querySelectorAll("td[data-sbx-v]")).map((c) => c.dataset.sbxV + (c.dataset.sbxD || "")).join(",")).join("|");
     if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
     if (box.dataset.sig === sig) return; box.dataset.sig = sig;
     const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
@@ -27461,6 +27510,37 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (_) {}
     };
     document.addEventListener("fullscreenchange", undo); document.addEventListener("webkitfullscreenchange", undo);
+  })();
+  // 🔢 One tie rule for every skill sort (Slip, Dec 20, 2026: "a universal skill sort list rule … roster order everywhere").
+  // Men tied on the sorted number go in roster order (the order SmallBall lists the club's men) instead of batting order
+  // (Deluxe Trainer lists) or player ID (Standard Trainer list). Display order only; nothing is sent. Off: sbx-tie-ro = "0".
+  (() => {
+    const tieOn = () => { try { return localStorage.getItem("sbx-tie-ro") !== "0"; } catch (_) { return true; } };
+    const tieRuns = (list, val, ri) => { const out = []; let i = 0;
+      while (i < list.length) { let j = i + 1; const v = val(list[i]); while (j < list.length && val(list[j]) === v) j++;
+        const run = list.slice(i, j); if (run.length > 1) run.sort((a, b) => ri(a) - ri(b)); out.push(...run); i = j; }
+      return out; };
+    const order = (team) => ((team && team.roster) || []).map((x) => x.player_id);
+    setInterval(() => { try {
+      const t = window.__sbDt;   // Deluxe: roster sheet + scoreboard list both come from squad()
+      if (t && !t.__sbxTie && typeof t.squad === "function") { const sq = t.squad; t.__sbxTie = true;
+        t.squad = function (...a) { const L = sq.apply(this, a); try { const k = this.sortBy;
+          if (!tieOn() || !Array.isArray(L) || k === "order" || k === "pos") return L;
+          const R = order(this.srv && this.srv.team); if (!R.length) return L;
+          const ri = (m) => { const i = R.indexOf(m.pid); return i < 0 ? 1e4 : i; };
+          const val = (m) => k === "fit" ? this.fitPct(m) : ((this.card(m) || {})[k] ?? 0);
+          return tieRuns(L, val, ri); } catch (_) { return L; } }; }
+      const D = window.smallballPractice;   // Standard: boardList() (field list + phone squad list via squadAll)
+      if (D && !D.__sbxTie && typeof D.boardList === "function") { const bl = D.boardList; D.__sbxTie = true;
+        D.boardList = function (...a) { const res = bl.apply(this, a); try { const k = this.sortKey, all = this.squadAll, L = this.link;
+          if (!tieOn() || !res || !all || !Array.isArray(all.rows) || k === "order" || k === "pos" || !L) return res;
+          const R = order(L.team); if (!R.length) return res;
+          const ri = (r) => { const i = R.indexOf(r.pid); return i < 0 ? 1e4 : i; };
+          const val = (r) => { if (k === "fit") return L.fitLeft(r.pid); const c = L.cards && L.cards.get(r.pid); return c ? (k === "mood" ? c.mood : c[k]) : 0; };
+          all.rows = tieRuns(all.rows, val, ri);
+          if (Array.isArray(res.rows)) res.rows = all.rows.slice(this.listTop, this.listTop + res.rows.length);
+        } catch (_) {} return res; }; }
+    } catch (_) {} }, 500);
   })();
 })();
 // SmallBall Club Kit: ⏩ Watch faster (computer). 3×, 5× and 8× in SmallBall's game-player speed buttons, live games
