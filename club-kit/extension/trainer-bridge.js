@@ -80,6 +80,20 @@
   const dtChimeMode = () => { const c = lsv("sbx-dt-chime", "off"); return c === "off" && lsv("sbx-dt-darkelf", "0") === "1" ? "pick" : c; };
   const dtRoomy = () => lsv("sbx-dt-roomy", "1") !== "0";
   const dtSpentRest = () => lsv("sbx-dt-0rest", "1") !== "0";
+  // 🥧 TP pies under the men (Slip, Dec 20: "TP pies under each SmallBall player in the DT"; on for everyone, sbx-dt-pies
+  // "0" = off): a flat pie on the grass under each man's feet, drawn just before DT draws him, so his sprite always sits
+  // on top of it (never covers a player). Green, gold at 30% or less, an orange ring when he's out. Read-only.
+  const DTP = { on: true, at: 0 };
+  const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; } return DTP.on; };
+  function dtPie(t, m) {
+    const g = t.g, S = t.srv; if (!g || !S || typeof S.fitLeft !== "function" || m == null || m.pid == null || !isFinite(m.x) || !isFinite(m.y)) return;
+    const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 10;
+    g.save(); g.translate(m.x, m.y + 1); g.scale(1, 0.5); g.globalAlpha = 0.92;
+    g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
+    if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); g.closePath(); g.fill(); }
+    else { g.strokeStyle = "#ff8a2a"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.stroke(); }
+    g.restore();
+  }
   // DT's rest areas are {x:48,y:205} (top-left corner, outside the track) and {x:200,y:305} (by the REST sign, left of the
   // wall), on DT's 1024×768 field. Spots are feet, nearest the old centre first, about a man's width apart.
   const DT_REST = [
@@ -116,6 +130,7 @@
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {} return dm.call(this, m, ...a); }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
