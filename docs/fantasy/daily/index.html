@@ -47,6 +47,51 @@ tr.on td{background:#ffe9a8}
 .dd-c{font:700 13px 'Barlow Condensed',sans-serif;background:var(--gold);color:var(--navy);border-radius:5px;padding:0 5px;margin-left:4px}
 .dd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
 h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacing:.5px}
+/* swipe picker (Slip, Dec 21): team-coloured cards; --tb/--tf/--ta = team background/text/accent */
+.dd-lineup{position:sticky;top:0;z-index:5;background:var(--navy2);border:2px solid var(--gold);border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 8px 18px #0008}
+.dd-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dd-slot{position:relative;background:linear-gradient(160deg,var(--tb) 60%,var(--ta));color:var(--tf);border-radius:10px;padding:6px 5px 5px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--ta)}
+.dd-slot-empty{background:transparent;border:2px dashed var(--line);color:var(--mute);align-items:center;justify-content:center;font:700 15px 'Barlow Condensed',sans-serif}
+.dd-sab{font:700 12px 'Barlow Condensed',sans-serif;opacity:.85}
+.dd-snm{font:700 14px/1.1 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dd-x{position:absolute;top:2px;right:3px;border:0;background:#0006;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;padding:0}
+.dd-cap{border:0;border-radius:6px;background:#0005;color:var(--tf);font:700 11px 'Barlow Condensed',sans-serif;padding:2px 0;cursor:pointer}
+.dd-cap.on{background:var(--gold);color:var(--navy)}
+.dd-games{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.dd-g{flex:none;display:flex;gap:4px;align-items:center;background:var(--navy2);color:var(--mute);border:2px solid var(--line);border-radius:20px;padding:4px 8px;font:700 14px 'Barlow Condensed',sans-serif;cursor:pointer}
+.dd-g span{border-radius:5px;padding:1px 6px}
+.dd-g.on{border-color:var(--gold);color:var(--gold)}
+.dd-seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.dd-seg button{border:0;background:var(--navy2);color:var(--chalk);padding:6px 10px;font:700 15px 'Barlow Condensed',sans-serif;cursor:pointer}
+.dd-seg button.on{background:var(--gold);color:var(--navy)}
+.dd-deck{position:relative;height:340px;max-width:380px;margin:6px auto 0}
+.dd-big{position:absolute;inset:0;border-radius:18px;padding:16px;color:var(--tf);background:linear-gradient(155deg,var(--tb) 55%,var(--ta));border:5px solid var(--chalk);box-shadow:0 10px 24px #000a,inset 0 0 0 2px var(--ta);overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+.dd-back{transform:scale(.94) translateY(14px);filter:brightness(.7)}
+.dd-back + .dd-back{transform:scale(.97) translateY(7px)}
+.dd-wm{position:absolute;right:-10px;bottom:-26px;font:400 130px 'Alfa Slab One',serif;opacity:.14;line-height:1}
+.dd-bt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dd-tm{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.5px;background:#0004;border-radius:6px;padding:2px 8px}
+.dd-bn{font:400 34px/1.05 'Alfa Slab One',serif;margin:26px 0 6px;word-break:break-word}
+.dd-bc{font-size:15px;opacity:.9}
+.dd-bs{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11px}
+.dd-bs div{background:#0005;border-radius:10px;padding:6px 2px}
+.dd-bs b{display:block;font:400 22px 'Alfa Slab One',serif}
+.dd-stamp{position:absolute;top:22px;font:400 30px 'Alfa Slab One',serif;border:4px solid;border-radius:10px;padding:0 10px;opacity:0;transform:rotate(-12deg)}
+.dd-yes{left:16px;color:#7ee2a0}.dd-no{right:16px;color:#ff8a8a;transform:rotate(12deg)}
+.dd-r .dd-yes,.dd-l .dd-no{opacity:1}
+.dd-acts{display:flex;justify-content:center;gap:22px;margin:16px 0 0}
+.dd-acts button{width:62px;height:62px;border-radius:50%;border:3px solid var(--chalk);font-size:26px;cursor:pointer;box-shadow:0 4px 0 #0008}
+#no{background:#5a1020;color:#fff}#yes{background:var(--green);color:#fff}#cp{background:var(--gold);color:var(--navy)}
+.dd-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dd-tile{position:relative;text-align:left;display:flex;flex-direction:column;gap:2px;background:linear-gradient(155deg,var(--tb) 60%,var(--ta));color:var(--tf);border:3px solid var(--chalk);border-radius:12px;padding:8px;cursor:pointer;font:inherit;min-height:96px}
+.dd-tile b{font:700 17px/1.1 'Barlow Condensed',sans-serif}
+.dd-tile small{opacity:.85;font-size:12px}
+.dd-tile i{font-style:normal;font:700 13px 'Barlow Condensed',sans-serif;margin-top:auto}
+.dd-tab{position:absolute;right:6px;top:6px;font:700 12px 'Barlow Condensed',sans-serif;opacity:.8}
+.dd-tile.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.dd-tile.no{opacity:.4}
+.dd-tile em{position:absolute;right:6px;bottom:4px;font-style:normal;background:var(--gold);color:var(--navy);border-radius:50%;width:22px;height:22px;text-align:center;font-weight:700}
+@media (max-width:520px){.wrap{padding:12px 10px 30px}.dd-snm{font-size:12.5px}.dd-slot{min-height:70px}}
 </style>
 </head>
 <body>
@@ -100,30 +145,77 @@ function signIn(v) {
   if ($("#b2")) $("#b2").onclick = async () => { const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
 }
 
+// Slip (Dec 21, from his phone): "Just a long list of players. Need a better interface… more color coding for MLB teams…
+// swipeable cards to pick a lineup." So: lineup slots pinned on top, today's games as team-coloured chips that filter,
+// a swipe deck (right = add, left = skip, ⭐ = captain) and a tap grid, every man painted in his MLB team's colours.
+const TEAMC = {'Baltimore': ['BAL', '#DF4601', '#FFFFFF', '#000000'], 'Boston': ['BOS', '#0C2340', '#FFFFFF', '#BD3039'], 'The Bronx': ['NYY', '#0C2340', '#FFFFFF', '#C4CED3'], 'Tampa Bay': ['TB', '#092C5C', '#8FBCE6', '#F5D130'], 'Toronto': ['TOR', '#134A8E', '#FFFFFF', '#E8291C'], 'Chicago South Side': ['CWS', '#27251F', '#FFFFFF', '#C4CED4'], 'Cleveland': ['CLE', '#00385D', '#FFFFFF', '#E50022'], 'Detroit': ['DET', '#0C2340', '#FFFFFF', '#FA4616'], 'Kansas City': ['KC', '#004687', '#FFFFFF', '#BD9B60'], 'Twin Cities': ['MIN', '#002B5C', '#FFFFFF', '#D31145'], 'Anaheim': ['LAA', '#BA0021', '#FFFFFF', '#003263'], 'Arlington': ['TEX', '#003278', '#FFFFFF', '#C0111F'], 'Houston': ['HOU', '#002D62', '#FFFFFF', '#EB6E1F'], 'Sacramento': ['ATH', '#003831', '#EFB21E', '#EFB21E'], 'Seattle': ['SEA', '#0C2C56', '#FFFFFF', '#005C5C'], 'Atlanta': ['ATL', '#13274F', '#FFFFFF', '#CE1141'], 'Miami': ['MIA', '#000000', '#00A3E0', '#EF3340'], 'Philadelphia': ['PHI', '#E81828', '#FFFFFF', '#002D72'], 'Queens': ['NYM', '#002D72', '#FFFFFF', '#FF5910'], 'Washington': ['WSH', '#AB0003', '#FFFFFF', '#14225A'], 'Chicago North Side': ['CHC', '#0E3386', '#FFFFFF', '#CC3433'], 'Cincinnati': ['CIN', '#C6011F', '#FFFFFF', '#000000'], 'Milwaukee': ['MIL', '#12284B', '#FFC52F', '#FFC52F'], 'Pittsburgh': ['PIT', '#27251F', '#FDB827', '#FDB827'], 'St. Louis': ['STL', '#C41E3A', '#FFFFFF', '#0C2340'], 'Denver': ['COL', '#33006F', '#FFFFFF', '#C4CED4'], 'Los Angeles': ['LAD', '#005A9C', '#FFFFFF', '#EF3E42'], 'Phoenix': ['ARI', '#A71930', '#FFFFFF', '#E3D4AD'], 'San Diego': ['SD', '#2F241D', '#FFC425', '#FFC425'], 'San Francisco': ['SF', '#27251F', '#FD5A1E', '#FD5A1E']};
+const tc = (city) => TEAMC[city] || [String(city || "?").slice(0, 3).toUpperCase(), "#13203f", "#f4ecd8", "#f2b807"];
+const cityOf = (t, d) => ((D.days[d] || {})[t] || [])[0];
+const paint = (city) => { const [, bg, fg, ac] = tc(city); return `--tb:${bg};--tf:${fg};--ta:${ac}`; };
+let MODE = localStorage.getItem("sbc-dd-mode") || "cards", GAME = "", ROLE = "", SKIP = new Set();
 function pickView(v) {
   if (!D.pickDays.length) { v.innerHTML = `<div class="dd-card"><div class="dd-empty">No Lockout League days are set past today yet. The next series is drawn at noon Eastern the day before it starts.</div></div>`; return; }
   if (!ME) return signIn(v);
-  const plays = D.days[day] || {}, pool = men.filter((m) => plays[m.t] && (!q || (m.n + " " + clubName(m.t) + " " + owner(m.t) + " " + mlb(m.t, day).join(" ")).toLowerCase().includes(q)))
-    .sort((a, b) => SEL.includes(b.id) - SEL.includes(a.id) || b.lPpg - a.lPpg || b.form - a.form);
-  const pit = SEL.filter((id) => (byId[id] || {}).role === "P").length;
-  v.innerHTML = `<div class="dd-card" style="padding:12px 14px">
-    <div class="bar"><select id="dy">${D.pickDays.map((d) => `<option value="${d}"${d === day ? " selected" : ""}>${nice(d)}${PICKS[d] ? " ✅" : ""}</option>`).join("")}</select>
-      <input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:180px"><input id="q" placeholder="Search a man, club or MLB team" value="${esc(q)}" style="flex:1;min-width:180px"></div>
-    <div class="dd-tot"><span>${SEL.length} of ${DR.picks} picked · ${pit} of ${DR.pitchers} arm${DR.pitchers === 1 ? "" : "s"} · captain: ${CAP && byId[CAP] ? esc(byId[CAP].n) : "tap ⭐"}</span><button id="sv" class="dd-pill" style="font-size:20px">${PICKS[day] ? "Save changes" : "Save lineup"}</button></div>
-    <div class="dd-cl" style="color:${/^✅/.test(msg) ? "var(--green)" : "var(--red)"};padding:0 6px 6px">${esc(msg)}</div>
-    <table><thead><tr><th></th><th>Man</th><th>SmallBall club · MLB team</th><th class="n">Lockout G</th><th class="n">Lockout pts/G</th><th class="n">Last 7 days pts/G</th><th>⭐</th></tr></thead><tbody>
-    ${pool.slice(0, 150).map((m) => `<tr class="${SEL.includes(m.id) ? "on" : ""}"><td><input type="checkbox" data-id="${m.id}"${SEL.includes(m.id) ? " checked" : ""}></td><td>${manCell(m)}</td><td>${clubCell(m, day)}</td><td class="n">${m.lG}</td><td class="n">${fmt(m.lPpg)}</td><td class="n">${fmt(m.form)}</td><td><button data-cap="${m.id}" title="Captain" style="border:0;background:none;cursor:pointer;font-size:18px;opacity:${CAP === m.id ? 1 : .3}">⭐</button></td></tr>`).join("") || `<tr><td colspan="7" class="dd-empty">No men match.</td></tr>`}
-    </tbody></table></div>
-    <p class="dd-note">Signed in as ${esc(ME.e)} · <a href="#" id="so" style="color:var(--gold)">sign out</a>. Only clubs with Lockout League games on ${nice(day)} are listed.</p>`;
-  $("#dy").onchange = (e) => { day = e.target.value; msg = ""; loadDay(); draw(); };
+  const plays = D.days[day] || {}, games = D.series.filter((s) => s.days.includes(day));
+  const bats = SEL.filter((id) => (byId[id] || {}).role !== "P"), arms = SEL.filter((id) => (byId[id] || {}).role === "P");
+  const needB = DR.picks - DR.pitchers, needP = DR.pitchers;
+  const g = games.find((s) => s.id === GAME), inGame = (t) => !g || g.h.includes(t) || g.a.includes(t);
+  const perClub = (t) => SEL.filter((id) => (byId[id] || {}).t === t).length;
+  const canAdd = (m) => !SEL.includes(m.id) && perClub(m.t) < DR.perClub && (m.role === "P" ? arms.length < needP : bats.length < needB);
+  const pool = men.filter((m) => plays[m.t] && inGame(m.t) && (!ROLE || m.role === ROLE) && (!q || (m.n + " " + clubName(m.t) + " " + owner(m.t) + " " + mlb(m.t, day).join(" ")).toLowerCase().includes(q)))
+    .sort((a, b) => b.lPpg - a.lPpg || b.form - a.form);
+  const deck = pool.filter((m) => canAdd(m) && !SKIP.has(m.id));
+  const slot = (id, kind) => { const m = byId[id]; if (!m) return `<div class="dd-slot dd-slot-empty">${kind}</div>`; const c = cityOf(m.t, day);
+    return `<div class="dd-slot" style="${paint(c)}"><button class="dd-x" data-rm="${m.id}" aria-label="Remove">✕</button><div class="dd-sab">${tc(c)[0]}</div><div class="dd-snm">${esc(m.n)}</div><button class="dd-cap${CAP === m.id ? " on" : ""}" data-cap="${m.id}">${CAP === m.id ? "⭐ C " + DR.captain + "×" : "☆ captain"}</button></div>`; };
+  const card = (m, k) => { const c = cityOf(m.t, day);
+    return `<div class="dd-big${k ? " dd-back" : ""}" ${k ? "" : 'id="top"'} style="${paint(c)}"><div class="dd-wm">${tc(c)[0]}</div>
+      <div class="dd-bt"><span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span><span class="dd-tm">${esc(D.team[c] || c)}</span></div>
+      <div class="dd-bn">${esc(m.n)}</div><div class="dd-bc">${esc(clubName(m.t))}${owner(m.t) ? " · " + esc(owner(m.t)) : ""}</div>
+      <div class="dd-bs"><div><b>${fmt(m.lPpg)}</b>Lockout pts/G</div><div><b>${m.lG}</b>Lockout games</div><div><b>${fmt(m.form)}</b>last 7 days pts/G</div></div>
+      <div class="dd-stamp dd-yes">ADD</div><div class="dd-stamp dd-no">SKIP</div></div>`; };
+  v.innerHTML = `<div class="dd-lineup">
+      <div class="bar" style="margin:0 0 8px"><select id="dy">${D.pickDays.map((d) => `<option value="${d}"${d === day ? " selected" : ""}>${nice(d)}${PICKS[d] ? " ✅" : ""}</option>`).join("")}</select><input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:120px"></div>
+      <div class="dd-slots">${[...Array(needB)].map((_, i) => slot(bats[i], "BAT")).join("")}${[...Array(needP)].map((_, i) => slot(arms[i], "ARM")).join("")}</div>
+      <div class="dd-tot" style="padding:8px 2px 0;font-size:17px"><span>${SEL.length}/${DR.picks} · ${CAP ? "captain set" : "tap ☆ for a captain"}</span><button id="sv" class="dd-pill" style="font-size:18px">${PICKS[day] ? "Save changes" : "Save lineup"}</button></div>
+      ${msg ? `<div style="color:${/^✅/.test(msg) ? "#7ee2a0" : "#ff8a8a"};font-size:14px;padding:4px 2px 0">${esc(msg)}</div>` : ""}
+    </div>
+    <div class="dd-games"><button class="dd-g${!GAME ? " on" : ""}" data-g="">All games</button>${games.map((s) => { const A = tc(s.away), H = tc(s.home); return `<button class="dd-g${GAME === s.id ? " on" : ""}" data-g="${s.id}"><span style="background:${A[1]};color:${A[2]}">${A[0]}</span>@<span style="background:${H[1]};color:${H[2]}">${H[0]}</span></button>`; }).join("")}</div>
+    <div class="bar" style="margin:8px 0"><span class="dd-seg">${[["", "All"], ["H", "Bats"], ["P", "Arms"]].map(([k, t]) => `<button data-role="${k}" class="${ROLE === k ? "on" : ""}">${t}</button>`).join("")}</span>
+      <span class="dd-seg">${[["cards", "🃏 Swipe"], ["grid", "▦ Grid"]].map(([k, t]) => `<button data-mode="${k}" class="${MODE === k ? "on" : ""}">${t}</button>`).join("")}</span>
+      <input id="q" placeholder="Search" value="${esc(q)}" style="flex:1;min-width:110px"></div>
+    ${MODE === "cards" ? (deck.length ? `<div class="dd-deck">${deck.slice(1, 3).reverse().map((m) => card(m, 1)).join("")}${card(deck[0], 0)}</div>
+      <div class="dd-acts"><button id="no" aria-label="Skip">✕</button><button id="cp" aria-label="Add as captain">⭐</button><button id="yes" aria-label="Add">✓</button></div>
+      <p class="dd-note" style="text-align:center">Swipe right to add, left to skip. ${deck.length} left${SKIP.size ? ` · <a href="#" id="rs" style="color:var(--gold)">bring back skipped</a>` : ""}</p>`
+      : `<div class="dd-card"><div class="dd-empty">${SEL.length >= DR.picks ? "Your lineup is full. Save it above." : `No more ${ROLE === "P" ? "arms" : ROLE === "H" ? "bats" : "men"} to show here.`}${SKIP.size ? ` <a href="#" id="rs">Bring back the ones you skipped</a>.` : ""}</div></div>`)
+    : `<div class="dd-tiles">${pool.slice(0, 120).map((m) => { const c = cityOf(m.t, day), on = SEL.includes(m.id), ok = on || canAdd(m);
+        return `<button class="dd-tile${on ? " on" : ""}${ok ? "" : " no"}" data-tap="${m.id}" style="${paint(c)}"><span class="dd-tab">${tc(c)[0]}</span><span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span><b>${esc(m.n)}</b><small>${esc(clubName(m.t))}</small><i>${fmt(m.lPpg)} pts/G</i>${on ? '<em>✓</em>' : ""}</button>`; }).join("") || `<div class="dd-empty">No men match.</div>`}</div>`}
+    <p class="dd-note">Signed in as ${esc(ME.e)} · <a href="#" id="so" style="color:var(--gold)">sign out</a>. Only clubs with Lockout League games on ${nice(day)} are shown, best Lockout points per game first.</p>`;
+  const add = (id, cap) => { const m = byId[id]; if (!m) return; if (!SEL.includes(id)) { if (!canAdd(m)) { msg = perClub(m.t) >= DR.perClub ? "At most " + DR.perClub + " from one club." : "Your " + (m.role === "P" ? "arm" : "bat") + " spots are full."; return draw(); } SEL = [...SEL, id]; } if (cap) CAP = id; msg = ""; draw(); };
+  $("#dy").onchange = (e) => { day = e.target.value; msg = ""; GAME = ""; SKIP.clear(); loadDay(); draw(); };
   $("#tn").oninput = (e) => { TEAM = e.target.value; };
   $("#q").oninput = (e) => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; draw(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
-  v.querySelectorAll("input[data-id]").forEach((el) => (el.onchange = () => { const id = +el.dataset.id; SEL = el.checked ? [...SEL, id] : SEL.filter((x) => x !== id); if (!SEL.includes(CAP)) CAP = 0; msg = SEL.length > DR.picks ? "That's more than " + DR.picks + "." : ""; draw(); }));
-  v.querySelectorAll("button[data-cap]").forEach((el) => (el.onclick = () => { const id = +el.dataset.cap; if (!SEL.includes(id)) SEL.push(id); CAP = id; draw(); }));
+  v.querySelectorAll("[data-g]").forEach((el) => (el.onclick = () => { GAME = el.dataset.g; draw(); }));
+  v.querySelectorAll("[data-role]").forEach((el) => (el.onclick = () => { ROLE = el.dataset.role; draw(); }));
+  v.querySelectorAll("[data-mode]").forEach((el) => (el.onclick = () => { MODE = el.dataset.mode; localStorage.setItem("sbc-dd-mode", MODE); draw(); }));
+  v.querySelectorAll("[data-rm]").forEach((el) => (el.onclick = () => { const id = +el.dataset.rm; SEL = SEL.filter((x) => x !== id); if (CAP === id) CAP = 0; msg = ""; draw(); }));
+  v.querySelectorAll("[data-cap]").forEach((el) => (el.onclick = () => { CAP = +el.dataset.cap; draw(); }));
+  v.querySelectorAll("[data-tap]").forEach((el) => (el.onclick = () => { const id = +el.dataset.tap; if (SEL.includes(id)) { SEL = SEL.filter((x) => x !== id); if (CAP === id) CAP = 0; draw(); } else add(id); }));
+  if ($("#rs")) $("#rs").onclick = (e) => { e.preventDefault(); SKIP.clear(); draw(); };
+  const top = $("#top");
+  if (top) {
+    const fly = (dir, cap) => { top.style.transition = "transform .25s ease-out, opacity .25s"; top.style.transform = `translateX(${dir * 140}%) rotate(${dir * 18}deg)`; top.style.opacity = "0";
+      setTimeout(() => { if (dir > 0) add(deck[0].id, cap); else { SKIP.add(deck[0].id); draw(); } }, 220); };
+    $("#yes").onclick = () => fly(1); $("#no").onclick = () => fly(-1); $("#cp").onclick = () => fly(1, true);
+    let x0 = null, dx = 0;
+    top.addEventListener("pointerdown", (e) => { x0 = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); top.style.transition = "none"; });
+    top.addEventListener("pointermove", (e) => { if (x0 == null) return; dx = e.clientX - x0; top.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; top.classList.toggle("dd-r", dx > 40); top.classList.toggle("dd-l", dx < -40); });
+    const end = () => { if (x0 == null) return; x0 = null; if (Math.abs(dx) > 90) fly(Math.sign(dx)); else { top.style.transition = "transform .2s"; top.style.transform = ""; top.classList.remove("dd-r", "dd-l"); } };
+    top.addEventListener("pointerup", end); top.addEventListener("pointercancel", end);
+  }
   $("#so").onclick = (e) => { e.preventDefault(); ME = null; PICKS = {}; forget(); draw(); };
   $("#sv").onclick = async () => { TEAM = $("#tn").value.trim(); localStorage.setItem("sbc-dd-name", TEAM);
     const o = await post({ do: "save", email: ME.e, k: ME.k, day, name: TEAM, men: SEL, cap: CAP });
-    if (!o.ok) msg = o.error || "That didn't save."; else { PICKS[day] = o.entry; msg = "✅ Saved for " + nice(day) + ". You can change it until midnight Eastern when the day starts."; } draw(); };
+    if (!o.ok) msg = o.error || "That didn't save."; else { PICKS[day] = o.entry; msg = "✅ Saved for " + nice(day) + ". You can change it until midnight Eastern."; } draw(); };
 }
 
 function entryCard(e, d) {
