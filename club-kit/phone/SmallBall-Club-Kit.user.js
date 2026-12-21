@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.300.2
+// @version      1.300.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.300.2";   // filled in by the build
+  const KIT_VERSION = "1.300.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.300.3", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.0", d: "Dec 21", items: ["🏏 <b>Cage split tags in the Deluxe Trainer:</b> under each batting cage, our best guess at where its swings go: half to the cage's own skill, a quarter to each other bat skill (from SmallBall's trainer code). Off switch with the other DT switches. 🔢 Numbered rest spots: men 7–12 now rest in two rows of three by the REST sign, where there's room."] },
@@ -7093,7 +7094,7 @@ const SBX_MOBILE = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -24497,7 +24498,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const H = document.documentElement;
     // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
     const ro = MOBILE && LAB && labOn("strest") && isTrainer();
-    if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
+    const rv = labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
+    if (ro && H.dataset.sbxStrest !== rv) H.dataset.sbxStrest = rv; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
       stfDrill(false); stfSend(false); document.getElementById("sbx-stfblk")?.remove();
@@ -26527,10 +26529,13 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
       // 🔢 numbered rest spots: a resting man's tag is small and reads his spot number + last name ("3 Marsh"), so the rest area stays readable
-      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < ST_RO.length ? String(m.name || "").trim().split(/\s+/).pop() : "";
+      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < stRo().length ? String(m.name || "").trim().split(/\s+/).pop() : "";
       const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + (ln ? ro + 1 + " " + ln : short(m.name)); if (el.textContent !== txt) el.textContent = txt;
       el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln ? " ro" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
+      // Slip's phone (Dec 21): resting men's tags piled on top of each other; the spot numbers on the grass already say who's
+      // who (roster order), so a resting man's tag only shows while he's the picked man.
+      const hideRo = !!ln && D.field.focus !== m; if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
@@ -26790,10 +26795,15 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // SmallBall packs resting men 19 ft apart past first base (restSlot), so they pile up. The kit gives roster man #1 spot 1,
   // #2 spot 2… (12 spots in 3 rows of 4, 18–35 ft apart, inside SmallBall's own rest area), and writes the numbers on the grass (on
   // SmallBall's own labels layer, which already cuts out every man, so a number never covers a player).
-  const ST_RO = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
-  const stRoOn = () => document.documentElement.dataset.sbxStrest === "1";
+  const ST_RO_R = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
+  // ⬅ Left side (Slip, Dec 21: "Any way to rest players in st on left side of screen"): the same 12 spots in foul ground past
+  // 3B, 4 rows of 3 from just past SmallBall's bench seats out along the line (the back rows reach a little into the left-field corner). SmallBall rests a man by his REST spot, not by
+  // where he stands, so resting there counts the same. Picked with html data-sbx-strest="L" (the kit's switch).
+  const ST_RO_L = [[-100, 100], [-130, 100], [-160, 100], [-100, 132], [-130, 132], [-160, 132], [-100, 164], [-130, 164], [-160, 164], [-100, 196], [-130, 196], [-160, 196]];
+  const stRo = () => (document.documentElement.dataset.sbxStrest === "L" ? ST_RO_L : ST_RO_R);
+  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L"; };
   function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
-  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < ST_RO.length ? { x: ST_RO[i][0], y: ST_RO[i][1] } : null; }
+  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < stRo().length ? { x: stRo()[i][0], y: stRo()[i][1] } : null; }
   function stRestHook(P) {
     const F = P.field;
     if (F && !F.__sbxRo && typeof F.restSlot === "function" && typeof F.toRestArea === "function") { F.__sbxRo = true;
@@ -26802,9 +26812,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
     if (!P.__sbxRoNums && typeof P.drawPlaces0 === "function") { P.__sbxRoNums = true; const dp = P.drawPlaces0;
       P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
-        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(ST_RO.length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
+        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(stRo().length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
           g.save(); g.font = "800 " + Math.round(12 * k) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.9)";
-          for (let i = 0; i < n; i++) { const q = v.ground(ST_RO[i][0], ST_RO[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
+          for (let i = 0; i < n; i++) { const q = v.ground(stRo()[i][0], stRo()[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
           g.restore(); } } catch (_) {} return out; }; }
   }
   setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const on = stRoOn() && D.active;

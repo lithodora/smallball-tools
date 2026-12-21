@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.3): the numbered rest spots move to the left side (past 3B, by the bench), 4 rows of 3; resting men's name tags hide unless he's the picked man (the numbers on the grass say who's who).
 
 ## December 21, 2026 (Club Kit 1.300.2)
 - 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.2): the top board shows the 📊 Skill board until you pick a man.
