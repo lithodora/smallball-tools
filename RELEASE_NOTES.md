@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.24 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.25 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -19,7 +19,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 20, 2026 (Club Kit 1.292.0: 😤 Grumpy Mode; Hill 4.24 Wild West hours)
 - 😤 **Grumpy Mode, Once each and 🔕 Never this one** (Club Kit 1.292.0, Slip's ask: "some folks have requested it. Womp womp"): ⚙ → 📣 Pop-ups has All, 1️⃣ Once each (every kind of kit pop-up shows one time, then never again) and 😤 Grumpy (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every kit pop-up has a small 🔕 Don't show me this one again link. A one-time (and self-aware) pop-up about pop-ups tells everyone it's there. TP alerts, box score chimes and the LIVE chip aren't touched.
-- 🤠 **Wild West hours** (HoldTheHill.gs 4.24, Slip's call): for Season 1's last hours there's no recovery after a lost title shot and no rematch wait, right up to the final buzzer. Come and get it.
+- 🤠 **Wild West hours** (HoldTheHill.gs 4.24, Slip's call): for Season 1's last hours there's no recovery after a lost title shot and no rematch wait, right up to the final buzzer. Come and get it. Since 4.25 there's no reach limit either: anyone can charge anyone.
 - 📜 **Season 1 in the books, short version** (website, Slip's ask): once Season 1 closes, a small recap card sits on the SmallBall.Club home page and the Hill page all through the Holiday Ladder: the Season 1 Ace, games played (Hill and Farm), games a day, reigns, different Aces, title defenses, owners and clubs, Brawl Bucks banked, and the award winners, with a link to the full recap. It goes away when Season 2 opens on New Year's Day; the full recap stays.
 - 🎄 **Holiday Ladder opening day** (HoldTheHill.gs 4.23): the 📜 Season 1 recap is on the site (smallball.club/hill/recap/) and the Holiday Ladder opens Mon Dec 21 at 7:00 AM MT. One club per owner: your highest-star club (the Ace keeps the mound). Day one is double Brawl Bucks and a half-price shop. 🛒 Items you buy on the Holiday Ladder and don't use carry into Season 2, up to 5 of each item.
 
