@@ -19,7 +19,9 @@ All amounts are Club Bucks (₵), after the ×10 change (Hill 4.32). Everything 
 | 🔥 Ace's Revenge | 500 reign pts | **300 reign pts** |
 | Reign points, defenses | on | on, same as the Hill |
 | 🗡️ Ajax Assassins gang rule | on | **off** (ladder too small) |
-| Call-up at 7★+, 🥇 Golden Knuckles | on | unchanged |
+| Call-up to Hold the Hill | 7★+ | **over 7.77★ while holding the Farm mound** (Slip, Dec 21: "bump up the farm hill to when a team reaches over 7.77* and hold the hill they get promoted"); 🥇 Golden Knuckles stay |
+
+Slip, Dec 21 (later): "Make draft announcement that farm will use items and become a more true mini hill. Owners can use second teams and third teams that are lower stars. efficient use of teams can “farm” club bucks with certain guardrails to prevent abuse and reserve right to change how it works as always." Owners can run 2nd and 3rd lower-star clubs on the Farm (already allowed; the daily cap is per owner across all of them). Announcement draft: /mnt/project-files/hill-finale/farm-season2-announcement.md (project files).
 
 ## Money
 - 🛒 **Items 40% off** when bought on the Farm. **Farm-bought items can only be used on the Farm** (so nobody stocks up cheap for the main Hill).
@@ -27,6 +29,7 @@ All amounts are Club Bucks (₵), after the ×10 change (Hill 4.32). Everything 
 - 🧢 **Daily cap:** Farm game pay stops at a per-owner daily cap, all their Farm clubs together; games past it still count, they just don't pay. The plan said "1,000" in the old Brawl Bucks scale: **₵10,000 a day** after the ×10 change (Slip can set it lower).
 
 ## Code notes (for the build)
+- 7.77★ needs decimal stars. The Season snapshot `stars.json` only has whole stars; the SmallBall login read (`starsMap_`) may give tenths (values over 10 are divided by 10 elsewhere). Check what decimals are really available before the build; if only tenths, "over 7.77" means 7.8★ and up. `FARM_MAX_STARS` becomes 7.77.
 - Today `cfg_()` forces the Farm open (`CHALLENGE_REACH 999`, `COOLDOWN_HOURS 0`, no recovery, `BELL_PER_WEEK 0`). Season 2 swaps that for Farm Config keys (e.g. `FARM_REACH`, `FARM_COOLDOWN_HOURS`, `FARM_ACE_LOSS_RANK`, `FARM_REST_HOURS`, `FARM_BELL_PER_WEEK`, `FARM_BELL_MINUTES`, `FARM_REVENGE_THRESHOLD`, `FARM_ITEM_DISCOUNT`, `FARM_PAY_X`, `FARM_PAY_CAP`), only from Season 2 on (the Holiday Ladder keeps today's open Farm).
 - `restUntil_` returns null on the Farm today; it needs to read a Farm rest list (`FARM_REST` already exists).
 - Farm-only items: tag the Items row (e.g. Notes or a `Ladder` value) when bought on the Farm; `inventory_` and item use must respect it.
