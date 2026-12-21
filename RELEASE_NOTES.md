@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.294.1: 🔭 DT zoom bar retired on phones)
+- 🔭 **Deluxe Trainer zoom bar retired on phones** (Club Kit 1.294.1, Slip's call): the zone bar over the field is gone. Tap zones (tap a station to zoom in, tap the grass to zoom out, men still grab as before) are in 🧪 Lab test mode only for now.
 
 ## December 20, 2026 (Club Kit 1.294.0: one tie rule for skill sorts + 🔢 Roster #)
 - 🔢 **One tie rule for every skill sort** (Club Kit 1.294.0): men tied on the sorted skill go in roster order on every list (Deluxe Trainer roster sheet and scoreboard, Standard Trainer list, team page squad table, kit Skill board). Before, the DT used batting order and the Standard Trainer used player ID.

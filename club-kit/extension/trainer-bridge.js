@@ -36,6 +36,10 @@
     o.last = rest; o.t = Date.now(); if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
   }
   function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
+  // 👆 Phone tap zones (kit.js dtzField): right after DT's own pointerdown on its field (this listens as it bubbles up, so DT's
+  // canvas listener has run), mark whether DT picked up a man, so the kit's tap-to-zoom only acts on open ground. Read-only.
+  if (!window.__sbxDtHit) { window.__sbxDtHit = 1; document.addEventListener("pointerdown", (e) => { const c = e.target; if (!c || c.id !== "dt-cv") return;
+    try { const t = window.__sbDt, d = t && t.drag; c.dataset.sbxHit = (d && d.m ? "man" : "none") + ":" + Date.now(); } catch (_) {} }); }
   setInterval(() => { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDt) { delete r.dataset.sbxDt; delete r.dataset.sbxDtSum; } DTK.team = 0; DTK.base = null; return; }
