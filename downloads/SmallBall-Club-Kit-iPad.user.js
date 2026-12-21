@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.289.2
+// @version      1.290.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.289.2";   // filled in by the build
+  const KIT_VERSION = "1.290.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4269,6 +4269,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.290.0", d: "Dec 20", items: ["📰 <b>Pro League HQ: click a final score for the box score.</b> Every played game's score in the HQ (the Played list, the score chips on opponent cards and the Table, the game log and My season results) opens that game's box score."] },
+    { v: "1.289.3", d: "Dec 20", k: "small", items: ["🎛 <b>Fit to screen now fits the buttons too:</b> on the game page, ⤢ Fit used to size the game to your window but left the bar of buttons under it (speed, size, 📺 View, ⚾ Baseball only…) below the bottom of the screen. Fit now leaves room for that bar, so the game and its buttons both show without scrolling."], mob: [] },
     { v: "1.289.2", d: "Dec 20", k: "small", items: ["⭐ <b>Star style is easier to find:</b> a ⭐ Star style button under ⚙️ Settings in the ⚙ club tabs menu (phones too) and in the 🧰 Club Kit menu."] },
     { v: "1.289.1", d: "Dec 20", k: "fix", items: ["🌍 <b>Country and Stadium Leagues easier to read:</b> on the Season page, club names in those two lists were dark blue on the navy box in the 2005 day look. They are light again in every look."] },
     { v: "1.289.0", d: "Dec 20", k: "big", items: ["🐞 <b>Clip sim bugs for the Commish.</b> Saw the game do something wrong (a ball through a glove, a wrong call, a runner in two places)? Tap <b>🐞 Bug</b> next to 📼 Clip under the field. Say what looked wrong, then 🎥 <b>Record the bug</b>: it replays the stretch and saves a video of just the field to your computer. 📋 <b>Copy report</b> copies your note plus a link that opens the game right at the bug. Post both in the 💬 Discord. Nothing is sent anywhere by itself."] },
@@ -18213,7 +18215,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (it.st === "mine") act = '<a class="sbx-k-btn sm pq-go" href="#/games" data-pqgo="' + esc(it.me) + ":" + esc(String(it.x.fixture_id)) + '" title="Switches to ' + esc(dueNm(it.me)) + ' and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined. You press Play.">▶ Play as ' + esc(dueNm(it.me)) + "</a>";
     else if (it.st === "theirs") act = '<span class="pq-wait" title="In the ProLeague the visiting club starts the game">⏳ They start it</span>';
     else if (it.st === "live") act = '<a class="pq-live" href="/training?watch=' + esc(String(it.x.game_id || "")) + '">🔴 Live · watch</a>';
-    else { const g = scRes(it.x, it.me); act = '<span class="pq-res ' + g.w + '">' + g.w + " " + g.a + "–" + g.b + '</span> <a class="pq-w" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch again">▶ Watch</a>'; }
+    else { const g = scRes(it.x, it.me); act = '<span class="pq-res pq-bx ' + g.w + '" role="button" tabindex="0" data-boxg="' + esc(String(it.x.game_id)) + '" title="Box score">' + g.w + " " + g.a + "–" + g.b + '</span> <a class="pq-w" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch again">▶ Watch</a>'; }
     const scl = team ? '<a class="pq-sc" href="#/plhq/' + esc(it.me) + "?o=" + esc(it.oid) + '">🔎 Scout</a>' : '<button type="button" class="pq-sc" data-pqsc="' + esc(it.me + "|" + it.oid) + '">🔎 Scout</button>';
     return '<div class="pq-r ' + it.st + '">' +
       '<span class="pq-o">' + logoOf(it.oid, it.oname) + '<span class="pq-ot"><span class="pq-l1"><span class="pq-ha">' + (it.away ? "@" : "vs") + '</span><a href="#/team/' + esc(it.oid) + '"><b>' + esc(honClub(it.oname)) + "</b></a>" + (s10 != null ? '<span class="pq-st" title="' + s10 + '-star club">' + s10 + "★</span>" : "") + "</span>" +
@@ -18266,7 +18268,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     L.forEach((it) => { const k = it.me + "|" + it.oid; if (!m.has(k)) m.set(k, { k, me: it.me, oid: it.oid, oname: it.oname, lg: it.lg, lgName: it.lgName, fx: [] }); m.get(k).fx.push(it); });
     return [...m.values()];
   }
-  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">' + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? "▶ you start" : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return g.w + " " + g.a + "–" + g.b; })()) + "</span>";
+  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">' + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? "▶ you start" : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return it.x.game_id ? '<span class="pq-bx" role="button" tabindex="0" data-boxg="' + esc(String(it.x.game_id)) + '" title="Box score">' + g.w + " " + g.a + "–" + g.b + '</span>' : g.w + " " + g.a + "–" + g.b; })()) + "</span>";
   function plhqReport(o, set) {
     const G = plhqGames(o.oid), MG = plhqGames(o.me), P = plhqProf(o.oid); plhqProf(o.me);
     if (!G || !MG) return '<div class="pq-wait">⏳ Reading both clubs\' games…</div>';
@@ -18292,7 +18294,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const when = W ? '<div class="pq-when">Last game <b>' + esc(plhqAgo(W.last)) + "</b> · usually plays <b>" + plhqHr(W.from) + "–" + plhqHr(W.to) + " Eastern</b> <small>(" + W.share + "% of their last " + W.n + " games ended then)</small></div>" : '<div class="pq-wait">No games yet.</div>';
     const hist = P && !P._fail && (P.history || []).length ? '<div class="pq-hist">' + P.history.slice(0, 6).map((h) => "<span><b>" + esc(h.league_name ? h.league_name : "BigLeague") + (h.rank != null ? " #" + h.rank : "") + "</b><small>" + (h.season_name ? esc(h.season_name) + " · " : "") + (h.wins != null ? h.wins + "–" + h.losses : "") + (h.moved === "in" ? " · ▲ came up" : h.moved === "up" ? " · ▲ moved up" : h.moved === "down" ? " · ▼ dropped" : "") + "</small></span>").join("") + "</div>" : '<div class="pq-wait">' + (P ? "No past seasons on record." : "Loading…") + "</div>";
     const all = PLHQ.logAll === o.k, LG = them.R.slice(0, all ? 200 : 12);
-    const log = LG.length ? '<div class="pq-log">' + LG.map((g) => { const r = scRes(g, o.oid); return '<a class="' + r.w + '" href="/training?watch=' + esc(String(g.game_id)) + '" title="Watch"><i>' + r.w + "</i><b>" + r.a + "–" + r.b + "</b><span>" + (r.h ? "vs " : "@ ") + esc(honClub(r.opp)) + (hc(r.oid) && hc(r.oid).st != null ? " <em>" + hc(r.oid).st + "★</em>" : "") + "</span><small>" + (g.kind === "pro" ? "⭐ PL" : "BL") + (g.good_match ? " · good" : "") + " · " + honDay(g.finished_at) + "</small></a>"; }).join("") + "</div>" +
+    const log = LG.length ? '<div class="pq-log">' + LG.map((g) => { const r = scRes(g, o.oid); return '<a class="' + r.w + '" href="/training?watch=' + esc(String(g.game_id)) + '" title="Watch"><i>' + r.w + "</i><b class=\"pq-bx\" role=\"button\" tabindex=\"0\" data-boxg=\"" + esc(String(g.game_id)) + "\" title=\"Box score\">" + r.a + "–" + r.b + "</b><span>" + (r.h ? "vs " : "@ ") + esc(honClub(r.opp)) + (hc(r.oid) && hc(r.oid).st != null ? " <em>" + hc(r.oid).st + "★</em>" : "") + "</span><small>" + (g.kind === "pro" ? "⭐ PL" : "BL") + (g.good_match ? " · good" : "") + " · " + honDay(g.finished_at) + "</small></a>"; }).join("") + "</div>" +
       (them.R.length > 12 ? '<button type="button" class="pq-more" data-pqlog="' + esc(o.k) + '">' + (all ? "Show fewer" : "Show all " + them.R.length) + "</button>" : "") : '<div class="pq-wait">No games of this kind yet.</div>';
     const fx = (o.fx.find((x) => x.st === "mine" || x.st === "theirs") || o.fx[0]).x;
     let sc = ""; try { sc = scReport(fx, o.me, o.oid, rT, o.lgName).replace(/<div class="gp-label scg-lab">📅 Last 10 games<\/div>[\s\S]*?(?=<div class="gp-label scg-lab">🧢)/, ""); } catch (_) {}
@@ -18414,7 +18416,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       tile("left", String(c.mine + c.theirs + c.live), "ProLeague games left", c.mine + " you start · " + c.theirs + " they start") + "</div>";
     const sec = (t, b) => '<div class="pq-sec">' + "<h4>" + t + "</h4>" + b + "</div>";
     const done = L.filter((x) => x.st === "done");
-    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b>" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
+    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b class=\"pq-bx\" role=\"button\" tabindex=\"0\" data-boxg=\"" + esc(String(it.x.game_id)) + "\" title=\"Box score\">" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
     h += sec("⭐ ProLeague results <small>" + done.length + " played · " + (c.mine + c.theirs + c.live) + " to go</small>", res);
     if (us) {
       const T = plhqTier(us, me), f = plhqForm(me, set);
@@ -18642,6 +18644,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 #sbx-hpage[data-kind="plhq"] .pq-mc .sc-logo{width:42px;height:42px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
 #sbx-hpage[data-kind="plhq"] .pq-mc .sc-logo.nl{display:inline-grid;place-items:center;font:400 14px Impact,sans-serif;background:rgba(127,127,127,.2)}
 #sbx-hpage[data-kind="plhq"] .pq-tiles span.pq-dots{display:inline-flex;flex-direction:row;padding:0;min-width:0;margin:4px 0 0;background:none;border:0;border-radius:0;box-shadow:none}
+#sbx-hpage[data-kind="plhq"] .pq-bx,#sbx-plteam .pq-bx{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#sbx-hpage[data-kind="plhq"] .pq-bx:hover,#sbx-plteam .pq-bx:hover{text-decoration-style:solid;filter:brightness(1.1)}
 html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-r{flex-wrap:wrap}
 html.sbx-m :is(#sbx-hpage[data-kind="plhq"],#sbx-plteam) .pq-a{width:100%;justify-content:flex-end}
 html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-top h1{font-size:30px}
@@ -18676,6 +18680,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       el.dataset.pqb = "1";
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "plhq") return;
+        if (e.target.closest(".pq-bx[data-boxg]")) { e.preventDefault(); return; }
         const g = e.target.closest("[data-pqgo]"); if (g) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const [me, fid] = g.dataset.pqgo.split(":"); plhqGo(me, fid); return; }
         const t = e.target.closest("[data-pqt]"); if (t) { PLHQ.tab = t.dataset.pqt; try { localStorage.setItem("sbx-plhq-tab", PLHQ.tab); } catch (_) {} plhqRender(); return; }
         const o = e.target.closest("[data-pqo]"); if (o) { PLHQ.open = PLHQ.open === o.dataset.pqo ? "" : o.dataset.pqo; plhqRender(); return; }
@@ -24134,7 +24139,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const FIT_KEY = "sbx-fit";
   const fitOn = () => { try { return localStorage.getItem(FIT_KEY) === "1"; } catch (_) { return false; } };
   const FIT_TIP = () => fitOn() ? "Back to full size (the field fills the page width again)" : "Fit the whole field on your screen (shrinks it to your window's height)";
-  let fitW = 0;
+  let fitW = 0, fitUnder = 0;
   function fitStage() {
     const st = location.pathname === "/training" ? document.querySelector(".stage-wrap") : null;
     let b = document.getElementById("sbx-fit");
@@ -24143,7 +24148,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // rounded to whole pixels, so its ratio wobbles with every width and the fit chased it back and forth forever (a field
     // that jiggled 1-2 px several times a second, Dec 18)
     const ar = PLAYER_AR;
-    const avail = Math.max(240, window.innerHeight - 16), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
+    // 🎛 game page: the watch bar's buttons under the player count too, so Fit shows the game AND its buttons (Slip, Dec 20).
+    // Held within 4 px so a bar that wraps one line more or less can't set the size see-sawing.
+    const wbu = isTrainer() ? null : document.getElementById("sbx-wbar");
+    if (wbu && wbu.getClientRects().length) { const u = Math.max(0, Math.round(wbu.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom)); if (Math.abs(u - fitUnder) > 4) fitUnder = Math.min(u, 240); } else fitUnder = 0;
+    const avail = Math.max(240, window.innerHeight - 16 - fitUnder), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
     const need = Math.floor(avail * ar), tooTall = full / ar > avail + 4;
     let want = 0;
     if (fitOn() && need < full) want = Math.max(420, need);
