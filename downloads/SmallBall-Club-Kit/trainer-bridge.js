@@ -374,6 +374,9 @@
     const nm = {}; for (const m of D.field.men || []) if (m.pid != null && m.name) nm[m.pid] = m.name;
     const fm = typeof L.fitMax === "function" ? +L.fitMax() || 100 : +((L.config || {}).fit_max) || 100, w = JSON.stringify({ fm, nm });
     if (r.dataset.sbxStMen !== w) r.dataset.sbxStMen = w;
+    // 😴 everyone resting? (the kit's phone Rest all button turns into 🏃 Send all to field)
+    const up = (D.field.men || []).filter((m) => !m.gone && m.spot !== "BENCH"), ar = up.length && up.every((m) => m.spot === "REST") ? "1" : "0";
+    if (r.dataset.sbxStAllRest !== ar) r.dataset.sbxStAllRest = ar;
   } catch (_) {} }
   setInterval(stFocusPub, 250); setInterval(stTpPub, 500);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:

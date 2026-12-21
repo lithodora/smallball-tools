@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.303.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.303.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.303.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.303.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.303.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.303.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.303.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.303.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.303.1: 🎞 Real Stats Classics, Collector Cards, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): the bottom bar is just 😴 Rest all (it turns into 🏃 Send all to field once everyone is resting) and ⋯ More; Field balls and A-Bat moved into More; ⛔ Not training lists only the skills that are off; ⚙️ Trainer Options opens as its own sheet instead of off the bottom of the screen (Club Kit 1.303.1).
 - 🎞 **Real Stats: Drama score + Classics page** (Slip, Dec 21): every box score now shows its Drama score (how wild the game was: extra innings, walk-off, comeback, lead changes, close finish, with a bump for Hill title shots and PL1–3) and a gold Classic tag at 15+. The new 🎞 Classics page ranks each season's wildest games (or All time), follows the usual switches, and can show only Hold the Hill games, only PL1–3 games or only Classics.
 - 🎞 **Collector Cards: Classic Games** (Slip, Dec 21): the wildest Hold the Hill (and Farm) games and PL1–3 games become cards on smallball.club/cards/: walk-offs, extra innings, big comebacks, lead changes, one-run title shots. They're picked from the line score (facts only), each with a link to its box score. New ones are added as they're played. 99 so far.
