@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.313.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.313.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.313.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.313.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.314.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.314.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.314.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.314.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚙️ **Deluxe Trainer tidied up on computers and iPad** (Club Kit 1.314.0, Slip, Dec 21: "Clean up top bar … full screen control panel … gains feed for whoever is training currently"; "That can be public"): top bar trimmed to ClipBoard · speed · ⛶ Full screen · ⚙️ DT settings · Finish; ⚙️ DT settings opens a full-screen control panel with every tool and switch; 📈 Training now feed in the right column with the picked (or 🕘 last picked) man's card under it; SmallBall's club banner up in the top bar with your logo; kit speed right above SmallBall's FF; SmallBall's round ⛶ button folded into the bar; Modern field shows one outfield wall. Checked from 1024×768 to 3840×2160.
 - 🔀 **Pick and switch your SBMLB teams easily** (Slip, Dec 21: "Switch between multiple MLB teams easily" … "Remember me option that really locks things in"; website): League Central's Start here card shows one big tab per MLB team you rep, with games left today, and one tap switches. First time, find your name in a list (one line per owner) or type your club ID; a club you signed in with on the join page is picked for you. 📌 Remember me on this device locks it in (shared links can't change it, Not you? Forget me undoes it). The Clubhouse and My team link follow your pick.
 - ⭐ **Decimal chips by default** (Club Kit 1.313.0, Slip, Dec 21: “Trim down options and preset most folks to the simple decimal chips with easy flip”): everyone who hasn’t picked Simple or Simple + decimal now sees ★7.4 decimal chips. The ⭐ Star style picker is down to Decimal chips, Simple + decimal and Simple (the +/− and arrow looks are gone; anyone on them moves to Decimal chips). Flip chips on and off from any star badge’s pop-up, the ⚙ club tabs menu or the 🧰 Club Kit menu to compare side by side.
 - 🔁 **Swap your Hill club** (HoldTheHill.gs 4.33, Slip's rule): register or `/join` with a different club and it takes your club's place on Hold the Hill. Free on the Holiday Ladder (you keep your spot); from Season 2 on it costs ₵10,000, starts at the bottom and is heavy for the rest of the season.

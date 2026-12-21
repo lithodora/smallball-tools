@@ -202,10 +202,20 @@
     const I = t.img; if (!I) return; const want = DT_SKINS[dtSkinKey()] || ""; if (t.__sbxSkinWant === want) return;
     if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field;
     t.__sbxSkinWant = want;
-    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; return; }
+    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; dtSkinWall(t, false); return; }
     const im = new Image(); im.crossOrigin = "anonymous"; im.__sbxSkin = true;
-    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; I.field = im; } };
+    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; I.field = im; dtSkinWall(t, true); } };
     im.src = want;
+  }
+  // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
+  // padded wall painted in, a little wider than DT's grey wall pieces, so the two showed side by side at the ends. On Modern the
+  // kit blanks DT's wall pieces (same size, see-through) and the painted wall is the only one; back to classic puts them back.
+  const DT_WALLS = ["2", "3L", "3R", "4L", "4R", "5L", "5R", "6L", "6R", "7L", "7R"];
+  function dtSkinWall(t, off) {
+    const I = t.img; if (!I) return; const W = t.__sbxWall0 || (t.__sbxWall0 = {});
+    for (const k of DT_WALLS) { const cur = I[k]; if (!cur) continue;
+      if (off) { if (cur.__sbxBlank) continue; W[k] = cur; const c = document.createElement("canvas"); c.width = cur.width || 1; c.height = cur.height || 1; c.__sbxBlank = true; I[k] = c; }
+      else if (cur.__sbxBlank && W[k]) I[k] = W[k]; }
   }
   // 👋 Welcome in the outfield grass (Slip, Dec 21: "a rotating welcome message when you pull it up … Nothing stays").
   // When DT opens a club: "WELCOME BACK, <first name>" fades into the outfield, then "<CLUB NAME>" with "NOW TRAINING",

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.313.0";   // filled in by the build
+  const KIT_VERSION = "1.314.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.314.0", d: "Dec 21", k: "big", t: "⚙️ DELUXE TRAINER, TIDIED UP", mob: [], items: ["⚙️ <b>DT settings in one place:</b> on a computer or iPad the Deluxe Trainer's top bar is down to ClipBoard, speed, ⛶ Full screen, ⚙️ DT settings and Finish. ⚙️ DT settings opens a full-screen control panel with every board, tool and switch, each with a plain line on what it does (Esc closes). The switches under the men list moved in there too.", "📈 <b>Training now:</b> the right-hand column shows who is at each station, his TP, what he has gained this session (✨ when a gain lands) and his last reading. 4+ men on the track fold into one row. Pick a man and his card shows under it; unpick him and his card stays as 🕘 Last picked.", "🏷 <b>Your club banner up top:</b> SmallBall's club banner (name, stars, Team TP, Next club) sits at the right end of the top bar, with your club's logo when it has one. On small screens it stays under the field.", "⏩ <b>Kit speed beside SmallBall's FF:</b> the kit's speed button sits right above SmallBall's red FF button.", "🧱 <b>Modern field:</b> one outfield wall (the fence no longer looks like it's peeling at the ends)."] },
     { v: "1.313.0", d: "Dec 21", k: "small", items: ["⭐ <b>Decimal chips is the new star look:</b> star ratings now show as ★7.4 chips for everyone who hasn't picked Simple or Simple + decimal. Tap any star badge (or ⚙ → ⇄ Star chips) to flip chips on and off and compare. The picker is down to Decimal chips, Simple + decimal and Simple."] },
     { v: "1.312.1", d: "Dec 21", k: "fix", items: ["🪜 <b>Ladder Jump is easy to read:</b> on the Hill page’s Who you can charge list, the “with a Ladder Jump” option was pale yellow on white. It’s now a light yellow chip with dark text, so it reads on light and dark looks."] },
     { v: "1.312.0", d: "Dec 21", k: "small", items: ["⚾ <b>SBMLB chip:</b> if a club of yours is signed up for the MLB Lockout League, a red-and-blue <b>SBMLB</b> chip sits with Chat · Hill · Tournaments at the bottom right, with a count of the league games you can still start today. Tap it for a card with each of your teams: today's game, starts left, who's next and ▶ Play as that club, plus 🗂️ League Central. Hide it in ⚙ → 🔘 Chips."] },
@@ -5967,12 +5968,58 @@
     const t = off ? "📇 Show player card ▾" : "🙈 Hide player card"; if (b.textContent !== t) { b.textContent = t; b.title = off ? "Show SmallBall's big player card again" : "Fold away SmallBall's big player card (the scoreboard above shows the same man)"; }
   }
   everyVis(() => { try { stPcardTgl(); } catch (_) {} }, 700);
+  // 🏷 Club banner up top (Slip, Dec 21: "Figure out how to incorporate the team name banner … in a better way but keep the SB
+  // look add our logos tho if they have it"): SmallBall's own banner (club name, stars, Team TP, ▶ Next club) sat under the field,
+  // mostly off screen. The kit shows a copy of it, made smaller, at the right end of the kit's top bar, using SmallBall's own
+  // banner styles; the club's 🖼 kit logo replaces the baseball when it has one. Its buttons press SmallBall's own. The original
+  // row under the field is tucked away while the copy shows. Read-only.
+  function dtBanner(bar) {
+    const o = document.querySelector("#dt .dt-desk .dk-top"), r = document.documentElement; let m = document.getElementById("sbx-dkmini");
+    if (!o || !bar || !bar.parentElement) { m?.remove(); r.classList.remove("sbx-dkmini-on"); return; }
+    if (!document.getElementById("sbx-dkmini-css")) { const c = document.createElement("style"); c.id = "sbx-dkmini-css";
+      c.textContent = "html.sbx-dkmini-on #dt .dt-desk .dk-top{display:none!important}#sbx-dkmini{margin-left:auto;display:flex;align-items:center;zoom:.62;flex:none;cursor:default}#sbx-dkmini .dk-top{padding-right:0!important;flex-wrap:nowrap!important}#sbx-dkmini .dk-banner{max-width:none}#sbx-dkmini .sbx-dkm-logo{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 3px #fff,0 2px 4px #0008}#sbx-dkmini [data-do]{cursor:pointer}" +
+        "#sbx-dtrow{justify-content:center}#sbx-dtrow.sbx-dkm-row{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}#sbx-dtrow.sbx-dkm-row>#sbx-dtbar{grid-column:2;justify-content:center}#sbx-dtrow.sbx-dkm-row>#sbx-dkmini{grid-column:3;justify-self:end;margin-left:0}" +
+        "html.sbx-dtspf-on #sbx-dtbar button[data-dtspeed]{display:none!important}#sbx-dtspf{position:absolute;z-index:6;transform:translateX(-50%);min-height:0!important;padding:3px 10px!important;border-radius:999px;border:2px solid #fff;background:#1b2a4a;color:#fff;font:800 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0009;white-space:nowrap}#sbx-dtspf[aria-pressed=true]{background:#7c3aed;border-color:#e9d5ff}";
+      document.head.appendChild(c); }
+    if (!m) { m = document.createElement("div"); m.id = "sbx-dkmini";
+      m.addEventListener("click", (e) => { const d = e.target.closest("[data-do]"); if (!d) return; e.stopPropagation(); const x = document.querySelector('#dt .dt-desk [data-do="' + d.dataset.do + '"]'); if (x) x.click(); }); }
+    if (m.previousElementSibling !== bar) bar.insertAdjacentElement("afterend", m);
+    const team = (dtInfo() || {}).team || (dtMen() || {}).team, lg = team ? logoSrc(String(team)) : "", sig = o.innerHTML + "|" + lg;
+    if (m.dataset.sig !== sig) { m.dataset.sig = sig; m.innerHTML = '<div class="dk-top">' + o.innerHTML + "</div>";
+      const ball = m.querySelector(".dk-ball"); if (ball && lg) { const im = document.createElement("img"); im.className = "sbx-dkm-logo"; im.alt = ""; im.src = lg; ball.replaceWith(im); } }
+    // Room check (small laptops): centred bar + banner if it fits beside it, else banner pushed right, else no copy (SmallBall's
+    // own banner stays under the field).
+    const row = bar.parentElement, inRow = row.id === "sbx-dtrow"; m.style.display = ""; row.classList.toggle("sbx-dkm-row", inRow);
+    const rw = row.clientWidth - 24, bw = bar.getBoundingClientRect().width, mw = m.getBoundingClientRect().width;
+    if (inRow && mw > (rw - bw) / 2) { row.classList.remove("sbx-dkm-row"); if (bw + mw + 12 > rw) { m.style.display = "none"; r.classList.remove("sbx-dkmini-on"); return; } }
+    r.classList.add("sbx-dkmini-on");
+  }
+  // ⏩ Kit speed right above SmallBall's own round FF button (Slip, Dec 21: "Add our speed above the SB FF button. Some folks
+  // are comboing the two speed options for warp speed … let them live close together"). Same button as the top bar's (it
+  // presses that one, which is then hidden). FF is painted at about (35, 80) on DT's 1024-wide canvas; ours sits in the
+  // header above it.
+  function dtSpeedFF(bar) {
+    const sb = bar && bar.querySelector("[data-dtspeed]"), cv = document.querySelector("#dt-cv") || document.querySelector("#dt canvas"), dt = document.getElementById("dt"), r = document.documentElement;
+    let b = document.getElementById("sbx-dtspf");
+    const cr = cv && cv.getBoundingClientRect();
+    if (!sb || !dt || !cr || cr.width < 300 || dtFlow()) { b?.remove(); r.classList.remove("sbx-dtspf-on"); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-dtspf"; b.addEventListener("click", (e) => { e.stopPropagation(); const o = document.querySelector("#sbx-dtbar [data-dtspeed]"); if (o) o.click(); }); }
+    if (b.parentElement !== dt) dt.appendChild(b);
+    const op = b.offsetParent || dt, orc = op.getBoundingClientRect(), k = cr.width / 1024;
+    b.style.left = Math.round(cr.left - orc.left + op.scrollLeft + 35 * k) + "px"; b.style.top = Math.round(cr.top - orc.top + op.scrollTop + 14 * k) + "px";
+    if (b.textContent !== sb.textContent) b.textContent = sb.textContent;
+    b.title = sb.title; b.setAttribute("aria-pressed", sb.getAttribute("aria-pressed") || "false");
+    r.classList.add("sbx-dtspf-on");
+  }
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top0) { document.documentElement.classList.remove("sbx-nobigx"); if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
     atOffMark(); const top = dtTopVis() || dtRow() || top0;
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
-      st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
+      st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}html.sbx-nobigx.sbx-dtcpb #dt #dt-bigfs{display:none!important}#sbx-dtbar button[data-dtfs][aria-pressed=true]{background:#1d4fb8!important;color:#fff!important}" +
+        "html.sbx-dtcpb:not(.sbx-atoff-dt) #sbx-dtbar [data-dtat],html.sbx-dtcpb #sbx-dtbar [data-dtboard],html.sbx-dtcpb #sbx-dtbar [data-dtlu],html.sbx-dtcpb #sbx-dtbar [data-dtxl],html.sbx-dtcpb #sbx-dtbar [data-dtbg],html.sbx-dtcpb #sbx-dtbar [data-dttix],html.sbx-dtcpb #sbx-dtbar [data-dtst],html.sbx-dtcpb #sbx-dtbar [data-dtelf]{display:none!important}#sbx-dtbar button[data-dtcp]{background:#ffe07a!important;color:#1b1300!important;border-color:#f0b429!important;font-weight:800!important}html:not(.sbx-dtcpb) #sbx-dtbar [data-dtcp],html:not(.sbx-dtcpb) #sbx-dtbar [data-dtfs]{display:none!important}" +
+        "html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx]:not([data-dtx=board]):not([data-dtx=tix]):not([data-dtx=st]):not([data-dtx=cp]){display:none!important}#sbx-dtl .body>button.mrow[data-dtx=cp]{display:none}html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx=cp]{display:flex!important;align-items:center;justify-content:center;min-height:42px!important;margin:2px 0 8px!important;font:900 15px system-ui,sans-serif!important;color:#1b1300!important;background:linear-gradient(#ffe07a,#f0b429)!important;border:2px solid #fff3c4!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(240,180,41,.45)!important}" +
+        "#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}#sbx-dtbar button[data-dtelf][aria-pressed=true]{background:#0f766e!important;color:#fff!important;border-color:#0f766e!important}";
       document.head.appendChild(st); }
@@ -5997,7 +6044,7 @@
     }
     // ✕ Slip (Dec 14): hide SmallBall's big red round ✕ (#dt-bigx, top-right, fixed) while our bar is up: on phones it sits
     // on top of the kit's buttons and panels. Closing stays easy: ✅ Finish here, or SmallBall's own Close in its desk.
-    document.documentElement.classList.add("sbx-nobigx");
+    document.documentElement.classList.add("sbx-nobigx"); document.documentElement.classList.toggle("sbx-dtcpb", !MOBILE && !dtFlow());
     if (el.parentElement !== top) { const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest"); if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el); }
     { const off = atOff("dt"), ab = el.querySelector("[data-dtat]"), at = off ? "🧰 Kit: off" : innerWidth <= 640 ? "🧰" : "🧰 Kit"; if (ab) { if (ab.textContent !== at) ab.textContent = at; if (ab.getAttribute("aria-pressed") !== String(!off)) ab.setAttribute("aria-pressed", String(!off)); } }
     el.querySelectorAll("[data-dtboard]").forEach((bb) => { const p = String(DTU.board && (DTU.tab === bb.dataset.dtboard || (bb.dataset.dtboard === "loss" && DTU.tab === "fact"))); if (bb.getAttribute("aria-pressed") !== p) bb.setAttribute("aria-pressed", p); });
@@ -6018,6 +6065,17 @@
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
+    // ⚙️ DT settings (computer and iPad): opens the full-screen control panel; sits just before Finish.
+    { let cb = el.querySelector("[data-dtcp]"); if (!cb) { cb = document.createElement("button"); cb.type = "button"; cb.dataset.dtcp = "1"; cb.title = "Club Kit: every DT setting and tool in one place"; cb.textContent = "⚙️ DT settings"; cb.addEventListener("click", (e) => { e.stopPropagation(); dtCpOpen(); }); }
+      const fin = el.querySelector("[data-dtfin]"); if (fin && cb.nextElementSibling !== fin) fin.insertAdjacentElement("beforebegin", cb); }
+    // ⛶ SmallBall's round blue full-screen button (#dt-bigfs, Slip Dec 21: "Deal with SB's full screen button to work with us"): it
+    // sat fixed over the kit's right-hand card. On computer/iPad it is hidden and this bar button presses it for you.
+    { const fs = document.querySelector("#dt #dt-bigfs"); let fb2 = el.querySelector("[data-dtfs]");
+      if (!fs || fs.hidden) { fb2?.remove(); } else {
+        if (!fb2) { fb2 = document.createElement("button"); fb2.type = "button"; fb2.dataset.dtfs = "1"; fb2.addEventListener("click", (e) => { e.stopPropagation(); const f = document.querySelector("#dt #dt-bigfs"); if (f) f.click(); setTimeout(dtBar, 300); }); }
+        const cb = el.querySelector("[data-dtcp]"); if (cb && fb2.nextElementSibling !== cb) cb.insertAdjacentElement("beforebegin", fb2);
+        const pr = fs.getAttribute("aria-pressed") === "true", tx = pr ? "⛶ Exit full screen" : "⛶ Full screen"; if (fb2.textContent !== tx) fb2.textContent = tx; if (fb2.getAttribute("aria-pressed") !== String(pr)) fb2.setAttribute("aria-pressed", String(pr)); fb2.title = pr ? "Leave full screen" : "Fill the whole screen with the trainer"; } }
+    if (!MOBILE) { try { dtBanner(el); } catch (_) {} try { dtSpeedFF(el); } catch (_) {} }
   }
   // 🏋️ Train → straight into the Deluxe Trainer (Slip, Dec 5: "train straight to DT where teams are DT"). Every kit Train
   // link is /training?team=N. When that club has Deluxe (SmallBall shows its DT button only then), the kit presses DT as
@@ -6152,6 +6210,11 @@
   document.addEventListener("pointerdown", dtSendFeel, true);
   async function dtRailClick(e) {
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
+    { const lw = t.closest("[data-dtlast]"); if (lw && !t.closest("[data-dtpick]") && !(D.men || []).some((m) => m.act)) { const m = (D.men || []).find((x) => String(x.pid) === lw.dataset.dtlast); if (m) { await dtCmd({ op: "active", pid: m.pid }); m.act = true; } } }
+    if (t.closest('[data-dtx="trk"]')) { DTU.trkOpen = !DTU.trkOpen; const K = document.getElementById("sbx-dtk"); if (K) K.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="kitset"]')) { try { openSettings(); } catch (_) {} return; }
+    if (t.closest('[data-dtx="cp"]')) { dtCpOpen(); return; }
+    if (t.closest('[data-dtx="dtdef"]')) { if (Date.now() - (DTU.defArm || 0) < 4000) { DTU.defArm = 0; for (const k of DT_SET_KEYS) try { localStorage.removeItem(k); } catch (_) {} DTU.toast = "↺ DT switches are back to how they started."; DTU.toastAt = Date.now(); } else { DTU.defArm = Date.now(); setTimeout(() => { const r = document.getElementById("sbx-dtl"); if (r) { r.dataset.sig = ""; dtRails(); } }, 4100); } rail.dataset.sig = ""; dtRails(); dtCards && dtCards(); return; }
     if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "board"; dtBoard(true); dtBar(); return; }
@@ -6887,7 +6950,7 @@
   // its own logic and wording (on/off shows in the row).
   const LTB_GO = ["board", "tix", "st"];   // these open something, so ⚙️ More closes first
   function ltbRows() {
-    const rows = [...document.querySelectorAll("#sbx-dtl .body > button.mrow[data-dtx]")];
+    const rows = [...document.querySelectorAll("#sbx-dtl .body > button.mrow[data-dtx]:not([data-dtx=cp])")];
     if (!rows.length) return "";
     return '<div class="sbx-ltb-xh">Trainer switches</div><div class="sbx-ltb-xs" data-s="x">' + rows.map((o) => '<button type="button" data-ltb="d:' + esc(o.dataset.dtx) + '">' + esc((o.textContent || "").trim()) + "</button>").join("") + "</div>";
   }
@@ -7148,6 +7211,122 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
     document.head.appendChild(c);
   }
+  // ⚙️ DT control panel (Slip, Dec 21: "Clean up top bar to pertinent needed buttons and port rest in DT settings. Make the DT
+  // settings more friendly on the eyes and a full screen control panel"; "That can be public"). Computer and iPad: one
+  // full-screen panel with 🧰 Tools, 🏋️ Training and 🎨 Field and look, each card with a plain line on what it does. Switches
+  // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
+  // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
+  const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dk-hide"];
+  const DTCP = [
+    ["🧰 Tools", [
+    ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
+    ["press", "[data-dtboard=\"gain\"]", "📈", "Gains", "What your TP bought this session, man by man.", () => ""],
+    ["press", "[data-dtboard=\"loss\"]", "📉", "Losses", "Where skill is leaking, and the 🏭 Factory.", () => ""],
+    ["press", "[data-dtlu]", "🧩", "Lineup", "Change your lineup while they train (press SmallBall's Save to keep it).", () => ""],
+    ["press", "[data-dttix]", "🎟", "Tickets", "Your tickets on this club.", () => ""],
+    ["press", "[data-dtst]", "🧢", "Standard trainer", "Close DT and open the Standard trainer (tickets live there).", () => ""],
+    ["rail", "kitset", "🧰", "Club Kit settings", "Every Club Kit setting, not just the trainer.", () => ""],
+    ]],
+    ["🏋️ Training", [
+    ["press", "[data-dtat]", "🧰", "Trainer’s Assistant", "The kit's help in DT: men list, boards, plans. Off = DT on its own.", () => (atOff("dt") ? "off" : "on")],
+    ["press", "[data-dtbg]", "⏱️", "Background training", "Keep DT going when you switch tabs.", () => (dtLsv("sbx-bgtrain") === "1" ? "on" : "off")],
+    ["rail", "dir", "🏋️", "Train opens DT", "Kit Train buttons open the Deluxe Trainer for clubs that have it.", () => (dtDirOn() ? "on" : "off")],
+    ["rail", "ra", "😴", "Start with Rest All", "When DT opens a club, everyone starts in the rest area.", () => (dtRaOn() ? "on" : "off")],
+    ["rail", "spent", "😮‍💨", "0 TP walks to rest", "A man out of TP walks to rest, so AutoTrain can send the next man.", () => (dtSpentOn() ? "on" : "off")],
+    ["rail", "mxr", "🚩", "Maxed men walk to rest", "A maxed man stops spending TP for nothing: he rests, or AutoTrain skips those balls.", () => (kitMxRest() ? "on" : "off"), () => kitMxLab()],
+    ["rail", "elf", "🧝", "DarkElf Mode", "For training one man at a time: the skill chime rings for the man you picked.", () => (dtElfOn() ? "on" : "off")],
+    ["rail", "chime", "🔔", "Skill chime", "A chime when a man really gains a skill point. Off, the man you picked, or everyone.", () => ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()]],
+    ["rail", "dec", "🔄", "Live skills", "Re-reads each man's real skills now and then, so resting men's numbers don't go stale.", () => (dtDecOn() ? "on" : "off")],
+    ]],
+    ["🎨 Field and look", [
+    ["rail", "size", "🧍", "Player size", "Men on the field: M, L or XL. Tap to change.", () => dtSizeLbl()],
+    ["rail", "pies", "🥧", "TP pies under men", "A TP pie on the grass under each man's feet.", () => (dtPiesOn() ? "on" : "off")],
+    ["rail", "roomy", "🛋", "Roomier rest areas", "Each resting man gets his own spot, so they don't clump.", () => (dtRoomyOn() ? "on" : "off")],
+    ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
+    ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
+    ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
+    ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtLsv("sbx-dt-skin") === "modern" ? "on" : "off")],
+    ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
+    ]],
+  ];
+  function dtCpCss() {
+    if (document.getElementById("sbx-dtcp-css")) return; const c = document.createElement("style"); c.id = "sbx-dtcp-css";
+    c.textContent = "#sbx-dtcp,#sbx-dtcp *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-transform:none;letter-spacing:0;box-shadow:none;text-shadow:none;float:none;min-height:0;min-width:0}" +
+      "#sbx-dtcp{position:fixed;inset:0;z-index:2147483000;background:rgba(4,8,16,.72);display:flex;align-items:center;justify-content:center;font:14px/1.35 system-ui,'Segoe UI',sans-serif;color:#e8ecf3}" +
+      "#sbx-dtcp .sbx-cp-in{width:min(1180px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(#141b2b,#0b101b);border:1px solid #2c3850;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:20px 24px 24px}" +
+      "#sbx-dtcp .sbx-cp-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}#sbx-dtcp .sbx-cp-hd h2{font:900 24px system-ui,sans-serif;color:#ffe07a}#sbx-dtcp .sbx-cp-hd p{color:#9aa6bb;font-size:13px}" +
+      "#sbx-dtcp .sbx-cp-x{margin-left:auto;width:40px;height:40px;border-radius:50%;background:#243049;font:900 18px system-ui;cursor:pointer;color:#fff}#sbx-dtcp .sbx-cp-x:hover{background:#34446a}" +
+      "#sbx-dtcp h3{font:800 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fde68a;margin:18px 2px 8px}" +
+      "#sbx-dtcp .sbx-cp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}" +
+      "#sbx-dtcp .sbx-cp-c{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:4px 12px;text-align:left;padding:12px 14px;border-radius:14px;background:#182133;border:1px solid #273350;cursor:pointer;transition:background .12s,border-color .12s}" +
+      "#sbx-dtcp .sbx-cp-c:hover{background:#1f2b44;border-color:#3d5080}#sbx-dtcp .sbx-cp-c i{font-style:normal;font-size:26px;grid-row:span 2;text-align:center}" +
+      "#sbx-dtcp .sbx-cp-c b{font:800 15px system-ui,sans-serif;color:#fff}#sbx-dtcp .sbx-cp-c small{grid-column:2/4;color:#9aa6bb;font-size:12.5px}" +
+      "#sbx-dtcp .sbx-cp-p{justify-self:end;font:800 12px system-ui,sans-serif;padding:3px 10px;border-radius:999px;background:#2a3348;color:#aab4c6;white-space:nowrap}" +
+      "#sbx-dtcp .sbx-cp-p.sbx-on{background:#16a34a;color:#fff}#sbx-dtcp .sbx-cp-p.sbx-val{background:#2b6be0;color:#fff}#sbx-dtcp .sbx-cp-p.sbx-go{background:none;color:#7f8aa0;font-size:16px}" +
+      "#sbx-dtcp .sbx-cp-ft{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}#sbx-dtcp .sbx-cp-ft button{padding:9px 16px;border-radius:10px;background:#243049;font-weight:800;cursor:pointer}#sbx-dtcp .sbx-cp-ft button:hover{background:#34446a}";
+    document.head.appendChild(c);
+  }
+  function dtCpHtml() {
+    const pill = (v) => v === "" ? '<span class="sbx-cp-p sbx-go">›</span>' : '<span class="sbx-cp-p' + (v === "on" ? " sbx-on" : v === "off" ? "" : " sbx-val") + '">' + esc(v === "on" ? "ON" : v === "off" ? "OFF" : String(v)) + "</span>";
+    const hasDk = !!document.querySelector("#dt .dt-desk .dk-rows");
+    return '<div class="sbx-cp-in" role="dialog" aria-label="DT settings"><div class="sbx-cp-hd"><span style="font-size:30px">⚙️</span><div><h2>DT settings</h2><p>Everything for the Deluxe Trainer in one place. Tap a card to switch it or open it.</p></div><button type="button" class="sbx-cp-x" data-cpx title="Close (Esc)">✕</button></div>' +
+      DTCP.map(([h, L]) => "<h3>" + h + '</h3><div class="sbx-cp-g">' + L.filter((x) => (x[1] !== "dkh" || hasDk) && (!x[6] || x[6]())).map(([kind, ref, ic, nm, ds, st], i) => { let v = ""; try { v = st(); } catch (_) {}
+        return '<button type="button" class="sbx-cp-c" data-cpk="' + kind + '" data-cpr="' + esc(ref) + '"><i>' + ic + "</i><b>" + esc(nm) + "</b>" + pill(v) + "<small>" + esc(ds) + "</small></button>"; }).join("") + "</div>").join("") +
+      '<div class="sbx-cp-ft"><button type="button" data-cpdef>' + (Date.now() - (DTU.defArm || 0) < 4000 ? "Tap again to reset every DT switch" : "↺ Back to DT defaults") + '</button><button type="button" data-cpx>Done</button></div></div>';
+  }
+  function dtCpClose() { document.getElementById("sbx-dtcp")?.remove(); }
+  function dtCpOpen() {
+    dtCpCss(); let el = document.getElementById("sbx-dtcp");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-dtcp";
+      el.addEventListener("click", (e) => { const t = e.target;
+        if (t === el || t.closest("[data-cpx]")) { dtCpClose(); return; }
+        if (t.closest("[data-cpdef]")) { const L = document.getElementById("sbx-dtl"), b = document.createElement("button"); b.dataset.dtx = "dtdef"; if (L) dtRailClick({ target: b, currentTarget: L }); setTimeout(() => { if (el.isConnected) el.innerHTML = dtCpHtml(); }, 60); return; }
+        const c = t.closest("[data-cpk]"); if (!c) return; const kind = c.dataset.cpk, ref = c.dataset.cpr;
+        if (kind === "press") { const b = document.querySelector("#sbx-dtbar " + ref); if (b) { if (/dtboard|dtlu|dttix|dtst/.test(ref)) dtCpClose(); b.click(); } }
+        else { const L = document.getElementById("sbx-dtl"), b = document.createElement("button"); b.dataset.dtx = ref; if (ref === "board" || ref === "kitset") dtCpClose(); if (L) dtRailClick({ target: b, currentTarget: L }); }
+        setTimeout(() => { if (el.isConnected) el.innerHTML = dtCpHtml(); }, 80); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("sbx-dtcp")) { dtCpClose(); e.stopPropagation(); } }, true); }
+    el.innerHTML = dtCpHtml(); (document.getElementById("dt") || document.body).appendChild(el);
+  }
+  // 📈 Training now (Slip, Dec 21: "If man isn't selected on right add it as a gains feed for whoever is training currently.
+  // Individual stations most important, you can group folks on the track together if its more than 3 and they expand"):
+  // with nobody picked, the right-hand card lists each busy station with its man, his TP, what he has gained this session
+  // (✨ when a gain just landed) and his last reading there. 4+ men on the track fold into one row you can open.
+  const DT_FKN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
+  function dtFeedHtml(D) {
+    const fm = D.fm || 100, now = Date.now(), P = DTU.feedPrev || (DTU.feedPrev = {}), N = DTU.feedNew || (DTU.feedNew = {}), sum = (a) => (a || []).reduce((x, y) => x + y, 0);
+    for (const m of D.men) { const g = sum(m.g), k = String(m.pid); if (P[k] != null && g > P[k]) N[k] = now; P[k] = g; }
+    const row = (m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), st = m.st && m.st[m.w], hot = now - (N[String(m.pid)] || 0) < 8000;
+      const gl = (m.g || []).map((v, i) => v > 0 ? '<span class="sbx-fd-g">+' + v + " " + DT_FKN[i] + "</span>" : "").join("");
+      return '<div class="sbx-fd-m' + (hot ? " sbx-hot" : "") + '" data-dtpick="' + esc(String(m.pid)) + '" title="Click to pick him"><div class="sbx-fd-t"><b>' + (hot ? "✨ " : "") + esc(m.name) + "</b>" +
+        '<span class="sbx-fd-tp' + (pc <= 0 ? " sbx-z" : pc <= 30 ? " sbx-lo" : "") + '"><i style="width:' + pc + '%"></i></span><em>' + m.tp + " TP</em></div>" +
+        '<div class="sbx-fd-l">' + (gl || '<span class="sbx-fd-none">no gains yet</span>') + (st && st.last ? '<span class="sbx-fd-r">' + esc(String(st.last)) + "</span>" : "") + "</div></div>"; };
+    const busy = DT_STN.filter(([id]) => id !== "rest").map(([id, ic, nm]) => [id, ic, nm, D.men.filter((m) => m.w === id)]);
+    const on = busy.filter((x) => x[3].length), open = busy.filter((x) => !x[3].length && x[0] !== "track");
+    const walk = D.men.filter((m) => m.w === "walk"), rest = D.men.filter((m) => m.w === "rest");
+    let h = '<div class="sbx-fd"><div class="sbx-fd-h">📈 Training now <small>gains this session · click a man to pick him</small></div>';
+    if (!on.length) h += '<div class="sbx-fd-e">Nobody is at a station yet. Send men out or start 🤖 AutoTrain, and their gains show here.</div>';
+    for (const [id, ic, nm, L] of on) {
+      if (id === "track" && L.length > 3) { const op = !!DTU.trkOpen, g = L.reduce((a, m) => a + sum(m.g), 0);
+        h += '<div class="sbx-fd-s"><button type="button" class="sbx-fd-sh" data-dtx="trk">' + ic + " " + nm + " · " + L.length + " men" + (g ? ' <span class="sbx-fd-g">+' + g + "</span>" : "") + "<span>" + (op ? "▴" : "▾") + "</span></button>" + (op ? L.map(row).join("") : "") + "</div>"; continue; }
+      h += '<div class="sbx-fd-s"><div class="sbx-fd-sh">' + ic + " " + nm + "</div>" + L.map(row).join("") + "</div>"; }
+    h += '<div class="sbx-fd-f">' + (open.length ? "Open: " + open.map(([, ic, nm]) => ic + " " + nm).join(" · ") : "") + (walk.length ? '<br>🚶 On the way: ' + walk.length : "") + (rest.length ? (walk.length ? " · " : "<br>") + "😴 Resting: " + rest.length : "") + "</div></div>";
+    return h;
+  }
+  function dtFeedCss() {
+    if (document.getElementById("sbx-fd-css")) return; const c = document.createElement("style"); c.id = "sbx-fd-css";
+    c.textContent = "#sbx-dtk .sbx-fd{display:flex;flex-direction:column;gap:6px;height:100%;overflow:auto;padding:2px;text-align:left;font:13px/1.3 system-ui,sans-serif}" +
+      "#sbx-dtk .sbx-fd-h{font:900 13px system-ui,sans-serif;color:#fde68a;letter-spacing:.03em}#sbx-dtk .sbx-fd-h small{display:block;font:600 11px system-ui,sans-serif;color:#9aa6bb;letter-spacing:0}" +
+      "#sbx-dtk .sbx-fd-e{color:#9aa6bb;padding:10px 4px}#sbx-dtk .sbx-fd-s{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:5px 7px}" +
+      "#sbx-dtk .sbx-fd-sh{display:flex;align-items:center;gap:6px;width:100%;font:800 12px system-ui,sans-serif!important;color:#cfd8e8!important;background:none!important;border:0!important;padding:0!important;min-height:0!important;text-align:left;cursor:default}#sbx-dtk button.sbx-fd-sh{cursor:pointer}#sbx-dtk .sbx-fd-sh>span:last-child{margin-left:auto}" +
+      "#sbx-dtk .sbx-fd-m{padding:4px 2px 3px;border-top:1px solid rgba(255,255,255,.06);cursor:pointer;border-radius:6px}#sbx-dtk .sbx-fd-m:first-of-type{border-top:0}#sbx-dtk .sbx-fd-m:hover{background:rgba(255,255,255,.06)}" +
+      "#sbx-dtk .sbx-fd-m.sbx-hot{background:rgba(93,255,93,.10);box-shadow:inset 3px 0 0 #5dff5d}#sbx-dtk .sbx-fd-t{display:flex;align-items:center;gap:6px}#sbx-dtk .sbx-fd-t b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}" +
+      "#sbx-dtk .sbx-fd-tp{flex:1;height:5px;border-radius:3px;background:#2a3348;overflow:hidden;min-width:30px}#sbx-dtk .sbx-fd-tp i{display:block;height:100%;background:#3fbf5a}#sbx-dtk .sbx-fd-tp.sbx-lo i{background:#e7b43a}#sbx-dtk .sbx-fd-tp.sbx-z i{background:#ff8a2a}" +
+      "#sbx-dtk .sbx-fd-t em{font-style:normal;font-size:11px;color:#9aa6bb;white-space:nowrap}#sbx-dtk .sbx-fd-l{display:flex;flex-wrap:wrap;gap:3px 6px;margin-top:2px;font-size:11.5px}" +
+      "#sbx-dtk .sbx-fd-g{color:#5dff5d;font-weight:800}#sbx-dtk .sbx-fd-none{color:#7f8aa0}#sbx-dtk .sbx-fd-r{margin-left:auto;color:#ffd27a;font-weight:700}#sbx-dtk .sbx-fd-f{color:#9aa6bb;font-size:11.5px;padding:2px 4px}";
+    document.head.appendChild(c);
+  }
   function dtRails() {
     try { dtzSync(); } catch (_) {}
     try { dkSlim(); } catch (_) {}
@@ -7156,6 +7335,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss();
+    // 🕘 Last picked man stays (Slip, Dec 21: "We could keep last selected there since desktop full screen needs less space"):
+    // after you unpick him his card stays under 📈 Training now; touching his card picks him again.
+    { const a0 = D.men.find((m) => m.act); if (a0) DTU.lastPid = String(a0.pid); }
+    const lastM = !MOBILE && !D.men.some((m) => m.act) && DTU.lastPid ? D.men.find((m) => String(m.pid) === DTU.lastPid) || null : null;
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const flow = dtFlow(), sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = !flow && gap >= 170, w = Math.min(340, gap);
     const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = flow || (!dock && tg >= 60 && bg >= 60);
@@ -7165,7 +7348,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     let F = document.getElementById("sbx-dtft");
     if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board"><i>📊</i>Skills</button><button type="button" data-dtft="gain"><i>📈</i>Gains</button><button type="button" data-dtft="loss"><i>📉</i>Losses</button><button type="button" data-dtft="lu"><i>🧩</i>Lineup</button><button type="button" data-dtft="pw"><i>📋</i>ClipBoard</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
     else if (F) { F.remove(); F = null; }
-    const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, kHd = dock ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : 0;
+    const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, cdH = Math.min(w < 260 ? 400 : 360, Math.max(w < 260 ? 380 : 330, Math.round((sr.height - 16) * 0.55))), fdH = Math.max(96, Math.min(300, Math.round(sr.height - 16 - 8 - 130 - cdH))), dtFd = dock && !MOBILE, kHd = dock ? (!dtFd ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : D.men.some((m) => m.act) || lastM ? fdH + 8 + cdH : Math.max(240, Math.round(sr.height - 16))) : 0;   // computer, nobody picked: 📈 Training now takes the whole column
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
@@ -7189,8 +7372,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     else if (V) V.remove();
     R.style.display = dock && vbar ? "none" : "";
     let SS = document.getElementById("sbx-dtst");
-    if (dock && vbar && K) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd; if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16) + "px", bottom: "8px", height: "auto" }); }
-      const ac = D.men.find((m) => m.act) || null, ssig = JSON.stringify([ac && ac.pid, ac && ac.st, D.boards, D.men.map((m) => [m.name, m.w])]); if (SS.dataset.sig !== ssig) { SS.dataset.sig = ssig; SS.querySelector(".body").innerHTML = dtStatsHtml(D, ac); } }
+    if (dock && vbar && K && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd; if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16) + "px", bottom: "8px", height: "auto" }); }
+      const ac = D.men.find((m) => m.act) || lastM, ssig = JSON.stringify([ac && ac.pid, ac && ac.st, D.boards, D.men.map((m) => [m.name, m.w])]); if (SS.dataset.sig !== ssig) { SS.dataset.sig = ssig; SS.querySelector(".body").innerHTML = dtStatsHtml(D, ac); } }
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
@@ -7198,6 +7381,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
+        '<button type="button" class="mrow" data-dtx="cp" title="Every Deluxe Trainer switch and tool in one place">⚙️ DT settings</button>' +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
           return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><b class="sbx-dtpie' + (pc <= 0 ? " empty" : pc <= 30 ? " low" : "") + '" style="--p:' + pc + '" title="TP left today: ' + pc + '%"></b><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
@@ -7220,10 +7404,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
-    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : ""]);
+    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, dtFd && !act && lastM, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : "", dtFd ? [D.men.map((m) => [m.w, m.g, m.tp, m.st && m.st[m.w] && m.st[m.w].last]), !!DTU.trkOpen, Math.floor(Date.now() / 4000)] : 0]);
       if (K.dataset.sig !== ksig) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = dtKcol;
         const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
-        K.querySelector(".body").innerHTML = dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
+        K.querySelector(".body").innerHTML = dtFd ? (dtFeedCss(), (act || lastM ? '<div class="sbx-fd-top" style="flex:none;max-height:' + fdH + 'px;overflow:auto;margin-bottom:8px;border-bottom:1px solid #ffffff1f;padding-bottom:6px">' + dtFeedHtml(D) + "</div>" + (act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : '<div data-dtlast="' + esc(String(lastM.pid)) + '" style="opacity:.82"><button type="button" data-dtpick="' + esc(String(lastM.pid)) + '" style="display:block;width:100%;min-height:0!important;height:auto!important;line-height:16px!important;margin:0 0 2px;padding:1px 6px!important;border:0;border-radius:6px;background:#ffffff12;color:#cfd8c8;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;text-align:left">🕘 Last picked · click to pick him again</button>' + dtCardDock(lastM, D, fm, "", w) + "</div>") : dtFeedHtml(D))) : dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
           '<div class="kg">' + SKL.map((x, i) => { const v = dtSv(act.e && dtDecOn() ? act.e[i] : act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
             return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
