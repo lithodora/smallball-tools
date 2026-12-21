@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🐞 **Sim bugs go to the Commissioner's Office** (Club Kit 1.291.2, Slip's ask): the 🐞 Bug card's 💬 button and its tips now point to #commissioners-office on the main SmallBall Discord.
 - 🔔 **The Final Bell** (HoldTheHill.gs 4.22): on Season 1's last night the Bell rings and stays open to everyone until the final buzzer. One Bell fight at a time; once it's settled the mound opens again. Charges made before the buzzer still count when played after it.
 
 ## December 20, 2026 (Club Kit 1.291.1: 🥧 TP pies under the men, 🏟️ park picture in League center Scout)
