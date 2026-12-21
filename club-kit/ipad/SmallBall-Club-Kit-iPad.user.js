@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.289.2
+// @version      1.289.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.289.2";   // filled in by the build
+  const KIT_VERSION = "1.289.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4269,6 +4269,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.289.3", d: "Dec 20", k: "small", items: ["🎛 <b>Fit to screen now fits the buttons too:</b> on the game page, ⤢ Fit used to size the game to your window but left the bar of buttons under it (speed, size, 📺 View, ⚾ Baseball only…) below the bottom of the screen. Fit now leaves room for that bar, so the game and its buttons both show without scrolling."], mob: [] },
     { v: "1.289.2", d: "Dec 20", k: "small", items: ["⭐ <b>Star style is easier to find:</b> a ⭐ Star style button under ⚙️ Settings in the ⚙ club tabs menu (phones too) and in the 🧰 Club Kit menu."] },
     { v: "1.289.1", d: "Dec 20", k: "fix", items: ["🌍 <b>Country and Stadium Leagues easier to read:</b> on the Season page, club names in those two lists were dark blue on the navy box in the 2005 day look. They are light again in every look."] },
     { v: "1.289.0", d: "Dec 20", k: "big", items: ["🐞 <b>Clip sim bugs for the Commish.</b> Saw the game do something wrong (a ball through a glove, a wrong call, a runner in two places)? Tap <b>🐞 Bug</b> next to 📼 Clip under the field. Say what looked wrong, then 🎥 <b>Record the bug</b>: it replays the stretch and saves a video of just the field to your computer. 📋 <b>Copy report</b> copies your note plus a link that opens the game right at the bug. Post both in the 💬 Discord. Nothing is sent anywhere by itself."] },
@@ -24134,7 +24135,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const FIT_KEY = "sbx-fit";
   const fitOn = () => { try { return localStorage.getItem(FIT_KEY) === "1"; } catch (_) { return false; } };
   const FIT_TIP = () => fitOn() ? "Back to full size (the field fills the page width again)" : "Fit the whole field on your screen (shrinks it to your window's height)";
-  let fitW = 0;
+  let fitW = 0, fitUnder = 0;
   function fitStage() {
     const st = location.pathname === "/training" ? document.querySelector(".stage-wrap") : null;
     let b = document.getElementById("sbx-fit");
@@ -24143,7 +24144,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // rounded to whole pixels, so its ratio wobbles with every width and the fit chased it back and forth forever (a field
     // that jiggled 1-2 px several times a second, Dec 18)
     const ar = PLAYER_AR;
-    const avail = Math.max(240, window.innerHeight - 16), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
+    // 🎛 game page: the watch bar's buttons under the player count too, so Fit shows the game AND its buttons (Slip, Dec 20).
+    // Held within 4 px so a bar that wraps one line more or less can't set the size see-sawing.
+    const wbu = isTrainer() ? null : document.getElementById("sbx-wbar");
+    if (wbu && wbu.getClientRects().length) { const u = Math.max(0, Math.round(wbu.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom)); if (Math.abs(u - fitUnder) > 4) fitUnder = Math.min(u, 240); } else fitUnder = 0;
+    const avail = Math.max(240, window.innerHeight - 16 - fitUnder), full = st.parentElement ? st.parentElement.clientWidth : st.clientWidth;
     const need = Math.floor(avail * ar), tooTall = full / ar > avail + 4;
     let want = 0;
     if (fitOn() && need < full) want = Math.max(420, need);

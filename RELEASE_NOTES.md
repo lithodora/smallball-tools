@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎛 **Fit to screen fits the buttons too** (Club Kit 1.289.3, Slip's Sunday suggestion): on the game page, ⤢ Fit now leaves room for the bar of buttons under the game, so the game and its buttons both show on your screen without scrolling.
 
 ## December 20, 2026 (Club Kit 1.289.2: ⭐ star style button)
 - ⭐ **Star style button** (Club Kit 1.289.2, Slip couldn’t find it on his iPhone): the ⚙ menu on your club tabs (phones too) and the 🧰 Club Kit menu now have a ⭐ Star style button that opens the picker and vote.
