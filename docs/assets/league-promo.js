@@ -1,13 +1,16 @@
 /* ⚾ SmallBall MLB Lockout League banner. Shows only while the league's announce switch is on (promo:true in
    league/league.json, Tournament Central menu "⚾ League: ads and site banner on/off"). Not on the league's own pages.
-   Loaded by sitebar.js and the home page. A reader can close it (remembered for 3 days). */
+   Loaded by sitebar.js and the home page. A reader can close it (remembered for 3 days).
+   Slip, Dec 21: "Hide SBmlb nudge for folks signed up already": hidden when a club this browser knows (sblg_rep, saved by the
+   join page when a rep signs in; sblg_club; sbtc_club) reps a team in league.json. */
 (function () {
   if (window.SBLeaguePromo) return; window.SBLeaguePromo = 1;
   var me = document.currentScript, root = me ? me.src.replace(/assets\/league-promo\.js.*$/, '') : '/';
   if (location.pathname.indexOf('/league/') >= 0) return;
+  var isRep = function (d) { var ids = ''; try { ids = [localStorage.getItem('sblg_rep'), localStorage.getItem('sblg_club'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { } ids = ' ' + ids.replace(/[^0-9]+/g, ' ') + ' '; return ids.trim() !== '' && (d.cities || []).some(function (c) { return (c.reps || []).some(function (r) { return ids.indexOf(' ' + r.id + ' ') >= 0; }); }); };
   try { if (Date.now() - Number(localStorage.getItem('sblg_promo_x') || 0) < 3 * 864e5) return; } catch (e) { }
   fetch(root + 'league/league.json?t=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.promo) return;
+    if (!d || !d.promo || isRep(d)) return;
     var open = d.opening && Date.now() < d.opening;
     var host = document.createElement('div'); host.id = 'sblg-promo';
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;

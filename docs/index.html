@@ -182,7 +182,8 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   get('league/league.json').then(function (d) {
     var open = (d.series || []).filter(function (x) { return x.status === 'open'; }); n.lg = open.length ? 1 : 0;
     if (open.length) { txt('sb-lg', '.now', open.length + (open.length === 1 ? ' series' : ' series') + ' going'); var s = open[0]; txt('sb-lg', '.nx', s.away + ' at ' + s.home + (open.length > 1 ? ' and more' : '')); document.getElementById('sb-lg').classList.add('hot'); }
-    if (d.promo) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', "🤝 Join your team's squad"] }); at = 0; go(); }
+    var isRep = function (d) { var ids = ''; try { ids = [localStorage.getItem('sblg_rep'), localStorage.getItem('sblg_club'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { } ids = ' ' + ids.replace(/[^0-9]+/g, ' ') + ' '; return ids.trim() !== '' && (d.cities || []).some(function (c) { return (c.reps || []).some(function (r) { return ids.indexOf(' ' + r.id + ' ') >= 0; }); }); };   // ⚾ Slip, Dec 21: no join nudge for owners already signed up
+    if (d.promo && !isRep(d)) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', "🤝 Join your team's squad"] }); at = 0; go(); }
     doors();
   }).catch(function () { });
   get('tournaments/index.json').then(function (t) { var now = Date.now(); n.tour = ((t && t.list) || []).filter(function (x) { return x.status === 'live' || (x.status === 'signups' && (!x.signupClose || x.signupClose > now)); }).length; doors(); }).catch(function () { });
@@ -200,5 +201,5 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
 })();</script>
-<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=1" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
+<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=2" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
 </body></html>

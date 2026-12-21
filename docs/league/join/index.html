@@ -156,6 +156,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep, o.reps, o.max); }
   function paintMe(r, all, max) {
     all = all || [r]; max = max || 3;
+    try { localStorage.setItem('sblg_rep', all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // ⚾ hides the site's join nudge (league-promo.js)
     show(['v-me']); $('title').textContent = all.length > 1 ? 'Your teams' : 'Your team';
     $('me-team').textContent = all.length > 1 ? '⚾ You rep ' + all.length + ' teams' : '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
     $('me-line').innerHTML = 'Signed in as ' + esc(ME.e) + '. Rep up to ' + max + ' teams, a different club on each.';
@@ -174,7 +175,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
         if (Date.now() - arm > 5000) { arm = Date.now(); btn.textContent = 'Tap again to step down'; return; }
         api({ do: 'leave', email: ME.e, k: ME.k, city: btn.getAttribute('data-leave') }, btn, $('e-leave')).then(function (o) {
           if (!o) return;
-          if (o.none) { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); $('e-start').textContent = 'You stepped down. You can sign up again any time.'; }
+          if (o.none) { ME = null; try { localStorage.removeItem('sblg_me'); localStorage.removeItem('sblg_rep'); } catch (e) { } start(); $('e-start').textContent = 'You stepped down. You can sign up again any time.'; }
           else paintMe(o.rep, o.reps, o.max);
         });
       };
