@@ -5,6 +5,7 @@
 // Hill games: docs/cards/hill-games.json keeps every Hill/Farm match ever seen (backfilled from the board's
 // history on Dec 21, 2026); each run adds the newest from docs/hill/board.json. Run: node scripts/classic-games.mjs
 import fs from 'node:fs';
+import { drama, stageBonus, gameFlags, CLASSIC } from '../docs/realstats/stats.mjs';
 
 const P = f => new URL('../' + f, import.meta.url);
 const J = (f, d = null) => { try { return JSON.parse(fs.readFileSync(P(f), 'utf8')); } catch { return d; } };
@@ -22,54 +23,30 @@ if (hillOut !== JSON.stringify(J('docs/cards/hill-games.json', {}))) fs.writeFil
 
 // 2. Score every Hill or PL1–3 game in each Real Stats season.
 const short = n => String(n || '').replace(/\s*[\(\[~].*$/, '').trim() || String(n || '');
-function drama(g) {
-  const a = g.a, h = g.h, inn = Math.max(a.ln.length, h.ln.length);
-  let as = 0, hs = 0, lead = 0, changes = 0, maxDownW = 0, lastLeadInn = 0;
-  const win = h.r > a.r ? 'h' : 'a';
-  for (let i = 0; i < inn; i++) {
-    for (const side of ['a', 'h']) {
-      const v = (side === 'a' ? a : h).ln[i]; if (v == null) continue;
-      if (side === 'a') as += v; else hs += v;
-      const now = Math.sign(hs - as);
-      if (now && now !== lead) { if (lead) changes++; lead = now; if ((now > 0 ? 'h' : 'a') === win) lastLeadInn = i + 1; }
-      if (!now) lead = 0;
-      const down = win === 'h' ? as - hs : hs - as; if (down > maxDownW) maxDownW = down;
-    }
-  }
-  const margin = Math.abs(h.r - a.r), total = h.r + a.r;
-  const walkoff = win === 'h' && h.ln.length === a.ln.length && h.ln.length >= 9 && (h.r - h.ln.at(-1)) <= a.r;
-  const tags = []; let pts = 0;
-  if (inn > 9) { pts += 3 + (inn - 9); tags.push(`${inn} innings`); }
-  if (walkoff) { pts += 4; tags.push('Walk-off'); }
-  if (maxDownW >= 3) { pts += Math.min(maxDownW, 8); tags.push(`Came back from ${maxDownW} down`); }
-  if (margin === 1) { pts += 3; tags.push('One-run game'); } else if (margin === 2) pts += 1;
-  if (changes >= 2) { pts += Math.min(changes, 4); tags.push(`${changes} lead changes`); }
-  if (lastLeadInn >= 8 && !walkoff) { pts += 2; tags.push(`Go-ahead in the ${lastLeadInn}${lastLeadInn === 8 ? 'th' : lastLeadInn === 9 ? 'th' : 'th'}`); }
-  if (total >= 30 && margin <= 3) { pts += 2; tags.push(`Slugfest, ${total} runs`); }
-  if (total <= 3 && Math.min(a.s, h.s) >= 8) { pts += 2; tags.push('Pitchers\' duel'); }
-  if (Math.min(a.s, h.s) >= 9) pts += 2;
-  return { pts, tags, inn, win, walkoff };
-}
 
 const out = { v: 1, updated_at: '', games: [] };
 for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.test(s)).sort()) {
   const st = J(`docs/seasons/${season}/season.json`, {});
   const lg = {}; Object.entries(st.pro || {}).forEach(([l, rows]) => rows.forEach(r => { lg[r.team_id] = +l; }));
   const dir = `docs/realstats/${season}/days`; if (!fs.existsSync(P(dir))) continue;
+  const rs = [];   // every game's drama score this season, for Real Stats (<season>/classics.json)
   for (const f of fs.readdirSync(P(dir)).filter(f => f.endsWith('.json')).sort()) {
     for (const g of (J(`${dir}/${f}`, {}).games || [])) {
       if (g.k === 'exhibition' || !g.a || !g.h || !g.a.ln || !g.h.ln) continue;
       const H = hill[String(g.id)];
       const L = g.k === 'pro' ? Math.min(lg[g.a.t] || 99, lg[g.h.t] || 99) : 99;
-      if (!H && L > 3) continue;
-      const d = drama(g); if (d.pts < 5) continue;   // the game itself has to be a thriller
-      let ctx = '', bonus = 0;
+      const d = drama(g); if (!d) continue;
+      const bonus = stageBonus(H, H ? 0 : L);
+      let ctx = '';
       if (H) {
         const farm = H.farm ? 'Farm ' : 'Hill ';
         ctx = H.type === 'Title' ? farm + 'title shot' : H.type === 'Revenge' ? farm + 'revenge match' : farm + 'ladder charge';
-        bonus = H.type === 'Title' ? (H.farm ? 2 : 4) : H.type === 'Revenge' ? 2 : 1;
-        if (H.type === 'Title' && /take/i.test(H.outcome || '')) { bonus += 1; ctx += ', new king'; }
-      } else { ctx = `PL${L}`; bonus = 4 - L; }
+        if (H.type === 'Title' && /take/i.test(H.outcome || '')) ctx += ', new king';
+      } else if (L <= 9) ctx = `PL${L}`;
+      // Real Stats: every game with some drama (8+), with its flags so the page's switches work.
+      if (d.pts + bonus >= 8) rs.push([g.id, g.at, d.pts + bonus, d.tags.join('|'), ctx, gameFlags(g), g.a.t, g.a.r, g.a.s || 0, g.h.t, g.h.r, g.h.s || 0, d.inn, H ? (H.farm ? 2 : 1) : 0]);
+      if (!H && L > 3) continue;
+      if (d.pts < 5) continue;   // a card: the game itself has to be a thriller
       const W = d.win === 'h' ? g.h : g.a, Lo = d.win === 'h' ? g.a : g.h;
       out.games.push({
         id: g.id, season: +season, at: g.at, ctx, score: d.pts + bonus, tags: d.tags, inn: d.inn,
@@ -78,6 +55,11 @@ for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.tes
       });
     }
   }
+  rs.sort((x, y) => y[2] - x[2] || x[0] - y[0]);
+  const file = `docs/realstats/${season}/classics.json`, body = JSON.stringify(rs.slice(0, 1500));
+  const prev = J(file, {});
+  if (JSON.stringify(prev.g) !== body) fs.writeFileSync(P(file), JSON.stringify({ v: 1, season: +season, min: CLASSIC, cols: ['id', 'at', 'drama', 'tags', 'stage', 'f', 'a', 'ar', 'as', 'h', 'hr', 'hs', 'inn', 'hill'], updated_at: new Date().toISOString(), g: rs.slice(0, 1500) }));
+  console.log(`Season ${season}: ${rs.length} games with 8+ drama, ${rs.filter(r => r[2] >= CLASSIC).length} classics`);
 }
 out.games.sort((a, b) => b.score - a.score || (a.at < b.at ? 1 : -1));
 const old = J('docs/cards/classics.json', {});

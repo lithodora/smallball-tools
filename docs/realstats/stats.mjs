@@ -146,6 +146,8 @@ export const GLOSS = {
   Luck: "Wins above (+) or below (−) the Pythagorean record. Usually close games going one way.",
   PF: "Park factor: runs at this park compared with the same star tiers at other parks. 100 = normal, 150 = 50% more runs, 70 = 30% fewer.",
   "HR PF": "Park factor for home runs: 100 = normal, 300 = three times the homers.",
+  Drama: "Drama score: how wild a game was, from its line score. Points for extra innings, a walk-off, coming back from 3+ runs down, lead changes, a one-run or two-run finish, a go-ahead run in the 8th or later, a slugfest (30+ runs, close) or a pitchers' duel (3 runs or fewer), and both clubs 9★+. Hill title shots and PL1–3 games get a bump. 15 or more = a Classic game.",
+  Classic: "A Classic game has a Drama score of 15 or more. The best Hold the Hill and PL1–3 classics also become SmallBall.club Collector Cards.",
 };
 export const GLOSS_GROUPS = [
   ["The basics", ["G", "GS", "PA", "AB", "Pos", "Spot", "Inn", "R", "★", "L"]],
@@ -153,5 +155,44 @@ export const GLOSS_GROUPS = [
   ["Batting rates", ["AVG", "OBP", "SLG", "OPS", "OPS+", "ISO", "BABIP", "wOBA", "K%", "BB%", "HR/100", "HR per PA", "Lefty OPS", "Righty OPS"]],
   ["Pitching", ["W", "W-L", "IP", "K (P)", "RA/9", "RA9+", "FIP", "WHIP", "K/9", "BB/9", "K-BB%"]],
   ["Fielding", ["PO", "A", "E", "DP", "RF", "FLD%"]],
+  ["Games", ["Drama", "Classic"]],
   ["Clubs and parks", ["W%", "Home W%", "Runs/G", "RS/G", "RA/G", "HR/G", "Pyth", "Luck", "PF", "HR PF"]],
 ];
+
+// 🎞 Drama score + Classic games (Slip, Dec 21): how wild a game was, from its line score only (facts, no "why").
+// Shared by the page (box scores) and the robot (scripts/classic-games.mjs → <season>/classics.json, cards).
+export const CLASSIC = 15;
+export const gameFlags = (g) => { let f = 0; if (g.gm !== false) f |= 5; if (g.k === "pro") f |= 2; if (g.k === "exhibition") f |= 8; if (g.a.s10 && g.h.s10 && Math.abs(g.a.s10 - g.h.s10) <= 10) f |= 4; return f; };
+const nth = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+export function drama(g) {
+  const a = g.a, h = g.h; if (!a || !h || !a.ln || !h.ln) return null;
+  const inn = Math.max(a.ln.length, h.ln.length, g.inn || 0);
+  let as = 0, hs = 0, lead = 0, changes = 0, maxDown = 0, lastLeadInn = 0;
+  const win = h.r > a.r ? "h" : "a";
+  for (let i = 0; i < inn; i++) for (const side of ["a", "h"]) {
+    const v = (side === "a" ? a : h).ln[i]; if (v == null) continue;
+    if (side === "a") as += v; else hs += v;
+    const now = Math.sign(hs - as);
+    if (now && now !== lead) { if (lead) changes++; lead = now; if ((now > 0 ? "h" : "a") === win) lastLeadInn = i + 1; }
+    if (!now) lead = 0;
+    const down = win === "h" ? as - hs : hs - as; if (down > maxDown) maxDown = down;
+  }
+  const margin = Math.abs(h.r - a.r), total = h.r + a.r;
+  const walkoff = win === "h" && h.ln.length === a.ln.length && h.ln.length >= 9 && h.r - h.ln[h.ln.length - 1] <= a.r;
+  const tags = []; let pts = 0;
+  if (inn > 9) { pts += 3 + (inn - 9); tags.push(inn + " innings"); }
+  if (walkoff) { pts += 4; tags.push("Walk-off"); }
+  if (maxDown >= 3) { pts += Math.min(maxDown, 8); tags.push(`Came back from ${maxDown} down`); }
+  if (margin === 1) { pts += 3; tags.push("One-run game"); } else if (margin === 2) pts += 1;
+  if (changes >= 2) { pts += Math.min(changes, 4); tags.push(changes + " lead changes"); }
+  if (lastLeadInn >= 8 && !walkoff) { pts += 2; tags.push("Go-ahead in the " + nth(lastLeadInn)); }
+  if (total >= 30 && margin <= 3) { pts += 2; tags.push(`Slugfest, ${total} runs`); }
+  if (total <= 3 && Math.min(a.s || 0, h.s || 0) >= 8) { pts += 2; tags.push("Pitchers' duel"); }
+  if (Math.min(a.s || 0, h.s || 0) >= 9) pts += 2;
+  return { pts, tags, inn, win, walkoff };
+}
+// The bump for big stages: Hill title shot 4 (+1 when the king falls), Farm title 2, revenge 2, ladder 1; PL1 3, PL2 2, PL3 1.
+export function stageBonus(hill, pl) {
+  if (hill) { let b = hill.type === "Title" ? (hill.farm ? 2 : 4) : hill.type === "Revenge" ? 2 : 1; if (hill.type === "Title" && /take/i.test(hill.outcome || "")) b += 1; return b; }
+  return pl >= 1 && pl <= 3 ? 4 - pl : 0;
+}

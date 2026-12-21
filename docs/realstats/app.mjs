@@ -1,7 +1,7 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
-import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK } from "./stats.mjs";
+// #/g/<game> · #/classics · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC } from "./stats.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
@@ -86,7 +86,7 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, classics, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
@@ -386,7 +386,11 @@ async function gamePage(id) {
   const inn = Math.max(g.inn || 9, (g.a.ln || []).length, (g.h.ln || []).length);
   const ls = g.a.ln && g.h.ln ? `<div class="card scroll"><table><thead><tr><th class="l"></th>${Array.from({ length: inn }, (_, i) => `<th>${i + 1}</th>`).join("")}<th>R</th></tr></thead><tbody>${[g.a, g.h].map((s) => `<tr><td class="l">#${s.t}</td>${Array.from({ length: inn }, (_, i) => `<td>${s.ln[i] ?? ""}</td>`).join("")}<td class="hi">${s.r}</td></tr>`).join("")}</tbody></table></div>` : "";
   const when = new Date(g.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-  view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
+  // 🎞 Drama score (Slip, Dec 21): the robot's number (it knows Hill and PL stages) or, if the game isn't on its list, the line score's own
+  const CL = await J(GD + "classics.json"), row = CL && CL.g && CL.g.find((r) => r[0] === g.id), dm = drama(g);
+  const dScore = row ? row[2] : dm ? dm.pts : 0, dTags = row ? (row[3] ? row[3].split("|") : []) : dm ? dm.tags : [], dStage = row ? row[4] : "";
+  const dramaLine = dScore ? `<p class="sub drama"><a href="#/classics" class="dlab" title="${esc(GLOSS.Drama)}">🎞 Drama ${dScore}</a>${dScore >= CLASSIC ? ' <span class="chip classic">Classic</span>' : ""}${dStage ? " · " + esc(dStage) : ""}${dTags.length ? " · " + dTags.map(esc).join(" · ") : ""}</p>` : "";
+  view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${dramaLine}${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
   ${ls}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
   $("#sharebtn").addEventListener("click", () => {
     const stars = (s) => (s.s10 ? (s.s10 / 10).toFixed(1) + "★" : s.s ? s.s + "★" : "");
@@ -525,6 +529,29 @@ const shareBtn = '<button type="button" class="sharebtn" id="sharebtn">📸 Shar
 const ctxLine = () => (S.n === "all" ? "All time" : S.name) + " · " + modeLabel() + (tier === "all" ? "" : " · " + tierLabel());
 
 // ---------- records ----------
+// 🎞 Classic games (Slip, Dec 21): each season's most dramatic games, ranked by Drama score (stats.mjs drama()).
+// The robot (scripts/classic-games.mjs) writes <season>/classics.json: every game with 8+ drama, with its flags, so the
+// Season / Games / League / Club stars switches all work here. All time = every season's list together.
+let clKind = "all";
+async function classics() {
+  const seasons = sea === "all" ? IDX.seasons : [S];
+  const files = await Promise.all(seasons.map((x) => J(x.n + "/classics.json")));
+  let rows = files.flatMap((f) => (f && f.g) || []);
+  rows = rows.filter((r) => ok(r[5]) && (tier === "all" || (inTier(r[8], tier) && inTier(r[11], tier))));
+  const kinds = [["all", "Every game"], ["hill", "⛰ Hold the Hill"], ["pl", "⭐ PL1–3"], ["classic", "🎞 Classics only"]];
+  const pick = rows.filter((r) => clKind === "hill" ? r[13] : clKind === "pl" ? /^PL[123]$/.test(r[4]) : clKind === "classic" ? r[2] >= CLASSIC : true)
+    .sort((x, y) => y[2] - x[2] || x[0] - y[0]);
+  const nC = rows.filter((r) => r[2] >= CLASSIC).length;
+  const day = (at) => new Date(at).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+  const win = (r) => r[7] > r[10] ? [r[6], r[7], r[8], r[9], r[10], r[11]] : [r[9], r[10], r[11], r[6], r[7], r[8]];
+  view.innerHTML = `<section class="hero"><div><h1>🎞 Classic games</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()}. The wildest games, ranked by <a href="#/glossary" title="${esc(GLOSS.Drama)}">Drama score</a> from the line score: extra innings, walk-offs, comebacks, lead changes, close finishes. ${CLASSIC}+ = a Classic. ${n0(nC)} Classic${nC === 1 ? "" : "s"} out of ${n0(rows.length)} games with some drama.</p>
+  <div class="seg clk" role="group" aria-label="Which games">${kinds.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === clKind}">${l}</button>`).join("")}</div></div></section>
+  <div class="card"><div class="scroll"><table><thead><tr><th>#</th>${th("Drama")}<th class="l">Day</th><th class="l">Winner</th><th>R</th><th class="l">Loser</th><th>R</th>${th("Inn")}<th class="l">Stage</th><th class="l">What happened</th></tr></thead><tbody>
+  ${pick.slice(0, 150).map((r, i) => { const [wt, wr, ws, lt, lr, ls] = win(r); return `<tr><td>${i + 1}</td><td class="${r[2] >= CLASSIC ? "hi" : ""}"><a href="#/g/${r[0]}">${r[2]}</a></td><td class="l"><a href="#/g/${r[0]}">${day(r[1])}</a></td><td class="l">${club(wt)} <span class="who">${ws ? ws + "★" : ""}</span></td><td class="hi">${wr}</td><td class="l">${club(lt)} <span class="who">${ls ? ls + "★" : ""}</span></td><td>${lr}</td><td>${r[12]}</td><td class="l">${esc(r[4] || "")}</td><td class="l">${(r[3] ? r[3].split("|") : []).map(esc).join(" · ")}</td></tr>`; }).join("") || '<tr><td colspan="10" class="l">No games match these switches.</td></tr>'}
+  </tbody></table></div>${pick.length > 150 ? `<p class="sub">Top 150 of ${n0(pick.length)}.</p>` : ""}<p class="sub">The best Hold the Hill and PL1–3 classics are also <a href="../cards/">SmallBall.club Collector Cards</a>.</p></div>`;
+  view.querySelectorAll(".clk button").forEach((b) => b.addEventListener("click", () => { clKind = b.dataset.k; classics().then(addShareIcons); }));
+}
+
 async function records() {
   const L = await J(LF()), s = (L && L.single) || {};
   const box = (title, arr, fmt) => `<div class="card"><h3>${title}</h3><div class="scroll"><table><tbody>${(arr || []).map((r, i) => `<tr><td class="l">${i + 1}. ${fmt(r)}</td><td class="hi">${r[0]}</td></tr>`).join("")}</tbody></table></div></div>`;
