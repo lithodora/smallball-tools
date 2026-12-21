@@ -25,6 +25,7 @@ if (hillOut !== JSON.stringify(J('docs/cards/hill-games.json', {}))) fs.writeFil
 const short = n => String(n || '').replace(/\s*[\(\[~].*$/, '').trim() || String(n || '');
 
 const out = { v: 1, updated_at: '', games: [] };
+const RW = [];   // every game with some drama, for the Morning Round-Up's 🎞 Rewatch box
 for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.test(s)).sort()) {
   const st = J(`docs/seasons/${season}/season.json`, {});
   const lg = {}; Object.entries(st.pro || {}).forEach(([l, rows]) => rows.forEach(r => { lg[r.team_id] = +l; }));
@@ -44,6 +45,7 @@ for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.tes
         if (H.type === 'Title' && /take/i.test(H.outcome || '')) ctx += ', new king';
       } else if (L <= 9) ctx = `PL${L}`;
       // Real Stats: every game with some drama (8+), with its flags so the page's switches work.
+      if (d.pts + bonus >= 8) RW.push({ id: g.id, at: g.at, sc: d.pts + bonus, tags: d.tags, ctx, inn: d.inn, season: +season, a: { t: g.a.t, n: short(g.a.n), r: g.a.r }, h: { t: g.h.t, n: short(g.h.n), r: g.h.r } });
       if (d.pts + bonus >= 8) rs.push([g.id, g.at, d.pts + bonus, d.tags.join('|'), ctx, gameFlags(g), g.a.t, g.a.r, g.a.s || 0, g.h.t, g.h.r, g.h.s || 0, d.inn, H ? (H.farm ? 2 : 1) : 0]);
       if (!H && L > 3) continue;
       if (d.pts < 5) continue;   // a card: the game itself has to be a thriller
@@ -65,3 +67,24 @@ out.games.sort((a, b) => b.score - a.score || (a.at < b.at ? 1 : -1));
 const old = J('docs/cards/classics.json', {});
 if (JSON.stringify(old.games) !== JSON.stringify(out.games)) { out.updated_at = new Date().toISOString(); fs.writeFileSync(P('docs/cards/classics.json'), JSON.stringify(out)); }
 console.log(`🎞 Classic Games: ${out.games.length} (Hill ${out.games.filter(g => g.hill).length}, PL ${out.games.filter(g => g.pl).length}); Hill games kept: ${Object.keys(hill).length}`);
+
+// 3. ☀ Morning Round-Up 🎞 Rewatch (Slip, Dec 21: "Morning round up should include any high drama games and season classics
+// so folks can rewatch"): yesterday's (Eastern) top 3 by Drama (10+), plus 2 of the newest season's Classics that rotate
+// each day. docs/realstats/rewatch.json; Tournament Central reads it. Facts only; clubs as name · #id.
+const etDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const yd = etDay(new Date(Date.now() - 864e5).toISOString());
+const newest = Math.max(0, ...RW.map(g => g.season));
+const item = (g) => {
+  const w = g.h.r > g.a.r ? g.h : g.a, l = w === g.h ? g.a : g.h;
+  return { id: g.id, drama: g.sc, classic: g.sc >= CLASSIC, h: `${w.n} · #${w.t} ${w.r}, ${l.n} · #${l.t} ${l.r}`,
+    d: [g.ctx, ...g.tags].filter(Boolean).join(' · '), day: etDay(g.at),
+    watch: 'https://play.smallball.com/games/' + g.id, box: 'https://smallball.club/realstats/#/g/' + g.id };
+};
+const yest = RW.filter(g => etDay(g.at) === yd && g.sc >= 10).sort((a, b) => b.sc - a.sc).slice(0, 3);
+const pool = RW.filter(g => g.season === newest && g.sc >= CLASSIC && etDay(g.at) < yd).sort((a, b) => b.sc - a.sc || a.id - b.id).slice(0, 40);
+const di = Math.floor(Date.parse(yd + 'T12:00:00Z') / 864e5), seasonPick = [];
+for (let i = 0; i < Math.min(2, pool.length); i++) seasonPick.push(pool[(di * 2 + i) % pool.length]);
+const rw = { v: 1, day: yd, season: newest, classics: pool.length, min: CLASSIC, yesterday: yest.map(item), past: seasonPick.map(item), u: 'https://smallball.club/realstats/#/classics' };
+const rwOld = J('docs/realstats/rewatch.json', {});
+if (JSON.stringify({ ...rwOld, updated_at: 0 }) !== JSON.stringify({ ...rw, updated_at: 0 })) fs.writeFileSync(P('docs/realstats/rewatch.json'), JSON.stringify({ ...rw, updated_at: new Date().toISOString() }));
+console.log(`🎞 Rewatch ${yd}: ${yest.length} from yesterday, ${seasonPick.length} season classics (pool ${pool.length})`);
