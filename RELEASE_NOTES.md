@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.40 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.41 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
