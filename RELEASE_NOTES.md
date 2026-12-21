@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.28 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.30 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📣 **Hill news in #trash-talk** (HoldTheHill.gs 4.30, Slip's picks): short posts for High Drama and Classic games, a quick recap of every title shot, a 👑 new-Ace post and a 🌙 Heckler's wrap of the day after midnight Mountain. Each leads with the Drama scale (😴 Snoozer, ⚾ Ballgame, 🔥 High Drama, 🎞 Classic, 💀 Instant Legend) and red boxes.
 - 📈 **Season Futures** (Slip, Dec 21; Hold the Hill 4.29): Brawl Bucks bets on SmallBall's own Pro League season, at smallball.club/fantasy/futures/ and on the Bet Board: who wins the First, Second, Third, Fourth and Junior Leagues, who moves up or drops out, and First/Second League club win totals. Odds come from playing out the rest of the season thousands of times and move as the table moves; lines close 24 hours before the season ends and pay from the final table. Season 486's lines are a first look; betting opens with Season 487. Linked from both fantasy pages and the SB Alerts Daily Dugout card.
 - 📣 **Holiday twists in #trash-talk** (HoldTheHill.gs 4.28, Slip's ask): each day's Holiday Ladder twist is now also announced in the trash-talk channel, not just the Hill feed.
 - ⚾ **SB Alerts: Daily Dugout card** (Slip, Dec 21): signed-in SB Alerts now shows your Daily Dugout to-dos: today's points and rank, whether tomorrow's lineup is in, and whether your More or Less calls are made, with a link straight to the game.
