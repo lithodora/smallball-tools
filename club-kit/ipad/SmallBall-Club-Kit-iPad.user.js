@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.300.5
+// @version      1.301.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.300.5";   // filled in by the build
+  const KIT_VERSION = "1.301.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.301.0", d: "Dec 21", items: ["📏 <b>Throw lane distances in the Deluxe Trainer:</b> faint marks painted along the throwing lane, a tick every 25 ft and a number every 50 ft, counted from the thrower (the same feet as the THROW board). The cage split tags from 1.300.0 are gone. Off switch with the other DT switches."] },
     { v: "1.300.5", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.4", d: "Dec 21", k: "fix", items: ["🥧 <b>The TP pies under the men turn slowly again</b>, like the old Deluxe Trainer's, so a small slice isn't hidden behind a man's legs."] },
     { v: "1.300.3", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
@@ -7647,7 +7648,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="size" style="text-align:center;font-size:12px!important" title="How big the men are drawn on the field: M, L, XL">🧍 Player size: <b>' + dtSizeLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="pies" style="text-align:center;font-size:12px!important" title="A TP pie on the grass under each man\'s feet">🥧 TP pies under men: <b>' + (dtPiesOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Under each batting cage, our best guess at where its swings go: half to the cage\'s own skill, a quarter to each other bat skill">🏏 Cage split tags: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -26349,19 +26350,23 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
     g.restore();
   }
-  // 🏏 Cage split tags (Slip, Dec 21: "label the guesstimate percentage that each cage sends skills of"): DT's batSkill()
-  // gives each cage swing's rep to the cage's own skill half the time and a quarter each to the other two bat skills. Drawn
-  // under the batter's feet, before the men, so they never cover anyone. Switch: sbx-dt-cagetag ("0" = off).
-  const DT_CAGE = [[650, 675, "POW 50%", "SKL 25 · CON 25"], [815, 282, "SKL 50%", "POW 25 · CON 25"], [775, 612, "CON 50%", "POW 25 · SKL 25"]];
+  // 📏 Throw lane distances (Slip, Dec 21: "Only add the numbers to the throw cage but make them more subtle like they blend
+  // with grass"; this replaced the 1.300.0 cage split tags). Feet from the thrower, painted faintly on the turf like chalk
+  // marks: a tick every 25 ft, a number every 50 ft. DT: the ball lands at x = 680 − ft × 1.69, the lane ends at 272.
+  // Drawn before the men, so nothing covers anyone. Switch: sbx-dt-cagetag ("0" = off; key kept from the old tags).
+  const DT_LANE = { y: 222, from: 680, end: 272, ppf: 1.69, top: 207, bot: 237 };
   const dtCageTagOn = () => { try { return localStorage.getItem("sbx-dt-cagetag") !== "0"; } catch (_) { return true; } };
   function dtCageTags(t) {
     const g = t.g; if (!g) return;
-    g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-    for (const [x, y, a, b] of DT_CAGE) {
-      g.font = "800 12px system-ui, sans-serif"; const w = Math.max(g.measureText(a).width, (g.font = "600 10px system-ui, sans-serif", g.measureText(b).width)) + 12;
-      g.fillStyle = "rgba(8,12,24,.72)"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y + 16, w, 28, 7); else g.rect(x - w / 2, y + 16, w, 28); g.fill();
-      g.fillStyle = "#fde68a"; g.font = "800 12px system-ui, sans-serif"; g.fillText(a, x, y + 25);
-      g.fillStyle = "rgba(255,255,255,.8)"; g.font = "600 10px system-ui, sans-serif"; g.fillText(b, x, y + 37);
+    const L = DT_LANE; g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.globalCompositeOperation = "soft-light";
+    for (let pass = 0; pass < 2; pass++) {   // soft-light tints the grass; a faint normal pass keeps it readable
+      if (pass) { g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.22; } else g.globalAlpha = 0.9;
+      for (let ft = 25; L.from - ft * L.ppf >= L.end; ft += 25) {
+        const x = L.from - ft * L.ppf, big = ft % 50 === 0;
+        g.strokeStyle = "#f4f7ef"; g.lineWidth = big ? 2 : 1.4;
+        g.beginPath(); g.moveTo(x, L.top + 1); g.lineTo(x, L.top + (big ? 7 : 5)); g.moveTo(x, L.bot - (big ? 7 : 5)); g.lineTo(x, L.bot - 1); g.stroke();
+        if (big) { g.fillStyle = "#f4f7ef"; g.font = "700 13px system-ui, sans-serif"; g.fillText(String(ft), x, L.y + 1); }
+      }
     }
     g.restore();
   }
