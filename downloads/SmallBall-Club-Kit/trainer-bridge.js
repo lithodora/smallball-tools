@@ -1319,7 +1319,9 @@
   function bpcDrop(pid, skill) {
     if (!BPC.skills[skill] || !bpcOn()) return false;
     const D = trainer(); if (!D || !D.field) return false;
-    return ["P", "C"].some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+    const hit = ["P", "C"].some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+    if (hit) (BPC.got = BPC.got || {})[skill] = 1;
+    return hit;
   }
   function bpcButton() {
     let b = document.getElementById("sbx-bpcoach");
@@ -1380,7 +1382,10 @@
     if (b.title !== t) b.title = t;
   }
   setInterval(() => { try { bpdButton(); } catch (_) {} }, 500);
-  BLK.list.push(() => bpcOn() ? "⚾ P and C reps (🧑‍🏫 BP Coach" + (BPC.held ? ", " + BPC.held + (BPC.held === 1 ? " rep" : " reps") + " held back" : "") + ")" : "");
+  // Slip: "Spell out which skills aren't being trained. Ie pitch and catch. Not p and c": one line per skill BP Coach has held
+  // back so far (Pitching and Catching until the first rep comes in); the kit shows each as its own chip.
+  const BPC_NM = [["pitch_skill", "⚾ Pitching"], ["catch_skill", "🧤 Catching"], ["pass_power", "💪 Throwing"], ["run_speed", "🏃 Running"], ["contact_odds", "🎯 Contact"], ["swing_power", "💥 Power"], ["swing_skill", "🤝 Swing skill"]];
+  BLK.list.push(() => { if (!bpcOn()) return ""; const got = BPC.got || {}, l = BPC_NM.filter(([k]) => got[k]); return (l.length ? l : BPC_NM.slice(0, 2)).map(([, n]) => n + " (🧑‍🏫 BP Coach)").join(" · "); });
   function drlKick(D) {
     const f = D.field, S = drlSlots(drlGet()); DRL.why = "";
     if (S.length < 2) return;

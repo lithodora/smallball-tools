@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.304.2: 🎰 Dinger winnings to Hill wallets, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): with 🧑‍🏫 BP Coach on, ⛔ Not training names the skills (⚾ Pitching, 🧤 Catching…) instead of "P and C reps" (Club Kit 1.304.2).
 - 🎰 **Dinger winnings into Hill wallets** (Slip; Hold the Hill 4.27): SBSN Dinger Line winnings of viewers whose Twitch name is linked to their club on the Dinger Desk now land in their Hill wallet as Brawl Bucks. Not on the Hill yet? They wait for you on the Unclaimed list. An hourly sportsbook post lists who got what.
 - 🎞 **Drama in the Hill Discord** (Slip, Dec 21; Hold the Hill 4.26): every Hill and Farm result now carries its Drama score. A 10+ game gets a 🔥 High drama line, a 15+ game is marked 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links. Title shots and the Ace's Revenge get a 📰 recap: how the runs came, the top 2 bats and both pitchers.
