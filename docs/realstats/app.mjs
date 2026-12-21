@@ -1,6 +1,7 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
 // #/g/<game> · #/classics · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+import { cardName } from "../cards/card-names.mjs";
 import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC } from "./stats.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -333,6 +334,80 @@ function pitTable(rows) {
 }
 
 // ---------- player ----------
+// 🃏 SmallBall.club Collector Card on every player page (Slip, Dec 21: "How do we use player cards we've created on Real
+// Stats now?" → he picked the player page card). His card for this season from the page's own numbers (same switches):
+// smoothed sprite on his most-played park, club stars, per 10 games up top and the season line under it, a Rookie mark in
+// his first season on record. Name by the card rule (cards/card-names.mjs). 📸 makes a picture of it for Discord.
+const CC_FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00", "#2b1d00"] : st >= 5 ? ["#9fd8ff", "#1d4e89", "#0a1f3d"] : ["#f0a46b", "#7a3410", "#2a1004"];
+const CC_SMOOTH = new Map();
+function ccSmooth(src) {   // Scale2x ×2 after shrinking the 4× sprite back to 1 px (the cards thread's pick, option C)
+  if (CC_SMOOTH.has(src)) return CC_SMOOTH.get(src);
+  const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
+    const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    let a = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer.slice(0)), w = W, h = H;
+    for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
+      for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
+      if (same) { w = W / f; h = H / f; const d = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = a[j * f * W + i * f]; a = d; break; } }
+    for (let k = 0; k < a.length; k++) { const al = a[k] >>> 24; if (al > 0 && al < 200 && (a[k] & 0xffffff) === 0) a[k] = 0; }
+    for (let pass = 0; pass < 2; pass++) {
+      const o = new Uint32Array(w * h * 4), at = (i, j) => a[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), L = at(i - 1, j), D = at(i, j + 1); let p1 = P, p2 = P, p3 = P, p4 = P;
+        if (L === A && L !== D && A !== B) p1 = A; if (A === B && A !== L && B !== D) p2 = B; if (D === L && D !== B && L !== A) p3 = L; if (B === D && B !== A && D !== L) p4 = D;
+        const k = j * 4 * w + i * 2; o[k] = p1; o[k + 1] = p2; o[k + w * 2] = p3; o[k + w * 2 + 1] = p4;
+      }
+      a = o; w *= 2; h *= 2;
+    }
+    const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
+    ok(c2.toDataURL("image/png"));
+  } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
+  CC_SMOOTH.set(src, pr); return pr;
+}
+function ccData(P, pid, m, all, pose, rookie) {
+  const pit = m.ip > 0 && (pose === "windup" || /^P(,|$)/.test(topPos(m) || "")), g = m.g || 1, p10 = (v) => (10 * v / g).toFixed(1).replace(/\.0$/, "");
+  const pk = {}; all.forEach((r) => { pk[r[C.pk]] = (pk[r[C.pk]] || 0) + 1; }); const park = +(Object.entries(pk).sort((a, b) => b[1] - a[1])[0] || [2])[0];
+  const st = (CLUBS[P.t] && CLUBS[P.t][2]) || (all.length ? all[all.length - 1][C.s] || all[all.length - 1][C.os] : 0);
+  return { pid, name: cardName(P.n || "#" + pid), raw: P.n || "", club: clubName(P.t) || "Club", t: P.t, pos: (topPos(m) || (pit ? "P" : "")).split(",")[0], pit, rookie, park, st, pose,
+    top: pit ? [[p10(m.ka), "K / 10 G"], [m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA / 9"]] : [[p10(m.hr), "HR / 10 G"], [p10(m.h), "H / 10 G"], [p10(m.rbi), "RBI / 10 G"]],
+    line: pit ? [[g, "G"], [n0(m.ip), "IP"], [n0(m.ka), "K"], [m.ra9Plus ?? "—", "RA9+"]] : [[g, "G"], [fmt3(m.avg), "AVG"], [fmt3(m.ops), "OPS"], [m.hr, "HR"]],
+    season: S.name, mode: modeLabel() };
+}
+function ccHtml(d) {
+  const F = CC_FRAME(d.st);
+  return `<div class="cc" style="--f1:${F[0]};--f2:${F[1]};--f3:${F[2]}"><div class="cc-in">
+    <div class="cc-park" style="background-image:url(img/p/${d.park}.jpg)"></div><div class="cc-fade"></div>
+    <div class="cc-star">★${d.st || "?"}</div>${d.rookie ? '<div class="cc-rc" title="Rookie card: his first season on record">RC</div>' : ""}
+    <img class="cc-spr" src="img/s/${d.pose}.png" alt="" draggable="false">
+    <div class="cc-low"><div class="cc-chips"><span class="cc-c1">${esc(d.pos || "—")}</span><span class="cc-c2">${d.pit ? "ARM" : "BAT"}</span>${d.rookie ? '<span class="cc-c3">ROOKIE</span>' : ""}</div>
+      <div class="cc-nm">${esc(d.name)}</div><div class="cc-cl">${esc(d.club)} · #${d.t}</div>
+      <div class="cc-top">${d.top.map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
+      <div class="cc-line">${d.line.map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
+      <div class="cc-foot">SmallBall.club Collector Cards · ${esc(d.season)} · No. ${d.pid}</div></div>
+    <div class="cc-shine"></div></div></div>`;
+}
+const ccImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+async function ccCanvas(d) {   // the 📸 picture: same card, drawn at 2× for Discord
+  const W = 600, H = 860, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d"), F = CC_FRAME(d.st);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, F[0]); gr.addColorStop(0.45, F[1]); gr.addColorStop(0.55, F[1]); gr.addColorStop(1, F[0]);
+  rr(0, 0, W, H, 28); x.fillStyle = gr; x.fill();
+  x.save(); rr(16, 16, W - 32, H - 32, 20); x.clip(); x.fillStyle = "#120c2a"; x.fillRect(0, 0, W, H);
+  const pk = await ccImg("img/p/" + d.park + ".jpg"); if (pk) { const s = Math.max((W - 32) / pk.width, (H - 32) / pk.height); x.drawImage(pk, 16 + (W - 32 - pk.width * s) / 2, 16 + (H - 32 - pk.height * s) * 0.6, pk.width * s, pk.height * s); }
+  const fd = x.createLinearGradient(0, 0, 0, H); fd.addColorStop(0, "rgba(18,12,42,.05)"); fd.addColorStop(0.35, "rgba(18,12,42,0)"); fd.addColorStop(0.68, "rgba(18,12,42,.95)"); x.fillStyle = fd; x.fillRect(0, 0, W, H);
+  const sp = await ccImg(await ccSmooth("img/s/" + d.pose + ".png")); if (sp) { const s = Math.min(360 / sp.width, 380 / sp.height); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 10; x.shadowOffsetY = 10; x.drawImage(sp, (W - sp.width * s) / 2, 90, sp.width * s, sp.height * s); x.shadowColor = "transparent"; }
+  x.textBaseline = "alphabetic"; x.font = "900 32px Archivo, sans-serif";
+  const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Inter, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
+  rr(36, 36, 92, 46, 23); x.fillStyle = "#ffe066"; x.fill(); x.fillStyle = "#2b1f5c"; x.font = "900 30px Archivo, sans-serif"; x.textAlign = "center"; x.fillText("★" + (d.st || "?"), 82, 70); x.textAlign = "left";
+  if (d.rookie) { rr(W - 110, 36, 74, 46, 10); x.fillStyle = "#e63946"; x.fill(); x.fillStyle = "#fff"; x.font = "900 30px Archivo, sans-serif"; x.fillText("RC", W - 96, 70); }
+  let cx = 40; cx = chip(cx, 500, d.pos || "—", "#a24fff", "#fff"); cx = chip(cx, 500, d.pit ? "ARM" : "BAT", "#4fc8ff", "#07051a"); if (d.rookie) chip(cx, 500, "ROOKIE", "#e63946", "#fff");
+  let fs = 54; x.font = `900 ${fs}px Archivo, sans-serif`; const nm = d.name.toUpperCase(); while (x.measureText(nm).width > W - 80 && fs > 26) { fs -= 2; x.font = `900 ${fs}px Archivo, sans-serif`; }
+  x.fillStyle = F[1]; x.fillText(nm, 40, 586); x.fillStyle = "#fff"; x.fillText(nm, 40, 580);
+  x.font = "500 22px Inter, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(d.club + " · #" + d.t, 40, 616);
+  d.top.forEach(([v, l], i) => { const X = 40 + i * 178; rr(X, 636, 164, 84, 10); x.fillStyle = "rgba(255,255,255,.1)"; x.fill(); x.textAlign = "center"; x.fillStyle = "#ffe066"; x.font = "900 38px Archivo, sans-serif"; x.fillText(String(v), X + 82, 682); x.fillStyle = "#d8ceff"; x.font = "700 15px Inter, sans-serif"; x.fillText(l, X + 82, 708); x.textAlign = "left"; });
+  x.font = "600 20px Inter, sans-serif"; x.fillStyle = "#fff"; x.fillText(d.line.map(([v, l]) => v + " " + l).join("   "), 40, 760);
+  x.font = "500 15px Inter, sans-serif"; x.fillStyle = "#b9aee6"; x.fillText("SmallBall.club Collector Cards · " + d.season + " · No. " + d.pid, 40, 800); x.fillText(d.mode, 40, 822);
+  x.restore(); return cv;
+}
 async function playerPage(id) {
   const pid = +id, f = await J(SD + "players/" + (pid % 128) + ".json"), P = f && f.p[pid];
   if (!P) { view.innerHTML = `<div class="card"><h2>Player #${pid}</h2><p class="sub">No games for this player in ${esc(S.name)} yet.</p></div>`; return; }
@@ -349,11 +424,20 @@ async function playerPage(id) {
   const pose = big.length && m.ip > 0 && m.pa < m.pg * 3 + 10 ? "windup" : POS_SPR[(topPos(m) || "").split(",")[0]] || "stance";
   view.innerHTML = `<section class="hero"><div class="phead"><div class="sprbox">${sprite(pose, "", "big")}</div><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn}</p></div></div>
   <div class="ptiles">${big.map(([v, l], i) => { const n = parseFloat(String(v)); const z = (l === "OPS+" || l === "RA9+") && isFinite(n) ? (n - 100) / 60 : 0; return `<div class="ptile${z > 0.08 ? " good" : z < -0.08 ? " bad" : ""}"${z ? ` style="--a:${Math.round(Math.min(1, Math.abs(z)) * 45)}%"` : ""}><b>${v}</b><span>${l}</span></div>`; }).join("")}</div></section>
+  <section class="card ccbox"><h2>🃏 His Collector Card</h2><div class="ccrow"><div id="ccslot"></div><div class="ccside"><p class="sub">His <b>SmallBall.club Collector Card</b> for ${esc(S.name)}, built from the numbers on this page (${esc(modeLabel())}). Big numbers are per 10 games; the line under them is his season.{RC}</p><p class="ccbtns"><button type="button" class="sharebtn" id="ccshare">📸 Share his card</button> <a class="sharebtn" href="../cards/">🃏 See the card sets</a></p><p class="sub">Packs open January 1 with Season 487.</p></div></div></section>
   ${(() => { const pit = big[0][1] === "W-L", A = batSum({}); return `<section class="card"><h2>📊 How ${pit ? "he pitches" : "he hits"} vs the average player</h2><p class="sub">Same switches as the page (${esc(modeLabel())} · ${esc(tierLabel())}). Middle line = average; green = better, red = worse.</p>${pit
     ? meters([["RA9+", m.ra9Plus, 100, 1, (x) => String(Math.round(x))], ["RA/9", m.ra9, CTX.lgRA9, -1, fmt2], ["FIP", m.fip, CTX.lgRA9, -1, fmt2]])
     : meters([["OPS+", m.opsPlus, 100, 1, (x) => String(Math.round(x))], ["AVG", m.avg, A.avg, 1, fmt3], ["OBP", m.obp, A.obp, 1, fmt3], ["SLG", m.slg, A.slg, 1, fmt3], ["HR/100", m.ab ? 100 * m.hr / m.ab : null, A.hr100, 1, n1], ["K%", m.kp, A.kp, -1, pct], ["BB%", m.bbp, A.bbp, 1, pct]])}</section>`; })()}
   <div class="tabs" id="ptabs">${["Batting", "Advanced", "Splits", "Fielding", m.ip ? "Pitching" : "", "Game log"].filter(Boolean).map((t, i) => `<button type="button" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
   <section class="card" id="pbody"></section>`;
+  try {   // 🃏 the Collector Card
+    let rookie = false; const si = IDX.seasons.findIndex((x) => x.n === S.n);
+    if (S.n !== "all" && si >= 0 && IDX.seasons[si + 1]) { const pf = await J(IDX.seasons[si + 1].n + "/players/" + (pid % 128) + ".json"); rookie = !!pf && !(pf.p && pf.p[pid]); }
+    const cd = ccData(P, pid, m, all, pose, rookie), slot = $("#ccslot");
+    slot.innerHTML = ccHtml(cd); const im = slot.querySelector(".cc-spr"); ccSmooth(im.getAttribute("src")).then((u) => { if (im.isConnected) im.src = u; });
+    view.querySelector(".ccside .sub").innerHTML = view.querySelector(".ccside .sub").innerHTML.replace("{RC}", rookie ? " <b>RC</b> = Rookie card: his first season on record." : "");
+    $("#ccshare").addEventListener("click", async () => shareCard({ canvas: await ccCanvas(cd), title: cd.name + "'s Collector Card", file: "smallball-card-" + pid }));
+  } catch (e) { const b = view.querySelector(".ccbox"); if (b) b.remove(); }
   const body = $("#pbody");
   const tabs = {
     Batting: () => `<div class="scroll"><table><thead><tr><th class="l">${esc(S.name)}</th><th>G</th><th>PA</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th>${th("AVG")}${th("OBP")}${th("SLG")}${th("OPS")}</tr></thead><tbody><tr><td class="l">${tierLabel()}</td><td>${m.g}</td><td>${m.pa}</td><td>${m.ab}</td><td>${m.h}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.hr}</td><td>${m.rbi}</td><td>${m.bb}</td><td>${m.k}</td><td>${fmt3(m.avg)}</td><td>${fmt3(m.obp)}</td><td>${fmt3(m.slg)}</td><td class="hi">${fmt3(m.ops)}</td></tr></tbody></table></div><p class="sub">Pick <b>All time</b> at the top for career numbers (Season 485 on), or a season for just that season.</p>`,
@@ -456,8 +540,8 @@ function cardNote(c) {
   return ["Sample: " + (c.n || "—"), up ? "data through " + up : "", S && !S.complete ? (S.n === "all" ? "" : S.name + " ") + "still loading (" + n0((S.games || 0) + (S.skipped || 0)) + (S.listed > (S.games || 0) + (S.skipped || 0) ? " of " + n0(S.listed) : "") + " games of every kind read so far)" : ""].filter(Boolean).join(" · ");
 }
 async function shareCard(c) {
-  c.note = cardNote(c);
-  const cv = await drawCard(c), url = location.href, name = (c.file || "smallball-real-stats") + ".png";
+  if (!c.canvas) c.note = cardNote(c);
+  const cv = c.canvas || await drawCard(c), url = location.href, name = (c.file || "smallball-real-stats") + ".png";
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   const file = new File([blob], name, { type: "image/png" });
   const dlg = document.createElement("dialog"); dlg.className = "sharedlg";
