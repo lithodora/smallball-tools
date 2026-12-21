@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.311.0";   // filled in by the build
+  const KIT_VERSION = "1.312.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.312.0", d: "Dec 21", k: "small", items: ["⚾ <b>SBMLB chip:</b> if a club of yours is signed up for the MLB Lockout League, a red-and-blue <b>SBMLB</b> chip sits with Chat · Hill · Tournaments at the bottom right, with a count of the league games you can still start today. Tap it for a card with each of your teams: today's game, starts left, who's next and ▶ Play as that club, plus 🗂️ League Central. Hide it in ⚙ → 🔘 Chips."] },
     { v: "1.311.0", d: "Dec 21", k: "big", t: "🧹 TIDIER GAME LISTS", mob: ["📰 The <b>Box score ready</b> pop-up has its own switch now (⚙ → 📰 Box scores &amp; spoilers), and 😤 Grumpy Mode turns it off too."], items: ["📰 <b>Click a score, get the box score:</b> in every game list (club pages, the Games page's Your games) the score is now the box score link. Look for the little 📰 beside it.", "🎟 <b>Click a game for its game card:</b> the matchup, the final, the player of the game and four big buttons: 📺 Watch, 📰 Box score, 📄 SmallBall's report and 🆔 Copy game ID. The ⋯ button at the end of each row opens it too.", "🧹 <b>Cleaner rows:</b> the 🆔 game number and Report moved into the game card, and Watch and Box score are small 📺 📰 icons. Rather have the old row? ⚙ → 📰 Box scores &amp; spoilers → 🧹 Tidy game lists.", "🤫 <b>Box score ready pop-ups:</b> the corner pop-up after your games has its own switch now (the Box score buttons stay), and 😤 Grumpy Mode and its 🔕 link turn it off too."] },
     { v: "1.310.1", d: "Dec 21", k: "small", items: ["⭐ <b>One star number:</b> the club card, the Hill &amp; tournaments page and the Master Team List show only the star badge now (no second 8.6 number). Hover, click or tap it to see how it’s made."] },
     { v: "1.310.0", d: "Dec 21", k: "small", items: ["⭐ <b>What's in a star rating:</b> hover, click or tap any star badge to see how it's made: the club's 1–100 stars, how SmallBall rounds up to the rating, and what the decimal and + / − mean. The Master Team List no longer shows a second number beside the badge."] },
@@ -23687,11 +23688,54 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const c = chipsCfg(), st = sbsnState(), lk = sbsnKey(st);
     const pos = [["br", "↘ Bottom right"]].concat(MOBILE || TABLET ? [["bl", "↙ Bottom left"]] : [], [["tr", "↗ Top right"], ["tl", "↖ Top left"]]);
     const list = [["live", "🔴 SBSN LIVE", lk ? "Shows while SBSN is live on Twitch. Hiding it lasts for this show only." : "Shows while SBSN is live on Twitch (it isn't right now). Hiding it lasts for one show."],
-      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"]];
+      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]];
     return '<section id="ss-chips"><h3>🔘 Chips</h3><p>The round buttons at the bottom of the page: pick the ones you want and where they sit. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">📺 Watch SBSN on</b><select data-sbsndest><option value="comp"' + (sbsnToTw() ? "" : " selected") + '>The SBSN Companion (watch, chat and bet Dingers)</option><option value="tw"' + (sbsnToTw() ? " selected" : "") + ">Twitch</option></select></div>" +
       '<div class="s-row"><b style="min-width:140px">📍 Where</b><select data-chippos>' + pos.map(([v, l]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
       list.map(([k, t, d]) => '<div class="s-row"><label><input type="checkbox" data-chip="' + k + '"' + (k === "live" ? (c.hide.live && c.hide.live === lk ? "" : " checked") + (lk ? "" : " disabled") : c.hide[k] ? "" : " checked") + "> <b>" + t + '</b></label><span class="muted">' + esc(d) + "</span></div>").join("") + "</section>";
+  }
+  // ⚾ SBMLB chip (Slip, Dec 21: "an MLB chip for owners enrolled in the league… red blue vibe and SBMLB on it"):
+  // shows beside Hill · Farm · Tournaments only when a club of yours reps a Lockout League team. Its own red-and-blue
+  // look (no MLB logo, no batter). Tap = a card with each team of yours: today's game, starts left, ▶ Play as that club.
+  // Reads league/league.json (same file as the ⚡ Game due bar), at most every 5 minutes. Open state: localStorage "sbx-mlb-open".
+  const MLB = { at: 0, busy: false };
+  function mlbLoad() {
+    if (MLB.busy || Date.now() - Math.max(MLB.at, DUE.at || 0) < 300000) return;
+    MLB.busy = true;
+    liveGet("docs/league/league.json").then((L) => { if (L) DUE.lg = L; }).catch(() => {}).finally(() => {
+      MLB.at = Date.now(); MLB.busy = false; const l = document.getElementById("sbx-live"); if (l) l.dataset.key = ""; try { if (on("live")) mountLive(); } catch (_) {} });
+  }
+  const mlbOpen = () => { try { return localStorage.getItem("sbx-mlb-open") === "1"; } catch (_) { return false; } };
+  function mlbRows() {
+    if (!chipOn("mlb")) return [];
+    try { mlbLoad(); return DUE.lg ? dueLeague(ownIds()) : []; } catch (_) { return []; }   // (DUE may not be set up yet on the first draw)
+  }
+  const mlbLeft = (rows) => rows.reduce((n, r) => n + (r.opps.length ? r.left : 0), 0);
+  const mlbSig = (rows) => rows.map((r) => r.me + ":" + r.team + ":" + r.left + ":" + r.opps.length + ":" + (r.note || "")).join(",") + (mlbOpen() ? "o" : "");
+  const MLB_BG = "linear-gradient(110deg,#0a2a66 0 44px,#f8fafc 44px 47px,#c8102e 47px 100%)";   // navy "SB" | white slash | red "MLB"
+  function mlbChip(pill, badge, mob, rows) {
+    if (!rows.length) return "";
+    const o = mlbOpen(), n = mlbLeft(rows);
+    return '<button type="button" data-mlbchip title="' + (o ? "Hide your Lockout League card" : "Your MLB Lockout League teams: today's games and ▶ Play") + '" style="' + pill + ";background:" + MLB_BG + ";color:#fff;border:1px solid " + (o ? "#fde047" : "#e2e8f0") + ';text-shadow:0 1px 2px rgba(0,0,0,.55)">' +
+      '<span style="font:italic 900 14px/1 system-ui,sans-serif;letter-spacing:.6px">SB<span style="margin-left:8px">MLB</span></span>' + (o ? " ▾" : n ? badge(n, false) : "") + "</button>";
+  }
+  function mlbCard(rows) {
+    if (!rows.length || !mlbOpen()) return "";
+    const D = DUE.lg || {}, cap = D.perDay || 3;
+    const city = (team) => { const c = (D.cities || []).find((x) => x.team === team); return c ? c.city : ""; };
+    const tb = (team) => { const t = LG_T[city(team)]; return t ? '<span style="flex:none;display:inline-block;min-width:34px;text-align:center;padding:3px 5px;border-radius:6px;border:2px solid ' + t[3] + ";background:" + t[1] + ";color:" + t[2] + ';font:900 11px/1.1 system-ui,sans-serif">' + esc(t[0]) + "</span>" : ""; };
+    const ln = rows.map((r) => {
+      const o = r.opps[0];
+      const st = o ? "Game " + r.day + " today: <b>" + r.left + " of " + cap + "</b> starts left · next: " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code>" + (r.oppTeam ? " (the " + esc(r.oppTeam) + ")" : "") + (r.ends ? cdn(new Date(r.ends).toISOString()) : "")
+        : r.s && r.day ? "✓ Game " + r.day + ": you've started all you can today" : esc(r.note || "Waiting for the next series");
+      return '<div style="margin-top:7px;display:flex;align-items:center;gap:8px">' + tb(r.team) + '<span style="flex:1;min-width:0"><b>' + esc(r.team) + '</b> <small style="opacity:.75">' + esc(dueNm(r.me)) + "</small><br><span style=\"font-size:12.5px;opacity:.92\">" + st + "</span></span>" +
+        (o ? '<a href="' + esc(liveStart(r.me, o.id)) + '" style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">▶ Play</a>' : "") + "</div>";
+    }).join("");
+    return '<div style="pointer-events:auto;background:linear-gradient(180deg,#0f2a5c,#0b1430);color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid #c8102e">' +
+      '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">⚾ ' + esc(D.name || "MLB Lockout League") + "</b>" +
+      '<a href="' + SBX_SITE + 'league/" target="_blank" rel="noopener" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">🗂️ League Central</a>' +
+      '<button type="button" data-mlbchip title="Hide this card" style="flex:none;border:0;border-radius:999px;padding:4px 8px;font:800 12px/1 system-ui,sans-serif;cursor:pointer;background:rgba(0,0,0,.25);color:inherit">▁ Hide</button></div>' +
+      ln + (D.trial !== false ? '<div style="margin-top:6px;font-size:12px;opacity:.75">🧪 Trial run: play when you can, even 1 game helps.</div>' : "") + "</div>";
   }
   function mountLive() {
     chipsPos();
@@ -23704,8 +23748,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     ["hill", "farm", "tour"].forEach((g) => { if (go[g] && by[g].length && seen[g] !== sig[g]) { setGrpSeen(g, sig[g]); seen[g] = sig[g]; } });
     const news = (g) => !go[g] && by[g].length && seen[g] !== sig[g];
     const items = LIVE.items.filter((x) => go[cardGroup(x)] && chipOn(cardGroup(x)));
+    const mlbR = mlbRows();
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg());
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR);
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -23762,9 +23807,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       : '<a data-home href="' + (on("tourpage") ? "#/tourneys" : TOURNEY_HOME) + '"' + (on("tourpage") ? "" : ' target="_blank" rel="noopener"') + ' title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
     // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
-    const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
+    const mlbC = mlbCard(mlbR);
+    const cardsBox = cards || tcHome || mlbC ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + mlbC + tcHome + cards + "</div>" : "";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + mlbChip(pill, badge, mob, mlbR) + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (!CC.open && PM.unread) { PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {} } ccToggle(); }; });
+    el.querySelectorAll("[data-mlbchip]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("sbx-mlb-open", mlbOpen() ? "0" : "1"); } catch (_) {} mountLive(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
@@ -24519,7 +24566,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : b.hasAttribute("data-mlbchip") ? ["⚾", "SBMLB"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("live", b.hasAttribute("data-sbsn")); b.classList.toggle("on", !!on);

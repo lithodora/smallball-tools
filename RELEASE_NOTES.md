@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.311.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.311.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.311.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.311.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.312.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.312.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.312.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.312.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -36,6 +36,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.312.0: ⚾ SBMLB chip)
+- ⚾ **SBMLB chip** (Slip, Dec 21: "an MLB chip for owners enrolled in the league… red blue vibe and SBMLB on it"; Club Kit 1.312.0, all editions): owners with a club in the MLB Lockout League get a navy-and-red SBMLB chip beside Chat · Hill · Tournaments (bottom right; a ⚾ SBMLB tab on phones) with a count of the league games they can still start today. Tap it for a card with each of their teams: today's game, starts left, the next opponent and ▶ Play as that club, plus League Central. Switch: ⚙ → 🔘 Chips.
 
 ## December 21, 2026 (Club Kit 1.311.0: 🧹 tidier game lists, 🤫 box score pop-up switch)
 - 🧹 **Tidier game lists + quieter box score pop-ups** (Club Kit 1.311.0, Slip, Dec 21): click a score in any game list for its box score, click the game (or ⋯) for a game card with 📺 Watch, 📰 Box score, 📄 SmallBall's report and 🆔 Copy game ID. The 🆔 number and Report move into the card; Watch and Box score become small icons (⚙ → 📰 Box scores & spoilers → 🧹 Tidy game lists to switch back). The **Box score ready** corner pop-up has its own switch, and 😤 Grumpy Mode and 🔕 turn it off too.
