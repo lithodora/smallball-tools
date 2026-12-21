@@ -29,6 +29,17 @@ const short = n => String(n || '').replace(/\s*[\(\[~].*$/, '').trim() || String
 // day's score and every game [id, at, club, club, runs, runs, side, flags 1 counted 2 half win]. A counted league game gets
 // +1 Drama (it's a league game) and its stage names the two cities.
 const LGH = J('docs/league/history.json', {});
+// The box-score look (Slip, Dec 21: "differentiation between teams … more like a box score sports page"): each side's club,
+// the MLB team (city) it reps, its line score and runs.
+const mlbBox = (g, M) => {
+  const side = (x) => { const id = String(x.t); const c = (M.s.rost && M.s.rost.h && M.s.rost.h[id] != null) ? M.s.home : (M.s.rost && M.s.rost.a && M.s.rost.a[id] != null) ? M.s.away : '';
+    return { c, n: short(x.n), t: x.t, r: x.r, s: x.s || 0, ln: (x.ln || []).slice(0, 20) }; };
+  const A = side(g.a), H = side(g.h), W = H.r > A.r ? H : A, L = W === H ? A : H, sc = `${W.r}–${L.r}`, d = drama(g) || { tags: [], inn: 9 };
+  const wc = W.c || W.n, lc = L.c || L.n, t = d.tags.join(' ');
+  const hl = /Walk-off/.test(t) ? `${wc} walks off on ${lc}, ${sc}` : /Came back/.test(t) ? `${wc} rallies past ${lc}, ${sc}`
+    : d.inn > 9 ? `${wc} outlasts ${lc} in ${d.inn}, ${sc}` : W.r - L.r === 1 ? `${wc} edges ${lc}, ${sc}` : `${wc} tops ${lc}, ${sc}`;
+  return { a: A, h: H, series: M.s.id, day: M.day, away: M.s.away, home: M.s.home, hl };
+};
 const MLB = {};   // game id → { s: series, day: 1-based game day }
 (LGH.series || []).forEach(sr => (sr.games || []).forEach(x => {
   if (!x || !(x[7] & 1)) return;
@@ -58,7 +69,7 @@ for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.tes
       } else if (M) ctx = `SBMLB ${M.s.away} @ ${M.s.home}, game ${M.day}`;
       else if (L <= 9) ctx = `PL${L}`;
       // Real Stats: every game with some drama (8+), with its flags so the page's switches work.
-      if (d.pts + bonus >= 8) RW.push({ id: g.id, at: g.at, sc: d.pts + bonus, tags: d.tags, ctx, inn: d.inn, season: +season, mlb: M ? 1 : 0, a: { t: g.a.t, n: short(g.a.n), r: g.a.r }, h: { t: g.h.t, n: short(g.h.n), r: g.h.r } });
+      if (d.pts + bonus >= 8) RW.push({ id: g.id, at: g.at, sc: d.pts + bonus, tags: d.tags, ctx, inn: d.inn, season: +season, mlb: M ? 1 : 0, ...(M ? { box: mlbBox(g, M) } : {}), a: { t: g.a.t, n: short(g.a.n), r: g.a.r }, h: { t: g.h.t, n: short(g.h.n), r: g.h.r } });
       if (d.pts + bonus >= 8) rs.push([g.id, g.at, d.pts + bonus, d.tags.join('|'), ctx, gameFlags(g), g.a.t, g.a.r, g.a.s || 0, g.h.t, g.h.r, g.h.s || 0, d.inn, H ? (H.farm ? 2 : 1) : M ? 3 : 0]);
       if (!H && L > 3) continue;
       if (d.pts < 5) continue;   // a card: the game itself has to be a thriller
@@ -91,7 +102,7 @@ const item = (g) => {
   const w = g.h.r > g.a.r ? g.h : g.a, l = w === g.h ? g.a : g.h;
   return { id: g.id, drama: g.sc, classic: g.sc >= CLASSIC, h: `${w.n} · #${w.t} ${w.r}, ${l.n} · #${l.t} ${l.r}`,
     d: [g.ctx, ...g.tags].filter(Boolean).join(' · '), day: etDay(g.at),
-    watch: 'https://play.smallball.com/games/' + g.id, box: 'https://smallball.club/realstats/#/g/' + g.id };
+    watch: 'https://play.smallball.com/games/' + g.id, box: 'https://smallball.club/realstats/#/g/' + g.id, ...(g.box ? { bs: g.box, tags: g.tags, inn: g.inn } : {}) };
 };
 const yest = RW.filter(g => etDay(g.at) === yd && g.sc >= 10).sort((a, b) => b.sc - a.sc).slice(0, 3);
 const pool = RW.filter(g => g.season === newest && g.sc >= CLASSIC && etDay(g.at) < yd).sort((a, b) => b.sc - a.sc || a.id - b.id).slice(0, 40);
@@ -112,10 +123,10 @@ const mlbDays = [], mlbSeries = [];
     else if (gap <= 1) why.push(`decided by ${gap === 1 ? 'one win' : 'half a win'}`);
     else return;
     const W = d.w === 'h' ? sr.home : sr.away;
-    mlbDays.push({ series: sr.id, day: i + 1, n: d.n, gap, h: `${W} takes game ${i + 1}: ${res(sr, d)}`, d: `${sr.away} @ ${sr.home} · ${d.n} games · ${why.join(' · ')}`, u: 'https://smallball.club/league/' });
+    mlbDays.push({ series: sr.id, day: i + 1, n: d.n, gap, away: sr.away, home: sr.home, aw: d.a, hw: d.h, ar: d.ar, hr: d.hr, w: d.w, why: why.join(' · '), h: `${W} takes game ${i + 1}: ${res(sr, d)}`, d: `${sr.away} @ ${sr.home} · ${d.n} games · ${why.join(' · ')}`, u: 'https://smallball.club/league/' });
   });
   if (sr.status !== 'final' || etDay(new Date(sr.end - 6e4).toISOString()) !== yd) return;
-  const ds = (sr.days || []).filter(d => d.done && d.w), why = [];
+  const ds = (sr.days || []).filter(d => d.done && (d.w === 'a' || d.w === 'h')), why = [];
   const gap = Math.abs(sr.aw - sr.hw);
   let lead = 0, maxDown = { a: 0, h: 0 };
   ds.forEach(d => { lead += d.w === 'a' ? 1 : -1; maxDown.a = Math.max(maxDown.a, -lead); maxDown.h = Math.max(maxDown.h, lead); });
@@ -127,7 +138,7 @@ const mlbDays = [], mlbSeries = [];
   if (close >= 2) why.push(`${close} game days decided by a win or less`);
   if (!why.length) return;
   const head = wS ? `${wS === 'h' ? sr.home : sr.away} wins the series ${Math.max(sr.aw, sr.hw)}–${Math.min(sr.aw, sr.hw)} over ${wS === 'h' ? sr.away : sr.home}` : `${sr.away} and ${sr.home} split ${sr.aw}–${sr.hw}`;
-  mlbSeries.push({ series: sr.id, k: why.length + (wS ? 0 : 1), h: head, d: `${sr.away} @ ${sr.home} · ` + why.join(' · '), u: 'https://smallball.club/league/' });
+  mlbSeries.push({ series: sr.id, k: why.length + (wS ? 0 : 1), away: sr.away, home: sr.home, aw: sr.aw, hw: sr.hw, w: wS, dots: ds.map(d => d.w), why: why.join(' · '), h: head, d: `${sr.away} @ ${sr.home} · ` + why.join(' · '), u: 'https://smallball.club/league/' });
 });
 mlbDays.sort((a, b) => a.gap - b.gap || b.n - a.n);
 mlbSeries.sort((a, b) => b.k - a.k);
