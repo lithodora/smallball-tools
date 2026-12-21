@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎞 **Collector Cards: Classic Games** (Slip, Dec 21): the wildest Hold the Hill (and Farm) games and PL1–3 games become cards on smallball.club/cards/: walk-offs, extra innings, big comebacks, lead changes, one-run title shots. They're picked from the line score (facts only), each with a link to its box score. New ones are added as they're played. 99 so far.
+- 🃏 **Collector Cards: clean player names** (Slip, Dec 21): cards show a man's name without jersey numbers, position marks and symbols ("2 Bear Bryant**" → Bear Bryant, "Loki (P)" → Loki). A man named only a number shows as "No. 3". Search still finds the full name.
 - 🃏 **SmallBall.club Collector Cards: set checklists** (Slip, Dec 21): smallball.club/cards/ shows the teaser and the first four sets to collect: 🏆 PL1 Champions (every title, Seasons 13–483, from hogziller's Record Book), 👑 All-time Great Owners, 📜 SmallBall Lore and ⚾ Season Highlights (every no-hitter and perfect game, added as they happen). Packs open in the Club Kit from January 1 (Season 487).
 - ✨ **MLB Daily Dugout: smoother sprites** (Slip, Dec 21): card sprites are rounded with the same pixel-art smoother as the Club Kit's enhanced sprites (stair-step edges round off, colours stay crisp), and the grey ground shadow is gone.
 - 🃏 **MLB Daily Dugout cards look like SmallBall Cards** (Slip, Dec 21): each swipe card is a baseball card with the club's home ballpark behind SmallBall's own player sprite, a ★ star chip, position chip, the name in big block letters and three stat tiles, framed in his MLB team's colours. Grid tiles and lineup spots show the sprite too.
