@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.291.2
+// @version      1.292.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.291.2";   // filled in by the build
+  const KIT_VERSION = "1.292.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -563,6 +563,7 @@ const SBX_TABLET = true;
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
+    ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work, and the 🎄 lights stay up: we're grumpy, not the Grinch. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
@@ -612,8 +613,8 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["wspeed", "wlive", "tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert"];   // the few features that start off
+  const MOBILE_KEEP = ["grumpy", "wspeed", "wlive", "tpalert", "dtzones", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -635,7 +636,10 @@ const SBX_TABLET = true;
   document.addEventListener("visibilitychange", () => { if (document.hidden) cgClean(); else { CG.ok = false; cgSave(); } });
   CG.fetches = 0; try { const of = window.fetch; window.fetch = function () { CG.fetches++; return of.apply(this, arguments); }; } catch (_) {}
   const SAFE_OFF = ["plmove", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "cast", "castwings", "kcards", "mcast"];
-  const on = (f) => (SAFE && SAFE_OFF.includes(f) ? false : TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
+  // 😤 Grumpy Mode (switch "grumpy"): these promo and nudge switches read as off while it is on (their own switches keep their places)
+  const GRUMPY_OFF = ["wnpop", "tnpromo", "chnudge", "cfbpop", "clipnudge", "sky"];
+  const grumpy = () => FEAT.grumpy === true;
+  const on = (f) => (grumpy() && GRUMPY_OFF.includes(f) ? false : SAFE && SAFE_OFF.includes(f) ? false : TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
   // 🔗 Kit links like #/myclubs, #/sbsn, #/hill, #/team/123 are pages of SmallBall's main page (play.smallball.com/).
@@ -3962,10 +3966,11 @@ const SBX_TABLET = true;
       return order.map((id, i) => `<div class="prow on"><label><input type="checkbox" value="${id}" checked> <b class="num">${i + 1}</b> ${esc(nameOf[id])} <span class="muted">${id}</span></label><span class="mv"><button type="button" data-up="${id}" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button type="button" data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} title="Move down">▼</button></span></div>`).join("") +
         rest.map((o) => `<div class="prow"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label></div>`).join("");
     };
-    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style${sstyTrial() && !sstyLs(SSTY_VOTED) ? " · 🗳 try & vote" : ": " + esc(sstyName(sstyGet()))}</button><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one.</div><div class="plist">${clubsHtml()}</div>` +
+    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style${sstyTrial() && !sstyLs(SSTY_VOTED) ? " · 🗳 try & vote" : ": " + esc(sstyName(sstyGet()))}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one.</div><div class="plist">${clubsHtml()}</div>` +
       `<div class="sec"><b>Club Kit ${esc(KIT_VERSION)}</b> <span class="muted">· ${esc(kitEdition())}</span><div class="sbx-tbtns"><button type="button" data-t="tour">🎓 Tour</button><button type="button" data-t="new">✨ What's new</button><button type="button" data-t="health">🩺 Health check</button><button type="button" data-t="backup">💾 Back up / restore</button></div></div>` +
       `<div class="btns"><button type="button" data-a="save">Save</button><button type="button" data-a="reset">Use default</button></div>`;
     document.body.appendChild(pop);
+    pop.querySelectorAll("[data-popm]").forEach((b) => b.addEventListener("click", () => { pop.remove(); popModeSet(b.dataset.popm); }));
     pop.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { pop.remove(); ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, all: () => openSettings(setSecHere()), tour: () => openTour(0), ssty: () => sstyPicker() })[b.dataset.t](); }));
     const gear = bar.querySelector(".gear").getBoundingClientRect();
     pop.style.top = Math.round(gear.bottom + 6) + "px";
@@ -4023,7 +4028,7 @@ const SBX_TABLET = true;
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
-    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["wnpop", "clipnudge", "tnpromo", "cfbpop", "xmas"]],
+    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   // ⚙ opens the settings page at the part for the page you're on
@@ -4271,6 +4276,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.292.0", d: "Dec 20", items: ["😤 <b>Grumpy Mode and pop-ups your way:</b> ⚙ → 📣 Pop-ups now has All, <b>1️⃣ Once each</b> (every kind of kit pop-up shows one time, then never again) and <b>😤 Grumpy</b> (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every pop-up also has a 🔕 Don't show me this one again link. Everything still works, it just keeps quiet. The 🎄 lights stay up: we're grumpy, not the Grinch."] },
     { v: "1.291.2", d: "Dec 20", k: "small", items: ["🐞 <b>Sim bugs go to the Commissioner's Office:</b> the 🐞 Bug card's 💬 button now opens #commissioners-office on the main SmallBall Discord, where the Commish reads bug reports."] },
     { v: "1.291.1", d: "Dec 20", k: "small", items: ["🏟️ <b>Park picture in the League center too:</b> the 🔭 PL Scout list on the Season page now shows a small picture of the park in each scouting card's 🏟️ Where box."] },
     { v: "1.291.0", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies under the men in the Deluxe Trainer:</b> every man on the field has a little TP pie on the grass under his feet again: green, gold at 30% or less, an orange ring when he's out. It sits under him, so it never covers a player. Turn it off with 🥧 TP pies under men in the kit's men list or ⚙ → 🧝 Deluxe Trainer."] },
@@ -5077,12 +5083,131 @@ const SBX_TABLET = true;
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-grumpy"], POP = { k: "" };
   function popTurn(k, live) {
+    if (!popOk(k)) return false;   // 😤 Grumpy Mode, 🔕 muted, or 1️⃣ already seen once
     if (POP_IDS.some((id) => document.getElementById(id))) return false;
     if (POP.k && POP.k !== k && !live) return false;
     if (!POP.k) POP.k = k;
+    popMark(k);
     return true;
+  }
+  // ───────── 😤 Grumpy Mode, 1️⃣ See each once, 🔕 Never this one (Slip, Dec 20) ─────────
+  // Slip: "a Grumpy Mode/easy off toggle for any pop ups and nudges in the club kit? Some folks have requested it. Womp womp",
+  // "Make it a funny nudge to let anyone know Grumpy Mode is available" and "Add an option to 'see pop-ups once' and make it
+  // easy to add certain popups to the no see list". Three ways, picked from ⚙ → 📣 Pop-ups:
+  //   All (as before) · 1️⃣ Once each (each kind shows on one page visit, then never again) · 😤 Grumpy (none: the "grumpy"
+  //   feature switch, so it is in ⚙ Settings → 📣 Pop-ups too).
+  // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
+  // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
+  // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
+  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Brawl Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["xmas", "🎄 Christmas note"]];
+  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"]];
+  const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
+  function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
+  function popsPut(o) { try { localStorage.setItem(POPS_KEY, JSON.stringify(o)); } catch (_) {} }
+  const popMode = () => (grumpy() ? "none" : popsGet().mode === "once" ? "once" : "all");
+  // a kind may pop up: not grumpy, not muted, and in Once each not seen before this page opened (so it can finish this visit)
+  function popOk(k) {
+    if (grumpy()) return false;
+    const P = popsGet(); if (P.mute.includes(k)) return false;
+    return !(P.mode === "once" && P.seen[k] && P.seen[k] < PAGE_T0);
+  }
+  function popMark(k) { const P = popsGet(); if (!P.seen[k]) { P.seen[k] = Date.now(); popsPut(P); } POP.last = k; POP.at = Date.now(); }
+  function popMute(k, v) { const P = popsGet(); P.mute = P.mute.filter((x) => x !== k); if (v) P.mute.push(k); popsPut(P); }
+  function grumpySet(v, say) {
+    FEAT.grumpy = !!v;
+    try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; if (v) all.grumpy = true; else delete all.grumpy; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {}
+    if (v) { POP_EL.forEach(([id]) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-hinudge").forEach((n) => n.remove()); }
+    if (say) toast(v ? { ico: "😤", title: "Grumpy Mode is on. Hmph.", text: "No more kit pop-ups, promos or nudges. The 🎄 lights stay up, though: we're grumpy, not the Grinch.", ms: 7000 } : { ico: "🙂", title: "Grumpy Mode is off", text: "Pop-ups are back (one at a time, like always).", ms: 6000 });
+  }
+  function popModeSet(m) {
+    if (m === "pick") return openPopPick();
+    if (m === "none") { if (!grumpy()) grumpySet(true, true); return; }
+    const was = popMode(); grumpySet(false); const P = popsGet(); P.mode = m === "once" ? "once" : "all"; popsPut(P);
+    if (was !== m) toast(m === "once" ? { ico: "1️⃣", title: "See each pop-up once", text: "Each kind of kit pop-up shows one time, then never again. Pick any you never want at all in ⚙ → 📣 Pop-ups → Pick which.", ms: 7000 } : { ico: "📣", title: "All pop-ups", text: "Kit pop-ups are back (one at a time, like always). Anything you 🔕 muted stays muted.", ms: 6000 });
+  }
+  function openPopPick() {
+    const P = popsGet(), md = popMode();
+    const modes = [["all", "📣 All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy (none)"]].map(([v, l]) => `<label style="display:inline-flex;gap:5px;align-items:center;margin:0 12px 6px 0;cursor:pointer"><input type="radio" name="sbx-popm" value="${v}"${md === v ? " checked" : ""}> ${l}</label>`).join("");
+    const rows = POP_KINDS.map(([k, l]) => `<label class="row" style="cursor:pointer"><input type="checkbox" data-pk="${k}"${P.mute.includes(k) ? "" : " checked"}> <span>${esc(l)}${P.seen[k] ? ' <span class="muted">· seen</span>' : ""}</span></label>`).join("");
+    const ov = sbxModal("📣 Pop-ups: you pick", `<div style="margin-bottom:8px">${modes}</div><div class="muted" style="margin-bottom:6px">Ticked = it may pop up. Untick any you never want to see (the 🔕 link on each pop-up does the same).</div>${rows}<div class="muted" style="margin-top:10px">Things you turned on yourself (TP alerts, box score chimes, the red LIVE chip) aren't pop-ups and aren't touched.</div><div class="acts"><button class="b go" type="button" data-ok>Done</button></div>`);
+    ov.addEventListener("change", (e) => {
+      const t = e.target; if (t.name === "sbx-popm") popModeSet(t.value);
+      else if (t.dataset.pk) { popMute(t.dataset.pk, !t.checked); toast({ ico: t.checked ? "📣" : "🔕", title: t.checked ? "Back on" : "Muted", text: (POP_KINDS.find((x) => x[0] === t.dataset.pk) || [, ""])[1], ms: 3500 }); }
+    });
+    ov.querySelector("[data-ok]").onclick = () => ov.remove();
+  }
+  // 🔕 a small "Don't show me this one again" link on every kit pop-up while it is up (run from tick)
+  function popDeco() {
+    if (!document.getElementById("sbx-pmute-css")) { const st = document.createElement("style"); st.id = "sbx-pmute-css"; st.textContent = ".sbx-pmute{display:inline-block;margin:6px 0 0;padding:0;background:none !important;border:0 !important;box-shadow:none !important;color:inherit;opacity:.7;font:600 11.5px/1.3 system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;min-width:0;height:auto}.sbx-pmute:hover{opacity:1}"; (document.head || document.documentElement).appendChild(st); }
+    const add = (host, k) => { if (!host || host.querySelector(":scope > .sbx-pmute")) return; const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.dataset.pmute = k; b.textContent = "🔕 Don't show me this one again"; host.appendChild(b); };
+    POP_EL.forEach(([id, k]) => add(document.getElementById(id), k));
+    const m = document.getElementById("sbx-modal");
+    if (m && !m.dataset.sbxPk && ["new", "ssty", "sky", "xmas"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
+    if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
+    if (!popDeco.on) {
+      popDeco.on = true;
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("[data-pmute]"); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        const k = b.dataset.pmute; popMute(k, true);
+        const host = b.closest("#sbx-modal, " + POP_EL.map(([id]) => "#" + id).join(", "));
+        const x = host && host.querySelector(".x, .sp-x, [data-x], [aria-label=Close]");
+        if (x && x !== b) x.click(); if (host && host.isConnected) host.remove();
+        toast({ ico: "🔕", title: "Got it. Never again.", text: ((POP_KINDS.find((p) => p[0] === k) || [, "That pop-up"])[1]) + " is muted. Change it in ⚙ → 📣 Pop-ups → Pick which.", ms: 6000 });
+      }, true);
+    }
+  }
+  // 😤 The announcement is itself a pop-up about pop-ups (Slip: "Make it a funny nudge to let anyone know Grumpy Mode is
+  // available"): once per browser (localStorage sbx-grumpy-ad), main pages only, not on a first install, 12 s after the page
+  // opens and never over another kit pop-up (it may follow one that was just closed, which is the joke).
+  const GRUMPY_AD = "sbx-grumpy-ad";
+  function grumpyAd() {
+    if (grumpy() || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash) || document.getElementById("sbx-grumpy") || !document.body) return;
+    try { if (localStorage.getItem(GRUMPY_AD) || !localStorage.getItem(SEEN_KEY)) return; } catch (_) { return; }
+    if (!grumpyAd.t0) { grumpyAd.t0 = Date.now(); setTimeout(() => { try { grumpyAd(); } catch (_) {} }, 12500); return; }
+    if (Date.now() - grumpyAd.t0 < 12000) return;
+    if (!popTurn("grumpy", true)) { if (!grumpyAd.t) grumpyAd.t = setTimeout(() => { grumpyAd.t = 0; try { grumpyAd(); } catch (_) {} }, 15000); return; }
+    try { localStorage.setItem(GRUMPY_AD, String(Date.now())); } catch (_) {}
+    if (!document.getElementById("sbx-grumpy-css")) {
+      const st = document.createElement("style"); st.id = "sbx-grumpy-css";
+      st.textContent = "#sbx-grumpy{position:fixed;left:14px;bottom:70px;z-index:2147483400;width:min(350px,calc(100vw - 28px));box-sizing:border-box;background:#111a2e;color:#f4ebd9;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 2px #facc15;padding:12px 14px;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;animation:sbxGrIn .45s ease-out}" +
+        "#sbx-grumpy *{box-sizing:border-box;margin:0;letter-spacing:normal;text-transform:none}" +
+        "#sbx-grumpy .sbx-gr-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#94a3b8;font-size:16px;cursor:pointer;padding:2px 4px}" +
+        "#sbx-grumpy .sbx-gr-hd{display:flex;gap:10px;align-items:center;padding-right:18px}" +
+        "#sbx-grumpy .sbx-gr-face{font-size:34px;line-height:1;display:inline-block;animation:sbxGrHuff 2.4s ease-in-out infinite}" +
+        "#sbx-grumpy .sbx-gr-t{font-weight:800;font-size:15px;color:#fde68a}" +
+        "#sbx-grumpy .sbx-gr-p{margin-top:7px}" +
+        "#sbx-grumpy .sbx-gr-s{margin-top:6px;font-size:12px;opacity:.75;font-style:italic}" +
+        "#sbx-grumpy .sbx-gr-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}" +
+        "#sbx-grumpy .sbx-gr-acts button{flex:1 1 auto;border:0;border-radius:10px;padding:8px 9px;font:800 12.5px system-ui,sans-serif;cursor:pointer}" +
+        "#sbx-grumpy .sbx-gr-on{background:#facc15;color:#1b1300}" +
+        "#sbx-grumpy .sbx-gr-1{background:#fde68a;color:#1b1300}" +
+        "#sbx-grumpy .sbx-gr-no{background:#1f2a44;color:#e2e8f0;border:1px solid #334155 !important}" +
+        "#sbx-grumpy .sbx-gr-f{margin-top:8px;font-size:11.5px;opacity:.65}" +
+        "@keyframes sbxGrIn{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}" +
+        "@keyframes sbxGrHuff{0%,70%,100%{transform:none}76%{transform:rotate(-8deg) scale(1.08)}84%{transform:rotate(8deg) scale(1.08)}92%{transform:rotate(-4deg)}}" +
+        "@media (prefers-reduced-motion:reduce){#sbx-grumpy,#sbx-grumpy .sbx-gr-face{animation:none}}";
+      document.head.appendChild(st);
+    }
+    const el = document.createElement("div"); el.id = "sbx-grumpy"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Grumpy Mode");
+    el.innerHTML = '<button type="button" class="sbx-gr-x" title="Close" aria-label="Close">✕</button>' +
+      '<div class="sbx-gr-hd"><span class="sbx-gr-face">😤</span><span class="sbx-gr-t">Too many pop-ups? Try Grumpy Mode.</span></div>' +
+      '<div class="sbx-gr-p">One switch and the Club Kit stops popping things up at you: no promos, no What\'s new cards, no votes, no "hey, watch this!" nudges. Everything still works. It just stops talking to you, like an usher in the 14th inning.</div>' +
+      '<div class="sbx-gr-p">Only a little grumpy? <b>1️⃣ Once each</b> shows every kind of pop-up one time, then never again. And every pop-up now has a 🔕 link to never see that one again.</div>' +
+      '<div class="sbx-gr-s">(Yes, this is a pop-up about pop-ups. Womp womp. 🎺)</div>' +
+      '<div class="sbx-gr-acts"><button type="button" class="sbx-gr-on">😤 Go Grumpy</button><button type="button" class="sbx-gr-1">1️⃣ Once each</button><button type="button" class="sbx-gr-no">🙂 I like pop-ups</button></div>' +
+      '<div class="sbx-gr-f">Change your mind any time: ⚙ → 📣 Pop-ups.</div>';
+    const bye = (ms) => setTimeout(() => el.remove(), ms);
+    const say = (face, t, p) => { el.innerHTML = '<div class="sbx-gr-hd"><span class="sbx-gr-face">' + face + '</span><span class="sbx-gr-t">' + t + '</span></div><div class="sbx-gr-p">' + p + "</div>"; };
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".sbx-gr-on")) { grumpySet(true); say("😤", "Grumpy Mode is on. Hmph.", "No more kit pop-ups, promos or nudges. The 🎄 lights stay up, though: we're grumpy, not the Grinch."); bye(6000); }
+      else if (e.target.closest(".sbx-gr-1")) { popModeSet("once"); el.querySelector(".sbx-gr-acts")?.remove(); say("1️⃣", "Once each it is.", "You'll see each kind of pop-up one time, then it leaves you alone. Mildly grumpy. We respect that."); bye(6000); }
+      else if (e.target.closest(".sbx-gr-no")) { say("🙂", "Pop-ups it is!", "Grumpy Mode will be waiting in ⚙ → 📣 Pop-ups if you ever wake up on the wrong side of the dugout."); bye(4500); }
+      else if (e.target.closest(".sbx-gr-x")) el.remove();
+    });
+    document.body.appendChild(el);
   }
   // ✨ What's new: once after each update (not on a brand-new install), and from ⚙ any time.
   function whatsNew(force) {
@@ -10371,10 +10496,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function bugBtn() { return `<button type="button" data-sbxclip="bug" class="${CL.tr && CL.tr.bug ? "on" : ""}" title="🐞 Saw the game do something wrong (a ball through a glove, a wrong call…)? Clip it, then post it in the Discord for the Commish">🐞 Bug</button>`; }
   // 🐞 the nudge: a few days in a row, one small note while you watch, until you try it or close it
   function bugNudge() {
-    if (!clipOk() || !on("clipnudge") || CL.tr) return;
+    if (!clipOk() || !on("clipnudge") || CL.tr || !popOk("bug")) return;
     let st = {}; try { st = JSON.parse(localStorage.getItem("sbx-bug-nudge") || "{}") || {}; } catch (_) {}
     if (st.done || (st.n || 0) >= 3 || Date.now() - (st.at || 0) < 20 * 3600000) return;
     try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ n: (st.n || 0) + 1, at: Date.now() })); } catch (_) {}
+    popMark("bug");
     toast({ ico: "🐞", title: "See a sim bug? Clip it!", text: "If the game does something wrong (a ball through a glove, a wrong call, a runner in two places), tap 🐞 Bug under the field. It records the play and copies a report with a replay link to post in the Commissioner's Office on the SmallBall Discord.", ms: 15000 });
   }
   if (clipGid()) setTimeout(bugNudge, 45000);
@@ -10409,6 +10535,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function clipNudgeHide() { clearTimeout(CL.nT); document.getElementById("sbx-clip-nudge")?.remove(); }
   function clipNudgeShow(why, len) {
     clipNudgeHide();
+    if (!popOk("clip")) return; popMark("clip");
     if (!document.getElementById("sbx-clipn-css")) { const st = document.createElement("style"); st.id = "sbx-clipn-css"; st.textContent = "#sbx-clip-nudge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483400;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#111a2e;color:#fff;border:2px solid #facc15;box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 14px/1.25 system-ui,sans-serif;animation:sbxClipN .35s ease-out}#sbx-clip-nudge b{color:#facc15}#sbx-clip-nudge button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#facc15;color:#1b1300;cursor:pointer}#sbx-clip-nudge button.x{background:none;color:#cbd5e1;padding:4px 6px}#sbx-clip-nudge{flex-wrap:wrap;justify-content:center;max-width:96vw}#sbx-clip-nudge .tg{display:inline-flex;gap:5px;flex-wrap:wrap}#sbx-clip-nudge .tg button{background:#1e293b;color:#fff;border-radius:999px;padding:8px 11px;animation:sbxTagPop .32s cubic-bezier(.3,1.6,.5,1) backwards}#sbx-clip-nudge .tg button.on{background:#facc15;color:#1b1300}@keyframes sbxTagPop{from{transform:scale(.3);opacity:0}}@keyframes sbxClipN{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}"; document.head.appendChild(st); }
     const d = document.createElement("div"); d.id = "sbx-clip-nudge"; d.setAttribute("role", "status");
     const sug = /walk.?off|slam|lead change|go-ahead|tying|tied|comeback|one-run|strikeout|double play/i.test(why) ? "clutch" : /inside.the.park|back-to-back|3 homers|extra/i.test(why) ? "wild" : "";
@@ -15243,7 +15370,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function mountChBanner() {
     const main = /^#\/games\b/.test(location.hash) ? document.querySelector("main") : null, acts = main && main.querySelector(".gp-acts");
     let el = document.getElementById("sbx-chban"), x = 0; try { x = +(localStorage.getItem("sbx-chban-x") || 0); } catch (_) {}
-    if (!on("sbsnch") || !acts || Date.now() - x < 7 * 864e5) { el?.remove(); return; }
+    if (!on("sbsnch") || (!el && !popOk("chban")) || !acts || Date.now() - x < 7 * 864e5) { el?.remove(); return; }
+    if (!el) popMark("chban");
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-chban"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Community Channel");
       el.style.cssText = "box-sizing:border-box;max-width:820px;margin:0 0 10px;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:12px;background:linear-gradient(100deg,#0b1d2a,#14857a);color:#fff;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18)";
@@ -17432,10 +17560,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let tries = 0;
     const dtClub = async (ids) => { for (const id of ids.slice(0, 12)) { try { const r = await fetch("/teams/" + id + "/inventory", { credentials: "same-origin", headers: { "x-account-id": "1" } }); if (r.ok && (await r.json()).deluxe) return id; } catch (_) {} } return null; };
     const show = async () => {
-      if (location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
+      if (!popOk("xmas") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;   // 😤 / 🔕 / 1️⃣
       if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || document.getElementById("sbx-tnpromo") || tnpPending() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }   // 🌙 the Tonight promo goes first
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       const ids = [...ownIds()], team = ids.length ? await dtClub(ids) : null;
+      popMark("xmas");
       const ov = sbxModal("🎄 Merry Christmas, SmallBallers!", "", false), box = ov.querySelector(".box");
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄⚾🎁</div>' +
@@ -20011,9 +20140,10 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
   }
   // 💰 A full wallet with nothing in the bag: a nudge on the Hill page (✕ hides it for a week).
   function hiNudge(H, W) {
-    if (!H || !H.items || !W || Number(W.bank) < 150) return "";
+    if (!popOk("bb") || !H || !H.items || !W || Number(W.bank) < 150) return "";
     const y = hiHold(H, W.name); if (y && (y.items || []).some((t) => t.k !== "golden" && t.n > 0)) return "";
     try { if (Date.now() < Number(localStorage.getItem("sbx-hi-nudge") || 0)) return ""; } catch (_) {}
+    popMark("bb");
     return '<div class="sbx-hinudge" style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#3a2e07,#1f2a44);border:1px solid #a16207;color:#f8fafc;font:600 14px/1.4 system-ui,sans-serif"><span style="flex:1">💰 <b style="color:#fde68a">' + Number(W.bank).toLocaleString() + " Brawl Bucks</b> and an empty bag. 🥊 Brass Knuckles make your next challenger win by 1 more; a 🧽 Margin Eraser wins any close one.</span>" +
       '<a href="' + HI_SHOP + '" target="_blank" rel="noopener" style="background:#facc15;color:#1a1300;font-weight:800;border-radius:9px;padding:6px 10px;text-decoration:none;white-space:nowrap">🛒 Shop</a><button type="button" data-hinx title="Hide for a week" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-size:16px">✕</button></div>';
   }
@@ -21312,7 +21442,9 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
   async function skyNext() {
     if (!on("sky") || document.getElementById("sbx-modal")) return;
     const Q = skyGet("sbx-sky-ask", []); if (!Q.length) return;
+    if (!popOk("sky")) return;   // 😤 / 🔕 / 1️⃣ (the ask waits in its list)
     const m = Q[0], tk = m.tix === "super_rookie" ? "🌟 Super Rookie" : "🌱 Rookie";
+    if (localStorage.getItem("sbx-sky-mode") !== "always") popMark("sky");
     if (localStorage.getItem("sbx-sky-mode") === "always") { try { await skySend(Object.assign({}, m, { pub: localStorage.getItem("sbx-sky-pub") === "1" ? 1 : 0 })); } catch (_) {} skyDrop(m.pid); return setTimeout(skyNext, 1500); }
     const esc2 = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const ov = sbxModal("🌤 Send him to the Diamond in the Sky?", `<div style="display:flex;gap:14px;align-items:center"><img id="sbx-sky-spr" alt="" style="width:72px;height:72px;image-rendering:pixelated;flex:none"><div><b style="font-size:17px">${esc2(m.n)}</b><br>${esc2(m.pos)} · ${"★".repeat(Math.min(9, m.st))} · ${esc2(m.cn)}<br><span class="muted">Replaced by a ${tk} ticket${m.late ? " (before the kit was watching, so no career line)" : ""}.</span></div></div>
@@ -24316,7 +24448,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
-      safe(mountStarLvl); safe(sstyPop);
+      safe(mountStarLvl); safe(sstyPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
