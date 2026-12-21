@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.294.3: 🧪 Lab: sortable DT boards)
+- 🧪 **Lab test mode only** (Club Kit 1.294.3, Slip's ask): the phone Deluxe Trainer's top boards (📊 Skill board, 📈 Gains, 📉 Losses) sort by any skill: tap a skill icon in the header row (tap again to flip), tap ↕ to go back. Nothing changes for players outside Lab.
 
 ## December 20, 2026 (Club Kit 1.294.2: 🧪 Lab: thumb swipes between DT zones)
 - 🧪 **Lab test mode only** (Club Kit 1.294.2, Slip's ask): in the phone Deluxe Trainer's tap zones, a thumb swipe on the grass slides to the next zone (zones sit like the field: Rest, Lane, Skill on top; Pen, Diamond, Cages below). Dragging a man still moves him. Nothing changes for players outside Lab.
