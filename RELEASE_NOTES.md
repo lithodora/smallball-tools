@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.305.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.305.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.305.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.305.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.306.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.306.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.306.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.306.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.306.0: 🎨 Modern field)
+- 🎨 **Modern field for the Deluxe Trainer** (Club Kit 1.306.0, Slip's call): a switch for a new field look (striped grass, running track, dark outfield wall). Cages, boards and men stay put. Off to start; switch: 🎨 Modern field (⚙️ More on phones).
 
 ## December 21, 2026 (Club Kit 1.305.0: 🔢 new rest spots)
 - 🔢 **New Deluxe Trainer rest spots** (Club Kit 1.305.0, Slip's call): #1–4 rest in the top-left corner outside the running track, #5–12 inside the track by the THROW board in rows of 3, 3 and 2. Nobody stands on the track.
