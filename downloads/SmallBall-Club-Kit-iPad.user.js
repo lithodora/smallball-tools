@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.302.0
+// @version      1.303.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.302.0";   // filled in by the build
+  const KIT_VERSION = "1.303.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.303.0", d: "Dec 21", items: ["🔥 <b>Throw heat map in the Deluxe Trainer:</b> the throwing lane glows softly where the man’s last 10 throws landed (hotter where they stack, newest brightest), and his average shows on a tab under the THROW board. Each man keeps his own. Off switch with the other DT switches."] },
     { v: "1.302.0", d: "Dec 21", items: ["👋 <b>Welcome in the Deluxe Trainer grass:</b> when the trainer opens a club, “Welcome back, &lt;your first name&gt;” fades into the outfield grass, then your club’s name with “Now training”, then the grass clears (about 7 seconds, nothing stays, nobody covered). Off switch with the other DT switches."] },
     { v: "1.301.0", d: "Dec 21", items: ["📏 <b>Throw lane distances in the Deluxe Trainer:</b> faint marks painted along the throwing lane, a tick every 25 ft and a number every 50 ft, counted from the thrower (the same feet as the THROW board). The cage split tags from 1.300.0 are gone. Off switch with the other DT switches."] },
     { v: "1.300.5", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
@@ -6609,6 +6610,7 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="heat"]')) { try { localStorage.setItem("sbx-dt-heat", localStorage.getItem("sbx-dt-heat") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="welcome"]')) { try { localStorage.setItem("sbx-dt-welcome", localStorage.getItem("sbx-dt-welcome") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -7634,7 +7636,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome") + localStorage.getItem("sbx-dt-heat"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -7652,6 +7654,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, plus his average under the THROW board">🔥 Throw heat map: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -26373,6 +26376,44 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     }
     g.restore();
   }
+  // 🔥 Throw heat map (Slip, Dec 21: "Heat map per man … then add avg throw for man on the scoreboard"). Each man's last
+  // 10 throws on the lane are kept (where DT landed the ball); the man on the lane (or the last one who threw) gets a soft
+  // warm glow where his balls landed, hotter where they stack, newest brightest, burned into the grass under the men.
+  // His average of those throws sits on a little tab under DT's THROW board. Switch: sbx-dt-heat ("0" = off).
+  const DTH = { men: {}, pend: null, last: null };
+  const dtHeatOn = () => { try { return localStorage.getItem("sbx-dt-heat") !== "0"; } catch (_) { return true; } };
+  function dtHeatHook(t) {
+    if (typeof t.throwBall === "function") { const tb = t.throwBall; t.throwBall = function (x0, y0, z, dx, dy, ...a) {
+      try { if (dy > 198 && dy < 246 && dx >= 268 && dx <= 684) DTH.pend = { x: dx, y: dy }; } catch (_) {} return tb.call(this, x0, y0, z, dx, dy, ...a); }; }
+    if (typeof t.reading === "function") { const rd = t.reading; t.reading = function (m, bd, v, ...a) {
+      try { if (bd === "throw" && m && m.pid != null && isFinite(+v)) {
+        if (DTH.team !== this.teamId) { DTH.team = this.teamId; DTH.men = {}; DTH.last = null; }
+        const P = DTH.pend || { x: Math.max(DT_LANE.end, DT_LANE.from - v * DT_LANE.ppf), y: DT_LANE.y }; DTH.pend = null;
+        const L = DTH.men[m.pid] || (DTH.men[m.pid] = []); L.push({ x: P.x, y: P.y, ft: +v }); if (L.length > 10) L.shift(); DTH.last = m.pid;
+      } } catch (_) {} return rd.call(this, m, bd, v, ...a); }; }
+  }
+  function dtHeatWho(t) {
+    if (DTH.team !== t.teamId) return null;
+    const on = (t.men || []).find((m) => m && m.slot && m.slot.st && m.slot.st.id === "lane" && DTH.men[m.pid]);
+    return on ? on.pid : DTH.last;
+  }
+  function dtHeat(t) {
+    const g = t.g, pid = dtHeatWho(t), H = pid != null && DTH.men[pid]; if (!g || !H || !H.length) return; const n = H.length;
+    g.save();
+    for (let pass = 0; pass < 2; pass++) { g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = pass ? 0.35 : 0.95;
+      H.forEach((p, i) => { const age = (i + 1) / n, r = 18, gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        gr.addColorStop(0, "rgba(255," + ((120 + 60 * (1 - age)) | 0) + ",40," + (0.35 + 0.45 * age).toFixed(2) + ")"); gr.addColorStop(1, "rgba(255,150,40,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); }); }
+    g.restore();
+  }
+  function dtHeatAvg(t) {   // drawn after DT's boards (end of frame), a tab under the THROW board [179,184,231,209]
+    const g = t.g, pid = dtHeatWho(t), H = pid != null && DTH.men[pid]; if (!g || !H || !H.length) return;
+    const avg = Math.round(H.reduce((a, p) => a + p.ft, 0) / H.length);
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    g.fillStyle = "rgba(14,18,24,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(181, 210, 48, 12, 3); else g.rect(181, 210, 48, 12); g.fill();
+    g.fillStyle = "#ffcf3a"; g.font = "600 9px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("avg " + avg + " ft", 205, 216.5); g.restore();
+  }
   // 👋 Welcome in the outfield grass (Slip, Dec 21: "a rotating welcome message when you pull it up … Nothing stays").
   // When DT opens a club: "WELCOME BACK, <first name>" fades into the outfield, then "<CLUB NAME>" with "NOW TRAINING",
   // then the grass is clear again (about 7 s, once per club per page). Burned into the turf like the lane marks
@@ -26450,9 +26491,11 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
+    try { dtHeatHook(t); } catch (_) {}
+    if (typeof t.draw === "function") { const dw = t.draw; t.draw = function (...a) { const r = dw.apply(this, a); try { if (dtHeatOn()) dtHeatAvg(this); } catch (_) {} return r; }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
