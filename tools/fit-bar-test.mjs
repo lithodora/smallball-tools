@@ -1,4 +1,4 @@
-// ⤢ Fit on the game page (Club Kit 1.289.3): with Fit on, the game AND the watch bar of buttons under it fit the window.
+// ⤢ Fit on the game page (Club Kit 1.289.3, lined up 1.291.x): with Fit on, the game AND the watch bar of buttons under it fit the window.
 // usage: node tools/fit-bar-test.mjs [club-kit/extension]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -21,6 +21,10 @@ for (const [W, H] of [[1400, 700], [1000, 650], [1600, 900]]) {
   const m = await p.evaluate(() => { const s = document.querySelector(".stage-wrap").getBoundingClientRect(), b = document.getElementById("sbx-wbar").getBoundingClientRect(); return { st: Math.round(s.top), sw: Math.round(s.width), sb: Math.round(s.bottom), bb: Math.round(b.bottom), bh: Math.round(b.height), ih: innerHeight }; });
   console.log(`  ${W}×${H}:`, JSON.stringify(m));
   ok(m.bb <= m.ih && m.st >= 0, `${W}×${H}: game and the button bar both on screen after ⤢ Fit`);
+  const al = await p.evaluate(() => { const s = document.querySelector(".stage-wrap").getBoundingClientRect(), b = document.getElementById("sbx-wbar").getBoundingClientRect(); return { dl: Math.round(Math.abs(s.left - b.left)), dr: Math.round(Math.abs(s.right - b.right)) }; });
+  ok(al.dl <= 2 && al.dr <= 2, `${W}×${H}: button bar lines up under the game (${JSON.stringify(al)})`);
+  const lb = await p.evaluate(() => [...document.querySelectorAll("#sbx-wbar .wb-view")].map((x) => x.textContent));
+  ok(lb.filter((t) => /View:/.test(t)).length === 1 && lb.filter((t) => /Watch while/.test(t)).length === 1, `${W}×${H}: one 📺 View and one 📌 Watch while I browse (${lb.join(" | ")})`);
   const w1 = m.sw; await p.waitForTimeout(3000); const w2 = await p.evaluate(() => Math.round(document.querySelector(".stage-wrap").getBoundingClientRect().width));
   ok(w1 === w2, `${W}×${H}: size holds still (${w1} → ${w2})`);
   ok(!errs.length, `${W}×${H}: no page errors ${errs.join(" | ")}`);
