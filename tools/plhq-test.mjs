@@ -35,10 +35,11 @@ const RS = (n, file) => { const fl = RSF[n === "all" ? 485 : n]; let m;
   if (file === "clubs/11.json") return { c: { 203: { n: "Cuban Missiles", g: fl.map((f, i) => [100 + i, 0, 900, 1, 5, 3, f]), roster: [5001, 5002, 5003] } } };
   if ((m = file.match(/^players\/(\d+)\.json$/))) { const k = +m[1]; return { p: k === 5001 % 128 ? { 5001: { n: "Big Bat", gl: rsHit(fl) } } : k === 5002 % 128 ? { 5002: { n: "Ace Arm", gl: rsPit(fl) } } : k === 5003 % 128 ? { 5003: { n: "Bench Guy", gl: rsHit(fl.slice(0, 1)) } } : {} }; }
   return null; };
-await ctx.route("**/*", async (r) => {
+let m0; await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url());
   if (u.host === "raw.githubusercontent.com") { const m = u.pathname.match(/\/docs\/realstats\/(?:(\d+|all)\/)?(.+)$/); const d = m && (m[2] === "index.json" ? RS(0, "index.json") : RS(m[1], m[2])); return d ? r.fulfill({ contentType: "application/json", body: JSON.stringify(d) }) : r.fulfill({ status: 404, body: "" }); }
   if (u.host !== "play.smallball.com") return r.abort();
+  if ((m0 = u.pathname.match(/^\/parks\/(\d+)\/art\.jpg$/))) return r.fulfill({ path: path.join(root, "docs/realstats/img/p/" + m0[1] + ".jpg"), contentType: "image/jpeg" });
   const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
   let m;
   if ((m = u.pathname.match(/^\/teams\/(\d+)\/fixtures$/))) return j(FX[m[1]] || []);
@@ -89,6 +90,9 @@ o = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep
 ok(o && o.tape.length === 9 && o.tape.some((t) => /Record.*2–2/.test(t)), "tale of the tape: 9 lines, record under the switch", o && o.tape);
 ok(o && /usually plays/.test(o.txt) && /Junior #4/.test(o.txt) && /came up/.test(o.txt), "when they play + their seasons", o && o.txt.slice(0, 400));
 ok(o && o.log === 4 && o.lineup === 2 && !o.l10, "game log (4, no exhibition), lineup from PL Scout, no doubled last-10", o && [o.log, o.lineup, o.l10]);
+o = await p.evaluate(() => { const i = document.querySelector(".pq-oc.op .scg-park img.scg-pkimg"); return i && { src: i.getAttribute("src"), w: i.naturalWidth, box: i.closest(".scg-park").textContent }; });
+ok(o && o.src === "/parks/13/art.jpg" && o.w > 0 && /Centennial Field/.test(o.box), "🏟️ Ballpark box shows the park's picture", o);
+if (shot) { const st = await p.addStyleTag({ content: "[id^=sbx-]:not(#sbx-hpage), .sbx-wn, .sbx-pop { visibility: hidden !important }" }); const el = await p.$(".pq-oc.op .scg-facts"); if (el) await el.screenshot({ path: shot.replace(/\.png$/, "-park.png") }); await st.evaluate((e) => e.remove()); }
 // 📊 Their players (Real Stats)
 await p.waitForTimeout(1500);
 let pl = await p.evaluate(() => { const r = document.querySelector(".pq-oc.op .pq-rep"); if (!r) return null; const sec = [...r.querySelectorAll(".pq-sec")].find((x) => /Their players/.test(x.textContent)); return sec && { txt: sec.textContent, on: (sec.querySelector("[data-pqrs].on") || {}).dataset?.pqrs, rows: [...sec.querySelectorAll(".pq-pt tbody tr")].map((t) => t.textContent), few: sec.querySelectorAll("tr.few").length }; });
