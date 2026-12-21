@@ -111,14 +111,33 @@
   // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
   // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
   // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
-  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277], [23, 319], [23, 360], [23, 401],
-    [124, 302], [160, 302], [196, 302], [118, 347], [154, 347], [115, 389], [158, 261], [194, 266]];
+  // Slip (Dec 21: "More men in the 10-12 stall. There's nice space there"): 1–6 in the top-left corner, 7–12 in two rows of
+  // three by the REST sign, 13+ down the left edge and under the second area.
+  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277],
+    [112, 296], [148, 296], [184, 296], [80, 346], [114, 346], [148, 346],
+    [23, 319], [23, 360], [23, 401], [86, 404], [122, 404]];
   function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
     if (i < 0) i = (t.men || []).indexOf(m); return i; }
   function dtRestNums(t) {
     const g = t.g, n = Math.min(DT_RO.length, (t.men || []).length); if (!g || !n) return;
     g.save(); g.font = "800 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.88)";
     for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
+    g.restore();
+  }
+  // 🏏 Cage split tags (Slip, Dec 21: "label the guesstimate percentage that each cage sends skills of"): DT's batSkill()
+  // gives each cage swing's rep to the cage's own skill half the time and a quarter each to the other two bat skills. Drawn
+  // under the batter's feet, before the men, so they never cover anyone. Switch: sbx-dt-cagetag ("0" = off).
+  const DT_CAGE = [[650, 675, "POW 50%", "SKL 25 · CON 25"], [815, 282, "SKL 50%", "POW 25 · CON 25"], [775, 612, "CON 50%", "POW 25 · SKL 25"]];
+  const dtCageTagOn = () => { try { return localStorage.getItem("sbx-dt-cagetag") !== "0"; } catch (_) { return true; } };
+  function dtCageTags(t) {
+    const g = t.g; if (!g) return;
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    for (const [x, y, a, b] of DT_CAGE) {
+      g.font = "800 12px system-ui, sans-serif"; const w = Math.max(g.measureText(a).width, (g.font = "600 10px system-ui, sans-serif", g.measureText(b).width)) + 12;
+      g.fillStyle = "rgba(8,12,24,.72)"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y + 16, w, 28, 7); else g.rect(x - w / 2, y + 16, w, 28); g.fill();
+      g.fillStyle = "#fde68a"; g.font = "800 12px system-ui, sans-serif"; g.fillText(a, x, y + 25);
+      g.fillStyle = "rgba(255,255,255,.8)"; g.font = "600 10px system-ui, sans-serif"; g.fillText(b, x, y + 37);
+    }
     g.restore();
   }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
@@ -153,7 +172,7 @@
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5 && dtRoomy()) dtRestNums(this); this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }

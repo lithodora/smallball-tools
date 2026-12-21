@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.299.1
+// @version      1.300.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.299.1";   // filled in by the build
+  const KIT_VERSION = "1.300.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.300.0", d: "Dec 21", items: ["🏏 <b>Cage split tags in the Deluxe Trainer:</b> under each batting cage, our best guess at where its swings go: half to the cage's own skill, a quarter to each other bat skill (from SmallBall's trainer code). Off switch with the other DT switches. 🔢 Numbered rest spots: men 7–12 now rest in two rows of three by the REST sign, where there's room."] },
     { v: "1.299.1", d: "Dec 21", k: "fix", items: ["🛠 Kit tips no longer show up as “undefined”, plus more work on a Standard Trainer test feature for phones."] },
     { v: "1.299.0", d: "Dec 21", items: [], mob: ["⚙️ <b>Deluxe Trainer switches in one place:</b> the switches that sat at the end of the men list (Player size, TP pies, Roomier rest, DarkElf Mode, Skill chime, Board, Tickets and the rest) now live in ⚙️ More, under Trainer switches."] },
     { v: "1.298.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
@@ -6601,6 +6602,7 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
@@ -7624,7 +7626,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -7640,6 +7642,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="size" style="text-align:center;font-size:12px!important" title="How big the men are drawn on the field: M, L, XL">🧍 Player size: <b>' + dtSizeLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="pies" style="text-align:center;font-size:12px!important" title="A TP pie on the grass under each man\'s feet">🥧 TP pies under men: <b>' + (dtPiesOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Under each batting cage, our best guess at where its swings go: half to the cage\'s own skill, a quarter to each other bat skill">🏏 Cage split tags: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -26285,14 +26288,33 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
   // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
   // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
-  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277], [23, 319], [23, 360], [23, 401],
-    [124, 302], [160, 302], [196, 302], [118, 347], [154, 347], [115, 389], [158, 261], [194, 266]];
+  // Slip (Dec 21: "More men in the 10-12 stall. There's nice space there"): 1–6 in the top-left corner, 7–12 in two rows of
+  // three by the REST sign, 13+ down the left edge and under the second area.
+  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277],
+    [112, 296], [148, 296], [184, 296], [80, 346], [114, 346], [148, 346],
+    [23, 319], [23, 360], [23, 401], [86, 404], [122, 404]];
   function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
     if (i < 0) i = (t.men || []).indexOf(m); return i; }
   function dtRestNums(t) {
     const g = t.g, n = Math.min(DT_RO.length, (t.men || []).length); if (!g || !n) return;
     g.save(); g.font = "800 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.88)";
     for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
+    g.restore();
+  }
+  // 🏏 Cage split tags (Slip, Dec 21: "label the guesstimate percentage that each cage sends skills of"): DT's batSkill()
+  // gives each cage swing's rep to the cage's own skill half the time and a quarter each to the other two bat skills. Drawn
+  // under the batter's feet, before the men, so they never cover anyone. Switch: sbx-dt-cagetag ("0" = off).
+  const DT_CAGE = [[650, 675, "POW 50%", "SKL 25 · CON 25"], [815, 282, "SKL 50%", "POW 25 · CON 25"], [775, 612, "CON 50%", "POW 25 · SKL 25"]];
+  const dtCageTagOn = () => { try { return localStorage.getItem("sbx-dt-cagetag") !== "0"; } catch (_) { return true; } };
+  function dtCageTags(t) {
+    const g = t.g; if (!g) return;
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    for (const [x, y, a, b] of DT_CAGE) {
+      g.font = "800 12px system-ui, sans-serif"; const w = Math.max(g.measureText(a).width, (g.font = "600 10px system-ui, sans-serif", g.measureText(b).width)) + 12;
+      g.fillStyle = "rgba(8,12,24,.72)"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y + 16, w, 28, 7); else g.rect(x - w / 2, y + 16, w, 28); g.fill();
+      g.fillStyle = "#fde68a"; g.font = "800 12px system-ui, sans-serif"; g.fillText(a, x, y + 25);
+      g.fillStyle = "rgba(255,255,255,.8)"; g.font = "600 10px system-ui, sans-serif"; g.fillText(b, x, y + 37);
+    }
     g.restore();
   }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
@@ -26327,7 +26349,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5 && dtRoomy()) dtRestNums(this); this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
