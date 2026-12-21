@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.310.0
+// @version      1.310.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.310.0";   // filled in by the build
+  const KIT_VERSION = "1.310.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4343,6 +4343,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.310.1", d: "Dec 21", k: "small", items: ["⭐ <b>One star number:</b> the club card, the Hill &amp; tournaments page and the Master Team List show only the star badge now (no second 8.6 number). Hover, click or tap it to see how it’s made."] },
     { v: "1.310.0", d: "Dec 21", k: "small", items: ["⭐ <b>What's in a star rating:</b> hover, click or tap any star badge to see how it's made: the club's 1–100 stars, how SmallBall rounds up to the rating, and what the decimal and + / − mean. The Master Team List no longer shows a second number beside the badge."] },
     { v: "1.309.2", d: "Dec 21", k: "small", mob: [], items: ["🪜 <b>SBSN viewer levels on Twitch:</b> the SBSN panel on twitch.tv shows the next viewer level SBSN is chasing (3, 5, 10, 15, 20…) in its header, with a 🔥 1 more! when we\u2019re one viewer away."] },
     { v: "1.309.1", d: "Dec 21", k: "small", mob: [], items: ["🎯 <b>SBSN peak goal on Twitch:</b> the SBSN panel on twitch.tv shows how many are watching against the peak-viewer goal right in its header, on every tab."] },
@@ -13221,7 +13222,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tc = tierColor(rating);
     const html = `<div class="card on" data-club="${team}" title="Open ${esc(name)}" style="--tier:${tc}">
       <h3><span class="nm">${logoImg(team, "sbx-logo-card")}${esc(name)}</span><span class="id">${team}</span></h3>
-      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}">${on("gstars") ? "" : `<span class="srow">${starRow}</span>`}${(sstyOn() || on("gstars")) ? starBadge(prof.stars, rating, "big") : `<span class="num">${rating}<small>★</small></span>`}${avg ? `<span class="avg">avg ${avg}</span>` : ""}${on("srank") ? starChip(team, rating) : ""}</div>
+      <div class="stars" title="${rating}-star club${avg ? ` (men average ${avg} stars)` : ""}">${on("gstars") ? "" : `<span class="srow">${starRow}</span>`}${(sstyOn() || on("gstars")) ? starBadge(prof.stars, rating, "big") : `<span class="num">${rating}<small>★</small></span>${avg ? `<span class="avg">avg ${avg}</span>` : ""}`}${on("srank") ? starChip(team, rating) : ""}</div>
       ${on("tier") ? tierTxt : ""}${pitchWarn(prof)}
       <div class="sub lite">home ${esc(PARKS[prof.home_park_id] || "—")}</div>
       ${badge}${passiveChip(prof, team)}
@@ -22669,7 +22670,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       MY.clubs = out; MY.at = Date.now(); return out;
     } finally { MY.busy = false; }
   }
-  const stChip = (st) => (st == null || st === "" ? "" : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
+  const stChip = (st) => (st == null || st === "" ? "" : (sstyOn() || on("gstars")) ? starBadge(Math.round(Number(st) * 10), Math.ceil(Number(st)) || null) : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
   // A tournament's star rule ("0–6★ clubs", "Any club") as [min, max]
   const tStarRange = (t) => { const m = /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*★/.exec(String((t && t.stars) || "")); if (m) return [Number(m[1]), Number(m[2])]; const u = /(?:up to|under|≤)\s*(\d+)/i.exec(String((t && t.stars) || "")); return u ? [0, Number(u[1])] : [0, 99]; };
   // ✍️ The tournament sign-up form, filled in with a club when the bracket says how (pf), else plain

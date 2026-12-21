@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.310.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.310.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.310.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.310.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.310.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.310.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.310.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.310.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.36 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⭐ **One star number** (Club Kit 1.310.1, Slip, Dec 21: “Is the second number hidden everywhere?”): the club cards and the Hill & tournaments page drop the second star number too, so only the star badge shows. Hover, click or tap it for how it’s made.
 - ⭐ **What’s in a star rating** (Club Kit 1.310.0, Slip, Dec 21): hover, click or tap any star badge for how it’s made: the club’s 1–100 club stars, how SmallBall rounds up to the star rating (81–90 stars = 9★), what the decimal means (★9.5 = 86 stars, middle of 9★) and the + / − marks. The Master Team List drops the second number (8.6) beside the badge.
 - 🎯 **SBSN peak goal in the Twitch panel** (Slip, Dec 21: "Peak viewership is a good goal… Gotta build hype"; Club Kit 1.309.1): the SBSN panel on twitch.tv shows Twitch viewers against the peak goal (25) in its header on every tab. On Air (Slip's broadcast) shows the same goal in its top bar and ticker.
 - 🌱 **Farm Hill plan for Season 2** (approved by Slip, built after Dec 25): Hill rules come to the Farm with softer settings, Farm items 40% off (Farm use only), and Farm games pay 25% more up to a daily cap. Plan: `hold-the-hill/FARM-SEASON-2.md`.
