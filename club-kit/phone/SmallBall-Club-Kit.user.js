@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.294.4
+// @version      1.295.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.294.4";   // filled in by the build
+  const KIT_VERSION = "1.295.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -511,6 +511,38 @@ const SBX_MOBILE = true;
     PICK_SETS = PICK_SETS.slice(0, 12);
     if (hasChromeStorage) chrome.storage.local.set({ sbxClubs: list, sbxClubSets: PICK_SETS }); else lsSet({ sbxClubs: list, sbxClubSets: PICK_SETS });
   }
+  // 💤 Retired + 🙈 Hidden clubs (Slip, Dec 21): "a retired/inactive mode for teams on the master list and other spots
+  // that make it very hard to press play or train or anything that would wake them up", and "an option to fully hide a
+  // team from all lists or mentions". Kept in this browser (localStorage sbx-club-modes: { id: "ret" | "hide" }).
+  // 💤 Retired: the club stays on lists, dimmed, with no Play/Train; any Play, Exhibition or Train press for it (the
+  // kit's or SmallBall's own) is stopped by a "type WAKE" check. 🙈 Hidden: the same guard, and the club leaves the
+  // kit's lists (tabs, dashboard, menus, Play as, Game due, My SmallBall, tickets, PL HQ) and SmallBall's club picker;
+  // the Master Team List and the ⚙ club picker keep it in a folded "Hidden" list so it can come back. Read-only: the
+  // kit only stops a press; it never presses anything itself.
+  const CMODE_KEY = "sbx-club-modes";
+  const cmodeRead = () => { try { const o = JSON.parse(localStorage.getItem(CMODE_KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } };
+  let CMODE = cmodeRead();
+  const clubMode = (id) => { const m = CMODE[String(id)]; return m === "ret" || m === "hide" ? m : ""; };
+  const isRetired = (id) => clubMode(id) === "ret";
+  const isHiddenClub = (id) => clubMode(id) === "hide";
+  const isAsleep = (id) => !!clubMode(id);
+  const cmodeAny = () => Object.keys(CMODE).some((id) => isAsleep(id));
+  function cmodeCss() {
+    let st = document.getElementById("sbx-cmode-css");
+    const css = Object.keys(CMODE).filter((id) => /^\d+$/.test(id) && isAsleep(id)).map((id) => '#who-team option[value="' + id + '"]{' + (isHiddenClub(id) ? "display:none" : "color:#8791ab") + "}" +
+      (isRetired(id) ? '\n#sbx-tabs button[data-club="' + id + '"],#sbx-dash .card[data-club="' + id + '"]{opacity:.55}\n#sbx-tabs button[data-club="' + id + '"]::after{content:" 💤"}' : "")).join("\n");
+    if (!css) { st?.remove(); return; }
+    if (!st) { st = document.createElement("style"); st.id = "sbx-cmode-css"; (document.head || document.documentElement).appendChild(st); }
+    if (st.textContent !== css) st.textContent = css;
+  }
+  function setClubMode(id, m) {
+    id = String(id); if (!/^\d+$/.test(id)) return;
+    CMODE = cmodeRead(); if (m === "ret" || m === "hide") CMODE[id] = m; else delete CMODE[id];
+    try { localStorage.setItem(CMODE_KEY, JSON.stringify(CMODE)); } catch (_) {}
+    cmodeCss(); try { document.dispatchEvent(new CustomEvent("sbx-cmode")); } catch (_) {}
+  }
+  addEventListener("storage", (e) => { if (e.key === CMODE_KEY) { CMODE = cmodeRead(); cmodeCss(); try { document.dispatchEvent(new CustomEvent("sbx-cmode")); } catch (_) {} } });
+  setTimeout(() => { try { cmodeCss(); } catch (_) {} }, 0);
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
   // The game player (/training?watch=) is its own page without SmallBall's club picker, so the kit keeps the last
   // list of your clubs it saw on the main site and uses that there.
@@ -520,12 +552,13 @@ const SBX_MOBILE = true;
     const sel = document.getElementById("who-team");
     const own = sel ? Array.from(sel.options).map((o) => Number(o.value)).filter(Boolean) : ownCached();
     if (sel && own.length) { try { const j = JSON.stringify(own); if (localStorage.getItem(OWN_CACHE) !== j) localStorage.setItem(OWN_CACHE, j); } catch (_) {} }
-    const byId = own.slice().sort((a, b) => a - b);
-    const chosen = pickedFor(own).slice(0, MAX_TABS);
+    const vis = own.filter((id) => !isHiddenClub(id));   // 🙈 hidden clubs never make the tabs or the dashboard
+    const byId = vis.slice().sort((a, b) => a - b);
+    const chosen = pickedFor(vis).slice(0, MAX_TABS);
     if (chosen.length) return chosen;
-    const dflt = DEFAULT_CLUBS.filter((id) => own.includes(id));
+    const dflt = DEFAULT_CLUBS.filter((id) => vis.includes(id));
     if (dflt.length) return dflt;
-    return own.length ? byId.slice(0, MAX_DEFAULT) : PICKED;
+    return own.length ? byId.slice(0, MAX_DEFAULT) : PICKED.filter((id) => !isHiddenClub(id));
   }
 
   // The game player's big view per park; a skin is stretched to this size, so painting at it keeps proportions true.
@@ -2507,6 +2540,10 @@ const SBX_MOBILE = true;
       #sbx-pick .prow .mv { display: inline-flex; gap: 4px; }
       #sbx-pick .prow .mv button { font: inherit; font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       #sbx-pick .prow .mv button:disabled { opacity: .3; cursor: default; }
+      #sbx-pick .prow .mv button.on { background: #facc15; border-color: #a16207; color: #1b1300; }
+      #sbx-pick .prow.zz label { opacity: .55; }
+      #sbx-pick .phid { margin-top: 6px; border-top: 1px dashed rgba(127,127,127,.45); padding-top: 4px; }
+      #sbx-pick .phid summary { cursor: pointer; font-size: 12px; opacity: .8; padding: 3px 0; }
       #sbx-pick .sec { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(127,127,127,.3); }
       #sbx-pick .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
       /* Phones */
@@ -3960,19 +3997,23 @@ const SBX_MOBILE = true;
   function togglePicker(sel, bar) {
     let pop = document.getElementById("sbx-pick");
     if (pop) { pop.remove(); return; }
-    const opts = Array.from(sel.options).map((o) => ({ id: Number(o.value), name: o.textContent.replace(/\s*-XsT-\s*$/, "").trim() }));
+    const opts = Array.from(sel.options).map((o) => ({ id: Number(o.value), name: o.textContent.replace(/\s*-XsT-\s*$/, "").trim() })).filter((o) => o.id > 0);   // clubs only (not the 📋 Master Team List choice)
     const cur = clubList();
     const nameOf = {}; for (const o of opts) nameOf[o.id] = o.name;
     let order = cur.filter((id) => nameOf[id] != null);
     pop = document.createElement("div");
     pop.id = "sbx-pick";
     // Picked clubs on top, in the exact order the tabs and dashboard use, with arrows to move them.
+    let hidOpen = false;
+    const pmd = (id) => `<button type="button" data-pm="ret" data-id="${id}" class="${isRetired(id) ? "on" : ""}" title="${isRetired(id) ? "Retired: Play and Train are guarded. Click to bring it back" : "Retire: dim this club and guard Play and Train so it can't be woken by mistake"}">💤</button><button type="button" data-pm="hide" data-id="${id}" title="Hide this club from every kit list (it waits under Hidden clubs below)">🙈</button>`;
     const clubsHtml = () => {
-      const rest = opts.filter((o) => !order.includes(o.id)).sort((a, b) => a.name.localeCompare(b.name));
-      return order.map((id, i) => `<div class="prow on"><label><input type="checkbox" value="${id}" checked> <b class="num">${i + 1}</b> ${esc(nameOf[id])} <span class="muted">${id}</span></label><span class="mv"><button type="button" data-up="${id}" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button type="button" data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} title="Move down">▼</button></span></div>`).join("") +
-        rest.map((o) => `<div class="prow"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label></div>`).join("");
+      const vis = opts.filter((o) => !isHiddenClub(o.id)), hid = opts.filter((o) => isHiddenClub(o.id));
+      const rest = vis.filter((o) => !order.includes(o.id)).sort((a, b) => a.name.localeCompare(b.name));
+      return order.map((id, i) => `<div class="prow on${isRetired(id) ? " zz" : ""}"><label><input type="checkbox" value="${id}" checked> <b class="num">${i + 1}</b> ${esc(nameOf[id])} <span class="muted">${id}</span></label><span class="mv">${pmd(id)}<button type="button" data-up="${id}" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button type="button" data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} title="Move down">▼</button></span></div>`).join("") +
+        rest.map((o) => `<div class="prow${isRetired(o.id) ? " zz" : ""}"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv">${pmd(o.id)}</span></div>`).join("") +
+        (hid.length ? `<details class="phid"${hidOpen ? " open" : ""}><summary>🙈 ${hid.length} hidden club${hid.length === 1 ? "" : "s"}</summary>` + hid.map((o) => `<div class="prow"><label>${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv"><button type="button" data-pm="show" data-id="${o.id}" title="Bring this club back to your lists">👁 Unhide</button></span></div>`).join("") + "</details>" : "");
     };
-    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style${sstyTrial() && !sstyLs(SSTY_VOTED) ? " · 🗳 try & vote" : ": " + esc(sstyName(sstyGet()))}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one.</div><div class="plist">${clubsHtml()}</div>` +
+    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style${sstyTrial() && !sstyLs(SSTY_VOTED) ? " · 🗳 try & vote" : ": " + esc(sstyName(sstyGet()))}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
       `<div class="sec"><b>Club Kit ${esc(KIT_VERSION)}</b> <span class="muted">· ${esc(kitEdition())}</span><div class="sbx-tbtns"><button type="button" data-t="tour">🎓 Tour</button><button type="button" data-t="new">✨ What's new</button><button type="button" data-t="health">🩺 Health check</button><button type="button" data-t="backup">💾 Back up / restore</button></div></div>` +
       `<div class="btns"><button type="button" data-a="save">Save</button><button type="button" data-a="reset">Use default</button></div>`;
     document.body.appendChild(pop);
@@ -3994,7 +4035,10 @@ const SBX_MOBILE = true;
       if (c.checked) order.push(id);
       list.innerHTML = clubsHtml();
     });
+    list.addEventListener("toggle", (ev) => { if (ev.target.classList && ev.target.classList.contains("phid")) hidOpen = ev.target.open; }, true);
     list.addEventListener("click", (ev) => {
+      const pm = ev.target.closest("button[data-pm]");
+      if (pm) { ev.preventDefault(); const id = Number(pm.dataset.id), m = pm.dataset.pm; setClubMode(id, m === "show" ? "" : clubMode(id) === m ? "" : m); if (isHiddenClub(id)) order = order.filter((x) => x !== id); list.innerHTML = clubsHtml(); return; }
       const b = ev.target.closest("button[data-up], button[data-down]"); if (!b) return;
       ev.preventDefault();
       const id = Number(b.dataset.up || b.dataset.down), i = order.indexOf(id), j = b.dataset.up ? i - 1 : i + 1;
@@ -4284,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.295.0", d: "Dec 20", items: ["💤 <b>Retire or hide a club:</b> on the 📋 Master Team List (and in ⚙ next to each club), 💤 retires a club: it’s dimmed, sinks to the bottom and loses its Play and Train buttons, and any Play, Exhibition or Train press for it stops at a “type WAKE” check, so it can’t be woken by mistake. 🙈 hides a club from every kit list (tabs, dashboard, menus, Play as, Game due, My SmallBall, tickets) and from SmallBall’s club picker; hidden clubs wait folded at the bottom of the list, ready to come back."] },
     { v: "1.294.4", d: "Dec 20", k: "fix", items: ["🛠 More behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.3", d: "Dec 20", k: "fix", items: ["🛠 More behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.2", d: "Dec 20", k: "fix", items: ["🛠 Behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
@@ -13114,7 +13159,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   function chasChips(sel, opp) {
     const now = srvNow();
-    return [...sel.options].filter((o) => Number(o.value)).map((o) => {
+    return [...sel.options].filter((o) => Number(o.value) && !isAsleep(o.value)).map((o) => {
       const id = Number(o.value), t = TABSTAT[id] || {}, st = t.tier != null ? Number(t.tier) : null, c = CD[id], left = c && c.until && c.blocks !== false ? c.until - now : 0;
       const nm = o.textContent.replace(/\s*-[A-Za-z]{2,4}-\s*$/, "").trim(), me = sel.value === o.value, same = st != null && opp != null && st === opp;
       return '<button type="button" data-chas="' + id + '" class="' + (me ? "on" : "") + (same ? " same" : "") + '" aria-pressed="' + me + '" title="' + esc(nm) + (st != null ? " · " + st + "★" : "") + (same ? " · same stars as this club" : "") + (left > 0 ? " · can play an official game in " + mmss(left) : "") + '">' +
@@ -17622,6 +17667,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sel = document.getElementById("who-team");
     return new Set(sel ? Array.from(sel.options).map((o) => o.value).filter((v) => /^\d+$/.test(v)) : ownCached().map(String));   // not SmallBall's "Make a new team" choice
   }
+  // 🙈 your clubs minus the hidden ones (for lists), and 💤 minus retired ones too (for anything that nudges you to play)
+  const shownIds = () => new Set([...ownIds()].filter((id) => !isHiddenClub(id)));
+  const awakeIds = () => new Set([...ownIds()].filter((id) => !isAsleep(id)));
   // 🎄 Christmas note (Slip, Dec 5, 2026): once per device, a holiday hello pointing everyone at the Deluxe Trainer in the
   // Club Kit. Shows until Dec 31, 2026; never on the trainer or while watching a game; waits for any other kit box to close.
   (function xmasNote() {
@@ -17825,7 +17873,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
     let el = document.getElementById("sbx-plstat");
     if (!hero || !/^#\/season\b/.test(location.hash)) { el?.remove(); return; }
-    const ids = [...ownIds()]; if (!ids.length) { el?.remove(); return; }
+    const ids = [...shownIds()]; if (!ids.length) { el?.remove(); return; }
     const rows = [];
     for (const id of ids) {
       const c = PROF[id], d = c && c.data;
@@ -18379,7 +18427,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} try { if (/^#\/games\b/.test(location.hash)) mountGamesDue(); } catch (_) {} }, 60); }
   async function plhqLoad(force) {
     if (PLHQ.busy || (!force && Date.now() - PLHQ.at < 120000)) return;
-    const ids = [...ownIds()]; if (!ids.length) return;
+    const ids = [...awakeIds()]; if (!ids.length) return;
     PLHQ.busy = true; PLHQ.n = 0; PLHQ.of = ids.length; plhqPaint();
     try {
       const q = ids.slice();
@@ -18411,7 +18459,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const cnt = (A, w) => A.filter((r) => r.w === w).length;
     return { d: L10.map((r) => r.w).reverse(), n: R.length, w: cnt(R, "W"), l: cnt(R, "L"), n10: L10.length, w10: cnt(L10, "W"), l10: cnt(L10, "L"), stk: R.length ? R[0].w + s : "" };
   }
-  const plhqClubs = () => [...ownIds()].filter((id) => PLHQ.F[id] && PLHQ.F[id].length);
+  const plhqClubs = () => [...awakeIds()].filter((id) => PLHQ.F[id] && PLHQ.F[id].length);
   function plhqItems(me) {
     const F = PLHQ.F[me]; if (!F || !F.length) return [];
     return F.map((x) => {
@@ -18871,7 +18919,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
   function plhqRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "plhq") return;
     plhqCss();
-    const ids = [...ownIds()], clubs = plhqClubs(), set = plhqSet();
+    const ids = [...awakeIds()], clubs = plhqClubs(), set = plhqSet();
     if (PLHQ.club && PLHQ.club !== "all" && !clubs.includes(PLHQ.club) && PLHQ.at) PLHQ.club = "";
     const cur = PLHQ.club === "all" && clubs.length > 1 ? "all" : clubs.includes(PLHQ.club) ? PLHQ.club : clubs[0] || "";
     const multi = cur === "all", L = multi ? clubs.flatMap((id) => plhqItems(id)).sort((a, b) => a.x.round - b.x.round || (a.away ? -1 : 1)) : cur ? plhqItems(cur) : [];
@@ -21203,6 +21251,18 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage[data-kind="clubs"] .ac-act button{background:#16a34a;border-color:#16a34a;color:#fff}
 #sbx-hpage[data-kind="clubs"] .ac-note{margin:10px 2px 0;font-size:12px;color:var(--ink-3,#8791ab)}
 #sbx-hpage[data-kind="clubs"] .ac-empty{padding:18px;text-align:center;color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="clubs"] tr.ac-zz td:not(.ac-ac){opacity:.5}
+#sbx-hpage[data-kind="clubs"] .ac-act .ac-zzl{display:block;text-align:center;padding:4px 10px;border-radius:999px;border:1px dashed var(--line,#2b3654);color:var(--ink-3,#8791ab);font:700 12px var(--f-body,system-ui,sans-serif);white-space:nowrap}
+#sbx-hpage[data-kind="clubs"] .ac-act .ac-md{display:flex;justify-content:center;gap:4px}
+#sbx-hpage[data-kind="clubs"] .ac-act .ac-md button{background:transparent;border-color:var(--line,#2b3654);color:var(--ink-2,#b3bcd3);padding:2px 7px;font-size:12px;line-height:1.2;opacity:.75}
+#sbx-hpage[data-kind="clubs"] .ac-act .ac-md button:hover,#sbx-hpage[data-kind="clubs"] .ac-act .ac-md button.on{opacity:1}
+#sbx-hpage[data-kind="clubs"] .ac-act .ac-md button.on{background:#facc15;border-color:#a16207;color:#1b1300}
+#sbx-hpage[data-kind="clubs"] .ac-hid{margin:10px 0 0;background:var(--panel,#111a2e);border:1px solid var(--line,#2b3654);border-radius:12px;padding:8px 12px;color:var(--ink-2,#b3bcd3);font:600 13px var(--f-body,system-ui,sans-serif)}
+#sbx-hpage[data-kind="clubs"] .ac-hid summary{cursor:pointer;font-weight:800}
+#sbx-hpage[data-kind="clubs"] .ac-hidl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#sbx-hpage[data-kind="clubs"] .ac-hidc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#2b3654);border-radius:999px;padding:3px 4px 3px 10px;color:var(--ink,#e5e7eb)}
+#sbx-hpage[data-kind="clubs"] .ac-hidc small{color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="clubs"] .ac-hidc button{border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink,#e5e7eb);border-radius:999px;padding:2px 9px;font:700 12px var(--f-body,system-ui,sans-serif);cursor:pointer}
 html.sbx-lt #sbx-hpage[data-kind="clubs"] .ac-rd{color:#15803d}
 html.sbx-m #sbx-hpage[data-kind="clubs"] .ac-top h1{font-size:28px}
 #sbx-mtl-btn{margin-left:6px}
@@ -21309,6 +21369,64 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     location.hash = "#/myclubs";
   }, true));
   setInterval(() => { try { if (!document.hidden) mountMtl(); } catch (_) {} }, 2000); setTimeout(() => { try { mountMtl(); } catch (_) {} }, 800);
+  // 💤 The wake guard (Slip, Dec 21): a press that would play or train a retired or hidden club (the kit's ▶ Play and
+  // 🏋️ Train, SmallBall's own Play / Exhibition / Challenge while that club is picked, any /training link for it) is
+  // stopped before anything sees it, and a box asks you to type WAKE. Then you press the button again yourself.
+  const WAKE = {};   // club id → until when "Wake for 10 minutes" lets presses through (this page only)
+  const cmodeCur = () => { const v = String((document.getElementById("who-team") || {}).value || ""); if (/^\d+$/.test(v)) return v; let t = ""; try { t = localStorage.getItem("sb.team") || ""; } catch (_) {} return /^\d+$/.test(t) ? t : ""; };
+  function cmodeWho(t) {
+    if (!t || !t.closest || t.closest("#sbx-wake")) return "";
+    const a = t.closest("a[href]");
+    if (a) { const h = a.getAttribute("href") || ""; if (/(^|\/\/[^/]+)\/training(?:[?#]|$)/.test(h) && !/[?&]watch=/.test(h)) { const m = /[?&]team=(\d+)/.exec(h); return m ? m[1] : cmodeCur(); } }
+    const k = t.closest("[data-acplay],[data-play],[data-ex]");
+    if (k) { const v = k.getAttribute("data-acplay") || k.getAttribute("data-play") || ""; return /^\d+$/.test(v) && ownIds().has(v) ? v : cmodeCur(); }
+    const b = t.closest("main button, main a.btn");
+    if (b && !b.closest('[id^="sbx-"]') && /^[^A-Za-z]*(play|exhibition|challenge|rematch|train)/i.test((b.textContent || "").trim())) return cmodeCur();
+    return "";
+  }
+  addEventListener("click", (e) => {
+    if (!cmodeAny()) return;
+    let id = ""; try { id = cmodeWho(e.target); } catch (_) {}
+    if (!id || !isAsleep(id) || (WAKE[id] || 0) > Date.now()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    wakeAsk(id);
+  }, true);
+  const WAKE_CSS = `#sbx-wake{position:fixed;inset:0;z-index:2147483600;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#sbx-wake *{box-sizing:border-box;margin:0;text-transform:none;letter-spacing:normal}
+#sbx-wake .sbx-wk-box{width:min(420px,100%);background:#111a2e;color:#e5e7eb;border:1px solid #2b3654;border-radius:16px;padding:18px 18px 16px;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#sbx-wake .sbx-wk-h{font:800 18px/1.25 system-ui,sans-serif;color:#fff;margin-bottom:8px}
+#sbx-wake p{margin:0 0 8px;color:#cbd5e1}
+#sbx-wake p b{color:#facc15}
+#sbx-wake .sbx-wk-in{display:block;width:100%;margin:4px 0 12px;padding:9px 12px;border-radius:10px;border:1px solid #475569;background:#0b1222;color:#fff;font:800 16px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#sbx-wake .sbx-wk-b{display:flex;flex-wrap:wrap;gap:8px}
+#sbx-wake .sbx-wk-b button{flex:1 1 auto;border:1px solid #475569;background:#1e293b;color:#e5e7eb;border-radius:999px;padding:8px 12px;font:700 13px system-ui,sans-serif;cursor:pointer}
+#sbx-wake .sbx-wk-b button.sbx-wk-keep{background:#2563eb;border-color:#2563eb;color:#fff}
+#sbx-wake .sbx-wk-b button:disabled{opacity:.4;cursor:default}`;
+  function wakeAsk(id) {
+    document.getElementById("sbx-wake")?.remove();
+    if (!document.getElementById("sbx-wake-css")) { const st = document.createElement("style"); st.id = "sbx-wake-css"; st.textContent = WAKE_CSS; document.head.appendChild(st); }
+    const hid = isHiddenClub(id), nm = clubName(id).replace(/\s*-XsT-\s*$/, "").trim();
+    const d = document.createElement("div"); d.id = "sbx-wake"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.innerHTML = '<div class="sbx-wk-box"><div class="sbx-wk-h">' + (hid ? "🙈 " : "💤 ") + esc(nm) + " is " + (hid ? "hidden" : "retired") + "</div>" +
+      "<p>Playing or training would wake this club up, so the kit stopped that press. Nothing was sent to SmallBall.</p>" +
+      "<p>To go ahead anyway, type <b>WAKE</b> below, then press Play or Train again.</p>" +
+      '<input type="text" class="sbx-wk-in" placeholder="Type WAKE" autocomplete="off" spellcheck="false" aria-label="Type WAKE to go ahead">' +
+      '<div class="sbx-wk-b"><button type="button" class="sbx-wk-keep">' + (hid ? "🙈 Keep it hidden" : "💤 Keep it asleep") + '</button><button type="button" class="sbx-wk-10" disabled>⏰ Wake for 10 minutes</button><button type="button" class="sbx-wk-on" disabled>☀ ' + (hid ? "Unhide" : "Un-retire") + " for good</button></div></div>";
+    const inp = d.querySelector(".sbx-wk-in"), b10 = d.querySelector(".sbx-wk-10"), bOn = d.querySelector(".sbx-wk-on");
+    const close = () => { d.remove(); removeEventListener("keydown", esc0, true); };
+    const esc0 = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    const okNow = () => inp.value.trim().toUpperCase() === "WAKE";
+    const done = (txt) => { d.querySelector(".sbx-wk-box").innerHTML = '<div class="sbx-wk-h">☀ ' + esc(txt) + "</div><p>Press Play or Train again when you're ready.</p>"; setTimeout(close, 2600); };
+    inp.addEventListener("input", () => { b10.disabled = bOn.disabled = !okNow(); });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && okNow()) b10.click(); });
+    d.querySelector(".sbx-wk-keep").addEventListener("click", close);
+    b10.addEventListener("click", () => { if (!okNow()) return; WAKE[id] = Date.now() + 6e5; done(nm + " is awake for 10 minutes"); });
+    bOn.addEventListener("click", () => { if (!okNow()) return; setClubMode(id, ""); done(nm + " is back for good"); });
+    d.addEventListener("click", (e) => { if (e.target === d) close(); });
+    addEventListener("keydown", esc0, true);
+    document.body.appendChild(d); setTimeout(() => { try { inp.focus(); } catch (_) {} }, 30);
+  }
+  document.addEventListener("sbx-cmode", () => { try { acRender(); } catch (_) {} try { const bar = document.getElementById("sbx-tabs"); if (bar) bar.dataset.key = ""; } catch (_) {} });
   // One club's row, from its profile alone
   function acRow(id, d) {
     const nm = String(d.name || clubName(id)).replace(/\s*-XsT-\s*$/, "").trim(), st = d.star10 != null ? +d.star10 : (d.stars != null ? Math.ceil(d.stars / 10) : 0);
@@ -21361,7 +21479,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
   async function acLoad(force) {
     if (AC.busy) return; AC.busy = true;
     try {
-      const ids = [...ownIds()], here = () => SBXR.kind === "clubs" || SBXR.kind === "my";
+      const ids = [...ownIds()].filter((id) => !isHiddenClub(id)), here = () => SBXR.kind === "clubs" || SBXR.kind === "my";
       const todo = ids.filter((id) => { const c = PROF[id]; return force || !(c && c.data && Date.now() - c.at < 600000); });
       await pool3(todo, here, async (id) => {
         try { await profileOf(id, force ? 0 : 600000); delete AC.err[id]; } catch (e) { AC.err[id] = String((e && e.message) || e); }
@@ -21376,16 +21494,20 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     const el = document.getElementById("sbx-hpage"); if (el && el.dataset.kind === "my") return mysRender();
     if (!el || el.dataset.kind !== "clubs") return;
     if (!document.getElementById("sbx-ac-css")) { const st = document.createElement("style"); st.id = "sbx-ac-css"; st.textContent = AC_CSS; document.head.appendChild(st); }
-    const all = acRows(), ok = all.filter((r) => !r.wait);
+    const allR = acRows(), hidR = allR.filter((r) => isHiddenClub(r.id)), all = allR.filter((r) => !isHiddenClub(r.id));
+    for (const r of all) r.ret = isRetired(r.id);
+    const ok = all.filter((r) => !r.wait), awake = ok.filter((r) => !r.ret);
+    if (AC.f === "ret" && !ok.some((r) => r.ret)) AC.f = "all";
     // 🎖️ SBPR + career Honor from docs/players/honor.json (the robot; switch "honor")
     const HRD = on("honor") ? honrLoad() : null, hmin = (HRD && HRD.rules && HRD.rules.minWins) || 10, HMED = ["", "🥉", "🥈", "🥇"];
     for (const r of all) { const c = HRD && HRD.clubs && HRD.clubs[r.id]; r.sb = c && c.r != null ? c.r : null; r.sbt = (c && c.t) || 0; r.sbk = c && c.rk; r.sbg = (c && c.g) || 0; r.hon = c && c.h != null && (c.hw || 0) >= hmin ? c.h : null; r.hw = (c && c.hw) || 0; }
     if (on("honor") && !HRD && !HONR.at) setTimeout(acRender, 1500);
-    const cnt = { all: all.length, ready: ok.filter((r) => r.tH <= 0.05 || r.bH <= 0.05).length, in: ok.filter((r) => r.pc === "in").length, yes: ok.filter((r) => r.pc === "yes").length, close: ok.filter((r) => r.pc === "close").length, dt: ok.filter((r) => r.dt).length, nodt: ok.filter((r) => r.dt === false).length };
-    const keep = { all: () => true, ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close", dt: (r) => r.dt === true, nodt: (r) => r.dt === false }[AC.f] || (() => true);
+    const cnt = { all: all.length, ready: awake.filter((r) => r.tH <= 0.05 || r.bH <= 0.05).length, in: awake.filter((r) => r.pc === "in").length, yes: awake.filter((r) => r.pc === "yes").length, close: awake.filter((r) => r.pc === "close").length, dt: awake.filter((r) => r.dt).length, nodt: awake.filter((r) => r.dt === false).length, ret: ok.length - awake.length };
+    const keep0 = { all: () => true, ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close", dt: (r) => r.dt === true, nodt: (r) => r.dt === false, ret: (r) => r.ret }[AC.f] || (() => true);
+    const keep = (r) => (AC.f === "all" || AC.f === "ret" || !r.ret) && keep0(r);   // 💤 retired clubs only show under All and 💤 Retired
     const plOrd = { in: 0, yes: 1, close: 2, no: 3 };
     const key = { nm: (r) => r.nm.toLowerCase(), st: (r) => r.st * 1000 + (r.avg || 0), tp: (r) => r.pct * 10000 + r.tp, train: (r) => r.tH, gm: (r) => r.w - r.l, pl: (r) => plOrd[r.pc] * 1000 - (r.w - r.l), dt: (r) => (r.dt === true ? 0 : r.dt === false ? 1 : 2), sb: (r) => (r.sb == null ? -1 : r.sb), hon: (r) => (r.hon == null ? -1 : r.hon) }[AC.sort.k] || ((r) => r.pct);
-    const rows = ok.filter(keep).sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });
+    const rows = ok.filter(keep).sort((a, b) => { if (a.ret !== b.ret) return a.ret ? 1 : -1; const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });   // 💤 retired clubs sink to the bottom
     const waiting = all.filter((r) => r.wait);
     const th = (k, t, tip) => '<th><button type="button" data-acs="' + k + '" class="' + (AC.sort.k === k ? "on" : "") + '" title="' + esc(tip) + '">' + t + (AC.sort.k === k ? (AC.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>";
     const tpCol = (p) => (p >= 90 ? "#16a34a" : p >= 50 ? "#ca8a04" : "#64748b");
@@ -21393,9 +21515,10 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     const chip = (k, t) => '<button type="button" data-acf="' + k + '" class="' + (AC.f === k ? "on" : "") + '">' + t + "<b>" + cnt[k] + "</b></button>";
     let h = '<div class="ac-top"><div class="ac-tl"><h1>Master Team List<small>Every club you own on one page. Click a column to sort, a row to open the club. Read-only: nothing is played or trained for you.</small></h1></div>' +
       '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Updating " + ok.filter((r) => !r.old).length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span>' + (on("tixinv") ? '<a class="ac-rf" href="#/tickets" style="text-decoration:none">🎟 Ticket inventory</a>' : "") + '<button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
-    h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + chip("dt", "🏋️ DT") + chip("nodt", "No DT") + "</div>";
+    h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + chip("dt", "🏋️ DT") + chip("nodt", "No DT") + (cnt.ret ? chip("ret", "💤 Retired") : "") + "</div>";
     h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
-    h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
+    const acMd = (r) => '<span class="ac-md"><button type="button" data-acmode="ret" data-acmid="' + r.id + '" class="' + (r.ret ? "on" : "") + '" title="' + (r.ret ? "Retired. Click to bring it back: Play and Train return" : "Retire: dim this club and guard Play and Train so it can\'t be woken by mistake") + '">' + (r.ret ? "☀" : "💤") + '</button><button type="button" data-acmode="hide" data-acmid="' + r.id + '" title="Hide this club from every kit list (it waits under Hidden clubs at the bottom)">🙈</button></span>';
+    h += rows.map((r) => '<tr data-acid="' + r.id + '"' + (r.ret ? ' class="ac-zz"' : "") + '><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
       '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
       '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
@@ -21404,18 +21527,22 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
       '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + "</span></td>" +
       (HRD ? '<td class="ac-hn" data-l="SBPR">' + (r.sb != null ? (r.sbt ? HMED[r.sbt] + " " : "") + "<b>" + r.sb + "</b>" + (r.sbk ? '<small class="g">#' + r.sbk + "</small>" : '<small class="g">' + r.sbg + " g</small>") : "—") +
         "<small>" + (r.hon != null ? "Honor <b>" + r.hon.toFixed(1) + "</b>" : r.hw ? "Honor: " + r.hw + " wins" : "") + "</small></td>" : "") +
-      '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td></tr>').join("");
+      '<td class="ac-ac"><div class="ac-act">' + (r.ret ? '<span class="ac-zzl" title="Retired: Play and Train are kept away so this club isn\'t woken by mistake">💤 Retired</span>' : '<button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a>') + acMd(r) + "</div></td></tr>").join("");
     if (!rows.length) h += '<tr><td colspan="' + (HRD ? 9 : 8) + '" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
     h += "</tbody></table></div>";
+    if (hidR.length) h += '<details class="ac-hid"' + (AC.hidOpen ? " open" : "") + "><summary>🙈 " + hidR.length + " hidden club" + (hidR.length === 1 ? "" : "s") + '</summary><div class="ac-hidl">' + hidR.map((r) => '<span class="ac-hidc">' + esc(clubName(r.id).replace(/\s*-XsT-\s*$/, "").trim()) + " <small>#" + r.id + '</small><button type="button" data-acmode="show" data-acmid="' + r.id + '" title="Bring this club back to your lists">👁 Unhide</button></span>').join("") + "</div></details>";
     const errs = Object.keys(AC.err).length;
-    h += '<div class="ac-note">' + (waiting.length && !AC.busy ? waiting.length + " club" + (waiting.length > 1 ? "s" : "") + " not loaded yet" + (errs ? " (SmallBall said no; try ↻ Refresh in a minute)" : "") + ". " : "") + "Train times are estimates from the refill speed (starters 48 hours, bench 24). Profiles are kept for 10 minutes; ↻ Refresh reads them again." + (HRD ? ' SBPR and Honor come from the <a href="https://smallball.club/honor/" target="_blank" rel="noopener">Honor List</a> (updated every 30 minutes).' : "") + "</div>";
+    h += '<div class="ac-note">' + (waiting.length && !AC.busy ? waiting.length + " club" + (waiting.length > 1 ? "s" : "") + " not loaded yet" + (errs ? " (SmallBall said no; try ↻ Refresh in a minute)" : "") + ". " : "") + "Train times are estimates from the refill speed (starters 48 hours, bench 24). Profiles are kept for 10 minutes; ↻ Refresh reads them again. 💤 retires a club (Play and Train get a \"type WAKE\" check); 🙈 hides it from every kit list." + (HRD ? ' SBPR and Honor come from the <a href="https://smallball.club/honor/" target="_blank" rel="noopener">Honor List</a> (updated every 30 minutes).' : "") + "</div>";
     if (el.dataset.ach === h) return;
     el.dataset.ach = h; el.innerHTML = h;
     if (!el.dataset.acw) {
       el.dataset.acw = "1";
+      el.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("ac-hid")) AC.hidOpen = e.target.open; }, true);
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "clubs") return;
         const s = e.target.closest("[data-acs]"), f = e.target.closest("[data-acf]"), p = e.target.closest("[data-acplay]"), rf = e.target.closest("[data-acr]"), a = e.target.closest("a"), tr = e.target.closest("tr[data-acid]");
+        const md = e.target.closest("[data-acmode]");
+        if (md) { e.preventDefault(); const id = md.dataset.acmid, m = md.dataset.acmode; setClubMode(id, m === "show" ? "" : clubMode(id) === m ? "" : m); if (m === "show") acLoad(false); acRender(); return; }
         if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "train" || k === "pl" || k === "dt" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} acRender(); return; }
         if (f) { AC.f = f.dataset.acf; acRender(); return; }
         if (rf) { acLoad(true); acRender(); return; }
@@ -21605,7 +21732,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
   async function txLoad(force) {
     if (TX.busy) return; TX.busy = true; txRender();
     try {
-      const todo = [...ownIds()].filter((id) => { const c = TX.inv[id]; return force || !(c && !c.err && !c.old && Date.now() - c.at < 300000); });
+      const todo = [...shownIds()].filter((id) => { const c = TX.inv[id]; return force || !(c && !c.err && !c.old && Date.now() - c.at < 300000); });
       await pool3(todo, () => SBXR.kind === "tix", async (id) => { await txLoadOne(id); txRender(); await sleep(150); });
       TX.at = Date.now(); txSnapSave();
     } finally { TX.busy = false; txRender(); }
@@ -21709,7 +21836,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function txRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "tix") return;
     txCss();
-    const ids = [...ownIds()], all = [], q = TX.q.trim().toLowerCase();
+    const ids = [...shownIds()], all = [], q = TX.q.trim().toLowerCase();
     ids.forEach((id) => { const c = TX.inv[id]; ((c && c.t) || []).forEach((t) => { if (!q || txHit(q, txName(t), txGroupOf(t)[2], txSubOf(t), txClub(id), "#" + id, String(id))) all.push([id, t]); }); });
     TX.subs = new Map();
     // group → sub → club → tickets
@@ -22106,7 +22233,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   function ndxHits(q) {
     q = q.trim().toLowerCase(); if (!q) return [];
-    const own = ownIds(), out = [], seen = new Set(), add = (x) => { if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } };
+    const own = shownIds(), out = [], seen = new Set(), add = (x) => { if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } };
     if (/^\d{2,}$/.test(q)) add({ id: q, n: (PROF[q] && PROF[q].data && acRow(q, PROF[q].data).nm) || "Club " + q, o: "open club #" + q });
     [...own].map(String).forEach((id) => { const nm = clubName(id) || ""; if (nm.toLowerCase().includes(q)) add({ id, n: nm, o: "yours" }); });
     (NDX.ox || []).forEach((x) => { if (out.length < 40 && (x.n.toLowerCase().includes(q) || x.o.toLowerCase().includes(q) || x.id === q)) add(x); });
@@ -22127,7 +22254,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   const navCur = () => { const v = String((document.getElementById("who-team") || {}).value || ""); return v || [...ownIds()].map(String)[0] || ""; };
   const navPick = (id) => { const sel = document.getElementById("who-team"); if (id && sel && sel.value !== String(id)) { sel.value = String(id); sel.dispatchEvent(new Event("change", { bubbles: true })); } };
-  function navFavs() { const own = [...ownIds()].map(String); let fav = []; try { fav = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {} return { own, fav, list: (fav.length ? fav : own).slice(0, 15) }; }
+  function navFavs() { const own = [...shownIds()].map(String); let fav = []; try { fav = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {} return { own, fav, list: (fav.length ? fav : own).slice(0, 15) }; }
   // One builder for each menu's lines: the computer's hover drop-down and the phone ☰ MENU (phone = Train's clubs listed flat)
   function navHtml(k, phone) {
     const F = navFavs(), cur = navCur(), it = (act, ic, tx, extra) => '<a href="#" data-nd="' + act + '"><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(tx) + "</span>" + (extra || "") + "</a>";
@@ -22315,7 +22442,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   async function myClubs(force) {
     if (MY.clubs && !force && Date.now() - MY.at < 600000) return MY.clubs;
     if (MY.busy) return MY.clubs || []; MY.busy = true;
-    try { const ids = [...ownIds()].filter(Boolean), out = [];
+    try { const ids = [...shownIds()].filter(Boolean), out = [];
       for (const id of ids) { let p = null; try { p = await profileOf(id, 600000); } catch (_) {} out.push({ id: String(id), name: (p && p.name) || "Club " + id, st: stOf(p) }); }
       MY.clubs = out; MY.at = Date.now(); return out;
     } finally { MY.busy = false; }
@@ -22509,7 +22636,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   })();
   const mysView = () => { try { return localStorage.getItem(MYS_VIEW) || "fav"; } catch (_) { return "fav"; } };
   function mysClubs() {
-    const own = [...ownIds()].map(String), v = mysView();
+    const own = [...shownIds()].map(String), v = mysView();
     if (v === "all") return own;
     let f = []; try { f = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {} return f.length ? f : own;
   }
@@ -22542,7 +22669,7 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "my") return;
     if (!document.getElementById("sbx-my-css")) { const st = document.createElement("style"); st.id = "sbx-my-css"; st.textContent = AC_CSS.replace(/\[data-kind="clubs"\]/g, '[data-kind="my"]') + MYS_CSS; document.head.appendChild(st); }
     dueCss();
-    const own = [...ownIds()].map(String), ids = mysClubs(), set = new Set(ids), v = mysView() === "all" ? "all" : "fav", tab = MYS.tab || "clubs";
+    const own = [...shownIds()].map(String), ids = mysClubs(), set = new Set(ids), v = mysView() === "all" ? "all" : "fav", tab = MYS.tab || "clubs";
     const favN = (() => { try { return clubList().map(String).filter((x) => own.includes(x)).length; } catch (_) { return 0; } })();
     const all = acRows().filter((r) => set.has(r.id)), ok = all.filter((r) => !r.wait), waiting = all.filter((r) => r.wait);
     const due = dueList().filter((d) => set.has(String(d.me)));
@@ -22569,13 +22696,13 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
       const keep = { ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close" }[f] || (() => true);
       const plOrd = { in: 0, yes: 1, close: 2, no: 3 };
       const key = { nm: (r) => r.nm.toLowerCase(), st: (r) => r.st * 1000 + (r.avg || 0), tp: (r) => r.pct * 10000 + r.tp, gm: (r) => r.w - r.l, pl: (r) => plOrd[r.pc] * 1000 - (r.w - r.l) }[AC.sort.k] || ((r) => r.pct);
-      const rows = ok.filter(keep).sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });
+      const rows = ok.filter(keep).sort((a, b) => { const ra = isRetired(a.id), rb = isRetired(b.id); if (ra !== rb) return ra ? 1 : -1; const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });
       const th = (k, t, tip) => '<th><button type="button" data-acs="' + k + '" class="' + (AC.sort.k === k ? "on" : "") + '" title="' + esc(tip) + '">' + t + (AC.sort.k === k ? (AC.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>";
       const tpCol = (p) => (p >= 90 ? "#16a34a" : p >= 50 ? "#ca8a04" : "#64748b");
       const note = (r) => r.tH <= 0.05 ? '<span class="ac-rd">⚡ Full team ready</span>' : r.bH <= 0.05 ? '<span class="ac-rd">⚡ Bench ready</span> · all ' + esc(whenAt(r.tH, true)) : "Full " + esc(whenAt(r.tH, true));
       h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "<th></th></tr></thead><tbody>";   // the empty last column takes the Master Team List's last-column rules (narrow; hidden sort pill on phones)
-      h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
-        '<td class="ac-ac"><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td>' +
+      h += rows.map((r) => '<tr data-acid="' + r.id + '"' + (isRetired(r.id) ? ' class="ac-zz"' : "") + '><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
+        '<td class="ac-ac"><div class="ac-act">' + (isRetired(r.id) ? '<span class="ac-zzl" title="Retired: Play and Train are kept away so this club isn\'t woken by mistake">💤 Retired</span>' : '<button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a>') + "</div></td>" +
         '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
         '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + '</div></td><td class="ac-tr my-trc" data-l="Train">' + note(r) + "</td>" +
         '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
@@ -22720,7 +22847,7 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
     }).join("");
   }
   function dueList() {
-    const mine = ownIds(), out = [], seen = new Set();
+    const mine = awakeIds(), out = [], seen = new Set();
     const add = (x) => { const k = x.me + ">" + x.opp; if (seen.has(k)) return; seen.add(k); out.push(x); };
     (LIVE.items || []).forEach((x) => (x.lines || []).forEach((l) => {
       const m = !l.ext && /[?&]sbx_as=(\d+)#\/team\/(\d+)/.exec(l.go || ""); if (!m || !mine.has(m[1])) return;
@@ -22793,7 +22920,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // where to find more leagues. Without the Games page tabs it only shows when one of your clubs is in a league.
   function mountGamesLeagues(main, acts) {
     let el = document.getElementById("sbx-glg");
-    const mine = ownIds(), LG = dueLeague(mine), CF = dueCfb(mine).filter((x) => x.g.status !== "final"), D = DUE.lg, C = DUE.cfb;
+    const mine = awakeIds(), LG = dueLeague(mine), CF = dueCfb(mine).filter((x) => x.g.status !== "final"), D = DUE.lg, C = DUE.cfb;
     if (!document.getElementById("sbx-gsec") && !LG.length && !CF.length) { el?.remove(); return; }
     if (!el) { el = document.createElement("section"); el.id = "sbx-glg"; el.addEventListener("click", dueClick); }
     const ref = document.getElementById("sbx-gcards") || acts;
