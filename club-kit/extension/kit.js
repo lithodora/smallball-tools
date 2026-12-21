@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.290.1";   // filled in by the build
+  const KIT_VERSION = "1.290.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3785,6 +3785,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.290.2", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies are back in the Deluxe Trainer:</b> each man in the kit's men list now has a little TP pie beside his TP (green, gold when he's under 30%, an orange ring when he's out), like the pies on SmallBall's own roster cards. On phones that roster has been hidden since 1.263.2, so this brings the pies back under the field."] },
     { v: "1.290.1", d: "Dec 20", k: "small", items: ["🏟️ <b>See the ballpark in PL Scout:</b> the Ballpark box in a 🔎 Scout report (ProLeague fixtures on the Games page and Pro League HQ → Opponents) now shows a small picture of the park the game is played in, not just its name."] },
     { v: "1.290.0", d: "Dec 20", items: ["📰 <b>Pro League HQ: click a final score for the box score.</b> Every played game's score in the HQ (the Played list, the score chips on opponent cards and the Table, the game log and My season results) opens that game's box score."] },
     { v: "1.289.3", d: "Dec 20", k: "small", items: ["🎛 <b>Fit to screen now fits the buttons too:</b> on the game page, ⤢ Fit used to size the game to your window but left the bar of buttons under it (speed, size, 📺 View, ⚾ Baseball only…) below the bottom of the screen. Fit now leaves room for that bar, so the game and its buttons both show without scrolling."], mob: [] },
@@ -5854,7 +5855,7 @@
       .sbx-dtrail .mrow{display:block;width:100%;text-align:left;min-height:0!important;padding:6px 8px!important;margin:0 0 4px;border-radius:10px!important;background:#ffffff0d!important;border:1px solid transparent!important;font:600 13px Inter,sans-serif!important}
       .sbx-dtrail .mrow.act{border-color:#ffd23a!important;background:#ffd23a1f!important}.sbx-dtrail .mrow .top{display:flex;gap:6px;align-items:baseline}.sbx-dtrail .mrow .nm{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .sbx-dtrail .mrow .wh{font-size:11px;opacity:.8;white-space:nowrap}.sbx-dtrail .bar{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px}.sbx-dtrail .bar q{flex:1;height:6px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}.sbx-dtrail .bar q::before,.sbx-dtrail .bar q::after{content:none}
-      .sbx-dtrail .bar q i{display:block;height:100%;background:#e0a526;border-radius:4px}.sbx-dtrail .bar q i.full{background:#3fb950}.sbx-dtrail .bar q i.low{background:#d2232a}.sbx-dtrail .up{color:#5dff5d;font-weight:800}
+      .sbx-dtrail .bar q i{display:block;height:100%;background:#e0a526;border-radius:4px}.sbx-dtrail .sbx-dtpie{flex:none;display:block;width:18px;height:18px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 0 0 1.5px #3fbf5a inset,0 1px 3px #0008}.sbx-dtrail .sbx-dtpie.low{background:conic-gradient(#e7b43a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 0 0 1.5px #e7b43a inset,0 1px 3px #0008}.sbx-dtrail .sbx-dtpie.empty{box-shadow:0 0 0 2px #ff8a2a inset}#sbx-dtl.stk .sbx-dtpie{width:24px;height:24px}.sbx-dtrail .bar q i.full{background:#3fb950}.sbx-dtrail .bar q i.low{background:#d2232a}.sbx-dtrail .up{color:#5dff5d;font-weight:800}
       .sbx-dtrail .stn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}.sbx-dtrail .stn button{width:100%;min-height:0!important;padding:6px 7px!important;border-radius:10px!important;text-align:left;font:700 12px Inter,sans-serif!important;line-height:1.2}
       .sbx-dtrail .stn button small{display:block;font-weight:500;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbx-dtrail .stn button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}.sbx-dtrail .stn button.full small{color:#ffb4b4}
       .sbx-dtrail .sk{display:grid;grid-template-columns:76px 1fr 34px 26px;gap:4px 6px;align-items:center;font-size:12px}.sbx-dtrail .sk q{height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}.sbx-dtrail .sk q::before,.sbx-dtrail .sk q::after{content:none}.sbx-dtrail .sk q i{display:block;height:100%;background:#4f86ff}
@@ -6837,7 +6838,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
           return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
-            '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
+            '<div class="bar"><b class="sbx-dtpie' + (pc <= 0 ? " empty" : pc <= 30 ? " low" : "") + '" style="--p:' + pc + '" title="TP left today: ' + pc + '%"></b><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
