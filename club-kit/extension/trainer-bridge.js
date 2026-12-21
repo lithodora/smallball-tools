@@ -84,10 +84,15 @@
   // "0" = off): a flat pie on the grass under each man's feet, drawn just before DT draws him, so his sprite always sits
   // on top of it (never covers a player). Green, gold at 30% or less, an orange ring when he's out. Read-only.
   const DTP = { on: true, at: 0 };
-  const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; } return DTP.on; };
+  // 🧍 Player size (Slip, Dec 20: "XL mode on the DT"; sbx-dt-size m|l|xl, M to start): DT draws every man at one fixed
+  // size, so the kit draws him bigger around his own feet (L 1.4×, XL 1.8×, the game player's L and kit XL). Only the
+  // drawing grows: where he stands, where you grab him and everything DT does stay the same.
+  const DT_SIZES = { m: 1, l: 1.4, xl: 1.8 };
+  const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; DTP.k = DT_SIZES[lsv("sbx-dt-size", "m")] || 1; } return DTP.on; };
+  const dtSizeK = () => { dtPiesOn(); return DTP.k || 1; };
   function dtPie(t, m) {
     const g = t.g, S = t.srv; if (!g || !S || typeof S.fitLeft !== "function" || m == null || m.pid == null || !isFinite(m.x) || !isFinite(m.y)) return;
-    const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 10;
+    const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 14 * (1 + (dtSizeK() - 1) * 0.6);
     g.save(); g.translate(m.x, m.y + 1); g.scale(1, 0.5); g.globalAlpha = 0.92;
     g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
     if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); g.closePath(); g.fill(); }
@@ -130,7 +135,9 @@
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {} return dm.call(this, m, ...a); }; }
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+      const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
+      g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
@@ -616,6 +623,19 @@
   function bgReps(ms) { try { return govReps(ms); } catch (_) { return Infinity; } }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
+  // 🥧 TP pies under every man in the Standard trainer too (Slip, Dec 20: "maybe ST too"; same switch as DT, sbx-dt-pies).
+  // ST already draws SmallBall's own TP ring under the man you picked and the man you drag (practice rings(), drawn on the
+  // grass before any man, so it never covers a player). The kit asks for that same ring under every man on the field.
+  function stRingsHook(P) {
+    if (P.__sbxRings || typeof P.rings !== "function") return; P.__sbxRings = true; const rg = P.rings;
+    P.rings = function (...a) { const out = rg.apply(this, a); try {
+      if (!this.active || !this.link || !this.field || !dtPiesOn() || !Array.isArray(out) || !out.length && !(this.field.men || []).length) return out;
+      const L = this.link, fm = (L.config && L.config.fit_max) || 100, spin = out[0] ? out[0].spin : (this.field.clock || 0) / 2400 * Math.PI * 2;
+      for (const m of this.field.men || []) { if (!m || m.pid == null || m.indoors || !isFinite(m.x) || !isFinite(m.y) || out.some((r) => r.x === m.x && r.y === m.y)) continue;
+        out.push({ x: m.x, y: m.y, frac: Math.max(0, Math.min(1, (+L.fitLeft(m.pid) || 0) / fm)), spin }); }
+    } catch (_) {} return out; };
+  }
+  setInterval(() => { try { const D = window.smallballPractice; if (D) stRingsHook(D); } catch (_) {} }, 1000);
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
   // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
   // active player) or send him to a station, the track or rest, the same way dragging him there does.
