@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
+<title>SBSN viewers · Community Channel + Twitch</title>
+<meta name="description" content="How many people watch SBSN on the Community Channel and on Twitch, our goals, and how to help us get there.">
+<meta property="og:title" content="SBSN viewers: help us hit our goals">
+<meta property="og:description" content="Watch SmallBall together on the SBSN Community Channel and on Twitch. See the crowd grow.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 📈 SBSN viewers (Slip, Dec 21, 2026: "Need a viewer ship history graph for SBSN Community channel and twitch. Help
+     charge the chat to reach goals and share"). Reads the sbsn-live relay's GET /views (sampled every 2 minutes by its cron:
+     Community Channel = Club Kits watching together, Twitch = live viewers + followers). Times read Eastern first (sbx-tz).
+     Colours checked with the dataviz validator on #12213d: Channel #1aa898, Twitch #9b72e6. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+header{background:linear-gradient(100deg,#0b5f57,#4b2f86);padding:16px 18px}
+.top{max-width:980px;margin:0 auto}
+h1{margin:4px 0 0;font:400 36px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.lede{color:#fff;opacity:.92;margin:6px 0 0;max-width:680px}
+main{max-width:980px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.q{background:#12213d;border:1px solid #2a3d66;border-radius:14px;padding:15px}
+.q h2{margin:0 0 6px;font:400 21px/1.1 Anton,sans-serif;color:#fff;letter-spacing:.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:#9fb0d0;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{background:#12213d;border:1px solid #2a3d66;border-radius:14px;padding:12px 14px}
+.tile .k{font-size:13px;color:#c9d4ea;display:flex;align-items:center;gap:6px}
+.tile .v{font:400 40px/1.05 Anton,sans-serif;color:#fff;margin:4px 0 2px}
+.tile .v small{font:500 14px Oswald,sans-serif;color:#9fb0d0;margin-left:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.c1{background:#1aa898}.c2{background:#9b72e6}
+.goal{margin:10px 0 0}
+.goal .row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.meter{height:10px;border-radius:999px;background:#22355c;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;border-radius:999px;background:#ffd166}
+.meter i.done{background:#7bd88f}
+.seg{display:inline-flex;border:1px solid #2a3d66;border-radius:999px;overflow:hidden;margin-left:auto;font-size:13px}
+.seg button{background:none;border:0;color:#c9d4ea;padding:4px 11px}
+.seg button.on{background:#2a3d66;color:#fff}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#c9d4ea;margin-top:2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tip{position:absolute;pointer-events:none;background:#0b1529;border:1px solid #3a5182;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tip b{color:#fff}
+.empty{padding:26px 10px;text-align:center;color:#9fb0d0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid #22355c;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:#9fb0d0;font-weight:500}
+.tblwrap{overflow-x:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#ffd166;color:#1b1300;border:0;border-radius:999px;padding:8px 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:#22355c;color:#fff}
+.line{display:flex;gap:8px;align-items:center;background:#0b1529;border:1px solid #2a3d66;border-radius:10px;padding:8px 10px;margin-top:8px}
+.line span{flex:1}
+.line button{background:#2a3d66;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;flex:none}
+.ok{color:#7bd88f}
+details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
+</style></head><body>
+<header><div class="top">
+  <h1>📈 SBSN viewers</h1>
+  <p class="lede">How many of us watch SmallBall together, on the <b>SBSN Community Channel</b> and on <b>Twitch</b>. Every new face moves the line. Help us hit the goals, then share it around.</p>
+</div></header>
+<main>
+  <div class="tiles" id="tiles"><div class="tile"><div class="k">Loading…</div></div></div>
+
+  <section class="q" id="goals"><h2>🎯 Goals <span class="muted" id="gby"></span></h2><div id="gl" class="muted">Loading…</div></section>
+
+  <section class="q"><h2>👀 Watching now and lately <span class="seg" id="rng"><button data-h="24">24 h</button><button data-h="48" class="on">48 h</button><button data-h="168">7 days</button></span></h2>
+    <div class="legend"><span><i class="sw c1"></i>📺 Community Channel (Club Kits watching together)</span><span><i class="sw c2"></i>🟣 Twitch (live viewers)</span><span class="muted">- - goal</span></div>
+    <div class="chart" id="c1"></div>
+    <details><summary>Show as a table</summary><div class="tblwrap" id="t1"></div></details>
+  </section>
+
+  <section class="q"><h2>📅 Every day: the biggest crowd <span class="seg" id="drng"><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></span></h2>
+    <div class="legend"><span><i class="sw c1"></i>📺 Community Channel peak</span><span><i class="sw c2"></i>🟣 Twitch peak</span></div>
+    <div class="chart" id="c2"></div>
+    <details><summary>Show as a table</summary><div class="tblwrap" id="t2"></div></details>
+  </section>
+
+  <section class="q"><h2>❤️ Twitch followers</h2><div class="chart" id="c3"></div></section>
+
+  <section class="q"><h2>🔴 Recent Twitch streams</h2><div class="tblwrap" id="st"></div></section>
+
+  <section class="q" id="share"><h2>📣 Help SBSN hit its goals</h2>
+    <p style="margin:0">The fastest way up: bring one friend. Share the channel, then hype the chat with a line below.</p>
+    <div class="btns">
+      <button class="btn" id="sh-native" hidden>📤 Share</button>
+      <button class="btn" id="sh-copy">📋 Copy an invite</button>
+      <a class="btn alt" id="sh-x" target="_blank" rel="noopener">𝕏 Post</a>
+      <a class="btn alt" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn alt" id="sh-rd" target="_blank" rel="noopener">Reddit</a>
+      <a class="btn alt" href="https://www.twitch.tv/smallballsportsnetwork" target="_blank" rel="noopener">🟣 Follow on Twitch</a>
+      <a class="btn alt" href="https://play.smallball.com/#/sbsn" target="_blank" rel="noopener">📺 Open the Community Channel</a>
+    </div>
+    <p class="muted" style="margin:12px 0 0">Hype lines for Twitch chat, the Community Channel chat or Discord (tap Copy, then paste):</p>
+    <div id="hype"></div>
+    <p class="muted" style="margin:10px 0 0">The Community Channel needs the free <a href="../../club-kit/">Club Kit</a>. Twitch works for anyone.</p>
+  </section>
+  <p class="muted" style="text-align:center">Counted every 2 minutes. 📺 counts Club Kit fans with the Community Channel open; 🟣 is Twitch's own live viewer count. History starts Dec 21, 2026.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://sbsn-live.bamafan425.workers.dev/views', TW = 'https://www.twitch.tv/smallballsportsnetwork', CH = 'https://play.smallball.com/#/sbsn', ME = 'https://smallball.club/sbsn/viewers/';
+  var C1 = '#1aa898', C2 = '#9b72e6', GRID = '#22355c', INK = '#9fb0d0';
+  var H = 48, D = 30, DATA = null;
+  // 🕐 Eastern first (Slip's rule), or the reader's pick (sbx-tz)
+  var tz = 'America/New_York'; try { var z = localStorage.getItem('sbx-tz') || ''; tz = z === 'auto' ? undefined : (z || 'America/New_York'); } catch (e) {}
+  var tzl = tz === 'America/New_York' ? ' ET' : '';
+  function fmt(ms, o) { try { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: tz }, o)).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); } }
+  function hm(ms) { return fmt(ms, { hour: 'numeric', minute: '2-digit' }) + tzl; }
+  function dayL(d) { return fmt(Date.parse(d + 'T12:00:00Z'), { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function niceMax(v) { if (v <= 5) return 5; var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+  function svgEl(w, h) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" font-family="Oswald,Arial Narrow,sans-serif">'; }
+  function yAxis(W, Hh, L, T, B, max, unit) {
+    var s = '', n = 5; for (var i = 0; i <= n; i++) { var v = max * i / n, y = Hh - B - (Hh - B - T) * i / n;
+      s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + GRID + '" stroke-width="1"/>' +
+        '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" fill="' + INK + '" font-size="12">' + (Math.round(v * 10) / 10) + '</text>'; }
+    return s;
+  }
+  function tipAt(box, x, y, html) { var t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.display = 'block'; t.style.left = Math.max(70, Math.min(box.clientWidth - 70, x)) + 'px'; t.style.top = (y - 8) + 'px'; }
+  function tipOff(box) { var t = box.querySelector('.tip'); if (t) t.style.display = 'none'; }
+
+  // 👀 2-minute line chart: two lines on one axis (both are "people watching"), dashed goal lines
+  function drawLines() {
+    var box = $('c1'), P = (DATA.pts || []).filter(function (p) { return p[0] >= Date.now() - H * 3600e3; });
+    if (!P.length) { box.innerHTML = '<div class="empty">No points yet. The first ones show up within a few minutes of the counter starting.</div>'; $('t1').innerHTML = ''; return; }
+    var W = 900, Hh = 300, L = 40, T = 12, B = 30, t1 = Date.now(), t0 = t1 - H * 3600e3, G = DATA.goals || {};
+    var mx = 0; P.forEach(function (p) { mx = Math.max(mx, p[1] || 0, p[2] > 0 ? p[2] : 0); }); mx = niceMax(Math.max(mx, G.ch || 0, G.tw || 0) * 1.1);
+    var X = function (t) { return L + (W - L) * (t - t0) / (t1 - t0); }, Y = function (v) { return Hh - B - (Hh - B - T) * v / mx; };
+    var s = svgEl(W, Hh) + '<title>Viewers over the last ' + H + ' hours</title>' + yAxis(W, Hh, L, T, B, mx);
+    // time ticks
+    var step = H <= 24 ? 3 : H <= 48 ? 6 : 24; var d0 = new Date(t0); d0.setMinutes(0, 0, 0);
+    for (var t = d0.getTime(); t <= t1; t += 3600e3) { var hr = Number(fmt(t, { hour: 'numeric', hour12: false })) % 24; if (t < t0 || hr % step) continue;
+      s += '<text x="' + X(t) + '" y="' + (Hh - 8) + '" text-anchor="middle" fill="' + INK + '" font-size="12">' + (hr === 0 || step === 24 ? fmt(t, { weekday: 'short' }) : fmt(t, { hour: 'numeric' })) + '</text>'; }
+    // goal lines
+    function goal(v, c, lab) { if (!v || v > mx) return ''; return '<line x1="' + L + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/><text x="' + (W - 4) + '" y="' + (Y(v) - 5) + '" text-anchor="end" fill="#F4EBD9" font-size="12">' + lab + '</text>'; }
+    if (G.ch && G.ch === G.tw) s += goal(G.ch, '#ffd166', '🎯 goal ' + G.ch);
+    else { s += goal(G.ch, C1, '📺 goal ' + G.ch); s += goal(G.tw, C2, '🟣 goal ' + G.tw); }
+    // a line breaks where there's a gap (a missed sample) or Twitch is off air
+    function path(ix) { var d = '', prev = 0; P.forEach(function (p) { var v = p[ix]; if (v == null || v < 0) { prev = 0; return; } d += (prev && p[0] - prev < 7 * 60000 ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(v).toFixed(1); prev = p[0]; }); return d; }
+    s += '<path d="' + path(2) + '" fill="none" stroke="' + C2 + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<path d="' + path(1) + '" fill="none" stroke="' + C1 + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<line id="xh" x1="0" x2="0" y1="' + T + '" y2="' + (Hh - B) + '" stroke="#F4EBD9" stroke-width="1" opacity="0" />';
+    s += '<circle id="d1" r="4.5" fill="' + C1 + '" stroke="#12213d" stroke-width="2" opacity="0"/><circle id="d2" r="4.5" fill="' + C2 + '" stroke="#12213d" stroke-width="2" opacity="0"/>';
+    s += '<rect x="' + L + '" y="0" width="' + (W - L) + '" height="' + Hh + '" fill="transparent" id="hit"/></svg>';
+    box.innerHTML = s;
+    var svg = box.querySelector('svg'), hit = box.querySelector('#hit');
+    function move(ev) {
+      var r = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * W / r.width, t = t0 + (cx - L) * (t1 - t0) / (W - L);
+      var best = P[0]; P.forEach(function (p) { if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; });
+      var x = X(best[0]); svg.querySelector('#xh').setAttribute('x1', x); svg.querySelector('#xh').setAttribute('x2', x); svg.querySelector('#xh').setAttribute('opacity', '.35');
+      var a = svg.querySelector('#d1'), b = svg.querySelector('#d2'); a.setAttribute('cx', x); a.setAttribute('cy', Y(best[1] || 0)); a.setAttribute('opacity', 1);
+      if (best[2] != null && best[2] >= 0) { b.setAttribute('cx', x); b.setAttribute('cy', Y(best[2])); b.setAttribute('opacity', 1); } else b.setAttribute('opacity', 0);
+      tipAt(box, x * r.width / W, Math.min(Y(best[1] || 0), best[2] > 0 ? Y(best[2]) : Hh) * r.height / Hh,
+        '<div class="muted">' + fmt(best[0], { weekday: 'short' }) + ' ' + hm(best[0]) + '</div><div><i class="sw c1"></i> 📺 Channel <b>' + (best[1] || 0) + '</b></div><div><i class="sw c2"></i> 🟣 Twitch <b>' + (best[2] == null ? '?' : best[2] < 0 ? 'off air' : best[2]) + '</b></div>');
+    }
+    hit.addEventListener('mousemove', move); hit.addEventListener('touchstart', move, { passive: true }); hit.addEventListener('touchmove', move, { passive: true });
+    hit.addEventListener('mouseleave', function () { tipOff(box); ['#xh', '#d1', '#d2'].forEach(function (q) { svg.querySelector(q).setAttribute('opacity', 0); }); });
+    // table view: every 30 minutes
+    var rows = P.filter(function (p, i) { return i % 15 === 0 || i === P.length - 1; }).reverse();
+    $('t1').innerHTML = '<table><tr><th>Time</th><th>📺 Channel</th><th>🟣 Twitch</th></tr>' + rows.map(function (p) { return '<tr><td>' + fmt(p[0], { weekday: 'short' }) + ' ' + hm(p[0]) + '</td><td>' + (p[1] || 0) + '</td><td>' + (p[2] == null ? '?' : p[2] < 0 ? 'off air' : p[2]) + '</td></tr>'; }).join('') + '</table>';
+  }
+
+  // 📅 daily peaks: grouped bars (Channel, Twitch) per day, goal line
+  function drawDays() {
+    var box = $('c2'), cut = new Date(Date.now() - D * 864e5).toISOString().slice(0, 10), R = (DATA.days || []).filter(function (d) { return d.d >= cut; });
+    if (!R.length) { box.innerHTML = '<div class="empty">The first day fills in today.</div>'; $('t2').innerHTML = ''; return; }
+    var W = 900, Hh = 260, L = 40, T = 12, B = 30, G = DATA.goals || {}, mx = 0;
+    R.forEach(function (d) { mx = Math.max(mx, d.cP, d.tP); }); mx = niceMax(Math.max(mx, G.twPeak || 0) * 1.1);
+    var n = Math.max(R.length, 7), slot = (W - L) / n, bw = Math.max(3, Math.min(18, slot / 2 - 3)), Y = function (v) { return Hh - B - (Hh - B - T) * v / mx; };
+    var s = svgEl(W, Hh) + '<title>Biggest crowd each day</title>' + yAxis(W, Hh, L, T, B, mx);
+    function bar(x, v, c) { if (!v) return ''; var y = Y(v), h = Hh - B - y, r = Math.min(4, bw / 2, h); return '<path d="M' + x + ' ' + (Hh - B) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ' ' + y + ' ' + (x + bw) + ' ' + (y + r) + 'V' + (Hh - B) + 'Z" fill="' + c + '"/>'; }
+    var every = Math.ceil(R.length / 10);
+    R.forEach(function (d, i) { var cx = L + slot * (i + 0.5); s += bar(cx - bw - 1, d.cP, C1) + bar(cx + 1, d.tP, C2);
+      if (i % every === 0 || i === R.length - 1) s += '<text x="' + cx + '" y="' + (Hh - 8) + '" text-anchor="middle" fill="' + INK + '" font-size="12">' + fmt(Date.parse(d.d + 'T12:00:00Z'), { timeZone: 'UTC', month: 'short', day: 'numeric' }) + '</text>';
+      s += '<rect x="' + (cx - slot / 2) + '" y="0" width="' + slot + '" height="' + Hh + '" fill="transparent" data-i="' + i + '"/>'; });
+    if (G.twPeak && G.twPeak <= mx) s += '<line x1="' + L + '" x2="' + W + '" y1="' + Y(G.twPeak) + '" y2="' + Y(G.twPeak) + '" stroke="' + C2 + '" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/><text x="' + (W - 4) + '" y="' + (Y(G.twPeak) - 5) + '" text-anchor="end" fill="#F4EBD9" font-size="12">🟣 peak goal ' + G.twPeak + '</text>';
+    if (G.ch && G.ch <= mx) s += '<line x1="' + L + '" x2="' + W + '" y1="' + Y(G.ch) + '" y2="' + Y(G.ch) + '" stroke="' + C1 + '" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/><text x="' + (W - 4) + '" y="' + (Y(G.ch) - 5) + '" text-anchor="end" fill="#F4EBD9" font-size="12">📺 goal ' + G.ch + '</text>';
+    box.innerHTML = s + '</svg>';
+    var svg = box.querySelector('svg');
+    svg.addEventListener('mousemove', function (ev) { var r0 = ev.target.closest('[data-i]'); if (!r0) return tipOff(box); var d = R[Number(r0.dataset.i)], r = svg.getBoundingClientRect(), cx = (L + slot * (Number(r0.dataset.i) + 0.5)) * r.width / W;
+      tipAt(box, cx, Y(Math.max(d.cP, d.tP)) * r.height / Hh, '<div class="muted">' + dayL(d.d) + '</div><div><i class="sw c1"></i> 📺 Channel peak <b>' + d.cP + '</b> · ' + d.cH + ' viewer-hours</div><div><i class="sw c2"></i> 🟣 Twitch peak <b>' + d.tP + '</b>' + (d.tL ? ' · avg ' + d.tA + ' over ' + Math.round(d.tL / 6) / 10 + ' h live' : ' · not live') + '</div>' + (d.f != null ? '<div>❤️ ' + d.f + ' followers' + (d.fN ? ' (+' + d.fN + ')' : '') + '</div>' : '')); });
+    svg.addEventListener('mouseleave', function () { tipOff(box); });
+    $('t2').innerHTML = '<table><tr><th>Day</th><th>📺 Peak</th><th>📺 Viewer-hours</th><th>🟣 Peak</th><th>🟣 Avg live</th><th>🟣 Hours live</th><th>❤️ Followers</th></tr>' + R.slice().reverse().map(function (d) { return '<tr><td>' + dayL(d.d) + '</td><td>' + d.cP + '</td><td>' + d.cH + '</td><td>' + d.tP + '</td><td>' + (d.tL ? d.tA : '–') + '</td><td>' + (d.tL ? Math.round(d.tL / 6) / 10 : '–') + '</td><td>' + (d.f == null ? '–' : d.f + (d.fN ? ' (+' + d.fN + ')' : '')) + '</td></tr>'; }).join('') + '</table>';
+  }
+
+  // ❤️ followers: one line, goal dashed
+  function drawFol() {
+    var box = $('c3'), R = (DATA.days || []).filter(function (d) { return d.f != null; }), G = DATA.goals || {};
+    if (!R.length) { box.innerHTML = '<div class="empty">Follower counts start with the first check.</div>'; return; }
+    var W = 900, Hh = 200, L = 40, T = 12, B = 30, lo = Math.min.apply(null, R.map(function (d) { return d.f; })), hi = Math.max(G.fol || 0, Math.max.apply(null, R.map(function (d) { return d.f; })));
+    var mx = niceMax(hi * 1.05), n = Math.max(1, R.length - 1), X = function (i) { return R.length === 1 ? L + (W - L) / 2 : L + (W - L) * i / n; }, Y = function (v) { return Hh - B - (Hh - B - T) * v / mx; };
+    var s = svgEl(W, Hh) + '<title>Twitch followers by day</title>' + yAxis(W, Hh, L, T, B, mx);
+    if (G.fol) s += '<line x1="' + L + '" x2="' + W + '" y1="' + Y(G.fol) + '" y2="' + Y(G.fol) + '" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="6 5"/><text x="' + (L + 6) + '" y="' + (Y(G.fol) - 5) + '" text-anchor="start" fill="#F4EBD9" font-size="12">🎯 ' + G.fol + ' by ' + dayL(G.by) + '</text>';
+    s += '<path d="' + R.map(function (d, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(d.f).toFixed(1); }).join('') + '" fill="none" stroke="' + C2 + '" stroke-width="2" stroke-linejoin="round"/>';
+    var last = R[R.length - 1]; s += '<circle cx="' + X(R.length - 1) + '" cy="' + Y(last.f) + '" r="4.5" fill="' + C2 + '" stroke="#12213d" stroke-width="2"/><text x="' + (X(R.length - 1) - 8) + '" y="' + (Y(last.f) - 10) + '" text-anchor="end" fill="#fff" font-size="13">' + last.f + ' followers</text>';
+    [0, R.length - 1].forEach(function (i) { s += '<text x="' + X(i) + '" y="' + (Hh - 8) + '" text-anchor="' + (i ? 'end' : 'start') + '" fill="' + INK + '" font-size="12">' + fmt(Date.parse(R[i].d + 'T12:00:00Z'), { timeZone: 'UTC', month: 'short', day: 'numeric' }) + '</text>'; });
+    box.innerHTML = s + '</svg>';
+  }
+
+  function meter(label, have, goal, note) {
+    if (!goal) return ''; var p = Math.max(0, Math.min(100, Math.round(100 * (have || 0) / goal))), done = (have || 0) >= goal;
+    return '<div class="goal"><div class="row"><span>' + label + '</span><span><b>' + (have == null ? '–' : have) + '</b> of ' + goal + (done ? ' <span class="ok">✓ reached</span>' : '') + '</span></div><div class="meter" role="meter" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + (have || 0) + '" aria-label="' + esc(label) + '"><i class="' + (done ? 'done' : '') + '" style="width:' + p + '%"></i></div>' + (note ? '<div class="muted">' + note + '</div>' : '') + '</div>';
+  }
+
+  function paint() {
+    var N = DATA.now || {}, G = DATA.goals || {}, B = DATA.best || {}, today = (DATA.days || [])[DATA.days.length - 1] || null, S = DATA.streams || [], ls = S[S.length - 1] || null;
+    var twNow = N.live ? N.tw : null;
+    $('tiles').innerHTML =
+      '<div class="tile"><div class="k"><i class="sw c1"></i>📺 Community Channel now</div><div class="v">' + (N.ch || 0) + '<small>watching together</small></div><div class="muted">Record ' + (B.c ? B.c.n + ' · ' + fmt(B.c.t, { month: 'short', day: 'numeric' }) : '–') + '</div></div>' +
+      '<div class="tile"><div class="k"><i class="sw c2"></i>🟣 Twitch now</div><div class="v">' + (twNow == null ? 'Off air' : twNow + '<small>viewers</small>') + '</div><div class="muted">' + (N.live && N.title ? esc(N.title) : 'Record ' + (B.t ? B.t.n + ' · ' + fmt(B.t.t, { month: 'short', day: 'numeric' }) : '–')) + '</div></div>' +
+      '<div class="tile"><div class="k">❤️ Twitch followers</div><div class="v">' + (N.fol == null ? '–' : N.fol) + '<small>' + (G.fol && N.fol != null && N.fol < G.fol ? (G.fol - N.fol) + ' to go' : 'goal ' + (G.fol || '–')) + '</small></div><div class="muted">' + (today && today.fN ? '+' + today.fN + ' today' : 'Follow to get a ping when SBSN goes live') + '</div></div>';
+    $('gby').textContent = G.by ? 'by ' + dayL(G.by) : '';
+    $('gl').className = ''; $('gl').innerHTML =
+      meter('📺 Watching the Community Channel together (today\'s peak)', today ? today.cP : 0, G.ch, 'Open the channel and leave it on while you play. Every kit counts.') +
+      meter('🟣 Twitch average viewers (last stream)', ls ? ls.avg : null, G.tw, 'Twitch Affiliate and the channel\'s growth both go by the average, so staying on counts.') +
+      meter('🟣 Twitch peak viewers (best day lately)', Math.max.apply(null, [0].concat((DATA.days || []).slice(-30).map(function (d) { return d.tP; }))), G.twPeak) +
+      meter('❤️ Twitch followers', N.fol, G.fol, 'A follow is free and sends a ping when SBSN goes live.');
+    drawLines(); drawDays(); drawFol();
+    $('st').innerHTML = S.length ? '<table><tr><th>Stream</th><th>Started</th><th>Hours</th><th>Peak</th><th>Avg</th><th>New followers</th></tr>' + S.slice().reverse().map(function (r) { return '<tr><td>' + esc(r.title || 'SBSN') + '</td><td>' + fmt(r.a, { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + hm(r.a) + '</td><td>' + Math.round((r.b - r.a) / 360e3) / 10 + '</td><td>' + r.pk + '</td><td>' + r.avg + '</td><td>' + (r.fol == null ? '–' : (r.fol > 0 ? '+' : '') + r.fol) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">The next Twitch stream shows up here.</div>';
+    hype();
+  }
+
+  // 📣 share + hype lines (filled with the live numbers)
+  function hype() {
+    var N = DATA.now || {}, G = DATA.goals || {}, L = [];
+    if (N.live) L.push('🔴 SBSN is LIVE with ' + (N.tw || 0) + ' watching. Goal is ' + G.tw + '. Grab a friend and get in here: twitch.tv/smallballsportsnetwork');
+    L.push('📺 ' + (N.ch || 0) + ' of us on the SBSN Community Channel right now. Goal: ' + G.ch + ' watching together. Open it in the Club Kit: play.smallball.com/#/sbsn');
+    if (G.fol && N.fol != null && N.fol < G.fol) L.push('❤️ SBSN is ' + (G.fol - N.fol) + ' follows away from ' + G.fol + '. Free to follow, pings you when we go live: twitch.tv/smallballsportsnetwork');
+    L.push('📈 Watch the SBSN crowd grow: ' + ME);
+    $('hype').innerHTML = L.map(function (t, i) { return '<div class="line"><span>' + esc(t) + '</span><button data-cp="' + i + '">Copy</button></div>'; }).join('');
+    $('hype').onclick = function (e) { var b = e.target.closest('[data-cp]'); if (b) copy(L[Number(b.dataset.cp)], b); };
+  }
+  function invite() { return 'Come watch SmallBall with us on SBSN! 🟣 Twitch: ' + TW + ' · 📺 Community Channel (Club Kit): ' + CH + ' · 📈 ' + ME; }
+  function copy(t, b) { var done = function () { var o = b.textContent; b.textContent = '✓ Copied'; setTimeout(function () { b.textContent = o; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this:', t); }); else prompt('Copy this:', t); }
+  var shareText = 'Come watch SmallBall with us on SBSN, live on Twitch and the Community Channel.';
+  $('sh-x').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(TW);
+  $('sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(ME);
+  $('sh-rd').href = 'https://www.reddit.com/submit?url=' + encodeURIComponent(TW) + '&title=' + encodeURIComponent('SBSN: watch SmallBall together, live');
+  $('sh-copy').onclick = function () { copy(invite(), this); };
+  if (navigator.share) { var nb = $('sh-native'); nb.hidden = false; nb.onclick = function () { navigator.share({ title: 'SBSN', text: shareText, url: TW }).catch(function () {}); }; }
+
+  $('rng').onclick = function (e) { var b = e.target.closest('[data-h]'); if (!b) return; H = Number(b.dataset.h); [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); load(); };
+  $('drng').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; D = Number(b.dataset.d); [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); if (DATA) drawDays(); };
+  var busy = false;
+  function load() {
+    if (busy) return; busy = true;
+    fetch(API + '?d=90&h=' + H, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { DATA = j; paint(); } else throw 0; })
+      .catch(function () { if (!DATA) { $('tiles').innerHTML = '<div class="tile"><div class="k">Couldn\'t reach the viewer counter just now. Try again in a minute.</div></div>'; $('gl').textContent = ''; } })
+      .then(function () { busy = false; });
+  }
+  load(); setInterval(function () { if (!document.hidden) load(); }, 120000);
+  addEventListener('resize', function () { if (DATA) { drawLines(); drawDays(); drawFol(); } });
+})();
+</script>
+<script src="../../assets/sitebar.js?v=20261219q" defer></script>
+<script src="../../assets/tz.js" defer></script>
+</body></html>

@@ -17,7 +17,11 @@
      POST /room { do:'rxm', v, s, e }   🔥 react to a chat line (GET with c → crx); GET → pin (📌 set by a mod: act 'pin' text / 'unpin')
      POST /room { do:'mod', k | me+vk, act:'bench'|'unbench'|'super'|'unsuper'|'del'|'pin'|'unpin'|'mod'|'unmod', v, name, s, text }   key = Slip; me+vk = an appointed mod (no mod/unmod, can't touch mods)   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
      POST /room { do:'drive', v, name, leave }   🚌 one kit "drives" the channel (picks the next game); stale after 25 s, then the next kit takes over
-     POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
+     GET  /views?d=<days>&h=<hours>      📈 SBSN viewership history (Dec 21): Community Channel watchers + Twitch viewers and
+                                        followers, sampled every 2 minutes by the cron below; days = daily peaks/averages,
+                                        pts = [time, channel, twitch] for the last h hours (max 168), streams, records, goals
+    POST /views { do:'goals', k, goals }  🎯 set the goals (Slip's mod key only)
+    POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
      POST /room { do:'skip-done', v, g, pick }   the picker's new game (so every kit swaps right away)
      POST /pm   { do:'hi'|'list'|'n'|'read'|'send'|'block'|'unblock'|'set'|'report', e, k, ... }   ✉️ owner-to-owner messages
@@ -55,6 +59,25 @@ async function modOk(k) {
 }
 async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
+
+// 📈 Viewership history (Slip, Dec 21: "viewer ship history graph for SBSN Community channel and twitch. Help charge the
+// chat to reach goals and share"). Every 2 minutes the cron asks the room how many are watching the Community Channel
+// (kits seen in the last 40 s) and asks Twitch (same public lookup the bot's /live uses) for live viewers + followers.
+// Kept in the room object's storage: 'vp:<UTC day>' = [[minute of day, channel, twitch (-1 = off air, null = unknown)]]
+// for 40 days, 'vsum' = one line per day for 400 days, 'vstr' = the last 60 Twitch streams, 'vbest' = records, 'vgoals'.
+const TW_LOGIN = 'smallballsportsnetwork';
+const VGOALS = { ch: 10, tw: 10, twPeak: 25, fol: 60, by: '2026-12-31' };   // starting goals (twitch-stats.md, Dec 31 row); Slip can change them
+async function twitchNow() {
+  try {
+    const r = await fetch('https://gql.twitch.tv/gql', { method: 'POST', headers: { 'Client-Id': 'kimne78kx3ncx6brgo4mv6wki5h1ko', 'content-type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ query: 'query{user(login:"' + TW_LOGIN + '"){followers{totalCount} stream{id type viewersCount title createdAt}}}' }), signal: AbortSignal.timeout(5000) });
+    const j = r.ok ? await r.json() : null, u = j && j.data && j.data.user;
+    if (!u) return null;
+    const st = u.stream && u.stream.id && (!u.stream.type || u.stream.type === 'live') ? u.stream : null;
+    return { live: !!st, n: st ? Number(st.viewersCount) || 0 : -1, fol: u.followers && Number.isFinite(u.followers.totalCount) ? u.followers.totalCount : null, title: st ? String(st.title || '').slice(0, 140) : '', since: st ? Date.parse(st.createdAt) || 0 : 0, sid: st ? String(st.id) : '' };
+  } catch (e) { return null; }
+}
+const vDay = (t) => new Date(t).toISOString().slice(0, 10);
 
 export class SbsnLive extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; this.picks = new Map(); this.vkb = new Map(); }
@@ -106,6 +129,65 @@ export class SbsnLive extends DurableObject {
   isModMark(v) { return !!(this.mods && (Object.prototype.hasOwnProperty.call(this.mods.m, v) || (this.mods.root && this.mods.root === v))); }
   isBench(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.b, v)); }
   chatOut(since) { return (this.chat || []).filter((m) => m.s > since).slice(-60); }
+  // 📈 a line from SBSN itself in the 📺 Channel chat (records and goals), so the room sees it and shares it
+  async sbsnSay(text) {
+    await this.chatLoad();
+    const m = { s: ++this.cseq, v: 'sbsnbot', name: '📈 SBSN', text: txt(text, 280), t: Date.now(), sys: 1 }; this.chat.push(m); if (this.chat.length > 200) this.chat.splice(0, this.chat.length - 200);
+    try { await this.ctx.storage.put('chat', this.chat); } catch (e) {}
+  }
+  async vTick() {   // the cron, every 2 minutes (room object only)
+    const S = this.ctx.storage, now = Date.now();
+    for (const [k, x] of this.seen) if (now - x > 40000) this.seen.delete(k);
+    const ch = this.seen.size, tw = await twitchNow(), tn = tw ? tw.n : null, d = vDay(now), mi = Math.floor((now % 864e5) / 60000);
+    const pk = 'vp:' + d, P = (await S.get(pk)) || []; P.push([mi, ch, tn]); await S.put(pk, P);
+    const sum = (await S.get('vsum')) || {}, D = sum[d] || (sum[d] = { cP: 0, cS: 0, cK: 0, tP: 0, tS: 0, tK: 0, f: null, f0: null, n: 0 });
+    D.n++; if (ch > 0) { D.cK++; D.cS += ch; } if (ch > D.cP) D.cP = ch;
+    if (tn != null && tn >= 0) { D.tK++; D.tS += tn; if (tn > D.tP) D.tP = tn; }
+    if (tw && tw.fol != null) { D.f = tw.fol; if (D.f0 == null) D.f0 = tw.fol; }
+    const days = Object.keys(sum).sort(); for (const k of days.slice(0, Math.max(0, days.length - 400))) delete sum[k];
+    await S.put('vsum', sum);
+    // 🔴 Twitch streams: one row per broadcast (start, end, peak, average)
+    if (tw && tw.live) {
+      const L = (await S.get('vstr')) || []; let r = L.find((x) => x.id === tw.sid);
+      if (!r) { r = { id: tw.sid, a: tw.since || now, b: now, pk: 0, s: 0, k: 0, title: tw.title }; L.push(r); if (L.length > 60) L.splice(0, L.length - 60); }
+      r.b = now; r.s += tn; r.k++; if (tn > r.pk) r.pk = tn; if (tw.title) r.title = tw.title; if (tw.fol != null) { if (r.f0 == null) r.f0 = tw.fol; r.f = tw.fol; }
+      await S.put('vstr', L);
+    }
+    // 🎉 records and goals → a line in the Channel chat (at most one of each kind every 6 hours)
+    const best = (await S.get('vbest')) || { c: { n: 0, t: 0 }, t: { n: 0, t: 0 }, said: {} }, G = Object.assign({}, VGOALS, (await S.get('vgoals')) || {}); best.said = best.said || {};
+    const say = async (key, text) => { if (now - (best.said[key] || 0) > 6 * 3600e3) { best.said[key] = now; await this.sbsnSay(text); } };
+    if (ch > best.c.n) { const was = best.c.n; best.c = { n: ch, t: now }; if (was >= 3) await say('crec', '🎉 New Community Channel record: ' + ch + ' watching together! Share the channel and push it higher.'); }
+    if (tn != null && tn > best.t.n) { const was = best.t.n; best.t = { n: tn, t: now }; if (was >= 3) await say('trec', '🎉 SBSN on Twitch just set a record: ' + tn + ' viewers! twitch.tv/' + TW_LOGIN); }
+    if (G.ch && ch >= G.ch) await say('cgoal', '🎯 Goal reached: ' + ch + ' watching the Community Channel (goal ' + G.ch + ')! Thanks for sharing.');
+    if (G.tw && tn != null && tn >= G.tw) await say('tgoal', '🎯 Goal reached on Twitch: ' + tn + ' viewers (goal ' + G.tw + ')!');
+    if (G.fol && tw && tw.fol != null && tw.fol >= G.fol) await say('fgoal', '🎯 SBSN hit ' + tw.fol + ' Twitch followers (goal ' + G.fol + ')! Thank you.');
+    await S.put('vbest', best);
+    // forget points older than 40 days
+    if (!this.vSwept || now - this.vSwept > 864e5) { this.vSwept = now; const all = await S.list({ prefix: 'vp:', limit: 500 }), cut = vDay(now - 40 * 864e5), old = [...all.keys()].filter((k) => k.slice(3) < cut); for (let j = 0; j < old.length; j += 128) await S.delete(old.slice(j, j + 128)); }
+    this.vLast = { t: now, ch, tw: tn, fol: tw ? tw.fol : null, live: tw ? tw.live : null, title: tw ? tw.title : '' };
+  }
+  async views(req) {
+    const url = new URL(req.url), S = this.ctx.storage, now = Date.now();
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    if (req.method === 'POST') {
+      let o = null; try { o = await req.json(); } catch (_) {}
+      if (!o || o.do !== 'goals' || !(await modOk(o.k))) return J({ ok: false, error: 'Mod key needed.' }, 403);
+      const g = o.goals || {}, G = Object.assign({}, VGOALS, (await S.get('vgoals')) || {});
+      for (const k of ['ch', 'tw', 'twPeak', 'fol']) if (k in g) { const n = Math.round(Number(g[k])); if (Number.isFinite(n) && n >= 0 && n < 1e6) G[k] = n; }
+      if (typeof g.by === 'string' && /^\d{4}-\d\d-\d\d$/.test(g.by)) G.by = g.by;
+      await S.put('vgoals', G); return J({ ok: true, goals: G });
+    }
+    const nd = Math.min(400, Math.max(1, Number(url.searchParams.get('d')) || 60)), nh = Math.min(168, Math.max(1, Number(url.searchParams.get('h')) || 48));
+    const sum = (await S.get('vsum')) || {}, cut = vDay(now - nd * 864e5);
+    const days = Object.keys(sum).sort().filter((k) => k >= cut).map((k) => { const D = sum[k]; return { d: k, cP: D.cP, cA: D.cK ? Math.round((D.cS / D.cK) * 10) / 10 : 0, cH: Math.round(D.cS * 2 / 60 * 10) / 10, tP: D.tP, tA: D.tK ? Math.round((D.tS / D.tK) * 10) / 10 : 0, tL: D.tK * 2, f: D.f, fN: D.f != null && D.f0 != null ? D.f - D.f0 : null }; });
+    const pts = [], t0 = now - nh * 3600e3;
+    for (let t = t0 - 864e5; t <= now + 864e5; t += 864e5) { const d = vDay(t), dt = Date.parse(d + 'T00:00:00Z'); for (const [m, c, w] of (await S.get('vp:' + d)) || []) { const at = dt + m * 60000; if (at >= t0 && at <= now) pts.push([at, c, w]); } }
+    const best = (await S.get('vbest')) || null, G = Object.assign({}, VGOALS, (await S.get('vgoals')) || {});
+    const streams = ((await S.get('vstr')) || []).slice(-30).map((r) => ({ a: r.a, b: r.b, pk: r.pk, avg: r.k ? Math.round((r.s / r.k) * 10) / 10 : 0, fol: r.f != null && r.f0 != null ? r.f - r.f0 : null, title: r.title || '' }));
+    for (const [k, x] of this.seen) if (now - x > 40000) this.seen.delete(k);
+    const last = this.vLast || null;
+    return J({ ok: true, now: { t: now, ch: this.seen.size, tw: last ? last.tw : null, live: last ? last.live : null, fol: last ? last.fol : (days.length ? days[days.length - 1].f : null), title: last ? last.title : '' }, goals: G, best: best ? { c: best.c, t: best.t } : null, days, pts, streams, every: 2 });
+  }
   async room(req) {
     const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?';
     await this.chatLoad(); await this.modsLoad();
@@ -674,6 +756,8 @@ export class SbsnLive extends DurableObject {
   async fetch(req) {
     if (new URL(req.url).pathname === '/sbrx') return this.sbrx(req);
     if (new URL(req.url).pathname === '/room') return this.room(req);
+    if (new URL(req.url).pathname === '/views') return this.views(req);
+    if (new URL(req.url).pathname === '/vtick') { await this.vTick(); return new Response('ok'); }
     if (new URL(req.url).pathname === '/pm') return this.pm(req);
     if (new URL(req.url).pathname === '/club') return this.club(req);
     if (req.method === 'POST') { this.v = await req.text(); this.at = Date.now(); return new Response('ok'); }
@@ -692,6 +776,8 @@ function relay(env, name) {
 const out = (body, status = 200, extra) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, CORS, extra || {}) });
 
 export default {
+  // 📈 every 2 minutes (wrangler.json "triggers"): sample the viewership into the room object
+  async scheduled(ev, env, ctx) { const stub = relay(env, 'room'); if (stub) ctx.waitUntil(stub.fetch('https://relay/vtick').catch(() => {})); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -701,6 +787,16 @@ export default {
       if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
       const r = await stub.fetch('https://relay/room' + url.search, { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 4096) : undefined });
       return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+    }
+    if (url.pathname === '/views') {   // 📈 viewership history: the room object; GETs cached 60 s per Cloudflare location
+      const stub = relay(env, 'room'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST') { const r = await stub.fetch('https://relay/views', { method: 'POST', body: (await req.text()).slice(0, 2048) }); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
+      const cache = caches.default, ck = new Request(url.origin + '/views' + url.search);
+      const hit = await cache.match(ck); if (hit) return hit;
+      const r = await stub.fetch('https://relay/views' + url.search);
+      const res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=60' });
+      if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
     }
     if (url.pathname === '/sbrx') {   // 👍 reactions on SmallBall's Community chat (kit only): their own object ("sbrx"), never cached
       const stub = relay(env, 'sbrx'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);

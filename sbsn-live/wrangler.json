@@ -5,6 +5,7 @@
   "workers_dev": true,
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SbsnLive"] }],
   "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "SbsnLive" }] },
+  "triggers": { "crons": ["*/2 * * * *"] },
   "services": [{ "binding": "BOT", "service": "smallball-bot" }],
   "observability": { "enabled": true }
 }

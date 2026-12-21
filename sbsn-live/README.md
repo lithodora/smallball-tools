@@ -36,3 +36,10 @@ Why a button and not the dashboard: the Cloudflare dashboard can't create a Dura
 it up from `wrangler.json` here (Durable Object `SbsnLive`, binding `LIVE`, free-plan SQLite class).
 
 Updating later: the button made a copy of this folder in Slip's GitHub; change `worker.js` there and Cloudflare redeploys it by itself (or delete the Worker and press the button again).
+## 📈 Viewership history (Dec 21, 2026)
+- A cron (`triggers` in `wrangler.json`, every 2 minutes) samples how many Club Kits are watching the Community Channel
+  and asks Twitch (public lookup, no key) for SBSN's live viewers and followers. Kept in the `room` object's storage.
+- `GET /views?d=60&h=48`: daily peaks/averages (`days`), 2-minute points for the last `h` hours (`pts`), Twitch streams,
+  records and goals. Cached 60 s. The page is **smallball.club/sbsn/viewers/**.
+- `POST /views { do:'goals', k, goals:{ ch, tw, twPeak, fol, by } }`: change the goals (Slip's mod key).
+- New records and reached goals post a line from 📈 SBSN in the Community Channel chat (each kind at most every 6 hours).
