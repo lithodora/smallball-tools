@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎞 **Drama in the Hill Discord** (Slip, Dec 21; Hold the Hill 4.26): every Hill and Farm result now carries its Drama score. A 10+ game gets a 🔥 High drama line, a 15+ game is marked 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links. Title shots and the Ace's Revenge get a 📰 recap: how the runs came, the top 2 bats and both pitchers.
 
 ## December 21, 2026 (Club Kit 1.304.1: 🎞 Morning Round-Up Rewatch, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): resting men use SmallBall's usual rest area again, spread apart with no numbers (extra men use the 3 bench circles when free); ⚾ BP mode (🧑‍🏫 BP Coach + ⏭ Auto on deck) to try out (Club Kit 1.304.1).
