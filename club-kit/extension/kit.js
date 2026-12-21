@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.304.0";   // filled in by the build
+  const KIT_VERSION = "1.304.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.304.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.304.0", d: "Dec 21", items: ["📊 <b>Averages on the Deluxe Trainer boards:</b> the THROW board’s second line now shows the man’s average throw instead of “on line / ft off”, and the POWER and PITCH boards trade their “best” line with his average every few seconds (average of his last 10). Skill and Contact boards already show a running on-target %."] },
     { v: "1.303.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.303.0", d: "Dec 21", items: ["🔥 <b>Throw heat map in the Deluxe Trainer:</b> the throwing lane glows softly where the man’s last 10 throws landed (hotter where they stack, newest brightest), and his average shows on a tab under the THROW board. Each man keeps his own. Off switch with the other DT switches."] },
@@ -6620,7 +6621,7 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stbp", "⚾ BP mode in the Standard Trainer (test): 🧑‍🏫 BP Coach (the pitcher and catcher throw batting practice but send no reps and spend no TP) and ⏭ Auto on deck (when the on-deck circle opens, the next man in roster order with TP walks over from the bench or rest area). Both in the row under the field", 1], ["strestw", "🛋 Spread-out rest in the Standard Trainer: SmallBall's usual rest area by 1B with the men spread apart (no numbers); extra men use the 3 bench circles past 3B when they're free. Wins over the numbered-spot switches", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -23986,6 +23987,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfdrill button i { font-style: normal; font-size: 18px; line-height: 1; }
       #sbx-stfdrill button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-stfdrill button[aria-pressed="true"] { background: #b3261e; border-color: #b3261e; color: #fff; }
+      #sbx-stfdrill:has(> :nth-child(7)) button:not(.sbx-stf-fin) span { font-size: 10px; letter-spacing: -.02em; }
+      #sbx-stfdrill:has(> :nth-child(7)) button.sbx-stf-fin { flex: 1.2 1 0; }
       #sbx-stfdrill button.sbx-stf-fin { flex: 1.6 1 0; background: #16a34a; border-color: #16a34a; color: #fff; font-size: 13px; }
       #sbx-stfblk { all: initial; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px 7px; background: #0b1220; overflow-x: auto; scrollbar-width: none; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; color: #fed7aa; }
       #sbx-stfblk b { all: unset; flex: none; font: 900 10px/1 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fb923c; }
@@ -24037,8 +24040,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function mountStf() {
     const H = document.documentElement;
     // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
-    const ro = MOBILE && LAB && labOn("strest") && isTrainer();
-    const rv = labOn("strests") ? "S" : labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
+    const ro = MOBILE && LAB && (labOn("strest") || labOn("strestw")) && isTrainer();
+    const bpl = MOBILE && LAB && labOn("stbp") && isTrainer(); if (bpl && H.dataset.sbxBpLab !== "1") H.dataset.sbxBpLab = "1"; else if (!bpl && H.dataset.sbxBpLab) delete H.dataset.sbxBpLab;
+    const rv = labOn("strestw") ? "W" : labOn("strests") ? "S" : labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
     if (ro && H.dataset.sbxStrest !== rv) H.dataset.sbxStrest = rv; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
@@ -24074,7 +24078,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // screen. Probably right below trainer" · "Speed too" · "Maybe with a finish button there like DT. Cleats around horn and
   // speed icons. Eventually BP mode. And then finish"): a slim icon row right under the field. Each icon presses the kit's own
   // button (still in ⋯ More) and lights up with it, so they work exactly as before. ✅ Finish sits at the right end.
-  const STF_P = [["sbx-glovearm", "Cleats off"], ["sbx-drill", "Horn"], ["sbx-drillreps", ""], ["sbx-bpcoach", "BP coach"], ["sbx-bpdeck", "On deck"], ["sbx-speed", ""]];
+  const STF_P = [["sbx-glovearm", "Cleats"], ["sbx-drill", "Horn"], ["sbx-drillreps", ""], ["sbx-bpcoach", "BP"], ["sbx-bpdeck", "On deck"], ["sbx-speed", ""]];
   function stfDrill(want) {
     let dr = document.getElementById("sbx-stfdrill");
     if (!want) { dr?.remove(); return; }
