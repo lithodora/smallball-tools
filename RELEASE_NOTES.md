@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.316.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.316.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.316.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.316.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.317.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.317.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.317.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.317.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎯 **ST++ on every device** (Club Kit 1.317.0, Slip, Dec 21: "Yes please" to releasing the phone ST++ to everyone, and "Selector arrow in st too"): phones get the Standard Trainer phone layout that was in the 🧪 Lab (Skill board up top, big button row under the field, Send row, Rest all / Send all to field + ⋯ More, tap to zoom, chalk lines, spread-out rest; switch ⚙ → 🏋️ Trainer → 📱 the Standard Trainer phone layout). BP mode stays in the Lab. iPads get the computer ST++ with ↔ Full width. The man you pick in the ST gets the DT's pulsing gold ring and bobbing gold arrow.
 - 👆 **Picked man stands out in the Deluxe Trainer** (Club Kit 1.316.1, Slip, Dec 21: "More obvious selector (make that in mobile if we haven't)"): pulsing gold ring round his TP pie + bobbing gold arrow over his head, on computer, iPad and phone (from the private kit).
 - 🔔 **More Farm Bells** (HoldTheHill.gs 4.38, Slip, Dec 21: "More bells"): the Farm Hill's Bell now rings about once a day (7 a week, 45 minutes each) instead of twice a week.
 - ⭐ **Club stars stay fresh on the Hill** (HoldTheHill.gs 4.37, Slip, Dec 21: "auto update for teams in the system or a command for a player to reupdate his teams stars"): every Hold the Hill and Farm Hill club's SmallBall stars are re-read every 20 minutes (clubs outside the Star Leagues too), and the new Discord command `/stars` re-checks your own clubs right now, saves them, and runs the Farm call-up check on the spot.
@@ -50,6 +49,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.317.0: 🎯 ST++ on every device)
+- 🎯 **ST++ on every device** (Club Kit 1.317.0, Slip, Dec 21: "Yes please" to releasing the phone ST++ to everyone, and "Selector arrow in st too"): phones get the Standard Trainer phone layout that was in the 🧪 Lab (Skill board up top, big button row under the field, Send row, Rest all / Send all to field + ⋯ More, tap to zoom, chalk lines, spread-out rest; switch ⚙ → 🏋️ Trainer → 📱 the Standard Trainer phone layout). BP mode stays in the Lab. iPads get the computer ST++ with ↔ Full width. The man you pick in the ST gets the DT's pulsing gold ring and bobbing gold arrow.
 
 ## December 21, 2026 (Club Kit 1.315.0: 🎯 ST++ on the computer)
 - 🎯 **ST++ on the computer** (Club Kit 1.315.0, Slip, Dec 21: "start porting the Mobile ST+++ changes to Desktop ST++ … and we'll work on getting it to public", then "Go"): the Standard Trainer on a computer gets one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish) with everything else under ⋯ More, ⛔ Not training as one chip per skill, and resting men spread out. ↔ Full width fills the browser window: your club, skill log, where each man is and the batting card on the left; a gold ⚙️ Trainer settings button with every switch, then the Trainer's Assistant, on the right; ⛶ for true full screen. 🏏 Chalk lines for every hit, with the distance. Tested from 1024×768 to 4K. Switch: ⚙ → 🏋️ Trainer → 🎯 ST++ on the computer. Phones: the 🧪 test layout's Horn button has a 📯 now.
