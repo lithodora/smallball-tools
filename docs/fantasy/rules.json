@@ -3,6 +3,10 @@
   "games": "near",
   "gamesLabel": "Good matches+ (good matches plus clubs within 1 star)",
   "pool": "Men on Pro League clubs (First through Junior), by the latest season snapshot",
+  "perDay": {
+    "note": "Only each man's first N counted games of an Eastern day score, so clubs that grind 20 games a day don't swamp the board. Same 3 a day as the MLB Lockout League.",
+    "games": 3
+  },
   "hit": {
     "single": 1,
     "double": 2,

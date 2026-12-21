@@ -78,7 +78,7 @@ const et = new Date(B.updated).toLocaleString("en-US", { timeZone: "America/New_
 const mine = new Date(B.updated).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 const active = Object.values(B.clubs).filter((c) => c[CI.active]).length;
 $("#sub").textContent = `${B.name} · updated ${et} ET (${mine} your time) · scoring is being tuned`;
-$("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only</span><span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · ${R.roster.hitters} hitters + ${R.roster.pitchers} pitchers</span>`;
+$("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only</span>${R.perDay ? `<span class="pill">🗓 First <b>${R.perDay.games}</b> games a day count</span>` : ""}<span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · ${R.roster.hitters} hitters + ${R.roster.pitchers} pitchers</span>`;
 const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["best", "💰 Best $" + R.price.cap + " roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]];
 let tab = localStorage.getItem("sbc-fan-tab") || "H", sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
 function tabs() { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); }
@@ -119,7 +119,7 @@ function draw() {
     const L = { single: "Single", double: "Double", triple: "Triple", hr: "Home run", rbi: "RBI", bb: "Walk", k: "Strikeout", inning: "Inning pitched", run: "Run allowed", hit: "Hit allowed", walk: "Walk allowed", hrAllowed: "Home run allowed", win: "Win", shutout: "Shutout (win, no runs)" };
     const t = (o) => Object.entries(o).map(([k, x]) => `<tr><td>${L[k] || k}</td><td class="n">${ptsCell(x)}</td></tr>`).join("");
     v.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px"><div class="card"><table><thead><tr><th>🏏 Hitters</th><th class="n">Points</th></tr></thead><tbody>${t(R.hit)}</tbody></table></div><div class="card"><table><thead><tr><th>⚾ Pitchers</th><th class="n">Points</th></tr></thead><tbody>${t(R.pitch)}</tbody></table></div></div>
-    <p class="note">Games that count: ${esc(R.gamesLabel)}. Who can be picked: ${esc(R.pool)}, on active clubs. These numbers live in one file (docs/fantasy/rules.json), so changing them re-scores the whole season on the next update.</p>`;
+    <p class="note">Games that count: ${esc(R.gamesLabel)}${R.perDay ? `, the first ${R.perDay.games} of each man's day (Eastern)` : ""}. Who can be picked: ${esc(R.pool)}, on active clubs. These numbers live in one file (docs/fantasy/rules.json), so changing them re-scores the whole season on the next update.</p>`;
   }
 }
 tabs(); draw();

@@ -41,7 +41,11 @@ function seasonMen(season) {
     for (const [id, p] of Object.entries(d.p)) {
       const rows = (p.gl || []).filter((x) => modeOK(x[C.f], R.games, "any"));
       const pitched = (p.gl || []).filter((x) => x[C.pos] === "P").length, role = pitched * 2 > (p.gl || []).length ? "P" : "H";
-      const games = rows.filter((x) => role === "P" ? x[C.ip] > 0 : x[C.pos] !== "P").map((x) => ({ g: x[C.g], d: (d.days || [])[x[C.d]], o: x[C.o], pts: r2(role === "P" ? pitchPts(x) : hitPts(x)) }));
+      // per-day cap (rules.perDay.games): only his first N counted games of each Eastern day score (lower game id = earlier)
+      const cap = (R.perDay && R.perDay.games) || Infinity, seen = {};
+      const games = rows.filter((x) => role === "P" ? x[C.ip] > 0 : x[C.pos] !== "P").sort((a, b) => a[C.g] - b[C.g])
+        .filter((x) => (seen[x[C.d]] = (seen[x[C.d]] || 0) + 1) <= cap)
+        .map((x) => ({ g: x[C.g], d: (d.days || [])[x[C.d]], o: x[C.o], pts: r2(role === "P" ? pitchPts(x) : hitPts(x)) }));
       men[id] = { n: p.n, t: p.t, role, games };
     }
   }
