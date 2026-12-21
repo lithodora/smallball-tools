@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.301.0
+// @version      1.302.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.301.0";   // filled in by the build
+  const KIT_VERSION = "1.302.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.302.0", d: "Dec 21", items: ["👋 <b>Welcome in the Deluxe Trainer grass:</b> when the trainer opens a club, “Welcome back, &lt;your first name&gt;” fades into the outfield grass, then your club’s name with “Now training”, then the grass clears (about 7 seconds, nothing stays, nobody covered). Off switch with the other DT switches."] },
     { v: "1.301.0", d: "Dec 21", items: ["📏 <b>Throw lane distances in the Deluxe Trainer:</b> faint marks painted along the throwing lane, a tick every 25 ft and a number every 50 ft, counted from the thrower (the same feet as the THROW board). The cage split tags from 1.300.0 are gone. Off switch with the other DT switches."] },
     { v: "1.300.5", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.4", d: "Dec 21", k: "fix", items: ["🥧 <b>The TP pies under the men turn slowly again</b>, like the old Deluxe Trainer's, so a small slice isn't hidden behind a man's legs."] },
@@ -6607,6 +6608,7 @@ const SBX_MOBILE = true;
     if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="welcome"]')) { try { localStorage.setItem("sbx-dt-welcome", localStorage.getItem("sbx-dt-welcome") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -7631,7 +7633,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -7648,6 +7650,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="pies" style="text-align:center;font-size:12px!important" title="A TP pie on the grass under each man\'s feet">🥧 TP pies under men: <b>' + (dtPiesOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
@@ -26258,6 +26261,51 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     }
     g.restore();
   }
+  // 👋 Welcome in the outfield grass (Slip, Dec 21: "a rotating welcome message when you pull it up … Nothing stays").
+  // When DT opens a club: "WELCOME BACK, <first name>" fades into the outfield, then "<CLUB NAME>" with "NOW TRAINING",
+  // then the grass is clear again (about 7 s, once per club per page). Burned into the turf like the lane marks
+  // (soft-light + a faint normal pass), drawn before the men so nobody is covered. First name only (owner-name rule).
+  // Name: SmallBall's own /account/me nick (read once). Switch: sbx-dt-welcome ("0" = off).
+  const DTW = { cx: 450, cy: 455, rx: 290, ry: 98, pts: null, me: null, asked: false, team: null, t0: 0 };
+  const dtWelcomeOn = () => { try { return localStorage.getItem("sbx-dt-welcome") !== "0"; } catch (_) { return true; } };
+  function dtwFirst(nm) {
+    nm = String(nm || "").replace(/\s+/g, " ").trim();
+    if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)$/i.test(nm.split(" ")[0])) nm = nm.split(" ")[0];
+    return nm.slice(0, 18);
+  }
+  function dtwAsk() {
+    if (DTW.asked) return; DTW.asked = true;
+    try { fetch("/account/me", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((j) => { DTW.me = dtwFirst(j && j.account && j.account.nick); }).catch(() => { DTW.me = ""; }); } catch (_) { DTW.me = ""; }
+  }
+  function dtwArc(g, s, fs0, a) {
+    const W = DTW; if (!W.pts) { const P = []; let L = 0, p = null; for (let t = -Math.PI; t <= 0; t += 0.004) { const q = [W.cx + W.rx * Math.cos(t), W.cy + W.ry * Math.sin(t)]; if (p) L += Math.hypot(q[0] - p[0], q[1] - p[1]); P.push([L, q[0], q[1], t]); p = q; } W.pts = P; W.max = P[P.length - 1][0] * 0.62; }
+    let fs = fs0; g.font = "900 " + fs + "px system-ui, sans-serif"; let w = g.measureText(s).width + s.length * 3;
+    if (w > W.max) { fs = Math.max(15, Math.floor(fs * W.max / w)); g.font = "900 " + fs + "px system-ui, sans-serif"; w = g.measureText(s).width + s.length * 3; }
+    const P = W.pts, mid = P[P.length - 1][0] / 2;
+    for (let pass = 0; pass < 2; pass++) {
+      g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = (pass ? 0.18 : 0.95) * a; g.fillStyle = "#f2f7ea";
+      let pos = mid - w / 2, j = 0;
+      for (const ch of s) { const cw = g.measureText(ch).width + 3, c = pos + cw / 2; while (j < P.length - 1 && P[j][0] < c) j++; const pt = P[j];
+        g.save(); g.translate(pt[1], pt[2]); g.rotate(Math.atan2(W.ry * Math.cos(pt[3]), -W.rx * Math.sin(pt[3]))); g.scale(1, 0.82); g.fillText(ch, 0, 0); g.restore(); pos += cw; }
+    }
+  }
+  function dtwSub(g, s, a) {
+    g.font = "800 15px system-ui, sans-serif";
+    for (let pass = 0; pass < 2; pass++) { g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = (pass ? 0.18 : 0.95) * a; g.fillStyle = "#f2f7ea";
+      g.save(); g.translate(DTW.cx, DTW.cy - DTW.ry + 36); g.scale(1, 0.85); g.fillText(s, 0, 0); g.restore(); }
+  }
+  function dtWelcome(t) {
+    const W = DTW, g = t.g, team = t.srv && t.srv.team; if (!g || !team || !team.name) return;
+    dtwAsk(); const now = performance.now();
+    if (W.team !== t.teamId) { if (W.me == null && now - (W.wait || (W.wait = now)) < 1500) return; W.team = t.teamId; W.t0 = now + 500; W.wait = 0; }
+    const e = (now - W.t0) / 1000; if (e < 0 || e > 7) return;
+    const fade = (x, len) => Math.max(0, Math.min(1, x / 0.6, (len - x) / 0.6));
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    try {
+      if (e < 3) { const a = fade(e, 3); if (a > 0) dtwArc(g, ("Welcome back" + (W.me ? ", " + W.me : "")).toUpperCase(), 32, a); }
+      else if (e > 3.3) { const a = fade(e - 3.3, 3.7); if (a > 0) { dtwArc(g, String(team.name).toUpperCase(), 34, a); dtwSub(g, "NOW TRAINING", a); } }
+    } finally { g.restore(); }
+  }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
   const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
   function dtChime(big) { try {
@@ -26290,7 +26338,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }

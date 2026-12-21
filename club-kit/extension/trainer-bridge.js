@@ -145,6 +145,51 @@
     }
     g.restore();
   }
+  // 👋 Welcome in the outfield grass (Slip, Dec 21: "a rotating welcome message when you pull it up … Nothing stays").
+  // When DT opens a club: "WELCOME BACK, <first name>" fades into the outfield, then "<CLUB NAME>" with "NOW TRAINING",
+  // then the grass is clear again (about 7 s, once per club per page). Burned into the turf like the lane marks
+  // (soft-light + a faint normal pass), drawn before the men so nobody is covered. First name only (owner-name rule).
+  // Name: SmallBall's own /account/me nick (read once). Switch: sbx-dt-welcome ("0" = off).
+  const DTW = { cx: 450, cy: 455, rx: 290, ry: 98, pts: null, me: null, asked: false, team: null, t0: 0 };
+  const dtWelcomeOn = () => { try { return localStorage.getItem("sbx-dt-welcome") !== "0"; } catch (_) { return true; } };
+  function dtwFirst(nm) {
+    nm = String(nm || "").replace(/\s+/g, " ").trim();
+    if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)$/i.test(nm.split(" ")[0])) nm = nm.split(" ")[0];
+    return nm.slice(0, 18);
+  }
+  function dtwAsk() {
+    if (DTW.asked) return; DTW.asked = true;
+    try { fetch("/account/me", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((j) => { DTW.me = dtwFirst(j && j.account && j.account.nick); }).catch(() => { DTW.me = ""; }); } catch (_) { DTW.me = ""; }
+  }
+  function dtwArc(g, s, fs0, a) {
+    const W = DTW; if (!W.pts) { const P = []; let L = 0, p = null; for (let t = -Math.PI; t <= 0; t += 0.004) { const q = [W.cx + W.rx * Math.cos(t), W.cy + W.ry * Math.sin(t)]; if (p) L += Math.hypot(q[0] - p[0], q[1] - p[1]); P.push([L, q[0], q[1], t]); p = q; } W.pts = P; W.max = P[P.length - 1][0] * 0.62; }
+    let fs = fs0; g.font = "900 " + fs + "px system-ui, sans-serif"; let w = g.measureText(s).width + s.length * 3;
+    if (w > W.max) { fs = Math.max(15, Math.floor(fs * W.max / w)); g.font = "900 " + fs + "px system-ui, sans-serif"; w = g.measureText(s).width + s.length * 3; }
+    const P = W.pts, mid = P[P.length - 1][0] / 2;
+    for (let pass = 0; pass < 2; pass++) {
+      g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = (pass ? 0.18 : 0.95) * a; g.fillStyle = "#f2f7ea";
+      let pos = mid - w / 2, j = 0;
+      for (const ch of s) { const cw = g.measureText(ch).width + 3, c = pos + cw / 2; while (j < P.length - 1 && P[j][0] < c) j++; const pt = P[j];
+        g.save(); g.translate(pt[1], pt[2]); g.rotate(Math.atan2(W.ry * Math.cos(pt[3]), -W.rx * Math.sin(pt[3]))); g.scale(1, 0.82); g.fillText(ch, 0, 0); g.restore(); pos += cw; }
+    }
+  }
+  function dtwSub(g, s, a) {
+    g.font = "800 15px system-ui, sans-serif";
+    for (let pass = 0; pass < 2; pass++) { g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = (pass ? 0.18 : 0.95) * a; g.fillStyle = "#f2f7ea";
+      g.save(); g.translate(DTW.cx, DTW.cy - DTW.ry + 36); g.scale(1, 0.85); g.fillText(s, 0, 0); g.restore(); }
+  }
+  function dtWelcome(t) {
+    const W = DTW, g = t.g, team = t.srv && t.srv.team; if (!g || !team || !team.name) return;
+    dtwAsk(); const now = performance.now();
+    if (W.team !== t.teamId) { if (W.me == null && now - (W.wait || (W.wait = now)) < 1500) return; W.team = t.teamId; W.t0 = now + 500; W.wait = 0; }
+    const e = (now - W.t0) / 1000; if (e < 0 || e > 7) return;
+    const fade = (x, len) => Math.max(0, Math.min(1, x / 0.6, (len - x) / 0.6));
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    try {
+      if (e < 3) { const a = fade(e, 3); if (a > 0) dtwArc(g, ("Welcome back" + (W.me ? ", " + W.me : "")).toUpperCase(), 32, a); }
+      else if (e > 3.3) { const a = fade(e - 3.3, 3.7); if (a > 0) { dtwArc(g, String(team.name).toUpperCase(), 34, a); dtwSub(g, "NOW TRAINING", a); } }
+    } finally { g.restore(); }
+  }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
   const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
   function dtChime(big) { try {
@@ -177,7 +222,7 @@
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
