@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.309.0";   // filled in by the build
+  const KIT_VERSION = "1.309.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3859,6 +3859,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.309.1", d: "Dec 21", k: "small", mob: [], items: ["🎯 <b>SBSN peak goal on Twitch:</b> the SBSN panel on twitch.tv shows how many are watching against the peak-viewer goal right in its header, on every tab."] },
     { v: "1.309.0", d: "Dec 21", k: "small", items: ["⭐ <b>Master Team List: ★ 💤 🙈 moved to the left.</b> The favorite, retire and hide buttons now sit at the far left of each club, away from ▶ Play and 🏋️ Train, so you can’t hit the wrong one. New ★ makes a club a favorite (it joins your club tabs and My SmallBall’s ★ Favorites); click it again to take it out."] },
     { v: "1.308.0", d: "Dec 21", items: ["📈 <b>SBSN goals in the Community Channel chat:</b> a 🎯 bar shows how many are watching together against the channel\u2019s goal, with <b>📣 Invite</b> (copies a ready-to-paste invite) and <b>📈</b> for the new viewers page (smallball.club/sbsn/viewers/: Channel and Twitch history, records, goals). New records and goals reached pop into the chat. On Twitch, the SBSN panel has a new <b>📣 Hype</b> tab: the goals plus one-tap hype lines for chat."], mob: ["📈 <b>SBSN goals in the Community Channel chat:</b> a 🎯 bar shows how many are watching together against the goal, with <b>📣 Invite</b> to copy an invite and <b>📈</b> for the new viewers page (smallball.club/sbsn/viewers/). New records and goals reached pop into the chat."] },
     { v: "1.307.2", d: "Dec 21", k: "fix", items: ["⚾ <b>Already in the Lockout League?</b> The 🏟 Leagues tab no longer asks you to join when one of your clubs already reps a team, even if that club is asleep in the Club Kit."] },

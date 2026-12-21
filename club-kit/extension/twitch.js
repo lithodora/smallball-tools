@@ -178,6 +178,7 @@
       font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #toast.on { opacity: 1; }
     #toast.bad { background: #5a1a22; }
+    .tw-pk { color: #fde68a; } .tw-pk.hot { color: #fb923c; } .tw-pk.ok { color: #86efac; }
     .tw-gl { margin-top: 6px; }
     .tw-gr { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
     .tw-gb { height: 6px; border-radius: 999px; background: #22365c; overflow: hidden; margin-top: 3px; }
@@ -242,7 +243,7 @@
   const VW = { j: null, at: 0, busy: false };
   async function viewsLoad() {
     if (VW.busy || Date.now() - VW.at < 120000) return; VW.busy = true; VW.at = Date.now();
-    try { const r = await fetch(VIEWS + "?d=30&h=1", { credentials: "omit" }); const j = r.ok ? await r.json() : null; if (j && j.ok) { VW.j = j; if (CFG.tab === "hype") paint(); } } catch (_) {} finally { VW.busy = false; }
+    try { const r = await fetch(VIEWS + "?d=30&h=1", { credentials: "omit" }); const j = r.ok ? await r.json() : null; if (j && j.ok) { VW.j = j; paint(); } } catch (_) {} finally { VW.busy = false; }
   }
   function hypeLines() {
     const j = VW.j || {}, N = j.now || {}, G = j.goals || {}, L = [];
@@ -259,6 +260,11 @@
     const p = Math.max(0, Math.min(100, Math.round((100 * (num(have) || 0)) / goal)));
     return `<div class="tw-gl"><div class="tw-gr"><span>${esc(label)}</span><b>${have == null ? "–" : num(have)} / ${num(goal)}${num(have) >= goal ? " ✓" : ""}</b></div><div class="tw-gb"><i style="width:${p}%"></i></div></div>`;
   }
+  function peakChip() {
+    const j = VW.j, N = (j && j.now) || {}, g = j && j.goals ? num(j.goals.twPeak) : 0;
+    if (!N.live || !g) return "";
+    const n = num(N.tw); return ` · <span class="tw-pk${n >= g ? " ok" : n >= Math.ceil(g * 0.7) ? " hot" : ""}" title="SBSN peak-viewer goal">🎯 <b>${n}</b>/${g}</span>`;
+  }
   function hypeHtml() {
     viewsLoad();
     const j = VW.j, N = (j && j.now) || {}, G = (j && j.goals) || {}, S = (j && j.streams) || [], ls = S[S.length - 1];
@@ -272,7 +278,7 @@
     if (!ROOT) return;
     const p = ROOT.getElementById("p");
     p.classList.toggle("min", !!CFG.min);
-    ROOT.getElementById("sc").innerHTML = scoreHtml();
+    viewsLoad(); ROOT.getElementById("sc").innerHTML = scoreHtml() + peakChip();   // 🎯 the peak goal rides in the header on every tab (bets or not)
     ROOT.getElementById("dot").className = "dot" + (liveOn() ? " on" : "");
     ROOT.getElementById("mn").textContent = CFG.min ? "▢" : "–";
     ROOT.getElementById("mn").title = CFG.min ? "Open the panel" : "Shrink the panel";
