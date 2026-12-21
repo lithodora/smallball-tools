@@ -213,7 +213,7 @@ await close();
 // ── Backup: roles, presets, looks, the training log ──
 await p.evaluate(() => localStorage.setItem("sbx-tplog-v1", JSON.stringify({ 77: { sessions: [{ at: 5000, spent: { 11: 9 } }] } })));
 await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "kit" }))); await p.waitForTimeout(600);
-ok(await p.locator("#ss-clipboard").count() === 1 && /Assistant Trainer ClipBoard/.test(await p.locator("#ss-clipboard").innerText()), "⚙ settings has a 📋 ClipBoard section (look, Site colors accent, ST guide format)");
+ok(await p.locator("#ss-clipboard").count() === 1 && /Trainer’s Assistant ClipBoard/.test(await p.locator("#ss-clipboard").innerText()), "⚙ settings has a 📋 ClipBoard section (look, Site colors accent, ST guide format)");
 await p.evaluate(() => document.querySelector('#sbx-set [data-t="backup"]').click()); await p.waitForTimeout(400);
 await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(700);
 const code = await p.evaluate(() => document.querySelector("[data-out]").value);

@@ -366,7 +366,7 @@ MEN[2].swing_power = 20; await p3.click(S$('[data-cb="close"]'));
 { const p4 = await ctx.newPage(); p4.on("pageerror", (e) => errs.push(e.message));
   await p4.goto("https://play.smallball.com/training?team=77&dt=1&dom=1"); await hidePop(p4); await p4.waitForTimeout(4500);
   const sw = p4.locator("#dt-dlg #sbx-cbswap");
-  ok(await sw.count() === 1 && (await sw.textContent()).includes("Asst. Trainer ClipBoard"), "DT's own ClipBoard sheet gets a 📋 Asst. Trainer ClipBoard button beside its Done");
+  ok(await sw.count() === 1 && (await sw.textContent()).includes("Trainer’s Assistant ClipBoard"), "DT's own ClipBoard sheet gets a 📋 Trainer’s Assistant ClipBoard button beside its Done");
   await p4.evaluate(() => window.__sbDt.openClip()); await sw.click(); await p4.waitForTimeout(800);
   const top = await p4.evaluate(() => { const h = document.getElementById("sbx-cb"); const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { open: !!h, onTop: e === h, dlg: document.getElementById("dt-dlg").classList.contains("open") }; });
   ok(top.open && top.onTop && !top.dlg, "…it closes DT's sheet (Done) and the kit's ClipBoard opens on top of the Deluxe Trainer");
