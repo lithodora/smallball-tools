@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧍 **XL players in the trainers, bigger TP pies** (Club Kit 1.293.0, Slip's ask): Deluxe Trainer: a 🧍 M / L / XL button on the kit's DT bar (also in the men list and ⚙ → 🧝 Deluxe Trainer) draws the men bigger, and the TP pies under them are bigger and grow with them. Standard trainer: a 🧍 size button beside 🧰 Asst. Trainer (presses SmallBall's own S · M · L sizes and the kit's XL), and SmallBall's own TP ring now shows under every man, not just the one you picked (same 🥧 switch).
 - Nothing yet.
 
 ## December 20, 2026 (Club Kit 1.292.0: 😤 Grumpy Mode; Hill 4.24 Wild West hours)
