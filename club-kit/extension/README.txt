@@ -489,7 +489,7 @@ STADIUM SKINS (computer editions)
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),
-record, Brawl Bucks, 🔥 streak and items held, then who you can charge (with their club IDs and how much you need to
+record, Club Bucks, 🔥 streak and items held, then who you can charge (with their club IDs and how much you need to
 win by), a 🪜 Ladder Jump target, and a 🥊 Charge button that opens the Master Form. Team names on the card open their club pages, and the card links the 📝 Master Form and the 📊 Live Hold the Hill Leaderboard. In a charge, it shows who and the
 deadline instead (with a ▶ Start button when you're the challenger). The Ace sees their next defense. Cooldowns and
 items aren't counted here; the form's 🔎 Who can I charge? has the exact list. The tournament cards got a little

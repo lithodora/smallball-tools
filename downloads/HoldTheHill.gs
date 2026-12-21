@@ -1,5 +1,5 @@
 /**
- * ⛰️ HOLD THE HILL — SmallBall ladder (v4.27: 🎰 the Dinger bank (Slip, Dec 5, rebuilt Dec 21 from PR #427): SBSN Dinger Line winnings of Twitch viewers linked to an owner on the Dinger Desk go into that owner's Hill wallet, once each; owners not on the Hill have them held on the Unclaimed tab; an hourly post in the sportsbook channel lists who got what; On Air calls doPost with its own key (DINGER_KEY, Hill menu 🎰 Dinger bank link code); Config DINGER_BANK = FALSE turns it off; v4.26: 🎞 drama in the Hill Discord (Slip, Dec 21: "special announcements for classics and high drama in hill discord. Title shots get a special recap of what happened in game"): every Hill and Farm result gets a Drama score from the box score (same points as Real Stats, plus the Hill stage bonus); 10+ adds a 🔥 High drama line, 15+ marks the post 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links; title shots and the Ace's Revenge add a 📰 recap (how the runs came, top 2 bats, both pitchers); v4.25: 🤠 anyone can charge anyone in Wild West hours (Slip, Dec 20: "Anyone can charge anyone! Bring your best ball"): no reach limit until Season 1's buzzer, with a Hill feed post; v4.24: 🤠 Wild West hours (Slip, Dec 20: "No recoveries or anything for these final hours … Come and get it"): from now until Season 1's buzzer no recovery after a failed title charge and no rematch wait (script property WILD_UNTIL), with a Hill feed post; v4.23: 🎄 Holiday Ladder opening day (Slip, Dec 20: "until tomorrow 7am when the Holiday Ladder starts with one team per owner. Take highest star for each owner unless they say otherwise. Double brawl bucks and half priced items tomorrow. Items holdover until season 2. Each item is a limit of 5 … Now is the time to stock up for Hill season 2"): the next ladder can wait for a set time (NEXT_SEASON_START; the Holiday Ladder opens Mon Dec 21, 7:00 AM MT) and the closed season's board is saved as its recap (docs/hill/recap/season-1.json) just before; one club per owner keeps the Ace, else the owner's highest-star club (Config KEEP_CLUBS names a club an owner asked to keep instead); items bought on a special ladder and not used there carry into the next real season; at most ITEM_CAP (5) of each item, counting what you'll take into the next real season; Dec 21's twist is the Tree Lighting Sale (double pay + half-price shop); v4.22: 🔔 the Final Bell (Slip, Dec 20: "Push a final bell ring that opens the mound until the final whistle blows"): on Season 1's last night the Bell rings right away and stays open to everyone until the final buzzer; once a Bell charge is settled the mound opens again for the next challenger; the day's surprise Bells are done; charges made before the buzzer still count when played after it; v4.21: ♠️ every time the Ace keeps the hill is a reign defense (Slip, Dec 20: "count every time an ace keeps the hill a reign defense. When iso just lost the game but kept the hill he didn't get one"): a challenger who wins by less than the Brass Knuckles or the Bell needed, an Ace's Revenge that falls short, and a tied title game or revenge now each count as a defense with its usual points (they used to count none); one-time credit for the current reigns' missed defenses; v4.20: 👑 the quick-regain and reign-count points start with the Holiday Ladder (Slip, Dec 19: "let's save the new regain and total reign points for season 2 … take mine away that I just got and introduce it for holiday ladder and season 2"): none in Season 1 (Config CROWN_BONUS_FROM 1.5), and the ones already given in Season 1 are taken back once (reign points, career points, best reign); v4.19: 🎁 Holiday Ladder twists are a surprise and Slip approves each day's (Slip, Dec 19: "Let's day by day approve twists for holiday ladder so keep them a surprise until each day"): a twist runs only on a day listed in hold-the-hill/twists.json in the repo (ET day → twist name from HOLIDAY_TWISTS_), read every 5 minutes; no entry = no twist that day; the day's post goes out once it's approved; v4.18: ⏳ the big countdown to a season's final buzzer (Slip, Dec 19: "Have a big countdown to final bell ring for the hill season 1"): Hill feed posts 24, 12, 6, 3 and 1 hours and 30 and 10 minutes out (COUNTDOWN_HOURS) with the Ace, the top of the climb and what opens next, and a big ticking clock on the HtH Leaderboard for the last 48 hours; 🔔 4 surprise Bells on a season's last day (Slip: "4 no warning 45 minute bell rings on the last day"): FINAL_BELLS rings of FINAL_BELL_MINUTES at random Mountain times in FINAL_BELL_HOURS, no heads-up post, the Bell shield doesn't stop them, regular Bells sit out that day, one post at the start of the day says they're coming; the final buzzer post names the special ladder that opens next; 🌱 the Farm Hill keeps every club an owner has (Slip: "Farm can have multiples"); only Hold the Hill goes to one club per owner; v4.17: 🧱 the board outgrew one Sheet cell (50,000 characters), so every board save failed and the HtH Leaderboard page and alerts stopped updating from 6:50 AM MT Dec 19 while Discord kept posting; the board is now kept in pieces down the Board tab's column A, and the live page is saved even if the Sheet copy fails; v4.16: 🔁 the HtH Leaderboard page keeps saving: a GitHub key that was turned away is tried again once an hour instead of pausing the page until 🐙 Connect again, and GitHub's busy/rate-limit answers no longer pause it at all (Slip, Dec 19: "Hold the hill main page isn't updating" while Discord kept posting); v4.15: 👑 more ways to build reign points (Slip, Dec 19: "reign points for regaining the crown quickly and also for number of different reigns. More than just long reigns build up those points"): a club that takes the hill starts its new reign with ⚡ quick-regain points if it lost the hill this season not long ago (REGAIN_BONUS, 12 h +250, 24 h +150, 3 days +75, a week +40) and 🔁 reign-count points for every earlier reign this season (REIGN_BONUS, +100 for the 2nd reign, +200 for the 3rd and so on, no cap; Slip: "Dominating 1 reign shouldn't be the only way to 1000s"); title wins, the Bell, the Ace's Revenge and the Assassins playoff all count; the points count like defense points (Bench Clearer Cup, career, Revenge, Bounty Hunter); v4.14: 🎫 one-time take-back of the Brawl Bucks shared out when N*S bought an Extra Hill Club in the minute before they were switched off (his 2,000 BB was already refunded; Slip, Dec 15: "refund him and take away the distributed brawl bucks"); v4.13: ⛰️ Season 2 ends Sun Feb 7, 11:59 PM Mountain, the night before Super Bowl week (Slip, Dec 15: "Feb 7 before SUper Bowl week is good for now"); v4.12: 🎄 the Holiday Ladder is a special ladder between seasons (Slip, Dec 15): it doesn't count as a season (SEASON 1.5; Season 2 is still Season 2), runs from Season 1's close to midnight ET Dec 31 with a twist every day (config changes for the day, HOLIDAY_TWISTS), its own set of holiday items (the same powers in holiday wrapping) and one of each for every owner to start; Season 1 items wait and come back in Season 2 (items carry over between real seasons); Season 2 opens right after in the Holiday Ladder's order (THEN_SEASON_*), newcomers at the bottom; 🏛️ the Rafters rule is off (RETIRE_SEASONS 0: "a non-dominant ace could actually win"); 👥 one main-Hill club per owner at every season change, homegrown clubs too (the Ace, or else the higher club, stays); 🌱 any Farm club can be promoted, second clubs included (no FARM_PROMO_SECOND star limit); v4.11: 🎫 Extra Hill Clubs turned off (Slip, Dec 15: "Turn extra hill clubs off and unlock Jwizz"): Config SLOT_PRICES = off takes the 🎫 slot out of the shop, the Master Form, /shop and the leaderboard and stops new extra clubs registering; any unused slot already bought is refunded; 🔓 Jwizz's charge lock (189660) lifted; v4.10: 📣 one-time Hill feed announcement of Extra Hill Clubs (Slip, Dec 15: "Can we push an announcement in the hill feed?"); v4.09: 🎫 the main club pays too (Slip, Dec 15: "Main team is taxed 25% for having 1 extra team and 50% for having 2 extra teams"): while an owner has Extra Hill Clubs on Hold the Hill, Brawl Bucks their own Hold the Hill club earns are taxed SLOT_MAIN_TAX (25% with 1, 50% with 2), shared across the other owners like the 75%; 🌱 homegrown clubs still never taxed; v4.08: 🎫 Extra Hill Clubs last one season (Slip, Dec 15: "lets make them last only 1 season actually"): a slot is good for the season it's bought in; when the next season opens, extra clubs leave Hold the Hill (status Slot expired; one holding the mound stays until it loses it) and unused slots lapse; buy again to bring a club back at the bottom; v4.07: 🔒 a club ID in CHARGE_LOCKS locks only that club (Slip, Dec 15: "His farm club can be unlocked"); a Discord name or email still locks the whole owner; v4.06: 🔒 commish charge locks for misconduct (Slip, Dec 15: "Make it a feature that we can lock players for misconduct. All charges wont go through. He will drop slowly"): owners listed in Config CHARGE_LOCKS (Discord name, club ID or Google email, optional @YYYY-MM-DD end date) can't charge anyone on either ladder, declare the Ace's Revenge or join the gang; everyone else can still charge them, so they slide down; the first lock is Jwizz (Immortal Hostillians 189660); v4.05: 🎫 Extra Hill Clubs are heavy (Slip, Dec 15: "they can only charge 1 spot at a time and can only charge the ace from #1"): a club on with a bought slot charges only the club right above it (no Ladder Jump past that) and the Ace only from #1 (not through the open mound, the Bell or Golden Knuckles); Who can I charge?, the Charge buttons and club picking follow it; v4.04: 🎫 Extra Hill Club tax (Slip, Dec 15: "tax owners who join the Extra Hill Clubs, brawl buck earned with those teams gets taxed heavily and distributed to the ladder. 75%"): Brawl Bucks a club earns that came on with a bought slot (game pay, bounties, anything paid to that club) lose SLOT_TAX (75%), shared evenly across every other owner on Hold the Hill like the slot price; owners' first clubs and 🌱 homegrown clubs up from the Farm aren't taxed; v4.03: 🎫 Extra Hill Club (Slip, Dec 15: "Allow users to buy a second team on the main hold the hill for 2000 brawl bucks" … "3rd spot is 3000"): a new 🛒 shop item buys a slot for another club on Hold the Hill (2nd club 2000 BB, 3rd club 3000 BB, Config SLOT_PRICES; 3 at most; the Ace pays the same); register the club on the Master Form or /join and it starts at the bottom of the ladder; what it costs is spread evenly across every other owner on Hold the Hill (one share per owner, Slip: "spread evenly across the whole hill"), keyed email#clubId like a Farm promotion; your own clubs still can't charge each other; slots carry over from season to season; v4.02: 🎰 the morning Today's board post links the Bet Board; v4.01: ⚾ daily home run total (Slip, Dec 15: "total home runs in hill games today prop? How to make line somewhat accurate?"): an over/under on every home run hit in today's Hill and Farm games (results posted before midnight Mountain), counted from SmallBall box scores; the line = homers so far + games still expected (last 7 days' average, scaled by how much of the day is left) × homers per game (last 50 games), re-set every hour, always a half run, −110 both ways; OVER cashes the moment it's passed, UNDER pays at midnight; games whose box score can't be read are left out; off while the SmallBall login is down; v4.00: 🎰 the Bet Board (Slip, Dec 15: "a board like the new shop. One touch betting"): SmallBall.club's Bet Board places any sportsbook bet in one tap with the alerts sign-in, when it's your Hill Google email; same rules as the Master Form and /bet (biggest bet, daily free bet, self-bet juice, odds checked), and if the odds moved since the page loaded it answers with the new line instead of betting; v3.99: 🥊 Brass Knuckles soften a Knockout Punch (Slip, Dec 15): when the Ace wears Brass Knuckles and the challenger lands a 💥 Knockout Punch (4+ win), the old Ace falls halfway down the ladder (half the bottom spot, rounded down the ladder, never above the usual #3) instead of to the bottom; still no Ace's Revenge; v3.98: ⚡ the minute check steps aside for a waiting charge (Slip, Dec 14: every one-tap charge said the Hill was busy, "Seems like a quality of life improvement for hill players"): a charge, report or bet that is waiting for the Hill's lock leaves a note, and the every-minute check looks for it between its steps, hands the lock over, waits for that charge to finish, then carries on, so a charge goes in within seconds instead of waiting out the whole check (one-tap, Discord and the Master Form alike); v3.97: 📺 game IDs are watch links (Slip, Dec 14: "easy click to watch the game once it's going"): reported games, mismatched reports and wager games found link the game on SmallBall, and the HtH Leaderboard's charges carry their game ID (game) once it's in, so the leaderboard, Club Kit, alerts app and bot can link it; v3.96: ⏳ one-tap charges from the alerts app wait up to 2.5 minutes for the Hill's lock like a Master Form does (was 30 seconds, then "busy, send it again"); the app no longer waits on the reply; v3.95: 🏷️ club names really follow SmallBall: the name check runs every 30 minutes from the minute check, guarded, instead of at the end of the hourly run where an earlier step could skip it (Slip, Dec 14: Chattanooga Colonels / Teton Sliders still showed); v3.94: ⚡ faster charges: the every-minute check fetches SmallBall's games for all open charges at once before it takes the Hill's one-at-a-time lock (it used to fetch them one by one while holding it), so one-tap, Discord and Master Form charges wait far less; FLUSH_MS (script property) records how long the check held the lock; v3.93: 👥 the main Hill's charges on the HtH Leaderboard carry both club IDs too (3.87 only did the Farm), so an owner with two Hill clubs sees a fight only on the club that's in it (Slip, Dec 14: rgbartley's charge showed on both Terrapin Station and Chattanooga Colonels); v3.92: 🏷️ club names come from SmallBall itself (Slip, Dec 14): every hour the Hill takes each club's name from SmallBall's club list (the Season snapshot robot's stars.json, no login needed), then from the SmallBall login, so a renamed club shows its new name on both ladders, not the name typed on the sign-up form; v3.91: 🛒 the Hill Shop (Slip, Dec 15): buy items in one tap on SmallBall.club's shop page (alerts app and Club Kit open it) with the alerts sign-in, when it's your Hill Google email; same shop rules as the Master Form (Ace pays more, Golden Knuckles never sold, balance checked, posts in the shop channel); v3.90: 🥊 one-touch charges (Slip, Dec 15): a charge from Discord's Charge buttons replies with a ▶ Start the game link (SmallBall as your club with the opponent ready; you press Play), and the alerts app can charge in one tap for an address whose alerts sign-in is its Hill Google email; v3.89: 📧 emails switched to alerts@smallball.club once by the script itself (Slip, Dec 13); the 📧 menu item still turns it back to Google; v3.88: 📧 form-problem emails can come from alerts@smallball.club (Slip, Dec 13): with menu 📧 Email: send from alerts@smallball.club switched on (script property MAIL_VIA = bot) they go through the bot's /mail route (Cloudflare Email Service), and through Google as before if the bot can't send one; off by default; v3.87: 👥 the HtH Leaderboard's charges carry both club IDs (chId/dfId), so the Club Kit shows a fight only on the club that's in it, not on the owner's other Hill club; v3.86: 💸 the Tournament payday post no longer lists "Unclaimed, waiting for you" winnings for owners not on the Hill (still held for them on the Unclaimed tab); v3.85: 👥 owners with 2+ clubs on a ladder pick which club is charging (Master Form "Charging with", /charge club:, the 🥊 Charge buttons name your club); rest and rank are checked for that club; you can't charge your own other club (the Ace included); 🥇 Golden Knuckles go only on the club that came up from the Farm; /reach and the Discord ID update cover every club; v3.84: 🐕 the Farm Dog's stars are checked every minute, so a 7★ Farm Dog goes up right away; ⭐ the Farm Hill board shows every club's real SmallBall stars (snapshot first), not the last hourly check of 8 clubs or the sign-up stars; v3.83: ⭐ star levels fall back to SmallBall's own stars from the Season snapshot robot (docs/seasons/<n>/stars.json) when the Hill's login can't read a club, so Farm clubs past 7★ really get promoted (Crez's Kingdom Keys read 3★, was 7★); the Farm Dog's stars are checked every hour; 🥇 Golden Knuckles (Slip): every club promoted from the Farm Hill earns one, never sold, carried across seasons: charge the Ace from anywhere, any time (no open mound, recovery or rematch wait), and any win takes the hill (the Ace's Brass Knuckles don't count); a big 🌟 CALLED UP post in the Hill feed and a 3-day promotion banner on the leaderboard; v3.82: 📉 a lost ladder charge costs as many spots as you reached up (Slip: reach 3 up and lose, drop 3; one up, drop 1), Config LADDER_LOSS_DROP (reach or a number); the Farm still drops 1; v3.81: 📊 Hill games played on the HtH Leaderboard: today, the last 7 days and the season, Hill and Farm (board.json games); v3.80: 📡 games are found the moment they start: SmallBall now hides a game's runs until it has aired, and the Hill was waiting for them, so Game found came ~20 minutes late; the result posts as soon as SmallBall shows the score; head-to-head wagers find their game the same way; v3.79: ⚡ faster Discord posts: the post goes out first and the HtH Leaderboard rebuilds once afterwards (it used to rebuild and save to GitHub before every post); a busy Hill waits longer for a form and tells the player if it still can't take it; v3.78: 📱 the Master Form fits a phone: charge choices read #rank · owner · club ID, THE ACE / THE FARM DOG say just (title shot), shorter help text (old labels still accepted); v3.77: 🕐 times players read (rest, rematch, season opening, sportsbook header) say ET; the sheet's entries, the Bell and the daily reset stay on Mountain; v3.76: 🌟 Farm promotion: a Farm club past FARM_MAX_STARS (7★+) goes up to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 becomes the Farm Dog; an owner's second club can come up this way if it joined the Farm at FARM_PROMO_SECOND (4)★ or under; owners with 2+ Hill clubs pick the club when charging or reporting; v3.75: 🎄 the next season opens by itself right after one closes (NEXT_SEASON_NAME/END/FRESH): the Holiday Ladder follows Season 1, fresh climb in sign-up order, the Ace on the mound stays, Brawl Bucks kept, ends Dec 31 11:59 PM MT; SEASON_NAME labels a season in posts and on the leaderboard; v3.74: 🎄 Season 1 ends Sun Dec 20, 11:59 PM Mountain (SEASON_END); v3.73: 🪞 you can bet on yourself (your own charge, matchup line, tournament match or game, and futures), never against yourself; your odds carry extra juice (SELF_JUICE, 10%), and the post says you get better odds on other teams; v3.72: 🔥 the Ace's Revenge must be declared within 12 hours (Config set to 12; a pending window is capped at 12 hours after the reign ended); the leaderboard shows the declare-by countdown; v3.71: 🌙 the open-mound clock runs overnight too (MOUND_QUIET now blank; SmallBall doesn't sleep); v3.70: 🏷️ club names follow SmallBall hourly on both ladders (a renamed club shows its new name on the board and in posts); v3.69: 🏆 tournament bets settle every 5 minutes (was hourly); v3.68: 🏆 Slow Pitch bets game by game: each club's game has its own line, and the match line (total runs) re-prices after game 1 and stays open until game 2 is found; v3.67: 🏆 tournament betting: moneylines on SBTC bracket matches (odds from SmallBall stars, open until a game in the match is found, no betting on your own match), bet with /bet or the Master Form from the Hill wallet, settled hourly with a post; lines on the Sportsbook tab; v3.66: 🎟️ open bets: the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, odds, stake, what it pays) and the latest winners, and /me lists your own; v3.65: 🔔📣 when the Bell rings, the Hill Heckler calls out everyone on the climb who can answer it in #trash-talk; v3.64: 🎁 one-time commish gift: a free Margin Eraser for rgbartley; v3.63: 💰 Bounty Hunter on a revenge reign counts the reign it came back from (a take-back), one-time top-up for the bounty already paid; v3.62: 📝 board.json's prefill also names the Register fields and the shop / Discord ID / who-can-I-charge actions, for the Club Kit's My SBTC page; v3.61: 🗡️ once a gang starts forming, title shots wait up to AAR_HOLD_HOURS (12) for it to fill; v3.60: 📨 /gang do:Invite who:@someone, a gang member invites an owner (with a Join button; they still choose); v3.59: the leaderboard's 🗡️ Assassins banner and 🏛️ Rafters list come from the main Hill (they were stuck in the Farm's part); v3.58: 🗡️ starting the gang follows the open mound: when the title shot opens to #2, #2 can start the gang too (24/48-hour backstop stays); v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
+ * ⛰️ HOLD THE HILL — SmallBall ladder (v4.32: ₵ Brawl Bucks are now Club Bucks, ×10 (Slip, Dec 21: "Go for the new name and scale up"; Dingers keep their name): every amount shows as ₵2,500; a one-time step (CLUB10_V432, under the lock, before anything else) multiplies every wallet, the money settings on the Config tab, open bets and wagers, the gang's pot and held Unclaimed winnings by 10, renames the Master Form's wording, and posts in the Hill feed and #trash-talk; SBSN Dingers bank at ₵10 each; 💰 wallets really carry into the next season now (the Holiday Ladder opened with every wallet back at the starting stack): Season 1 balances are brought across once; v4.31: 🎄 holiday items say which regular item they are (Slip, Dec 21: "Need to add context for holiday items on what they are as normal items"): ❄️ Snow Plow (Margin Eraser) in the bot, the Master Form, the shop and posts; v4.30: 📣 #trash-talk announcements (Slip, Dec 21): High Drama (10+) and Classic results, a short recap of every title shot and revenge, 👑 new Ace crowned, the nightly 🌙 Heckler's wrap after midnight MT, all led by the named Drama scale (Snoozer, Ballgame, High Drama, Classic, Instant Legend) with red boxes; a one-time scale post to pin; v4.29: 📈 SmallBall season futures (Slip, Dec 21: picked "Season Futures"; "fantasy section should have the betting too"): Brawl Bucks lines on SmallBall's own Pro League season (who wins a league, who moves up or drops out, club win totals), made by the Season Futures robot (docs/fantasy/futures.json, scripts/season-futures.mjs) and bet like any other line (Bet Board, smallball.club/fantasy/futures/, Master Form, /bet); a SmallBall season's lines are only offered when it ends inside the Hill season, so every bet settles in the wallet it came from; settled hourly from the robot's results with a sportsbook post; Config SEASON_FUTURES = FALSE turns them off; v4.28: 📣 the Holiday Ladder's daily twist is also announced in #trash-talk (Slip, Dec 21: "we need to announce holiday twists each day in trash talk"), once a day, today's included; v4.27: 🎰 the Dinger bank (Slip, Dec 5, rebuilt Dec 21 from PR #427): SBSN Dinger Line winnings of Twitch viewers linked to an owner on the Dinger Desk go into that owner's Hill wallet, once each; owners not on the Hill have them held on the Unclaimed tab; an hourly post in the sportsbook channel lists who got what; On Air calls doPost with its own key (DINGER_KEY, Hill menu 🎰 Dinger bank link code); Config DINGER_BANK = FALSE turns it off; v4.26: 🎞 drama in the Hill Discord (Slip, Dec 21: "special announcements for classics and high drama in hill discord. Title shots get a special recap of what happened in game"): every Hill and Farm result gets a Drama score from the box score (same points as Real Stats, plus the Hill stage bonus); 10+ adds a 🔥 High drama line, 15+ marks the post 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links; title shots and the Ace's Revenge add a 📰 recap (how the runs came, top 2 bats, both pitchers); v4.25: 🤠 anyone can charge anyone in Wild West hours (Slip, Dec 20: "Anyone can charge anyone! Bring your best ball"): no reach limit until Season 1's buzzer, with a Hill feed post; v4.24: 🤠 Wild West hours (Slip, Dec 20: "No recoveries or anything for these final hours … Come and get it"): from now until Season 1's buzzer no recovery after a failed title charge and no rematch wait (script property WILD_UNTIL), with a Hill feed post; v4.23: 🎄 Holiday Ladder opening day (Slip, Dec 20: "until tomorrow 7am when the Holiday Ladder starts with one team per owner. Take highest star for each owner unless they say otherwise. Double brawl bucks and half priced items tomorrow. Items holdover until season 2. Each item is a limit of 5 … Now is the time to stock up for Hill season 2"): the next ladder can wait for a set time (NEXT_SEASON_START; the Holiday Ladder opens Mon Dec 21, 7:00 AM MT) and the closed season's board is saved as its recap (docs/hill/recap/season-1.json) just before; one club per owner keeps the Ace, else the owner's highest-star club (Config KEEP_CLUBS names a club an owner asked to keep instead); items bought on a special ladder and not used there carry into the next real season; at most ITEM_CAP (5) of each item, counting what you'll take into the next real season; Dec 21's twist is the Tree Lighting Sale (double pay + half-price shop); v4.22: 🔔 the Final Bell (Slip, Dec 20: "Push a final bell ring that opens the mound until the final whistle blows"): on Season 1's last night the Bell rings right away and stays open to everyone until the final buzzer; once a Bell charge is settled the mound opens again for the next challenger; the day's surprise Bells are done; charges made before the buzzer still count when played after it; v4.21: ♠️ every time the Ace keeps the hill is a reign defense (Slip, Dec 20: "count every time an ace keeps the hill a reign defense. When iso just lost the game but kept the hill he didn't get one"): a challenger who wins by less than the Brass Knuckles or the Bell needed, an Ace's Revenge that falls short, and a tied title game or revenge now each count as a defense with its usual points (they used to count none); one-time credit for the current reigns' missed defenses; v4.20: 👑 the quick-regain and reign-count points start with the Holiday Ladder (Slip, Dec 19: "let's save the new regain and total reign points for season 2 … take mine away that I just got and introduce it for holiday ladder and season 2"): none in Season 1 (Config CROWN_BONUS_FROM 1.5), and the ones already given in Season 1 are taken back once (reign points, career points, best reign); v4.19: 🎁 Holiday Ladder twists are a surprise and Slip approves each day's (Slip, Dec 19: "Let's day by day approve twists for holiday ladder so keep them a surprise until each day"): a twist runs only on a day listed in hold-the-hill/twists.json in the repo (ET day → twist name from HOLIDAY_TWISTS_), read every 5 minutes; no entry = no twist that day; the day's post goes out once it's approved; v4.18: ⏳ the big countdown to a season's final buzzer (Slip, Dec 19: "Have a big countdown to final bell ring for the hill season 1"): Hill feed posts 24, 12, 6, 3 and 1 hours and 30 and 10 minutes out (COUNTDOWN_HOURS) with the Ace, the top of the climb and what opens next, and a big ticking clock on the HtH Leaderboard for the last 48 hours; 🔔 4 surprise Bells on a season's last day (Slip: "4 no warning 45 minute bell rings on the last day"): FINAL_BELLS rings of FINAL_BELL_MINUTES at random Mountain times in FINAL_BELL_HOURS, no heads-up post, the Bell shield doesn't stop them, regular Bells sit out that day, one post at the start of the day says they're coming; the final buzzer post names the special ladder that opens next; 🌱 the Farm Hill keeps every club an owner has (Slip: "Farm can have multiples"); only Hold the Hill goes to one club per owner; v4.17: 🧱 the board outgrew one Sheet cell (50,000 characters), so every board save failed and the HtH Leaderboard page and alerts stopped updating from 6:50 AM MT Dec 19 while Discord kept posting; the board is now kept in pieces down the Board tab's column A, and the live page is saved even if the Sheet copy fails; v4.16: 🔁 the HtH Leaderboard page keeps saving: a GitHub key that was turned away is tried again once an hour instead of pausing the page until 🐙 Connect again, and GitHub's busy/rate-limit answers no longer pause it at all (Slip, Dec 19: "Hold the hill main page isn't updating" while Discord kept posting); v4.15: 👑 more ways to build reign points (Slip, Dec 19: "reign points for regaining the crown quickly and also for number of different reigns. More than just long reigns build up those points"): a club that takes the hill starts its new reign with ⚡ quick-regain points if it lost the hill this season not long ago (REGAIN_BONUS, 12 h +250, 24 h +150, 3 days +75, a week +40) and 🔁 reign-count points for every earlier reign this season (REIGN_BONUS, +100 for the 2nd reign, +200 for the 3rd and so on, no cap; Slip: "Dominating 1 reign shouldn't be the only way to 1000s"); title wins, the Bell, the Ace's Revenge and the Assassins playoff all count; the points count like defense points (Bench Clearer Cup, career, Revenge, Bounty Hunter); v4.14: 🎫 one-time take-back of the Brawl Bucks shared out when N*S bought an Extra Hill Club in the minute before they were switched off (his 2,000 BB was already refunded; Slip, Dec 15: "refund him and take away the distributed brawl bucks"); v4.13: ⛰️ Season 2 ends Sun Feb 7, 11:59 PM Mountain, the night before Super Bowl week (Slip, Dec 15: "Feb 7 before SUper Bowl week is good for now"); v4.12: 🎄 the Holiday Ladder is a special ladder between seasons (Slip, Dec 15): it doesn't count as a season (SEASON 1.5; Season 2 is still Season 2), runs from Season 1's close to midnight ET Dec 31 with a twist every day (config changes for the day, HOLIDAY_TWISTS), its own set of holiday items (the same powers in holiday wrapping) and one of each for every owner to start; Season 1 items wait and come back in Season 2 (items carry over between real seasons); Season 2 opens right after in the Holiday Ladder's order (THEN_SEASON_*), newcomers at the bottom; 🏛️ the Rafters rule is off (RETIRE_SEASONS 0: "a non-dominant ace could actually win"); 👥 one main-Hill club per owner at every season change, homegrown clubs too (the Ace, or else the higher club, stays); 🌱 any Farm club can be promoted, second clubs included (no FARM_PROMO_SECOND star limit); v4.11: 🎫 Extra Hill Clubs turned off (Slip, Dec 15: "Turn extra hill clubs off and unlock Jwizz"): Config SLOT_PRICES = off takes the 🎫 slot out of the shop, the Master Form, /shop and the leaderboard and stops new extra clubs registering; any unused slot already bought is refunded; 🔓 Jwizz's charge lock (189660) lifted; v4.10: 📣 one-time Hill feed announcement of Extra Hill Clubs (Slip, Dec 15: "Can we push an announcement in the hill feed?"); v4.09: 🎫 the main club pays too (Slip, Dec 15: "Main team is taxed 25% for having 1 extra team and 50% for having 2 extra teams"): while an owner has Extra Hill Clubs on Hold the Hill, Brawl Bucks their own Hold the Hill club earns are taxed SLOT_MAIN_TAX (25% with 1, 50% with 2), shared across the other owners like the 75%; 🌱 homegrown clubs still never taxed; v4.08: 🎫 Extra Hill Clubs last one season (Slip, Dec 15: "lets make them last only 1 season actually"): a slot is good for the season it's bought in; when the next season opens, extra clubs leave Hold the Hill (status Slot expired; one holding the mound stays until it loses it) and unused slots lapse; buy again to bring a club back at the bottom; v4.07: 🔒 a club ID in CHARGE_LOCKS locks only that club (Slip, Dec 15: "His farm club can be unlocked"); a Discord name or email still locks the whole owner; v4.06: 🔒 commish charge locks for misconduct (Slip, Dec 15: "Make it a feature that we can lock players for misconduct. All charges wont go through. He will drop slowly"): owners listed in Config CHARGE_LOCKS (Discord name, club ID or Google email, optional @YYYY-MM-DD end date) can't charge anyone on either ladder, declare the Ace's Revenge or join the gang; everyone else can still charge them, so they slide down; the first lock is Jwizz (Immortal Hostillians 189660); v4.05: 🎫 Extra Hill Clubs are heavy (Slip, Dec 15: "they can only charge 1 spot at a time and can only charge the ace from #1"): a club on with a bought slot charges only the club right above it (no Ladder Jump past that) and the Ace only from #1 (not through the open mound, the Bell or Golden Knuckles); Who can I charge?, the Charge buttons and club picking follow it; v4.04: 🎫 Extra Hill Club tax (Slip, Dec 15: "tax owners who join the Extra Hill Clubs, brawl buck earned with those teams gets taxed heavily and distributed to the ladder. 75%"): Brawl Bucks a club earns that came on with a bought slot (game pay, bounties, anything paid to that club) lose SLOT_TAX (75%), shared evenly across every other owner on Hold the Hill like the slot price; owners' first clubs and 🌱 homegrown clubs up from the Farm aren't taxed; v4.03: 🎫 Extra Hill Club (Slip, Dec 15: "Allow users to buy a second team on the main hold the hill for 2000 brawl bucks" … "3rd spot is 3000"): a new 🛒 shop item buys a slot for another club on Hold the Hill (2nd club 2000 BB, 3rd club 3000 BB, Config SLOT_PRICES; 3 at most; the Ace pays the same); register the club on the Master Form or /join and it starts at the bottom of the ladder; what it costs is spread evenly across every other owner on Hold the Hill (one share per owner, Slip: "spread evenly across the whole hill"), keyed email#clubId like a Farm promotion; your own clubs still can't charge each other; slots carry over from season to season; v4.02: 🎰 the morning Today's board post links the Bet Board; v4.01: ⚾ daily home run total (Slip, Dec 15: "total home runs in hill games today prop? How to make line somewhat accurate?"): an over/under on every home run hit in today's Hill and Farm games (results posted before midnight Mountain), counted from SmallBall box scores; the line = homers so far + games still expected (last 7 days' average, scaled by how much of the day is left) × homers per game (last 50 games), re-set every hour, always a half run, −110 both ways; OVER cashes the moment it's passed, UNDER pays at midnight; games whose box score can't be read are left out; off while the SmallBall login is down; v4.00: 🎰 the Bet Board (Slip, Dec 15: "a board like the new shop. One touch betting"): SmallBall.club's Bet Board places any sportsbook bet in one tap with the alerts sign-in, when it's your Hill Google email; same rules as the Master Form and /bet (biggest bet, daily free bet, self-bet juice, odds checked), and if the odds moved since the page loaded it answers with the new line instead of betting; v3.99: 🥊 Brass Knuckles soften a Knockout Punch (Slip, Dec 15): when the Ace wears Brass Knuckles and the challenger lands a 💥 Knockout Punch (4+ win), the old Ace falls halfway down the ladder (half the bottom spot, rounded down the ladder, never above the usual #3) instead of to the bottom; still no Ace's Revenge; v3.98: ⚡ the minute check steps aside for a waiting charge (Slip, Dec 14: every one-tap charge said the Hill was busy, "Seems like a quality of life improvement for hill players"): a charge, report or bet that is waiting for the Hill's lock leaves a note, and the every-minute check looks for it between its steps, hands the lock over, waits for that charge to finish, then carries on, so a charge goes in within seconds instead of waiting out the whole check (one-tap, Discord and the Master Form alike); v3.97: 📺 game IDs are watch links (Slip, Dec 14: "easy click to watch the game once it's going"): reported games, mismatched reports and wager games found link the game on SmallBall, and the HtH Leaderboard's charges carry their game ID (game) once it's in, so the leaderboard, Club Kit, alerts app and bot can link it; v3.96: ⏳ one-tap charges from the alerts app wait up to 2.5 minutes for the Hill's lock like a Master Form does (was 30 seconds, then "busy, send it again"); the app no longer waits on the reply; v3.95: 🏷️ club names really follow SmallBall: the name check runs every 30 minutes from the minute check, guarded, instead of at the end of the hourly run where an earlier step could skip it (Slip, Dec 14: Chattanooga Colonels / Teton Sliders still showed); v3.94: ⚡ faster charges: the every-minute check fetches SmallBall's games for all open charges at once before it takes the Hill's one-at-a-time lock (it used to fetch them one by one while holding it), so one-tap, Discord and Master Form charges wait far less; FLUSH_MS (script property) records how long the check held the lock; v3.93: 👥 the main Hill's charges on the HtH Leaderboard carry both club IDs too (3.87 only did the Farm), so an owner with two Hill clubs sees a fight only on the club that's in it (Slip, Dec 14: rgbartley's charge showed on both Terrapin Station and Chattanooga Colonels); v3.92: 🏷️ club names come from SmallBall itself (Slip, Dec 14): every hour the Hill takes each club's name from SmallBall's club list (the Season snapshot robot's stars.json, no login needed), then from the SmallBall login, so a renamed club shows its new name on both ladders, not the name typed on the sign-up form; v3.91: 🛒 the Hill Shop (Slip, Dec 15): buy items in one tap on SmallBall.club's shop page (alerts app and Club Kit open it) with the alerts sign-in, when it's your Hill Google email; same shop rules as the Master Form (Ace pays more, Golden Knuckles never sold, balance checked, posts in the shop channel); v3.90: 🥊 one-touch charges (Slip, Dec 15): a charge from Discord's Charge buttons replies with a ▶ Start the game link (SmallBall as your club with the opponent ready; you press Play), and the alerts app can charge in one tap for an address whose alerts sign-in is its Hill Google email; v3.89: 📧 emails switched to alerts@smallball.club once by the script itself (Slip, Dec 13); the 📧 menu item still turns it back to Google; v3.88: 📧 form-problem emails can come from alerts@smallball.club (Slip, Dec 13): with menu 📧 Email: send from alerts@smallball.club switched on (script property MAIL_VIA = bot) they go through the bot's /mail route (Cloudflare Email Service), and through Google as before if the bot can't send one; off by default; v3.87: 👥 the HtH Leaderboard's charges carry both club IDs (chId/dfId), so the Club Kit shows a fight only on the club that's in it, not on the owner's other Hill club; v3.86: 💸 the Tournament payday post no longer lists "Unclaimed, waiting for you" winnings for owners not on the Hill (still held for them on the Unclaimed tab); v3.85: 👥 owners with 2+ clubs on a ladder pick which club is charging (Master Form "Charging with", /charge club:, the 🥊 Charge buttons name your club); rest and rank are checked for that club; you can't charge your own other club (the Ace included); 🥇 Golden Knuckles go only on the club that came up from the Farm; /reach and the Discord ID update cover every club; v3.84: 🐕 the Farm Dog's stars are checked every minute, so a 7★ Farm Dog goes up right away; ⭐ the Farm Hill board shows every club's real SmallBall stars (snapshot first), not the last hourly check of 8 clubs or the sign-up stars; v3.83: ⭐ star levels fall back to SmallBall's own stars from the Season snapshot robot (docs/seasons/<n>/stars.json) when the Hill's login can't read a club, so Farm clubs past 7★ really get promoted (Crez's Kingdom Keys read 3★, was 7★); the Farm Dog's stars are checked every hour; 🥇 Golden Knuckles (Slip): every club promoted from the Farm Hill earns one, never sold, carried across seasons: charge the Ace from anywhere, any time (no open mound, recovery or rematch wait), and any win takes the hill (the Ace's Brass Knuckles don't count); a big 🌟 CALLED UP post in the Hill feed and a 3-day promotion banner on the leaderboard; v3.82: 📉 a lost ladder charge costs as many spots as you reached up (Slip: reach 3 up and lose, drop 3; one up, drop 1), Config LADDER_LOSS_DROP (reach or a number); the Farm still drops 1; v3.81: 📊 Hill games played on the HtH Leaderboard: today, the last 7 days and the season, Hill and Farm (board.json games); v3.80: 📡 games are found the moment they start: SmallBall now hides a game's runs until it has aired, and the Hill was waiting for them, so Game found came ~20 minutes late; the result posts as soon as SmallBall shows the score; head-to-head wagers find their game the same way; v3.79: ⚡ faster Discord posts: the post goes out first and the HtH Leaderboard rebuilds once afterwards (it used to rebuild and save to GitHub before every post); a busy Hill waits longer for a form and tells the player if it still can't take it; v3.78: 📱 the Master Form fits a phone: charge choices read #rank · owner · club ID, THE ACE / THE FARM DOG say just (title shot), shorter help text (old labels still accepted); v3.77: 🕐 times players read (rest, rematch, season opening, sportsbook header) say ET; the sheet's entries, the Bell and the daily reset stay on Mountain; v3.76: 🌟 Farm promotion: a Farm club past FARM_MAX_STARS (7★+) goes up to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 becomes the Farm Dog; an owner's second club can come up this way if it joined the Farm at FARM_PROMO_SECOND (4)★ or under; owners with 2+ Hill clubs pick the club when charging or reporting; v3.75: 🎄 the next season opens by itself right after one closes (NEXT_SEASON_NAME/END/FRESH): the Holiday Ladder follows Season 1, fresh climb in sign-up order, the Ace on the mound stays, Brawl Bucks kept, ends Dec 31 11:59 PM MT; SEASON_NAME labels a season in posts and on the leaderboard; v3.74: 🎄 Season 1 ends Sun Dec 20, 11:59 PM Mountain (SEASON_END); v3.73: 🪞 you can bet on yourself (your own charge, matchup line, tournament match or game, and futures), never against yourself; your odds carry extra juice (SELF_JUICE, 10%), and the post says you get better odds on other teams; v3.72: 🔥 the Ace's Revenge must be declared within 12 hours (Config set to 12; a pending window is capped at 12 hours after the reign ended); the leaderboard shows the declare-by countdown; v3.71: 🌙 the open-mound clock runs overnight too (MOUND_QUIET now blank; SmallBall doesn't sleep); v3.70: 🏷️ club names follow SmallBall hourly on both ladders (a renamed club shows its new name on the board and in posts); v3.69: 🏆 tournament bets settle every 5 minutes (was hourly); v3.68: 🏆 Slow Pitch bets game by game: each club's game has its own line, and the match line (total runs) re-prices after game 1 and stays open until game 2 is found; v3.67: 🏆 tournament betting: moneylines on SBTC bracket matches (odds from SmallBall stars, open until a game in the match is found, no betting on your own match), bet with /bet or the Master Form from the Hill wallet, settled hourly with a post; lines on the Sportsbook tab; v3.66: 🎟️ open bets: the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, odds, stake, what it pays) and the latest winners, and /me lists your own; v3.65: 🔔📣 when the Bell rings, the Hill Heckler calls out everyone on the climb who can answer it in #trash-talk; v3.64: 🎁 one-time commish gift: a free Margin Eraser for rgbartley; v3.63: 💰 Bounty Hunter on a revenge reign counts the reign it came back from (a take-back), one-time top-up for the bounty already paid; v3.62: 📝 board.json's prefill also names the Register fields and the shop / Discord ID / who-can-I-charge actions, for the Club Kit's My SBTC page; v3.61: 🗡️ once a gang starts forming, title shots wait up to AAR_HOLD_HOURS (12) for it to fill; v3.60: 📨 /gang do:Invite who:@someone, a gang member invites an owner (with a Join button; they still choose); v3.59: the leaderboard's 🗡️ Assassins banner and 🏛️ Rafters list come from the main Hill (they were stuck in the Farm's part); v3.58: 🗡️ starting the gang follows the open mound: when the title shot opens to #2, #2 can start the gang too (24/48-hour backstop stays); v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
  * Google Sheets + Google Form + Discord webhook engine
  * Version 1.1
  *
@@ -89,7 +89,7 @@ const DEFAULTS = {
   THEN_SEASON_END: ['', 'That season: when it ends, Mountain time (blank = not set yet)'],
   THEN_SEASON_FRESH: ['', 'That season: yes = fresh climb, no = the ladder carries over'],
   HOLIDAY_TWISTS: ['yes', '🎄 Holiday Ladder twists (yes/no): a different rule each day (ET), see the leaderboard'],
-  NEXT_SEASON_FRESH: ['yes', 'Next season: yes = fresh climb (everyone back in sign-up order, 0-0; the Ace who inherits the mound stays), Brawl Bucks wallets kept. no = ladder carries over'],
+  NEXT_SEASON_FRESH: ['yes', 'Next season: yes = fresh climb (everyone back in sign-up order, 0-0; the Ace who inherits the mound stays), Club Bucks wallets kept. no = ladder carries over'],
   SEASON_END: ['2026-12-20 23:59', 'When the season ends, Mountain time (YYYY-MM-DD HH:MM). New charges lock then; charges already made can still be played and reported.'],
   FORM_LINK: ['https://tinyurl.com/holdthehillsb', 'Link to the Master Form, shown as a button on the HtH Leaderboard'],
   GITHUB_REPO: ['slipnsliders/smallball-tools', 'Optional: the GitHub repo that hosts the HtH Leaderboard (owner/repo). Connect it from the Hill menu'],
@@ -109,40 +109,41 @@ const DEFAULTS = {
   UPSET_POINTS: ['5,25,75', 'Upset bonus Brawl points when a lower-star club wins, by star gap: 1★, 2★, 3★ or more'],
   BUSH_MAX_STARS: [7, 'Best of the Bush award: clubs with this many stars or fewer'],
   BOOK_ON: ['TRUE', 'Sportsbook on (TRUE/FALSE). Play money only'],
-  BOOK_BANKROLL: [1000, 'Brawl Bucks every player starts the season with'],
+  BOOK_BANKROLL: [10000, 'Club Bucks every player starts the season with'],
   BOOK_WINDOW_MIN: [0, 'Minutes after a charge that betting on it stays open (0 = bets lock at the charge; matchup lines carry the action)'],
   SELF_JUICE: [0.1, 'Betting on yourself (your own game, match or futures; never against yourself): your winnings are cut by this much (0.1 = 10%)'],
   BOOK_HOLD_HOURS: [48, 'Matchup bets: refunded if that charge is not played within this many hours'],
   BOOK_VIG: [0.045, 'House edge built into the odds (0.045 = 4.5%)'],
+  SEASON_FUTURES: ['TRUE', '📈 SmallBall season futures (league winners, up/down, win totals) from the Season Futures robot (TRUE/FALSE)'],
   BOOK_POST_BETS: ['TRUE', 'Post each bet in Discord (TRUE/FALSE)'],
   WAGER_ON: ['TRUE', 'Head-to-head wagers on (TRUE/FALSE). Needs the sportsbook on'],
-  BET_MAX_PCT: [4.2, 'Most you can put on one sportsbook bet, as a % of your Brawl Bucks right now'],
-  BET_MAX_FLAT: [250, 'And never more than this many Brawl Bucks on one bet or wager (a commish-OK big wager can go past it)'],
+  BET_MAX_PCT: [4.2, 'Most you can put on one sportsbook bet, as a % of your Club Bucks right now'],
+  BET_MAX_FLAT: [2500, 'And never more than this many Club Bucks on one bet or wager (a commish-OK big wager can go past it)'],
   SHOP_WEBHOOK_URL: ['', 'Discord webhook for the 🛒 shop channel (purchases, items used, refunds). Blank = they post in the sportsbook channel'],
-  TOURNEY_PAY: ['TRUE', '💰 Finished SBTC tournaments pay Brawl Bucks into Hill wallets (TRUE/FALSE)'],
+  TOURNEY_PAY: ['TRUE', '💰 Finished SBTC tournaments pay Club Bucks into Hill wallets (TRUE/FALSE)'],
   DINGER_BANK: ['TRUE', '🎰 SBSN Dinger Line winnings (Twitch viewers linked to an owner on the Dinger Desk) go into Hill wallets (TRUE/FALSE)'],
-  TOURNEY_BB_PLAY: [25, '💰 BB for every club that plays a tournament'],
-  TOURNEY_BB_WIN: [15, '💰 BB for every match win (in a Scramble, each club on the winning team)'],
-  TOURNEY_BB_PLACES: ['300,150,75,75', '💰 BB for 1st, 2nd, 3rd, 4th... (comma separated; Scramble teams: each club on the team)'],
-  TOURNEY_BB_STROKE: ['150,100,100', '💰 Scramble stroke play: low team net (each club), low player net, low player gross'],
+  TOURNEY_BB_PLAY: [250, '💰 Club Bucks for every club that plays a tournament'],
+  TOURNEY_BB_WIN: [150, '💰 Club Bucks for every match win (in a Scramble, each club on the winning team)'],
+  TOURNEY_BB_PLACES: ['3000,1500,750,750', '💰 Club Bucks for 1st, 2nd, 3rd, 4th... (comma separated; Scramble teams: each club on the team)'],
+  TOURNEY_BB_STROKE: ['1500,1000,1000', '💰 Scramble stroke play: low team net (each club), low player net, low player gross'],
   FARM_WEBHOOK_URL: ['', 'The 🌱 Farm Hill feed (Farm charges, results, new Farm Dogs): a Discord webhook, or just the channel ID or link (the bot posts there). Blank = Farm posts go in the main Hill feed'],
   VOTE_DAYS: [7, 'The 🏟️ Bleacher Vote opens this many days before the season ends'],
-  PAID_GAMES_PER_DAY: [0, 'How many Hill games a day pay Brawl Bucks per player. 0 = no limit: every game pays'],
-  WAGER_MAX_PCT: [4.2, 'Most either side can put on one head-to-head wager, as a % of their Brawl Bucks right now'],
+  PAID_GAMES_PER_DAY: [0, 'How many Hill games a day pay Club Bucks per player. 0 = no limit: every game pays'],
+  WAGER_MAX_PCT: [4.2, 'Most either side can put on one head-to-head wager, as a % of their Club Bucks right now'],
   WAGER_BIG_PCT: [10, 'With the commish\'s OK (menu: 🤝 Allow a big wager), a head-to-head wager can go up to this %'],
   WAGER_OFFER_HOURS: [24, 'Hours a wager offer stays open for the other player to accept'],
   WAGER_PLAY_HOURS: [48, 'Hours after a wager is accepted to play the game that settles it (else everyone is refunded)'],
-  ITEMS_ON: ['FALSE', 'Brawl Bucks items shop on (TRUE/FALSE). Needs the sportsbook on. The 🛒 menu item turns it on'],
-  ITEM_PRICES: ['knuckles:250,eraser:200,jump:150,jumpplus:300,rain:100', 'Item prices in Brawl Bucks: Brass Knuckles, Margin Eraser, Ladder Jump, Ladder Jump+, Rain Delay'],
+  ITEMS_ON: ['FALSE', 'Club Bucks items shop on (TRUE/FALSE). Needs the sportsbook on. The 🛒 menu item turns it on'],
+  ITEM_PRICES: ['knuckles:2500,eraser:2000,jump:1500,jumpplus:3000,rain:1000', 'Item prices in Club Bucks: Brass Knuckles, Margin Eraser, Ladder Jump, Ladder Jump+, Rain Delay'],
   ITEM_ACE_X: [2, 'The Ace pays this many times the price for an item'],
   CHARGE_LOCKS: ['', '🔒 Commish charge locks for misconduct: owners who can\'t charge anyone (both ladders, the Ace\'s Revenge and the gang too). Others can still charge them. Comma separated Discord names, club IDs or Google emails; add @YYYY-MM-DD to lift it after that day (Mountain), e.g. Jwizz@2026-12-31. Delete an entry to lift it now'],
   SLOT_MAIN_TAX: ['25,50', '🎫 % taken from what an owner\'s main Hold the Hill club earns while they have 1, 2… Extra Hill Clubs on the Hill (comma separated), shared across every other owner. Homegrown clubs are never taxed'],
-  SLOT_TAX: [75, '🎫 % of the Brawl Bucks an Extra Hill Club earns (game pay, bounties…) that is taken and shared evenly across every other owner on Hold the Hill. 0 = no tax. First clubs and homegrown clubs are never taxed'],
-  SLOT_PRICES: ['2000,3000', '🎫 Extra Hill Club: Brawl Bucks for an owner\'s 2nd club on Hold the Hill, then the 3rd (comma separated; one price per extra club, so 2 prices = 3 clubs at most). The Ace pays the same'],
+  SLOT_TAX: [75, '🎫 % of the Club Bucks an Extra Hill Club earns (game pay, bounties…) that is taken and shared evenly across every other owner on Hold the Hill. 0 = no tax. First clubs and homegrown clubs are never taxed'],
+  SLOT_PRICES: ['20000,30000', '🎫 Extra Hill Club: Club Bucks for an owner\'s 2nd club on Hold the Hill, then the 3rd (comma separated; one price per extra club, so 2 prices = 3 clubs at most). The Ace pays the same'],
   ITEM_COOLDOWN_HOURS: [0, 'Hours between items for each player (0 = no limit: an item on every charge if you like)'],
-  PLAY_BUCKS: ['played:10,win:25,charge:10', 'Brawl Bucks for a Hill game: both clubs get played, the winner also gets win, the challenger also gets charge'],
-  STREAK_BUCKS: ['day:15,step:5,max:40', 'Daily 🔥 Hill streak pay: day = any day you play a Hill game; +step more for each day in a row (day 2 +5, day 3 +10 …), up to max extra a day'],
-  STREAK_MILESTONES: ['3:25,7:75,14:150,21:250,28:400', 'One-time streak bonuses: days:BB'],
+  PLAY_BUCKS: ['played:100,win:250,charge:100', 'Club Bucks for a Hill game: both clubs get played, the winner also gets win, the challenger also gets charge'],
+  STREAK_BUCKS: ['day:150,step:50,max:400', 'Daily 🔥 Hill streak pay: day = any day you play a Hill game; +step more for each day in a row (day 2 +5, day 3 +10 …), up to max extra a day'],
+  STREAK_MILESTONES: ['3:250,7:750,14:1500,21:2500,28:4000', 'One-time streak bonuses: days:BB'],
   STATE_LAST_STREAK_DAY: ['', 'Managed by script'],
   WAGER_KINDS: ['big', 'Game types that can settle a wager, comma separated: big, pro, exhibition'],
   BOTTOM_CLUBS: ['8897', 'Club IDs that start at the bottom of their ladder after a 🏁 Fresh start (the commish\'s own clubs), comma separated'],
@@ -184,11 +185,11 @@ const DEFAULTS = {
   AAR_STEP: [5, '🗡️ Every this many more defenses, the gang grows by one club'],
   AAR_HOURS: [24, '🗡️ Hours to play each Gauntlet game and each playoff round'],
   AAR_HOLD_HOURS: [12, '🗡️ Once a gang starts forming, title shots wait this many hours for it to fill (0 = no hold)'],
-  AAR_POT_MIN: [250, '🗡️ Brawl Bucks the gang must put in the pot before it can go (any split). At the minimum the Ace\'s runs count 80%'],
-  AAR_POT_STEP: [100, '🗡️ Every this many BB more in the pot knocks another 10% off the Ace\'s runs (down to 50%)'],
+  AAR_POT_MIN: [2500, '🗡️ Club Bucks the gang must put in the pot before it can go (any split). At the minimum the Ace\'s runs count 80%'],
+  AAR_POT_STEP: [1000, '🗡️ Every this many Club Bucks more in the pot knocks another 10% off the Ace\'s runs (down to 50%)'],
   AAR_FORFEIT_RUNS: [5, '🗡️ A Gauntlet game nobody plays: 0 runs for the gang member, this many for the Ace'],
-  AAR_BOUNTY_PER: [25, '🗡️ Brawl Bucks on the Ace per defense from AAR_START on (Iron Ace keeps it; toppled = split by the gang)'],
-  BELL_BOUNTY: [50, '🔔 The Bell: Brawl Bucks to the Ace for beating a Bell charge'],
+  AAR_BOUNTY_PER: [250, '🗡️ Club Bucks on the Ace per defense from AAR_START on (Iron Ace keeps it; toppled = split by the gang)'],
+  BELL_BOUNTY: [500, '🔔 The Bell: Club Bucks to the Ace for beating a Bell charge'],
   FINAL_BELLS: [4, '🔔 Last day of a season: surprise Bells that ring with no warning (0 = off). Regular Bells sit out that day'],
   FINAL_BELL_MINUTES: [45, '🔔 Last day of a season: how long each surprise Bell rings'],
   FINAL_BELL_HOURS: ['08:00-22:45', '🔔 Last day of a season: Mountain times a surprise Bell can start'],
@@ -230,9 +231,9 @@ const ACTIONS = {
   BET: '🎰 Place a bet (Sportsbook, play money)',
   DISCORD_ID: '🔔 Update my Discord ID (get tagged for alerts)',
   REACH: '🔎 Who can I charge? (your list posts in #hill-help)',
-  WAGER: '🤝 Wager an opponent (head-to-head Brawl Bucks)',
+  WAGER: '🤝 Wager an opponent (head-to-head Club Bucks)',
   WAGER_REPLY: '🤝 Answer a wager (accept, decline or cancel)',
-  SHOP: '🛒 Brawl Bucks shop (buy an item)',
+  SHOP: '🛒 Club Bucks shop (buy an item)',
   VOTE: '🏟️ The Bleacher Vote (season award)',
 };
 
@@ -250,11 +251,11 @@ const Q = {
   OPP_RUNS: "Opponent's runs",
   CONFIRM_REVENGE: 'Confirm revenge',
   BET: 'Your bet',
-  STAKE: 'Stake (Brawl Bucks)',
+  STAKE: 'Stake (Club Bucks)',
   STARS: 'Club stars (0-10, shown on your SmallBall club page)',
   MY_ID: 'Your numeric Discord user ID',
   W_OPP: 'Opponent club ID (who you are wagering)',
-  W_STAKE: 'Your stake (Brawl Bucks)',
+  W_STAKE: 'Your stake (Club Bucks)',
   W_TERMS: 'Terms',
   W_ODDS: 'Odds (only for an odds bet, like 2-1)',
   W_RUNS: 'Runs (only for a run-line bet)',
@@ -274,7 +275,7 @@ function myClubItem_(form) { return form.getItems().find(function (i) { return M
 const ACE_CHOICE = '♠ THE ACE (title shot)';   // short, so it fits a phone's drop-down
 const ACE_OLD = '♠ THE ACE (charge the mound: title shot, #1 contender, or lower when the mound is open)';   // older forms and Club Kit links
 const OPEN = ['Pending', 'Accepted', 'Started', 'Review'];
-const BOOK_HELP = 'Play money only: everyone starts the season with the same stack of Brawl Bucks (see the Leaderboard). 🔮 Matchup bets: bet on a charge before it happens. Betting on that matchup closes the moment the charge is made, and the bet is refunded if it isn\'t played within 48 hours. ♠️ Futures: pick who finishes the season as the Ace. Max bet: a share of your Brawl Bucks right now (the Leaderboard shows yours). No betting on yourself or your own games: that\'s what 🤝 head-to-head wagers are for. Bets settle once the game has aired.';
+const BOOK_HELP = 'Play money only: everyone starts the season with the same stack of Club Bucks (see the Leaderboard). 🔮 Matchup bets: bet on a charge before it happens. Betting on that matchup closes the moment the charge is made, and the bet is refunded if it isn\'t played within 48 hours. ♠️ Futures: pick who finishes the season as the Ace. Max bet: a share of your Club Bucks right now (the Leaderboard shows yours). No betting on yourself or your own games: that\'s what 🤝 head-to-head wagers are for. Bets settle once the game has aired.';
 const FORM_CONFIRM = 'Got it! Check Discord in about a minute: ✅ it posts in #hill-feed (bets in #sportsbook) if it went through, or ❌ a red REJECTED post (and an email) tells you exactly what to fix. Nothing either way after 5 minutes? Ask in #hill-help.';
 const NO_LINES = 'No open lines right now. Lines open when someone charges the hill.';
 const KINDS = { 'BigLeague': 'big', 'Pro League': 'pro', 'Exhibition': 'exhibition' };
@@ -466,9 +467,9 @@ const AWARDS = [
   { key: 'brawler', icon: '🥊', name: 'Brawler', what: 'Most charges thrown, win or lose' },
   { key: 'giant', icon: '🗡️', name: 'Giant Killer', what: 'Biggest star-gap upset of the season' },
   { key: 'bush', icon: '🌱', name: 'Best of the Bush', what: 'Most Brawl points among lower-star clubs' },
-  { key: 'sharp', icon: '💰', name: 'The Sharp', what: 'Most Brawl Bucks won betting the sportsbook' },
+  { key: 'sharp', icon: '💰', name: 'The Sharp', what: 'Most Club Bucks won betting the sportsbook' },
   { key: 'grinder', icon: '🔥', name: 'The Grinder', what: 'Longest 🔥 Hill streak (days in a row with a Hill game)' },
-  { key: 'hustler', icon: '🤝', name: 'The Hustler', what: 'Most Brawl Bucks won head-to-head (wagers)' },
+  { key: 'hustler', icon: '🤝', name: 'The Hustler', what: 'Most Club Bucks won head-to-head (wagers)' },
   { key: 'bleacher', icon: '🏟️', name: 'The Bleacher Vote', what: 'Voted by the players: who made the season the most fun' },
 ];
 
@@ -861,11 +862,11 @@ function awards_() {
     // The Sharp: sportsbook winnings only (activity pay, items and wagers don't count)
     const prof = {}; readTable_(SHEETS.BETS).rows.forEach(function (x) { if (String(x.Season) === season && (x.Status === 'Won' || x.Status === 'Lost')) { const e = lc_(x.Email); prof[e] = (prof[e] || 0) + num_(x.Profit); } });
     const sp = Object.keys(prof).filter(function (e) { return byEmail[e] && prof[e] > 0; }).map(function (e) { return { email: e, v: prof[e] }; }).sort(function (a, b) { return b.v - a.v; });
-    out.sharp = sp.length ? Object.assign(nm(sp[0].email), { value: '+' + sp[0].v + ' BB betting' }) : null;
+    out.sharp = sp.length ? Object.assign(nm(sp[0].email), { value: '+' + cb_(sp[0].v) + ' betting' }) : null;
     out.bookTable = sh.slice(0, 5).map(function (x) { return Object.assign(nm(x.email), { bank: x.v }); });
     const hu = Object.keys(bk.hustle || {}).filter(function (e) { return byEmail[e] && bk.hustle[e] > 0; }).map(function (e) { return { email: e, v: bk.hustle[e] }; })
       .sort(function (a, b) { return b.v - a.v; });
-    out.hustler = hu.length ? Object.assign(nm(hu[0].email), { value: '+' + hu[0].v + ' BB head-to-head' }) : null;
+    out.hustler = hu.length ? Object.assign(nm(hu[0].email), { value: '+' + cb_(hu[0].v) + ' head-to-head' }) : null;
   } catch (e) { out.sharp = null; out.bookTable = []; out.hustler = null; }
   try {
     const sk = streakTable_(C).t.rows.filter(function (r) { return String(r.Season) === season && byEmail[lc_(r.Email)] && num_(r.Best) > 1; })
@@ -940,12 +941,12 @@ const scaleKV_ = (txt, x) => String(txt).split(/\s*,\s*/).map(function (kv) { co
 // 🎁 v4.19 (Slip, Dec 19: "day by day approve twists ... keep them a surprise until each day"): the twists to pick from, by name.
 // Which one runs on a day is up to hold-the-hill/twists.json ({"12-21": "tree", …}, ET days), one approved day at a time.
 const HOLIDAY_TWISTS_ = {
-  opener: ['🎄', 'Tree Lighting Sale', 'Every Hill game pays double Brawl Bucks and the shop is half price. Stock up: items you buy and don\'t use carry into Season 2.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); c.ITEM_PRICES = halfPrices_(c); }],
-  tree: ['🎄', 'Tree Lighting', 'Every Hill game pays double Brawl Bucks.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); }],
+  opener: ['🎄', 'Tree Lighting Sale', 'Every Hill game pays double Club Bucks and the shop is half price. Stock up: items you buy and don\'t use carry into Season 2.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); c.ITEM_PRICES = halfPrices_(c); }],
+  tree: ['🎄', 'Tree Lighting', 'Every Hill game pays double Club Bucks.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); }],
   reindeer: ['🦌', 'Reindeer Games', 'Reach one extra spot up the ladder.', function (c) { c.CHALLENGE_REACH = Number(c.CHALLENGE_REACH) + 1; }],
   bells: ['🔔', 'Silver Bells', 'The mound opens fast: #2 can charge the Ace after 1 hour with no title charge, then one more spot every hour.', function (c) { c.MOUND_FIRST_HOURS = '1:00'; c.MOUND_STEP_HOURS = '1:00'; }],
   eve: ['🎅', 'Christmas Eve', 'Santa goes easy: lose a ladder charge and you drop just 1 spot.', function (c) { c.LADDER_LOSS_DROP = '1'; }],
-  xmas: ['🎁', 'Christmas Day', 'Double Brawl Bucks for every Hill game, and the shop is half price.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); c.ITEM_PRICES = halfPrices_(c); }],
+  xmas: ['🎁', 'Christmas Day', 'Double Club Bucks for every Hill game, and the shop is half price.', function (c) { c.PLAY_BUCKS = scaleKV_(c.PLAY_BUCKS, 2); c.ITEM_PRICES = halfPrices_(c); }],
   boxing: ['🥊', 'Boxing Day', 'No rematch wait: run it back with anyone right away.', function (c) { c.COOLDOWN_HOURS = 0; }],
   cookie: ['🍪', 'Cookie Day', 'Double 🔥 Hill streak pay for playing today.', function (c) { c.STREAK_BUCKS = scaleKV_(c.STREAK_BUCKS, 2); }],
   sledding: ['🛷', 'Sledding Hill', 'Reach two extra spots up (lose and you still slide the spots you reached).', function (c) { c.CHALLENGE_REACH = Number(c.CHALLENGE_REACH) + 2; }],
@@ -975,16 +976,23 @@ let ITEMS_ORIG_ = null;
 function holidayCfg_(c) {
   if (!ITEMS_ORIG_) { ITEMS_ORIG_ = {}; Object.keys(HOLIDAY_SKIN_).forEach(function (k) { ITEMS_ORIG_[k] = [ITEMS[k].icon, ITEMS[k].name]; }); }
   const on = isHoliday_(c);   // put the wrapping on or take it off (a season can change in the middle of a run)
-  Object.keys(HOLIDAY_SKIN_).forEach(function (k) { const v = on ? HOLIDAY_SKIN_[k] : ITEMS_ORIG_[k]; ITEMS[k].icon = v[0]; ITEMS[k].name = v[1]; });
+  Object.keys(HOLIDAY_SKIN_).forEach(function (k) { const v = on ? HOLIDAY_SKIN_[k] : ITEMS_ORIG_[k]; ITEMS[k].icon = v[0]; ITEMS[k].name = on ? v[1] + ' (' + ITEMS_ORIG_[k][1] + ')' : v[1]; });   // 🎄 v4.31 (Slip, Dec 21: "add context for holiday items on what they are as normal items"): Snow Plow (Margin Eraser)
   if (!on) return;
   const t = holidayTwist_(c); if (t) t.fn(c);
 }
 // Hourly: the day's twist gets a post in the Hill feed, once per ET day.
 function holidayTick_(C) {
   const t = holidayTwist_(C); if (!t) return;
-  const P = PropertiesService.getScriptProperties(); if (P.getProperty('HOLI_TWIST_DAY') === t.day) return;
-  P.setProperty('HOLI_TWIST_DAY', t.day);
-  post_('# ' + t.icon + ' HOLIDAY LADDER · TODAY\'S TWIST: ' + t.name.toUpperCase() + '\n' + t.what + '\n⏳ Until midnight ET. Charge the hill. 🥊' + linksLine_(C));
+  const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('HOLI_TWIST_DAY') !== t.day) {
+    P.setProperty('HOLI_TWIST_DAY', t.day);
+    post_('# ' + t.icon + ' HOLIDAY LADDER · TODAY\'S TWIST: ' + t.name.toUpperCase() + '\n' + t.what + '\n⏳ Until midnight ET. Charge the hill. 🥊' + linksLine_(C));
+  }
+  // 📣 v4.28 (Slip, Dec 21: "we need to announce holiday twists each day in trash talk"): the day's twist also goes to #trash-talk (TALK_WEBHOOK_URL)
+  if (norm_(C.TALK_WEBHOOK_URL) && P.getProperty('HOLI_TALK_DAY') !== t.day) {
+    P.setProperty('HOLI_TALK_DAY', t.day);
+    post_('🎁 **TODAY\'S HOLIDAY TWIST: ' + t.icon + ' ' + t.name.toUpperCase() + '**\n' + t.what + '\n⏳ Until midnight ET. Talk is cheap: go charge the hill. 🥊' + linksLine_(C), 'talk');
+  }
 }
 // 👥 v4.12 (Slip, Dec 15: "Even homegrown team owners are trimmed down to 1 team per main ladder ... back to 1 at season change over"):
 // at every season change each owner keeps one club on Hold the Hill: the Ace if it's theirs, else their highest club. The rest
@@ -1048,7 +1056,9 @@ function autoNextSeason_() {
       ['STATE_REVENGE_EX_ACE', 'STATE_REVENGE_MARGIN', 'STATE_REVENGE_DEADLINE', 'STATE_MOUND_OPEN_TO'].forEach(function (k) { setCfg_(k, ''); });
     });
   });
+  const fromSeason = String(C.SEASON);
   setCfg_('SEASON', n); setCfg_('SEASON_NAME', name);
+  try { carryWallets_(fromSeason, String(n)); } catch (e) { log_('system', 'ERROR (wallet carry)', String(e && e.stack || e)); }   // 💰 v4.32
   ['STATE_SEASON_BUZZER', 'STATE_SEASON_CLOSED'].forEach(function (k) { setCfg_(k, ''); });
   setCfg_('STATE_SEASON_OPENED', now_().toISOString());
   setCfg_('SEASON_START', startTxt); setCfg_('SEASON_END', end); setCfg_('NEXT_SEASON_START', '');
@@ -1060,7 +1070,7 @@ function autoNextSeason_() {
   log_('system', 'Next season', name + ' (Season ' + n + ') opened · ends ' + end + (fresh ? ' · fresh climb' : ''));
   const C2 = cfg_(), ace = ace_(players_()), endAt = seasonEnd_(C2);
   post_('# ' + name + ' is OPEN! ⛰️\n' + (fresh ? 'Fresh climb: **everyone is back in sign-up order at 0-0**. ' : 'The ladder carries over. ') + (ace ? '♠️ ' + who_(ace) + ' starts on the mound. ' : '') +
-    (special ? '💰 Your Brawl Bucks and streaks carry over. 🎁 Holiday items for everyone: ' + kit + '. Your other items are saved for the next season.\n🎁 A surprise twist most days, unwrapped that day.\n' : fromSpecial ? '🪜 The ' + norm_(C.SEASON_NAME) + '\'s final order starts the season; newcomers join at the bottom. 💰 Your Brawl Bucks and streaks carry over, and your regular items are back.\n' : '💰 Your Brawl Bucks, items and streaks carry over.\n') + (endAt ? '⏳ Ends ' + ts_(endAt) + ' (' + rel_(endAt) + ').' : end ? '⏳ Ends ' + end + ' MT.' : '⏳ End date coming soon.') + ' Charge the hill. 🥊\n\n' + standingsText_());
+    (special ? '💰 Your Club Bucks and streaks carry over. 🎁 Holiday items for everyone: ' + kit + '. Your other items are saved for the next season.\n🎁 A surprise twist most days, unwrapped that day.\n' : fromSpecial ? '🪜 The ' + norm_(C.SEASON_NAME) + '\'s final order starts the season; newcomers join at the bottom. 💰 Your Club Bucks and streaks carry over, and your regular items are back.\n' : '💰 Your Club Bucks, items and streaks carry over.\n') + (endAt ? '⏳ Ends ' + ts_(endAt) + ' (' + rel_(endAt) + ').' : end ? '⏳ Ends ' + end + ' MT.' : '⏳ End date coming soon.') + ' Charge the hill. 🥊\n\n' + standingsText_());
   try { refreshFormChoices(); } catch (e) { }
   try { ensureItemsForm_(); } catch (e) { }   // 🎄 item names follow the ladder (holiday wrapping on/off)
   try { snapshotBoard_(); } catch (e) { }
@@ -1073,7 +1083,7 @@ function holidayKit_(C) {
     Object.keys(HOLIDAY_SKIN_).forEach(function (k) { itemRow_(C, p, k, 'Granted', '', '', '🎄 Holiday Ladder starter set'); });
   }); }); });
   log_('system', '🎁 Holiday items', Object.keys(seen).length + ' owners got a starter set');
-  return Object.keys(HOLIDAY_SKIN_).map(function (k) { return HOLIDAY_SKIN_[k][0] + ' ' + HOLIDAY_SKIN_[k][1]; }).join(', ');
+  return Object.keys(HOLIDAY_SKIN_).map(function (k) { return HOLIDAY_SKIN_[k][0] + ' ' + HOLIDAY_SKIN_[k][1] + (ITEMS_ORIG_ && ITEMS_ORIG_[k] ? ' (' + ITEMS_ORIG_[k][1] + ')' : ''); }).join(', ');
 }
 
 function adminCloseSeason() {
@@ -1249,6 +1259,8 @@ function eraserGiftOnce_() {
 // 💰 One-time (v3.63): pay the rest of a Bounty Hunter that topped a revenge reign before the chain counted.
 function bountyFixOnce_() {
   const pr = PropertiesService.getScriptProperties();
+  if (!pr.getProperty('TALK_SCALE_V430') && talkOn_()) { pr.setProperty('TALK_SCALE_V430', '1');   // 📣 the Drama scale, once, for Slip to pin in #trash-talk
+    post_('🎭 **THE DRAMA SCALE** (pin me)\nEvery Hill game gets a Drama score from its line score: comebacks, lead changes, late go-aheads, walk-offs, extras.\n😴 0–4 Snoozer\n⚾ 5–9 Ballgame\n🔥 10–14 High Drama\n🎞 15–19 Classic\n💀 20+ Instant Legend\n🟥 = 4 points. High Drama and up land here, plus every title shot and a nightly wrap.', 'talk'); }
   if (!pr.getProperty('WILD_V425')) { pr.setProperty('WILD_V425', '1');   // 🤠 Dec 20 (Slip): "Anyone can charge anyone! Bring your best ball"
     try { withLad_('', function () { if (wild_()) { const e = new Date(Number(pr.getProperty('WILD_UNTIL')));
       post_('🤠 **NO REACH LIMIT. ANYONE CAN CHARGE ANYONE.**\nUntil the final buzzer ' + ts_(e) + ' (' + rel_(e) + ') you can charge any club on the ladder, however far up. 🔔 The Final Bell has the Ace open to everyone too.\n📉 Lose a ladder charge and you still drop as many spots as you reached, so pick your fights.\n**Bring your best ball.**');
@@ -1266,7 +1278,7 @@ function bountyFixOnce_() {
     try { keepDefenseFix_(); } catch (e) { log_('system', 'ERROR (missed defenses)', String(e && e.stack || e)); } }
   if (!pr.getProperty('CROWN_BACK_V420')) { pr.setProperty('CROWN_BACK_V420', '1');   // 👑 Dec 19 (Slip): "take mine away that I just got"
     try { crownTakeBack_(); } catch (e) { log_('system', 'ERROR (crown bonus take-back)', String(e && e.stack || e)); } }
-  if (!pr.getProperty('CLAW_V414')) { pr.setProperty('CLAW_V414', '1');   // 🎫 Dec 15 (Slip): "refund him and take away the distributed brawl bucks"
+  if (!pr.getProperty('CLAW_V414')) { pr.setProperty('CLAW_V414', '1');   // 🎫 Dec 15 (Slip): "refund him and take away the distributed Club Bucks"
     try { withLad_('', function () {
       const C = cfg_(), rows = readTable_(SHEETS.LEDGER).rows, out = [];
       rows.filter(function (x) { return /^Share of .*Extra Hill Club/.test(norm_(x.Reason)) && Number(x.Amount) > 0; }).forEach(function (x) {
@@ -1313,9 +1325,9 @@ function bountyFixOnce_() {
   if (!pr.getProperty('SLOT_ANN_V410')) { pr.setProperty('SLOT_ANN_V410', '1');   // 📣 Dec 15 (Slip): "Can we push an announcement in the hill feed?"
     try { post_('# 🎫 NEW IN THE HILL SHOP: EXTRA HILL CLUBS ⛰️\n' +
       'Want more than one club on Hold the Hill? Now you can buy the room.\n\n' +
-      '💰 **2nd club: 2,000 Brawl Bucks**\n💰 **3rd club: 3,000 Brawl Bucks** (3 clubs is the max)\n⏳ Good for **one season**: when a new season opens, extra clubs step off the Hill (buy again to come back)\n\n' +
+      '💰 **2nd club: 2,000 Club Bucks**\n💰 **3rd club: 3,000 Club Bucks** (3 clubs is the max)\n⏳ Good for **one season**: when a new season opens, extra clubs step off the Hill (buy again to come back)\n\n' +
       '**How it works**\n1️⃣ Buy a 🎫 Extra Hill Club in the 🛒 Hill Shop: https://smallball.club/hill/shop/ (or the Master Form shop, or /shop)\n2️⃣ Register the club on the Master Form (same Google account) or with /join\n3️⃣ It starts at the **bottom of the ladder** like any new club\n\n' +
-      '⚠️ **The fine print**\n🤝 Every Brawl Buck you pay is **split evenly across everyone else on the Hill**\n💸 **75% tax:** 75% of what an extra club earns (game pay, Hill bounties) is shared across the rest of the ladder\n🏠 **Your main club pays too:** 25% of what it earns with 1 extra club, 50% with 2\n🏋️ **Extra clubs are HEAVY:** they can only charge **one spot up** at a time (no Ladder Jumps), and can only charge **the Ace from #1** (no open mound, no Bell, no Golden Knuckles)\n🚫 Your clubs **can\'t charge each other**\n🌱 Clubs 6★ and under still go on the **Farm Hill for free**, no slot needed\n🏡 Homegrown Farm call-ups are never taxed or heavy\n\n' +
+      '⚠️ **The fine print**\n🤝 Every Club Buck you pay is **split evenly across everyone else on the Hill**\n💸 **75% tax:** 75% of what an extra club earns (game pay, Hill bounties) is shared across the rest of the ladder\n🏠 **Your main club pays too:** 25% of what it earns with 1 extra club, 50% with 2\n🏋️ **Extra clubs are HEAVY:** they can only charge **one spot up** at a time (no Ladder Jumps), and can only charge **the Ace from #1** (no open mound, no Bell, no Golden Knuckles)\n🚫 Your clubs **can\'t charge each other**\n🌱 Clubs 6★ and under still go on the **Farm Hill for free**, no slot needed\n🏡 Homegrown Farm call-ups are never taxed or heavy\n\n' +
       'Want a second shot at the mound? It\'ll cost you. 😈\n📊 Rules + leaderboard: https://smallball.club/hill/'); } catch (e) { log_('system', 'ERROR (slot announcement)', String(e && e.message || e)); } }
   if (!pr.getProperty('LOCK_V406')) { pr.setProperty('LOCK_V406', '1');   // 🔒 Dec 15 (Slip): "lets put a temporary charge lock on Jwizz"
     try { const cur = norm_(withLad_('', cfg_).CHARGE_LOCKS); if (!/189660/.test(cur)) withLad_('', function () { setCfg_('CHARGE_LOCKS', cur ? cur + ', 189660' : '189660'); }); log_('system', '🔒 Charge lock', 'Jwizz · Immortal Hostillians 189660 (commish ruling, Dec 15)'); } catch (e) { log_('system', 'ERROR (charge lock)', String(e && e.message || e)); } }
@@ -1347,7 +1359,7 @@ function bountyFixOnce_() {
   const full = Math.max(25, Math.round(reignChainPts_(rt, reign) * 0.25)), owed = full - num_(paid.Amount);
   if (owed <= 0) return;
   ledger_(C, p, owed, '💰 Bounty Hunter top-up: the revenge reign counts the reign it came back from');
-  post_('💰 **Bounty Hunter fix:** ' + tag_(p) + ' toppled a revenge reign, and a take-back now counts the reign it came back from (' + esc_(reign.Discord) + ': ' + reignChainPts_(rt, reign) + ' pts). The bounty is **' + full + ' BB**, so **+' + owed + ' BB** more goes in the pocket.');
+  post_('💰 **Bounty Hunter fix:** ' + tag_(p) + ' toppled a revenge reign, and a take-back now counts the reign it came back from (' + esc_(reign.Discord) + ': ' + reignChainPts_(rt, reign) + ' pts). The bounty is **' + cb_(full) + '**, so **+' + cb_(owed) + '** more goes in the pocket.');
 }
 
 function currentReign_(rt) {
@@ -1715,14 +1727,14 @@ function onHillFormSubmit(e) {
   const f = {};
   resp.getItemResponses().forEach(function (ir) { f[ir.getItem().getTitle()] = ir.getResponse(); });
   // Forgiving match, so renaming a question on the form doesn't break sign-ups
-  const ALIAS = [[/^smallball owner/i, Q.OWNER], [/^club id/i, Q.CLUB_ID], [/^club name/i, Q.CLUB], [/^discord user ?name/i, Q.DISCORD], [/^discord user id/i, Q.DISCORD_ID], [/^club stars/i, Q.STARS], [MY_CLUB_RX_, Q.MY_CLUB]];
+  const ALIAS = [[/^stake \(/i, Q.STAKE], [/^your stake \(/i, Q.W_STAKE], [/^smallball owner/i, Q.OWNER], [/^club id/i, Q.CLUB_ID], [/^club name/i, Q.CLUB], [/^discord user ?name/i, Q.DISCORD], [/^discord user id/i, Q.DISCORD_ID], [/^club stars/i, Q.STARS], [MY_CLUB_RX_, Q.MY_CLUB]];
   Object.keys(f).forEach(function (k) { ALIAS.forEach(function (a) { if (a[0].test(norm_(k)) && !(a[1] in f)) f[a[1]] = f[k]; }); });
   handleSubmission_({ email: resp.getRespondentEmail(), action: f[Q.ACTION], f: f });
 }
 
 // Forgiving match for the action choice, so renaming it on the form ("Charge the hill/Issue challenge") still works.
 function actionOf_(raw) {
-  const v = norm_(raw);
+  const v = norm_(raw).replace(/Brawl Bucks/g, 'Club Bucks');   // ₵ v4.32: old form/kit wording still works
   for (const k in ACTIONS) if (ACTIONS[k] === v) return v;
   const l = v.toLowerCase();
   if (/discord id|tagged|my id/.test(l)) return ACTIONS.DISCORD_ID;
@@ -1806,6 +1818,7 @@ function handleSubmission_(sub) {
     return;
   }
   holdBoard_();
+  try { clubBucksOnce_(); } catch (e) { }   // ₵ v4.32
   try {
     if (!sub.email) fail_('No verified email came through with the form. The commish needs to set the form to collect verified emails.');
     const C = cfg_();
@@ -2198,7 +2211,7 @@ function doRegister_(sub, C) {
     if (holds_(inv, sub.email, 'slot') < 1) {
       const sp = itemsOn_(C) ? slotPrice_(C, sub.email, inv) : null;
       fail_('This Google account already has ' + (mineMain.length > 1 ? mineMain.length + ' clubs' : 'a club') + ' on Hold the Hill (' + list + '). ' +
-        (slotsOff_(C) ? 'One club per owner on Hold the Hill (Extra Hill Clubs are turned off). Clubs 6★ and under can go on the 🌱 Farm Hill.' : sp ? 'Room for your ' + ordinal_(sp.n) + ' club is a 🎫 Extra Hill Club in the 🛒 Hill Shop (' + sp.price + ' BB). Buy one, then register this club again.' : 'That\'s the most clubs an owner can have there.'));
+        (slotsOff_(C) ? 'One club per owner on Hold the Hill (Extra Hill Clubs are turned off). Clubs 6★ and under can go on the 🌱 Farm Hill.' : sp ? 'Room for your ' + ordinal_(sp.n) + ' club is a 🎫 Extra Hill Club in the 🛒 Hill Shop (' + cb_(sp.price) + '). Buy one, then register this club again.' : 'That\'s the most clubs an owner can have there.'));
     }
     const back = pt.rows.find(function (p) { return lc_(p.ClubID) === lc_(clubId) && p.Status === 'Slot expired' && lc_(acct_(p.Email)) === lc_(acct_(sub.email)); });   // 🎫 v4.08: last season's extra club, back with a new slot
     if (!back && pt.rows.some(function (p) { return lc_(p.ClubID) === lc_(clubId); })) fail_('Club ' + clubId + ' is already registered.');
@@ -2307,7 +2320,7 @@ function doChallenge_(sub, C) {
   try { ms = starsOf_(me); os = starsOf_(opp); } catch (e) { }
   const starGap = ms != null && os != null ? Math.max(0, os - ms) : 0, fullNeed = need;
   if (type === 'Ladder' && starGap) need = Math.max(1, need - starGap);
-  const needBefore = need, IT = chargeItems_(C, me, opp, type, gap, need, pick);   // 🛒 Brawl Bucks items (may buy on the spot)
+  const needBefore = need, IT = chargeItems_(C, me, opp, type, gap, need, pick);   // 🛒 Club Bucks items (may buy on the spot)
   need = IT.need;
   if (viaBell) need = Math.max(need, Number(C.BELL_MARGIN) || 3);   // 🔔 the Bell's margin; items can't go under it
   const deadline = hoursFrom_(now_(), C.MATCH_HOURS);
@@ -2499,7 +2512,7 @@ function finalize_(ct, c, cr, dr, source) {
         const bounty = Number(C.BELL_BOUNTY) || 0, sh = hoursFrom_(now_(), Number(C.BELL_SHIELD_HOURS) || 0);
         if (bounty) ledger_(C, df, bounty, '🔔 Bell defense bounty (' + c.ID + ')');
         setCfg_('STATE_BELL_SHIELD', sh.toISOString());
-        extra.push('🔔 Bell defense: ' + (bounty ? '**+' + bounty + ' BB** bounty, and ' : '') + '🛡️ no Bell rings again until ' + ts_(sh) + '.');
+        extra.push('🔔 Bell defense: ' + (bounty ? '**+' + cb_(bounty) + '** bounty, and ' : '') + '🛡️ no Bell rings again until ' + ts_(sh) + '.');
       }
       if (before < C.REVENGE_THRESHOLD && reign.ReignPts >= C.REVENGE_THRESHOLD) {
         extra.push('🛡️ ' + esc_(df.Discord) + ' has passed ' + C.REVENGE_THRESHOLD + " reign points and earned the **Ace's Revenge** if dethroned.");
@@ -2520,7 +2533,7 @@ function finalize_(ct, c, cr, dr, source) {
       if (ko) extra.push('💥 **KNOCKOUT!** ' + esc_(ch.Discord) + "'s Knockout Punch lands by " + margin + ': ' + esc_(df.Discord) +
         (koGuard ? "'s 🥊 Brass Knuckles soften the blow: they fall halfway down the ladder to **#" + (lad.indexOf(df) + 1) + '**, with no Ace\'s Revenge.' : ' drops to the bottom of the ladder, with no Ace\'s Revenge.'));
       else if (/💥/.test(String(c.Notes || '')) && !forfeit) extra.push('💥 The Knockout Punch needed a 4+ run win. ' + esc_(df.Discord) + ' stays on their feet.');
-      if (/💰/.test(String(c.Notes || ''))) { const bb = Math.max(25, Math.round(reignChainPts_(rt, reign) * 0.25)); ledger_(C, ch, bb, '💰 Bounty Hunter (' + c.ID + ')'); extra.push('💰 **Bounty collected:** ' + esc_(ch.Discord) + ' pockets **' + bb + ' BB** from the old reign.'); }
+      if (/💰/.test(String(c.Notes || ''))) { const bb = Math.max(250, Math.round(reignChainPts_(rt, reign) * 2.5));   /* ₵ v4.32: ×10 */ ledger_(C, ch, bb, '💰 Bounty Hunter (' + c.ID + ')'); extra.push('💰 **Bounty collected:** ' + esc_(ch.Discord) + ' pockets **' + cb_(bb) + '** from the old reign.'); }
       outcome = forfeit ? 'Takes the hill by forfeit' : 'Takes the hill';
       headline = '👑 **NEW ACE!** ' + nm_(ch) + ' takes the hill from ' + nm_(df) + ' ' + scoreTxt + '. ' +
         esc_(df.Discord) + "'s reign ends at " + num_(reign.Defenses) + ' defense(s), ' + oldPts + ' pts.';
@@ -2591,6 +2604,7 @@ function finalize_(ct, c, cr, dr, source) {
     (dr_ && dr_.score >= DRAMA_CLASSIC_ ? ' · 🎞 HILL CLASSIC' : '') +
     '\n> ✅ ' + line_(W, true) + '\n> ❌ ' + line_(L, true) + '\n';
   postResult_(c, top + headline + (dr_ ? dr_.text : '') + (extra.length ? '\n' + extra.join('\n') : ''));
+  try { talkResult_(c, W, L, cr, dr, outcome, dr_); } catch (e) { log_('system', 'ERROR (trash talk)', String(e && e.message || e)); }   // 📣 v4.30
   if (c.Type === 'Title' && !isFarm_()) { try { aarCheck_(); } catch (e) { log_('system', 'ERROR (Ajax Assassins Rule)', String(e && e.stack || e)); } }
 }
 
@@ -2703,6 +2717,7 @@ function hillDrama_(gid, c, newKing) {
   const rewatch = 'https://play.smallball.com/games/' + gid, boxU = 'https://smallball.club/realstats/#/g/' + gid;
   let t = '';
   if (score >= DRAMA_HIGH_) t += '\n' + (score >= DRAMA_CLASSIC_ ? '🎞 **HILL CLASSIC** · Drama **' + score + '**' : '🔥 **High drama** · Drama **' + score + '**') + (d.tags.length ? ' · ' + d.tags.join(' · ') : '') + '\n[▶ Rewatch](<' + rewatch + '>) · [📊 Box score](<' + boxU + '>)';
+  let xs = [], xb = '';   // 📣 v4.30: kept for the #trash-talk recap
   if (c.Type === 'Title' || c.Type === 'Revenge') {
     const story = dramaStory_(aln, hln, nm('away'), nm('home'));
     const bats = [], pit = [];
@@ -2716,16 +2731,72 @@ function hillDrama_(gid, c, newKing) {
           pit.push('**' + name + '** (' + nm(sd) + '): ' + (s.ip || 0) + ' IP, ' + (sd === 'away' ? hr : ar) + ' R, ' + ks + ' K'); }
       });
     });
-    bats.sort(function (a, b) { return b.sc - a.sc; });
+    bats.sort(function (a, b) { return b.sc - a.sc; }); xs = story; xb = bats.length ? bats[0].t : '';
     t += '\n\n📰 **' + (c.Type === 'Title' ? 'Title Shot Recap' : 'Revenge Recap') + '**' + (score < DRAMA_HIGH_ ? ' · Drama ' + score : '') +
       (story.length ? '\n' + story.map(function (x) { return '> ' + x; }).join('\n') : '') +
       (bats.length ? '\n⚾ Top bats: ' + bats.slice(0, 2).map(function (b) { return b.t; }).join(' · ') : '') +
       (pit.length ? '\n🎯 On the mound: ' + pit.slice(0, 2).join(' · ') : '') +
       (score < DRAMA_HIGH_ ? '\n[▶ Rewatch](<' + rewatch + '>) · [📊 Box score](<' + boxU + '>)' : '');
   }
-  return { score: score, tags: d.tags, text: t };
+  return { score: score, tags: d.tags, text: t, story: xs, bat: xb };
 }
 // A man's name for a post: no jersey numbers, (P)/(L) marks or symbols (same rule as the Collector Cards, scripts/card-names.mjs).
+// 📣 v4.30 #trash-talk announcements (Slip, Dec 21: "think of any other things we can push to trash talk for announcements. They need
+// to be compact in that channel … Hill feed moves fast. Trash talk is good spot for trashing and talking. Maybe the high drama and classic
+// recaps"; picked: high drama/Classic results, title shot recaps, new Ace crowned, the nightly Heckler wrap; "Post should be CLASSIC - DRAMA
+// SCALE: 17 CLASSIC, RED BOXES", "Emoji after number"). Only when TALK_WEBHOOK_URL is set.
+const DRAMA_TIERS_ = [[20, '💀', 'INSTANT LEGEND'], [15, '🎞', 'CLASSIC'], [10, '🔥', 'HIGH DRAMA'], [5, '⚾', 'BALLGAME'], [0, '😴', 'SNOOZER']];
+function dramaTier_(n) { for (let i = 0; i < DRAMA_TIERS_.length; i++) if (n >= DRAMA_TIERS_[i][0]) return DRAMA_TIERS_[i]; return DRAMA_TIERS_[DRAMA_TIERS_.length - 1]; }
+function dramaHead_(n) {
+  const t = dramaTier_(n), f = Math.max(0, Math.min(5, Math.floor(n / 4)));
+  return '# ' + t[2] + ' - DRAMA SCALE: ' + n + ' ' + t[1] + ' ' + t[2] + '\n' + '🟥'.repeat(f) + '⬜'.repeat(5 - f) + (n >= DRAMA_CLASSIC_ ? ' (😴 0 · 🔥 10 · 🎞 15 · 💀 20+)' : '');
+}
+function talkOn_() { try { return !!norm_(cfg_().TALK_WEBHOOK_URL); } catch (e) { return false; } }
+function mtDay_(d) { return Utilities.formatDate(d || now_(), 'America/Denver', 'yyyy-MM-dd'); }
+function talkResult_(c, W, L, cr, dr, outcome, d) {
+  if (!d || !W || !L || !talkOn_()) return;
+  const hi = Math.max(cr, dr), lo = Math.min(cr, dr), title = c.Type === 'Title' || c.Type === 'Revenge', king = title && /take|reclaim/i.test(outcome);
+  const sc = (isFarm_() ? '🌱 Farm · ' : '') + '**' + esc_(W.Discord) + '** ' + hi + ', **' + esc_(L.Discord) + '** ' + lo;
+  const watch = '▶ <https://play.smallball.com/games/' + norm_(c.GameID) + '>';
+  try { const P = PropertiesService.getScriptProperties(), k = 'TALK_DRAMA_' + mtDay_(); let o = null; try { o = JSON.parse(P.getProperty(k) || 'null'); } catch (e) { }
+    if (!o || d.score > o.s) P.setProperty(k, JSON.stringify({ s: d.score, t: (isFarm_() ? '🌱 ' : '') + norm_(W.Discord) + ' ' + hi + '–' + lo + ' ' + norm_(L.Discord) })); } catch (e) { }
+  const res = norm_(outcome).replace(/\s*\(\+\d+[^)]*\)/g, '');
+  if (title) post_(dramaHead_(d.score) + '\n📰 **' + (c.Type === 'Title' ? 'TITLE SHOT' : "THE ACE'S REVENGE") + '** · ' + sc + ' → ' + (king ? '👑 ' + esc_(W.Discord) + ' takes the hill' : '♠️ ' + esc_(res)) +
+    (d.story && d.story.length ? '\n' + d.story.slice(-2).join(' ') : '') + (d.bat ? '\n⚾ Top bat: ' + d.bat : '') + '\n' + watch, 'talk');
+  else if (d.score >= DRAMA_HIGH_) post_(dramaHead_(d.score) + '\n' + sc + ' · ' + esc_(res) + (d.tags.length ? '\n' + d.tags.join(' · ') : '') + '\n' + watch, 'talk');
+  if (king && !isFarm_()) {
+    const chain = [];
+    try { readTable_(SHEETS.MATCHES).rows.forEach(function (m) { if (!m.Date || mtDay_(new Date(m.Date)) !== mtDay_() || m.Type === 'Ladder' || !/take|reclaim/i.test(norm_(m.Outcome))) return;
+      if (!chain.length) chain.push(norm_(m.Loser)); chain.push(norm_(m.Winner)); }); } catch (e) { }
+    if (chain[chain.length - 1] !== norm_(W.Discord)) { if (!chain.length) chain.push(norm_(L.Discord)); chain.push(norm_(W.Discord)); }
+    const n = Number(W.Reigns) || 0, dfs = Number(W.Defenses) || 0;
+    post_('👑 **THE THRONE CHANGED HANDS** · 🎭 Drama ' + d.score + ' ' + dramaTier_(d.score)[1] + '\n**' + esc_(W.Discord) + '** (' + esc_(W.Club) + ') is the Ace' + (n > 1 ? ' again: reign #' + n : '') + ', ' + dfs + ' career defenses' +
+      '\n' + (chain.length >= 3 ? 'Today the crown went ' + chain.map(esc_).join(' → ') + '. ' : '') + "Who's next? 🥊", 'talk');
+  }
+}
+// 🌙 The Heckler's wrap of yesterday (Mountain day), posted once in the first hours after midnight MT.
+function talkWrap_() {
+  if (!talkOn_() || Number(Utilities.formatDate(now_(), 'America/Denver', 'H')) > 2) return;
+  const P = PropertiesService.getScriptProperties(), y = mtDay_(new Date(now_().getTime() - 3 * 3600e3));
+  if (P.getProperty('TALK_WRAP_DAY') === y) return; P.setProperty('TALK_WRAP_DAY', y);
+  let games = 0, fall = null; const kings = [], busy = {};
+  ['', 'farm'].forEach(function (lad) { withLad_(lad, function () { readTable_(SHEETS.MATCHES).rows.forEach(function (m) {
+    if (!m.Date || mtDay_(new Date(m.Date)) !== y) return; games++;
+    [m.Winner, m.Loser].forEach(function (x) { x = norm_(x); if (x) busy[x] = (busy[x] || 0) + 1; });
+    const o = norm_(m.Outcome);
+    if (!lad && m.Type !== 'Ladder' && /take|reclaim/i.test(o) && kings.indexOf(norm_(m.Winner)) < 0) kings.push(norm_(m.Winner));
+    const f = o.match(/drops (\d+)/); if (f && (!fall || Number(f[1]) > fall.n)) fall = { n: Number(f[1]), who: norm_(m.Loser), by: norm_(m.Winner), sc: m.WinnerRuns + '–' + m.LoserRuns };
+  }); }); });
+  let dg = null; try { dg = JSON.parse(P.getProperty('TALK_DRAMA_' + y) || 'null'); } catch (e) { }
+  Object.keys(P.getProperties()).forEach(function (k) { if (/^TALK_DRAMA_/.test(k) && k !== 'TALK_DRAMA_' + y && k !== 'TALK_DRAMA_' + mtDay_()) P.deleteProperty(k); });
+  if (!games) return;
+  const b = Object.keys(busy).sort(function (a, c) { return busy[c] - busy[a]; })[0], quips = ['Hydrate.', 'Touch grass.', 'The mound misses you already.', 'Somebody get them a nap.'];
+  post_("🌙 **HECKLER'S WRAP · " + Utilities.formatDate(new Date(y + 'T12:00:00Z'), 'UTC', 'EEE MMM d') + '**' +
+    (dg ? '\n🎭 **Game of the day: DRAMA ' + dg.s + '** ' + dramaTier_(dg.s)[1] + ' ' + esc_(dg.t) : '') +
+    '\n⛰️ ' + games + ' Hill game' + (games === 1 ? '' : 's') + (kings.length ? ' · 👑 ' + kings.length + ' new Ace' + (kings.length > 1 ? 's' : '') + ' (' + kings.map(esc_).join(', ') + ')' : ' · ♠️ no change on the mound') +
+    (fall ? '\n📉 Biggest fall: ' + esc_(fall.who) + ', down ' + fall.n + ' after ' + (/^(8|11|18|8\d)\b/.test(fall.sc) ? 'an ' : 'a ') + fall.sc + ' loss to ' + esc_(fall.by) : '') +
+    (b && busy[b] >= 3 ? '\n😤 Busiest: ' + esc_(b) + ', in ' + busy[b] + ' games. ' + quips[games % quips.length] : ''), 'talk');
+}
 function cardNameHill_(raw) {
   let s = String(raw || '').trim(); if (/^#\d{5,}$/.test(s)) return 'Unnamed';
   const num = (s.match(/\d+/) || [])[0];
@@ -2805,6 +2876,7 @@ function flushPosts() {
   if (!lock.tryLock(20000)) return;   // another run is still going; the next minute will catch up
   const lockAt = Date.now();
   holdBoard_();
+  try { clubBucksOnce_(); } catch (e) { }   // ₵ v4.32
   let held = true; const step = function () { if (held && !flushYield_(lock)) held = false; return held; };   // ⚡ v3.98: let a waiting charge in
   try {
     const props = PropertiesService.getScriptProperties();
@@ -2864,7 +2936,7 @@ function flushPosts() {
 // State lives in script properties: AAR (the event running now) and AAR_DONE (the last level used this reign).
 function aarOn_(C) { return !isFarm_() && lc_(C.AAR_ON == null ? 'yes' : C.AAR_ON) !== 'no'; }
 function aarCfg_(C) { const n = function (k, d) { return C[k] === '' || C[k] == null || isNaN(Number(C[k])) ? d : Number(C[k]); };
-  return { start: n('AAR_START', 10), step: n('AAR_STEP', 5), hours: n('AAR_HOURS', 24), per: n('AAR_BOUNTY_PER', 25), potMin: n('AAR_POT_MIN', 250), potStep: n('AAR_POT_STEP', 100), forfeit: n('AAR_FORFEIT_RUNS', 5), hold: n('AAR_HOLD_HOURS', 12) }; }
+  return { start: n('AAR_START', 10), step: n('AAR_STEP', 5), hours: n('AAR_HOURS', 24), per: n('AAR_BOUNTY_PER', 250), potMin: n('AAR_POT_MIN', 2500), potStep: n('AAR_POT_STEP', 1000), forfeit: n('AAR_FORFEIT_RUNS', 5), hold: n('AAR_HOLD_HOURS', 12) }; }
 function aarPot_(S) { return Object.keys(S.pot || {}).reduce(function (a, k) { return a + (Number(S.pot[k]) || 0); }, 0); }
 function aarFactor_(pot, A) { return Math.max(0.5, Math.round((0.8 - 0.1 * Math.floor(Math.max(0, pot - A.potMin) / A.potStep)) * 100) / 100); }
 function aarPct_(f) { return Math.round(f * 100) + '%'; }
@@ -2902,9 +2974,9 @@ function aarCheck_() {
     log_('system', 'Ajax Assassins Rule', 'window open: gang of ' + S.need + ' at ' + defs + ' defenses');
     post_('🗡️ **THE AJAX ASSASSINS RULE IS IN EFFECT**\n♠️ ' + who_(ace) + ' has held the Hill for **' + defs + ' straight defenses**. That\'s enough.\n' +
       '**' + S.need + ' clubs can team up to take the Ace down.** Each of you plays the Ace once, and the gang\'s **combined runs** go up against the Ace\'s runs. ' +
-      'The gang buys in (**' + A.potMin + ' BB** in the pot, split however you like): at the minimum the Ace\'s runs count **80%**, and every ' + A.potStep + ' BB more knocks off another 10% (down to 50%). Outscore him and he falls; then the gang plays off for the Hill. Lose and the Ace keeps the pot.\n' +
+      'The gang buys in (**' + cb_(A.potMin) + '** in the pot, split however you like): at the minimum the Ace\'s runs count **80%**, and every ' + cb_(A.potStep) + ' more knocks off another 10% (down to 50%). Outscore him and he falls; then the gang plays off for the Hill. Lose and the Ace keeps the pot.\n' +
       (function () { const n1 = ladder_(pt)[0]; return '👉 ' + (n1 ? tag_(n1) + ', as the **#1 contender** you start the gang: type `/gang`. Then ' : 'The #1 contender starts the gang with `/gang`, then ') + (S.need - 1) + ' more can join (different owners). When the title shot opens to #2, #2 can start it too (and so on down the open mound).'; })() +
-      ' 💰 Bounty on the Ace: **' + aarBounty_(defs, A) + ' BB** and climbing.\n' + AAR_TAG_);
+      ' 💰 Bounty on the Ace: **' + cb_(aarBounty_(defs, A)) + '** and climbing.\n' + AAR_TAG_);
     return;
   }
   if (S.phase === 'forming' && level + 2 > S.need) {   // the Ace kept defending while the gang formed: a bigger gang
@@ -2915,30 +2987,30 @@ function aarCheck_() {
     PropertiesService.getScriptProperties().setProperty('AAR_PING_V356', now_().toISOString());
     const mx0 = aarStarterMax_(S), st0 = ladder_(pt).filter(function (p) { return Number(p.Rank) <= mx0; });
     S.lastDefs = defs; S.lastNudge = now_().toISOString(); S.torch = mx0; aarSet_('AAR', S);
-    post_('📣 🗡️ **THE GAUNTLET WINDOW IS OPEN RIGHT NOW** · ' + AAR_NAME_ + '\n♠️ ' + who_(ace) + ' is at **' + defs + ' straight defenses**. 💰 Bounty **' + aarBounty_(defs, A) + ' BB** and climbing.\n' +
+    post_('📣 🗡️ **THE GAUNTLET WINDOW IS OPEN RIGHT NOW** · ' + AAR_NAME_ + '\n♠️ ' + who_(ace) + ' is at **' + defs + ' straight defenses**. 💰 Bounty **' + cb_(aarBounty_(defs, A)) + '** and climbing.\n' +
       (S.members.length
         ? '🗡️ Gang so far: ' + aarNames_(pt, S.members) + ' (' + S.members.length + ' of ' + S.need + '). ' + aarPotLine_(S, A) + '.' + (S.members.length < S.need ? aarRecruitTxt_(pt, S) : ' 👉 ' + (function () { const s0 = findBy_(pt, S.members[0]); return s0 ? tag_(s0) : 'The starter'; })() + ', `/gang do:Go` when ready.')
-        : '👉 ' + st0.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': start a **gang of ' + S.need + '** with `/gang` (add BB with `/gang bb:100`). When the title shot opens to #2, so does starting the gang.') +
-      '\n**How it works:** each gang member plays the Ace once; the gang\'s **combined runs** vs the Ace\'s runs. Buy in **' + A.potMin + ' BB** (any split) and his runs count **80%**; every ' + A.potStep + ' BB more knocks off 10% (down to 50%). Topple him → buy-ins back and the gang plays off for the Hill. He holds → 🛡️ Iron Ace takes the bounty and the pot.\n' +
+        : '👉 ' + st0.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': start a **gang of ' + S.need + '** with `/gang` (add ₵ with `/gang bb:1000`). When the title shot opens to #2, so does starting the gang.') +
+      '\n**How it works:** each gang member plays the Ace once; the gang\'s **combined runs** vs the Ace\'s runs. Buy in **' + cb_(A.potMin) + '** (any split) and his runs count **80%**; every ' + cb_(A.potStep) + ' more knocks off 10% (down to 50%). Topple him → buy-ins back and the gang plays off for the Hill. He holds → 🛡️ Iron Ace takes the bounty and the pot.\n' +
       '🎰 Once the gang is full and funded, the book opens: **Will the Ace survive the Gauntlet?**\n' + AAR_TAG_);
   }
   if (S.phase === 'forming' || S.phase === 'armed') {
     const t = now_().getTime(), lastD = S.lastDefs != null ? Number(S.lastDefs) : Number(S.defs);
     if (defs > lastD) {   // ⏰ the Ace defended again while the gang sat on it
       S.lastDefs = defs; aarSet_('AAR', S);
-      post_('🗡️ **Ajax Assassins Rule:** ♠️ ' + esc_(ace.Discord) + ' defends again: **' + defs + ' straight**. 💰 Bounty now **' + aarBounty_(defs, A) + ' BB**. ' +
+      post_('🗡️ **Ajax Assassins Rule:** ♠️ ' + esc_(ace.Discord) + ' defends again: **' + defs + ' straight**. 💰 Bounty now **' + cb_(aarBounty_(defs, A)) + '**. ' +
         (S.members.length ? (S.members.length < S.need ? (S.need - S.members.length) + ' gang spot(s) still open: `/gang`.' : 'The gang is set. ' + aarPotLine_(S, A) + '.') : 'Still no gang. Who\'s taking him down? `/gang`'));
     }
     const mx = aarStarterMax_(S);
     if (!S.members.length && mx > (Number(S.torch) || 1)) {   // 🔁 #1 sat on it: pass the torch
       S.torch = mx; S.lastNudge = now_().toISOString(); aarSet_('AAR', S);
       const st = ladder_(pt).filter(function (p) { return Number(p.Rank) <= mx; });
-      post_('🔁 **Ajax Assassins Rule:** the title shot is open to #' + mx + ' now, and so is starting the gang. ' + st.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': any of you can start the gang now with `/gang`. 💰 Bounty **' + aarBounty_(defs, A) + ' BB**.');
+      post_('🔁 **Ajax Assassins Rule:** the title shot is open to #' + mx + ' now, and so is starting the gang. ' + st.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': any of you can start the gang now with `/gang`. 💰 Bounty **' + cb_(aarBounty_(defs, A)) + '**.');
     } else if (S.phase === 'forming' && t - new Date(S.lastNudge || S.opened).getTime() >= 12 * 3600e3) {   // ⏰ every 12 hours while it sits
       S.lastNudge = now_().toISOString(); aarSet_('AAR', S);
       if (!S.members.length) { const st = ladder_(pt).filter(function (p) { return Number(p.Rank) <= mx; });
-        post_('⏰ **Ajax Assassins Rule:** the window is still open on ♠️ ' + esc_(ace.Discord) + ' (' + defs + ' straight, bounty **' + aarBounty_(defs, A) + ' BB**). ' + st.map(function (p) { return tag_(p); }).join(', ') + ': start the gang of ' + S.need + ' with `/gang`.'); }
-      else post_('⏰ **Ajax Assassins Rule:** the gang (' + aarNames_(pt, S.members) + ') needs ' + (S.need - S.members.length > 0 ? (S.need - S.members.length) + ' more club(s)' : 'more BB') + '. ' + aarPotLine_(S, A) + '.' + (S.members.length < S.need ? aarRecruitTxt_(pt, S) : ' `/gang bb:100`'));
+        post_('⏰ **Ajax Assassins Rule:** the window is still open on ♠️ ' + esc_(ace.Discord) + ' (' + defs + ' straight, bounty **' + cb_(aarBounty_(defs, A)) + '**). ' + st.map(function (p) { return tag_(p); }).join(', ') + ': start the gang of ' + S.need + ' with `/gang`.'); }
+      else post_('⏰ **Ajax Assassins Rule:** the gang (' + aarNames_(pt, S.members) + ') needs ' + (S.need - S.members.length > 0 ? (S.need - S.members.length) + ' more club(s)' : 'more ₵') + '. ' + aarPotLine_(S, A) + '.' + (S.members.length < S.need ? aarRecruitTxt_(pt, S) : ' `/gang bb:1000`'));
     }
   }
   if (S.phase === 'armed' && S.armedAt && now_().getTime() >= new Date(S.armedAt).getTime() + A.hours * 3600e3) { S.phase = 'ready'; aarSet_('AAR', S); post_('🗡️ **Ajax Assassins Rule:** the gang has been full and funded for ' + A.hours + ' hours, so the Gauntlet goes now.'); }
@@ -2949,12 +3021,12 @@ function aarBounty_(defs, A) { return Math.max(0, defs - A.start + 1) * A.per; }
 // to #2, and so on). As a backstop, #2 after 24 hours with no gang and #3 after 48.
 function aarStarterMax_(S) { let m = 1; try { m = Number(moundOpenTo_(cfg_())) || 1; } catch (e) { }
   return Math.max(m, Math.min(3, 1 + Math.floor(Math.max(0, now_().getTime() - new Date(S.opened).getTime()) / 864e5))); }
-function aarPotLine_(S, A) { const p = aarPot_(S); return '💰 Pot **' + p + ' BB**' + (p >= A.potMin ? ' → the Ace\'s runs count **' + aarPct_(aarFactor_(p, A)) + '**' : ' (needs ' + (A.potMin - p) + ' more to reach ' + A.potMin + ')'); }
+function aarPotLine_(S, A) { const p = aarPot_(S); return '💰 Pot **' + cb_(p) + '**' + (p >= A.potMin ? ' → the Ace\'s runs count **' + aarPct_(aarFactor_(p, A)) + '**' : ' (needs ' + (A.potMin - p) + ' more to reach ' + A.potMin + ')'); }
 // 🔥 A line when the pot crosses a firepower step (funded at 80%, then 70, 60, 50).
 function aarHype_(before, after, A) {
   if (after < A.potMin) return '';
   const f1 = aarFactor_(after, A), next = A.potMin + (Math.floor((after - A.potMin) / A.potStep) + 1) * A.potStep;
-  const tail = f1 > 0.5 ? ' Next 10% off at **' + next + ' BB**.' : ' That\'s max firepower.';
+  const tail = f1 > 0.5 ? ' Next 10% off at **' + cb_(next) + '**.' : ' That\'s max firepower.';
   if (before < A.potMin) return '\n🔥 **The pot is funded!** The Ace\'s runs now count **' + aarPct_(f1) + '**.' + tail;
   if (f1 < aarFactor_(before, A)) return '\n🔥 **More firepower!** The Ace\'s runs drop to **' + aarPct_(f1) + '**.' + tail;
   return '';
@@ -2994,7 +3066,7 @@ function doAarBet_(sub, C, me, label, stake) {
   if ([L.ace].concat(L.members).some(function (e) { const p = findBy_(pt, e); return p && (lc_(acct_(p.Email)) === lc_(acct_(me.Email)) || aarOwner_(p) === mo); }))
     fail_("You're in this fight, so no betting on the Gauntlet.");
   const sp = stakeFor_(sub, me, stake); stake = sp.stake;
-  if (!sp.free) { const have = bankOf_(bankrolls_(C), me.Email); if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.'); }
+  if (!sp.free) { const have = bankOf_(bankrolls_(C), me.Email); if (stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
   const bt = readTable_(SHEETS.BETS);
   appendObj_(SHEETS.BETS, { BetID: (sp.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
     ChallengeID: L.key, Market: 'AAR', Pick: pick.pick, Odds: pick.odds, Stake: stake, Status: 'Open', Profit: '' });
@@ -3034,7 +3106,7 @@ function aarCommand_(email, what, bb, who) {
   const potLine = function () { return aarPotLine_(S, A); };
   let hy = '';
   const status = function () {
-    if (S.phase === 'forming') { const n1 = ladder_(pt)[0]; return AAR_NAME_ + ': gang of **' + S.need + '** wanted to take on ♠️ ' + esc_(ace ? ace.Discord : 'the Ace') + '. ' + (S.members.length ? 'In so far: ' + names + '. ' + potLine() + '. `/gang` to join, `/gang bb:100` to add to the pot.' : (aarStarterMax_(S) > 1 ? 'Waiting on #1–#' + aarStarterMax_(S) + ' to start it with `/gang`.' : 'Waiting on the #1 contender' + (n1 ? ' (' + esc_(n1.Discord) + ')' : '') + ' to start it with `/gang`.')); }
+    if (S.phase === 'forming') { const n1 = ladder_(pt)[0]; return AAR_NAME_ + ': gang of **' + S.need + '** wanted to take on ♠️ ' + esc_(ace ? ace.Discord : 'the Ace') + '. ' + (S.members.length ? 'In so far: ' + names + '. ' + potLine() + '. `/gang` to join, `/gang bb:1000` to add to the pot.' : (aarStarterMax_(S) > 1 ? 'Waiting on #1–#' + aarStarterMax_(S) + ' to start it with `/gang`.' : 'Waiting on the #1 contender' + (n1 ? ' (' + esc_(n1.Discord) + ')' : '') + ' to start it with `/gang`.')); }
     if (S.phase === 'armed') return AAR_NAME_ + ': the gang (' + names + ') is full and funded. ' + potLine() + '. Waiting on ' + esc_((findBy_(pt, S.members[0]) || {}).Discord || '#1') + ' to pull the trigger (`/gang do:Go`); it goes by itself ' + ts_(new Date(new Date(S.armedAt).getTime() + A.hours * 3600e3)) + '.';
     if (S.phase === 'ready') return AAR_NAME_ + ': the gang is set (' + names + '). The Gauntlet starts as soon as the Ace\'s current fight settles.';
     if (S.phase === 'gauntlet') return AAR_NAME_ + ': the Gauntlet is on. ' + names + ' each play the Ace once; combined runs vs the Ace\'s runs × ' + aarPct_(S.factor || 0.8) + '.';
@@ -3059,7 +3131,7 @@ function aarCommand_(email, what, bb, who) {
     if (Date.now() - last < 2 * 3600e3) fail_('They got an invite in the last 2 hours. Give them a bit.');
     P.setProperty(k, String(Date.now()));
     post_('📨 <@' + tu + '>, **' + esc_(me.Discord) + '** invites you into the gang: ' + AAR_NAME_ + ' vs ♠️ ' + esc_(ace ? ace.Discord : 'the Ace') + ' (' + ok.map(function (p) { return esc_(p.Club) + ' #' + p.Rank; }).join(' or ') + ').\n' +
-      (S.need - S.members.length) + ' spot' + (S.need - S.members.length === 1 ? '' : 's') + ' open · ' + aarPotLine_(S, A) + (aarPot_(S) >= A.potMin ? ' (already paid: joining is free)' : '') + ' · 💰 bounty **' + aarBounty_(S.defs, A) + ' BB**.\nIn? Tap **🗡️ Join the gang** or type `/gang`.');
+      (S.need - S.members.length) + ' spot' + (S.need - S.members.length === 1 ? '' : 's') + ' open · ' + aarPotLine_(S, A) + (aarPot_(S) >= A.potMin ? ' (already paid: joining is free)' : '') + ' · 💰 bounty **' + cb_(aarBounty_(S.defs, A)) + '**.\nIn? Tap **🗡️ Join the gang** or type `/gang`.');
     log_(email, 'Gang invite', tu);
     return '📨 Invite sent. It\'s their call: they join with `/gang` or the button.';
   }
@@ -3069,7 +3141,7 @@ function aarCommand_(email, what, bb, who) {
       S.phase = 'armed'; S.armedAt = now_().toISOString(); aarSet_('AAR', S);
       const st = findBy_(pt, S.members[0]);
       try { refreshFormChoices(); } catch (e) { }
-      post_('🗡️ **Ajax Assassins Rule:** the gang is **full and funded** (' + names2() + '). ' + potLine() + '.\n👉 ' + (st ? tag_(st) : 'The gang starter') + ', pull the trigger with `/gang do:Go` (more BB first = more firepower). It goes by itself ' + ts_(new Date(now_().getTime() + A.hours * 3600e3)) + '.' + aarLineTxt_());
+      post_('🗡️ **Ajax Assassins Rule:** the gang is **full and funded** (' + names2() + '). ' + potLine() + '.\n👉 ' + (st ? tag_(st) : 'The gang starter') + ', pull the trigger with `/gang do:Go` (more ₵ first = more firepower). It goes by itself ' + ts_(new Date(now_().getTime() + A.hours * 3600e3)) + '.' + aarLineTxt_());
     } else if (!(full && funded) && S.phase === 'armed') { S.phase = 'forming'; delete S.armedAt; aarSet_('AAR', S); try { refreshFormChoices(); } catch (e) { } }
     else { aarSet_('AAR', S); if (S.phase === 'armed') try { refreshFormChoices(); } catch (e) { } }
   };
@@ -3077,7 +3149,7 @@ function aarCommand_(email, what, bb, who) {
   const chip = function (n) {
     if (n < 1) return '';
     const have = bankOf_(bankrolls_(C), me.Email);
-    if (n > have) fail_('You only have ' + have + ' Brawl Bucks free.');
+    if (n > have) fail_('You only have ' + have + ' Club Bucks free.');
     ledger_(C, me, -n, '🗡️ Gang buy-in (Ajax Assassins Rule)');
     const before = aarPot_(S);
     S.pot[lc_(me.Email)] = (Number(S.pot[lc_(me.Email)]) || 0) + n;
@@ -3090,30 +3162,30 @@ function aarCommand_(email, what, bb, who) {
     if (isStarter) {   // the #1 contender started it: without them, the gang breaks up
       aarRefundAll_(S, 'called off'); S.members = []; S.phase = 'forming'; delete S.armedAt; aarSet_('AAR', S);
       post_('🗡️ **Ajax Assassins Rule:** ' + esc_(me.Discord) + ' called it off, so the gang breaks up and every buy-in goes back. The #1 contender can start a new one with `/gang`.');
-      return '👋 You called it off. The gang has broken up and everyone got their Brawl Bucks back.';
+      return '👋 You called it off. The gang has broken up and everyone got their Club Bucks back.';
     }
     const back = Number(S.pot[lc_(me.Email)]) || 0;
     if (back) { ledger_(C, me, back, '🗡️ Gang buy-in back (left the gang)'); delete S.pot[lc_(me.Email)]; }
     S.members = S.members.filter(function (e) { return lc_(e) !== lc_(me.Email); }); settle();
-    post_('🗡️ **Ajax Assassins Rule:** ' + esc_(me.Discord) + ' backs out' + (back ? ' (their ' + back + ' BB comes back)' : '') + '. ' + (S.need - S.members.length) + ' spot(s) open: `/gang`. ' + potLine() + '.');
-    return '👋 You\'re out of the gang' + (back ? ', and your ' + back + ' BB is back in your wallet.' : '.');
+    post_('🗡️ **Ajax Assassins Rule:** ' + esc_(me.Discord) + ' backs out' + (back ? ' (their ' + cb_(back) + ' comes back)' : '') + '. ' + (S.need - S.members.length) + ' spot(s) open: `/gang`. ' + potLine() + '.');
+    return '👋 You\'re out of the gang' + (back ? ', and your ' + cb_(back) + ' is back in your wallet.' : '.');
   }
   if (what === 'go') {
     if (!isStarter) fail_('Only ' + esc_((findBy_(pt, S.members[0]) || {}).Discord || 'the #1 contender') + ', who started the gang, can pull the trigger.');
     if (S.members.length < S.need) fail_('The gang isn\'t full yet: ' + (S.need - S.members.length) + ' spot(s) to go.');
-    if (aarPot_(S) < A.potMin) fail_('The pot is ' + aarPot_(S) + ' BB; it needs ' + A.potMin + ' before you can go. `/gang bb:' + (A.potMin - aarPot_(S)) + '`');
+    if (aarPot_(S) < A.potMin) fail_('The pot is ' + cb_(aarPot_(S)) + '; it needs ' + A.potMin + ' before you can go. `/gang bb:' + (A.potMin - aarPot_(S)) + '`');
     S.phase = 'ready'; aarSet_('AAR', S); aarStart_();
     return '🗡️ Trigger pulled. Watch the channel for your Gauntlet game.';
   }
   if (what === 'chip') {
     if (!inIt) fail_('Join the gang first (`/gang`), then add to the pot.');
-    if (amt < 1) fail_('How many Brawl Bucks? `/gang bb:100`');
+    if (amt < 1) fail_('How many Club Bucks? `/gang bb:1000`');
     chip(amt); settle();
-    post_('🗡️ **Ajax Assassins Rule:** ' + esc_(me.Discord) + ' adds **' + amt + ' BB** to the pot. ' + potLine() + '.' + hy);
-    return '💰 Added ' + amt + ' BB. ' + potLine() + '.';
+    post_('🗡️ **Ajax Assassins Rule:** ' + esc_(me.Discord) + ' adds **' + cb_(amt) + '** to the pot. ' + potLine() + '.' + hy);
+    return '💰 Added ' + cb_(amt) + '. ' + potLine() + '.';
   }
   // join
-  if (inIt) { if (amt) return aarCommand_(email, 'chip', amt); return 'You\'re already in the gang (' + names + '). ' + potLine() + '. `/gang bb:100` adds to the pot.'; }
+  if (inIt) { if (amt) return aarCommand_(email, 'chip', amt); return 'You\'re already in the gang (' + names + '). ' + potLine() + '. `/gang bb:1000` adds to the pot.'; }
   if (S.members.length >= S.need) fail_('The gang is full (' + names + ').');
   if (ace && lc_(ace.Email) === lc_(me.Email)) fail_('You\'re the Ace. They\'re coming for YOU.');
   if (!hasRank_(me) || Number(me.Rank) < 1) fail_('Only clubs on the ladder can join the gang.');
@@ -3124,14 +3196,14 @@ function aarCommand_(email, what, bb, who) {
   if (S.members.some(function (e) { const p = findBy_(pt, e); return p && aarOwner_(p) === mo; })) fail_('One club per owner in the gang.');
   const mine = openFor_(challenges_(), me.Email);
   if (mine) fail_('Settle your open challenge (' + mine.ID + ') first, then join the gang.');
-  if (amt) { const have = bankOf_(bankrolls_(C), me.Email); if (amt > have) fail_('You only have ' + have + ' Brawl Bucks free.'); }
+  if (amt) { const have = bankOf_(bankrolls_(C), me.Email); if (amt > have) fail_('You only have ' + have + ' Club Bucks free.'); }
   S.members.push(me.Email); if (S.members.length === 1) S.startedAt = now_().toISOString();   // the title-shot hold runs from here
   const paid = chip(amt);
   log_(email, 'Ajax Assassins Rule', 'joined (' + S.members.length + '/' + S.need + ')');
-  post_('🗡️ **Ajax Assassins Rule:** ' + who_(me) + (S.members.length === 1 ? ' (#' + me.Rank + ') starts the gang' : ' joins the gang') + (paid ? ' and puts in **' + paid + ' BB**' : '') + ' (' + S.members.length + ' of ' + S.need + '). ' +
+  post_('🗡️ **Ajax Assassins Rule:** ' + who_(me) + (S.members.length === 1 ? ' (#' + me.Rank + ') starts the gang' : ' joins the gang') + (paid ? ' and puts in **' + cb_(paid) + '**' : '') + ' (' + S.members.length + ' of ' + S.need + '). ' +
     (S.members.length < S.need ? (S.need - S.members.length) + ' more: `/gang`. ' : '') + potLine() + '.' + hy + (S.members.length < S.need ? aarRecruitTxt_(pt, S) : ''));
   settle();
-  return '🗡️ You\'re in the gang (' + S.members.length + ' of ' + S.need + ')' + (paid ? ' with ' + paid + ' BB in' : '') + '. ' + potLine() + '. `/gang bb:100` adds more firepower.';
+  return '🗡️ You\'re in the gang (' + S.members.length + ' of ' + S.need + ')' + (paid ? ' with ' + cb_(paid) + ' in' : '') + '. ' + potLine() + '. `/gang bb:1000` adds more firepower.';
 }
 
 // The gang is full: one Gauntlet game per member against the Ace (waits if the Ace is mid-fight).
@@ -3152,10 +3224,10 @@ function aarStart_() {
   S.phase = 'gauntlet'; S.started = now_().toISOString(); aarSet_('AAR', S);
   setCfg_('STATE_LAST_TITLE_ACTIVITY', now_().toISOString());
   log_('system', 'Ajax Assassins Rule', 'Gauntlet on: ' + S.members.join(', '));
-  post_('🗡️ **THE GAUNTLET IS ON** · ' + AAR_NAME_ + '\n💰 Pot **' + S.potAtStart + ' BB** → the gang\'s **combined runs** vs ♠️ ' + who_(ace) + '\'s runs × **' + aarPct_(S.factor) + '**. Each of you: start **one BigLeague game** vs ' +
+  post_('🗡️ **THE GAUNTLET IS ON** · ' + AAR_NAME_ + '\n💰 Pot **' + cb_(S.potAtStart) + '** → the gang\'s **combined runs** vs ♠️ ' + who_(ace) + '\'s runs × **' + aarPct_(S.factor) + '**. Each of you: start **one BigLeague game** vs ' +
     clubIdTxt_(ace) + ' (' + esc_(ace.Club) + ') by ' + ts_(deadline) + '.\n' +
     S.members.map(function (e, i) { const m = findBy_(pt, e); return '> ' + (i + 1) + '. ' + who_(m) + ' · 👉 [Start it](<https://play.smallball.com/?sbx_as=' + norm_(m.ClubID) + '#/team/' + norm_(ace.ClubID) + '>)'; }).join('\n') +
-    '\nNo game by the deadline: 0 runs for you, ' + A.forfeit + ' for the Ace. 💰 Bounty **' + aarBounty_(S.defs, A) + ' BB**; if the Ace holds, he takes it and the pot.' + aarLineTxt_() + '\n' + AAR_TAG_);
+    '\nNo game by the deadline: 0 runs for you, ' + A.forfeit + ' for the Ace. 💰 Bounty **' + cb_(aarBounty_(S.defs, A)) + '**; if the Ace holds, he takes it and the pot.' + aarLineTxt_() + '\n' + AAR_TAG_);
   try { refreshFormChoices(); } catch (e) { }
 }
 
@@ -3228,7 +3300,7 @@ function aarGauntletDone_() {
     setCfg_('STATE_LAST_TITLE_ACTIVITY', now_().toISOString());
     log_('system', 'Ajax Assassins Rule', 'Iron Ace: ' + (ace ? ace.Discord : '?') + ' · ' + gang + ' vs ' + bar);
     post_('🛡️ **IRON ACE!** ' + math + '. ♠️ ' + who_(ace) + ' holds off the gang (' + aarNames_(pt, S.members) + ') and survives ' + AAR_NAME_ + '.\n' +
-      'One more defense, and **+' + (bounty + pot) + ' BB** (the ' + bounty + ' BB bounty and the gang\'s ' + pot + ' BB pot). The next gang (' + (S.need + 1) + ' clubs) can form at **' + (A.start + (S.level + 1) * A.step) + '** straight defenses.' + bets + '\n' + AAR_TAG_);
+      'One more defense, and **+' + cb_((bounty + pot)) + '** (the ' + cb_(bounty) + ' bounty and the gang\'s ' + cb_(pot) + ' pot). The next gang (' + (S.need + 1) + ' clubs) can form at **' + (A.start + (S.level + 1) * A.step) + '** straight defenses.' + bets + '\n' + AAR_TAG_);
     return;
   }
   // Toppled: buy-ins back, then seed the gang (best run margin vs the Ace first; then ladder spot) and play off.
@@ -3300,8 +3372,8 @@ function aarFinish_(winnerEmail) {
   if (bounty) {
     const others = S.members.filter(function (e) { return lc_(e) !== lc_(W.Email); });
     const top = Math.round(bounty * (S.members.length === 2 ? 0.6 : 0.5)), each = others.length ? Math.floor((bounty - top) / others.length) : 0;
-    ledger_(C, W, top, '🗡️ Ajax Assassins Rule bounty (new Ace)'); pay.push(esc_(W.Discord) + ' +' + top);
-    others.forEach(function (e) { const p = findBy_(pt, e); if (p && each) { ledger_(C, p, each, '🗡️ Ajax Assassins Rule bounty'); pay.push(esc_(p.Discord) + ' +' + each); } });
+    ledger_(C, W, top, '🗡️ Ajax Assassins Rule bounty (new Ace)'); pay.push(esc_(W.Discord) + ' +' + cb_(top));
+    others.forEach(function (e) { const p = findBy_(pt, e); if (p && each) { ledger_(C, p, each, '🗡️ Ajax Assassins Rule bounty'); pay.push(esc_(p.Discord) + ' +' + cb_(each)); } });
   }
   aarSet_('AAR', null);
   setCfg_('STATE_LAST_TITLE_ACTIVITY', now_().toISOString());
@@ -3309,7 +3381,7 @@ function aarFinish_(winnerEmail) {
   post_('👑 **NEW ACE!** ' + who_(W) + ' wins the Assassins playoff and takes the Hill.\n' +
     (old ? '♠️ ' + esc_(old.Discord) + "'s reign ends at " + (r ? num_(r.Defenses) : S.defs) + ' defenses. They slot in at **#1** and can charge back right away.\n' : '') +
     (rest.length ? 'The rest of the gang: ' + rest.map(function (p) { return esc_(p.Discord) + ' **#' + p.Rank + '**'; }).join(' · ') + '\n' : '') +
-    (pay.length ? '💰 Bounty paid: ' + pay.join(' · ') + ' BB\n' : '') + (cb ? cb + '\n' : '') + AAR_TAG_);
+    (pay.length ? '💰 Bounty paid: ' + pay.join(' · ') + '\n' : '') + (cb ? cb + '\n' : '') + AAR_TAG_);
 }
 
 function voidChallenge_(ct, c, why) {
@@ -3347,16 +3419,16 @@ const ITEMS = {
   jump: { icon: '🪜', name: 'Ladder Jump', kind: 'offense', what: 'Charge one spot further than the normal reach' },
   jumpplus: { icon: '🪜', name: 'Ladder Jump+', kind: 'offense', what: 'Charge one spot further than the normal reach, and any win will do' },
   mulligan: { icon: '🔁', name: 'Mulligan', kind: 'title charge', what: 'Charge the Ace with it and a loss doesn\'t count against you: no slide down the ladder, no recovery, and no wait to charge the Ace again once the mound lets you' },
-  bounty: { icon: '💰', name: 'Bounty Hunter', kind: 'title charge', what: 'Charge the Ace with it and take the hill: you collect 25% of the old Ace\'s reign points as Brawl Bucks (25 BB at least; an Ace\'s Revenge reign counts the reign it came back from too)' },
+  bounty: { icon: '💰', name: 'Bounty Hunter', kind: 'title charge', what: 'Charge the Ace with it and take the hill: you collect ₵2.5 for every reign point the old Ace built (₵250 at least; an Ace\'s Revenge reign counts the reign it came back from too)' },
   rain: { icon: '🌧️', name: 'Rain Delay', kind: 'streak', what: 'Saves your 🔥 Hill streak once, on a day you don\'t play' },
-  slot: { icon: '🎫', name: 'Extra Hill Club', kind: 'team slot', what: 'Room for one more of your clubs on Hold the Hill (2nd club 2000 BB, 3rd club 3000 BB, 3 at most). Then register that club on the Master Form (📝 Register my club) or with /join: it starts at the bottom of the ladder. The Brawl Bucks you pay are spread evenly across every other owner on Hold the Hill, and so is 75% of what that club earns (your main club pays 25% with one extra club, 50% with two). Extra clubs are heavy: they charge one spot up at a time and the Ace only from #1. Your clubs share one wallet and can\'t charge each other. Good for the season you buy it in: when the next season opens, the extra club leaves the Hill (buy again to bring it back)' },
+  slot: { icon: '🎫', name: 'Extra Hill Club', kind: 'team slot', what: 'Room for one more of your clubs on Hold the Hill (2nd club ₵20,000, 3rd club ₵30,000, 3 at most). Then register that club on the Master Form (📝 Register my club) or with /join: it starts at the bottom of the ladder. The Club Bucks you pay are spread evenly across every other owner on Hold the Hill, and so is 75% of what that club earns (your main club pays 25% with one extra club, 50% with two). Extra clubs are heavy: they charge one spot up at a time and the Ace only from #1. Your clubs share one wallet and can\'t charge each other. Good for the season you buy it in: when the next season opens, the extra club leaves the Hill (buy again to bring it back)' },
   golden: { icon: '🥇', name: 'Golden Knuckles', kind: 'title charge', what: 'Earned, never sold: every club promoted from the Farm Hill gets one. Charge the Ace from anywhere on the ladder, any time (the open mound, recovery and rematch waits don\'t apply), and any win takes the hill. One use' },
 };
 const shopKeys_ = (C) => Object.keys(ITEMS).filter(function (k) { return k !== 'golden' && !(k === 'slot' && slotsOff_(C || cfg_())); });   // 🥇 Golden Knuckles are earned, not sold
 const itemLabel_ = (k) => ITEMS[k].icon + ' ' + ITEMS[k].name;
 function itemsOn_(C) { return /^true$/i.test(norm_(C.ITEMS_ON)) && lc_(C.BOOK_ON) !== 'false'; }   // Farm games pay and use items too, even without a Farm sportsbook
 function itemPrices_(C) {
-  const out = { knuckles: 250, eraser: 200, jump: 150, jumpplus: 300, rain: 100, mulligan: 200, bounty: 150 };
+  const out = { knuckles: 2500, eraser: 2000, jump: 1500, jumpplus: 3000, rain: 1000, mulligan: 2000, bounty: 1500 };
   norm_(C.ITEM_PRICES).split(/[\s,]+/).forEach(function (kv) { const m = /^(\w+):(\d+)$/.exec(kv); if (m && out[m[1]] != null) out[m[1]] = Number(m[2]); });
   if (!slotsOff_(C)) out.slot = slotPrices_(C)[0];   // 🎫 the 2nd-club price (the 3rd costs more: slotPrice_)
   return out;
@@ -3366,7 +3438,7 @@ function itemPrices_(C) {
 function slotsOff_(C) { return /^(off|0|none|false|no)$/i.test(norm_(C && C.SLOT_PRICES)); }
 function slotPrices_(C) {
   if (slotsOff_(C)) return [];
-  const L = String(C.SLOT_PRICES == null || norm_(C.SLOT_PRICES) === '' ? '2000,3000' : C.SLOT_PRICES).split(/[\s,]+/).map(Number).filter(function (n) { return n > 0; });
+  const L = String(C.SLOT_PRICES == null || norm_(C.SLOT_PRICES) === '' ? '20000,30000' : C.SLOT_PRICES).split(/[\s,]+/).map(Number).filter(function (n) { return n > 0; });
   return L.length ? L : [2000, 3000];
 }
 // 💸 v4.03 (Slip, Dec 15: "Can we make it where those brawl bucks get spread evenly across the whole hill?"): what an Extra Hill
@@ -3444,6 +3516,103 @@ function itemRow_(C, p, key, action, price, cid, note) {
 function ledger_(C, p, amount, reason) {
   appendObj_(SHEETS.LEDGER, { Date: now_(), Season: C.SEASON, Email: acct_(p.Email), Player: p.Discord, Amount: amount, Reason: reason });
   if (Number(amount) > 0) try { slotTax_(C, p, Number(amount), reason); } catch (e) { log_('system', 'ERROR (🎫 tax)', String(e && e.stack || e)); }
+}
+// ₵ v4.32 (Slip, Dec 21: "Go for the new name and scale up"): Brawl Bucks are now Club Bucks, shown as ₵2,500.
+function cb_(n) { const v = Number(n); if (n === '' || n == null || !isFinite(v)) return '₵' + n; return (v < 0 ? '−₵' : '₵') + Math.abs(v).toLocaleString('en-US'); }
+const CB_X_ = 10;          // the one-time scale-up: every Club Bucks amount ×10 (CLUB10_V430)
+const DINGER_RATE_ = 10;   // 🎰 Dingers are not scaled: 1 Dinger banked = ₵10
+// 💰 Wallets carry from one season to the next (the season-open post always said so; until v4.32 they quietly started over).
+// Adds one Ledger row per owner in season `to`: what they had at the end of `from`, less the starting stack they get anyway.
+function carryWallets_(from, to, over) {
+  const tag = '[CARRY:' + from + '>' + to + ']';
+  if (readTable_(SHEETS.LEDGER).rows.some(function (x) { return String(x.Reason || '').indexOf(tag) >= 0; })) return 0;
+  const C = Object.assign(cfg_(), over || {}), old = bankrolls_(Object.assign({}, C, { SEASON: from })), base = Number(C.BOOK_BANKROLL) || 10000, names = ownerNames_();
+  let n = 0;
+  Object.keys(old.bank).forEach(function (e) {
+    const amt = Math.round(old.bank[e] - base); if (!e || !amt) return;
+    appendObj_(SHEETS.LEDGER, { Date: now_(), Season: to, Email: e, Player: names[e] || e.split('@')[0], Amount: amt, Reason: '💰 Wallet carried over from ' + (String(from) === '1' ? 'Season 1' : 'season ' + from) + ' ' + tag }); n++;
+  });
+  log_('system', '💰 Wallets carried', n + ' owners, season ' + from + ' → ' + to);
+  return n;
+}
+function ownerNames_() {
+  const out = {};
+  LADS_.forEach(function (l) { if (l === 'farm' && !farmReady_()) return; withLad_(l, function () { players_().rows.forEach(function (p) { const e = lc_(acct_(p.Email)); if (e && !out[e]) out[e] = p.Discord; }); }); });
+  return out;
+}
+// ₵ One-time (v4.32): Brawl Bucks → Club Bucks ×10. Runs under the Hill's lock before any charge, bet or buy is handled,
+// so nothing is ever priced at one scale and paid at the other.
+function clubBucksOnce_() {
+  const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('CLUB10_V432')) return;
+  P.setProperty('CLUB10_V432', now_().toISOString());
+  withLad_('', function () {
+    try {
+      let C = cfg_();
+      const season = String(C.SEASON);
+      // The starting stack as it was (the Config row, or the old 1,000 default if the row isn't there).
+      const raw0 = readTable_(SHEETS.CONFIG).rows.filter(function (r) { return r.Key === 'BOOK_BANKROLL' && r.Value !== '' && r.Value !== null; })[0];
+      const OLD = { BOOK_BANKROLL: raw0 ? Number(raw0.Value) : 1000 };
+      // 1. Season 1 wallets were left behind when the Holiday Ladder opened: bring them over first (old scale).
+      if (season === '1.5') try { carryWallets_('1', '1.5', OLD); } catch (e) { log_('system', 'ERROR (₵ carry)', String(e && e.stack || e)); }
+      const before = bankrolls_(Object.assign(cfg_(), OLD));
+      // 2. Money settings on the Config tab ×10 (only rows that are there; missing ones use the new ×10 defaults).
+      const MONEY = { BOOK_BANKROLL: 1, BET_MAX_FLAT: 1, TOURNEY_BB_PLAY: 1, TOURNEY_BB_WIN: 1, TOURNEY_BB_PLACES: 1, TOURNEY_BB_STROKE: 1, ITEM_PRICES: 1, SLOT_PRICES: 1, PLAY_BUCKS: 1, STREAK_BUCKS: 1, STREAK_MILESTONES: 1, AAR_POT_MIN: 1, AAR_POT_STEP: 1, AAR_BOUNTY_PER: 1, BELL_BOUNTY: 1 };
+      const done = [];
+      readTable_(SHEETS.CONFIG).rows.forEach(function (r) {
+        if (!MONEY[r.Key] || r.Value === '' || r.Value === null) return;
+        const v = String(r.Value);
+        let nv;
+        if (r.Key === 'STREAK_MILESTONES') nv = v.replace(/(\d+)\s*:\s*(\d+)/g, function (m, d, b) { return d + ':' + Number(b) * CB_X_; });
+        else if (/^\s*-?\d+(\.\d+)?\s*$/.test(v)) nv = Math.round(Number(v) * CB_X_);
+        else nv = v.replace(/(^|[:,\s])(\d+)(?=$|[,\s])/g, function (m, pre, d) { return pre + Number(d) * CB_X_; });
+        if (String(nv) !== v) { setCfg_(r.Key, nv); done.push(r.Key + ' ' + v + ' → ' + nv); }
+      });
+      // 3. Money that is out on the table right now: open bets, open wagers, the gang's pot, held winnings.
+      const bt = readTable_(SHEETS.BETS); let nb = 0;
+      bt.rows.forEach(function (b) { if (String(b.Season) !== season || b.Status !== 'Open') return; b.Stake = num_(b.Stake) * CB_X_; writeRow_(bt, b); nb++; });
+      let nw = 0;
+      try { const wt = readTable_(SHEETS.WAGERS); wt.rows.forEach(function (w) { if (String(w.Season) !== season || ['Offered', 'Accepted', 'Airing'].indexOf(w.Status) < 0) return; w.MakerStake = num_(w.MakerStake) * CB_X_; w.TakerStake = num_(w.TakerStake) * CB_X_; writeRow_(wt, w); nw++; }); } catch (e) { }
+      try { const S = aarGet_('AAR'); if (S) { Object.keys(S.pot || {}).forEach(function (k) { S.pot[k] = (Number(S.pot[k]) || 0) * CB_X_; }); if (S.potAtStart) S.potAtStart = Number(S.potAtStart) * CB_X_; aarSet_('AAR', S); } } catch (e) { }
+      let nu = 0;
+      try { const U = unclaimed_(); U.rows.forEach(function (x) { if (x.ClaimedBy) return; U.sh.getRange(x._row, UNCLAIMED_HEAD_.indexOf('Amount') + 1).setValue(num_(x.Amount) * CB_X_); nu++; }); } catch (e) { }
+      // 4. Every wallet ×10: one Ledger row each that tops it up to exactly ten times what it was.
+      C = cfg_();
+      const after = bankrolls_(C), names = ownerNames_(); let nl = 0;
+      Object.keys(before.bank).forEach(function (e) {
+        const want = Math.round(before.bank[e] * CB_X_), have = e in after.bank ? after.bank[e] : after.base, amt = want - have;
+        if (!e || !amt) return;
+        appendObj_(SHEETS.LEDGER, { Date: now_(), Season: C.SEASON, Email: e, Player: names[e] || e.split('@')[0], Amount: amt, Reason: '₵ Brawl Bucks became Club Bucks ×10 [CB10]' }); nl++;
+      });
+      log_('system', '₵ Club Bucks ×10', 'Config: ' + (done.join('; ') || 'nothing') + ' · ' + nb + ' open bets, ' + nw + ' wagers, ' + nu + ' held winnings, ' + nl + ' wallets');
+    } catch (e) { log_('system', 'ERROR (₵ Club Bucks ×10)', String(e && e.stack || e)); }
+    try { clubBucksForm_(); } catch (e) { log_('system', 'ERROR (₵ form rename)', String(e && e.stack || e)); }
+    try { refreshFormChoices(); } catch (e) { }
+    try { const C = cfg_(), top = bankrolls_(C), names = ownerNames_(), rows = Object.keys(top.bank).map(function (e) { return [names[e] || e.split('@')[0], top.bank[e]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+      const pr = itemPrices_(C), msg = '# ₵ Brawl Bucks are now CLUB BUCKS\nSame money, new name, and **every amount is ×10**. Your wallet, the shop, game pay, streaks, bets and tournament payouts all went up together, so nothing you had is worth less.\n' +
+        '💰 **Wallets:** ' + rows.map(function (r) { return esc_(r[0]) + ' ' + cb_(r[1]); }).join(' · ') + (rows.length ? ' …' : '') + '\n' +
+        '🛒 **Shop:** ' + ['knuckles', 'eraser', 'jump', 'rain'].filter(function (k) { return pr[k]; }).map(function (k) { return itemLabel_(k) + ' ' + cb_(pr[k]); }).join(' · ') + '\n' +
+        '🎟️ Daily free bet ' + cb_(FREE_BET) + ' · biggest bet ' + cb_(flat_(C)) + ' · 🎰 SBSN Dingers bank at ₵10 each (Dingers keep their name).\n' +
+        '💸 Season 1 wallets came across to the 🎄 Holiday Ladder too (they had started over at the open by mistake).\n-# Look for the ₵ everywhere: Hill Leaderboard, Shop, Bet Board, SB Alerts and the Club Kit.';
+      post_(msg);
+      if (norm_(C.TALK_WEBHOOK_URL)) post_('💰 **Make it rain ₵.** Brawl Bucks are now **Club Bucks**, and everything just went **×10**. Same wallets, bigger numbers, bigger bets: biggest bet is now ' + cb_(flat_(C)) + '. Who\'s putting ₵' + (Number(flat_(C)) || 2500).toLocaleString('en-US') + ' on the Ace tonight? 🎰\n-# Full details in the Hill feed.', 'talk');
+    } catch (e) { log_('system', 'ERROR (₵ post)', String(e && e.stack || e)); }
+  });
+}
+// ₵ The Master Form's own wording: page titles, questions and the action choices (each choice keeps the page it goes to).
+function clubBucksForm_() {
+  const C = cfg_(); if (!C.FORM_ID) return;
+  const form = FormApp.openById(C.FORM_ID), fix = function (t) { return String(t || '').replace(/Brawl Bucks/g, 'Club Bucks').replace(/Brawl Buck/g, 'Club Buck'); };
+  form.getItems().forEach(function (it) {
+    try { const t = it.getTitle(); if (/Brawl Buck/.test(t)) it.setTitle(fix(t)); } catch (e) { }
+    try { const h = it.getHelpText(); if (/Brawl Buck/.test(h)) it.setHelpText(fix(h)); } catch (e) { }
+    if (it.getType() === FormApp.ItemType.MULTIPLE_CHOICE) try {
+      const mc = it.asMultipleChoiceItem(), ch = mc.getChoices();
+      if (!ch.some(function (c) { return /Brawl Buck/.test(c.getValue()); })) return;
+      mc.setChoices(ch.map(function (c) { const v = fix(c.getValue()), g = c.getGotoPage(); return g ? mc.createChoice(v, g) : mc.createChoice(v, c.getPageNavigationType()); }));
+    } catch (e) { log_('system', 'ERROR (₵ form choices)', String(e && e.message || e)); }
+  });
+  try { const d = form.getDescription(); if (/Brawl Buck/.test(d)) form.setDescription(fix(d)); } catch (e) { }
 }
 // 🎫 v4.04: clubs that came onto Hold the Hill with a bought Extra Hill Club (club ID → true), from the Items tab's "Used" slot rows.
 let SLOT_CLUBS_ = null;
@@ -3573,8 +3742,8 @@ function tourneyPay_() {
     if (!rows.length && !Object.keys(missing).length) return;
     log_('system', 'Tournament payday', t.slug + ': ' + rows.length + ' owners');
     if (!rows.length) return;   // v3.86: winnings only held for owners not on the Hill: no post (Slip: no "waiting for you" notice)
-    post_('💰 **Tournament payday: ' + esc_(t.name) + '**\n' + rows.map(function (r) { return '• **' + esc_(r.p.Discord) + '** +' + r.amt + ' BB · ' + Object.keys(r.clubs).map(function (cn) { return esc_(cn) + ' (' + r.clubs[cn].filter(function (w) { return w !== 'played'; }).join(', ').replace(/^$/, 'played') + ')'; }).join(' · '); }).join('\n') +
-      '\n-# Tournaments pay Brawl Bucks now: spend them on the Hill (items, the sportsbook).');
+    post_('💰 **Tournament payday: ' + esc_(t.name) + '**\n' + rows.map(function (r) { return '• **' + esc_(r.p.Discord) + '** +' + cb_(r.amt) + ' · ' + Object.keys(r.clubs).map(function (cn) { return esc_(cn) + ' (' + r.clubs[cn].filter(function (w) { return w !== 'played'; }).join(', ').replace(/^$/, 'played') + ')'; }).join(' · '); }).join('\n') +
+      '\n-# Tournaments pay Club Bucks now: spend them on the Hill (items, the sportsbook).');
   });
 }
 // 💸 Unclaimed Brawl Bucks: winnings for owners who aren't on the Hill (or the Farm) yet. They sit on the Unclaimed
@@ -3612,7 +3781,7 @@ function claimUnclaimed_() {
   });
   Object.keys(got).forEach(function (k) { const g = got[k];
     log_('system', 'Unclaimed paid', g.p.Discord + ' ' + g.bb);
-    post_('💸 **' + esc_(g.p.Discord) + '** joined and collected **' + g.bb + ' BB** of unclaimed winnings. Welcome to the Hill!'); });
+    post_('💸 **' + esc_(g.p.Discord) + '** joined and collected **' + cb_(g.bb) + '** of unclaimed winnings. Welcome to the Hill!'); });
 }
 // 🎰 The Dinger bank (v4.27). SBSN's Dinger Line runs in On Air (Slip's private kit): Twitch viewers bet play-money
 // Dingers in chat. On the Dinger Desk, Slip links a viewer's Twitch name to a SmallBall owner; from then on On Air
@@ -3630,6 +3799,7 @@ function dingerBank_(p) {
   if (!list.length) return { ok: true, done: [] };
   const lock = LockService.getScriptLock(); lock.waitLock(60000);
   try {
+    try { clubBucksOnce_(); } catch (e) { }   // ₵ v4.32
     const byClub = {}, byName = {};
     [''].concat(farmReady_() ? ['farm'] : []).forEach(function (lad) { withLad_(lad, function () { players_().rows.forEach(function (pl) {
       if (!pl.Email) return; const acc = { Email: acct_(pl.Email), Discord: pl.Discord };
@@ -3650,8 +3820,9 @@ function dingerBank_(p) {
       const why = '🎰 SBSN Dinger Line' + (x.why ? ': ' + norm_(x.why).slice(0, 80) : '') + (x.tw ? ' (Twitch ' + norm_(x.tw).slice(0, 30) + ')' : '');
       const pl = (club && byClub[club]) || (owner && byName[lc_(owner)]);
       seen[tag] = true; done.push(x.k);
-      if (pl) { ledger_(C, pl, amt, why + ' ' + tag); paid.push(amt); feed[pl.Discord || owner] = (feed[pl.Discord || owner] || 0) + amt; }
-      else { U.sh.appendRow([now_(), C.SEASON, owner || 'club ' + club, club, amt, why, tag, '', '']); held.push(amt); }
+      const cbAmt = amt * DINGER_RATE_;   // ₵ v4.32: Dingers keep their size, 1 Dinger = ₵10
+      if (pl) { ledger_(C, pl, cbAmt, why + ' ' + tag); paid.push(cbAmt); feed[pl.Discord || owner] = (feed[pl.Discord || owner] || 0) + cbAmt; }
+      else { U.sh.appendRow([now_(), C.SEASON, owner || 'club ' + club, club, cbAmt, why, tag, '', '']); held.push(cbAmt); }
     });
     if (paid.length) P.setProperty('DG_FEED', JSON.stringify(feed));
     if (paid.length || held.length) log_('system', 'Dinger bank', paid.length + ' paid, ' + held.length + ' held');
@@ -3663,7 +3834,7 @@ function dingerFeed_() {
   const P = PropertiesService.getScriptProperties(); let f = {}; try { f = JSON.parse(P.getProperty('DG_FEED') || '{}'); } catch (e) { f = {}; }
   const names = Object.keys(f).filter(function (n) { return f[n] > 0; }).sort(function (a, b) { return f[b] - f[a]; });
   P.deleteProperty('DG_FEED'); if (!names.length) return;
-  post_('🎰 **SBSN Dinger Line winnings, into Hill wallets**\n' + names.slice(0, 20).map(function (n) { return '• **' + esc_(n) + '** +' + f[n] + ' BB'; }).join('\n') +
+  post_('🎰 **SBSN Dinger Line winnings, into Hill wallets**\n' + names.slice(0, 20).map(function (n) { return '• **' + esc_(n) + '** +' + cb_(f[n]); }).join('\n') +
     (names.length > 20 ? '\n…and ' + (names.length - 20) + ' more' : '') + '\n-# Bet your Dingers on the SBSN stream. Wins land here once your Twitch name is linked to your club.', 'book');
 }
 // Hill menu: the link code to paste into the Dinger Desk (🔗 Hill links). Makes DINGER_KEY the first time.
@@ -3686,7 +3857,7 @@ function buyItem_(C, p, key, isAce) {
     if (slotsOff_(C)) fail_('🎫 Extra Hill Clubs are turned off: one club per owner on Hold the Hill. Clubs 6★ and under can still go on the 🌱 Farm Hill.');
     const sp = slotPrice_(C, p.Email), bk = bankOf_(bankrolls_(C), p.Email);
     if (!sp) fail_('🎫 You already have room for ' + (slotPrices_(C).length + 1) + ' clubs on Hold the Hill, the most an owner can have' + (holds_(inventory_(C), p.Email, 'slot') ? ' (register the club for the slot you hold on the Master Form or with /join)' : '') + '.');
-    if (bk < sp.price) fail_('🎫 An Extra Hill Club for your ' + ordinal_(sp.n) + ' club costs ' + sp.price + ' BB and you have ' + bk + ' BB.');
+    if (bk < sp.price) fail_('🎫 An Extra Hill Club for your ' + ordinal_(sp.n) + ' club costs ' + cb_(sp.price) + ' and you have ' + cb_(bk) + '.');
     ledger_(C, p, -sp.price, 'Bought ' + itemLabel_(key) + ' (' + ordinal_(sp.n) + ' club)');
     itemRow_(C, p, key, 'Bought', sp.price, '', ordinal_(sp.n) + ' club');
     SLOT_SPREAD_ = slotSpread_(C, p, sp.price);
@@ -3696,13 +3867,13 @@ function buyItem_(C, p, key, isAce) {
   if (cap) { const C2 = isSpecial_(C) ? Object.assign({}, C, { SEASON: Math.ceil(Number(C.SEASON)) }) : C, have = holds_(inventory_(C2), p.Email, key);
     if (have >= cap) fail_(itemLabel_(key) + ': you already have ' + have + ' and the limit is ' + cap + ' of each item' + (isSpecial_(C) ? ' (counting what carries into the next season)' : '') + '.'); }
   const price = priceFor_(C, key, isAce), bank = bankOf_(bankrolls_(C), p.Email);
-  if (bank < price) fail_(itemLabel_(key) + ' costs ' + price + ' BB' + (isAce ? ' for the Ace' : '') + ' and you have ' + bank + ' BB.');
+  if (bank < price) fail_(itemLabel_(key) + ' costs ' + cb_(price) + (isAce ? ' for the Ace' : '') + ' and you have ' + cb_(bank) + '.');
   ledger_(C, p, -price, 'Bought ' + itemLabel_(key) + (isAce ? ' (Ace price)' : ''));
   itemRow_(C, p, key, 'Bought', price, '', isAce ? 'Ace price' : '');
   return price;
 }
 function doShop_(sub, C) {
-  if (!itemsOn_(C)) fail_('The Brawl Bucks shop is closed right now.');
+  if (!itemsOn_(C)) fail_('The Club Bucks shop is closed right now.');
   const pt = players_(), me = ownerMe_(sub.email), key = itemKeyOf_(sub.f[Q.ITEM]);
   if (!key) fail_('Pick an item to buy.');
   const ace = ace_(pt), isAce = !!ace && lc_(ace.Email) === lc_(me.Email);
@@ -3711,11 +3882,11 @@ function doShop_(sub, C) {
   if (key === 'slot') {   // 🎫 v4.03
     const k = mainClubs_(me.Email).length;
     const sp = SLOT_SPREAD_ || { n: 0 }; SLOT_SPREAD_ = null;
-    post_('🎫 ' + who_(me) + ' buys an **Extra Hill Club** for **' + price + ' BB**: room for club #' + (Math.max(1, k) + n) + ' on Hold the Hill.' +
-      (sp.n ? '\n💸 Those Brawl Bucks are spread across the Hill: **+' + sp.share + (sp.rem ? '–' + (sp.share + 1) : '') + ' BB** each to ' + sp.n + ' owner' + (sp.n === 1 ? '' : 's') + '.' : '') + '\n-# It joins at the bottom of the ladder once they register it (Master Form 📝 Register my club, or /join), and it\'s good through the end of this season. Clubs 6★ and under go to the 🌱 Farm Hill for free.', 'shop');
+    post_('🎫 ' + who_(me) + ' buys an **Extra Hill Club** for **' + cb_(price) + '**: room for club #' + (Math.max(1, k) + n) + ' on Hold the Hill.' +
+      (sp.n ? '\n💸 Those Club Bucks are spread across the Hill: **+' + cb_(sp.share) + (sp.rem ? '–' + (sp.share + 1) : '') + '** each to ' + sp.n + ' owner' + (sp.n === 1 ? '' : 's') + '.' : '') + '\n-# It joins at the bottom of the ladder once they register it (Master Form 📝 Register my club, or /join), and it\'s good through the end of this season. Clubs 6★ and under go to the 🌱 Farm Hill for free.', 'shop');
     return;
   }
-  post_('🛒 ' + who_(me) + ' buys ' + itemLabel_(key) + ' for **' + price + ' BB**' + (isAce ? ' (Ace price)' : '') + '. Holding ' + n + '.' +
+  post_('🛒 ' + who_(me) + ' buys ' + itemLabel_(key) + ' for **' + cb_(price) + '**' + (isAce ? ' (Ace price)' : '') + '. Holding ' + n + '.' +
     (key === 'knuckles' ? '\n-# 🥊 Brass Knuckles go on by themselves at the next charge against them: the challenger needs 1 more run.' :
       key === 'rain' ? '\n-# 🌧️ The Rain Delay kicks in by itself the first day they miss, and the 🔥 streak lives on.' : '\n-# They pick it on the charge form when they charge.'), 'shop');
 }
@@ -3762,7 +3933,7 @@ function chargeItems_(C, me, opp, type, gap, need, pick) {
 }
 function useItems_(C, used, cid) {
   used.forEach(function (u) { itemRow_(C, u[0], u[1], 'Used', '', cid, u[2] ? 'Bought on the spot' : ''); });
-  if (used.length) try { post_('🎯 ' + cid + ': ' + used.map(function (u) { return esc_(u[0].Discord) + ' ' + (u[2] ? 'buys and uses' : 'uses') + ' ' + itemLabel_(u[1]) + (u[2] ? ' (' + priceFor_(C, u[1], false) + ' BB)' : ''); }).join(' · ') + '.', 'shop'); } catch (e) { }
+  if (used.length) try { post_('🎯 ' + cid + ': ' + used.map(function (u) { return esc_(u[0].Discord) + ' ' + (u[2] ? 'buys and uses' : 'uses') + ' ' + itemLabel_(u[1]) + (u[2] ? ' (' + cb_(priceFor_(C, u[1], false)) + ')' : ''); }).join(' · ') + '.', 'shop'); } catch (e) { }
 }
 // A voided charge gives its items back.
 function refundItems_(C, c) {
@@ -3793,7 +3964,7 @@ function payPlay_(C, c, W, L, tie) {
   TAX_LOG_ = [];
   try {
     const s = payPlay0_(C, c, W, L, tie), t = TAX_LOG_;
-    return s && t.length ? s + ' ' + t.map(function (x) { return '🎫 ' + x.pct + '% of ' + esc_(x.who) + "'s (" + x.tax + ' BB, ' + esc_(x.club) + ') is shared across the Hill'; }).join(' · ') + '.' : s;
+    return s && t.length ? s + ' ' + t.map(function (x) { return '🎫 ' + x.pct + '% of ' + esc_(x.who) + "'s (" + cb_(x.tax) + ', ' + esc_(x.club) + ') is shared across the Hill'; }).join(' · ') + '.' : s;
   } finally { TAX_LOG_ = null; }
 }
 function payPlay0_(C, c, W, L, tie) {
@@ -3803,19 +3974,19 @@ function payPlay0_(C, c, W, L, tie) {
   // 0 = no limit: every Hill game pays
   const okW = maxDay > 0 ? gamesToday_(C, W.Email) <= maxDay : true, okL = maxDay > 0 ? (!L || gamesToday_(C, L.Email) <= maxDay) : true;
   if (!okW) capped.push(W.Discord); if (L && !okL) capped.push(L.Discord);
-  if (!okW && !okL) return '-# 💵 No Brawl Bucks for this one: ' + capped.map(esc_).join(' and ') + ' already got paid for ' + maxDay + ' Hill games today.';
+  if (!okW && !okL) return '-# 💵 No Club Bucks for this one: ' + capped.map(esc_).join(' and ') + ' already got paid for ' + maxDay + ' Hill games today.';
   const L0 = L; if (!okL) L = null;
   const note = capped.length ? ' (' + capped.map(esc_).join(', ') + ': ' + maxDay + ' paid games today already)' : '';
-  if (!okW) { const pb0 = playBucks_(C), chg0 = c.Type !== 'Revenge' && lc_(L0.Email) === lc_(c.Challenger) ? pb0.charge : 0; ledger_(C, L0, pb0.played + chg0, 'Played ' + c.ID); return '💵 +' + (pb0.played + chg0) + ' BB to ' + esc_(L0.Discord) + ' for playing' + note + '.'; }
+  if (!okW) { const pb0 = playBucks_(C), chg0 = c.Type !== 'Revenge' && lc_(L0.Email) === lc_(c.Challenger) ? pb0.charge : 0; ledger_(C, L0, pb0.played + chg0, 'Played ' + c.ID); return '💵 +' + cb_((pb0.played + chg0)) + ' to ' + esc_(L0.Discord) + ' for playing' + note + '.'; }
   const pb = playBucks_(C);
   if (!pb.played && !pb.win) return '';
   // The challenger also gets the charge bonus for picking the fight (ladder and title charges, not revenge)
   const chg = c.Type !== 'Revenge' && pb.charge ? pb.charge : 0, isCh = function (p) { return p && lc_(p.Email) === lc_(c.Challenger); };
   const amt = function (p, base) { return base + (isCh(p) ? chg : 0); };
   const tail = chg && (isCh(W) || isCh(L)) ? ' (incl. +' + chg + ' for the charge)' : '';
-  if (tie) { ledger_(C, W, amt(W, pb.played), 'Played ' + c.ID); if (L) ledger_(C, L, amt(L, pb.played), 'Played ' + c.ID); return '💵 +' + pb.played + ' BB ' + (L ? 'each ' : 'to ' + esc_(W.Discord) + ' ') + 'for playing' + (chg ? ', +' + chg + ' more to the challenger' : '') + note + '.'; }
+  if (tie) { ledger_(C, W, amt(W, pb.played), 'Played ' + c.ID); if (L) ledger_(C, L, amt(L, pb.played), 'Played ' + c.ID); return '💵 +' + cb_(pb.played) + ' ' + (L ? 'each ' : 'to ' + esc_(W.Discord) + ' ') + 'for playing' + (chg ? ', +' + chg + ' more to the challenger' : '') + note + '.'; }
   ledger_(C, W, amt(W, pb.played + pb.win), 'Won ' + c.ID); if (L && amt(L, pb.played)) ledger_(C, L, amt(L, pb.played), 'Played ' + c.ID);
-  return '💵 +' + amt(W, pb.played + pb.win) + ' BB to ' + esc_(W.Discord) + (L && amt(L, pb.played) ? ', +' + amt(L, pb.played) + ' BB to ' + esc_(L.Discord) : '') + ' for playing' + tail + note + '.';
+  return '💵 +' + cb_(amt(W, pb.played + pb.win)) + ' to ' + esc_(W.Discord) + (L && amt(L, pb.played) ? ', +' + cb_(amt(L, pb.played)) + ' to ' + esc_(L.Discord) : '') + ' for playing' + tail + note + '.';
 }
 function itemBoard_(C) {
   const pt = players_(), inv = inventory_(C), p = itemPrices_(C), holders = [];
@@ -3827,18 +3998,18 @@ function itemBoard_(C) {
 // 🎫 The Extra Hill Club blurb with the prices from Config.
 function slotWhat_(C) {
   const L = slotPrices_(C), pct = Number(C.SLOT_TAX == null || norm_(C.SLOT_TAX) === '' ? 75 : C.SLOT_TAX);
-  return ITEMS.slot.what.replace(/\(your main club pays 25% with one extra club, 50% with two\)/, '(your main club pays ' + String(C.SLOT_MAIN_TAX || '25,50').split(/[\s,]+/).map(function (x, i) { return x + '% with ' + (i + 1) + ' extra'; }).join(', ') + ')').replace(/75% of what that club earns/, pct > 0 ? pct + '% of what that club earns' : 'nothing of what that club earns').replace(/\(2nd club[^)]*\)/, '(' + L.map(function (x, i) { return ordinal_(i + 2) + ' club ' + x + ' BB'; }).join(', ') + ', ' + (L.length + 1) + ' at most)');
+  return ITEMS.slot.what.replace(/\(your main club pays 25% with one extra club, 50% with two\)/, '(your main club pays ' + String(C.SLOT_MAIN_TAX || '25,50').split(/[\s,]+/).map(function (x, i) { return x + '% with ' + (i + 1) + ' extra'; }).join(', ') + ')').replace(/75% of what that club earns/, pct > 0 ? pct + '% of what that club earns' : 'nothing of what that club earns').replace(/\(2nd club[^)]*\)/, '(' + L.map(function (x, i) { return ordinal_(i + 2) + ' club ' + cb_(x); }).join(', ') + ', ' + (L.length + 1) + ' at most)');
 }
 const SHOP_HELP_ = function (C) {
   const p = itemPrices_(C);
-  return 'Spend Brawl Bucks on an item and hold it until you need it. The Ace pays ' + aceX_(C) + '× the price, so stock up on the way up.\n\n' +
-    shopKeys_(C).map(function (k) { return k === 'slot' ? itemLabel_(k) + ' · ' + slotPrices_(C).join(' / ') + ' BB: ' + slotWhat_(C) + '.' : itemLabel_(k) + ' · ' + p[k] + ' BB: ' + ITEMS[k].what + '.'; }).join('\n') +
+  return 'Spend Club Bucks on an item and hold it until you need it. The Ace pays ' + aceX_(C) + '× the price, so stock up on the way up.\n\n' +
+    shopKeys_(C).map(function (k) { return k === 'slot' ? itemLabel_(k) + ' · ' + slotPrices_(C).map(cb_).join(' / ') + ': ' + slotWhat_(C) + '.' : itemLabel_(k) + ' · ' + cb_(p[k]) + ': ' + ITEMS[k].what + '.'; }).join('\n') +
     '\n\nCharge items (Margin Eraser, Ladder Jumps, and at the Ace: Knockout Punch, Mulligan, Bounty Hunter): pick them on the charge form when you charge (you can buy on the spot there too). Brass Knuckles you hold also go on by themselves when someone charges you.\n' +
     'One item per side per charge' + (itemCool_(C) ? ', and one item per player every ' + itemCool_(C) + ' hours' : ', as many charges a day as you like') + '. Items used on a charge that gets voided come back.';
 };
 const USE_ITEM_CHOICES_ = ['No item', '🥇 Golden Knuckles (promoted from the Farm: charge the Ace from anywhere, any win takes the hill)', '🧽 Margin Eraser (win by any amount)', '🪜 Ladder Jump (charge one spot further)', '🪜 Ladder Jump+ (charge one spot further, any win)',
   '💥 Brass Knuckles: Knockout Punch (at the Ace: win by 4+ and they drop to the bottom, halfway if they wore Brass Knuckles)', '🔁 Mulligan (at the Ace: a loss doesn\'t count)', '💰 Bounty Hunter (at the Ace: take the hill, take 25% of the reign)'];
-function shopChoices_(C) { const p = itemPrices_(C); return shopKeys_(C).map(function (k) { return itemLabel_(k) + ' · ' + (k === 'slot' ? slotPrices_(C).join(' / ') : p[k]) + ' BB (' + (k === 'slot' ? 'room for your 2nd or 3rd club on Hold the Hill' : ITEMS[k].kind) + ')'; }); }
+function shopChoices_(C) { const p = itemPrices_(C); return shopKeys_(C).map(function (k) { return itemLabel_(k) + ' · ' + (k === 'slot' ? slotPrices_(C).map(cb_).join(' / ') : cb_(p[k])) + ' (' + (k === 'slot' ? 'room for your 2nd or 3rd club on Hold the Hill' : ITEMS[k].kind) + ')'; }); }
 // Adds the 🛒 shop section and the "use an item" question on the charge section. Safe to run again (it updates prices).
 function ensureItemsForm_(form) {
   const C = cfg_();
@@ -3857,7 +4028,7 @@ function ensureItemsForm_(form) {
   if (useQ) useQ.asMultipleChoiceItem().setChoiceValues(USE_ITEM_CHOICES_);
   if (opp && !useQ) {
     const it = form.addMultipleChoiceItem().setTitle(Q.USE_ITEM).setChoiceValues(USE_ITEM_CHOICES_).setRequired(false)
-      .setHelpText('Optional. Use one you bought in the 🛒 shop, or buy it right here (Margin Eraser ' + itemPrices_(C).eraser + ' BB, Ladder Jump ' + itemPrices_(C).jump + ' BB). Brass Knuckles are defense and go on by themselves.');
+      .setHelpText('Optional. Use one you bought in the 🛒 shop, or buy it right here (Margin Eraser ' + cb_(itemPrices_(C).eraser) + ', Ladder Jump ' + cb_(itemPrices_(C).jump) + '). Brass Knuckles are defense and go on by themselves.');
     form.moveItem(it.getIndex(), opp.getIndex() + 1);
   }
   try { form.setTitle('Hold the Hill · Master Form').setDescription(MASTER_DESC_); } catch (e) { }
@@ -3865,9 +4036,9 @@ function ensureItemsForm_(form) {
   try { const pb = form.getItems(FormApp.ItemType.PAGE_BREAK).find(function (p) { return p.getTitle() === ACTIONS.BET; }); if (pb) pb.asPageBreakItem().setHelpText(BOOK_HELP); } catch (e) { }
   form.getItems(FormApp.ItemType.TEXT).forEach(function (it) {
     const t = it.getTitle();
-    if (t === Q.W_STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Brawl Bucks (' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK).')
-      .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('A whole number of Brawl Bucks').build());
-    if (t === Q.STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks per bet. Type 0 to use your daily 🎟️ free bet (' + FREE_BET + ' BB on any bet: keep what you win, lose nothing).');
+    if (t === Q.W_STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Club Bucks (' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK).')
+      .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('A whole number of Club Bucks').build());
+    if (t === Q.STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Club Bucks per bet. Type 0 to use your daily 🎟️ free bet (' + cb_(FREE_BET) + ' on any bet: keep what you win, lose nothing).');
   });
   const action = form.getItems(FormApp.ItemType.MULTIPLE_CHOICE).find(function (i) { return i.getTitle() === Q.ACTION; });
   if (!action) return;
@@ -3888,18 +4059,18 @@ function adminAddItems() {
     const form = FormApp.openById(cfg_().FORM_ID);
     ensureItemsForm_(form);
     ensureTidyForm_(form);
-    return 'The 🛒 Brawl Bucks shop is on the form, and the charge section asks "' + Q.USE_ITEM + '". Prices are in Config (ITEM_PRICES, ITEM_ACE_X); the Items and Ledger tabs hold the records. Re-run this after changing prices.';
+    return 'The 🛒 Club Bucks shop is on the form, and the charge section asks "' + Q.USE_ITEM + '". Prices are in Config (ITEM_PRICES, ITEM_ACE_X); the Items and Ledger tabs hold the records. Re-run this after changing prices.';
   });
 }
 
 // ───────────────────────────── 🔥 Hill streaks (Brawl Bucks for being active) ─────────────────────────────
 // Once a day the Hill looks back at yesterday (Mountain time). Played a Hill game (a charge, a defense, a title
-// fight or a revenge; a no-show doesn't count for the one who didn't show)? That's a day played: +day BB, plus
+// fight or a revenge; a no-show doesn't count for the one who didn't show)? That's a day played: +day Club Bucks, plus
 // a streak bonus that grows every day in a row (+step per day, up to max), plus milestone bonuses.
 // Missed a day? The streak ends, unless you hold a 🌧️ Rain Delay (used up by itself) or you're the Ace: the Ace
 // can't charge anybody, so the Ace's streak waits (no pay, no break) until someone charges.
 function kv_(raw, base) { const out = Object.assign({}, base); norm_(raw).split(/[\s,]+/).forEach(function (x) { const m = /^(\w+):(\d+)$/.exec(x); if (m) out[m[1]] = Number(m[2]); }); return out; }
-function streakCfg_(C) { return kv_(C.STREAK_BUCKS, { day: 15, step: 5, max: 40 }); }
+function streakCfg_(C) { return kv_(C.STREAK_BUCKS, { day: 150, step: 50, max: 400 }); }
 function milestones_(C) { const m = kv_(C.STREAK_MILESTONES, {}), out = {}; Object.keys(m).forEach(function (k) { if (/^\d+$/.test(k)) out[Number(k)] = m[k]; }); return out; }
 function streakPay_(C, n) {
   const S = streakCfg_(C), ms = milestones_(C);
@@ -3958,7 +4129,7 @@ function streakOne_(C, day) {
   paid.sort(function (a, b) { return b.n - a.n || b.tot - a.tot; });
   const L = ['🔥 **Hill streaks · ' + day + '**'];
   if (paid.length) L.push('💵 ' + paid.map(function (x) { return esc_(x.p.Discord) + ' +' + x.tot + (x.n > 1 ? ' (🔥' + x.n + ')' : '') + (x.ms ? ' 🏅' : ''); }).join(' · '));
-  paid.filter(function (x) { return x.ms; }).forEach(function (x) { L.push('🏅 ' + tag_(x.p) + ' hits a **' + x.n + '-day streak**: +' + x.ms + ' BB bonus!'); });
+  paid.filter(function (x) { return x.ms; }).forEach(function (x) { L.push('🏅 ' + tag_(x.p) + ' hits a **' + x.n + '-day streak**: +' + cb_(x.ms) + ' bonus!'); });
   saved.forEach(function (x) { L.push('🌧️ Rain Delay! ' + esc_(x.p.Discord) + "'s " + x.n + '-day streak lives on.'); });
   waiting.forEach(function (x) { L.push('♠ ' + esc_(x.p.Discord) + "'s " + x.n + '-day streak waits on the mound (the Ace can\'t charge).'); });
   ended.forEach(function (x) { if (x.n >= 2) L.push('💔 ' + esc_(x.p.Discord) + "'s " + x.n + '-day streak is over.'); });
@@ -4057,7 +4228,7 @@ function ensureFarmForm_(form) {
   }
   const mc = q.asMultipleChoiceItem ? q.asMultipleChoiceItem() : q;
   mc.setChoiceValues(LADDER_CHOICES).setRequired(false)
-    .setHelpText('Hold the Hill is for clubs above ' + farmMax_(cfg_()) + '★; the 🌱 Farm Hill is for clubs at ' + farmMax_(cfg_()) + '★ and under (the star rating on the club page, checked when you sign up, so a smaller club lands on the Farm by itself). One Hold the Hill club per owner; on the Farm, put in as many young clubs as you like (one sign-up each). One Brawl Bucks wallet.');
+    .setHelpText('Hold the Hill is for clubs above ' + farmMax_(cfg_()) + '★; the 🌱 Farm Hill is for clubs at ' + farmMax_(cfg_()) + '★ and under (the star rating on the club page, checked when you sign up, so a smaller club lands on the Farm by itself). One Hold the Hill club per owner; on the Farm, put in as many young clubs as you like (one sign-up each). One Club Bucks wallet.');
   const cid = form.getItems().find(function (i) { return i.getTitle() === Q.CLUB_ID; });
   if (cid) try { cid.setHelpText('One Hold the Hill club per owner. On the 🌱 Farm Hill you can register as many young clubs as you like (one form per club).'); } catch (e) { }
   if (!myClubItem_(form)) {
@@ -4137,7 +4308,8 @@ function hourlyTick() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   holdBoard_();
-  try { eachLad_(payday_); try { streakDay_(); } catch (e) { log_('system', 'ERROR (streaks)', String(e && e.stack || e)); } eachLad_(tick_); try { if (farmReady_()) withLad_('farm', farmCallUps_); } catch (e) { log_('system', 'ERROR (call-ups)', String(e && e.stack || e)); } seasonTick_(); futuresTick_(); try { tourneyPay_(); } catch (e) { log_('system', 'ERROR (tournament payday)', String(e && e.stack || e)); } try { tourBetSettle_(); } catch (e) { log_('system', 'ERROR (tournament bets)', String(e && e.stack || e)); } try { claimUnclaimed_(); } catch (e) { log_('system', 'ERROR (unclaimed)', String(e && e.stack || e)); } try { dingerFeed_(); } catch (e) { log_('system', 'ERROR (Dinger feed)', String(e && e.stack || e)); } try { starsDaily_(); } catch (e) { log_('system', 'ERROR (club names)', String(e && e.stack || e)); } potExpire_(); potTick_(); oddsBoardTick_(); nudgeTick_(); }
+  try { talkWrap_(); } catch (e) { log_('system', 'ERROR (trash talk wrap)', String(e && e.message || e)); }   // 📣 v4.30
+  try { eachLad_(payday_); try { streakDay_(); } catch (e) { log_('system', 'ERROR (streaks)', String(e && e.stack || e)); } eachLad_(tick_); try { if (farmReady_()) withLad_('farm', farmCallUps_); } catch (e) { log_('system', 'ERROR (call-ups)', String(e && e.stack || e)); } seasonTick_(); futuresTick_(); try { sfutSettle_(); } catch (e) { log_('system', 'ERROR (season futures)', String(e && e.stack || e)); } try { tourneyPay_(); } catch (e) { log_('system', 'ERROR (tournament payday)', String(e && e.stack || e)); } try { tourBetSettle_(); } catch (e) { log_('system', 'ERROR (tournament bets)', String(e && e.stack || e)); } try { claimUnclaimed_(); } catch (e) { log_('system', 'ERROR (unclaimed)', String(e && e.stack || e)); } try { dingerFeed_(); } catch (e) { log_('system', 'ERROR (Dinger feed)', String(e && e.stack || e)); } try { starsDaily_(); } catch (e) { log_('system', 'ERROR (club names)', String(e && e.stack || e)); } potExpire_(); potTick_(); oddsBoardTick_(); nudgeTick_(); }
   catch (err) { log_('system', 'ERROR (hourly)', String(err && err.stack || err)); }
   finally { try { releaseBoard_(); } finally { lock.releaseLock(); } }
 }
@@ -4354,7 +4526,7 @@ function onOpen() {
     .addItem('📣 Send callouts now', 'adminNudgeNow')
     .addItem('🧪 Test callouts (everyone, ignores the rules)', 'adminNudgeTest')
     .addItem('🧹 Reset for launch (wipe all results)', 'adminResetForLaunch')
-    .addItem('🏁 Fresh start (both ladders + Brawl Bucks, tournament champ = Ace)', 'adminFreshStart')
+    .addItem('🏁 Fresh start (both ladders + Club Bucks, tournament champ = Ace)', 'adminFreshStart')
     .addItem('Update the odds now (matchups, daily book, Ace futures)', 'adminRunFutures')
     .addItem('🌙 Post today\'s board to the sportsbook', 'adminPostDayBoard')
     .addItem('Post the odds board to the sportsbook channel', 'adminPostOdds')
@@ -4367,7 +4539,7 @@ function onOpen() {
     .addItem('Refresh form opponent list', 'refreshFormChoices')
     .addItem('🔎 Add "Who can I charge?" to the form', 'adminAddReach')
     .addItem('🤝 Add head-to-head wagers to the form', 'adminAddWagers')
-    .addItem('🛒 Add the Brawl Bucks items shop to the form', 'adminAddItems')
+    .addItem('🛒 Add the Club Bucks items shop to the form', 'adminAddItems')
     .addItem('🤝 Allow a big wager (commish OK, up to 10%)', 'adminBigWager')
     .addItem('🏟️ Add the Bleacher Vote to the form', 'adminAddVote')
     .addItem('🌱 Set up the Farm Hill', 'adminSetupFarm')
@@ -4695,7 +4867,7 @@ function openLines_() {
   });
 }
 function bankrolls_(C) {
-  const season = String(C.SEASON), base = Number(C.BOOK_BANKROLL) || 1000, bank = {}, bets = {};
+  const season = String(C.SEASON), base = Number(C.BOOK_BANKROLL) || 10000, bank = {}, bets = {};
   readTable_(SHEETS.BETS).rows.forEach(function (b) {
     if (String(b.Season) !== season) return;
     const e = lc_(b.Email);
@@ -4735,7 +4907,7 @@ function doBet_(sub, C) {
   const me = ownerMe_(sub.email);
   const label = norm_(sub.f[Q.BET]);
   let stake = Math.floor(Number(norm_(sub.f[Q.STAKE]).replace(/[^\d]/g, '')));
-  if (stake >= 1) { const cap = betCap_(C, me.Email); if (stake > cap) fail_('The most you can bet right now is **' + cap + ' BB** (' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks, ' + flat_(C) + ' BB max). Bet that or less.'); }
+  if (stake >= 1) { const cap = betCap_(C, me.Email); if (stake > cap) fail_('The most you can bet right now is **' + cb_(cap) + '** (' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Club Bucks, ' + cb_(flat_(C)) + ' max). Bet that or less.'); }
   if (/^🗡️ Gauntlet · /.test(label)) {
     if (doAarBet_(sub, C, me, label, stake)) return;
     fail_('The Gauntlet line has moved or closed since you loaded it. Reload and pick again.');
@@ -4750,6 +4922,7 @@ function doBet_(sub, C) {
   readTable_(SHEETS.LINES).rows.forEach(function (x) {
     betChoices_(x).forEach(function (o) { if (o.label === label) { pick = o; L = x; } });
   });
+  if (!pick && /^📈 SEASON · /.test(label)) { doSfutBet_(sub, C, me, label, stake); return; }
   if (!pick && /^♠️ FUTURES/.test(label)) {
     lockIfOver_(C);
     const f = futChoices_().find(function (o) { return o.label === label; });
@@ -4757,7 +4930,7 @@ function doBet_(sub, C) {
     const fself = f.pick === lc_(me.Email); if (fself) f.odds = selfOdds_(C, f.odds);   // 🪞 on yourself: juiced
     const sf = stakeFor_(sub, me, stake); stake = sf.stake;
     if (!sf.free) { const brf = bankrolls_(C), havef = (lc_(me.Email) in brf.bank) ? brf.bank[lc_(me.Email)] : brf.base;
-      if (stake > havef) fail_('You only have ' + havef + ' Brawl Bucks available.'); }
+      if (stake > havef) fail_('You only have ' + havef + ' Club Bucks available.'); }
     const btf = readTable_(SHEETS.BETS);
     appendObj_(SHEETS.BETS, { BetID: (sf.free ? 'FB-' : 'B-') + pad_(btf.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
       ChallengeID: 'FUT-S' + C.SEASON, Market: 'FUT', Pick: f.pick, Odds: f.odds, Stake: stake, Status: 'Open', Profit: '' });
@@ -4772,7 +4945,7 @@ function doBet_(sub, C) {
   if (mine) { pick = Object.assign({}, pick, { odds: selfOdds_(C, pick.odds) }); }
   const sl = stakeFor_(sub, me, stake); stake = sl.stake;
   if (!sl.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-    if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.'); }
+    if (stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
   const bt = readTable_(SHEETS.BETS);
   const bet = { BetID: (sl.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
     ChallengeID: L.ChallengeID, Market: pick.market, Pick: pick.pick, Odds: pick.odds, Stake: stake, Status: 'Open', Profit: '' };
@@ -4877,7 +5050,7 @@ function bookSettle_(c, ar, hr, isVoid) {
     if (isVoid) return '🎰 ' + open.length + ' bet(s) refunded.';
     const won = open.filter(function (b) { return b.Status === 'Won'; }).length;
     return '🎰 **Book:** ' + open.length + ' bet(s) settled, ' + won + ' winner(s)' +
-      (best ? '. Biggest hit: **' + esc_(best.Bettor) + '** +' + best.Profit + ' BB.' : '. The house cleans up.');
+      (best ? '. Biggest hit: **' + esc_(best.Bettor) + '** +' + cb_(best.Profit) + '.' : '. The house cleans up.');
   } catch (e) { log_('system', 'Book settle error', String(e)); return ''; }
 }
 
@@ -4953,7 +5126,7 @@ function ensureBookForm_(form) {
     pb.setGoToPage(FormApp.PageNavigationType.SUBMIT);
     form.addListItem().setTitle(Q.BET).setChoiceValues([NO_LINES]).setRequired(true);
     form.addTextItem().setTitle(Q.STAKE).setRequired(true)
-      .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('Whole number of Brawl Bucks').build());
+      .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('Whole number of Club Bucks').build());
     pBet = pb;
   }
   pBet = pBet.asPageBreakItem ? pBet.asPageBreakItem() : pBet;
@@ -5294,13 +5467,13 @@ function postOpeningDay() {
   try { if (farmReady_()) farm = withLad_('farm', function () { const fp = players_(); const fa = ace_(fp); return (fa ? [fa] : []).concat(ladder_(fp)); }); } catch (e) { }
   const board = norm_(C.BOARD_LINK) || 'https://slipnsliders.github.io/smallball-tools/hill/', form = norm_(C.FORM_LINK);
   const msg = '# 🎉 OPENING DAY · Hold the Hill Season ' + norm_(C.SEASON) + ' is LIVE!\n' +
-    'Fresh season, clean slate: every record is **0-0**, every wallet holds **' + (Number(C.BOOK_BANKROLL) || 1000).toLocaleString() + ' Brawl Bucks**, and the hill is up for grabs.\n\n' +
+    'Fresh season, clean slate: every record is **0-0**, every wallet holds **' + (Number(C.BOOK_BANKROLL) || 10000).toLocaleString() + ' Club Bucks**, and the hill is up for grabs.\n\n' +
     '**♠ On the mound**\n> ' + (A ? line(A) : 'Nobody yet: the hill is open!') + '\n\n' +
     '**⛰️ The Climb**\n' + lad.map(function (p) { return '> #' + p.Rank + ' ' + line(p); }).join('\n') + '\n\n' +
     (farm.length ? '**🌱 The Farm**\n' + farm.map(function (p) { return '> ' + (Number(p.Rank) === 0 ? '♠ ' : '#' + p.Rank + ' ') + line(p); }).join('\n') + '\n\n' : '') +
     '## ⚾ Come charge the mound!\n' +
     '> Charge up to **' + (Number(C.CHALLENGE_REACH) || 3) + ' spots** above you. Win and you take their spot; beat the Ace and the hill is yours.\n' +
-    '> Every Hill game pays Brawl Bucks, and a 🔥 daily streak pays more. Bet the 🎰 Sportsbook and 🤝 wager head-to-head (up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks).\n' +
+    '> Every Hill game pays Club Bucks, and a 🔥 daily streak pays more. Bet the 🎰 Sportsbook and 🤝 wager head-to-head (up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Club Bucks).\n' +
     (form ? '📝 [Charge on the Master Form](<' + form + '>)\n' : '') +
     '📊 [Live HtH Leaderboard](<' + board + '>): the Opening Day party runs all day 🎆';
   post_(msg);
@@ -5309,7 +5482,7 @@ function postOpeningDay() {
 function adminFreshStart() {
   const ui = SpreadsheetApp.getUi();
   const ans = ui.prompt('🏁 Fresh start',
-    'This erases EVERYTHING on both ladders (⛰️ Hold the Hill and 🌱 Farm Hill): charges, results, reigns, payouts, bets, lines, wagers, items, streaks, votes, every Brawl Bucks wallet and the Log. Every club goes back to 0-0, ranked by sign-up order.\n' +
+    'This erases EVERYTHING on both ladders (⛰️ Hold the Hill and 🌱 Farm Hill): charges, results, reigns, payouts, bets, lines, wagers, items, streaks, votes, every Club Bucks wallet and the Log. Every club goes back to 0-0, ranked by sign-up order.\n' +
     'Kept: who signed up (Players tabs), Stars and Config.\n\nType RESET and the tournament champion\'s club ID (example: RESET 189501). Their owner starts as the Ace if they\'re on the Hill. Just RESET = no Ace.', ui.ButtonSet.OK_CANCEL);
   const txt = norm_(ans.getResponseText());
   if (ans.getSelectedButton() !== ui.Button.OK || !/^RESET\b/.test(txt)) { ui.alert('Nothing was changed.'); return; }
@@ -5374,12 +5547,12 @@ const WAGER_TERMS = {
   getRuns: 'Run line: I get runs (I win unless I lose by this many or more)',
 };
 const WAGER_REPLIES = ['✅ Accept', '❌ Decline', '🗑️ Cancel my own offer'];
-const WAGER_WARN = '⚠️ Fair play: throwing games, fake wagers to slide Brawl Bucks to a friend, or any other funny business gets your Brawl Bucks taken and split among the rest of the league. Extreme cases get expelled from the Hill.';
+const WAGER_WARN = '⚠️ Fair play: throwing games, fake wagers to slide Club Bucks to a friend, or any other funny business gets your Club Bucks taken and split among the rest of the league. Extreme cases get expelled from the Hill.';
 const WAGER_LIVE = ['Offered', 'Accepted', 'Airing'];
 function wagerOn_(C) { return bookOn_(C) && lc_(C.WAGER_ON) !== 'false'; }
 function pctOf_(v, d) { const n = Number(v); return n > 0 ? n : d; }
 // The most someone can stake right now: a % of their free Brawl Bucks (never under 5, never over what they have).
-function stakeCap_(C, email, pct) { const have = bankOf_(bankrolls_(C), email); return Math.max(0, Math.min(have, Math.max(5, Math.floor(have * pct / 100)))); }
+function stakeCap_(C, email, pct) { const have = bankOf_(bankrolls_(C), email); return Math.max(0, Math.min(have, Math.max(50, Math.floor(have * pct / 100)))); }
 const flat_ = (C) => pctOf_(C.BET_MAX_FLAT, 250);
 function betCap_(C, email) { return Math.min(flat_(C), stakeCap_(C, email, pctOf_(C.BET_MAX_PCT, 4.2))); }
 // Big wagers: the commish gives a player a one-time OK (24 hours) to go up to WAGER_BIG_PCT on their next wager.
@@ -5388,22 +5561,22 @@ function hasBigOk_(email) { const o = bigOk_(), t = o[lc_(email)]; return !!t &&
 function useBigOk_(email) { const o = bigOk_(); delete o[lc_(email)]; PropertiesService.getScriptProperties().setProperty('BIG_WAGER_OK', JSON.stringify(o)); }
 function wagerNormalCap_(C, email) { return Math.min(flat_(C), stakeCap_(C, email, pctOf_(C.WAGER_MAX_PCT, 4.2))); }
 function wagerCap_(C, email) { const n = wagerNormalCap_(C, email); return hasBigOk_(email) ? Math.max(n, stakeCap_(C, email, pctOf_(C.WAGER_BIG_PCT, 10))) : n; }   // a big-wager OK never lowers the limit
-function wagerMax_(C) { return pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Brawl Bucks'; }
+function wagerMax_(C) { return pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Club Bucks'; }
 function adminBigWager() {
   withUi_(function (ui) {
-    const C = cfg_(), r = ui.prompt('🤝 Allow a big wager', 'Club ID or Discord name of the player. Their next head-to-head wager (offer or accept) in the next 24 hours can go up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% of their Brawl Bucks instead of ' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '%.', ui.ButtonSet.OK_CANCEL);
+    const C = cfg_(), r = ui.prompt('🤝 Allow a big wager', 'Club ID or Discord name of the player. Their next head-to-head wager (offer or accept) in the next 24 hours can go up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% of their Club Bucks instead of ' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '%.', ui.ButtonSet.OK_CANCEL);
     if (r.getSelectedButton() !== ui.Button.OK) return '';
     const v = lc_(r.getResponseText()), pt = players_();
     const p = pt.rows.find(function (x) { return x.Status === 'Active' && (norm_(x.ClubID) === v || lc_(x.Discord) === v); });
     if (!p) return 'No active Hill player with that club ID or Discord name.';
     const o = bigOk_(); o[lc_(p.Email)] = now_().getTime() + 24 * 3600e3; PropertiesService.getScriptProperties().setProperty('BIG_WAGER_OK', JSON.stringify(o));
     log_('commish', 'Big wager OK', p.Discord);
-    try { postBook_('🤝 The commish OKs a **big wager** for ' + who_(p) + ': up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% of their Brawl Bucks (' + wagerCap_(C, p.Email) + ' BB right now) on their next head-to-head, for 24 hours.'); } catch (e) { }
-    return p.Discord + ' can wager up to ' + wagerCap_(C, p.Email) + ' BB (' + pctOf_(C.WAGER_BIG_PCT, 10) + '%) on their next head-to-head in the next 24 hours.';
+    try { postBook_('🤝 The commish OKs a **big wager** for ' + who_(p) + ': up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% of their Club Bucks (' + cb_(wagerCap_(C, p.Email)) + ' right now) on their next head-to-head, for 24 hours.'); } catch (e) { }
+    return p.Discord + ' can wager up to ' + cb_(wagerCap_(C, p.Email)) + ' (' + pctOf_(C.WAGER_BIG_PCT, 10) + '%) on their next head-to-head in the next 24 hours.';
   });
 }
 function wagerHelp_(C) {
-  return 'Bet Brawl Bucks straight against another Hill player: up to ' + wagerMax_(C) + ' a side (more with the commish\'s OK), on your terms (straight up, odds or a run line). ' +
+  return 'Bet Club Bucks straight against another Hill player: up to ' + wagerMax_(C) + ' a side (more with the commish\'s OK), on your terms (straight up, odds or a run line). ' +
     'They accept on this form. The next BigLeague game between your two clubs within ' + (Number(C.WAGER_PLAY_HOURS) || 48) + ' hours of accepting settles it, once it has aired. ' +
     'No house cut: the winner takes the loser\'s stake. A tie (straight up or odds) or no game in time = everyone gets their bucks back. ' + WAGER_WARN;
 }
@@ -5455,8 +5628,8 @@ function doWager_(sub, C) {
   if (lc_(opp.Email) === lc_(me.Email)) fail_("You can't wager against yourself.");
   const max = wagerCap_(C, me.Email), big = hasBigOk_(me.Email);
   const stake = Math.floor(Number(norm_(sub.f[Q.W_STAKE]).replace(/[^\d]/g, '')));
-  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck.');
-  if (stake > max) fail_('The most you can put on a wager right now is **' + max + ' BB** (' + (big ? pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK' : pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Brawl Bucks; up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK') + ').');
+  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Club Buck.');
+  if (stake > max) fail_('The most you can put on a wager right now is **' + cb_(max) + '** (' + (big ? pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK' : pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Club Bucks; up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK') + ').');
   const oppMax = wagerCap_(C, opp.Email);
   const label = norm_(sub.f[Q.W_TERMS]);
   const terms = Object.keys(WAGER_TERMS).find(function (k) { return WAGER_TERMS[k] === label; }) || 'even';
@@ -5468,7 +5641,7 @@ function doWager_(sub, C) {
     if (terms === 'giveOdds') ts = Math.max(1, Math.round(stake * o.b / o.a));
     else {
       ts = Math.round(stake * o.a / o.b);
-      if (ts > oppMax) fail_('At ' + o.txt + ' they would risk ' + ts + ' BB, over their ' + oppMax + ' BB limit. Lower your stake to ' + Math.floor(oppMax * o.b / o.a) + ' or less.');
+      if (ts > oppMax) fail_('At ' + o.txt + ' they would risk ' + cb_(ts) + ', over their ' + cb_(oppMax) + ' limit. Lower your stake to ' + Math.floor(oppMax * o.b / o.a) + ' or less.');
     }
   }
   if (terms === 'giveRuns' || terms === 'getRuns') {
@@ -5477,8 +5650,8 @@ function doWager_(sub, C) {
     line = String(n);
   }
   const br = bankrolls_(C), have = bankOf_(br, me.Email);
-  if (ms > have) fail_('You only have ' + have + ' Brawl Bucks free (stakes on open bets and wagers are held until they settle).');
-  if (ts > oppMax) fail_('That would have ' + opp.Discord + ' risk ' + ts + ' BB, over their limit of ' + oppMax + ' BB right now. Lower the stake.');
+  if (ms > have) fail_('You only have ' + have + ' Club Bucks free (stakes on open bets and wagers are held until they settle).');
+  if (ts > oppMax) fail_('That would have ' + opp.Discord + ' risk ' + cb_(ts) + ', over their limit of ' + cb_(oppMax) + ' right now. Lower the stake.');
   if (big && ms > wagerNormalCap_(C, me.Email)) useBigOk_(me.Email);
   const wt = readTable_(SHEETS.WAGERS);
   const going = wt.rows.find(function (w) { return WAGER_LIVE.indexOf(w.Status) >= 0 && wagerPair_(w, me.Email, opp.Email); });
@@ -5493,10 +5666,10 @@ function doWager_(sub, C) {
   appendObj_(SHEETS.WAGERS, w);
   log_(sub.email, 'Wager offered', w.WagerID + ' vs ' + opp.Discord + ' · ' + terms + (line ? ' ' + line : '') + ' · ' + ms + '/' + ts);
   const form = norm_(C.FORM_LINK);
-  postBook_('🤝 **WAGER OFFERED · `' + w.WagerID + '`**\n' + who_(me) + ' puts **' + ms + ' BB** on beating ' + who_(opp) + ' · ' + wagerTerms_(w) +
-    (ts !== ms ? '\n> ' + esc_(opp.Discord) + ' would risk **' + ts + ' BB** to win **' + ms + ' BB**' : '') +
+  postBook_('🤝 **WAGER OFFERED · `' + w.WagerID + '`**\n' + who_(me) + ' puts **' + cb_(ms) + '** on beating ' + who_(opp) + ' · ' + wagerTerms_(w) +
+    (ts !== ms ? '\n> ' + esc_(opp.Discord) + ' would risk **' + cb_(ts) + '** to win **' + cb_(ms) + '**' : '') +
     '\n' + tag_(opp) + ': answer on the ' + (form ? '[Master Form](<' + form + '>)' : 'Master Form') + ' → *🤝 Answer a wager* · wager # `' + w.WagerID + '`. Open until ' + ts_(exp) + '.' +
-    '\n-# Your next BigLeague game against each other settles it, once it airs. Funny business costs you your Brawl Bucks.');
+    '\n-# Your next BigLeague game against each other settles it, once it airs. Funny business costs you your Club Bucks.');
 }
 
 function doWagerReply_(sub, C) {
@@ -5527,15 +5700,15 @@ function doWagerReply_(sub, C) {
   }
   if (!maker || maker.Status !== 'Active') fail_(w.MakerName + " isn't active on the Hill anymore, so " + id + ' is off.');
   const ts = num_(w.TakerStake), br = bankrolls_(C), have = bankOf_(br, me.Email);
-  if (ts > have) fail_('Accepting ' + id + ' takes ' + ts + ' Brawl Bucks and you only have ' + have + ' free.');
+  if (ts > have) fail_('Accepting ' + id + ' takes ' + ts + ' Club Bucks and you only have ' + have + ' free.');
   const tcap = wagerCap_(C, me.Email);
-  if (ts > tcap) fail_('Accepting ' + id + ' takes ' + ts + ' BB, over your limit of ' + tcap + ' BB right now (' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Brawl Bucks; up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK).');
+  if (ts > tcap) fail_('Accepting ' + id + ' takes ' + cb_(ts) + ', over your limit of ' + cb_(tcap) + ' right now (' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Club Bucks; up to ' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK).');
   if (hasBigOk_(me.Email) && ts > wagerNormalCap_(C, me.Email)) useBigOk_(me.Email);
   const dl = hoursFrom_(now_(), Number(C.WAGER_PLAY_HOURS) || 48);
   w.Status = 'Accepted'; w.AcceptedAt = now_(); w.Deadline = dl; writeRow_(wt, w);
   log_(sub.email, 'Wager accepted', id);
   postBook_('✅ **IT\'S ON · `' + id + '`** · ' + (maker ? who_(maker) : esc_(w.MakerName)) + ' vs ' + who_(me) + ' · ' + wagerTerms_(w) +
-    ' · **' + num_(w.MakerStake) + ' BB' + (num_(w.MakerStake) !== ts ? ' vs ' + ts + ' BB' : ' each') + '**' +
+    ' · **' + cb_(num_(w.MakerStake)) + (num_(w.MakerStake) !== ts ? ' vs ' + cb_(ts) : ' each') + '**' +
     '\n> The next BigLeague game between club `' + norm_(w.MakerClubID) + '` and club `' + norm_(w.TakerClubID) + '` before ' + ts_(dl) + ' settles it. Either club can host. It pays out once the game has aired.' +
     '\n👉 Start it: [' + esc_(w.MakerName) + '](<' + playLink_(w.MakerClubID, w.TakerClubID) + '>) · [' + esc_(w.TakerName) + '](<' + playLink_(w.TakerClubID, w.MakerClubID) + '>) · check YOUR CLUB before you hit **Play**.');
 }
@@ -5606,7 +5779,7 @@ function wagersTick_() {
       const mWin = side === 'maker', amt = mWin ? num_(w.TakerStake) : num_(w.MakerStake);
       w.Status = 'Settled'; w.Winner = mWin ? w.Maker : w.Taker; writeRow_(wt, w);
       log_('system', 'Wager settled', w.WagerID + ' → ' + (mWin ? w.MakerName : w.TakerName) + ' +' + amt);
-      postBook_('💸 **WAGER `' + w.WagerID + '` PAYS OUT** · ' + (mWin ? person(w.Maker, w.MakerName) : person(w.Taker, w.TakerName)) + ' takes **' + amt + ' BB** from ' +
+      postBook_('💸 **WAGER `' + w.WagerID + '` PAYS OUT** · ' + (mWin ? person(w.Maker, w.MakerName) : person(w.Taker, w.TakerName)) + ' takes **' + cb_(amt) + '** from ' +
         (mWin ? person(w.Taker, w.TakerName) : person(w.Maker, w.MakerName)) + '.\n> Final: ' + score + ' · ' + wagerTerms_(w));
     }
   });
@@ -5636,7 +5809,7 @@ function ensureWagerForm_(form) {
     pW.setGoToPage(FormApp.PageNavigationType.SUBMIT);
     form.addTextItem().setTitle(Q.W_OPP).setHelpText("Their club ID number. It's next to their name on the HtH Leaderboard.").setRequired(true)
       .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('The club ID number').build());
-    form.addTextItem().setTitle(Q.W_STAKE).setHelpText('What you put up, ' + 1 + ' to ' + wagerMax_(C) + ' Brawl Bucks.').setRequired(true)
+    form.addTextItem().setTitle(Q.W_STAKE).setHelpText('What you put up, ' + 1 + ' to ' + wagerMax_(C) + ' Club Bucks.').setRequired(true)
       .setValidation(FormApp.createTextValidation().requireNumberBetween(1, wagerMax_(C)).setHelpText('A whole number from 1 to ' + wagerMax_(C)).build());
     form.addMultipleChoiceItem().setTitle(Q.W_TERMS).setChoiceValues(Object.keys(WAGER_TERMS).map(function (k) { return WAGER_TERMS[k]; })).setRequired(true);
     form.addTextItem().setTitle(Q.W_ODDS).setHelpText('Like 2-1: whoever gives the odds risks 2 for every 1. Leave blank otherwise.');
@@ -5672,7 +5845,7 @@ const ACTION_ORDER = ['CHALLENGE', 'REACH', 'REPORT', 'REVENGE', 'BET', 'WAGER',
 const CHARGE_HELP = '🥊 Pick who you are charging. You can charge anyone up to 3 spots above you: 1 spot up, just win. 2 spots up, win by 3+. 3 spots up, win by 4+. ' +
   'Only #1 can charge ♠ THE ACE at first; if nobody does, #2 joins after 8 hours, then one more spot each day, down to #5, day and night. Any win takes the mound. 🔔 When the Bell rings (a few random hours a week), anyone can charge the Ace: win by 3+ for the title, less makes you #1 contender.\n\n' +
   'After you submit: start the game in SmallBall as the VISITOR at their park, BigLeague. No report needed: the Hill finds the game on its own and posts the result once it has aired. One open charge at a time.';
-const CHARGE_ITEMS_HELP = '\n\n🛒 Items (optional, Brawl Bucks): 🧽 Margin Eraser = any win will do. 🪜 Ladder Jump = charge one spot past your reach (win by 5+); 🪜 Ladder Jump+ = the same, and any win will do. If the player you charge wears 🥊 Brass Knuckles, you need 1 more run (2+ against the Ace), unless you swing the Eraser.';
+const CHARGE_ITEMS_HELP = '\n\n🛒 Items (optional, Club Bucks): 🧽 Margin Eraser = any win will do. 🪜 Ladder Jump = charge one spot past your reach (win by 5+); 🪜 Ladder Jump+ = the same, and any win will do. If the player you charge wears 🥊 Brass Knuckles, you need 1 more run (2+ against the Ace), unless you swing the Eraser.';
 function ensureTidyForm_(form) {
   const items = form.getItems();
   const action = items.find(function (i) { return i.getTitle() === Q.ACTION && i.getType() === FormApp.ItemType.MULTIPLE_CHOICE; });
@@ -5719,7 +5892,7 @@ function finePlayer_(email, amountRaw, reason, expel, actor) {
   } catch (e) { }
   const have = bankOf_(bankrolls_(C), email);
   const amt = /^all$/i.test(norm_(amountRaw)) ? have : Math.min(have, Math.floor(Number(norm_(amountRaw).replace(/[^\d]/g, ''))));
-  if (!(amt > 0)) fail_(p.Discord + ' has no Brawl Bucks to take (balance ' + have + ').');
+  if (!(amt > 0)) fail_(p.Discord + ' has no Club Bucks to take (balance ' + have + ').');
   const others = pt.rows.filter(function (x) { return x.Status === 'Active' && lc_(x.Email) !== lc_(email); })
     .sort(function (x, y) { return (hasRank_(x) ? Number(x.Rank) : 999) - (hasRank_(y) ? Number(y.Rank) : 999); });
   const share = others.length ? Math.floor(amt / others.length) : 0, rem = others.length ? amt - share * others.length : 0;
@@ -5733,13 +5906,13 @@ function finePlayer_(email, amountRaw, reason, expel, actor) {
     suspendPlayer_(p.Email, actor);
     const pt2 = players_(), p2 = findBy_(pt2, p.Email); p2.Status = 'Expelled'; writeRow_(pt2, p2);
   }
-  log_(actor || 'commish', 'Fine', p.Discord + ' -' + amt + ' BB split ' + others.length + ' ways' + (expel ? ' · expelled' : '') + (reason ? ' · ' + reason : ''));
-  const msg = '⚖️ **COMMISH RULING** · ' + tag_(p) + ' loses **' + amt + ' BB** for unfair wagering' + (norm_(reason) ? ': ' + esc_(reason) : '') + '.' +
-    (others.length ? '\n> Split across the league: **+' + share + (rem ? '–' + (share + 1) : '') + ' BB** each to ' + others.length + ' players.' : '') +
+  log_(actor || 'commish', 'Fine', p.Discord + ' -' + cb_(amt) + ' split ' + others.length + ' ways' + (expel ? ' · expelled' : '') + (reason ? ' · ' + reason : ''));
+  const msg = '⚖️ **COMMISH RULING** · ' + tag_(p) + ' loses **' + cb_(amt) + '** for unfair wagering' + (norm_(reason) ? ': ' + esc_(reason) : '') + '.' +
+    (others.length ? '\n> Split across the league: **+' + cb_(share) + (rem ? '–' + (share + 1) : '') + '** each to ' + others.length + ' players.' : '') +
     (expel ? '\n🚫 **' + esc_(p.Discord) + ' is expelled from the Hill.**' : '') + '\n-# ' + WAGER_WARN;
   post_(msg); postBook_(msg);
   try { snapshotBoard_(); } catch (e) { }
-  return p.Discord + ' fined ' + amt + ' BB (split ' + others.length + ' ways)' + (expel ? ' and expelled.' : '.');
+  return p.Discord + ' fined ' + cb_(amt) + ' (split ' + others.length + ' ways)' + (expel ? ' and expelled.' : '.');
 }
 function adminFineSelected() {
   const ui = SpreadsheetApp.getUi();
@@ -5749,7 +5922,7 @@ function adminFineSelected() {
     p = players_().rows.find(function (r) { return r._row === row; });
     if (!p) fail_('No player on that row.');
   } catch (err) { ui.alert(err instanceof HillError ? err.message : 'Error: ' + err); return; }
-  const a = ui.prompt('Fine ' + p.Discord + ' for unfair wagering', 'How many Brawl Bucks to take? A number, or ALL. They are split evenly across every other active player.', ui.ButtonSet.OK_CANCEL);
+  const a = ui.prompt('Fine ' + p.Discord + ' for unfair wagering', 'How many Club Bucks to take? A number, or ALL. They are split evenly across every other active player.', ui.ButtonSet.OK_CANCEL);
   if (a.getSelectedButton() !== ui.Button.OK || !norm_(a.getResponseText())) return;
   const r = ui.prompt('Reason (shown in Discord)', 'Short and factual, like "threw a game to pay a friend".', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
@@ -5763,21 +5936,21 @@ function pickOne_(a) { return a[Math.floor(Math.random() * a.length)]; }
 function betAnnounce_(name, stake, pickTxt, odds, extra, selfBet) {
   const win = profit_(stake, odds), o = fmtOdds_(odds);
   let C; try { C = cfg_(); } catch (e) { C = {}; }
-  const whale = stake >= 500 || stake >= (Number(C.BOOK_BANKROLL) || 1000) / 2;
+  const whale = stake >= 5000 || stake >= (Number(C.BOOK_BANKROLL) || 10000) / 2;
   const longshot = Number(odds) >= 300;
   const n = '**' + esc_(name) + '**', p = '**' + esc_(pickTxt) + '**';
   let line;
-  if (whale) line = pickOne_(['🚨🐋 **WHALE ALERT!** ' + n + ' drops **' + stake + ' BB** on ' + p + ' (' + o + '). To win **' + win + '**.',
-    '🐋 Big money walks in. ' + n + ' slams **' + stake + ' BB** on ' + p + ' at ' + o + '. Pays **' + win + '**.']);
-  else if (longshot) line = pickOne_(['🦄 **Longshot!** ' + n + ' takes ' + p + ' at **' + o + '**: ' + stake + ' BB to win **' + win + '**.',
-    '🎯 Dreamer at the window. ' + n + ' puts ' + stake + ' BB on ' + p + ' (**' + o + '**). Cash it and it pays **' + win + '**.']);
-  else if (selfBet) line = pickOne_(['🫡 ' + n + ' backs themselves: ' + stake + ' BB on ' + p + ' (' + o + ', 🪞 juiced). To win ' + win + '.',
-    '💪 Put your money where your mound is. ' + n + ' bets ' + stake + ' BB on ' + p + ' (' + o + ', 🪞 juiced).']);
+  if (whale) line = pickOne_(['🚨🐋 **WHALE ALERT!** ' + n + ' drops **' + cb_(stake) + '** on ' + p + ' (' + o + '). To win **' + cb_(win) + '**.',
+    '🐋 Big money walks in. ' + n + ' slams **' + cb_(stake) + '** on ' + p + ' at ' + o + '. Pays **' + cb_(win) + '**.']);
+  else if (longshot) line = pickOne_(['🦄 **Longshot!** ' + n + ' takes ' + p + ' at **' + o + '**: ' + cb_(stake) + ' to win **' + cb_(win) + '**.',
+    '🎯 Dreamer at the window. ' + n + ' puts ' + cb_(stake) + ' on ' + p + ' (**' + o + '**). Cash it and it pays **' + win + '**.']);
+  else if (selfBet) line = pickOne_(['🫡 ' + n + ' backs themselves: ' + cb_(stake) + ' on ' + p + ' (' + o + ', 🪞 juiced). To win ' + cb_(win) + '.',
+    '💪 Put your money where your mound is. ' + n + ' bets ' + cb_(stake) + ' on ' + p + ' (' + o + ', 🪞 juiced).']);
   if (selfBet) line += '\n-# ' + SELF_NOTE_;
-  else line = pickOne_(['🎰 ' + n + ' slides **' + stake + ' BB** across the counter on ' + p + ' (' + o + '). To win ' + win + '.',
-    '🧾 Ticket printed! ' + n + ' · ' + stake + ' BB · ' + p + ' ' + o + ' → pays ' + win + '.',
-    '💸 ' + n + ' likes ' + p + ': ' + stake + ' BB at ' + o + ', to win ' + win + '.',
-    '📝 Action! ' + n + ' takes ' + p + ' for ' + stake + ' BB (' + o + ').']);
+  else line = pickOne_(['🎰 ' + n + ' slides **' + cb_(stake) + '** across the counter on ' + p + ' (' + o + '). To win ' + cb_(win) + '.',
+    '🧾 Ticket printed! ' + n + ' · ' + cb_(stake) + ' · ' + p + ' ' + o + ' → pays ' + cb_(win) + '.',
+    '💸 ' + n + ' likes ' + p + ': ' + cb_(stake) + ' at ' + o + ', to win ' + cb_(win) + '.',
+    '📝 Action! ' + n + ' takes ' + p + ' for ' + cb_(stake) + ' (' + o + ').']);
   postBook_(line + (extra ? '\n-# ' + extra : ''));
 }
 // After the game airs: the payout window in #sportsbook (queued with the result, so no spoilers).
@@ -5793,9 +5966,9 @@ function payoutPost_(c, ar, hr, isVoid) {
   let t = '💵 **PAYOUT WINDOW** · ' + esc_(c.ChallengerName) + ' @ ' + esc_(c.DefenderName) + (isVoid ? ' (void)' : ' · final ' + ar + '-' + hr) + '\n';
   if (isVoid) t += '↩️ ' + done.length + ' bet(s) refunded.';
   else {
-    t += winners.length ? winners.slice(0, 6).map(function (b) { return '✅ **' + esc_(b.Bettor) + '** +' + b.Profit + ' BB'; }).join('\n') : '🧹 Nobody cashed. Clean sweep for the house.';
+    t += winners.length ? winners.slice(0, 6).map(function (b) { return '✅ **' + esc_(b.Bettor) + '** +' + cb_(b.Profit); }).join('\n') : '🧹 Nobody cashed. Clean sweep for the house.';
     if (losers.length) t += '\n❌ ' + losers.length + ' ticket' + (losers.length === 1 ? '' : 's') + ' torn up.';
-    t += '\n🏦 House ' + (house >= 0 ? 'wins ' + house : 'pays out ' + Math.abs(house)) + ' BB on this one.';
+    t += '\n🏦 House ' + (house >= 0 ? 'wins ' + cb_(house) : 'pays out ' + cb_(Math.abs(house))) + ' on this one.';
   }
   postResult_(c, t, 'book');
 }
@@ -5810,7 +5983,7 @@ function betsClosedPost_(c, ch, df, L) {
     n++; bb += num_(b.Stake); if (b.Pick === 'away') onCh += num_(b.Stake);
   });
   let txt = '🔔 **BETTING CLOSED** · ' + esc_(ch.Discord) + ' @ ' + esc_(df.Discord) + (c.Type !== 'Ladder' ? ' ♠️ **TITLE FIGHT**' : '') + '\n';
-  txt += n ? '💰 **' + n + ' bet' + (n === 1 ? '' : 's') + '** riding, **' + bb + ' BB** in action (' + Math.round(onCh / bb * 100) + '% on ' + esc_(ch.Discord) + ').' : '😶 Nobody got a bet down. The house shrugs.';
+  txt += n ? '💰 **' + n + ' bet' + (n === 1 ? '' : 's') + '** riding, **' + cb_(bb) + '** in action (' + Math.round(onCh / bb * 100) + '% on ' + esc_(ch.Discord) + ').' : '😶 Nobody got a bet down. The house shrugs.';
   if (L) txt += '\nClosing line: ' + esc_(L.Away) + ' ' + fmtOdds_(L.AwayML) + ' · ' + esc_(L.Home) + ' ' + fmtOdds_(L.HomeML) + ' · O/U ' + L.Total;
   txt += '\nPayouts post once the game has aired. 📺';
   postBook_(txt);
@@ -5906,7 +6079,7 @@ function doPotBet_(sub, C, me, label, stake) {
   if (mine) { pick = Object.assign({}, pick, { odds: selfOdds_(C, pick.odds) }); }
   const sp = stakeFor_(sub, me, stake); stake = sp.stake;
   if (!sp.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-    if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.'); }
+    if (stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
   const bt = readTable_(SHEETS.BETS);
   appendObj_(SHEETS.BETS, { BetID: (sp.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
     ChallengeID: L.key, Market: 'PML', Pick: pick.pick, Odds: pick.odds, Stake: stake, Status: 'Open', Profit: '' });
@@ -5960,7 +6133,7 @@ function oddsBoardText_(C) {
   try {
     const br = bankrolls_(C), byE = {}; players_().rows.forEach(function (p) { byE[lc_(p.Email)] = norm_(p.Discord); });
     const top = Object.keys(br.bank).sort(function (a, b) { return br.bank[b] - br.bank[a]; }).slice(0, 5);
-    if (top.length) t += '\n**💰 Bankrolls**\n' + top.map(function (e, i) { return (i + 1) + '. ' + esc_(byE[e] || '?') + ' · ' + br.bank[e] + ' BB'; }).join('\n');
+    if (top.length) t += '\n**💰 Bankrolls**\n' + top.map(function (e, i) { return (i + 1) + '. ' + esc_(byE[e] || '?') + ' · ' + cb_(br.bank[e]); }).join('\n');
   } catch (e) { }
   return t + linksLine_(C);
 }
@@ -6213,9 +6386,9 @@ function doDayBet_(sub, C, me, label, stake) {
   const free = norm_(sub.f[Q.STAKE]) === '0';
   if (free) { if (freeBetUsed_(me.Email, denverDay_(now_()))) fail_('You already used today\'s 🎟️ free bet. A new one is waiting after midnight.'); stake = FREE_BET; }
   else {
-  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck (or 0 for your daily free bet).');
+  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Club Buck (or 0 for your daily free bet).');
   const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-  if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.');
+  if (stake > have) fail_('You only have ' + have + ' Club Bucks available.');
   }
   const bt = readTable_(SHEETS.BETS), bid = (free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1);
   if (o.poth) { const P = pothCur_(); if (P) { P.bets = (P.bets || []).concat([bid]); PropertiesService.getScriptProperties().setProperty('POTH', JSON.stringify(P)); } }
@@ -6279,9 +6452,9 @@ function doTourBet_(sub, C, me, label, stake) {
   const free = norm_(sub.f[Q.STAKE]) === '0';
   if (free) { if (freeBetUsed_(me.Email, denverDay_(now_()))) fail_('You already used today\'s 🎟️ free bet. A new one is waiting after midnight.'); stake = FREE_BET; }
   else {
-    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck (or 0 for your daily free bet).');
+    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Club Buck (or 0 for your daily free bet).');
     const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-    if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.');
+    if (stake > have) fail_('You only have ' + have + ' Club Bucks available.');
   }
   const bt = readTable_(SHEETS.BETS), bid = (free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1);
   appendObj_(SHEETS.BETS, { BetID: bid, Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
@@ -6311,7 +6484,7 @@ function tourBetSettle_() {
       else if (m.w && !m.prov) res = String(m.w) === pick[0] ? 'Won' : 'Lost';
       if (!res) return;
       payBet_(bt, x.b, res);
-      lines.push((res === 'Won' ? '💸 ' : res === 'Push' ? '↩️ ' : '❌ ') + '**' + esc_(x.b.Bettor) + '** · ' + esc_(pick[1] || '?') + (pick[2] ? ' in ' + esc_(pick[2]) + '\'s game' : '') + ' (' + fmtOdds_(x.b.Odds) + ') · ' + (res === 'Won' ? '+' + num_(x.b.Profit) + ' BB' : res === 'Push' ? 'refunded' : (/^FB-/.test(x.b.BetID) ? 'free bet' : num_(x.b.Stake) + ' BB')));
+      lines.push((res === 'Won' ? '💸 ' : res === 'Push' ? '↩️ ' : '❌ ') + '**' + esc_(x.b.Bettor) + '** · ' + esc_(pick[1] || '?') + (pick[2] ? ' in ' + esc_(pick[2]) + '\'s game' : '') + ' (' + fmtOdds_(x.b.Odds) + ') · ' + (res === 'Won' ? '+' + cb_(num_(x.b.Profit)) : res === 'Push' ? 'refunded' : (/^FB-/.test(x.b.BetID) ? 'free bet' : cb_(num_(x.b.Stake)))));
     });
   });
   if (lines.length) try { post_('## 🏆 Tournament bets settled\n' + lines.join('\n'), 'book'); } catch (e) { }
@@ -6340,7 +6513,7 @@ function dayTick_(force) {
   if (fresh.length && lc_(C.BOOK_POST_BETS) !== 'false') {
     const paid = open.filter(function (b) { return b.Status === 'Won' && /:yes$/.test(b.Pick); });
     postBook_('🎲 **It happened!** ' + fresh.map(function (k) { const p = DAY_PROPS.find(function (x) { return x.key === k; }); return p ? p.q : k; }).join(' · ') +
-      (paid.length ? '\n💸 YES bets cash: ' + paid.map(function (b) { return '**' + esc_(b.Bettor) + '** +' + b.Profit + ' BB'; }).join(', ') : '') + '\n-# That prop is off the board for the rest of today.');
+      (paid.length ? '\n💸 YES bets cash: ' + paid.map(function (b) { return '**' + esc_(b.Bettor) + '** +' + cb_(b.Profit); }).join(', ') : '') + '\n-# That prop is off the board for the rest of today.');
   }
   // 1b) ⚾ v4.01 home run total: OVER cashes once passed; everything settles at midnight
   try { const hb = bt.rows.filter(function (b) { return b.Market === 'DHR' && b.Status === 'Open'; });
@@ -6353,7 +6526,7 @@ function dayTick_(force) {
           if (k[0] === 'over' && T.hr > L) { payBet_(bt, b, 'Won'); paid.push(b); }
           else if (closed) payBet_(bt, b, (k[0] === 'over' ? T.hr > L : T.hr < L) ? 'Won' : 'Lost'); });
         if (closed && lc_(C.BOOK_POST_BETS) !== 'false') postBook_('⚾ **Home runs in Hill games (' + d + '):** ' + T.hr + ' in ' + T.n + ' game' + (T.n === 1 ? '' : 's') + (T.miss ? ' (' + T.miss + ' box score' + (T.miss === 1 ? '' : 's') + ' unreadable, left out)' : '') + '. ' + byD[d].length + ' bet(s) settled.');
-        else if (paid.length && lc_(C.BOOK_POST_BETS) !== 'false') postBook_('⚾ **' + T.hr + ' home runs on the Hill today:** OVER cashes! ' + paid.map(function (b) { return '**' + esc_(b.Bettor) + '** +' + b.Profit + ' BB'; }).join(', '));
+        else if (paid.length && lc_(C.BOOK_POST_BETS) !== 'false') postBook_('⚾ **' + T.hr + ' home runs on the Hill today:** OVER cashes! ' + paid.map(function (b) { return '**' + esc_(b.Bettor) + '** +' + cb_(b.Profit); }).join(', '));
       }); }
     // the count passed today's line: re-set the line now (an OVER that has already won is never on the board)
     const B1 = dayBook_(); if (B1 && B1.day === today && B1.hr) { const G1 = hrGames_(C), T1 = hrDay_(C, today, null, G1, hrFill_(G1, 10)); if (T1.hr > B1.hr.line) force = true; }
@@ -6391,7 +6564,7 @@ function dayBoardText_(B) {
   return '## 🌙 Today\'s board · ' + Utilities.formatDate(new Date(B.ends.replace(/T.*/, 'T12:00:00Z')), 'America/Denver', 'EEE MMM d') + '\n' +
     '**Who\'s the Ace at midnight?**\n' + B.ace.map(function (r) { return '> ' + (r.hold ? '♠ ' : r.email === 'field' ? '🎲 ' : '#' + r.rank + ' ') + '**' + esc_(r.name) + '** ' + fmtOdds_(r.odds) + (r.hold ? ' (holds)' : ''); }).join('\n') +
     '\n**🎲 Fun props (YES / NO)**\n' + B.props.map(function (p) { return '> ' + p.q + ': ' + (D[p.key] ? '✅ already hit' : 'YES ' + fmtOdds_(p.yes) + ' · NO ' + fmtOdds_(p.no)); }).join('\n') +
-    '\n🎟️ **Daily free bet:** stake 0 on any bet (' + FREE_BET + ' BB, nothing to lose). 🎯 A boosted **Prop of the Hour** drops in the Hill feed every hour, 8 AM – 10 PM.' +
+    '\n🎟️ **Daily free bet:** stake 0 on any bet (' + cb_(FREE_BET) + ', nothing to lose). 🎯 A boosted **Prop of the Hour** drops in the Hill feed every hour, 8 AM – 10 PM.' +
     '\n🎰 Bet in one tap on the **Bet Board**: <https://smallball.club/hill/bets/> (or the Master Form / `/bet`)' +
     '\n-# Props only count games charged after your bet. YES pays the moment it happens, NO pays at midnight. Odds move every hour.';
 }
@@ -6460,7 +6633,7 @@ function propsSettle_(c, bt, open) {
 }
 
 // ───────────── 🎯 Prop of the Hour · 🎟️ daily free bet · ⏰ last call · 🔗 one-tap bet links ─────────────
-const FREE_BET = 25, POTH_BOOST = 1.25;
+const FREE_BET = 250, POTH_BOOST = 1.25;
 // Boosts the payout by 25%: a +200 becomes +250, a −150 becomes −120.
 function boostOdds_(o) { o = Number(o); const dec = o > 0 ? 1 + o / 100 : 1 + 100 / Math.abs(o), d2 = 1 + (dec - 1) * POTH_BOOST; const a = d2 >= 2 ? (d2 - 1) * 100 : -100 / (d2 - 1); return Math.round(a / 5) * 5; }
 function pothCur_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('POTH') || 'null'); } catch (e) { return null; } }
@@ -6508,7 +6681,7 @@ function pothTick_(C, B) {
   }
   const link = betLink_(C, P.label);
   post_(recap + '## 🎯 Prop of the Hour\n**' + esc_(pick.desc) + '**\n~~' + fmtOdds_(pick.odds) + '~~ → **' + fmtOdds_(boosted) + '** boosted · ends ' + ts_(until) +
-    '\n🎟️ Stake **0** to use your daily free bet (' + FREE_BET + ' BB, nothing to lose).' + (link ? '\n👉 **[Bet it now](<' + link + '>)**' : ''));
+    '\n🎟️ Stake **0** to use your daily free bet (' + cb_(FREE_BET) + ', nothing to lose).' + (link ? '\n👉 **[Bet it now](<' + link + '>)**' : ''));
 }
 // ⏰ 9 PM and 11 PM Mountain: last call on today's board.
 function lastCallTick_(C, B) {
@@ -6527,7 +6700,7 @@ function lastCallTick_(C, B) {
 // Returns the stake to use and whether it's the free one (bankroll checks are skipped for it).
 function stakeFor_(sub, me, stake) {
   if (norm_(sub.f[Q.STAKE]) !== '0') {
-    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck (or 0 for your daily 🎟️ free bet).');
+    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Club Buck (or 0 for your daily 🎟️ free bet).');
     return { stake: stake, free: false };
   }
   if (freeBetUsed_(me.Email, denverDay_(now_()))) fail_('You already used today\'s 🎟️ free bet. A new one is waiting after midnight.');
@@ -6553,6 +6726,76 @@ function settleFutures_(C) {
     writeRow_(bt, b);
   });
 }
+// ───────────────────────────── 📈 SmallBall season futures (v4.29) ─────────────────────────────
+// Lines on SmallBall's own Pro League season, made by the Season Futures robot in the repo (scripts/season-futures.mjs →
+// docs/fantasy/futures.json: markets[].lines[] {id, q, odds}, results {id: won|lost|void}, past {season, results}).
+// Offered only while the robot says open, before its lock time, and when that SmallBall season ends before this Hill
+// season does (a bet always settles in the wallet season it was placed in). Bet rows: Market SFUT, Pick = line id.
+function sfutBoard_(fresh) {
+  let t = null, c = null;
+  try { c = CacheService.getScriptCache(); if (!fresh) t = c.get('SFUT_JSON'); } catch (e) { }
+  if (!t) {
+    const repo = norm_(cfg_().GITHUB_REPO) || 'slipnsliders/smallball-tools';
+    const r = UrlFetchApp.fetch('https://raw.githubusercontent.com/' + repo + '/main/docs/fantasy/futures.json?t=' + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    t = r.getContentText();
+    try { if (t.length < 95000) c.put('SFUT_JSON', t, 600); } catch (e) { }
+  }
+  try { return JSON.parse(t); } catch (e) { return null; }
+}
+function sfutChoices_() {
+  const C = cfg_();
+  if (!bookOn_(C) || lc_(C.SEASON_FUTURES) === 'false') return [];
+  const F = sfutBoard_(); if (!F || !F.open || !(Date.parse(F.lockAt) > now_().getTime())) return [];
+  const end = seasonEnd_(C); if (!end || !(Date.parse(F.closes) < end.getTime())) return [];
+  const out = [];
+  (F.markets || []).forEach(function (m) {
+    (m.lines || []).forEach(function (x) {
+      out.push({ label: '📈 SEASON · ' + x.q + ' (' + fmtOdds_(x.odds) + ')', market: 'SFUT', pick: x.id, odds: Number(x.odds), q: x.q, season: F.season });
+    });
+  });
+  return out;
+}
+function doSfutBet_(sub, C, me, label, stake) {
+  const f = sfutChoices_().find(function (o) { return o.label === label; });
+  if (!f) fail_('That season line has moved or closed since you loaded it. Reload and pick again.');
+  const sf = stakeFor_(sub, me, stake); stake = sf.stake;
+  if (!sf.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
+    if (stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
+  const bt = readTable_(SHEETS.BETS);
+  appendObj_(SHEETS.BETS, { BetID: (sf.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+    ChallengeID: 'SFUT-' + f.season, Market: 'SFUT', Pick: f.pick, Odds: f.odds, Stake: stake, Status: 'Open', Profit: '' });
+  log_(sub.email, 'Bet', 'Season futures ' + f.pick + ' ' + f.odds + ' x' + stake);
+  if (lc_(C.BOOK_POST_BETS) !== 'false') betAnnounce_(me.Discord, stake, f.q, f.odds, '📈 SmallBall Season ' + f.season + ' futures', false);
+}
+// Hourly: pay any open season-futures bet the robot has a result for.
+function sfutSettle_() {
+  const open = readTable_(SHEETS.BETS).rows.some(function (b) { return b.Market === 'SFUT' && b.Status === 'Open'; });
+  if (!open) return;
+  const F = sfutBoard_(true); if (!F) return;
+  const res = Object.assign({}, (F.past && F.past.results) || {}, F.results || {});
+  if (!Object.keys(res).length) return;
+  const bt = readTable_(SHEETS.BETS), paid = [];
+  bt.rows.forEach(function (b) {
+    if (b.Market !== 'SFUT' || b.Status !== 'Open') return;
+    const r = res[b.Pick]; if (!r) return;
+    if (r === 'void') { b.Status = 'Void'; b.Profit = 0; }
+    else {
+      b.Status = r === 'won' ? 'Won' : 'Lost';
+      b.Profit = b.Status === 'Won' ? profit_(num_(b.Stake), b.Odds) : /^FB-/.test(b.BetID) ? 0 : -num_(b.Stake);
+      if (b.Status === 'Won') paid.push(b);
+    }
+    writeRow_(bt, b);
+  });
+  if (!paid.length) return;
+  log_('system', 'Season futures paid', paid.length + ' winning bets');
+  const lineQ = {}; [F, { markets: [] }].forEach(function (x) { (x.markets || []).forEach(function (m) { (m.lines || []).forEach(function (l) { lineQ[l.id] = l.q; }); }); });
+  if (lc_(cfg_().BOOK_POST_BETS) === 'false') return;
+  postBook_('## 📈 SmallBall season futures paid\n' + paid.slice(0, 15).map(function (b) {
+    return '> ' + esc_(b.Bettor) + ' · ' + (lineQ[b.Pick] ? esc_(lineQ[b.Pick]) : b.Pick) + ' ' + fmtOdds_(b.Odds) + ' · **+' + cb_(Number(b.Profit).toLocaleString()) + '**';
+  }).join('\n') + (paid.length > 15 ? '\n-# and ' + (paid.length - 15) + ' more' : '') + '\n📊 Next season\'s lines: <https://smallball.club/fantasy/futures/>');
+}
+
 function adminRunFutures() { withUi_(function () { futuresTick_(true); potTick_(true); dayTick_(true); return 'Futures, the daily book and matchup lines updated.'; }); }
 function adminPostDayBoard() { withUi_(function () { dayTick_(true); postBook_(dayBoardText_(dayBook_())); return 'Today\'s board posted.'; }); }
 
@@ -6587,7 +6830,7 @@ function demoBoard_() {
       { icon: '📈', name: 'Biggest Climber', what: 'Most spots climbed from their lowest spot', who: 'Bo Knows', club: 'Bayou Bombers', value: '+6 spots' },
       { icon: '💥', name: 'Haymaker', what: 'Biggest winning margin', who: 'Bo Knows', club: 'Bayou Bombers', value: 'won by 5 (9-4)' },
       { icon: '🥊', name: 'Brawler', what: 'Most charges thrown, win or lose', who: 'Tater Tot', club: 'Idaho Spuds', value: '9 charges' },
-      { icon: '💰', name: 'The Sharp', what: 'Biggest Brawl Bucks bankroll (sportsbook)', who: 'Moose', club: 'Moose Lodge 9', value: '1645 BB' }],
+      { icon: '💰', name: 'The Sharp', what: 'Biggest Club Bucks bankroll (sportsbook)', who: 'Moose', club: 'Moose Lodge 9', value: '₵16,450' }],
     cup: [{ name: 'Slip', club: 'Terrapin Station', pts: 232 }, { name: 'Cy Young Again', club: 'Cactus Cyclones', pts: 96 }, { name: 'Bo Knows', club: 'Bayou Bombers', pts: 44 },
       { name: 'Dee Gee', club: 'Desert Gila', pts: 31 }, { name: 'Moose', club: 'Moose Lodge 9', pts: 18 }],
     futures: { at: iso(now), rows: [{ name: 'Slip', club: 'Terrapin Station', rank: 0, pct: 38.4, odds: 160, move: -4.1 }, { name: 'Bo Knows', club: 'Bayou Bombers', rank: 1, pct: 21.7, odds: 340, move: 6.2 },
@@ -6685,7 +6928,7 @@ function snapshotMain_() {
     let bookOpen = [];
     try { if (bookOn_(C)) bookOpen = openLines_().map(function (L) { return { id: L.ChallengeID, away: L.Away, home: L.Home, aml: L.AwayML, hml: L.HomeML, fav: L.Fav, closes: iso(L.Closes), props: propsFor_(L.ChallengeID).map(function (p) { return { l: p.label, o: p.odds }; }) }; }); } catch (e) { bookOpen = []; }
     let rjs = []; try { rjs = JSON.parse(PropertiesService.getScriptProperties().getProperty('REJECTS') || '[]').filter(function (x) { return now_() - new Date(x.at) < 3600e3; }); } catch (e) { rjs = []; }
-    const snap = Object.assign({}, prev, { betRule: { base: Number(C.BOOK_BANKROLL) || 1000, pct: pctOf_(C.BET_MAX_PCT, 4.2), flat: flat_(C) }, openingDay: PropertiesService.getScriptProperties().getProperty('OPENING_DAY') || '', rejects: rjs, pot: (bookOn_(C) ? potCurrent_() : []).map(function (L) { return { ch: L.ch, df: L.df, t: L.title, a: L.aml, h: L.hml, cr: L.chRank }; }), formLink: norm_(C.FORM_LINK), prefill: prefillCached_(C), bookOn: bookOn_(C), bookOpen: bookOpen, bell: (function () { const B = bellState_(C); return B.on ? { open: B.open && !B.used, answered: B.open && B.used, until: iso(B.until), soon: B.soon, next: B.soon ? iso(B.next) : '', margin: Number(C.BELL_MARGIN) || 3, shield: iso(B.shield) } : null; })(), moundOpenTo: moundOpenTo_(C), moundNextAt: (function () { try { const a = moundNextAt_(C); return a ? a.toISOString() : ''; } catch (e) { return ''; } })(), moundMax: Number(C.MOUND_OPEN_MAX) || 1, moundFirst: fmtHrs_(hrsOf_(C.MOUND_FIRST_HOURS, 4 + 1 / 3)), moundStep: fmtHrs_(hrsOf_(C.MOUND_STEP_HOURS, 4 + 1 / 3)), reach: Number(C.CHALLENGE_REACH) || 3, daily: dailyTable_(C), season: C.SEASON, seasonStart: ss0 ? ss0.toISOString() : '', seasonEnd: se ? se.toISOString() : '', seasonClosed: !!C.STATE_SEASON_CLOSED, seasonName: norm_(C.SEASON_NAME), special: isSpecial_(C), twist: (function () { const t = holidayTwist_(C); return t ? { day: t.day, icon: t.icon, name: t.name, what: t.what } : null; })(), finalBells: (function () { if (isSpecial_(C) || !(Number(C.FINAL_BELLS) > 0)) return null; let pl = null; try { pl = JSON.parse(PropertiesService.getScriptProperties().getProperty('FINAL_BELLS_' + C.SEASON) || 'null'); } catch (e) { } return { n: pl && pl.day ? pl.n : Number(C.FINAL_BELLS), min: Number(C.FINAL_BELL_MINUTES) || 45, rung: pl ? pl.rung : 0, today: !!finalBellDay_(C) }; })(), nextSeason: norm_(C.NEXT_SEASON_NAME) ? { start: (function () { const d = parseWhen_(C.NEXT_SEASON_START); return d ? d.toISOString() : ''; })(), name: norm_(C.NEXT_SEASON_NAME), special: /^yes$/i.test(norm_(C.NEXT_SEASON_SPECIAL)), then: norm_(C.THEN_SEASON_NAME), end: (function () { const d = parseWhen_(C.NEXT_SEASON_END); return d ? d.toISOString() : ''; })() } : null, prizes: norm_(C.PRIZES), updated: new Date().toISOString(), charges: open });
+    const snap = Object.assign({}, prev, { betRule: { base: Number(C.BOOK_BANKROLL) || 10000, pct: pctOf_(C.BET_MAX_PCT, 4.2), flat: flat_(C) }, openingDay: PropertiesService.getScriptProperties().getProperty('OPENING_DAY') || '', rejects: rjs, pot: (bookOn_(C) ? potCurrent_() : []).map(function (L) { return { ch: L.ch, df: L.df, t: L.title, a: L.aml, h: L.hml, cr: L.chRank }; }), formLink: norm_(C.FORM_LINK), prefill: prefillCached_(C), bookOn: bookOn_(C), bookOpen: bookOpen, bell: (function () { const B = bellState_(C); return B.on ? { open: B.open && !B.used, answered: B.open && B.used, until: iso(B.until), soon: B.soon, next: B.soon ? iso(B.next) : '', margin: Number(C.BELL_MARGIN) || 3, shield: iso(B.shield) } : null; })(), moundOpenTo: moundOpenTo_(C), moundNextAt: (function () { try { const a = moundNextAt_(C); return a ? a.toISOString() : ''; } catch (e) { return ''; } })(), moundMax: Number(C.MOUND_OPEN_MAX) || 1, moundFirst: fmtHrs_(hrsOf_(C.MOUND_FIRST_HOURS, 4 + 1 / 3)), moundStep: fmtHrs_(hrsOf_(C.MOUND_STEP_HOURS, 4 + 1 / 3)), reach: Number(C.CHALLENGE_REACH) || 3, daily: dailyTable_(C), season: C.SEASON, seasonStart: ss0 ? ss0.toISOString() : '', seasonEnd: se ? se.toISOString() : '', seasonClosed: !!C.STATE_SEASON_CLOSED, seasonName: norm_(C.SEASON_NAME), special: isSpecial_(C), twist: (function () { const t = holidayTwist_(C); return t ? { day: t.day, icon: t.icon, name: t.name, what: t.what } : null; })(), finalBells: (function () { if (isSpecial_(C) || !(Number(C.FINAL_BELLS) > 0)) return null; let pl = null; try { pl = JSON.parse(PropertiesService.getScriptProperties().getProperty('FINAL_BELLS_' + C.SEASON) || 'null'); } catch (e) { } return { n: pl && pl.day ? pl.n : Number(C.FINAL_BELLS), min: Number(C.FINAL_BELL_MINUTES) || 45, rung: pl ? pl.rung : 0, today: !!finalBellDay_(C) }; })(), nextSeason: norm_(C.NEXT_SEASON_NAME) ? { start: (function () { const d = parseWhen_(C.NEXT_SEASON_START); return d ? d.toISOString() : ''; })(), name: norm_(C.NEXT_SEASON_NAME), special: /^yes$/i.test(norm_(C.NEXT_SEASON_SPECIAL)), then: norm_(C.THEN_SEASON_NAME), end: (function () { const d = parseWhen_(C.NEXT_SEASON_END); return d ? d.toISOString() : ''; })() } : null, prizes: norm_(C.PRIZES), updated: new Date().toISOString(), charges: open });
     if (!pending.length || !prev.ladder) {   // a result still waiting to air keeps the standings as they were
       const pt = players_();
       const HG = homegrown_(); let GI = {}; try { GI = inventory_(C); } catch (e) { }   // 🌱 Homegrown chip + 🥇 Golden Knuckles held
@@ -6841,7 +7084,7 @@ const DASH_GROUPS_ = [
     { k: 'BELL_PER_WEEK', label: 'Rings a week', t: 'range', min: 0, max: 7, step: 1, unit: '', help: '0 turns the Bell off.' },
     { k: 'BELL_MINUTES', label: 'How long it rings', t: 'range', min: 15, max: 120, step: 15, unit: 'min' },
     { k: 'BELL_MARGIN', label: 'Win by, to take the title', t: 'range', min: 1, max: 6, step: 1, unit: 'runs', help: 'A smaller win makes the challenger #1 contender.' },
-    { k: 'BELL_BOUNTY', label: 'Ace bounty for a defense', t: 'range', min: 0, max: 200, step: 10, unit: 'BB' },
+    { k: 'BELL_BOUNTY', label: 'Ace bounty for a defense', t: 'range', min: 0, max: 2000, step: 100, unit: '₵' },
     { k: 'BELL_SHIELD_HOURS', label: 'Ace shield after a defense', t: 'range', min: 0, max: 96, step: 6, unit: 'hrs' },
     { k: 'BELL_GAP_HOURS', label: 'At least this long between rings', t: 'range', min: 12, max: 96, step: 6, unit: 'hrs' },
     { k: 'BELL_WARN_MINUTES', label: 'Heads-up before it rings', t: 'range', min: 0, max: 60, step: 5, unit: 'min' },
@@ -6872,12 +7115,12 @@ const DASH_GROUPS_ = [
     { k: 'FARM_ON', label: '🌱 Farm Hill open', t: 'choice', options: [['true', 'Open'], ['false', 'Closed']] },
     { k: 'FARM_MAX_STARS', label: '🌱 Farm Hill: clubs up to', t: 'range', min: 1, max: 9, step: 1, unit: '★' },
   ] },
-  { id: 'bucks', title: '💰 Brawl Bucks', blurb: 'What players earn and what the shop costs.', items: [
+  { id: 'bucks', title: '💰 Club Bucks', blurb: 'What players earn and what the shop costs.', items: [
     { k: 'PLAY_BUCKS', label: 'Pay for a Hill game', t: 'pairs', parts: [['played', 'Both clubs'], ['win', 'Winner extra'], ['charge', 'Challenger extra']] },
     { k: 'PAID_GAMES_PER_DAY', label: 'Paid Hill games a day (0 = no limit)', t: 'range', min: 0, max: 10, step: 1, unit: 'games' },
     { k: 'STREAK_BUCKS', label: '🔥 Streak pay', t: 'pairs', parts: [['day', 'Any day played'], ['step', '+ per day in a row'], ['max', 'Streak extra tops out at']] },
-    { k: 'STREAK_MILESTONES', label: '🔥 Streak milestones', t: 'text', help: 'days:BB, like 3:25,7:75,14:150' },
-    { k: 'BOOK_BANKROLL', label: 'Starting Brawl Bucks', t: 'number', min: 0, max: 100000 },
+    { k: 'STREAK_MILESTONES', label: '🔥 Streak milestones', t: 'text', help: 'days:₵, like 3:250,7:750,14:1500' },
+    { k: 'BOOK_BANKROLL', label: 'Starting Club Bucks', t: 'number', min: 0, max: 1000000 },
     { k: 'ITEMS_ON', label: '🛒 Items shop', t: 'toggle' },
     { k: 'ITEM_PRICES', label: 'Item prices', t: 'pairs', parts: [['knuckles', '🥊 Brass Knuckles'], ['eraser', '🧽 Margin Eraser'], ['jump', '🪜 Ladder Jump'], ['jumpplus', '🪜 Ladder Jump+'], ['rain', '🌧️ Rain Delay']] },
     { k: 'ITEM_ACE_X', label: 'The Ace pays this many times the price', t: 'range', min: 1, max: 4, step: 0.5, unit: '×' },
@@ -6886,9 +7129,9 @@ const DASH_GROUPS_ = [
   { id: 'book', title: '🎰 Sportsbook & wagers', blurb: 'Play-money betting limits.', items: [
     { k: 'BOOK_ON', label: 'Sportsbook', t: 'toggle' },
     { k: 'WAGER_ON', label: 'Head-to-head wagers', t: 'toggle' },
-    { k: 'BET_MAX_PCT', label: 'Biggest bet, % of Brawl Bucks', t: 'range', min: 1, max: 100, step: 0.1, unit: '%' },
-    { k: 'BET_MAX_FLAT', label: 'Never more than', t: 'range', min: 50, max: 1000, step: 50, unit: 'BB' },
-    { k: 'WAGER_MAX_PCT', label: 'Biggest wager, % of Brawl Bucks', t: 'range', min: 1, max: 20, step: 0.1, unit: '%' },
+    { k: 'BET_MAX_PCT', label: 'Biggest bet, % of Club Bucks', t: 'range', min: 1, max: 100, step: 0.1, unit: '%' },
+    { k: 'BET_MAX_FLAT', label: 'Never more than', t: 'range', min: 500, max: 10000, step: 500, unit: '₵' },
+    { k: 'WAGER_MAX_PCT', label: 'Biggest wager, % of Club Bucks', t: 'range', min: 1, max: 20, step: 0.1, unit: '%' },
     { k: 'WAGER_BIG_PCT', label: 'With your OK, up to', t: 'range', min: 5, max: 50, step: 1, unit: '%' },
     { k: 'BOOK_POST_BETS', label: 'Post each bet in Discord', t: 'toggle' },
   ] },
@@ -7294,7 +7537,7 @@ h+='<div><h2 class="bb">Charging the Hill</h2><div class="fights">'+(ch.length?c
 h+='<h2 class="bb">Recent results</h2>'+(ms.length?'<div class="results">'+ms.slice(0,9).map(function(m){var tie=m.wr!==''&&m.wr===m.lr;return '<div class="res"><div class="d">'+day(m.date)+' · '+esc(m.type)+(m.game?' · game '+esc(m.game):'')+'</div><div class="w bb">'+esc(m.w)+(tie?' ties ':' over ')+esc(m.l)+'</div>'+(m.wr!==''?'<div class="s bb">'+esc(m.wr)+' – '+esc(m.lr)+'</div>':'')+'<div class="o">'+esc(m.outcome)+(m.pts?' · +'+m.pts+' pts':'')+'</div></div>';}).join('')+'</div>':'<div class="empty">No results yet. They show up here once each game has aired.</div>');
 h+='<h2 class="bb">Reigns</h2>'+(rg.length?'<div class="reigns">'+rg.map(function(r){return '<div class="rg"><div class="n bb">#'+esc(r.n)+(r.revenge?' 🔥':'')+'</div><div class="nm bb">'+esc(r.name)+'</div><div class="m">'+esc(r.club)+'</div><div class="m">'+day(r.start)+' – '+(r.end?day(r.end):'now')+' · '+ndays(r.start,r.end)+(ndays(r.start,r.end)===1?' day':' days')+'</div><div class="m">'+r.defenses+' defenses · '+r.pts+' pts'+(r.endedBy?' · ended by '+esc(r.endedBy):'')+'</div></div>';}).join('')+'</div>':'<div class="empty">The first reign starts when the first Ace is crowned.</div>');
 var F=D.farm;if(F){var FA=F.ace,FL=F.ladder||[],FC=F.charges||[],FM=F.matches||[],FB=F.bell;
-h+='<!--TAB:farm--><h2 class="bb">🌱 The Farm Hill</h2><div class="rnote" style="margin-bottom:14px">The ladder for clubs at <b>'+esc(F.max)+'★ and under</b> (Hold the Hill is for bigger clubs). Looser rules: charge anyone above you, the Farm Dog too, whenever you like, and any win counts. Same Master Form, same Brawl Bucks wallet. <b>Bring your young clubs:</b> put as many as you like on the Farm. Grow past '+esc(F.max)+'★ and the next time you hold the Farm mound you’re <b>promoted</b> to the bottom of Hold the Hill (an owner’s second club can come up this way if it joined the Farm at 4★ or under).</div>';
+h+='<!--TAB:farm--><h2 class="bb">🌱 The Farm Hill</h2><div class="rnote" style="margin-bottom:14px">The ladder for clubs at <b>'+esc(F.max)+'★ and under</b> (Hold the Hill is for bigger clubs). Looser rules: charge anyone above you, the Farm Dog too, whenever you like, and any win counts. Same Master Form, same Club Bucks wallet. <b>Bring your young clubs:</b> put as many as you like on the Farm. Grow past '+esc(F.max)+'★ and the next time you hold the Farm mound you’re <b>promoted</b> to the bottom of Hold the Hill (an owner’s second club can come up this way if it joined the Farm at 4★ or under).</div>';
 if(FB&&(FB.open||FB.soon))h+='<div class="bell'+(FB.open?' on':'')+'"><b class="bb">'+(FB.open?'🔔 THE FARM BELL IS RINGING':'🔔 THE FARM BELL RINGS AT '+esc(when(FB.next)).toUpperCase())+'</b><span>'+(FB.open?'Anyone on the Farm can charge the Farm Dog until '+esc(when(FB.until))+'. Win by '+esc(FB.margin)+'+ for the title.':'For an hour, anyone on the Farm can charge the Farm Dog.')+'</span></div>';
 h+='<div class="cols"><div><h2 class="bb">The Farm Climb</h2><div class="climb">'+(FA?'<div class="step ace"><span class="tag bb">🐕 THE FARM DOG</span><span class="rk bb">👑</span><span class="who bb">'+esc(FA.name)+'<small>'+esc(FA.club)+(FA.stars!=null?' · '+esc(FA.stars)+'★':'')+(FA.clubId?' · <a class="cid" href="https://play.smallball.com/#/team/'+esc(FA.clubId)+'" target="_blank">ID '+esc(FA.clubId)+'</a>':'')+'</small></span><span class="wl bb"><b>'+(FA.rdef||0)+'</b>defenses</span></div>':'<div class="step ace open"><span class="tag bb">🐕 THE FARM DOG</span><span class="rk bb">🌱</span><span class="who bb">The Farm mound is open<small>The first club on the Farm holds it</small></span><span class="wl bb"></span></div>')
  +(FL.length?FL.map(function(p,i){return '<div class="step'+(i===0?' top':'')+(+p.rank<=(F.moundOpenTo||1)?' shot':'')+'" style="--i:'+Math.min(i+1,9)+'"><span class="rk bb">#'+esc(p.rank)+'</span><span class="who bb">'+esc(p.name)+'<small>'+esc(p.club)+(p.stars!=null?' · '+esc(p.stars)+'★':'')+(p.clubId?' · <a class="cid" href="https://play.smallball.com/#/team/'+esc(p.clubId)+'" target="_blank">ID '+esc(p.clubId)+'</a>':'')+'</small></span><span class="wl bb">'+p.w+'-'+p.l+'</span></div>';}).join(''):'<div class="empty">Nobody on the Farm climb yet. Register a 6★-or-under club on the Master Form.</div>')+'</div></div>';
@@ -7305,16 +7548,16 @@ h+='</div></div>';}
 h+='<!--TAB:bucks-->';
 var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o);};
 var WL=D.wallet||[],IT=D.items,SK=D.streaks;
-if(WL.length){h+='<h2 class="bb">💰 Brawl Bucks</h2><div class="note">Everyone starts the season with 1,000. Earn more by playing Hill games'+(SK?' and keeping a 🔥 streak':'')+'; spend them on bets, wagers and the shop.</div><table class="wal"><tr><th></th><th>Player</th><th style="text-align:right">BB</th>'+(SK?'<th>🔥</th>':'')+(IT?'<th>Holding</th>':'')+'</tr>'
+if(WL.length){h+='<h2 class="bb">💰 Club Bucks</h2><div class="note">Everyone starts the season with 1,000. Earn more by playing Hill games'+(SK?' and keeping a 🔥 streak':'')+'; spend them on bets, wagers and the shop.</div><table class="wal"><tr><th></th><th>Player</th><th style="text-align:right">BB</th>'+(SK?'<th>🔥</th>':'')+(IT?'<th>Holding</th>':'')+'</tr>'
 +WL.map(function(x,i){return '<tr><td class="r">'+(i+1)+'</td><td class="n">'+(x.ace?'♠ ':'')+esc(x.name)+'<small>'+esc(x.club)+'</small></td><td class="bk">'+x.bank+'</td>'+(SK?'<td>'+(x.streak?'🔥 '+x.streak:'<span style="opacity:.35">–</span>')+'</td>':'')+(IT?'<td class="it">'+(x.items.length?x.items.join(' '):'<span style="opacity:.35">–</span>')+(x.cool?' <small style="font-size:11px;opacity:.6">⏳</small>':'')+'</td>':'')+'</tr>';}).join('')+'</table>';}
 if(IT){h+='<h2 class="bb">🛒 The shop</h2><div class="note">Buy on the Master Form. The Ace pays '+IT.aceX+'×. One item per side per charge'+(IT.cooldown?', one per player every '+IT.cooldown+' hours':', as many a day as you like')+'.</div><div class="shop">'+IT.items.map(function(x){return '<div><b>'+x.price+'</b>'+x.icon+' '+esc(x.name)+'<small>'+esc(x.what)+'</small></div>';}).join('')+'</div>';}
-if(IT||SK){var msl=SK?Object.keys(SK.ms||{}).map(function(k){return k+'d +'+SK.ms[k];}).join(' · '):'';h+='<div class="note" style="margin-top:12px">💵 <b>Getting paid:</b> every Hill game +'+IT.play.played+' BB, the winner +'+IT.play.win+' more, the challenger +'+(IT.play.charge||0)+(SK?'. 🔥 Any day you play: +'+SK.day+', plus +'+SK.step+' per day in a row (up to +'+SK.max+'). Streak bonuses: '+esc(msl)+'. 🌧️ Rain Delay saves a missed day.':'.')+'</div>';}
+if(IT||SK){var msl=SK?Object.keys(SK.ms||{}).map(function(k){return k+'d +'+SK.ms[k];}).join(' · '):'';h+='<div class="note" style="margin-top:12px">💵 <b>Getting paid:</b> every Hill game +₵'+IT.play.played+', the winner +₵'+IT.play.win+' more, the challenger +₵'+(IT.play.charge||0)+(SK?'. 🔥 Any day you play: +'+SK.day+', plus +'+SK.step+' per day in a row (up to +'+SK.max+'). Streak bonuses: '+esc(msl)+'. 🌧️ Rain Delay saves a missed day.':'.')+'</div>';}
 h+='<!--TAB:book-->';
 if(D.bookOn){var bo=D.bookOpen||[];
-h+='<h2 class="bb">🎰 The Sportsbook</h2><div class="book"><div>'+(bo.length?bo.map(function(L){var fa=L.fav==='away';return '<div class="ln"><div class="t"><span>'+esc(L.id)+' · play money</span><span>Betting closes · '+left(L.closes)+'</span></div><div class="g"><span class="bb">'+esc(L.away)+'</span><b>'+fo(L.aml)+'</b><span>'+(fa?'−1.5 ':'+1.5 ')+'('+fo(fa?L.frl:L.drl)+')</span><span>O '+esc(L.total)+' ('+fo(L.ou)+')</span><span class="bb">'+esc(L.home)+'</span><b>'+fo(L.hml)+'</b><span>'+(fa?'+1.5 ':'−1.5 ')+'('+fo(fa?L.drl:L.frl)+')</span><span>U '+esc(L.total)+' ('+fo(L.ou)+')</span></div></div>';}).join(''):'<div class="empty">Bet on the 🔮 matchup lines below, before the charge. Betting on a matchup closes the moment the charge is made: no peeking at results.</div>')+'<p style="opacity:.75;font-size:13px">Play money. Bet on the Master Form: up to 4.2% of your Brawl Bucks (250 tops). No betting on yourself or your own games; that’s what 🤝 wagers are for.</p></div></div>';
+h+='<h2 class="bb">🎰 The Sportsbook</h2><div class="book"><div>'+(bo.length?bo.map(function(L){var fa=L.fav==='away';return '<div class="ln"><div class="t"><span>'+esc(L.id)+' · play money</span><span>Betting closes · '+left(L.closes)+'</span></div><div class="g"><span class="bb">'+esc(L.away)+'</span><b>'+fo(L.aml)+'</b><span>'+(fa?'−1.5 ':'+1.5 ')+'('+fo(fa?L.frl:L.drl)+')</span><span>O '+esc(L.total)+' ('+fo(L.ou)+')</span><span class="bb">'+esc(L.home)+'</span><b>'+fo(L.hml)+'</b><span>'+(fa?'+1.5 ':'−1.5 ')+'('+fo(fa?L.drl:L.frl)+')</span><span>U '+esc(L.total)+' ('+fo(L.ou)+')</span></div></div>';}).join(''):'<div class="empty">Bet on the 🔮 matchup lines below, before the charge. Betting on a matchup closes the moment the charge is made: no peeking at results.</div>')+'<p style="opacity:.75;font-size:13px">Play money. Bet on the Master Form: up to 4.2% of your Club Bucks (250 tops). No betting on yourself or your own games; that’s what 🤝 wagers are for.</p></div></div>';
 var WG=D.wagers;
-if(WG){var wrow=function(x,st){return '<div class="r" style="grid-template-columns:62px minmax(0,1fr) auto"><span class="bb" style="opacity:.6;font-size:15px">'+esc(x.id)+'</span><span class="bb">'+esc(x.m)+' <small style="display:inline;opacity:.6">vs</small> '+esc(x.t)+'<small>'+esc(x.terms)+' · '+x.ms+(x.ts!==x.ms?' vs '+x.ts+' BB':' BB each')+'</small></span><b style="text-align:right">'+st+'</b></div>';};
-h+='<div class="fut cup"><h3 class="bb">🤝 Head-to-head wagers</h3><div style="font-size:13px;opacity:.7;margin-bottom:6px">Bet Brawl Bucks straight against another Hill player: up to '+(WG.pct||4.2)+'% of your Brawl Bucks a side, '+(WG.flat||250)+' tops ('+(WG.big||10)+'% with the commish’s OK), straight up, odds or a run line. They accept on the Master Form, and your next BigLeague game against each other settles it once it airs. No house cut. <b style="color:#ffd166">Funny business costs you your bucks (split across the league), and worse.</b></div>'
+if(WG){var wrow=function(x,st){return '<div class="r" style="grid-template-columns:62px minmax(0,1fr) auto"><span class="bb" style="opacity:.6;font-size:15px">'+esc(x.id)+'</span><span class="bb">'+esc(x.m)+' <small style="display:inline;opacity:.6">vs</small> '+esc(x.t)+'<small>'+esc(x.terms)+' · ₵'+x.ms+(x.ts!==x.ms?' vs ₵'+x.ts:' each')+'</small></span><b style="text-align:right">'+st+'</b></div>';};
+h+='<div class="fut cup"><h3 class="bb">🤝 Head-to-head wagers</h3><div style="font-size:13px;opacity:.7;margin-bottom:6px">Bet Club Bucks straight against another Hill player: up to '+(WG.pct||4.2)+'% of your Club Bucks a side, '+(WG.flat||250)+' tops ('+(WG.big||10)+'% with the commish’s OK), straight up, odds or a run line. They accept on the Master Form, and your next BigLeague game against each other settles it once it airs. No house cut. <b style="color:#ffd166">Funny business costs you your bucks (split across the league), and worse.</b></div>'
 +(WG.live.length||WG.open.length?WG.live.map(function(x){return wrow(x,x.st==='Airing'?'📺 Airing':'⚾ Game on · '+left(x.dl));}).join('')+WG.open.map(function(x){return wrow(x,'Open · '+left(x.exp));}).join(''):'<div class="empty">No wagers on right now. Call somebody out on the Master Form.</div>')+'</div>';}
 var FU=D.futures;
 if(FU&&FU.rows&&FU.rows.length){var mx=Math.max.apply(null,FU.rows.map(function(x){return x.pct;}))||1;
@@ -7333,11 +7576,11 @@ h+='<!--TAB:how--><h2 class="bb">How the Hill works</h2><div class="how">'
 +'<div class="card"><h3 class="bb">🥊 Charge the hill</h3><p>Pick a fight with anyone up to <b>3 spots above you</b>. Reach higher, win bigger.</p><div class="reach"><div class="no">#2 · too far</div><div class="ok">#3 · win by 4+</div><div class="ok">#4 · win by 3+</div><div class="ok">#5 · just win</div><div class="me">#6 · YOU</div></div></div>'
 +'<div class="card"><h3 class="bb">⚾ Play it, report it</h3><div class="steps3"><div><b>1</b>Charge on the form. The clock starts.</div><div><b>2</b>The challenger starts the game in SmallBall as the visitor, at the defender\\'s park. The first game counts.</div><div><b>3</b>Nothing to report: the Hill finds the game on SmallBall by itself. Hand reports still work as a backup. Results post once the game has aired: no spoilers.</div></div><p style="opacity:.75;font-size:13px">Win by enough and you take their spot. Win short of the margin and nobody moves. Lose and you drop as many spots as you reached up (at least one). A tie: the defender holds.</p></div>'
 +'<div class="card"><h3 class="bb">♠ Points per defense</h3><p>Every title defense pays double the last, up to 320.</p><div class="bars">'+pts.map(function(p,i){return '<div style="height:'+(p/320*100)+'%;animation-delay:'+(i*0.1)+'s"><span>'+p+'</span><i>D'+(i+1)+'</i></div>';}).join('')+'</div><p style="margin-top:28px">Hold it six times and every defense after that is worth 320.</p></div>'
-+'<div class="card"><h3 class="bb">⏰ The open mound</h3><p>Only <b>#1</b> can charge the Ace at first. If nobody charges, <b>#2</b> gets a title shot after 8 hours, then one more spot each day, down to <b>#5</b> (it never widens overnight). Any win takes the hill: no margins on the mound.</p><p>🩹 <b>Lose a charge at the Ace</b> (title, Bell or revenge) and you limp back to <b>#5</b>, then recover for <b>2 hours</b> (<b>3</b> if the Ace wore 🥊 Brass Knuckles) before you can charge anyone.</p><p>🔔 <b>The Bell:</b> a few times a week, at random but never at night, the Bell rings for an hour (30-minute heads-up in Discord). While it rings, <b>anyone</b> on the climb can charge the Ace, first one in. Win by <b>3+</b> to take the hill; a smaller win makes you the <b>#1 contender</b> (no injury). If the Ace wins, they earn a <b>50 BB</b> bounty and two days off from the Bell.</p><p class="bb" style="font-size:22px;color:#ffd166">Open to '+((D.moundOpenTo||1)===1?'#1':'#1–#'+D.moundOpenTo)+' now</p></div>'
-+'<div class="card"><h3 class="bb">🌱 The Farm Hill</h3><p>The ladder for clubs at <b>6★ and under</b>; Hold the Hill is for 7★ and up. The <b>open ladder</b>: charge anyone above you, the <b>🐕 Farm Dog</b> included, any time. Any win counts, with no rematch cooldowns and no recovery after a missed title charge. Register on the Master Form: a 6★-or-under club lands on the Farm by itself. <b>Bring your young clubs:</b> an owner can put as many as they like on the Farm, all on one Brawl Bucks wallet.</p><p>Grow past 6★ and your club is <b>promoted</b> to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 moves into the doghouse. A second club of yours can come up this way if it joined the Farm at 4★ or under.</p></div>'+'<div class="card"><h3 class="bb">📅 Daily Brawl points</h3><p>Every night at midnight, clubs get paid for where they sit:</p><div class="reach">'+(D.daily||[]).slice(0,6).map(function(v,i){return '<div class="ok">'+(i===0?'♠ Ace':'#'+i)+' · '+v+' pts/day</div>';}).join('')+'</div><p style="opacity:.75;font-size:13px">Defense points plus daily pay = Brawl points. Most at the end of the season wins the The Bench Clearer Cup.</p></div>'
++'<div class="card"><h3 class="bb">⏰ The open mound</h3><p>Only <b>#1</b> can charge the Ace at first. If nobody charges, <b>#2</b> gets a title shot after 8 hours, then one more spot each day, down to <b>#5</b> (it never widens overnight). Any win takes the hill: no margins on the mound.</p><p>🩹 <b>Lose a charge at the Ace</b> (title, Bell or revenge) and you limp back to <b>#5</b>, then recover for <b>2 hours</b> (<b>3</b> if the Ace wore 🥊 Brass Knuckles) before you can charge anyone.</p><p>🔔 <b>The Bell:</b> a few times a week, at random but never at night, the Bell rings for an hour (30-minute heads-up in Discord). While it rings, <b>anyone</b> on the climb can charge the Ace, first one in. Win by <b>3+</b> to take the hill; a smaller win makes you the <b>#1 contender</b> (no injury). If the Ace wins, they earn a <b>₵500</b> bounty and two days off from the Bell.</p><p class="bb" style="font-size:22px;color:#ffd166">Open to '+((D.moundOpenTo||1)===1?'#1':'#1–#'+D.moundOpenTo)+' now</p></div>'
++'<div class="card"><h3 class="bb">🌱 The Farm Hill</h3><p>The ladder for clubs at <b>6★ and under</b>; Hold the Hill is for 7★ and up. The <b>open ladder</b>: charge anyone above you, the <b>🐕 Farm Dog</b> included, any time. Any win counts, with no rematch cooldowns and no recovery after a missed title charge. Register on the Master Form: a 6★-or-under club lands on the Farm by itself. <b>Bring your young clubs:</b> an owner can put as many as they like on the Farm, all on one Club Bucks wallet.</p><p>Grow past 6★ and your club is <b>promoted</b> to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 moves into the doghouse. A second club of yours can come up this way if it joined the Farm at 4★ or under.</p></div>'+'<div class="card"><h3 class="bb">📅 Daily Brawl points</h3><p>Every night at midnight, clubs get paid for where they sit:</p><div class="reach">'+(D.daily||[]).slice(0,6).map(function(v,i){return '<div class="ok">'+(i===0?'♠ Ace':'#'+i)+' · '+v+' pts/day</div>';}).join('')+'</div><p style="opacity:.75;font-size:13px">Defense points plus daily pay = Brawl points. Most at the end of the season wins the The Bench Clearer Cup.</p></div>'
 +'<div class="card"><h3 class="bb"><span class="flame">🔥</span> The Ace\\'s Revenge</h3><p>An Ace who built <b>500+ reign points</b> and loses the hill gets one shot back, declared within 12 hours.</p><p>The catch: they must win by <b>more runs than they lost by</b>. Lost 5–3? You need a 3-run win.</p><p style="opacity:.75;font-size:13px">A dethroned Ace without revenge drops to #3..</p></div>'
 +'</div><div class="foot">'+(D.formLink?'<a href="'+esc(D.formLink)+'" target="_blank" rel="noopener" style="color:#ffd166">📝 Master Form</a> · ':'')+'Updated '+(D.updated?when(D.updated):'never')+' · refreshes every minute · results appear once each game has aired</div>';
-var TABS=[['hill','⛰️ The Hill']].concat(D.farm?[['farm','🌱 Farm Hill']]:[],[['bucks','💰 Brawl Bucks'],['book','🎰 Sportsbook'],['season','🏆 Season'],['how','📖 How it works']]),parts=h.split(/<!--TAB:(\w+)-->/),P={hill:parts[0]};for(var q=1;q<parts.length;q+=2)P[parts[q]]=(P[parts[q]]||'')+parts[q+1];
+var TABS=[['hill','⛰️ The Hill']].concat(D.farm?[['farm','🌱 Farm Hill']]:[],[['bucks','💰 Club Bucks'],['book','🎰 Sportsbook'],['season','🏆 Season'],['how','📖 How it works']]),parts=h.split(/<!--TAB:(\w+)-->/),P={hill:parts[0]};for(var q=1;q<parts.length;q+=2)P[parts[q]]=(P[parts[q]]||'')+parts[q+1];
 var cur=(location.hash||'').slice(1);if(!P[cur])cur='hill';
 document.getElementById('app').innerHTML='<nav class="tabs">'+TABS.filter(function(t){return P[t[0]];}).map(function(t){return '<a href="#'+t[0]+'" data-t="'+t[0]+'"'+(t[0]===cur?' class="on"':'')+'>'+t[1]+'</a>';}).join('')+'</nav>'+TABS.filter(function(t){return P[t[0]];}).map(function(t){return '<section class="pane'+(t[0]===cur?' on':'')+'" id="p-'+t[0]+'">'+P[t[0]]+'</section>';}).join('');
 function showTab(k){if(!P[k])k='hill';document.querySelectorAll('.tabs a').forEach(function(a){a.className=a.dataset.t===k?'on':'';});document.querySelectorAll('.pane').forEach(function(x){x.className='pane'+(x.id==='p-'+k?' on':'');});}
@@ -7540,7 +7783,7 @@ function adminBotPostHillPanel() {
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const cid = norm_(r.getResponseText()).replace(/\D/g, '') || botChannelOf_(norm_(C.DISCORD_WEBHOOK_URL));
   const body = { content: '', allowed_mentions: { parse: [] },
-    embeds: [{ color: 0xF5B301, title: '⛰️ Hold the Hill', description: 'Use the buttons below this message. Only you see the replies.\n\n`🥊 Charge` picks who you\'re charging from who\'s in reach\n`🎰 Bet` shows today\'s lines: pick one, set a stake (0 = your free bet)\n`🛒 Shop` buys an item with Brawl Bucks\n`💰 Me` opens your account: spot, Brawl Bucks, items, fight, recovery\n`🎟️ Join` puts you on the Hill (6★ and under → 🌱 Farm)\n`❓ How it works` walks you through it\n\n-# Same rules as the Master Form, which still works too.' }],
+    embeds: [{ color: 0xF5B301, title: '⛰️ Hold the Hill', description: 'Use the buttons below this message. Only you see the replies.\n\n`🥊 Charge` picks who you\'re charging from who\'s in reach\n`🎰 Bet` shows today\'s lines: pick one, set a stake (0 = your free bet)\n`🛒 Shop` buys an item with Club Bucks\n`💰 Me` opens your account: spot, Club Bucks, items, fight, recovery\n`🎟️ Join` puts you on the Hill (6★ and under → 🌱 Farm)\n`❓ How it works` walks you through it\n\n-# Same rules as the Master Form, which still works too.' }],
     components: [{ type: 1, components: [
       { type: 2, style: 4, label: 'Charge', emoji: { name: '🥊' }, custom_id: 'hcharge' },
       { type: 2, style: 3, label: 'Bet', emoji: { name: '🎰' }, custom_id: 'hbet' },
@@ -7594,6 +7837,7 @@ function betOpts_() {
   try { const La = aarLine_(); if (La) opts = opts.concat(La.choices.map(function (o) { return o.label; })); } catch (e) { }
   try { if (bookOn_(cfg_())) opts = opts.concat(tourChoices_().map(function (o) { return o.label; })); } catch (e) { }
   try { const C0 = cfg_(); if (seasonOpen_(C0) && !seasonOver_(C0)) opts = opts.concat(futChoices_().map(function (o) { return o.label; })); } catch (e) { }
+  try { opts = opts.concat(sfutChoices_().map(function (o) { return o.label; })); } catch (e) { }
   try { const C2 = cfg_(); if (bookOn_(C2) && seasonOpen_(C2) && !seasonOver_(C2)) opts = opts.concat(pothChoices_().map(function (o) { return o.label; }), dayChoices_(dayBook_(), C2).map(function (o) { return o.label; })); } catch (e) { }
   return opts;
 }
@@ -7612,9 +7856,9 @@ function hillBotMe_(email) {
     });
   });
   const br = bankrolls_(C), bank = email in br.bank ? br.bank[email] : br.base;
-  lines.push('💰 **' + bank + ' BB** · biggest bet now **' + betCap_(C, email) + ' BB**' + (bookOn_(C) ? (freeBetUsed_(email, denverDay_(now_())) ? ' · 🎟️ free bet used today' : ' · 🎟️ free bet ready (`/bet` with stake 0)') : ''));
+  lines.push('💰 **' + cb_(bank) + '** · biggest bet now **' + cb_(betCap_(C, email)) + '**' + (bookOn_(C) ? (freeBetUsed_(email, denverDay_(now_())) ? ' · 🎟️ free bet used today' : ' · 🎟️ free bet ready (`/bet` with stake 0)') : ''));
   if (bookOn_(C)) { try { const ob = myOpenBets_(C, email);
-    lines.push('🎟️ ' + (ob.length ? '**' + ob.length + ' open bet' + (ob.length > 1 ? 's' : '') + '**\n' + ob.slice(0, 6).map(function (b) { return '> ' + b.what + ' (' + fmtOdds_(b.odds) + ') · ' + (b.free ? '🎟️ free' : b.stake + ' BB') + ' → wins **' + (b.free ? profit_(FREE_BET, b.odds) : b.toWin) + '**'; }).join('\n') + (ob.length > 6 ? '\n> …and ' + (ob.length - 6) + ' more on the leaderboard\'s 🎰 Sportsbook tab' : '') : 'no open bets')); } catch (e) { } }
+    lines.push('🎟️ ' + (ob.length ? '**' + ob.length + ' open bet' + (ob.length > 1 ? 's' : '') + '**\n' + ob.slice(0, 6).map(function (b) { return '> ' + b.what + ' (' + fmtOdds_(b.odds) + ') · ' + (b.free ? '🎟️ free' : cb_(b.stake)) + ' → wins **' + cb_(b.free ? profit_(FREE_BET, b.odds) : b.toWin) + '**'; }).join('\n') + (ob.length > 6 ? '\n> …and ' + (ob.length - 6) + ' more on the leaderboard\'s 🎰 Sportsbook tab' : '') : 'no open bets')); } catch (e) { } }
   if (itemsOn_(C)) { const inv = inventory_(C), have = Object.keys(ITEMS).filter(function (k) { return holds_(inv, email, k) > 0; }).map(function (k) { return itemLabel_(k) + (holds_(inv, email, k) > 1 ? ' ×' + holds_(inv, email, k) : ''); });
     lines.push('🎒 ' + (have.length ? have.join(' · ') : 'no items')); }
   return lines.join('\n');

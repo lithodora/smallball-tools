@@ -79,18 +79,18 @@ const COMMANDS = [
     { type: STR, name: 'opponent', description: 'Who you\'re charging (start typing)', required: true, autocomplete: true },
     { type: STR, name: 'item', description: 'Use an item on this charge', required: false, choices: ITEM_CHOICES },
     { type: STR, name: 'club', description: 'Charging with: your club ID, only if you have 2+ clubs on that ladder', required: false, max_length: 12 }] },
-  { name: 'item', description: '🛒 Buy an item with Brawl Bucks', options: [
+  { name: 'item', description: '🛒 Buy an item with Club Bucks', options: [
     { type: STR, name: 'item', description: 'What to buy', required: true, choices: SHOP_CHOICES }] },
   { name: 'bet', description: '🎰 Place a sportsbook bet (play money)', options: [
     { type: STR, name: 'pick', description: 'Your bet (start typing)', required: true, autocomplete: true },
-    { type: INT, name: 'stake', description: 'Brawl Bucks (0 = your daily free bet)', required: false, min_value: 0 }] },
+    { type: INT, name: 'stake', description: 'Club Bucks (0 = your daily free bet)', required: false, min_value: 0 }] },
   { name: 'reach', description: '🔎 Who can I charge?' },
   { name: 'gang', description: '🗡️ The Ajax Assassins Rule: join the gang going after the Ace', options: [
     { type: STR, name: 'do', description: 'Join (default), leave, or see the gang', required: false, choices: [
       { name: '🗡️ Join the gang', value: 'join' }, { name: '🔫 Go: pull the trigger (#1 only)', value: 'go' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }, { name: '📨 Invite someone (pick who)', value: 'invite' }] },
-    { type: INT, name: 'bb', description: 'Brawl Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 5000 },
+    { type: INT, name: 'bb', description: 'Club Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 50000 },
     { type: 6, name: 'who', description: 'Who to invite (with do: Invite)', required: false }] },
-  { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
+  { name: 'me', description: '💰 My Club Bucks, items, charge and recovery' },
   { name: 'clan', description: '🛡️ Join your clan\'s private channel with its invite code (or leave it)', options: [
     { type: STR, name: 'code', description: 'Your clan\'s invite code (from your clan leader), like XsT-7KQ2A', required: false, max_length: 20 },
     { type: STR, name: 'do', description: 'Join (default), leave, or see your clan', required: false, choices: [
@@ -212,9 +212,9 @@ export default {
       if (id === 'hbs') {   // chose a bet → the stake box (the pick rides in the box's id)
         const pick = String((i.data.values || [])[0] || '');
         return json({ type: 9, data: { custom_id: 'hbm:' + pick.slice(0, 90), title: '🎰 Your stake', components: [
-          box('stake', 'Brawl Bucks (0 or blank = free bet)', { max_length: 6, placeholder: 'e.g. 50' })] } });
+          box('stake', 'Club Bucks (0 or blank = free bet)', { max_length: 7, placeholder: 'e.g. 500' })] } });
       }
-      if (id === 'hshop') return json({ type: 4, data: { flags: EPHEMERAL, content: '🛒 **Brawl Bucks shop**',
+      if (id === 'hshop') return json({ type: 4, data: { flags: EPHEMERAL, content: '🛒 **Club Bucks shop**',
         components: [{ type: 1, components: [{ type: 3, custom_id: 'hss', placeholder: 'Buy an item…', options: SHOP_CHOICES.map((c) => ({ label: c.name, value: c.value })) }] },
           { type: 1, components: [{ type: 2, style: 5, label: '🛒 Hill Shop', url: 'https://smallball.club/hill/shop/' }, { type: 2, style: 5, label: '🎰 Need more? Bet Board', url: 'https://smallball.club/hill/bets/' }] }] } });
       if (id === 'hss') {
@@ -328,10 +328,10 @@ async function accountCard(env, base) {
 // ❓ /help and the ❓ buttons: the how-to, inside Discord. Static text, so it answers instantly.
 const HELP = {
   start: ['🎟️ Getting started', '**One time:** in **#🪪・my-sbtc-account** press the `🎟️ New here? Join` button. Type every club ID you might play with (the number on each SmallBall club page). Want in on ⛰️ Hold the Hill? Add which club and its stars (6★ and under start on the 🌱 Farm).\n\nThat\'s your SBTC account. From then on everything is a tap, and **only you see the replies**.\n\nAlready on the Hill from the Master Form? Press the `🪪 My Account` button. If it says you\'re not on the Hill, send the form once with **🔔 Update my Discord ID** to link this Discord.'],
-  hill: ['⛰️ Hold the Hill', '**🥊 Charge:** press the `🥊 Charge` button on the Hill panel (or `/charge`). You get buttons for everyone in reach (and ♠ the Ace when the mound\'s open to you). Pick one; if you hold items it asks whether to use one. Then start the BigLeague game in SmallBall as the visitor, within the hour. The Hill finds the game by itself.\n\n**🔎 Who can I charge?** `/reach`\n**🛒 Items:** press the `🛒 Shop` button or `/item`.\n**💰 Your spot, Brawl Bucks, items, recovery:** press the `💰 Me` button or `/me`.\n\n-# Same rules as the Master Form (which still works).'],
+  hill: ['⛰️ Hold the Hill', '**🥊 Charge:** press the `🥊 Charge` button on the Hill panel (or `/charge`). You get buttons for everyone in reach (and ♠ the Ace when the mound\'s open to you). Pick one; if you hold items it asks whether to use one. Then start the BigLeague game in SmallBall as the visitor, within the hour. The Hill finds the game by itself.\n\n**🔎 Who can I charge?** `/reach`\n**🛒 Items:** press the `🛒 Shop` button or `/item`.\n**💰 Your spot, Club Bucks, items, recovery:** press the `💰 Me` button or `/me`.\n\n-# Same rules as the Master Form (which still works).'],
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n🔁 **Slow Pitch every season, automatically?** `/autosignup` (off to start; `/autosignup on:Off` stops it).\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
-  account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
+  account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Club Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
   commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {

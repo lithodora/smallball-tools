@@ -2,14 +2,14 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.306.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.306.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.306.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.306.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.307.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.307.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.307.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.31 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.35 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.32 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -26,6 +26,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.307.0: ₵ Club Bucks)
+- ₵ **Brawl Bucks are now Club Bucks, ×10** (Slip, Dec 21: "Go for the new name and scale up"; Hold the Hill 4.32, Club Kit 1.307.0, Tournament Central 4.35): same money, new name, shown as ₵2,500 everywhere (Hill Leaderboard, Shop, Bet Board, Season Futures, SB Alerts, the Club Kit, the Master Form and Discord). Every amount went up ten times together: wallets, open bets and wagers, item prices, game pay, streak pay and milestones, the Bell bounty, the gang pot, tournament payouts and held winnings, the daily free bet (₵250) and the biggest bet (₵2,500). SBSN Dingers keep their name and bank into Hill wallets at ₵10 each. The Hill feed and #trash-talk get an announcement when it switches over.
+- 💰 **Season 1 wallets came back** (Hold the Hill 4.32): the 🎄 Holiday Ladder opened with every wallet back at the starting stack even though the post said they carry over. Each owner's Season 1 balance is brought across once (before the ×10), and wallets now really carry from one season to the next.
 
 ## December 21, 2026 (Club Kit 1.306.0: 🎨 Modern field)
 - 🎨 **Modern field for the Deluxe Trainer** (Club Kit 1.306.0, Slip's call): a switch for a new field look (striped grass, running track, dark outfield wall). Cages, boards and men stay put. Off to start; switch: 🎨 Modern field (⚙️ More on phones).

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
 <title>Season Recap · Hold the Hill · SmallBall</title>
-<meta name="description" content="Hold the Hill season recap: the champion Ace, every award, the reigns, the final ladder and the Brawl Bucks leaders.">
+<meta name="description" content="Hold the Hill season recap: the champion Ace, every award, the reigns, the final ladder and the Club Bucks leaders.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- 📜 Hold the Hill season recap (Slip, Dec 20, 2026: "Plan a full recap report that can be posted on the site until tomorrow 7am
      when the Holiday Ladder starts"). ?s=1 reads recap/season-1.json, which the Hill script saves from the closed season's board
@@ -72,7 +72,7 @@ function draw(D){
  h+='<div class="two"><div>';
  if(cup.length)h+='<h2 class="bb">🏆 Bench Clearer Cup</h2><table><tr><th>#</th><th>Owner</th><th>Club</th><th class="n">Pts</th></tr>'+cup.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+esc(x.pts)+'</td></tr>';}).join('')+'</table>';
  h+='</div><div>';
- if(W.length)h+='<h2 class="bb">💰 Brawl Bucks leaders</h2><table><tr><th>#</th><th>Owner</th><th class="n">BB</th><th class="n">Best 🔥</th></tr>'+W.slice().sort(function(a,b){return b.bank-a.bank;}).slice(0,10).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(own(x.name))+'</td><td class="n">'+esc(x.bank)+'</td><td class="n">'+esc(x.best||0)+'</td></tr>';}).join('')+'</table>';
+ if(W.length)h+='<h2 class="bb">💰 Club Bucks leaders</h2><table><tr><th>#</th><th>Owner</th><th class="n">₵</th><th class="n">Best 🔥</th></tr>'+W.slice().sort(function(a,b){return b.bank-a.bank;}).slice(0,10).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(own(x.name))+'</td><td class="n">'+esc(x.bank)+'</td><td class="n">'+esc(x.best||0)+'</td></tr>';}).join('')+'</table>';
  h+='</div></div>';
  if(aces.length)h+='<h2 class="bb">👑 Time on the mound</h2><table><tr><th>Ace</th><th>Club</th><th class="n">Reigns</th><th class="n">On the mound</th><th class="n">Defenses</th><th class="n">Best reign</th></tr>'+aces.slice(0,15).map(function(x){return '<tr><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+x.n+'</td><td class="n">'+fmtH(x.h)+'</td><td class="n">'+x.d+'</td><td class="n">'+x.best+' pts</td></tr>';}).join('')+'</table>';
  h+='<h2 class="bb">🪜 Final ladder</h2><table><tr><th>#</th><th>Owner</th><th>Club</th><th class="n">W-L</th></tr>'+(A?'<tr><td>♠</td><td>'+esc(own(A.name))+'</td><td>'+esc(clb(A))+'</td><td class="n">'+(A.w||0)+'-'+(A.l||0)+'</td></tr>':'')+lad.map(function(x){return '<tr><td>'+esc(x.rank)+'</td><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+x.w+'-'+x.l+'</td></tr>';}).join('')+'</table>';

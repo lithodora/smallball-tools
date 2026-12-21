@@ -1,5 +1,5 @@
 // 📈 Season Futures robot (Slip, Dec 21 2026: picked "Season Futures"; "fantasy section should have the betting too").
-// Season-long Brawl Bucks lines on SmallBall's Pro Leagues: who wins a league, who goes up or down, club win totals.
+// Season-long Club Bucks lines on SmallBall's Pro Leagues: who wins a league, who goes up or down, club win totals.
 // Odds come from simulating the rest of the season many times (each club's record so far, its stars, and how often it
 // plays), with a little juice on top. Lines close LOCK_HOURS before the season ends and settle from the final table.
 // The Hold the Hill script reads the file below and takes the bets (market SFUT); the page is smallball.club/fantasy/futures/.
