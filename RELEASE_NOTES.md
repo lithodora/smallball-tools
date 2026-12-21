@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.300.3)
 - 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.3): the numbered rest spots move to the left side (past 3B, by the bench), 4 rows of 3; resting men's name tags hide unless he's the picked man (the numbers on the grass say who's who).
 
 ## December 21, 2026 (Club Kit 1.300.2)

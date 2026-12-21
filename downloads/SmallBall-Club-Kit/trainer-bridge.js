@@ -419,10 +419,13 @@
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
       // 🔢 numbered rest spots: a resting man's tag is small and reads his spot number + last name ("3 Marsh"), so the rest area stays readable
-      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < ST_RO.length ? String(m.name || "").trim().split(/\s+/).pop() : "";
+      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < stRo().length ? String(m.name || "").trim().split(/\s+/).pop() : "";
       const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + (ln ? ro + 1 + " " + ln : short(m.name)); if (el.textContent !== txt) el.textContent = txt;
       el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln ? " ro" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
+      // Slip's phone (Dec 21): resting men's tags piled on top of each other; the spot numbers on the grass already say who's
+      // who (roster order), so a resting man's tag only shows while he's the picked man.
+      const hideRo = !!ln && D.field.focus !== m; if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
@@ -682,10 +685,15 @@
   // SmallBall packs resting men 19 ft apart past first base (restSlot), so they pile up. The kit gives roster man #1 spot 1,
   // #2 spot 2… (12 spots in 3 rows of 4, 18–35 ft apart, inside SmallBall's own rest area), and writes the numbers on the grass (on
   // SmallBall's own labels layer, which already cuts out every man, so a number never covers a player).
-  const ST_RO = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
-  const stRoOn = () => document.documentElement.dataset.sbxStrest === "1";
+  const ST_RO_R = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
+  // ⬅ Left side (Slip, Dec 21: "Any way to rest players in st on left side of screen"): the same 12 spots in foul ground past
+  // 3B, 4 rows of 3 from just past SmallBall's bench seats out along the line (the back rows reach a little into the left-field corner). SmallBall rests a man by his REST spot, not by
+  // where he stands, so resting there counts the same. Picked with html data-sbx-strest="L" (the kit's switch).
+  const ST_RO_L = [[-100, 100], [-130, 100], [-160, 100], [-100, 132], [-130, 132], [-160, 132], [-100, 164], [-130, 164], [-160, 164], [-100, 196], [-130, 196], [-160, 196]];
+  const stRo = () => (document.documentElement.dataset.sbxStrest === "L" ? ST_RO_L : ST_RO_R);
+  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L"; };
   function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
-  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < ST_RO.length ? { x: ST_RO[i][0], y: ST_RO[i][1] } : null; }
+  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < stRo().length ? { x: stRo()[i][0], y: stRo()[i][1] } : null; }
   function stRestHook(P) {
     const F = P.field;
     if (F && !F.__sbxRo && typeof F.restSlot === "function" && typeof F.toRestArea === "function") { F.__sbxRo = true;
@@ -694,9 +702,9 @@
       F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
     if (!P.__sbxRoNums && typeof P.drawPlaces0 === "function") { P.__sbxRoNums = true; const dp = P.drawPlaces0;
       P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
-        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(ST_RO.length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
+        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(stRo().length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
           g.save(); g.font = "800 " + Math.round(12 * k) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.9)";
-          for (let i = 0; i < n; i++) { const q = v.ground(ST_RO[i][0], ST_RO[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
+          for (let i = 0; i < n; i++) { const q = v.ground(stRo()[i][0], stRo()[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
           g.restore(); } } catch (_) {} return out; }; }
   }
   setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const on = stRoOn() && D.active;
