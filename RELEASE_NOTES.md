@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.25 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.28 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📣 **Holiday twists in #trash-talk** (HoldTheHill.gs 4.28, Slip's ask): each day's Holiday Ladder twist is now also announced in the trash-talk channel, not just the Hill feed.
 - ⚾ **SB Alerts: Daily Dugout card** (Slip, Dec 21): signed-in SB Alerts now shows your Daily Dugout to-dos: today's points and rank, whether tomorrow's lineup is in, and whether your More or Less calls are made, with a link straight to the game.
 - ⬆⬇ **MLB Daily Dugout: More or Less** (Slip, Dec 21: "build build build"): a new daily pick'em tab. Each Lockout League day has six men with a points line (the middle of his Lockout days, plus a half point); call MORE or LESS on each before midnight Eastern. Scoreboard per day, More or Less leaders and perfect days; the 🧪 pretend managers play too.
 - 🎨 **MLB Daily Dugout: team colours everywhere** (Slip, Dec 21): every MLB team tag on the Today, Men and lineup lists now shows in that team's own colours with its letters (TOR, CIN, MIA…), not just on the swipe cards.
