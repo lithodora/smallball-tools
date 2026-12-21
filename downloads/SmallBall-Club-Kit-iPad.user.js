@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.298.0
+// @version      1.298.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.298.0";   // filled in by the build
+  const KIT_VERSION = "1.298.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.298.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.298.0", d: "Dec 21", items: [], mob: ["❔ <b>Deluxe Trainer walk-through:</b> the first time you open the new phone Deluxe Trainer, a few quick bubbles show you the top board, sorting, tap-to-zoom, the Send bar, the toolbar and ✅ Finish. See it again any time from ⚙️ More → ❔ Walk-through. (Grumpy Mode skips it.)"] },
     { v: "1.297.0", d: "Dec 21", items: ["🔢 <b>Same man, same rest spot in the Deluxe Trainer:</b> with 🛋 Roomier rest on, resting men line up by roster order, so man #1 always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. Predictable: you always know where to grab him."] },
     { v: "1.296.0", d: "Dec 20", k: "big", items: ["📱 <b>The Deluxe Trainer on phones has a new layout</b> (phone kit): a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe between zones, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. Tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"], mob: ["📱 <b>Your Deluxe Trainer has a new phone layout:</b> a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe the grass to the next one, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. ⏱️ Background training starts on. Take the tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"] },
@@ -12298,7 +12299,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const cells = SKL.map(([k, f, nm], i) => { const v = Math.round(+p[f] || 0), up = Math.max(0, v - b.s[i]), c = tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))));
           return '<span class="sk' + (k === sk ? " on" : "") + '" title="' + esc(nm) + '"><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
         return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><i>' + esc(p.position || "–") + "</i><b>" + esc(p.name) + "</b>" +
-          (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + "<span>" + tp + " TP</span></span></div>" +
+          (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + '<b class="sbx-stpie' + (tp <= 0 ? " sbx-empty" : tp <= 30 ? " sbx-low" : "") + '" style="--p:' + Math.min(100, Math.max(0, Math.round(tp))) + '" hidden></b>' + "<span>" + tp + " TP</span></span></div>" +
           '<div class="mk">' + cells + "</div></div>";
       }).join("");
       el.innerHTML = '<div class="dk-h"><b class="t">🧰 Trainer’s Assistant</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
@@ -24420,6 +24421,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfmh b { flex: 1; font: 900 20px/1 system-ui, sans-serif; }
       #sbx-stfmh button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #1c2740; color: #fff; font: 800 13px system-ui, sans-serif; }
       #sbx-stfback { position: fixed; inset: 0; z-index: 2147483000; background: rgba(5,10,20,.5); }
+      html.sbx-stf #sbx-dock .mb .at-bar { display: none !important; }
+      html.sbx-stf #sbx-dock .sbx-stpie[hidden] { display: block !important; flex: none; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#3fbf5a calc(var(--p) * 1%), #ffffff26 0); box-shadow: 0 0 0 1.5px #3fbf5a inset, 0 1px 3px #0008; }
+      html.sbx-stf #sbx-dock .sbx-stpie.sbx-low { background: conic-gradient(#e7b43a calc(var(--p) * 1%), #ffffff26 0); box-shadow: 0 0 0 1.5px #e7b43a inset, 0 1px 3px #0008; }
+      html.sbx-stf #sbx-dock .sbx-stpie.sbx-empty { box-shadow: 0 0 0 2px #ff8a2a inset; }
+      #sbx-stfdrill { all: initial; box-sizing: border-box; display: flex; align-items: stretch; gap: 6px; width: 100%; padding: 6px 8px; background: #0b1220; font: 700 11px/1.1 system-ui, -apple-system, sans-serif; color: #ede6d3; }
+      #sbx-stfdrill button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 2px; border-radius: 12px; background: #233150; border: 1px solid #2d3b5e; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 11px/1.1 system-ui, -apple-system, sans-serif; text-align: center; cursor: pointer; touch-action: manipulation; }
+      #sbx-stfdrill button i { font-style: normal; font-size: 18px; line-height: 1; }
+      #sbx-stfdrill button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-stfdrill button[aria-pressed="true"] { background: #b3261e; border-color: #b3261e; color: #fff; }
+      #sbx-stfdrill button.sbx-stf-fin { flex: 1.6 1 0; background: #16a34a; border-color: #16a34a; color: #fff; font-size: 13px; }
+      html.sbx-stf #sbx-drillset { z-index: 2147483002 !important; }
       #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
       #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       #sbx-stfbar button i { font-style: normal; font-size: 19px; line-height: 1; }
@@ -24448,6 +24460,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
+      stfDrill(false);
       if (bar || H.classList.contains("sbx-stf")) { bar?.remove(); document.getElementById("sbx-stfmh")?.remove(); document.querySelector("#sbx-trnhead [data-stffin]")?.remove(); stfMore(false); H.classList.remove("sbx-stf"); }
       return;
     }
@@ -24466,17 +24479,36 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // lit and greyed like SmallBall's own buttons (aria-pressed / disabled)
     bar.querySelectorAll("[data-stfb]").forEach((b) => { const s = document.getElementById(b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
       if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); });
+    stfDrill(true);
     // the sheet's own header inside SmallBall's bar (only shows while the sheet is open)
     const pb = document.getElementById("pr-bar"); let mh = document.getElementById("sbx-stfmh");
     if (!mh) { mh = document.createElement("div"); mh.id = "sbx-stfmh"; mh.innerHTML = '<b>⋯ More</b><button type="button" data-stfclose>✕ Close</button>'; mh.addEventListener("click", (e) => { if (e.target.closest("[data-stfclose]")) stfMore(false); }); }
     if (pb && pb.firstElementChild !== mh) pb.insertBefore(mh, pb.firstChild);
-    // ✅ Finish in the Trainer header
-    const hd = document.getElementById("sbx-trnhead");
-    if (hd && on("builder") && !hd.querySelector("[data-stffin]")) {
-      const f = document.createElement("button"); f.type = "button"; f.dataset.stffin = ""; f.textContent = "✅ Finish"; f.title = "Done training: see what this session did, then sort out your lineup";
-      f.addEventListener("click", (e) => { e.stopPropagation(); const t = tplanTeam(); if (t) atWrapUp(t); });
-      const mb = hd.querySelector("[data-thm]"); if (mb) mb.insertAdjacentElement("beforebegin", f); else hd.appendChild(f);
+    // ✅ Finish lives in the row under the field now (Slip: "with a finish button there like DT")
+    document.querySelector("#sbx-trnhead [data-stffin]")?.remove();
+  }
+  // 👟 Drill row on the main screen (Slip, Dec 21: "Need to be able to see the cleats off and around horn button on main
+  // screen. Probably right below trainer" · "Speed too" · "Maybe with a finish button there like DT. Cleats around horn and
+  // speed icons. Eventually BP mode. And then finish"): a slim icon row right under the field. Each icon presses the kit's own
+  // button (still in ⋯ More) and lights up with it, so they work exactly as before. ✅ Finish sits at the right end.
+  const STF_P = [["sbx-glovearm", "Cleats off"], ["sbx-drill", "Horn"], ["sbx-drillreps", ""], ["sbx-bpcoach", "BP coach"], ["sbx-bpdeck", "On deck"], ["sbx-speed", ""]];
+  function stfDrill(want) {
+    let dr = document.getElementById("sbx-stfdrill");
+    if (!want) { dr?.remove(); return; }
+    const crop = document.querySelector(".stage-col > .st-crop") || document.querySelector(".st-crop"); if (!crop) return;
+    if (!dr) {
+      dr = document.createElement("div"); dr.id = "sbx-stfdrill";
+      dr.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-stfp]"); if (b) { const o = document.getElementById(b.dataset.stfp); if (o && !o.disabled) o.click(); setTimeout(mountStf, 80); return; }
+        if (e.target.closest("[data-stffin]")) { const t = tplanTeam(); if (t) atWrapUp(t); }
+      });
     }
+    if (crop.nextElementSibling !== dr) crop.insertAdjacentElement("afterend", dr);
+    const split = (t) => { const m = /^(\S+)\s+(.*)$/.exec(String(t || "").trim()); return m ? [m[1], m[2]] : ["•", String(t || "")]; };
+    const html = STF_P.map(([id, nm]) => { const o = document.getElementById(id); if (!o) return ""; const [ic, rest] = split(o.textContent);
+      return '<button type="button" data-stfp="' + id + '" aria-pressed="' + (o.getAttribute("aria-pressed") === "true") + '" title="' + esc(o.title || o.textContent || "") + '"><i>' + esc(ic) + "</i><span>" + esc(nm || rest.slice(0, 12)) + "</span></button>"; }).join("") +
+      (on("builder") ? '<button type="button" class="sbx-stf-fin" data-stffin title="Done training: see what this session did, then sort out your lineup"><i>✅</i><span>Finish</span></button>' : "");
+    if (dr.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { dr.dataset.h = html; dr.innerHTML = html; }
   }
   function mountTrnHead() {
     const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
