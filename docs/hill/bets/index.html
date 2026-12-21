@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E">
 <title>Bet Board · Hold the Hill · SmallBall</title>
-<meta name="description" content="Bet your Brawl Bucks on the Hill in one tap.">
+<meta name="description" content="Bet your Club Bucks on the Hill in one tap.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- 🎰 Bet Board (Slip, Dec 15, 2026: "For brawl bucks betting, could we have a board like the new shop? One touch betting").
+<!-- 🎰 Bet Board (Slip, Dec 15, 2026: "For brawl bucks (now Club Bucks) betting, could we have a board like the new shop? One touch betting").
      Every line comes from ../board.json betOpts (the same list the Master Form and /bet use). Your wallet, biggest bet, free
      bet and open bets come from the bot (do:'hbetme'); a bet sends do:'hbet' with the exact line shown. Both check the
      SmallBall alerts sign-in (localStorage sbx-alerts-me, shared with /alerts/ and the 🛒 Hill Shop), then the Hill runs its
@@ -84,7 +84,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><a class="back" href="../shop/">🛒 Hill Shop</a><h1>🎰 Bet Board</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
 </div></header>
-<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Brawl Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-sub"></div></div>
+<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Club Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-sub"></div></div>
 <main>
   <aside>
     <div class="box" id="v-in" hidden>
@@ -178,11 +178,11 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   function boardTotals() { var c = cards(), t = {}; SECS.forEach(function (s) { t[s.k] = c[s.k].reduce(function (a, x) { return a + x.picks.length; }, 0); }); return { c: c, t: t }; }
   function bank() { return MY ? MY.bank - PEND.reduce(function (a, x) { return a + (x.free ? 0 : x.stake); }, 0) : null; }
   function cap() {
-    var bb = bank(); if (bb == null) return null; var R = (B && B.betRule) || { pct: 4.2, flat: 250 };
-    return Math.max(0, Math.min(R.flat || 250, Math.min(bb, Math.max(5, Math.floor(bb * (R.pct || 4.2) / 100)))));
+    var bb = bank(); if (bb == null) return null; var R = (B && B.betRule) || { pct: 4.2, flat: 2500 };
+    return Math.max(0, Math.min(R.flat || 2500, Math.min(bb, Math.max(50, Math.floor(bb * (R.pct || 4.2) / 100)))));
   }
   function freeReady() { return !!(MY && MY.free && !PEND.some(function (x) { return x.free; })); }
-  function stakeOpts() { var c = cap(); var L = [10, 25, 50, 100].filter(function (x) { return c == null || x < c; }); if (c) L.push(c); return L; }
+  function stakeOpts() { var c = cap(); var L = [100, 250, 500, 1000].filter(function (x) { return c == null || x < c; }); if (c) L.push(c); return L; }
   function pickStake() {   // keep the chosen stake valid as the wallet moves
     var c = cap(); if (stake === 'free' && !freeReady()) stake = null;
     if (stake != null && stake !== 'free' && c != null && stake > c) stake = c || null;
@@ -190,11 +190,11 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   }
   function drawStake() {
     if (!B) { $('stake').innerHTML = ''; return; }
-    pickStake(); var c = cap(), F = (B && B.freeBet) || 25;
+    pickStake(); var c = cap(), F = (B && B.freeBet) || 250;
     var h = '<span class="l">Stake</span>';
-    if (!MY || MY.free) h += '<button class="fb' + (stake === 'free' ? ' on' : '') + '" data-st="free"' + (MY && !freeReady() ? ' disabled' : '') + ' title="Once a day, ' + F + ' BB on the house: nothing to lose">🎟️ Free</button>';
+    if (!MY || MY.free) h += '<button class="fb' + (stake === 'free' ? ' on' : '') + '" data-st="free"' + (MY && !freeReady() ? ' disabled' : '') + ' title="Once a day, ' + '₵' + F + ' on the house: nothing to lose">🎟️ Free</button>';
     h += stakeOpts().map(function (x) { return '<button data-st="' + x + '"' + (stake === x ? ' class="on"' : '') + '>' + (x === c && c !== 10 && c !== 25 && c !== 50 && c !== 100 ? 'Max ' + n(x) : n(x)) + '</button>'; }).join('');
-    h += '<span class="hint">' + (MY ? 'Tap any odds to bet ' + (stake === 'free' ? 'your 🎟️ free bet (' + F + ' BB on the house)' : n(stake) + ' BB') + '. You get 3 seconds to undo.' : 'Sign in, pick a stake, then tap any odds. One tap, one bet.') + '</span>';
+    h += '<span class="hint">' + (MY ? 'Tap any odds to bet ' + (stake === 'free' ? 'your 🎟️ free bet (' + '₵' + F + ' on the house)' : '₵' + n(stake)) + '. You get 3 seconds to undo.' : 'Sign in, pick a stake, then tap any odds. One tap, one bet.') + '</span>';
     $('stake').innerHTML = h;
   }
   function draw() {
@@ -205,7 +205,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     drawStake();
     if (!B || B.bookOn === false || (MY && MY.on === false)) { $('secs').innerHTML = '<div class="empty">The sportsbook is closed right now.</div>'; return; }
     if (!all) { $('secs').innerHTML = '<div class="empty">Nothing on the board right now. Lines open as charges come in, every hour for the daily props, and before every title shot.</div>'; return; }
-    var st = stake === 'free' ? ((B && B.freeBet) || 25) : stake, mine = {};
+    var st = stake === 'free' ? ((B && B.freeBet) || 250) : stake, mine = {};
     PEND.forEach(function (x) { mine[x.label] = 'pend'; });
     $('secs').innerHTML = SECS.filter(function (s) { return T.t[s.k] && (tab === 'all' || tab === s.k); }).map(function (s) {
       var L = T.c[s.k], hot = s.k === 'hot', cut = tab === 'all' && s.k === 'pot' && L.length > 6 ? L.length : 0; if (cut) L = L.slice(0, 6);
@@ -219,20 +219,20 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   }
   function drawRules() {
     var R = (B && B.betRule) || { pct: 4.2, flat: 250 };
-    $('rules').innerHTML = 'Play money from your Hill wallet. Bet up to ' + esc(R.pct) + '% of your Brawl Bucks (' + esc(R.flat) + ' BB tops), and once a day the 🎟️ free bet is on the house. You can bet on yourself to win (with a little juice), never against yourself. Odds move: if they change before your tap lands, nothing is bet and you get the new price to take or leave. Every bet posts in #sportsbook. <a href="../#book">All bets and winners on the 🎰 Sportsbook tab →</a>';
+    $('rules').innerHTML = 'Play money from your Hill wallet. Bet up to ' + esc(R.pct) + '% of your Club Bucks (' + '₵' + esc(R.flat) + ' tops), and once a day the 🎟️ free bet is on the house. You can bet on yourself to win (with a little juice), never against yourself. Odds move: if they change before your tap lands, nothing is bet and you get the new price to take or leave. Every bet posts in #sportsbook. <a href="../#book">All bets and winners on the 🎰 Sportsbook tab →</a>';
   }
   function drawMe() {
     $('v-in').hidden = !!ME; $('v-me').hidden = !ME; $('wal').hidden = !MY;
     if (!MY) { document.documentElement.classList.remove('me'); return; }
     var bb = bank(), was = $('wb-bal').textContent, c = cap();
-    $('bal').textContent = n(bb) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
-    $('wb-bal').textContent = n(bb) + ' BB'; $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Brawl Bucks';
+    $('bal').textContent = '₵' + n(bb); $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    $('wb-bal').textContent = '₵' + n(bb); $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Club Bucks';
     $('wb-sub').innerHTML = 'Biggest bet <b style="font:inherit;color:#ffd166">' + n(c) + '</b><br>' + (freeReady() ? '🎟️ free bet ready' : '🎟️ used today');
     if (was !== '…' && was !== $('wb-bal').textContent) { [$('wb-bal'), $('bal')].forEach(function (x) { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); }); }
     document.documentElement.classList.add('me');
     $('me-name').textContent = MY.name || 'You'; $('me-club').textContent = MY.club || '';
-    $('me-cap').innerHTML = 'Biggest bet right now: <b style="color:#ffd166">' + n(c) + ' BB</b> · ' + (freeReady() ? '🎟️ free bet ready' : '🎟️ free bet used today (a new one after midnight Mountain)');
-    var F = (B && B.freeBet) || 25;
+    $('me-cap').innerHTML = 'Biggest bet right now: <b style="color:#ffd166">' + '₵' + n(c) + '</b> · ' + (freeReady() ? '🎟️ free bet ready' : '🎟️ free bet used today (a new one after midnight Mountain)');
+    var F = (B && B.freeBet) || 250;
     var rows = PEND.map(function (x) { return '<div><span>' + esc(noOdds(x.label)) + ' <i>(locking in…)</i></span><span>' + (x.free ? '🎟️' : n(x.stake)) + ' → +' + n(win(x.free ? F : x.stake, odds(x.label))) + '</span></div>'; })
       .concat((MY.open || []).map(function (b) { return '<div><span>' + esc(b.what) + ' (' + fo(b.odds) + ')</span><span>' + (b.free ? '🎟️' : n(b.stake)) + ' → +' + n(b.toWin) + '</span></div>'; }));
     $('ob').innerHTML = rows.length ? rows.join('') : '<div class="muted" style="border:0">None yet. Tap any odds.</div>';
@@ -253,10 +253,10 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   // never comes, the board's open bets are watched for it. A real "no" (odds moved, over the limit) puts everything back.
   function myOpenCount(H) { return MY && H && H.openBets ? (H.openBets.open || []).filter(function (x) { return x.name === MY.name; }).length : null; }
   function place(label, st) {
-    var free = st === 'free', F = (B && B.freeBet) || 25, amt = free ? F : st, o = odds(label);
+    var free = st === 'free', F = (B && B.freeBet) || 250, amt = free ? F : st, o = odds(label);
     var job = { label: label, stake: free ? 0 : st, free: free, t0: Date.now(), base: myOpenCount(B) };
     PEND.push(job); if (free) stake = null; drawMe(); draw();
-    toast('✅ Bet placed: ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, o)) + '. Locking it in with the Hill…');
+    toast('✅ Bet placed: ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ free bet' : '₵' + n(amt)) + ' to win ' + n(win(amt, o)) + '. Locking it in with the Hill…');
     job.slow = setTimeout(function () { if (!job.done) toast('✅ Bet placed. The Hill is busy with its 1-minute check, so it may take up to a minute to post in #sportsbook. No need to bet again.'); }, 8000);
     job.poll = setInterval(function () {
       if (Date.now() - job.t0 > 180000) { clearInterval(job.poll); return; } if (job.base == null) return;
@@ -282,9 +282,9 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   }
   function tap(label, st) {
     if (LAST) { clearTimeout(LAST.t); clearInterval(LAST.iv); LAST = null; }
-    var free = st === 'free', F = (B && B.freeBet) || 25, amt = free ? F : st, o = odds(label), left = Math.ceil(UNDO_MS / 1000);
-    if (!free && amt > cap()) { toast('Your biggest bet right now is ' + n(cap()) + ' BB.', 'bad'); return; }
-    var say = function () { toast('🎰 ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ Free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, o)) + ' · placing in ' + left + '…', 'wait', [['Undo', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; toast('Undone. Nothing was bet.'); }], ['Bet now', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; place(label, st); }]]); };
+    var free = st === 'free', F = (B && B.freeBet) || 250, amt = free ? F : st, o = odds(label), left = Math.ceil(UNDO_MS / 1000);
+    if (!free && amt > cap()) { toast('Your biggest bet right now is ' + '₵' + n(cap()) + '.', 'bad'); return; }
+    var say = function () { toast('🎰 ' + noOdds(label) + ' ' + fo(o) + '\n' + (free ? '🎟️ Free bet' : '₵' + n(amt)) + ' to win ' + n(win(amt, o)) + ' · placing in ' + left + '…', 'wait', [['Undo', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; toast('Undone. Nothing was bet.'); }], ['Bet now', function () { clearTimeout(job.t); clearInterval(job.iv); LAST = null; place(label, st); }]]); };
     var job = LAST = { t: setTimeout(function () { clearInterval(job.iv); LAST = null; place(label, st); }, UNDO_MS), iv: setInterval(function () { left--; if (left > 0) $('t-txt').textContent = $('t-txt').textContent.replace(/placing in \d+/, 'placing in ' + left); }, 1000) };
     say();
   }

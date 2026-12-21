@@ -65,7 +65,7 @@ h1 span{color:var(--gold)}
 <div class="wrap">
   <div class="fu-nav"><a href="../test/">🏈 Season fantasy</a><a href="../daily/">⚾ Daily Dugout</a><a class="on" href="./">📈 Season Futures</a><a href="../../hill/bets/">🎰 Bet Board</a></div>
   <h1>📈 Season <span>Futures</span></h1>
-  <div class="sub" id="fu-sub">Brawl Bucks bets on SmallBall's own Pro League season: who wins each league, who moves up or drops out, and club win totals.</div>
+  <div class="sub" id="fu-sub">Club Bucks bets on SmallBall's own Pro League season: who wins each league, who moves up or drops out, and club win totals.</div>
   <div class="fu-state" id="fu-state">Loading the lines…</div>
   <div class="fu-wallet" id="fu-wallet" hidden></div>
   <div class="fu-tabs" id="fu-tabs" role="tablist"></div>
@@ -104,7 +104,7 @@ h1 span{color:var(--gold)}
   // Is this exact line on the Hill right now? (The Hill offers a SmallBall season only when it ends inside the Hill season.)
   function live(l) { return !!(B && B.betOpts && B.betOpts.indexOf(label(l)) >= 0); }
   function anyLive() { return !!(B && B.betOpts && B.betOpts.some(function (x) { return /^📈 SEASON · /.test(x); })); }
-  function cap() { if (!MY) return 0; var R = (B && B.betRule) || { pct: 4.2, flat: 250 }, bb = MY.bank; return Math.max(0, Math.min(R.flat || 250, Math.min(bb, Math.max(5, Math.floor(bb * (R.pct || 4.2) / 100))))); }
+  function cap() { if (!MY) return 0; var R = (B && B.betRule) || { pct: 4.2, flat: 2500 }, bb = MY.bank; return Math.max(0, Math.min(R.flat || 2500, Math.min(bb, Math.max(50, Math.floor(bb * (R.pct || 4.2) / 100))))); }
 
   function drawState() {
     if (!F) { $('fu-state').textContent = 'No futures yet.'; return; }
@@ -122,9 +122,9 @@ h1 span{color:var(--gold)}
     w.hidden = false;
     if (!ME) { w.innerHTML = '🔑 <span>Sign in to bet: use the same email as <a href="../../alerts/">SB Alerts</a> or the <a href="../../hill/bets/">Bet Board</a>.</span>'; return; }
     if (!MY) { w.innerHTML = '<span>Loading your wallet…</span>'; return; }
-    var st = [25, 50, 100, 250].filter(function (v) { return v <= cap(); });
+    var st = [250, 500, 1000, 2500].filter(function (v) { return v <= cap(); });
     if (st.indexOf(stake) < 0 && stake !== 'free') stake = st[st.length - 1] || 0;
-    w.innerHTML = '<span>' + esc(MY.name || 'Your') + ' · <span class="big">' + n(MY.bank) + ' BB</span></span>' +
+    w.innerHTML = '<span>' + esc(MY.name || 'Your') + ' · <span class="big">' + '₵' + n(MY.bank) + '</span></span>' +
       '<span class="fu-stakes">' + (MY.free ? '<button data-st="free"' + (stake === 'free' ? ' class="on"' : '') + '>🎟️ Free</button>' : '') +
       st.map(function (v) { return '<button data-st="' + v + '"' + (stake === v ? ' class="on"' : '') + '>' + v + '</button>'; }).join('') + '</span>';
   }
@@ -160,8 +160,8 @@ h1 span{color:var(--gold)}
   function bet(l) {
     if (busy) return;
     var free = stake === 'free', amt = free ? ((B && B.freeBet) || 25) : stake, lab = label(l);
-    if (!free && !(amt > 0)) { toast('You need some Brawl Bucks to bet.', true); return; }
-    toast('📈 ' + l.q + ' ' + fo(l.odds) + '\n' + (free ? '🎟️ Free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, l.odds)) + '.', false,
+    if (!free && !(amt > 0)) { toast('You need some Club Bucks to bet.', true); return; }
+    toast('📈 ' + l.q + ' ' + fo(l.odds) + '\n' + (free ? '🎟️ Free bet' : '₵' + n(amt)) + ' to win ' + n(win(amt, l.odds)) + '.', false,
       [['Bet it', function () {
         busy = true; toast('Placing your bet with the Hill…');
         api({ do: 'hbet', email: ME.e, k: ME.k, pick: lab, stake: free ? 0 : amt }).then(function (o) {

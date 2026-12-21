@@ -39,7 +39,7 @@
       [num(rg.length), 'Reigns', Object.keys(aces).length + ' different Aces'],
       [num(defs), 'Title defenses', most ? 'Most in one reign: ' + most : ''],
       [num(Object.keys(owners).length), 'Owners', clubs + ' clubs (Hill + Farm)'],
-      [num(bb), 'Brawl Bucks banked', W.length + ' wallets']
+      [num(bb), 'Club Bucks banked', W.length + ' wallets']
     ];
     var picks = aw.filter(function (x) { return x.who && !/Ace$/.test(x.name || ''); }).slice(0, 6);
     var html = '<style>:host{all:initial;display:block}*{box-sizing:border-box}' +

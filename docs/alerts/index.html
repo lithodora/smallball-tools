@@ -780,7 +780,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       if (kn || o.need > 1) add('eraser', '🧽', 'Margin Eraser', (kn ? 'Knocks off ' + o.opp + '\'s Brass Knuckles: ' : '') + 'any win takes the hill.');
       add('mulligan', '🔁', 'Mulligan', 'A loss here doesn\'t count: no slide, no wait to charge again.');
       add('knuckles', '💥', 'Knockout Punch (Brass Knuckles)', 'Take the hill by 4+ and ' + o.opp + (kn ? ' falls halfway down (their knuckles soften it)' : ' drops to the bottom') + ', no Revenge.');
-      add('bounty', '💰', 'Bounty Hunter', 'Take the hill and pocket 25% of ' + o.opp + '\'s reign points (25 BB at least).');
+      add('bounty', '💰', 'Bounty Hunter', 'Take the hill and pocket ₵2.5 for each of ' + o.opp + '\'s reign points (₵250 at least).');
     } else if (kn || o.need > 1) add('eraser', '🧽', 'Margin Eraser', 'Win by any amount' + (kn ? ', and ' + o.opp + '\'s Brass Knuckles come off.' : '.'));
     var has = function (k) { return list.filter(function (x) { return x.k === k && !x.poor; })[0]; };
     var ownFirst = list.filter(function (x) { return x.own && (x.k !== 'golden' || kn); })[0];
@@ -793,19 +793,19 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var tag = function (t, bg, fg) { return ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
     var bag = O.list.filter(function (x) { return x.own; }).map(function (x) { return x.icon + ' ' + esc(x.name); }).join(' · ') || 'nothing that fits this one';
     return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca;font-size:14px">🥊 <b>' + esc(opp) + ' has Brass Knuckles on.</b> That\'s 1 more run to win' + (O.list.some(function (x) { return x.k === 'eraser'; }) ? '. A 🧽 Margin Eraser knocks them off.' : '.') + '</div>' : '') +
-      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + O.bank.toLocaleString() + ' BB</span></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + '₵' + O.bank.toLocaleString() + '</span></div>' +
       '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: '', icon: '➖', name: 'No item', line: '' }]).map(function (x) {
         var on = x.k === pick;
         return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? ' disabled' : '') + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;opacity:' + (x.poor ? '.5' : '1') + ';padding:8px 10px;border-radius:10px;font:600 14px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid ' + (on ? '#22c55e' : '#334155') + ';background:' + (on ? '#0f2a1c' : 'rgba(15,23,42,.6)') + '"><span style="font-size:19px">' + x.icon + '</span><span><b>' + esc(x.name) + '</b>' +
-          (x.own ? tag('IN YOUR BAG' + (x.own > 1 ? ' ×' + x.own : ''), '#14532d', '#bbf7d0') : x.price ? tag(x.price + ' BB', '#3a2e07', '#fde68a') : '') + (x.k && x.k === O.sug ? tag('SUGGESTED', '#1e3a8a', '#bfdbfe') : '') +
-          (x.poor ? '<br><span style="opacity:.8;font-weight:400;font-size:12.5px">Need ' + (x.price - O.bank) + ' more BB</span>' : x.line ? '<br><span style="opacity:.75;font-weight:400;font-size:12.5px">' + esc(x.line) + '</span>' : '') + '</span></button>';
-      }).join('') + '</div>' + (O.list.some(function (x) { return !x.own && !x.poor; }) ? '<div class="muted" style="margin-top:5px;font-size:12px">Items you don\'t have are bought on the spot from your Brawl Bucks.</div>' : '');
+          (x.own ? tag('IN YOUR BAG' + (x.own > 1 ? ' ×' + x.own : ''), '#14532d', '#bbf7d0') : x.price ? tag('₵' + x.price, '#3a2e07', '#fde68a') : '') + (x.k && x.k === O.sug ? tag('SUGGESTED', '#1e3a8a', '#bfdbfe') : '') +
+          (x.poor ? '<br><span style="opacity:.8;font-weight:400;font-size:12.5px">Need ₵' + (x.price - O.bank) + ' more</span>' : x.line ? '<br><span style="opacity:.75;font-weight:400;font-size:12.5px">' + esc(x.line) + '</span>' : '') + '</span></button>';
+      }).join('') + '</div>' + (O.list.some(function (x) { return !x.own && !x.poor; }) ? '<div class="muted" style="margin-top:5px;font-size:12px">Items you don\'t have are bought on the spot from your Club Bucks.</div>' : '');
   }
   function hiNudge(H, name) {
     var bank = hiBank(H, name), y = hiHold(H, name);
-    if (!H || !H.items || bank < 150 || (y && (y.items || []).some(function (t) { return t.k !== 'golden' && t.n > 0; }))) return '';
+    if (!H || !H.items || bank < 1500 || (y && (y.items || []).some(function (t) { return t.k !== 'golden' && t.n > 0; }))) return '';
     try { if (Date.now() < Number(localStorage.getItem('sbx-hi-nudge') || 0)) return ''; } catch (x) { }
-    return '<div class="hinudge" style="display:flex;gap:10px;align-items:center;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#3a2e07,#1f2a44);border:1px solid #a16207;color:#f8fafc;font-size:14px"><span style="flex:1">💰 <b style="color:#fde68a">' + bank.toLocaleString() + ' Brawl Bucks</b> and an empty bag. 🥊 Brass Knuckles make your next challenger win by 1 more; a 🧽 Margin Eraser wins any close one.</span>' +
+    return '<div class="hinudge" style="display:flex;gap:10px;align-items:center;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#3a2e07,#1f2a44);border:1px solid #a16207;color:#f8fafc;font-size:14px"><span style="flex:1">💰 <b style="color:#fde68a">' + bank.toLocaleString() + ' Club Bucks</b> and an empty bag. 🥊 Brass Knuckles make your next challenger win by 1 more; a 🧽 Margin Eraser wins any close one.</span>' +
       '<a href="../hill/shop/" style="background:#facc15;color:#1a1300;font-weight:800;border-radius:9px;padding:6px 10px;text-decoration:none;white-space:nowrap">🛒 Shop</a><button type="button" data-hinx title="Hide for a week" style="margin:0;padding:4px 6px;background:none;border:0;color:#94a3b8;font-size:16px">✕</button></div>';
   }
   function hillTargets(V, me) {
@@ -841,7 +841,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
     // 🎰 Slip, Dec 15 ("Don't wanna make alerts too busy but a 'need more brawl bucks?' ... bet board link would be slick"): one quiet line.
     var PH = H && H.poth && new Date(H.poth.until) > new Date() ? H.poth : null;
-    $('hill-bets').innerHTML = out && H && H.bookOn !== false && (H.betOpts || []).length ? '💰 Need more Brawl Bucks? ' + (PH ? '🎯 <b>' + esc(PH.desc) + '</b> ' + (PH.odds > 0 ? '+' : '−') + Math.abs(PH.odds) + ' this hour · ' : '') + '<a href="../hill/bets/" style="color:#ffd166;font-weight:700;white-space:nowrap">🎰 Bet Board →</a>' : '';
+    $('hill-bets').innerHTML = out && H && H.bookOn !== false && (H.betOpts || []).length ? '💰 Need more Club Bucks? ' + (PH ? '🎯 <b>' + esc(PH.desc) + '</b> ' + (PH.odds > 0 ? '+' : '−') + Math.abs(PH.odds) + ' this hour · ' : '') + '<a href="../hill/bets/" style="color:#ffd166;font-weight:700;white-space:nowrap">🎰 Bet Board →</a>' : '';
     // 🥊 One tap (Slip, Dec 15: "one-touch charges"): a tap asks to confirm right here, then the Hill takes the charge as you
     // (your alerts email must be your Hill Google email; otherwise it opens the Master Form like before). Then ▶ Start the game.
     [].forEach.call($('hill-list').querySelectorAll('a[data-hc]'), function (a) {

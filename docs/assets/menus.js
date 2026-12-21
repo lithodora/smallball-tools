@@ -46,12 +46,12 @@
         ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament', 'hub']]],
       ['Hill extras', [
         ['🌱', 'The Farm Hill', 'Clubs 6★ and under', 'hill/#farm'],
-        ['🎰', 'Bet Board', 'Brawl Bucks in one tap', 'hill/bets/'],
+        ['🎰', 'Bet Board', 'Club Bucks in one tap', 'hill/bets/'],
         ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
       ['Just for fun', [
         ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']], 1],
       ['How to play', [
-        ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html', 'hub'],
+        ['🎓', 'How to hold the Hill', 'Join, charge and earn Club Bucks', 'guides/hill.html', 'hub'],
         ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html', 'hub'],
         ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/', 'hub'],
         ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]],

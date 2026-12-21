@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <title>Hill Shop · Hold the Hill · SmallBall</title>
-<meta name="description" content="Buy Hold the Hill items with your Brawl Bucks in one tap.">
+<meta name="description" content="Buy Hold the Hill items with your Club Bucks in one tap.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- 🛒 Hill Shop (Slip, Dec 15, 2026: "make buying items more like a real shop interface"). Items and prices come from
      ../board.json; your wallet, bag and Ace prices from the bot (do:'hshop'), and Buy sends do:'hbuy'. Both check the
@@ -70,7 +70,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a> <a class="back" href="../bets/" style="margin-left:12px">🎰 Bet Board</a><h1>🛒 Hill Shop</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
 </div></header>
-<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Brawl Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-bag"></div></div>
+<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Club Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-bag"></div></div>
 <main>
   <aside>
     <div class="box" id="v-in" hidden>
@@ -137,30 +137,30 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     var has = {}; items().forEach(function (it) { has[GRP[it.k]] = 1; }); if (tab !== 'all' && !has[tab]) tab = 'all';   // 🎫 a tab with nothing in it (Extra club while it's off) is hidden
     $('tabs').innerHTML = GROUPS.filter(function (g) { return g[0] === 'all' || has[g[0]]; }).map(function (g) { return '<button data-g="' + g[0] + '"' + (g[0] === tab ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
     var open = B && B.items && (!MY || MY.open !== false);
-    if (!open) { $('grid').innerHTML = '<div class="box">The Brawl Bucks shop is closed right now.</div>'; return; }
+    if (!open) { $('grid').innerHTML = '<div class="box">The Club Bucks shop is closed right now.</div>'; return; }
     $('grid').innerHTML = items().filter(function (it) { return tab === 'all' || GRP[it.k] === tab; }).map(function (it) {
       var gold = it.k === 'golden', p = price(it), m = mine(it.k), pn = pendN(it.k), held = (m ? m.n : 0) + pn, bal = MY ? MY.bank - pendBB() : null;
       // 🎫 Extra Hill Club (Hold the Hill 4.03): the price depends on which club it's for (2nd, 3rd); at the most clubs it's locked
       var slot = it.k === 'slot', full = slot && m && m.max && !pn;
       var foot = gold ? '<div class="lock">Earned on Farm promotion</div>'
         : full ? '<div class="lock">You have room for all the clubs you can (' + n((m.clubs || 0) + (m.n || 0)) + ')</div>'
-        : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + n(p) + ' BB</button>'
-        : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB · <a href="../bets/" style="color:#C8102E;font-weight:600">🎰 win some on the Bet Board</a></div>'
-        : '<button class="buy" data-k="' + it.k + '">Buy · ' + n(p) + ' BB</button>';
-      return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold && !slot ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
+        : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + '₵' + n(p) + '</button>'
+        : bal < p ? '<div class="need">Need ₵' + n(p - bal) + ' more · <a href="../bets/" style="color:#C8102E;font-weight:600">🎰 win some on the Bet Board</a></div>'
+        : '<button class="buy" data-k="' + it.k + '">Buy · ' + '₵' + n(p) + '</button>';
+      return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : '₵' + n(p)) + (MY && MY.isAce && !gold && !slot ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
         '<h3>' + esc(it.name) + '</h3><div class="kd">' + esc(it.kind) + '</div><p>' + esc(it.what) + '.</p>' +
         (MY ? '<div class="hold">' + (slot ? 'Clubs on Hold the Hill: ' + n(m ? m.clubs : 0) + (held ? ' · slots to register: ' + held : '') + (m && m.nth && !full ? ' · next is your ' + m.nth + (m.nth === 2 ? 'nd' : m.nth === 3 ? 'rd' : 'th') + ' club' : '') : 'You hold ' + held) + (pn ? ' <i>(locking in…)</i>' : '') + '</div>' : '') +
         (slot && MY && held ? '<a class="back" style="color:#C8102E;font-size:13px" href="' + esc(form) + '" target="_blank" rel="noopener">📝 Register your club on the Master Form →</a>' : '') + foot + '</div>';
     }).join('');
     $('rules').innerHTML = 'Buy now, hold it, pick it when you charge. One item per side per charge; items used on a voided charge come back. The Ace pays ' + esc((B.items && B.items.aceX) || 2) + '× the price, so stock up on the way up.' +
-      (B.items && B.items.play ? ' Every Hill game pays: +' + esc(B.items.play.played) + ' BB to play, +' + esc(B.items.play.win) + ' to win, +' + esc(B.items.play.charge) + ' for charging.' : '');
+      (B.items && B.items.play ? ' Every Hill game pays: +' + '₵' + esc(B.items.play.played) + ' to play, +' + esc(B.items.play.win) + ' to win, +' + esc(B.items.play.charge) + ' for charging.' : '');
   }
   function drawMe() {
     $('v-in').hidden = !!ME; $('v-me').hidden = !ME; $('wal').hidden = !MY;
     if (!MY) { document.documentElement.classList.remove('me'); return; }
     var bb = MY.bank - pendBB(), was = $('wb-bal').textContent;
-    $('bal').textContent = n(bb) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
-    $('wb-bal').textContent = n(bb) + ' BB'; $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Brawl Bucks';
+    $('bal').textContent = '₵' + n(bb); $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    $('wb-bal').textContent = '₵' + n(bb); $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Club Bucks';
     if (was !== '…' && was !== $('wb-bal').textContent) { [$('wb-bal'), $('bal')].forEach(function (x) { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); }); }
     document.documentElement.classList.add('me');
     $('me-name').textContent = MY.name || 'You'; $('me-club').textContent = (MY.club || '') + (MY.isAce ? ' · ♠ the Ace' : '');
@@ -184,9 +184,9 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     var it = items().filter(function (i) { return i.k === b.getAttribute('data-k'); })[0]; if (!it) return;
     pick = it; var p = price(it);
     $('sh-ic').textContent = it.icon; $('sh-t').textContent = 'Buy ' + it.name + '?'; $('sh-k').textContent = it.kind; $('sh-w').textContent = it.what + '.';
-    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce && it.k !== 'slot' ? ' (Ace price)' : ''); var bb = MY.bank - pendBB(); if (bb < p) { toast('That costs ' + n(p) + ' BB and you have ' + n(bb) + ' BB.', true); return; }
-    $('sh-b').textContent = n(bb) + ' BB'; $('sh-a').textContent = n(bb - p) + ' BB';
-    $('sh-yes').textContent = 'Buy for ' + n(p) + ' BB'; $('sheet').hidden = false; $('sh-yes').focus();
+    $('sh-p').textContent = '₵' + n(p) + (MY.isAce && it.k !== 'slot' ? ' (Ace price)' : ''); var bb = MY.bank - pendBB(); if (bb < p) { toast('That costs ' + '₵' + n(p) + ' and you have ' + '₵' + n(bb) + '.', true); return; }
+    $('sh-b').textContent = '₵' + n(bb); $('sh-a').textContent = '₵' + n(bb - p);
+    $('sh-yes').textContent = 'Buy for ' + '₵' + n(p); $('sheet').hidden = false; $('sh-yes').focus();
   });
   $('sh-no').onclick = function () { $('sheet').hidden = true; };
   $('sheet').onclick = function (e) { if (e.target === this) this.hidden = true; };
