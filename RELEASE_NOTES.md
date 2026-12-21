@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📊 **ST++ top board like the DT's** (Club Kit 1.318.0, Slip, Dec 21: "Matching upper score board and wings would be good. No balls for ST but can kinda have similar setup"): on computers and iPad the board above the Standard Trainer field has the Deluxe Trainer's tabs, 📊 Skill board · 📈 Gains · 📉 Losses · 👤 Man card; picking a man opens his card, nobody picked shows the Skill board. Phones already had the DT-style top board.
 - 👆 **Picked man stands out in the Deluxe Trainer** (Club Kit 1.316.1, Slip, Dec 21: "More obvious selector (make that in mobile if we haven't)"): pulsing gold ring round his TP pie + bobbing gold arrow over his head, on computer, iPad and phone (from the private kit).
 - 🔔 **More Farm Bells** (HoldTheHill.gs 4.38, Slip, Dec 21: "More bells"): the Farm Hill's Bell now rings about once a day (7 a week, 45 minutes each) instead of twice a week.
 - ⭐ **Club stars stay fresh on the Hill** (HoldTheHill.gs 4.37, Slip, Dec 21: "auto update for teams in the system or a command for a player to reupdate his teams stars"): every Hold the Hill and Farm Hill club's SmallBall stars are re-read every 20 minutes (clubs outside the Star Leagues too), and the new Discord command `/stars` re-checks your own clubs right now, saves them, and runs the Farm call-up check on the spot.
