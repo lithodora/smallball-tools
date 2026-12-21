@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.291.1
+// @version      1.291.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.291.1";   // filled in by the build
+  const KIT_VERSION = "1.291.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4271,6 +4271,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.291.2", d: "Dec 20", k: "small", items: ["🐞 <b>Sim bugs go to the Commissioner's Office:</b> the 🐞 Bug card's 💬 button now opens #commissioners-office on the main SmallBall Discord, where the Commish reads bug reports."] },
     { v: "1.291.1", d: "Dec 20", k: "small", items: ["🏟️ <b>Park picture in the League center too:</b> the 🔭 PL Scout list on the Season page now shows a small picture of the park in each scouting card's 🏟️ Where box."] },
     { v: "1.291.0", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies under the men in the Deluxe Trainer:</b> every man on the field has a little TP pie on the grass under his feet again: green, gold at 30% or less, an orange ring when he's out. It sits under him, so it never covers a player. Turn it off with 🥧 TP pies under men in the kit's men list or ⚙ → 🧝 Deluxe Trainer."] },
     { v: "1.290.2", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies are back in the Deluxe Trainer:</b> each man in the kit's men list now has a little TP pie beside his TP (green, gold when he's under 30%, an orange ring when he's out), like the pies on SmallBall's own roster cards. On phones that roster has been hidden since 1.263.2, so this brings the pies back under the field."] },
@@ -10103,7 +10104,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // to commissioners office… But first nudge for people to clip simulator bugs and post in discord for now"). The same trimmer in
   // 🐞 bug mode: say what looked wrong, 🎥 record just the field, the video saves to your computer, 📋 copies a report with a replay
   // link (the game at the clip's start) and 💬 opens the Discord to post both. Nothing goes to SmallBall Tonight or anywhere else by itself.
-  const BUG_DISCORD = SBTC_DISCORD, BUG_NOTE = 8, BUG_MB = 10, bugNoteOk = (T) => ((T && T.note) || "").trim().length >= BUG_NOTE;
+  const BUG_DISCORD = "https://discord.com/channels/336659226116227073/813930691988815892", BUG_NOTE = 8, BUG_MB = 10, bugNoteOk = (T) => ((T && T.note) || "").trim().length >= BUG_NOTE;
   function bugReport(T) {
     const g = (T && T.g) || {}, gid = clipGid(), inn = ((document.querySelector("#inning") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 30);
     return ["🐞 SmallBall sim bug", "What looked wrong: " + ((T && T.note) || "").trim(),
@@ -10115,7 +10116,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const txt = bugReport(T), d = document.getElementById("sbx-ctrim"), h = d && d.querySelector('[data-ct="hint"]');
     let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {}
     if (!ok) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (_) {} }
-    if (h) { h.textContent = ok ? "📋 Report copied. Paste it in the Discord" + (T.bugVid ? " and drag your video in with it." : ".") : "Couldn't copy: select the note and copy it yourself."; h.style.color = "#facc15"; }
+    if (h) { h.textContent = ok ? "📋 Report copied. Paste it in the Commissioner's Office" + (T.bugVid ? " and drag your video in with it." : ".") : "Couldn't copy: select the note and copy it yourself."; h.style.color = "#facc15"; }
     try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ done: 1 })); } catch (_) {}
     return ok;
   }
@@ -10179,16 +10180,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       + (B ? `<div class="row tags" style="margin-top:8px"><span class="fine" style="margin:0">🐞 Sim bug report: something the game got wrong (a ball through a glove, a wrong call, a runner in two places…)</span><span class="sp"></span><button type="button" class="chip" data-sbxtrim="bug" title="Clip a great play for SmallBall Tonight instead">📼 Highlight instead</button></div>`
         : `<div class="row tags" style="margin-top:8px"><span class="fine" style="margin:0">Tag it:</span>${CT_KINDS.map(([v, l], i) => `<button type="button" class="chip${T.kind === v ? " on" : ""}" style="animation-delay:${i * 60}ms" data-sbxkind="${v}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="chip bugc" data-sbxtrim="bug" title="Saw something the game got wrong? Clip it for the Commish">🐞 Sim bug?</button></div>`)
       + `<textarea id="sbx-ctrim-note" maxlength="200" placeholder="${B ? "What looked wrong? e.g. 'Ball went right through the shortstop's glove' or 'Runner scored from 1st on an infield single'" : "What happened? Needed for clips over 20 s. e.g. 'Pinch hitter ties it with 2 outs, third night in a row'"}">${esc(T.note)}</textarea>`
-      + (B ? `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${esc(ctHint(T))}</span><span class="sp"></span>${CT_VID && !T.bugVid ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install). The video saves to your computer.">${CL.rec ? "■ Stop video" : "🎥 Record the bug"}</button>` : ""}${T.bugVid ? `<button type="button" data-sbxtrim="bsave" title="Save the video again">⬇ Video (${(T.bugVid.size / 1048576).toFixed(1)} MB)</button>` : ""}<button type="button" class="go" data-sbxtrim="bcopy"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>📋 Copy report</button><a class="dc" href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener" data-sbxtrim="bdc">💬 Discord</a></div>`
+      + (B ? `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${esc(ctHint(T))}</span><span class="sp"></span>${CT_VID && !T.bugVid ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install). The video saves to your computer.">${CL.rec ? "■ Stop video" : "🎥 Record the bug"}</button>` : ""}${T.bugVid ? `<button type="button" data-sbxtrim="bsave" title="Save the video again">⬇ Video (${(T.bugVid.size / 1048576).toFixed(1)} MB)</button>` : ""}<button type="button" class="go" data-sbxtrim="bcopy"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>📋 Copy report</button><a class="dc" href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener" data-sbxtrim="bdc">💬 Commissioner's Office</a></div>`
         : `<div class="row" style="margin-top:6px"><span class="fine" data-ct="hint" style="margin:0">${ctLong(T) ? "✍ Thanks! Clips can run up to 2 min." : "✍ Say what happened to clip more than 20 s."}</span><span class="sp"></span>${CT_VID ? `<button type="button" data-sbxtrim="rec" title="Plays your stretch in the box above and records just the field (no screen-share, nothing to install), then sends the video in">${CL.rec ? "■ Stop video" : "🎥 Make a video"}</button>` : ""}<button type="button" class="go" data-sbxtrim="send"${CL.rec ? " disabled style=\"opacity:.4\"" : ""}>${CL.busy ? "📼 Sending…" : "📼 Send to SmallBall Tonight"}</button></div>`)
       + (CL.rec ? `<div class="fine" data-ct="rec" style="color:#facc15">${esc(ctRecMsg())}</div>` : "")
-      + (B ? `<div class="fine">${CT_VID ? "🎥 Record the bug replays your stretch and records just the field; the video saves to your computer. " : ""}📋 Copy report copies what you wrote plus a link that opens this game right at the bug. Post both in the <a href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener">Discord</a> so the Commish can see it. Nothing is sent anywhere by itself.</div>`
+      + (B ? `<div class="fine">${CT_VID ? "🎥 Record the bug replays your stretch and records just the field; the video saves to your computer. " : ""}📋 Copy report copies what you wrote plus a link that opens this game right at the bug. Post both in the <a href="${esc(BUG_DISCORD)}" target="_blank" rel="noopener">Commissioner's Office</a> on the SmallBall Discord so the Commish can see it. Nothing is sent anywhere by itself.</div>`
         : `<div class="fine">${CT_VID ? "📼 Send marks the spot. 🎥 Make a video replays your stretch and records just the field, then sends it in to be checked. " : ""}Nothing on SmallBall changes. Screen-recorded it yourself? <a href="${esc(up)}" target="_blank" rel="noopener">🎥 Upload your video</a></div>`);
     d.classList.toggle("lng", ctLong(T));
   }
   function ctHint(T) {
-    if (T.bugVid) return `✅ Video saved (${T.bugVid.name}). Now 📋 copy the report and post both in the Discord.` + (T.bugVid.size > BUG_MB * 1048576 ? ` It's over ${BUG_MB} MB, Discord's limit: record a shorter stretch.` : "");
-    return bugNoteOk(T) ? (CT_VID ? "👍 Now 🎥 record it, or just 📋 copy the report." : "👍 Now 📋 copy the report and post it in the Discord.") : "✍ First say what looked wrong (a few words).";
+    if (T.bugVid) return `✅ Video saved (${T.bugVid.name}). Now 📋 copy the report and post both in the Commissioner's Office.` + (T.bugVid.size > BUG_MB * 1048576 ? ` It's over ${BUG_MB} MB, Discord's limit: record a shorter stretch.` : "");
+    return bugNoteOk(T) ? (CT_VID ? "👍 Now 🎥 record it, or just 📋 copy the report." : "👍 Now 📋 copy the report and post it in the Commissioner's Office.") : "✍ First say what looked wrong (a few words).";
   }
   function ctLongShow() {   // ✍ a note unlocks clips over 20 s: show the long lengths and the hint without rebuilding the card (keeps typing focus)
     const d = document.getElementById("sbx-ctrim"), T = CL.tr; if (!d || !T) return; const L = ctLong(T); d.classList.toggle("lng", L);
@@ -10374,7 +10375,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let st = {}; try { st = JSON.parse(localStorage.getItem("sbx-bug-nudge") || "{}") || {}; } catch (_) {}
     if (st.done || (st.n || 0) >= 3 || Date.now() - (st.at || 0) < 20 * 3600000) return;
     try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ n: (st.n || 0) + 1, at: Date.now() })); } catch (_) {}
-    toast({ ico: "🐞", title: "See a sim bug? Clip it!", text: "If the game does something wrong (a ball through a glove, a wrong call, a runner in two places), tap 🐞 Bug under the field. It records the play and copies a report with a replay link to post in the Discord for the Commish.", ms: 15000 });
+    toast({ ico: "🐞", title: "See a sim bug? Clip it!", text: "If the game does something wrong (a ball through a glove, a wrong call, a runner in two places), tap 🐞 Bug under the field. It records the play and copies a report with a replay link to post in the Commissioner's Office on the SmallBall Discord.", ms: 15000 });
   }
   if (clipGid()) setTimeout(bugNudge, 45000);
   // 📼 "Clip that?" (Slip, Dec 10: "Anyway for it to trigger an alert when walk offs or late lead changes in their game?"
