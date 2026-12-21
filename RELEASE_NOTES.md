@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Standard Trainer phone test (Lab only): the bottom bar is just 😴 Rest all (it turns into 🏃 Send all to field once everyone is resting) and ⋯ More; Field balls and A-Bat moved into More; ⛔ Not training lists only the skills that are off; ⚙️ Trainer Options opens as its own sheet instead of off the bottom of the screen (Club Kit 1.303.1).
 - 🎞 **Real Stats: Drama score + Classics page** (Slip, Dec 21): every box score now shows its Drama score (how wild the game was: extra innings, walk-off, comeback, lead changes, close finish, with a bump for Hill title shots and PL1–3) and a gold Classic tag at 15+. The new 🎞 Classics page ranks each season's wildest games (or All time), follows the usual switches, and can show only Hold the Hill games, only PL1–3 games or only Classics.
 - 🎞 **Collector Cards: Classic Games** (Slip, Dec 21): the wildest Hold the Hill (and Farm) games and PL1–3 games become cards on smallball.club/cards/: walk-offs, extra innings, big comebacks, lead changes, one-run title shots. They're picked from the line score (facts only), each with a link to its box score. New ones are added as they're played. 99 so far.
 - 🃏 **Collector Cards: clean player names** (Slip, Dec 21): cards show a man's name without jersey numbers, position marks and symbols ("2 Bear Bryant**" → Bear Bryant, "Loki (P)" → Loki). A man named only a number shows as "No. 3". Search still finds the full name.
