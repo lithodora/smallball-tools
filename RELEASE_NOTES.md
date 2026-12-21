@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 Kit tips (like the Deluxe Trainer tap-to-zoom tip) no longer show as “undefined undefined” (Club Kit 1.299.1).
+- 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.299.1): 👆 tap the field to zoom in there, swipe to look around, tap the grass to zoom back out; a top board where SmallBall's scoreboard was (👤 Man card, 📊 Skill board, 📈 Gains, 📉 Losses, like the phone DT); and ⛔ Not training shows as slim amber chips under the icon row.
 
 ## December 21, 2026 (Club Kit 1.299.0: ⚙️ DT switches in one place)
 - ⚙️ **Phone Deluxe Trainer switches moved into ⚙️ More** (Club Kit 1.299.0, Slip's ask): everything that sat at the end of the men list (📊 Board, 🎟 Tickets, 🧢 Standard trainer, Train opens DT, 🧝 DarkElf Mode, 🔔 Skill chime, 🔄 Live skills, 🧍 Player size, 🥧 TP pies, 🛋 Roomier rest, 😮‍💨 0 TP to rest, 😴 Start with Rest All, 🃏 SmallBall's roster) is now under ⚙️ More → Trainer switches. Same switches, same settings.
