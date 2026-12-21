@@ -181,6 +181,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div class="lglinks"><a class="pri" href="../league/">League Central</a><a href="../league/#schedule">📅 Schedule</a><a href="../league/#standings">📊 Standings</a></div></div>
   <div class="card" id="c-pl" hidden><div class="sechead"><h2 style="flex:1">⭐ Pro League</h2><span class="cnt" id="pl-n" hidden></span></div><div id="pl-body"></div>
     <div class="lglinks" id="pl-links"></div></div>
+  <div class="card" id="c-fan" hidden><div class="sechead"><h2 style="flex:1">⚾ Daily Dugout</h2><span class="cnt" id="fan-n" hidden></span></div><div id="fan-body"></div></div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
     <p class="muted" style="margin:0 0 6px">Every SBTC tournament taking sign-ups: tap to sign up or withdraw. Slow Pitch runs once a SmallBall season (sign-ups close 9 AM ET the morning after the new season starts); tick 🔁 to be signed up every season.</p>
     <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
@@ -349,7 +350,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
+    if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -989,6 +990,31 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var c = cget('pl'); if (c && c.e === ME.e && !PLO) plDraw(c.o);
     api({ do: 'pl', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o || !o.clubs) return; cput('pl', { e: ME.e, o: o }); plDraw(o); });
   }
+  // ⚾ MLB Daily Dugout (Slip, Dec 21: "bring players in"): your lineup today (live points), whether tomorrow's lineup and
+  // More or Less calls are in, with one tap to the game. Same sign-in: the bot's /fantasy/daily do:'me' takes this app's key.
+  function fanDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+  function loadFan() {
+    var url = 'https://smallball.club/fantasy/daily/';
+    Promise.all([fetch('/fantasy/daily.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('https://smallball-bot.bamafan425.workers.dev/fantasy/daily', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'me', email: ME.e, k: ME.k }) }).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (x) {
+      var D = x[0], me = x[1] || {}, card = $('c-fan'); if (!D) return;
+      var picks = me.picks || {}, mol = me.mol || {}, next = (D.pickDays || [])[0], rows = [], todo = 0;
+      var mine = picks[D.today] && ((D.entries || {})[D.today] || []).find(function (e) { return e.id === picks[D.today].id; });
+      if (mine) { var rk = ((D.entries || {})[D.today] || []).indexOf(mine) + 1;
+        rows.push('<div class="row"><b>🔴 Today: ' + mine.total + ' pts</b> <small>· ' + esc(mine.name) + ' · #' + rk + ' of ' + D.entries[D.today].length + '</small></div>'); }
+      if (next) {
+        if (picks[next]) rows.push('<div class="row">✅ Lineup in for ' + fanDay(next) + '</div>');
+        else { todo++; rows.push('<div class="row">📝 <b>Pick your lineup for ' + fanDay(next) + '</b> <small>(locks at midnight Eastern)</small></div>'); }
+        if ((D.props || {})[next]) { if (mol[next]) rows.push('<div class="row">✅ More or Less calls in</div>'); else { todo++; rows.push('<div class="row">⬆⬇ <b>Make your 6 More or Less calls</b></div>'); } }
+      }
+      if (!rows.length) { card.hidden = true; return; }
+      card.hidden = false;
+      $('fan-n').hidden = !todo; $('fan-n').textContent = todo ? todo + ' to do' : '';
+      $('fan-body').innerHTML = rows.join('') + '<div style="margin-top:8px"><a class="golive" href="' + url + '">⚾ Open Daily Dugout</a></div>' +
+        '<p class="dim" style="margin:6px 0 0;font-size:13px">A daily fantasy game on the MLB Lockout League: pick 5 men, captain scores double. Test run.</p>';
+    });
+  }
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {
@@ -1088,7 +1114,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadPl(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
