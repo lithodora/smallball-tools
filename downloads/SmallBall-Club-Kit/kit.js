@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.294.1";   // filled in by the build
+  const KIT_VERSION = "1.294.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3801,6 +3801,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.294.2", d: "Dec 20", k: "fix", items: ["🛠 Behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.1", d: "Dec 20", k: "small", items: ["🔭 <b>Deluxe Trainer zoom bar retired (phones):</b> the zone bar over the Deluxe Trainer's field is gone, so the whole field shows again with nothing above it."] },
     { v: "1.294.0", d: "Dec 20", items: ["🔢 <b>One tie rule for every skill sort</b>: men tied on a skill now line up in roster order everywhere (Deluxe Trainer lists, Standard Trainer list, team page squad table, kit Skill board), so a row of 100s always comes out the same way. New <b>🔢 Roster #</b> button by The squad: numbers each man by roster spot and opens your squad in roster order."],
       mob: ["🔢 <b>One tie rule for every skill sort</b>: men tied on a skill now line up in roster order everywhere (Deluxe Trainer lists, Standard Trainer list, team page squad table, kit Skill board), so a row of 100s always comes out the same way. New <b>🔢 Roster #</b> button by The squad: numbers each man by roster spot and opens your squad in roster order."] },
@@ -6389,6 +6390,12 @@
   // one-finger swipe mode are gone. Each station has a premade catch area in DT's 1024×768 field (dtzAt); a short tap on open
   // ground there zooms in on that zone, and zoomed in, a tap on open ground goes back to the whole field. DT still gets every
   // touch first, so tapping or dragging a man works as always (the bridge marks #dt-cv data-sbx-hit when DT picked one up).
+  // 👆 Thumb swipes between zones while zoomed in (Slip, Dec 20: "can we then swipe to move from zoomed zone to zone with thumb
+  // swipes"): the zones sit like the field, top row 😴 Rest · 💪 Lane · 🎯 Skill, bottom row ⚾ Pen · 🏃 Diamond · 💥 Cages, and a
+  // swipe pulls the next one into view (swipe left = the zone to the right). Only a swipe that starts on open ground: one that
+  // starts on a man is DT's drag.
+  const DTZ_NB = { rest: { r: "lane", d: "pen" }, lane: { l: "rest", r: "skill", d: "dia" }, skill: { l: "lane", d: "cages" },
+    pen: { u: "rest", r: "dia" }, dia: { l: "pen", r: "cages", u: "lane" }, cages: { l: "dia", u: "skill" } };
   function dtzAt(x, y) {
     if (x < 260 && y < 330) return "rest";
     if (x >= 700 && y < 330) return "skill";
@@ -6452,7 +6459,7 @@
     if (!row) { row = document.createElement("div"); row.id = "sbx-dtzst"; row.addEventListener("click", dtzClick); }
     // Off the field (Slip's rule: nothing covers the players): what you're zoomed on and a way back.
     const hd = all ? '<div class="sbx-dtz-hd"><span>👆 Tap a station to zoom in</span></div>'
-      : '<div class="sbx-dtz-hd"><b>' + (z ? z[1] + " " + z[2] : "🔍 Zoomed in") + '</b><span>tap the grass to zoom out</span><button type="button" data-sbxz="all">🔭 Whole field</button></div>';
+      : '<div class="sbx-dtz-hd"><b>' + (z ? z[1] + " " + z[2] : "🔍 Zoomed in") + '</b><span>swipe for the next zone · tap to zoom out</span><button type="button" data-sbxz="all">🔭 Whole field</button></div>';
     // 🧪 Lab `stbot` (Slip: "Let's try out moving this to the bottom"): the numbers row goes under the kit panels.
     const bot = labOn("stbot"), ph = bot && document.getElementById("sbx-dtph"), fw = ph || document.getElementById("sbx-dtz"); row.classList.toggle("sbx-dtz-bot", !!ph); if (fw && fw.nextElementSibling !== row) fw.insertAdjacentElement("afterend", row);
     const men = ((typeof dtMen === "function" && dtMen()) || {}).men || [], f = (v) => (v == null ? "–" : Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
@@ -6488,8 +6495,15 @@
     w.addEventListener("pointercancel", () => { DTZ.one = null; }, true);
     w.addEventListener("pointerup", (e) => {
       const o = DTZ.one; DTZ.one = null;
-      if (!o || e.pointerId !== o.id || DTZ.two || Date.now() - o.t > 600 || Math.hypot(e.clientX - o.x, e.clientY - o.y) > 14) return;   // a drag or a slow press: DT's
+      if (!o || e.pointerId !== o.id || DTZ.two) return;
       const cv = w.querySelector("#dt-cv") || w.querySelector("canvas"), r = cv && cv.getBoundingClientRect(); if (!r || !r.width) return;
+      const dx = e.clientX - o.x, dy = e.clientY - o.y, dist = Math.hypot(dx, dy);
+      if (dist > 40 && DTZ.z !== "all" && Date.now() - o.t < 900) {   // a thumb swipe on open ground, zoomed in: next zone that way
+        const h = String(cv.dataset.sbxHit || "").split(":"); if (h[0] === "man" && Date.now() - +h[1] < 3000) return;   // he was dragging a man
+        const nb = DTZ_NB[DTZ.z] || {}, to = Math.abs(dx) > Math.abs(dy) ? nb[dx < 0 ? "r" : "l"] : nb[dy < 0 ? "d" : "u"];
+        if (to) dtzGo(to); return;
+      }
+      if (Date.now() - o.t > 600 || dist > 14) return;   // a drag or a slow press: DT's
       const wx = ((e.clientX - r.left) / r.width) * 1024, wy = ((e.clientY - r.top) / r.height) * 768;
       if (wy < 142 || wx < 0 || wx > 1024 || wy > 768) return;   // DT's own header (ClipBoard, AutoTrain, Rest All, FF…)
       setTimeout(() => {
@@ -6538,7 +6552,7 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
   function labOn(k) { if (!LAB) return false; const f = LAB_F.find((x) => x[0] === k); try { const v = localStorage.getItem("sbx-lab-" + k); return v == null ? !!(f && f[2]) : v === "1"; } catch (_) { return false; } }
   // 📋 Lab DT header (Slip: "replacing the top scoreboard up top of DT with something more efficient with information and
   // variable if wanted. Gains/Skill history for each player" + "That becomes the in trainer spot for skill board, gains and
