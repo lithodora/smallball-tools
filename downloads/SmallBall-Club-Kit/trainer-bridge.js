@@ -1149,6 +1149,24 @@
     } catch (_) {} return out; };
   }
   setInterval(() => { try { const D = window.smallballPractice; if (D) stRingsHook(D); } catch (_) {} }, 1000);
+  // 👆 The picked man in the Standard trainer (Slip, Dec 21: "Selector arrow in st too"): the same thick pulsing gold ring as
+  // the DT round his feet and a bobbing gold arrow over his head. Drawn on SmallBall's ground layer (drawPlaces0, before any
+  // man), so neither ever covers a player. Same switch as the pies (sbx-dt-pies).
+  function stPickHook(P) {
+    if (!P || P.__sbxPick || typeof P.drawPlaces0 !== "function") return; P.__sbxPick = true; const dp = P.drawPlaces0;
+    P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
+      const m = this.field && this.field.focus;
+      if (!m || m.gone || m.indoors || !this.active || !this.host || !this.host.view || !dtPiesOn() || !isFinite(m.x) || !isFinite(m.y)) return out;
+      const v = this.host.view, k = +(this.host.spriteScale && this.host.spriteScale()) || 1, ph = (Math.sin(performance.now() / 180) + 1) / 2, c = v.ground(m.x, m.y);
+      const rx = (15 + 2 * ph) * k, ry = rx * 0.5;
+      g.save(); g.shadowColor = "rgba(255,215,60,.95)"; g.shadowBlur = (10 + 8 * ph) * k; g.strokeStyle = "#ffd23a"; g.lineWidth = (3.2 + 1.4 * ph) * k;
+      g.beginPath(); g.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0; g.strokeStyle = "#fff"; g.lineWidth = 1.1 * k; g.beginPath(); g.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+      const top = v.project ? v.project(m.x, m.y, 9) : { x: c.x, y: c.y - 40 * k }, y = top.y - (46 + 6 * ph) * k;   // above his name tags
+      g.translate(top.x, y); g.scale(1.3 * k, 1.3 * k); g.fillStyle = "#ffd23a"; g.strokeStyle = "rgba(60,30,0,.85)"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(-8, -9); g.lineTo(8, -9); g.lineTo(0, 2); g.closePath(); g.fill(); g.stroke(); g.restore();
+    } catch (_) {} return out; };
+  }
+  setInterval(() => { try { const D = window.smallballPractice; if (D) stPickHook(D); } catch (_) {} }, 1000);
   // 🔢 Numbered rest spots in the Standard trainer (Slip, Dec 21: "with the men spread out resting can we have number resting
   // zones for roster order … 1-12, #1 always goes to #1"; 🧪 Lab on phones for now, the kit sets <html data-sbx-strest="1">).
   // SmallBall packs resting men 19 ft apart past first base (restSlot), so they pile up. The kit gives roster man #1 spot 1,
