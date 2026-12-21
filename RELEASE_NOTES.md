@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.304.1: 🎞 Morning Round-Up Rewatch, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): resting men use SmallBall's usual rest area again, spread apart with no numbers (extra men use the 3 bench circles when free); ⚾ BP mode (🧑‍🏫 BP Coach + ⏭ Auto on deck) to try out (Club Kit 1.304.1).
 - 🎞 **Morning Round-Up: Rewatch** (Slip, Dec 21; Tournament Central 4.31): a new box with yesterday's 3 most dramatic games and 2 of the season's Classics (a new pair each day), each with ▶ Rewatch (SmallBall's replay) and 📊 Box score. It comes with the 📊 leaders section.
 
