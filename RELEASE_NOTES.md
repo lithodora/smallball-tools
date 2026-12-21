@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
 
 ## December 21, 2026 (Club Kit 1.304.2: 🎰 Dinger winnings to Hill wallets, Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): with 🧑‍🏫 BP Coach on, ⛔ Not training names the skills (⚾ Pitching, 🧤 Catching…) instead of "P and C reps" (Club Kit 1.304.2).

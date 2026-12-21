@@ -538,8 +538,8 @@ async function classics() {
   const files = await Promise.all(seasons.map((x) => J(x.n + "/classics.json")));
   let rows = files.flatMap((f) => (f && f.g) || []);
   rows = rows.filter((r) => ok(r[5]) && (tier === "all" || (inTier(r[8], tier) && inTier(r[11], tier))));
-  const kinds = [["all", "Every game"], ["hill", "⛰ Hold the Hill"], ["pl", "⭐ PL1–3"], ["classic", "🎞 Classics only"]];
-  const pick = rows.filter((r) => clKind === "hill" ? r[13] : clKind === "pl" ? /^PL[123]$/.test(r[4]) : clKind === "classic" ? r[2] >= CLASSIC : true)
+  const kinds = [["all", "Every game"], ["hill", "⛰ Hold the Hill"], ["pl", "⭐ PL1–3"], ["mlb", "⚾ SBMLB"], ["classic", "🎞 Classics only"]];
+  const pick = rows.filter((r) => clKind === "hill" ? r[13] === 1 || r[13] === 2 : clKind === "mlb" ? r[13] === 3 : clKind === "pl" ? /^PL[123]$/.test(r[4]) : clKind === "classic" ? r[2] >= CLASSIC : true)
     .sort((x, y) => y[2] - x[2] || x[0] - y[0]);
   const nC = rows.filter((r) => r[2] >= CLASSIC).length;
   const day = (at) => new Date(at).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
