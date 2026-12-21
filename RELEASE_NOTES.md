@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.298.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.298.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.298.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.298.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.299.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.299.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.299.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.299.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.299.0: ⚙️ DT switches in one place)
+- ⚙️ **Phone Deluxe Trainer switches moved into ⚙️ More** (Club Kit 1.299.0, Slip's ask): everything that sat at the end of the men list (📊 Board, 🎟 Tickets, 🧢 Standard trainer, Train opens DT, 🧝 DarkElf Mode, 🔔 Skill chime, 🔄 Live skills, 🧍 Player size, 🥧 TP pies, 🛋 Roomier rest, 😮‍💨 0 TP to rest, 😴 Start with Rest All, 🃏 SmallBall's roster) is now under ⚙️ More → Trainer switches. Same switches, same settings.
 
 ## December 21, 2026 (Club Kit 1.298.1)
 - 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.298.1): a row of big icons right under the field (👟 Cleats Off, ⚾ Around the horn, ⏩ speed, ✅ Finish), and TP pies back in the men row.
