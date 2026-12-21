@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📜 **Season 1 in the books, short version** (website, Slip's ask): once Season 1 closes, a small recap card sits on the SmallBall.Club home page and the Hill page all through the Holiday Ladder: the Season 1 Ace, games played (Hill and Farm), games a day, reigns, different Aces, title defenses, owners and clubs, Brawl Bucks banked, and the award winners, with a link to the full recap. It goes away when Season 2 opens on New Year's Day; the full recap stays.
 - 🎄 **Holiday Ladder opening day** (HoldTheHill.gs 4.23): the 📜 Season 1 recap is on the site (smallball.club/hill/recap/) and the Holiday Ladder opens Mon Dec 21 at 7:00 AM MT. One club per owner: your highest-star club (the Ace keeps the mound). Day one is double Brawl Bucks and a half-price shop. 🛒 Items you buy on the Holiday Ladder and don't use carry into Season 2, up to 5 of each item.
 
 ## December 20, 2026 (Club Kit 1.291.2: 🐞 sim bugs → Commissioner's Office; Hill 4.22 Final Bell)

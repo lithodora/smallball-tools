@@ -200,6 +200,7 @@ body{background-color:#0E1B33;background-image:repeating-linear-gradient(90deg,r
 <text x="256" y="462" font-family="Anton" font-size="34" fill="#ffd166" text-anchor="middle" letter-spacing="5">CHARGE THE MOUND</text>
 </svg><div class="bb"><h1>Hold the Hill</h1></div></div><div class="tag" id="season"></div></div>
 <div class="flag" id="flag"></div></div>
+<div class="wrap"><div data-s1recap="hill" hidden></div></div>
 <div class="wrap" id="app"></div>
 <div class="tick"><span class="lab bb" id="ticklab">⚾ HILL</span><span class="run bb" id="tick"></span></div>
 <script type="text/plain" id="hillmain">
@@ -389,5 +390,6 @@ var tries=0,w=setInterval(function(){if(!document.querySelector('.tabs')){if(++t
 </script>
 <script src="opening-day.js?v=1795936191" defer></script>
 <script src="hall.js?v=1797825000" defer></script>
+<script src="recap/card.js?v=1" defer></script>
 <script>document.addEventListener('input',function(e){if(!e.target||e.target.id!=='obq')return;var q=e.target.value.trim().toLowerCase();document.querySelectorAll('.obt tr[data-n]').forEach(function(r){r.style.display=!q||r.getAttribute('data-n').indexOf(q)>-1?'':'none';});});</script>
 <script src="../assets/tz.js?v=1"></script></body></html>
