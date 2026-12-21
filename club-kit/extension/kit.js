@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.314.0";   // filled in by the build
+  const KIT_VERSION = "1.314.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.314.1", d: "Dec 21", k: "fix", items: ["⚡ <b>Due up is easy to read on phones:</b> on My SmallBall, each game that's due is a tidy card now: club and ▶ Go to game on top, then the game and why it's due across the full width (it was squeezed to one word per line). Same fix on iPad."] },
     { v: "1.314.0", d: "Dec 21", k: "big", t: "⚙️ DELUXE TRAINER, TIDIED UP", mob: [], items: ["⚙️ <b>DT settings in one place:</b> on a computer or iPad the Deluxe Trainer's top bar is down to ClipBoard, speed, ⛶ Full screen, ⚙️ DT settings and Finish. ⚙️ DT settings opens a full-screen control panel with every board, tool and switch, each with a plain line on what it does (Esc closes). The switches under the men list moved in there too.", "📈 <b>Training now:</b> the right-hand column shows who is at each station, his TP, what he has gained this session (✨ when a gain lands) and his last reading. 4+ men on the track fold into one row. Pick a man and his card shows under it; unpick him and his card stays as 🕘 Last picked.", "🏷 <b>Your club banner up top:</b> SmallBall's club banner (name, stars, Team TP, Next club) sits at the right end of the top bar, with your club's logo when it has one. On small screens it stays under the field.", "⏩ <b>Kit speed beside SmallBall's FF:</b> the kit's speed button sits right above SmallBall's red FF button.", "🧱 <b>Modern field:</b> one outfield wall (the fence no longer looks like it's peeling at the ends)."] },
     { v: "1.313.0", d: "Dec 21", k: "small", items: ["⭐ <b>Decimal chips is the new star look:</b> star ratings now show as ★7.4 chips for everyone who hasn't picked Simple or Simple + decimal. Tap any star badge (or ⚙ → ⇄ Star chips) to flip chips on and off and compare. The picker is down to Decimal chips, Simple + decimal and Simple."] },
     { v: "1.312.1", d: "Dec 21", k: "fix", items: ["🪜 <b>Ladder Jump is easy to read:</b> on the Hill page’s Who you can charge list, the “with a Ladder Jump” option was pale yellow on white. It’s now a light yellow chip with dark text, so it reads on light and dark looks."] },
@@ -22656,13 +22657,18 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-my .my-tn{margin-top:3px;font-size:12px;color:var(--ink-3,#8791ab)}#sbx-my .my-tn .ac-rd{font-size:12px}
 #sbx-my tbody td.ac-ac{width:1%;padding-right:14px}
 #sbx-my table.my-due td{padding:10px 12px}
-#sbx-my td.ac-ac .sbx-k-btn{display:inline-block;white-space:nowrap;background:#16a34a!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px var(--f-body,system-ui,sans-serif);text-decoration:none}
+#sbx-my td.ac-ac .sbx-k-btn{display:inline-block;height:auto;white-space:nowrap;background:#16a34a!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px/1.25 var(--f-body,system-ui,sans-serif);text-decoration:none}
 #sbx-my td.ac-ac .sbx-k-btn:hover{filter:brightness(1.1)}
 #sbx-my td.my-trc{display:none}
 @media (max-width:640px){html:root #sbx-my td.my-trc{display:block}html:root #sbx-my .my-tn{display:none}}
 html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:none}
 @media (pointer:coarse) and (min-width:641px) and (max-width:1400px){html:root:not(.sbx-m) #sbx-my td.my-trc{display:block}html:root:not(.sbx-m) #sbx-my .my-tn{display:none}}
-#sbx-my td.my-why{color:var(--ink-3,#8791ab);font-size:13px}
+#sbx-my table.my-due td.my-why{color:var(--ink-2,#b3bcd3);font-size:13px;line-height:1.45;white-space:normal;width:55%;min-width:260px}
+#sbx-my .my-why code{all:unset;font:700 12px ui-monospace,monospace;color:inherit;opacity:.85}
+/* 📱 Due up as cards (Slip, Dec 21: the reason was one word per line on his iPhone): club + button on top, the game and why it's due each get the full width under them. Same three card-mode conditions as AC_CSS. */
+@media (max-width:640px){html:root #sbx-my table.my-due thead{display:none}html:root #sbx-my table.my-due td.my-gm,html:root #sbx-my table.my-due td.my-why{flex:1 1 100%;width:auto;min-width:0}html:root #sbx-my table.my-due td.my-gm{font-size:15px;line-height:1.3}html:root #sbx-my table.my-due td.my-why{margin-top:-4px;font-size:14px}}
+html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-due td.my-gm,html.sbx-t #sbx-my table.my-due td.my-why{flex:1 1 100%;width:auto;min-width:0}html.sbx-t #sbx-my table.my-due td.my-gm{font-size:15px;line-height:1.3}html.sbx-t #sbx-my table.my-due td.my-why{margin-top:-4px;font-size:14px}
+@media (pointer:coarse) and (min-width:641px) and (max-width:1400px){html:root:not(.sbx-m) #sbx-my table.my-due thead{display:none}html:root:not(.sbx-m) #sbx-my table.my-due td.my-gm,html:root:not(.sbx-m) #sbx-my table.my-due td.my-why{flex:1 1 100%;width:auto;min-width:0}html:root:not(.sbx-m) #sbx-my table.my-due td.my-gm{font-size:15px;line-height:1.3}html:root:not(.sbx-m) #sbx-my table.my-due td.my-why{margin-top:-4px;font-size:14px}}
 #sbx-my .my-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:12px 2px 0;font-size:12.5px;color:var(--ink-3,#8791ab)}
 #sbx-my .my-f button{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:var(--blue,#7aa2ff)}
 `;
@@ -22688,10 +22694,10 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
     if (tab === "clubs") h += '<span class="my-sp"></span>' + [["ready", "⚡ Ready to train"], ["in", "🏆 In a ProLeague"], ["yes", "▲ Going up"], ["close", "🎯 Close"]].map(([k, t]) => '<button type="button" data-acf="' + (f === k ? "all" : k) + '" class="' + (f === k ? "on" : "") + '">' + t + "<b>" + cnt[k] + "</b></button>").join("");
     h += "</div>";
     if (tab === "due") {
-      const icon = (d) => d.tab === "lg" ? (/CFB/.test(d.what) ? "🏈" : "⚾") : /Hill|Farm/i.test(d.what) ? "⛰️" : /Pro ?League/i.test(d.what) ? "⭐" : "🏆";
+      const icon = (d) => /^\p{Extended_Pictographic}/u.test(d.what) ? "" : d.tab === "lg" ? (/CFB/.test(d.what) ? "🏈" : "⚾") : /Hill|Farm/i.test(d.what) ? "⛰️" : /Pro ?League/i.test(d.what) ? "⭐" : "🏆";
       h += '<div class="ac-wrap"><table class="my-due"><thead><tr>' + ["Club", "", "Game", "Why it's due"].map((t) => '<th><button type="button" tabindex="-1" style="cursor:default">' + t + "</button></th>").join("") + "</tr></thead><tbody>";
       h += due.map((d) => { const id = String(d.me); return '<tr><td class="c"><a href="#/team/' + id + '">' + (logoImg(id, "ac-lg") || "") + "<span>" + esc(dueNm(id)) + "<small>#" + id + "</small></span></a></td>" +
-        '<td class="ac-ac">' + duePlay(d.me, d.opp, "▶ Go to game") + "</td><td><b>" + icon(d) + " " + esc(d.what) + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
+        '<td class="ac-ac">' + duePlay(d.me, d.opp, "▶ Go to game") + "</td><td class=\"my-gm\"><b>" + (icon(d) + " " + esc(d.what)).trim() + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
       if (!due.length) h += '<tr><td colspan="4" class="ac-empty">✅ Nothing due right now. Hill charges, tournament matches, Pro League, Lockout League and playoff games show up here when you can start one.</td></tr>';
       h += "</tbody></table></div>";
     } else {
