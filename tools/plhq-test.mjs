@@ -134,6 +134,18 @@ ok(my.join() === "101,103", "📈 My season, all clubs: one card per PL club", m
 await p.evaluate(() => document.querySelector('.pq-mc[data-pqc="103"]').click()); await p.waitForTimeout(500);
 ok(/#\/plhq\/103$/.test(p.url()), "a club card opens that club's season", p.url());
 await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
+// 📰 final scores open the box score (Slip, Dec 20)
+await p.evaluate(() => { location.hash = "#/plhq/101"; }); await p.waitForTimeout(1200);
+await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
+await p.evaluate(() => { const d = document.querySelector("details.pq-g.done"); if (d) d.open = true; }); await p.waitForTimeout(300);
+let bx = await p.evaluate(() => { const b = document.querySelector(".pq-g.done .pq-res.pq-bx[data-boxg]"); if (!b) return null; const h = location.hash; b.click(); return { gid: b.dataset.boxg, h }; }); await p.waitForTimeout(800);
+ok(bx && /^900[01]$/.test(bx.gid) && /Box score/.test(await p.evaluate(() => document.body.innerText)) && /#\/plhq\/101/.test(p.url()), "📰 a played game's score opens its box score", bx);
+await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector('[data-pqt="opp"]').click()); await p.waitForTimeout(400);
+bx = await p.evaluate(() => { const c = document.querySelector('.pq-oh[data-pqo="101|201"] .pq-bx[data-boxg]'); if (!c) return null; const was = !!document.querySelector(".pq-oc.op"); c.click(); return { gid: c.dataset.boxg, was }; }); await p.waitForTimeout(500);
+ok(bx && bx.gid === "9000" && !(await p.evaluate(() => !!document.querySelector('#pq-oc-101-201.op'))), "📰 the score chip on an opponent card opens the box score, not the card", bx);
+await p.evaluate(() => document.querySelector('[data-pqt="todo"]').click()); await p.waitForTimeout(300);
+await p.keyboard.press("Escape"); await p.evaluate(() => document.querySelector('[data-pqc="all"]').click()); await p.waitForTimeout(300);
 // ▶ Play as
 await p.evaluate(() => { document.getElementById("who-team").value = "101"; document.querySelector('[data-pqgo="103:800"]').click(); }); await p.waitForTimeout(900);
 ok(/#\/games$/.test(p.url()) && (await p.evaluate(() => document.getElementById("who-team").value)) === "103", "▶ Play as switches the club and opens the Games page", [p.url()]);
