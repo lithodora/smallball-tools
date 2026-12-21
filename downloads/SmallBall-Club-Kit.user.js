@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.319.0
+// @version      1.320.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.319.0";   // filled in by the build
+  const KIT_VERSION = "1.320.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2073,7 +2073,7 @@ const SBX_MOBILE = true;
       /* 📱 App layout v2: team bar at the bottom, status chips under the header, ☰ menu, team page in sections */
       html.sbx-tbar-on body { padding-bottom: calc(14px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-appbar #sbx-live { position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; flex-direction: column !important; gap: 6px !important; }
-      html.sbx-on-trainer.sbx-appbar #sbx-live { display: none !important; }
+      html.sbx-on-trainer.sbx-appbar:not(.sbx-ccsolo) #sbx-live { display: none !important; }
       html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
       html.sbx-appbar #sbx-live > div:last-child > :first-child { margin-left: auto !important; }   /* right-aligned when they fit, scrollable from the first chip when they don't */
       html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-start !important; gap: 6px !important; padding: 0 0 2px !important; pointer-events: none !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -4350,6 +4350,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.320.0", d: "Dec 21", k: "small", mob: ["💬 <b>The Chat chip is on every page now:</b> games, the trainers and the Community page too, with its unread count. It keeps off the field, and on a game held upright the chat opens under the field so you can watch and chat."], items: ["💬 <b>The Chat chip is on every page now:</b> games, the Community page and the trainers\u2019 full-screen layouts too, with its unread count. On a game it keeps off the field, and the chat window opens beside the field when there\u2019s room."] },
     { v: "1.319.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Deluxe Trainer\u2019s men list shows TP left as a bar (pies stay on the field)."], items: ["🎯 <b>ST++ normal view like the DT:</b> the Standard Trainer\u2019s side columns now sit beside the field as wings at a readable size (🧢 Your club on the left with a gold ⚙️ Trainer settings button on top, the Trainer\u2019s Assistant on the right), and the field gets the middle.", "📊 <b>DT men list bars:</b> on the computer the Deluxe Trainer\u2019s men list shows TP left as a bar instead of a pie. Pies stay on phones and on the field."] },
     { v: "1.318.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Standard Trainer\u2019s top board has the Deluxe Trainer\u2019s tabs: 📊 Skill board · 📈 Gains · 📉 Losses · 👤 Man card."], items: ["📊 <b>ST++ top board like the DT\u2019s:</b> the board above the Standard Trainer field has the same tabs as the Deluxe Trainer: 📊 Skill board (every man\u2019s seven skills and TP), 📈 Gains and 📉 Losses since the trainer opened, and 👤 Man card. Pick a man and his card opens; with nobody picked it shows the Skill board. Click a heading to sort, click a man to pick him."] },
     { v: "1.317.0", d: "Dec 21", k: "big", t: "🎯 ST++ ON EVERY DEVICE", mob: ["📱 <b>ST++ on your phone:</b> the Standard Trainer gets the phone layout everyone tested: the Skill board up top (a man\u2019s card once you pick him), one row of big buttons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), a Send row (🟡 On deck · ⚾ P · 🧤 C · 💎 IF · 🌳 OF · 😴 Rest), and 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom. Tap the grass to zoom in. Chalk lines for every hit, resting men spread out. Off: ⚙ → 🏋️ Trainer → 📱 the Standard Trainer phone layout.", "📱 <b>iPad:</b> the computer ST++ layout with ↔ Full width.", "👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring and bobbing gold arrow as the Deluxe Trainer."], items: ["👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring round his feet and a bobbing gold arrow over his head as the Deluxe Trainer. Both drawn on the grass, never over a player.", "📱 ST++ is on phones and iPads now too, so the Standard Trainer looks the same on every device."] },
@@ -5990,7 +5991,7 @@ const SBX_MOBILE = true;
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
-      "html.sbx-focus header.sitenav,html.sbx-focus body>header.top,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
+      "html.sbx-focus header.sitenav,html.sbx-focus body>header.top,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus:not(.sbx-ccsolo) #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
       "#sbx-dock .dk-focus{margin-left:auto;flex:none;border:1px solid #38bdf8;background:#0c2a40;color:#e0f2fe;border-radius:999px;padding:7px 12px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer}html.sbx-focus #sbx-dock .dk-focus{border-color:#f87171;background:#3b0d12;color:#fecaca}",
       "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
@@ -9940,7 +9941,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 .sbx-gut .cll{display:flex;align-items:center;gap:6px;margin-top:4px}.sbx-gut .l10{display:inline-flex;gap:2px}.sbx-gut .l10 i{font:900 9px/14px system-ui;width:14px;text-align:center;border-radius:4px;font-style:normal;color:#fff;background:#475569}.sbx-gut .l10 i.w{background:#16a34a}.sbx-gut .l10 i.l{background:#dc2626}
 .sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sbx-gut .ch.pro{background:#3a2a00;color:#fde68a}.sbx-gut .ch.hill{background:#3b0d12;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
-html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
+html.sbx-watch:not(.sbx-ccsolo) #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 #sbx-cchat{position:fixed;text-transform:none;letter-spacing:normal;right:16px;z-index:2147483200;width:min(420px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#111a2e,#0b1220);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
 #sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
 #sbx-cchat .cc-n{font:800 11px/1 system-ui,sans-serif;color:#dce7ff;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
@@ -23687,10 +23688,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const grpSig = (list) => list.map((x) => x.k + ":" + JSON.stringify(x.lines).replace(/<span class=\\"sbx-cdn[^>]*><\/span>/g, "")).join("|");
   // 💬 SmallBall's Community chat (the chat roll) on every page: a 💬 chip beside Hill · Farm · Tournaments with an
   // unread count, and a small window above it with the conversation and a Send box. It reads and posts through the
-  // same /chat that the Community page uses, as you; nothing is posted unless you press Send. Not shown on the
-  // Community page itself (the chat is right there) or while you watch a game (that has its own game chat).
+  // same /chat that the Community page uses, as you; nothing is posted unless you press Send. On every
+  // page, games and trainers too (Slip, Dec 21: "Chat chip should be on screen always to be consistent.. Even game pages");
+  // there it stands alone and stays off the field (ccSolo/ccPick below). Not on the On Air broadcast tab.
   const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {}, drops: {} }, draft: "", err: "" };
-  const CC_SEEN = "sbx-cchat-seen", CC_ON = () => on("cchat") && !/^#\/community/.test(location.hash) && !onWatch();
+  const CC_SEEN = "sbx-cchat-seen", CC_ON = () => on("cchat") && !document.documentElement.classList.contains("sbx-onair");
   const ccSeen = () => { try { return +(localStorage.getItem(CC_SEEN) || 0); } catch (_) { return 0; } };
   const ccUnread = () => { const s0 = ccSeen(); let n = 0; for (const id of CC.msgs.keys()) if (id > s0) n++; return n; };
   function ccChip(pill, badge, mob) {
@@ -23709,7 +23711,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       for (const m of d.messages || []) { if (!CC.msgs.has(m.message_id)) fresh++; CC.msgs.set(m.message_id, m); CC.last = Math.max(CC.last, m.message_id); }
       if (CC.first) { CC.first = false; if (!ccSeen()) try { localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} }   // first time ever: start counting from now
       while (CC.msgs.size > 200) CC.msgs.delete(CC.msgs.keys().next().value);
-      if (CC.open) ccMarkSeen();
+      if (CC.open || /^#\/community/.test(location.hash) || (ccWing() && document.getElementById("sbx-ch")?.getClientRects().length)) ccMarkSeen();   // the chat is on screen: nothing in it is "new"
       if (fresh || CC.first === false) { ccPaint(); mountLive(); if (ccWing()) chPaint(); }
     } catch (_) {} finally { CC.busy = false; }
   }
@@ -23730,7 +23732,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!P) {
       castStyle();   // the chat window's styles live with the game-page styles; load them on any page
       P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
-      P.innerHTML = `<div class="cc-h"><b>💬 Chat</b><span class="cc-n"></span><a href="#/chat" class="cc-go" title="Open the chat full screen">⤢ Full screen</a><button type="button" class="cc-x" aria-label="Close">${MOBILE ? "✕ Close" : "✕"}</button></div>
+      P.innerHTML = `<div class="cc-h"><b>💬 Chat</b><span class="cc-n"></span><a href="#/chat"${onWatch() ? ' target="_blank" rel="noopener"' : ""} class="cc-go" title="Open the chat full screen">⤢ Full screen</a><button type="button" class="cc-x" aria-label="Close">${MOBILE ? "✕ Close" : "✕"}</button></div>
         <div class="cc-tabs"></div><div class="pm-v"></div><div class="cc-l"></div><div class="cc-err"></div>
         <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
       P.querySelector(".cc-x").onclick = () => ccToggle(false);
@@ -23757,7 +23759,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // 💬 phone sheet: follow what Safari actually shows (visualViewport shrinks when the keyboard opens) so Send stays above it
   function ccSheetFit() {
     const H = document.documentElement, v = window.visualViewport;
-    H.style.setProperty("--sbx-vvh", Math.round(v ? v.height : innerHeight) + "px"); H.style.setProperty("--sbx-vvt", Math.round(v ? v.offsetTop : 0) + "px");
+    let t = v ? v.offsetTop : 0, h = v ? v.height : innerHeight;
+    if (onWatch()) { const F = ccField(), b = F ? Math.ceil(F.bottom) : 0; if (b > t && t + h - b >= 300) { h = t + h - b; t = b; } }   // on a game: the sheet starts under the field when there's room, so you can watch both
+    H.style.setProperty("--sbx-vvh", Math.round(h) + "px"); H.style.setProperty("--sbx-vvt", Math.round(t) + "px");
   }
   function ccSheet(open) {
     if (!MOBILE) return;
@@ -23766,6 +23770,59 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (open) { ccSheetFit(); if (v && !ccSheet.on) { v.addEventListener("resize", ccSheetFit); v.addEventListener("scroll", ccSheetFit); ccSheet.on = true; } }
     else { if (v && ccSheet.on) { v.removeEventListener("resize", ccSheetFit); v.removeEventListener("scroll", ccSheetFit); ccSheet.on = false; } H.style.removeProperty("--sbx-vvh"); H.style.removeProperty("--sbx-vvt"); }
   }
+  // 💬 The chat chip on game pages and in the trainers' full-screen layouts: it stands alone (no Hill/tournament chips) in the
+  // same bottom-right spot, and never on the field. When the corner is taken it moves up over buttons, then to the left side,
+  // then to a small icon on the park's top edge; with no spot off the players it hides until you scroll.
+  const CCS = { full: [96, 34], mini: [46, 34], row: 380, at: 0, pos: null };
+  const ccField = () => { for (const q of [".stage-wrap", ".st-crop"]) { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); if (r && r.width > 100 && r.height > 100) return r; } return null; };
+  const ccHits = (F, x, y, w, h) => !!F && x < F.right + 4 && x + w > F.left - 4 && y < F.bottom + 4 && y + h > F.top - 4;
+  function ccSolo() {
+    const H = document.documentElement.classList;
+    if (!CC_ON() || !chipOn("chat")) return false;
+    if (H.contains("sbx-focus") || H.contains("sbx-stpp-fs") || (H.contains("sbx-on-trainer") && H.contains("sbx-appbar"))) return true;
+    if (!onWatch()) return false;
+    if (!DEFAULT_CLUBS.length) return true;
+    return ccHits(ccField(), innerWidth - 12 - CCS.row, innerHeight - 50, CCS.row, 38);   // private kit: the whole chip row shows on games while it's clear of the field
+  }
+  function ccPick() {
+    const F = ccField(), W = innerWidth, V = innerHeight, m = MOBILE ? 10 : 12, foot = MOBILE ? 16 : 12;
+    // something you'd want to press (or read in a bar) under that spot?
+    const busy = (x, y, w, h) => [[2, 2], [w - 2, 2], [w / 2, h / 2], [2, h - 2], [w - 2, h - 2]].some(([a, b]) => document.elementsFromPoint(x + a, y + b).some((e) => !e.closest("#sbx-live,#sbx-cchat,#sbx-xmas") && e.closest("button,a,input,textarea,select,label,[role=button]")));
+    const spot = (mini, x, y) => { const [w, h] = mini ? CCS.mini : CCS.full; return { mini, x: x < 0 ? W - m - w : x, y: y < 0 ? V - foot - h : y, w, h }; };
+    const side = (mini, x) => { const L = []; for (let y = V - foot - CCS.mini[1]; y > V * .4; y -= 24) L.push(spot(mini, x, y)); return L; };
+    const clear = (p) => p.y >= 0 && !ccHits(F, p.x, p.y, p.w, p.h), free = (p) => clear(p) && !busy(p.x, p.y, p.w, p.h);
+    const all = [spot(false, -1, -1), spot(true, -1, -1), ...side(true, -1), ...side(true, m)];
+    let p = all.find(free) || all.find(clear);
+    if (!p && F) { const y = Math.max(4, F.top + 4), top = [spot(true, -1, y), spot(true, m, y)].filter((q) => q.y + q.h <= F.top + F.height * .16); p = top.find((q) => !busy(q.x, q.y, q.w, q.h)) || top[0]; }   // the field fills the screen: the stands along its top edge
+    return p || null;
+  }
+  // called by mountLive: the chip's mode and place. Looks again at most every 0.4 s (a game changes the page all the time).
+  function ccPlace(force) {
+    const H = document.documentElement, solo = ccSolo(), was = H.classList.contains("sbx-ccsolo");
+    if (solo !== was) { H.classList.toggle("sbx-ccsolo", solo); CCS.pos = null; force = true; }
+    if (!solo) return "";
+    if (!document.getElementById("sbx-ccsolo-css")) {
+      const st = document.createElement("style"); st.id = "sbx-ccsolo-css"; const q = "html.sbx-ccsolo.sbx-ccsolo.sbx-ccsolo #sbx-live";
+      st.textContent = q + "{left:auto!important;top:auto!important;right:var(--sbx-cc-r,12px)!important;bottom:var(--sbx-cc-b,12px)!important;width:auto!important;margin:0!important}" +
+        q + ">:not(:last-child)," + q + ">div:last-child>:not([data-cchat]){display:none!important}" + q + ">div:last-child{margin:0!important;padding:0!important}" +
+        "html.sbx-ccsolo.sbx-ccnone #sbx-live{visibility:hidden!important}html.sbx-stpp-fs.sbx-ccsolo #sbx-stppctl{padding-bottom:56px}";
+      (document.head || H).appendChild(st);
+    }
+    if (force || !CCS.at || Date.now() - CCS.at > 400) {
+      CCS.at = Date.now(); const p = ccPick(); CCS.pos = p; H.classList.toggle("sbx-ccnone", !p);
+      if (p) { const r = Math.round(innerWidth - p.x - p.w) + "px", b = Math.round(innerHeight - p.y - p.h) + "px"; if (H.style.getPropertyValue("--sbx-cc-r") !== r || H.style.getPropertyValue("--sbx-cc-b") !== b) { H.style.setProperty("--sbx-cc-r", r); H.style.setProperty("--sbx-cc-b", b); if (CC.open) setTimeout(ccPaint, 0); } }
+    }
+    return CCS.pos && CCS.pos.mini ? "m" : "f";
+  }
+  function ccMeasure() {
+    const row = document.querySelector("#sbx-live > div:last-child"), b = row && row.querySelector("[data-cchat]"); if (!b) return;
+    if (!document.documentElement.classList.contains("sbx-ccsolo")) { CCS.row = Math.round([...row.children].reduce((n, c) => n + c.getBoundingClientRect().width + 6, 0)); return; }
+    const r = b.getBoundingClientRect(), k = CCS.pos && CCS.pos.mini ? "mini" : "full"; if (!r.width) return;
+    const v = [Math.ceil(r.width), Math.ceil(r.height)], o = CCS[k]; CCS[k] = v; if (MOBILE) CCS.full = CCS.mini = v;
+    if (Math.abs(o[0] - v[0]) > 2 || Math.abs(o[1] - v[1]) > 2) setTimeout(() => { ccPlace(true); try { mountLive(); } catch (_) {} }, 0);
+  }
+  { let q = 0; const again = () => { if (q || !(onWatch() || document.documentElement.classList.contains("sbx-ccsolo"))) return; q = requestAnimationFrame(() => { q = 0; try { if (on("live")) { ccPlace(true); mountLive(); } } catch (_) {} }); };
+    addEventListener("scroll", again, { passive: true }); addEventListener("resize", again); setInterval(() => { if (!document.hidden) again(); }, 1000); }
   // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
   const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };
   function ccDrop(n) {
@@ -23795,6 +23852,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const live = document.getElementById("sbx-live"), row = live && live.lastElementChild;
     if (row && row.getBoundingClientRect().top < window.innerHeight / 2) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
     else { P.style.top = ""; P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px"; }
+    // on a game the window fits beside the field when there's room there, so it doesn't sit on the players
+    P.style.width = P.style.right = P.style.left = "";
+    if (onWatch() && !MOBILE) { const F = ccField(); if (F && F.bottom > 60 && F.top < innerHeight - 60) { const R = innerWidth - F.right - 24, L = F.left - 24;
+      if (R >= 260) P.style.width = Math.min(420, Math.floor(R)) + "px"; else if (L >= 260) { P.style.width = Math.min(420, Math.floor(L)) + "px"; P.style.right = "auto"; P.style.left = "12px"; } } }
   }
   // ✉️ Messages (Slip, Dec 15: "message this owner after a game, tell them good game, or ask a question"). Owner-to-owner chats,
   // club to club, in a ✉️ Messages tab of the 💬 Chat window (⤢ makes it big), a "Send your opponent a message:" row in the
@@ -24536,6 +24597,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     chipsPos();
     if (!on("live")) return;
     let el = document.getElementById("sbx-live");
+    const ccm = ccPlace();   // 💬 "" = the normal chip row; on games the chat chip alone: "f" full, "m" just the icon
     const mob = liveMob(), go = grpOpen(), seen = grpSeen(), opn = cardOpen(), su = LIVE.signups || 0;
     const by = { hill: [], farm: [], tour: [] }; LIVE.items.forEach((x) => by[cardGroup(x)].push(x));
     const sig = { hill: grpSig(by.hill), farm: grpSig(by.farm), tour: grpSig(by.tour) };
@@ -24545,7 +24607,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const items = LIVE.items.filter((x) => go[cardGroup(x)] && chipOn(cardGroup(x)));
     const mlbR = mlbRows();
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR);
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR) + "|solo" + ccm + PM.unread;
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -24604,7 +24666,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
     const mlbC = mlbCard(mlbR);
     const cardsBox = cards || tcHome || mlbC ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + mlbC + tcHome + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + mlbChip(pill, badge, mob, mlbR) + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob || ccm === "m") : "") + mlbChip(pill, badge, mob, mlbR) + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (!CC.open && PM.unread) { PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {} } ccToggle(); }; });
     el.querySelectorAll("[data-mlbchip]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("sbx-mlb-open", mlbOpen() ? "0" : "1"); } catch (_) {} mountLive(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
@@ -24622,7 +24684,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     { const rw = el.lastElementChild; if (rw) { const more = () => { const m = rw.scrollWidth > rw.clientWidth + 2; rw.classList.toggle("sbx-more", m); rw.classList.toggle("sbx-end", m && rw.scrollLeft + rw.clientWidth >= rw.scrollWidth - 4); };
       more(); if (!rw.dataset.sw) { rw.dataset.sw = "1"; rw.addEventListener("scroll", more, { passive: true }); } }
       if (!window.__sbxChipRz) { window.__sbxChipRz = 1; addEventListener("resize", () => { const r = document.querySelector("#sbx-live > div:last-child"); if (r) r.dispatchEvent(new Event("scroll")); }, { passive: true }); } }
-    paintCdn(); liveLift();
+    paintCdn(); liveLift(); ccMeasure();
   }
   // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
   // the SmallBall menu behind one ☰ button, and the team page shown one section at a time.
@@ -25123,7 +25185,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const st = document.createElement("style"); st.id = "sbx-stppfs-css";
     st.textContent = `
       html.sbx-stpp-fs, html.sbx-stpp-fs body { overflow: hidden !important; background: #070c16 !important; }
-      html.sbx-stpp-fs body > header, html.sbx-stpp-fs header.sitenav, html.sbx-stpp-fs .main > a, html.sbx-stpp-fs aside#inv, html.sbx-stpp-fs footer, html.sbx-stpp-fs #sbx-atnotes, html.sbx-stpp-fs #sbx-set-launch, html.sbx-stpp-fs #sbx-live, html.sbx-stpp-fs #sbx-tbar, html.sbx-stpp-fs .stage-col > :not(.st-crop):not(#sbx-stpprow):not(#sbx-stppblk) { display: none !important; }
+      html.sbx-stpp-fs body > header, html.sbx-stpp-fs header.sitenav, html.sbx-stpp-fs .main > a, html.sbx-stpp-fs aside#inv, html.sbx-stpp-fs footer, html.sbx-stpp-fs #sbx-atnotes, html.sbx-stpp-fs #sbx-set-launch, html.sbx-stpp-fs:not(.sbx-ccsolo) #sbx-live, html.sbx-stpp-fs #sbx-tbar, html.sbx-stpp-fs .stage-col > :not(.st-crop):not(#sbx-stpprow):not(#sbx-stppblk) { display: none !important; }
       html.sbx-stpp-fs .stage-col > .st-crop { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
       html.sbx-stpp-fs .stage-col { position: fixed !important; z-index: 50; top: 6px; left: 50%; transform: translateX(-50%); margin: 0 !important; width: var(--sbx-fsw, 900px) !important; max-width: none !important; }
       #sbx-stppctl, #sbx-stpplu { all: initial; position: fixed; z-index: 60; top: 6px; bottom: 6px; box-sizing: border-box; overflow-y: auto; background: #0e1526; border: 1px solid #22304d; border-radius: 14px; padding: 10px; font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e7ebf5; scrollbar-width: thin; }
