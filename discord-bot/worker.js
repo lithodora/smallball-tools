@@ -140,7 +140,7 @@ export default {
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
-    if (url.pathname === '/fantasy') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
+    if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
@@ -1321,6 +1321,8 @@ async function fantasyRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const url0 = new URL(req.url);
+  if (url0.searchParams.get('daily') || url0.pathname === '/fantasy/daily') return fantasyDaily(req, env, kv, out);
   const idx = await getJson('fantasy/index.json'); if (!idx || !idx.current) return out({ ok: false, error: 'Fantasy isn\'t open yet.' }, 503);
   const url = new URL(req.url), season = String(Number(url.searchParams.get('s')) || idx.current), key = 'fantasy:' + season;
   const read = async () => { try { return JSON.parse((await kv.get(key)) || '{}'); } catch (e) { return {}; } };
@@ -1363,6 +1365,51 @@ async function fantasyRoute(req, env) {
   all[id] = { id, name, men: pick.map(([si, mid]) => [si, mid, was[si + ':' + mid] || tomorrow]), at: Date.now(), swaps };
   await kv.put(key, JSON.stringify(all));
   return out({ ok: true, season: +season, roster: pub(all[id]), spent });
+}
+// ⚾ MLB Daily Dugout (Slip, Dec 21 2026): one lineup per Eastern day from MLB Lockout League clubs, checked against the
+// robot's docs/fantasy/daily.json (pool + which clubs play that day) and rules.json daily. Picks for a day lock when it
+// starts (midnight Eastern), so only days after today can be saved. Same alerts sign-in and manager id as the season game.
+//   GET  /fantasy/daily            { days: { 'YYYY-MM-DD': [ { id, name, men:[manId], cap, at } ] } } (last 14 days + ahead)
+//   POST /fantasy/daily { do: 'me'|'save', email, k, day, name, men:[manId], cap }
+async function fantasyDaily(req, env, kv, out) {
+  const key = 'fantasy:daily';
+  const read = async () => { try { return JSON.parse((await kv.get(key)) || '{}'); } catch (e) { return {}; } };
+  if (req.method === 'GET') return out({ days: await read() }, 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
+  const b = await req.json().catch(() => ({}));
+  if (!(await clanLimit(env, req, 'fantasy', 60))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+  if (!me || !me.ok || !me.email) return out({ ok: false, error: (me && me.error) || 'Sign in again.' });
+  const hb = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fan|' + String(me.email).toLowerCase())));
+  const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const all = await read(), today = etDayNow(0);
+  const mineAll = {}; for (const [d, list] of Object.entries(all)) { const e = (list || []).find((x) => x.id === id); if (e) mineAll[d] = e; }
+  if (String(b.do) === 'me') return out({ ok: true, today, picks: mineAll });
+  if (String(b.do) !== 'save') return out({ ok: false, error: 'Unknown action.' }, 400);
+  const [Dj, R] = await Promise.all([getJson('fantasy/daily.json'), getJson('fantasy/rules.json')]);
+  if (!Dj || !R || !R.daily) return out({ ok: false, error: 'Couldn\'t read the Daily Dugout board. Try again in a minute.' });
+  const DR = R.daily, day = String(b.day || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day <= today) return out({ ok: false, error: 'That day has started, so its picks are locked.' });
+  const plays = (Dj.days || {})[day]; if (!plays) return out({ ok: false, error: 'No Lockout League games are set for that day yet.' });
+  const cols = Dj.cols, I = (k) => cols.indexOf(k), men = {}; for (const m of Dj.men) men[m[I('id')]] = m;
+  const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 32);
+  if (name.length < 2) return out({ ok: false, error: 'Give your team a name.' });
+  const pick = Array.isArray(b.men) ? [...new Set(b.men.slice(0, 20).map(Number))] : [], cap = Number(b.cap);
+  if (pick.length !== DR.picks) return out({ ok: false, error: 'Pick ' + DR.picks + ' different men.' });
+  let pit = 0; const club = {};
+  for (const mid of pick) {
+    const m = men[mid]; if (!m) return out({ ok: false, error: 'One of those men isn\'t in the Daily Dugout pool.' });
+    if (!plays[m[I('t')]]) return out({ ok: false, error: m[I('n')] + '\'s club has no Lockout games that day.' });
+    club[m[I('t')]] = (club[m[I('t')]] || 0) + 1; if (club[m[I('t')]] > DR.perClub) return out({ ok: false, error: 'At most ' + DR.perClub + ' men from one club.' });
+    if (m[I('role')] === 'P') pit++;
+  }
+  if (pit !== DR.pitchers) return out({ ok: false, error: 'Pick exactly ' + DR.pitchers + ' pitcher' + (DR.pitchers === 1 ? '' : 's') + ' (you have ' + pit + ').' });
+  if (!pick.includes(cap)) return out({ ok: false, error: 'Pick a captain from your lineup.' });
+  // keep 14 days back
+  const keep = etDayNow(-14); for (const d of Object.keys(all)) if (d < keep) delete all[d];
+  const list = (all[day] || []).filter((x) => x.id !== id); list.push({ id, name, men: pick, cap, at: Date.now() }); all[day] = list;
+  await kv.put(key, JSON.stringify(all));
+  return out({ ok: true, day, entry: list[list.length - 1] });
 }
 async function starVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };

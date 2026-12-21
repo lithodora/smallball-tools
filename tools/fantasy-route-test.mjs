@@ -30,4 +30,23 @@ const pub = await go("GET");
 ok(pub.rosters.length === 1 && !JSON.stringify(pub).includes("example.com"), "public list has the team and no email");
 const s2 = await go("POST", { do: "save", email: "x", k: "good", name: "Moneyball Mice", men: best });
 ok(s2.ok && s2.roster.swaps === 0, "saving the same roster again costs no swaps");
+// ⚾ MLB Daily Dugout (/fantasy/daily)
+const dgo = async (method, body) => (await W.fetch(new Request("https://bot.test/fantasy/daily", method === "GET" ? {} : { method, body: JSON.stringify(body), headers: { "content-type": "application/json" } }), env, { waitUntil() {} })).json();
+const DJ = JSON.parse(fs.readFileSync("docs/fantasy/daily.json")), RU = JSON.parse(fs.readFileSync("docs/fantasy/rules.json")).daily;
+const day = DJ.pickDays[0], I = (k) => DJ.cols.indexOf(k), plays = DJ.days[day] || {};
+if (!day) console.log("(no pick day in daily.json; Daily Dugout checks skipped)"); else {
+  const avail = DJ.men.filter((m) => plays[m[I("t")]]), per = {}, lineup = [];
+  for (const role of ["P", "H"]) for (const m of avail.filter((x) => x[I("role")] === role)) {
+    const need = role === "P" ? RU.pitchers : RU.picks - RU.pitchers; if (lineup.filter((x) => x[I("role")] === role).length >= need) break;
+    if ((per[m[I("t")]] || 0) >= RU.perClub) continue; per[m[I("t")]] = (per[m[I("t")]] || 0) + 1; lineup.push(m); }
+  const ids = lineup.map((m) => m[0]);
+  ok(/locked/.test((await dgo("POST", { do: "save", email: "x", k: "good", day: DJ.today, name: "Dugout Dogs", men: ids, cap: ids[0] })).error), "today's picks are locked");
+  ok(/captain/.test((await dgo("POST", { do: "save", email: "x", k: "good", day, name: "Dugout Dogs", men: ids, cap: 1 })).error), "captain must be in the lineup");
+  ok(/Pick/.test((await dgo("POST", { do: "save", email: "x", k: "good", day, name: "Dugout Dogs", men: ids.slice(1), cap: ids[1] })).error), "full lineup needed");
+  const d1 = await dgo("POST", { do: "save", email: "x", k: "good", day, name: "Dugout Dogs", men: ids, cap: ids[0] });
+  ok(d1.ok, "legal Daily Dugout lineup saved for " + day + (d1.ok ? "" : " (" + d1.error + ")"));
+  const dl = await dgo("GET");
+  ok((dl.days[day] || []).length === 1 && !JSON.stringify(dl).includes("example.com"), "public daily list has the lineup and no email");
+  ok(((await dgo("POST", { do: "me", email: "x", k: "good" })).picks || {})[day], "my picks come back");
+}
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

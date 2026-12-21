@@ -56,6 +56,7 @@ tr.off td{opacity:.45}
   <h1>SmallBall <span>Fantasy</span><span class="test">TEST BOARD</span></h1>
   <div class="sub" id="sub">Loading…</div>
   <div class="pills" id="pills"></div>
+  <p class="sub" style="margin-top:-6px">⚾ Daily game: <a href="../daily/" style="color:var(--gold)">MLB Daily Dugout</a> on the MLB Lockout League.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="view"></div>
   <p class="note">This is a test board for tuning the points, on Season 486 before the real game starts with Season 487. Points come from each man's box-score line in Good matches+ games only. A pitcher scores his pitching line and everyone else scores his batting line. "Test $" is a draft price, based on last season's points per game (or this season's for new men). Clubs that are greyed out aren't active, so their men couldn't be picked.</p>
@@ -82,43 +83,7 @@ $("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only<
 const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["mine", "📝 My team"], ["league", "🏁 Standings"], ["test", "🧪 Test league"], ["best", "💰 Best roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]];
 let tab = localStorage.getItem("sbc-fan-tab") || "test", sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
 function tabs() { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); }
-$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem("sbc-fan-tab", tab); 
-// 📝 My team: sign in with the SmallBall alerts email (same sign-in as the Bet Board), pick a man for every slot, save.
-const API = "https://smallball-bot.bamafan425.workers.dev";
-let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
-let MINE = null, DRAFT = null, TEAM = "", pendMail = "", msg = "";
-const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
-const post = (path, body) => fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
-const eligible = (si) => { const sl = SLOTS[si]; return men.filter((m) => club(m.t)[CI.active] && (!sl.lg.length || sl.lg.includes(club(m.t)[CI.lg]))).sort((a, b) => b.pts - a.pts); };
-async function loadMine() { if (!ME) return; const o = await post("/fantasy", { do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { MINE = o.roster; if (MINE) { TEAM = MINE.name; DRAFT = SLOTS.map((_, si) => (MINE.men.find((x) => x[0] === si) || [0, 0])[1]); } } if (tab === "mine") draw(); }
-function mineView(v) {
-  if (!ME) {
-    v.innerHTML = `<div class="card" style="max-width:520px;padding:16px 18px"><h3 style="font:700 22px 'Barlow Condensed',sans-serif">Sign in to pick your team</h3><p class="cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a>. No alerts account yet? <a href="../../alerts/">Set one up</a> (a minute), then come back.</p>
-      ${pendMail ? "" : `<div id="f1" class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="pill" style="cursor:pointer;color:#fff">Email me a code</button></div>`}
-      ${!pendMail ? "" : `<div id="f2" class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="pill" style="cursor:pointer;color:#fff">Sign in</button></div>`}
-      <div class="cl" style="color:var(--red)">${esc(msg)}</div></div>`;
-    if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await post("/league/web", { do: "login", email: em, city: "alerts:" }); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
-    if ($("#b2")) $("#b2").onclick = async () => { const o = await post("/league/web", { do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
-    return;
-  }
-  if (!DRAFT) DRAFT = SLOTS.map(() => 0);
-  const pickd = DRAFT.map((id) => byId[id]).filter(Boolean), spent = pickd.reduce((s, m) => s + m.$, 0), pit = pickd.filter((m) => m.role === "P").length;
-  const opt = (si) => { const list = eligible(si), cur = byId[DRAFT[si]]; const top = list.slice(0, 160); if (cur && !top.includes(cur)) top.unshift(cur);
-    return `<option value="0">— pick ${esc(SLOTS[si].k === "Flex" ? "any level" : SLOTS[si].k)} —</option>` + top.map((m) => `<option value="${m.id}"${m.id === DRAFT[si] ? " selected" : ""}>${m.role === "P" ? "ARM" : "BAT"} · ${esc(m.n)} · ${esc(club(m.t)[CI.n])} · $${m.$} · ${fmt(m.ppg)}/g</option>`).join(""); };
-  v.innerHTML = `<div class="card" style="padding:14px 16px">
-    <div class="bar"><input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:200px"><span class="cl">Signed in as ${esc(ME.e)} · <a href="#" id="so">sign out</a></span></div>
-    <table><tbody>${SLOTS.map((sl, si) => `<tr><td style="width:70px"><span class="lg" style="margin:0;font-weight:700">${esc(sl.k)}</span></td><td><select data-si="${si}" style="width:100%;max-width:640px;font:inherit;padding:6px;border-radius:8px">${opt(si)}</select></td></tr>`).join("")}</tbody></table>
-    <div class="tot"><span class="${spent > R.price.cap ? "neg" : ""}">$${spent} of $${R.price.cap} · ${pit} of ${R.roster.pitchers} pitchers</span><button id="sv" class="pill" style="cursor:pointer;color:#fff;font-size:20px">${MINE ? "Save changes" : "Save my team"}</button></div>
-    <div class="cl" style="color:${/^✅/.test(msg) ? "var(--green)" : "var(--red)"};padding:0 6px 6px">${esc(msg)}</div></div>
-    <p class="note">One man per level slot plus 3 Flex from any level, ${R.roster.pitchers} pitchers, at most ${R.roster.perClub} from one club, $${R.price.cap} cap, active clubs only. A man you add scores from tomorrow (Eastern), so picks never grab points already on the board. This is a test run on ${esc(B.name)}; the real game starts with Season 487.</p>`;
-  v.querySelectorAll("select[data-si]").forEach((el) => (el.onchange = () => { DRAFT[+el.dataset.si] = +el.value; TEAM = $("#tn").value; msg = ""; draw(); }));
-  $("#tn").oninput = (e) => (TEAM = e.target.value);
-  $("#so").onclick = (e) => { e.preventDefault(); ME = null; MINE = null; DRAFT = null; forget(); draw(); };
-  $("#sv").onclick = async () => { TEAM = $("#tn").value.trim(); if (DRAFT.some((x) => !x)) { msg = "Fill every slot first."; draw(); return; }
-    const o = await post("/fantasy", { do: "save", email: ME.e, k: ME.k, name: TEAM, men: DRAFT.map((id, si) => [si, id]) });
-    if (!o.ok) { msg = o.error || "That didn't save."; } else { MINE = o.roster; msg = "✅ Saved. It shows on 🏁 Standings at the next update (about half an hour)."; } draw(); };
-}
-tabs(); draw(); loadMine(); };
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem("sbc-fan-tab", tab); tabs(); draw(); };
 const manRow = (m, i) => { const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n">${ptsCell(m.day)}</td><td class="n">${fmt(m.hi)}</td><td class="n price">$${m.$}</td></tr>`; };
 function list(role) {
   const lgs = [...new Set(Object.values(B.clubs).map((c) => c[CI.lg]))].sort((a, b) => a - b);
@@ -155,16 +120,16 @@ function draw() {
   } else if (tab === "test") {
     const T = B.test;
     if (!T) { v.innerHTML = `<div class="card"><div class="empty">No test teams yet.</div></div>`; return; }
-    const st = T.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.w - a.w || a.l - b.l || b.total - a.total);
+    const st = T.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.total - a.total || b.w - a.w);
     const started = B.days.some((d) => d >= T.start);
-    const byDay = {}; for (const g of T.games) (byDay[g.d] = byDay[g.d] || []).push(g);
+    const byDay = {}; for (const g of T.games) (byDay[g.d] = byDay[g.d] || []).push(g);   // one group per week (g.d = its first day)
     const dayList = Object.keys(byDay).sort().reverse();
     const sc = (x) => (x == null ? "–" : fmt(x));
     const nice = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-    v.innerHTML = `<p class="note" style="margin-top:0">Eight pretend managers drafted on Dec 21 under the real rules, each with its own style. From ${nice(T.start)} (Eastern days) they play a head-to-head matchup every day: the roster with more points that day wins. ${started ? "" : "<b>First matchups start " + nice(T.start) + ".</b>"} Tap a team to see its roster.</p>
-    <div class="card"><table><thead><tr><th>#</th><th>Team</th><th>Style</th><th class="n">W-L-T</th><th class="n">Points</th><th class="n">Today</th><th class="n">Spent</th></tr></thead><tbody>${st.map((t, r) => `<tr data-tm="${t.i}" style="cursor:pointer"><td class="rk">${r + 1}</td><td class="nm">${esc(t.name)}</td><td class="cl">${esc(t.style)}</td><td class="n">${t.w}-${t.l}-${t.t}</td><td class="n">${ptsCell(t.total)}</td><td class="n">${sc(t.byDay[B.today])}</td><td class="n price">$${t.spent}</td></tr><tr class="tm-r" data-r="${t.i}" hidden><td colspan="7" style="padding:4px 0 12px"><table><tbody>${slotRows(t.men, (m) => `<td class="n price">$${m.$}</td><td class="n">${fmt(m.ppg)}/g</td>`)}</tbody></table></td></tr>`).join("")}</tbody></table></div>
-    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacing:.5px">MATCHUPS</h3>
-    ${dayList.map((d) => `<div style="margin-bottom:12px"><div style="font:700 17px 'Barlow Condensed',sans-serif;color:var(--gold);margin:0 2px 6px">${nice(d)}${byDay[d][0].live ? " · LIVE" : byDay[d][0].done ? " · FINAL" : " · UP NEXT"}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">${byDay[d].map((g) => { const A = T.teams[g.a], Bt = T.teams[g.b], aw = g.done && g.as > g.bs, bw = g.done && g.bs > g.as; return `<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(A.name)}</span><span>${sc(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${esc(Bt.name)}</span><span>${sc(g.bs)}</span></div></div>`; }).join("")}</div></div>`).join("")}`;
+    v.innerHTML = `<p class="note" style="margin-top:0">Eight pretend managers drafted on Dec 21 under the real rules, each with its own style. From ${nice(T.start)} (Eastern days) they play the season game: <b>the standings go by total points for the whole season</b>, since Pro League games are spread out. For fun there's also one head-to-head matchup a week (Monday to Sunday): more points that week wins. ${started ? "" : "<b>Scoring starts " + nice(T.start) + ".</b>"} Tap a team to see its roster.</p>
+    <div class="card"><table><thead><tr><th>#</th><th>Team</th><th>Style</th><th class="n">Points</th><th class="n">Weekly W-L-T</th><th class="n">Today</th><th class="n">Spent</th></tr></thead><tbody>${st.map((t, r) => `<tr data-tm="${t.i}" style="cursor:pointer"><td class="rk">${r + 1}</td><td class="nm">${esc(t.name)}</td><td class="cl">${esc(t.style)}</td><td class="n">${ptsCell(t.total)}</td><td class="n">${t.w}-${t.l}-${t.t}</td><td class="n">${sc(t.byDay[B.today])}</td><td class="n price">$${t.spent}</td></tr><tr class="tm-r" data-r="${t.i}" hidden><td colspan="7" style="padding:4px 0 12px"><table><tbody>${slotRows(t.men, (m) => `<td class="n price">$${m.$}</td><td class="n">${fmt(m.ppg)}/g</td>`)}</tbody></table></td></tr>`).join("")}</tbody></table></div>
+    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacing:.5px">WEEKLY MATCHUPS</h3>
+    ${dayList.map((d) => `<div style="margin-bottom:12px"><div style="font:700 17px 'Barlow Condensed',sans-serif;color:var(--gold);margin:0 2px 6px">Week ${byDay[d][0].wk} · ${nice(d)} to ${nice(byDay[d][0].to)}${byDay[d][0].live ? " · LIVE" : byDay[d][0].done ? " · FINAL" : " · UP NEXT"}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">${byDay[d].map((g) => { const A = T.teams[g.a], Bt = T.teams[g.b], aw = g.done && g.as > g.bs, bw = g.done && g.bs > g.as; return `<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(A.name)}</span><span>${sc(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${esc(Bt.name)}</span><span>${sc(g.bs)}</span></div></div>`; }).join("")}</div></div>`).join("")}`;
     v.querySelectorAll("tr[data-tm]").forEach((tr) => (tr.onclick = () => { const r = v.querySelector(`tr[data-r="${tr.dataset.tm}"]`); r.hidden = !r.hidden; }));
   } else if (tab === "games") {
     v.innerHTML = `<div class="card"><table><thead><tr><th>#</th><th>Man</th><th>Club</th><th>Against</th><th>Day</th><th class="n">Points</th></tr></thead><tbody>${B.single.map(([id, g, d, o, p], i) => { const m = byId[id] || { n: "?", t: 0, role: "H" }, c = club(m.t); return `<tr><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="cl">${esc((B.clubs[o] || [])[0] || "club " + o)}</td><td class="cl">${esc(d)}</td><td class="n">${ptsCell(p)}</td></tr>`; }).join("")}</tbody></table></div>`;

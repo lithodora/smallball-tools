@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped */</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<title>MLB Daily Dugout · SmallBall Fantasy test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ⚾ MLB Daily Dugout test page (Slip, Dec 21 2026): unlisted, not indexed. Reads ../daily.json (scripts/fantasy-daily.mjs) + ../rules.json. */
+:root{--navy:#13203f;--navy2:#0a1330;--chalk:#f4ecd8;--red:#c8102e;--gold:#f2b807;--green:#1c5a34;--line:#2a3c6b;--mute:#9fb0d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Inter,system-ui,sans-serif}
+.stitch{height:14px;background:var(--chalk) repeating-linear-gradient(135deg,transparent 0 10px,var(--red) 10px 16px,transparent 16px 26px)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 18px 40px}
+h1{font-family:'Alfa Slab One',serif;font-weight:400;font-size:clamp(30px,5vw,46px);margin:6px 0 0;line-height:1}
+h1 span{color:var(--gold)}
+.tag{display:inline-block;background:var(--red);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:6px;vertical-align:middle;margin-left:8px;transform:rotate(-2deg)}
+.sub{color:var(--mute);margin:8px 0 14px}
+.dd-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.dd-pill{background:var(--green);border:1px solid #2f8a53;border-radius:9px;padding:5px 12px;font:600 16px 'Barlow Condensed',sans-serif;color:var(--chalk)}
+.dd-pill b{color:var(--gold)}
+button.dd-pill{cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--gold);margin-bottom:12px}
+.tabs button{background:var(--navy2);color:var(--chalk);border:0;border-radius:10px 10px 0 0;padding:9px 14px;font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input,.bar select{background:var(--chalk);color:var(--navy);border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:16px}
+.dd-card{background:var(--chalk);color:var(--navy);border-radius:14px;padding:6px 10px;overflow-x:auto;box-shadow:0 6px 0 var(--navy2)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:700 15px 'Barlow Condensed',sans-serif;text-align:left;padding:8px 6px;border-bottom:3px solid var(--navy);white-space:nowrap}
+th.n,td.n{text-align:right}
+td{padding:6px;border-bottom:1px dashed #cfc3a5;white-space:nowrap}
+tr.on td{background:#ffe9a8}
+.dd-nm{font-weight:700}
+.dd-cl{color:#4a5675;font-size:13px}
+.dd-mlb{display:inline-block;background:var(--navy);color:var(--gold);border-radius:6px;padding:1px 7px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.3px}
+.dd-pts{font-weight:700;color:var(--green)}
+.dd-neg{color:var(--red)}
+.dd-pos{display:inline-block;width:38px;text-align:center;border-radius:6px;font:700 13px 'Barlow Condensed',sans-serif;padding:1px 0;background:var(--navy);color:var(--gold)}
+.dd-pos.p{background:var(--red);color:#fff}
+.dd-note{color:var(--mute);font-size:14px;margin:12px 2px}
+.dd-tot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font:700 20px 'Barlow Condensed',sans-serif;padding:10px 6px 4px}
+.dd-empty{padding:18px;text-align:center;color:#4a5675}
+.dd-c{font:700 13px 'Barlow Condensed',sans-serif;background:var(--gold);color:var(--navy);border-radius:5px;padding:0 5px;margin-left:4px}
+.dd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="stitch"></div>
+<div class="wrap">
+  <div style="color:var(--mute);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:3px">SMALLBALL.CLUB · MLB LOCKOUT LEAGUE</div>
+  <h1>MLB Daily <span>Dugout</span><span class="tag">TEST</span></h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="dd-pills" id="pills"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="view"></div>
+  <p class="dd-note">A daily fantasy game on the MLB Lockout League: pick men from clubs that rep an MLB team, one of them your captain (double points). Only that day's Lockout League games score, with the same points as the <a href="../test/" style="color:var(--gold)">season game</a>. Picks for a day lock at midnight Eastern when it starts. Managers meet head-to-head over each series (Monday to Wednesday, Thursday to Sunday). This is a test while we tune it.</p>
+</div>
+<div class="stitch"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (x) => (Math.round(x * 100) / 100).toLocaleString("en-US");
+const ptsCell = (x) => `<span class="dd-pts${x < 0 ? " dd-neg" : ""}">${fmt(x)}</span>`;
+const nice = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const [D, R] = await Promise.all([fetch("../daily.json", { cache: "no-store" }).then((r) => r.json()), fetch("../rules.json", { cache: "no-store" }).then((r) => r.json())]);
+const DR = D.rules || R.daily;
+const men = D.men.map((m) => Object.fromEntries(D.cols.map((k, i) => [k, m[i]]))), byId = Object.fromEntries(men.map((m) => [m.id, m]));
+const clubName = (t) => (D.clubs[t] || [])[0] || "club " + t, owner = (t) => (D.clubs[t] || [])[1] || "";
+// Slip (Dec 21): list each man's SmallBall club AND the MLB team it plays for that day.
+const mlb = (t, day) => ((D.days[day] || {})[t] || []).map((city) => D.team[city] || city);
+const clubCell = (m, day) => `<span class="dd-cl">${esc(clubName(m.t))}${owner(m.t) ? " · " + esc(owner(m.t)) : ""}</span> ${mlb(m.t, day).map((x) => `<span class="dd-mlb">${esc(x)}</span>`).join(" ")}`;
+const manCell = (m) => `<span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="dd-nm">${esc(m.n)}</span>`;
+const et = new Date(D.updated).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
+$("#sub").textContent = `Today is ${nice(D.today)} (Eastern) · updated ${et} ET · scoring is being tuned`;
+$("#pills").innerHTML = `<span class="dd-pill">⚾ Pick <b>${DR.picks}</b>: ${DR.picks - DR.pitchers} bats + ${DR.pitchers} arm</span><span class="dd-pill">⭐ Captain scores <b>${DR.captain}×</b></span><span class="dd-pill">🏟 At most <b>${DR.perClub}</b> from one club</span><span class="dd-pill">🔒 Locks at <b>midnight</b> Eastern</span>`;
+
+const TABS = [["pick", "📝 Pick"], ["today", "🔴 Today"], ["h2h", "⚔ Series matchups"], ["lead", "🏆 Leaders"], ["men", "👥 Men"]];
+let tab = localStorage.getItem("sbc-dd-tab") || "pick";
+const tabs = () => { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); };
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem("sbc-dd-tab", tab); tabs(); draw(); };
+
+const API = "https://smallball-bot.bamafan425.workers.dev";
+let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
+let PICKS = {}, day = D.pickDays[0] || "", SEL = [], CAP = 0, TEAM = localStorage.getItem("sbc-dd-name") || "", pendMail = "", msg = "", q = "";
+const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
+const post = (body) => fetch(API + "/fantasy/daily", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
+const loadDay = () => { const e = PICKS[day]; SEL = e ? e.men.slice() : []; CAP = e ? e.cap : 0; if (e) TEAM = e.name; };
+async function loadMine() { if (!ME) return; const o = await post({ do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { PICKS = o.picks || {}; loadDay(); } if (tab === "pick") draw(); }
+
+function signIn(v) {
+  v.innerHTML = `<div class="dd-card" style="max-width:520px;padding:16px 18px"><h3 style="margin-top:4px">Sign in to pick your lineup</h3><p class="dd-cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a> (same sign-in as the season game and the Bet Board).</p>
+    ${pendMail ? `<div class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="dd-pill">Sign in</button></div>` : `<div class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="dd-pill">Email me a code</button></div>`}
+    <div class="dd-cl" style="color:var(--red)">${esc(msg)}</div></div>`;
+  if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "login", email: em, city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
+  if ($("#b2")) $("#b2").onclick = async () => { const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
+}
+
+function pickView(v) {
+  if (!D.pickDays.length) { v.innerHTML = `<div class="dd-card"><div class="dd-empty">No Lockout League days are set past today yet. The next series is drawn at noon Eastern the day before it starts.</div></div>`; return; }
+  if (!ME) return signIn(v);
+  const plays = D.days[day] || {}, pool = men.filter((m) => plays[m.t] && (!q || (m.n + " " + clubName(m.t) + " " + owner(m.t) + " " + mlb(m.t, day).join(" ")).toLowerCase().includes(q)))
+    .sort((a, b) => SEL.includes(b.id) - SEL.includes(a.id) || b.lPpg - a.lPpg || b.form - a.form);
+  const pit = SEL.filter((id) => (byId[id] || {}).role === "P").length;
+  v.innerHTML = `<div class="dd-card" style="padding:12px 14px">
+    <div class="bar"><select id="dy">${D.pickDays.map((d) => `<option value="${d}"${d === day ? " selected" : ""}>${nice(d)}${PICKS[d] ? " ✅" : ""}</option>`).join("")}</select>
+      <input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:180px"><input id="q" placeholder="Search a man, club or MLB team" value="${esc(q)}" style="flex:1;min-width:180px"></div>
+    <div class="dd-tot"><span>${SEL.length} of ${DR.picks} picked · ${pit} of ${DR.pitchers} arm${DR.pitchers === 1 ? "" : "s"} · captain: ${CAP && byId[CAP] ? esc(byId[CAP].n) : "tap ⭐"}</span><button id="sv" class="dd-pill" style="font-size:20px">${PICKS[day] ? "Save changes" : "Save lineup"}</button></div>
+    <div class="dd-cl" style="color:${/^✅/.test(msg) ? "var(--green)" : "var(--red)"};padding:0 6px 6px">${esc(msg)}</div>
+    <table><thead><tr><th></th><th>Man</th><th>SmallBall club · MLB team</th><th class="n">Lockout G</th><th class="n">Lockout pts/G</th><th class="n">Last 7 days pts/G</th><th>⭐</th></tr></thead><tbody>
+    ${pool.slice(0, 150).map((m) => `<tr class="${SEL.includes(m.id) ? "on" : ""}"><td><input type="checkbox" data-id="${m.id}"${SEL.includes(m.id) ? " checked" : ""}></td><td>${manCell(m)}</td><td>${clubCell(m, day)}</td><td class="n">${m.lG}</td><td class="n">${fmt(m.lPpg)}</td><td class="n">${fmt(m.form)}</td><td><button data-cap="${m.id}" title="Captain" style="border:0;background:none;cursor:pointer;font-size:18px;opacity:${CAP === m.id ? 1 : .3}">⭐</button></td></tr>`).join("") || `<tr><td colspan="7" class="dd-empty">No men match.</td></tr>`}
+    </tbody></table></div>
+    <p class="dd-note">Signed in as ${esc(ME.e)} · <a href="#" id="so" style="color:var(--gold)">sign out</a>. Only clubs with Lockout League games on ${nice(day)} are listed.</p>`;
+  $("#dy").onchange = (e) => { day = e.target.value; msg = ""; loadDay(); draw(); };
+  $("#tn").oninput = (e) => { TEAM = e.target.value; };
+  $("#q").oninput = (e) => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; draw(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
+  v.querySelectorAll("input[data-id]").forEach((el) => (el.onchange = () => { const id = +el.dataset.id; SEL = el.checked ? [...SEL, id] : SEL.filter((x) => x !== id); if (!SEL.includes(CAP)) CAP = 0; msg = SEL.length > DR.picks ? "That's more than " + DR.picks + "." : ""; draw(); }));
+  v.querySelectorAll("button[data-cap]").forEach((el) => (el.onclick = () => { const id = +el.dataset.cap; if (!SEL.includes(id)) SEL.push(id); CAP = id; draw(); }));
+  $("#so").onclick = (e) => { e.preventDefault(); ME = null; PICKS = {}; forget(); draw(); };
+  $("#sv").onclick = async () => { TEAM = $("#tn").value.trim(); localStorage.setItem("sbc-dd-name", TEAM);
+    const o = await post({ do: "save", email: ME.e, k: ME.k, day, name: TEAM, men: SEL, cap: CAP });
+    if (!o.ok) msg = o.error || "That didn't save."; else { PICKS[day] = o.entry; msg = "✅ Saved for " + nice(day) + ". You can change it until midnight Eastern when the day starts."; } draw(); };
+}
+
+function entryCard(e, d) {
+  return `<div class="dd-card" style="padding:10px 14px"><div class="dd-tot" style="padding:0 0 6px"><span>${esc(e.name)}</span>${ptsCell(e.total)}</div>
+    <table><tbody>${e.men.map((id, i) => { const m = byId[id] || { n: "#" + id, t: "", role: "H" }; return `<tr><td>${manCell(m)}${id === e.cap ? `<span class="dd-c">C ${DR.captain}×</span>` : ""}<div>${clubCell(m, d)}</div></td><td class="n">${ptsCell(e.by[i])}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function draw() {
+  const v = $("#view");
+  if (tab === "pick") return pickView(v);
+  if (tab === "today") {
+    const list = (D.entries || {})[D.today] || [];
+    v.innerHTML = `<p class="dd-note" style="margin-top:0">${nice(D.today)}: points so far from today's Lockout League games. Updates about every half hour.</p>` +
+      (list.length ? `<div class="dd-grid">${list.map((e) => entryCard(e, D.today)).join("")}</div>` : `<div class="dd-card"><div class="dd-empty">No lineups for today. Picks for tomorrow are open on 📝 Pick.</div></div>`);
+    const past = Object.keys(D.entries || {}).filter((d) => d < D.today).sort().reverse();
+    if (past.length) v.innerHTML += past.map((d) => `<h3>${nice(d)} · FINAL</h3><div class="dd-grid">${D.entries[d].map((e) => entryCard(e, d)).join("")}</div>`).join("");
+    return;
+  }
+  if (tab === "h2h") {
+    const M = D.matchups || [];
+    v.innerHTML = `<p class="dd-note" style="margin-top:0">Every manager with a lineup in a series meets one other manager. Your daily scores add up over the series (Monday to Wednesday, Thursday to Sunday), just like the Lockout League's own series. More points wins.</p>` +
+      (M.map((w) => `<h3>${nice(w.from)} to ${nice(w.to)}${w.live ? " · LIVE" : w.done ? " · FINAL" : " · UP NEXT"}</h3>` + (w.games.length ? `<div class="dd-grid">${w.games.map((g) => { const aw = w.done && g.b && g.as > g.bs, bw = w.done && g.b && g.bs > g.as;
+        return `<div class="dd-card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(g.an)}</span><span>${fmt(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${g.b ? esc(g.bn) : "<i>bye</i>"}</span><span>${g.b ? fmt(g.bs) : ""}</span></div></div>`; }).join("")}</div>` : `<div class="dd-card"><div class="dd-empty">No lineups in this series yet.</div></div>`)).join("") || `<div class="dd-card"><div class="dd-empty">No series yet.</div></div>`);
+    return;
+  }
+  if (tab === "lead") {
+    const L = D.leaders || [];
+    v.innerHTML = `<div class="dd-card"><table><thead><tr><th>#</th><th>Manager</th><th class="n">Points</th><th class="n">Days</th><th class="n">Day wins</th><th class="n">Series W-L-T</th><th class="n">Best day</th></tr></thead><tbody>${L.map((x, i) => `<tr><td>${i + 1}</td><td class="dd-nm">${esc(x.name)}</td><td class="n">${ptsCell(x.total)}</td><td class="n">${x.days}</td><td class="n">${x.wins}</td><td class="n">${x.w}-${x.l}-${x.t}</td><td class="n">${fmt(x.best)}</td></tr>`).join("") || `<tr><td colspan="7" class="dd-empty">No finished days yet.</td></tr>`}</tbody></table></div>
+      <p class="dd-note">Finished days in the last ${DR.keepDays} days.</p>`;
+    return;
+  }
+  const d = D.today, rows = men.slice().sort((a, b) => b.lPts - a.lPts);
+  v.innerHTML = `<div class="dd-card"><table><thead><tr><th>Man</th><th>SmallBall club · MLB team today</th><th class="n">Lockout G</th><th class="n">Lockout pts</th><th class="n">Pts/G</th><th class="n">Today</th></tr></thead><tbody>${rows.slice(0, 300).map((m) => `<tr><td>${manCell(m)}</td><td>${clubCell(m, d)}</td><td class="n">${m.lG}</td><td class="n">${ptsCell(m.lPts)}</td><td class="n">${fmt(m.lPpg)}</td><td class="n">${ptsCell(((D.pts[m.id] || {})[d]) || 0)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="dd-note">Every man on a club that reps an MLB team, with his points from counted Lockout League games only.</p>`;
+}
+tabs(); draw(); loadMine();
+</script>
+</body>
+</html>
