@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.295.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.295.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.295.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.295.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.295.0: 💤 Retire or 🙈 hide a club)
+- 💤 **Retire a club** (Club Kit 1.295.0, Slip's ask): on the 📋 Master Team List or in ⚙ (next to each club), 💤 marks a club retired. It's dimmed, sits at the bottom, has no Play or Train buttons, and any Play, Exhibition or Train press for it (the kit's or SmallBall's own while it's picked) stops at a "type WAKE" box: ⏰ Wake for 10 minutes or ☀ Un-retire for good, then press the button again yourself.
+- 🙈 **Hide a club**: it leaves every kit list (club tabs, dashboard, menus, Play as, Game due, My SmallBall, ticket inventory, PL HQ) and SmallBall's own club picker, and gets the same WAKE check. Hidden clubs wait folded under "🙈 hidden clubs" at the bottom of the Master Team List and ⚙, with 👁 Unhide. Saved in your browser.
 
 ## December 20, 2026 (Club Kit 1.294.4: 🧪 Lab: DT board clear of the full-screen button)
 - 🧪 **Lab test mode only** (Club Kit 1.294.4): SmallBall's big round ⛶ full-screen button no longer sits over the phone Deluxe Trainer's top board; it's ⛶ Full screen under ⚙️ More instead (on phones that have full screen). The 🔭 Whole field button under the field shows even before any station has results. Nothing changes for players outside Lab.
