@@ -98,31 +98,13 @@ export function bestRoster(pool, lgOf) {
   return null;
 }
 
-// Test teams (docs/fantasy/test-teams.json): season standings by total points from rules.test.start on, plus one
-// round-robin head-to-head a week (Mon–Sun Eastern; the first week runs from start to that Sunday). Pro League games are
-// too spread out for daily matchups (Slip, Dec 21), so the season total is what counts; the weekly game is for fun.
+// Test teams (docs/fantasy/test-teams.json): season standings by total points from rules.test.start on. No matchups:
+// Pro League games are too spread out, so the PL game is season-long only (Slip, Dec 21: "No PL weekly matchup").
 function testLeague(T, dayPts, allDays) {
   if (!T || !T.teams || !T.teams.length) return null;
-  const days = allDays.filter((d) => d >= T.start), n = T.teams.length, teams = T.teams.map((t) => ({ ...t, total: 0, w: 0, l: 0, t: 0, byDay: {} }));
+  const days = allDays.filter((d) => d >= T.start), teams = T.teams.map((t) => ({ ...t, total: 0, byDay: {} }));
   for (const tm of teams) for (const d of days) { const v = r2(tm.men.reduce((s, [, id]) => s + ((dayPts[id] || {})[d] || 0), 0)); tm.byDay[d] = v; tm.total = r2(tm.total + v); }
-  const ids = teams.map((_, i) => i), pairsFor = (r) => { const a = [ids[0]].concat(ids.slice(1).slice(r % (n - 1)).concat(ids.slice(1).slice(0, r % (n - 1)))); const out = []; for (let i = 0; i < n / 2; i++) out.push([a[i], a[n - 1 - i]]); return out; };
-  const D = (d) => Date.parse(d + "T12:00:00Z"), iso = (t) => new Date(t).toISOString().slice(0, 10);
-  const last = days.length ? days[days.length - 1] : T.start, weeks = [];
-  // week k: from its Monday (or start) through Sunday
-  for (let from = T.start, k = 0; from <= iso(D(last) + 7 * 864e5) && k < 60; k++) {
-    const dow = new Date(D(from)).getUTCDay(), to = iso(D(from) + ((7 - dow) % 7) * 864e5);
-    weeks.push({ k, from, to }); from = iso(D(to) + 864e5);
-  }
-  const games = [];
-  for (const wk of weeks) {
-    if (wk.from > iso(D(last) + 864e5)) break;
-    const done = wk.to < last, live = !done && wk.from <= last && days.includes(last);
-    const sum = (tm) => r2(Object.entries(tm.byDay).reduce((s, [d, v]) => s + (d >= wk.from && d <= wk.to ? v : 0), 0));
-    for (const [x, y] of pairsFor(wk.k)) { const g = { wk: wk.k + 1, d: wk.from, to: wk.to, a: x, b: y, as: days.length && wk.from <= last ? sum(teams[x]) : null, bs: days.length && wk.from <= last ? sum(teams[y]) : null, done, live };
-      if (done) { if (g.as > g.bs) { teams[x].w++; teams[y].l++; } else if (g.bs > g.as) { teams[y].w++; teams[x].l++; } else { teams[x].t++; teams[y].t++; } }
-      games.push(g); }
-  }
-  return { start: T.start, weekly: 1, teams: teams.map(({ byDay, ...t }) => ({ ...t, byDay })), games };
+  return { start: T.start, teams };
 }
 
 const index = readJ(path.join(RS, "index.json"), { seasons: [] });

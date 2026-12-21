@@ -98,7 +98,7 @@
     "perClub": 2
   },
   "test": {
-    "note": "Test teams (scripts/fantasy-test-teams.mjs makes them once) play the season game from 'start' (Eastern day): season standings by total points, plus one head-to-head matchup a week (Mon–Sun, Eastern) since Pro League games are spread out (Slip, Dec 21).",
+    "note": "Test teams (scripts/fantasy-test-teams.mjs makes them once) play the season game from 'start' (Eastern day): season standings by total points only, no matchups (Slip, Dec 21: Pro League games are too spread out).",
     "start": "2026-12-22"
   },
   "daily": {

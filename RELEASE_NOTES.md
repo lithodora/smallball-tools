@@ -16,7 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚾ **MLB Daily Dugout** (test, Slip's Dec 21 calls): a daily fantasy game on the MLB Lockout League at smallball.club/fantasy/daily/. Pick 5 men (4 bats, 1 arm) from clubs repping an MLB team that day, each listed with his SmallBall club and MLB team, plus a captain who scores double. Only that day's Lockout League games count; picks lock at midnight Eastern. Managers meet head-to-head over each Lockout series (Mon–Wed, Thu–Sun).
-- 🏁 **SmallBall Fantasy test league is now season-long**: standings go by total points for the season (Pro League games are spread out), with one head-to-head matchup a week for fun. Also fixed the 📝 My team tab losing your saved team after switching tabs.
+- 🏁 **SmallBall Fantasy test league is now season-long**: standings go by total points for the season only, with no matchups (Pro League games are spread out). Also fixed the 📝 My team tab losing your saved team after switching tabs.
 - 📝 **SmallBall Fantasy: pick your team** (test board, Slip's "Build next phase", Dec 21): sign in with your SmallBall alerts email, fill the 9 slots, save. Saved teams show on 🏁 Standings; a man you add scores from the next Eastern day. Needs the bot paste (new /fantasy route).
 - 🧪 **SmallBall Fantasy: level slots + test league** (test board, Slip's asks Dec 21): rosters are now one man per Pro League level (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex, 3 of them pitchers. Eight pretend test teams with different drafting styles play daily head-to-head matchups from Dec 22, so the game can be watched for a week before Season 487.
 
