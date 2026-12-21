@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.310.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.36 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.32 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 😱 **Upsets of the day in the Morning Round-Up** (Slip, Dec 21; Tournament Central 4.37): yesterday's big upsets (lower-star club beat a club more than 1.5★ above it), biggest gap first, with ▶ Rewatch and 📊 Box score, plus 📈 Upset trends: last 3, 7 and 14 days vs since the comeback, how often it happens by star gap, Pro League vs other games, the season's biggest upset and the clubs with the most upset wins. Comes with the 📊 leaders pick.
 - 😱 **Big upsets on Real Stats** (Slip, Dec 21: "start tracking games with over 1.5* difference where underdog wins"; website): smallball.club/realstats/#/upsets lists every game where the lower-star club beat a club more than 1.5★ above it (star ratings in tenths, exhibitions left out), with totals since the comeback, season by season and for the last 3, 7 and 14 days, how often it happens by star gap, Pro League vs other games, and newest or biggest-gap first. Box scores of an upset show a 😱 Big upset line. Updated every half hour by the Player leaders robot.
 - ⭐ **One star number** (Club Kit 1.310.1, Slip, Dec 21: “Is the second number hidden everywhere?”): the club cards and the Hill & tournaments page drop the second star number too, so only the star badge shows. Hover, click or tap it for how it’s made.
 - ⭐ **What’s in a star rating** (Club Kit 1.310.0, Slip, Dec 21): hover, click or tap any star badge for how it’s made: the club’s 1–100 club stars, how SmallBall rounds up to the star rating (81–90 stars = 9★), what the decimal means (★9.5 = 86 stars, middle of 9★) and the + / − marks. The Master Team List drops the second number (8.6) beside the badge.
