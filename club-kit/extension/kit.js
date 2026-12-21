@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.306.0";   // filled in by the build
+  const KIT_VERSION = "1.307.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.307.0", d: "Dec 21", k: "big", items: ["₵ <b>Brawl Bucks are now Club Bucks, ×10.</b> Same money, new name, shown as ₵2,500. Every amount went up ten times together (wallets, the Hill Shop, game pay, streaks, bets and tournament payouts), so nothing you had is worth less. Season 1 wallets also came back for the 🎄 Holiday Ladder. SBSN Dingers keep their name and bank at ₵10 each."] },
     { v: "1.306.0", d: "Dec 21", items: ["🎨 <b>Modern field for the Deluxe Trainer:</b> a new look for the trainer field, with striped grass, a running track and a dark outfield wall. Cages, boards and men stay right where they are. Turn it on with 🎨 Modern field in the DT switches (⚙️ More on phones)."] },
     { v: "1.305.0", d: "Dec 21", items: ["🔢 <b>New Deluxe Trainer rest spots:</b> men #1–4 rest in the top-left corner outside the running track, and #5–12 rest inside the track by the THROW board in rows of 3, 3 and 2. Nobody stands on the track any more. Same man, same spot, every time."] },
     { v: "1.304.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
