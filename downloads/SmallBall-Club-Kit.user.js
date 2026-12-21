@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.316.0
+// @version      1.316.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.316.0";   // filled in by the build
+  const KIT_VERSION = "1.316.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4350,6 +4350,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.316.1", d: "Dec 21", k: "small", items: ["👆 <b>Easier to see who you picked in the Deluxe Trainer:</b> the man you picked gets a pulsing gold ring round his TP pie and a bobbing gold arrow over his head (with 🥧 TP pies on)."] },
     { v: "1.316.0", d: "Dec 21", k: "big", t: "⚾ A LIVELIER DELUXE TRAINER", mob: ["⚾ <b>Cages on the field:</b> the big diamond shows each batting cage's last man: power balls fly out and leave a crater (homers fly over the wall with a pennant), a gold ring round home plate grows with his contact %, a green heat map in shallow centre shows his skill swings. Switch: ⚙️ More → Trainer switches.", "🧤 <b>Bullpen catcher:</b> swap the bullpen net for a catcher crouched behind the PITCH board (⚙️ More → Trainer switches).", "🥎 The Skill cage gets a plate like the other cages."], items: ["📊 <b>Computer scoreboard:</b> DT's top board gets tabs: 📊 Skill board (all 12 men), 📈 Gains, 📉 Losses and 👤 Man card. Click a man to pick him, a skill to sort.", "⚾ <b>Cages on the field:</b> power balls fly out of home and leave a crater (homers sail over the wall with a pennant), a gold ring round home plate grows with his contact %, and a green heat map in shallow centre shows his skill swings.", "🔘 Icons beside ClipBoard, AutoTrain, Rest All and Positions. 🥎 A plate at the Skill cage. 🧤 Bullpen: net or catcher. 🌑 Soft shadows under everything on the Modern field.", "All of it can be switched in ⚙️ DT settings."] },
     { v: "1.315.0", d: "Dec 21", k: "big", t: "🎯 ST++ ON THE COMPUTER", mob: ["📯 The <b>Horn</b> button in the phone 🧪 test layout of the Standard Trainer has a horn now (the baseball looked like the mound)."], items: ["🎯 <b>ST++ on the computer:</b> the Standard Trainer gets a tidy layout. SmallBall\u2019s and the kit\u2019s button rows fold into ⋯ More, and one row of big buttons sits right under the field: 👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all (it turns into 🏃 Send all to field once everyone rests) · ↔ Full width · ✅ Finish. ⛔ Not training shows one chip per skill (⚾ Pitching, 🧤 Catching…). Resting men spread out in the rest area, using the bench circles for extras.", "↔ <b>Full width:</b> fills your browser window with the field in the middle. The left wing has your club, the skill log, 📍 where each man is and the batting card; the right wing has a big gold ⚙️ Trainer settings button that folds out every switch and Trainer Option, then the Trainer\u2019s Assistant. ⛶ Full screen inside it is the true full screen; ↩ Exit wide goes back. Works from small laptops to 4K screens.", "🏏 <b>Chalk lines for hits:</b> every batted ball leaves a chalk line from home to where it landed, with a faint arc while it flies and a small distance tag. Home runs in gold. Drawn under the men, never over them.", "📝 Training notes fold to their tab when there\u2019s no room beside the field. Switch: ⚙ → 🏋️ Trainer → 🎯 ST++ on the computer."] },
     { v: "1.314.2", d: "Dec 21", k: "small", items: ["⚾ <b>Today's win-% battle wherever you start a Lockout League game:</b> the SBMLB chip card, the 🏟 Leagues tab and the ⚡ Game due bar show both teams' win % today and a plain call: 📈 Ahead: pad the lead, 🆘 Behind: your team needs help, or ⚖️ Tied."] },
@@ -26909,6 +26910,13 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
     if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); const a0 = (performance.now() / 2400 % 1) * Math.PI * 2 - Math.PI / 2; g.arc(0, 0, r, a0, a0 + Math.PI * 2 * p); g.closePath(); g.fill(); }
     else { g.strokeStyle = "#ff8a2a"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.stroke(); }
+    // 👆 The picked man (Slip, Dec 21: "Selected men needs to be more obvious on the spinning pie"): a thick pulsing gold ring
+    // round his pie and a bobbing gold arrow over his head.
+    if (t.men && t.men[t.active] === m) { const ph = (Math.sin(performance.now() / 180) + 1) / 2;
+      g.globalAlpha = 1; g.shadowColor = "rgba(255,215,60,.95)"; g.shadowBlur = 10 + 8 * ph; g.strokeStyle = "#ffd23a"; g.lineWidth = 3.5 + 1.5 * ph;
+      g.beginPath(); g.arc(0, 0, r + 4 + 2 * ph, 0, 7); g.stroke(); g.shadowBlur = 0; g.strokeStyle = "#fff"; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, r + 4 + 2 * ph, 0, 7); g.stroke();
+      g.restore(); g.save(); const k = dtSizeK(), y = m.y - 48 * k - 6 * ph; g.translate(m.x, y);
+      g.fillStyle = "#ffd23a"; g.strokeStyle = "rgba(60,30,0,.85)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-8, -9); g.lineTo(8, -9); g.lineTo(0, 2); g.closePath(); g.fill(); g.stroke(); }
     g.restore();
   }
   // DT's rest areas are {x:48,y:205} (top-left corner, outside the track) and {x:200,y:305} (by the REST sign, left of the

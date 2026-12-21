@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.316.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.316.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.316.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.316.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.316.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.316.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.316.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.316.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👆 **Picked man stands out in the Deluxe Trainer** (Club Kit 1.316.1, Slip, Dec 21: "More obvious selector (make that in mobile if we haven't)"): pulsing gold ring round his TP pie + bobbing gold arrow over his head, on computer, iPad and phone (from the private kit).
 - 🔔 **More Farm Bells** (HoldTheHill.gs 4.38, Slip, Dec 21: "More bells"): the Farm Hill's Bell now rings about once a day (7 a week, 45 minutes each) instead of twice a week.
 - ⭐ **Club stars stay fresh on the Hill** (HoldTheHill.gs 4.37, Slip, Dec 21: "auto update for teams in the system or a command for a player to reupdate his teams stars"): every Hold the Hill and Farm Hill club's SmallBall stars are re-read every 20 minutes (clubs outside the Star Leagues too), and the new Discord command `/stars` re-checks your own clubs right now, saves them, and runs the Farm call-up check on the spot.
 - 🌱 **The Farm Hill rules start now** (HoldTheHill.gs 4.36, Slip, Dec 21: "Turn it on now"): the Farm's mini-Hill rules, a-third-price Farm items and +25% Farm pay are live on the Holiday Ladder instead of waiting for Season 2. The Farm rules on the Hill page are updated.

@@ -102,6 +102,13 @@
     g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
     if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); const a0 = (performance.now() / 2400 % 1) * Math.PI * 2 - Math.PI / 2; g.arc(0, 0, r, a0, a0 + Math.PI * 2 * p); g.closePath(); g.fill(); }
     else { g.strokeStyle = "#ff8a2a"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.stroke(); }
+    // 👆 The picked man (Slip, Dec 21: "Selected men needs to be more obvious on the spinning pie"): a thick pulsing gold ring
+    // round his pie and a bobbing gold arrow over his head.
+    if (t.men && t.men[t.active] === m) { const ph = (Math.sin(performance.now() / 180) + 1) / 2;
+      g.globalAlpha = 1; g.shadowColor = "rgba(255,215,60,.95)"; g.shadowBlur = 10 + 8 * ph; g.strokeStyle = "#ffd23a"; g.lineWidth = 3.5 + 1.5 * ph;
+      g.beginPath(); g.arc(0, 0, r + 4 + 2 * ph, 0, 7); g.stroke(); g.shadowBlur = 0; g.strokeStyle = "#fff"; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, r + 4 + 2 * ph, 0, 7); g.stroke();
+      g.restore(); g.save(); const k = dtSizeK(), y = m.y - 48 * k - 6 * ph; g.translate(m.x, y);
+      g.fillStyle = "#ffd23a"; g.strokeStyle = "rgba(60,30,0,.85)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-8, -9); g.lineTo(8, -9); g.lineTo(0, 2); g.closePath(); g.fill(); g.stroke(); }
     g.restore();
   }
   // DT's rest areas are {x:48,y:205} (top-left corner, outside the track) and {x:200,y:305} (by the REST sign, left of the
