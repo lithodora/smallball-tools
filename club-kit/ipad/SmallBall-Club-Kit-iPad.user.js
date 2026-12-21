@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.317.0
+// @version      1.318.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.317.0";   // filled in by the build
+  const KIT_VERSION = "1.318.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4351,6 +4351,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.318.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Standard Trainer\u2019s top board has the Deluxe Trainer\u2019s tabs: 📊 Skill board · 📈 Gains · 📉 Losses · 👤 Man card."], items: ["📊 <b>ST++ top board like the DT\u2019s:</b> the board above the Standard Trainer field has the same tabs as the Deluxe Trainer: 📊 Skill board (every man\u2019s seven skills and TP), 📈 Gains and 📉 Losses since the trainer opened, and 👤 Man card. Pick a man and his card opens; with nobody picked it shows the Skill board. Click a heading to sort, click a man to pick him."] },
     { v: "1.317.0", d: "Dec 21", k: "big", t: "🎯 ST++ ON EVERY DEVICE", mob: ["📱 <b>ST++ on your phone:</b> the Standard Trainer gets the phone layout everyone tested: the Skill board up top (a man\u2019s card once you pick him), one row of big buttons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), a Send row (🟡 On deck · ⚾ P · 🧤 C · 💎 IF · 🌳 OF · 😴 Rest), and 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom. Tap the grass to zoom in. Chalk lines for every hit, resting men spread out. Off: ⚙ → 🏋️ Trainer → 📱 the Standard Trainer phone layout.", "📱 <b>iPad:</b> the computer ST++ layout with ↔ Full width.", "👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring and bobbing gold arrow as the Deluxe Trainer."], items: ["👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring round his feet and a bobbing gold arrow over his head as the Deluxe Trainer. Both drawn on the grass, never over a player.", "📱 ST++ is on phones and iPads now too, so the Standard Trainer looks the same on every device."] },
     { v: "1.316.1", d: "Dec 21", k: "small", items: ["👆 <b>Easier to see who you picked in the Deluxe Trainer:</b> the man you picked gets a pulsing gold ring round his TP pie and a bobbing gold arrow over his head (with 🥧 TP pies on)."] },
     { v: "1.316.0", d: "Dec 21", k: "big", t: "⚾ A LIVELIER DELUXE TRAINER", mob: ["⚾ <b>Cages on the field:</b> the big diamond shows each batting cage's last man: power balls fly out and leave a crater (homers fly over the wall with a pennant), a gold ring round home plate grows with his contact %, a green heat map in shallow centre shows his skill swings. Switch: ⚙️ More → Trainer switches.", "🧤 <b>Bullpen catcher:</b> swap the bullpen net for a catcher crouched behind the PITCH board (⚙️ More → Trainer switches).", "🥎 The Skill cage gets a plate like the other cages."], items: ["📊 <b>Computer scoreboard:</b> DT's top board gets tabs: 📊 Skill board (all 12 men), 📈 Gains, 📉 Losses and 👤 Man card. Click a man to pick him, a skill to sort.", "⚾ <b>Cages on the field:</b> power balls fly out of home and leave a crater (homers sail over the wall with a pennant), a gold ring round home plate grows with his contact %, and a green heat map in shallow centre shows his skill swings.", "🔘 Icons beside ClipBoard, AutoTrain, Rest All and Positions. 🥎 A plate at the Skill cage. 🧤 Bullpen: net or catcher. 🌑 Soft shadows under everything on the Modern field.", "All of it can be switched in ⚙️ DT settings."] },
@@ -12389,6 +12390,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (sp) { if (!AT.tbSel) { atToast("Pick a man first (the lineup, or on the field)."); return; } atSendTo(AT.tbSel.name, sp.dataset.rsend, AT.tbSel.player_id); return; }
         const a = e.target.closest("[data-tb]"); if (!a) return;
         const k = a.dataset.tb;
+        if (k === "stbt" || k === "stbs") { if (k === "stbt") { AT.stbTab = a.dataset.v; AT.stbSort = ""; try { localStorage.setItem("sbx-st-board-tab", AT.stbTab); } catch (_) {} } else AT.stbSort = AT.stbSort === a.dataset.v ? "" : a.dataset.v; el.dataset.sig = ""; atRedraw(); return; }
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
         else if (k === "fieldall") atFieldAll();
@@ -12413,8 +12415,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
     const G = selP ? cbGuide(team, selP, S.base[selP.player_id] ? S.base[selP.player_id].tp : +selP.tp || 0, !!S.base[selP.player_id], "sbx-cbg") : "";
     const sig = [G, selP ? selP.player_id : "", c.at, atEv.length, atBatV(), srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
-    if (el.dataset.sig !== sig && !atSortBusy(el) && !kitPressed()) {
-      el.dataset.sig = sig;
+    const stbS = stbSig(roster, selP);
+    if (el.dataset.sig !== sig + stbS && !atSortBusy(el) && !kitPressed()) {
+      el.dataset.sig = sig + stbS;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
         // The chip IS his TP bar: gold fills from the left as far as his TP left (green when full), and the name rides on it.
@@ -12460,10 +12463,74 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster ? stLive(c.data.roster) : roster, srt) + tbLists(team, roster, S);
-      el.innerHTML = M + F;
+      el.innerHTML = (stbS ? stbHtml(roster, S, selP, M) : M) + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
     }
     placeTB();
+  }
+  // 📊 ST++ top scoreboard like the Deluxe Trainer's (Slip, Dec 21: "Matching upper score board and wings would be good. No balls
+  // for ST but can kinda have similar setup"): in ST++ (html.sbx-stpp) the band's left box gets the DT board's tabs: 📊 Skill
+  // board (every man's seven skills and TP), 📈 Gains and 📉 Losses since the trainer opened, 👤 Man card (the picked man's card,
+  // as before). Picking a man opens his card; with nobody picked it shows the Skill board (Slip's phone rule). Click a skill
+  // heading to sort by it, again for roster order; click a man to pick him. Read-only. Tab kept in sbx-st-board-tab.
+  const STB_T = [["skill", "📊 Skill board"], ["gain", "📈 Gains"], ["loss", "📉 Losses"], ["man", "👤 Man card"]];
+  const STB_H = ["PIT", "CAT", "THR", "RUN", "SKL", "POW", "CON"];
+  function stbTab(selP) {
+    let t = AT.stbTab; if (!t) { try { t = localStorage.getItem("sbx-st-board-tab") || "skill"; } catch (_) { t = "skill"; } }
+    const pid = selP ? String(selP.player_id) : ""; if (pid && pid !== AT.stbPid) t = "man"; if (!pid && t === "man") t = "skill";
+    AT.stbPid = pid; AT.stbTab = t; return t;
+  }
+  function stbSig(roster, selP) {
+    if (!document.documentElement.classList.contains("sbx-stpp")) return "";
+    return "|stb:" + stbTab(selP) + ":" + (AT.stbSort || "") + ":" + roster.map((p) => SKL.map(([, k]) => Math.round(+p[k] || 0)).join(".")).join(",");
+  }
+  function stbCss() {
+    if (document.getElementById("sbx-stb-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-stb-css";
+    st.textContent = `#sbx-tb .sbx-stb, #sbx-tb .sbx-stb-tb, #sbx-tb .sbx-stb-tb *, #sbx-tb .sbx-stb-r, #sbx-tb .sbx-stb-r *, #sbx-tb .sbx-stb-none { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
+#sbx-tb .sbx-stb { display: flex; flex-direction: column; gap: .3em; min-width: 0; min-height: 0; overflow: hidden; background: linear-gradient(#0c1018, #05070b); border-radius: .6em; box-shadow: inset 0 0 0 1px #2a3242; padding: .35em .5em; font: 600 .95em/1.25 system-ui, "Segoe UI", sans-serif; color: #e8ecf3; }
+html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55fr 1fr; }
+#sbx-tb .sbx-stb-tb { display: flex; gap: .3em; align-items: center; flex-wrap: wrap; }
+#sbx-tb .sbx-stb-tab { padding: .15em .6em; border-radius: .8em; background: #1b2230; font-weight: 700; font-size: .92em; color: #aeb8ca; cursor: pointer; white-space: nowrap; }
+#sbx-tb .sbx-stb-tab.sbx-on { background: #2b6be0; color: #fff; }
+#sbx-tb .sbx-stb-bd { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+#sbx-tb .sbx-stb-bd > .z { background: none; padding: 0; overflow: visible; }
+#sbx-tb .sbx-stb-r { display: grid; grid-template-columns: minmax(4.5em, 1.6fr) repeat(7, minmax(1.6em, 1fr)) minmax(2.4em, 1fr); align-items: center; font-variant-numeric: tabular-nums; line-height: 1.3; cursor: pointer; border-radius: .3em; font-size: 1.05em; }
+#sbx-tb .sbx-stb-r > * { text-align: right; padding: 0 .2em; white-space: nowrap; }
+#sbx-tb .sbx-stb-r > :first-child { text-align: left; overflow: hidden; text-overflow: ellipsis; }
+#sbx-tb .sbx-stb-r:hover { background: #172036; }
+#sbx-tb .sbx-stb-r.sbx-act { background: #1d2a44; }
+#sbx-tb .sbx-stb-r.sbx-stb-h { cursor: default; color: #7f8aa0; font-size: .78em; font-weight: 800; }
+#sbx-tb .sbx-stb-r.sbx-stb-h > [data-tb] { cursor: pointer; }
+#sbx-tb .sbx-stb-r.sbx-stb-h > .sbx-on { color: #ffd27a; }
+#sbx-tb .sbx-stb-r s { color: #7f8aa0; text-decoration: none; font-size: .85em; margin-right: .25em; }
+#sbx-tb .sbx-stb-up { color: #7ee081; } #sbx-tb .sbx-stb-dn { color: #ff7a6e; } #sbx-tb .sbx-stb-z { color: #3c4556; } #sbx-tb .sbx-stb-tp { color: #9fd3ff; }
+#sbx-tb .sbx-stb-sup { font-size: .75em; vertical-align: top; margin-left: 1px; }
+#sbx-tb .sbx-stb-none { color: #7f8aa0; padding: 1.2em 0 0; text-align: center; }`;
+    document.head.appendChild(st);
+  }
+  function stbHtml(roster, S, selP, manHtml) {
+    stbCss();
+    const tab = stbTab(selP), sk = AT.stbSort === "" || AT.stbSort == null ? -1 : +AT.stbSort, col = (v) => (v >= 70 ? "#7ee081" : v >= 50 ? "#ffd27a" : "#d5dbe6");
+    const tabs = '<div class="sbx-stb-tb">' + STB_T.map(([k, l]) => '<span class="sbx-stb-tab' + (tab === k ? " sbx-on" : "") + '" data-tb="stbt" data-v="' + k + '">' + l + "</span>").join("") + "</div>";
+    if (tab === "man") return '<div class="sbx-stb">' + tabs + '<div class="sbx-stb-bd">' + manHtml + "</div></div>";
+    let R = roster.map((p, i) => { const s = SKL.map(([, k]) => Math.round(+p[k] || 0)), b = S.base[p.player_id], d = b ? s.map((v, j) => v - (+b.s[j] || 0)) : s.map(() => 0);
+      return { p, n: i + 1, s, d, tp: Math.round(+p.tp || 0), used: b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0 }; });
+    if (sk >= 0) R.sort((a, b) => (tab === "skill" ? b.s[sk] - a.s[sk] : tab === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]));
+    let body;
+    if (tab === "loss" && !R.some((r) => r.d.some((v) => v < 0))) body = '<div class="sbx-stb-none">📉 No skill has dropped since the trainer opened.</div>';
+    else if (tab === "gain" && !R.some((r) => r.d.some((v) => v > 0))) body = '<div class="sbx-stb-none">📈 No gains yet. They show here as men train.</div>';
+    else {
+      if (tab === "loss") R = R.filter((r) => r.d.some((v) => v < 0));
+      const head = '<div class="sbx-stb-r sbx-stb-h"><span data-tb="stbs" data-v="">#&nbsp;Man</span>' + STB_H.map((h, j) => '<span data-tb="stbs" data-v="' + j + '" class="' + (sk === j ? "sbx-on" : "") + '" title="Sort by ' + esc(SKL[j][2]) + '">' + h + "</span>").join("") + "<span>" + (tab === "skill" ? "TP" : "TP used") + "</span></div>";
+      body = head + R.map((r) => '<div class="sbx-stb-r' + (selP && selP.player_id === r.p.player_id ? " sbx-act" : "") + '" data-atman="' + esc(r.p.name) + '" data-atpid="' + esc(String(r.p.player_id)) + '" title="Pick ' + esc(r.p.name) + '"><span><s>' + r.n + "</s>" + esc(tidyNm(r.p.name)) + "</span>" +
+        r.s.map((v, j) => { const d = r.d[j];
+          if (tab === "skill") return '<span style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
+          if (tab === "gain") return d > 0 ? '<span class="sbx-stb-up">+' + d + "</span>" : '<span class="sbx-stb-z">·</span>';
+          return d < 0 ? '<span class="sbx-stb-dn">' + d + "</span>" : '<span class="sbx-stb-z">·</span>'; }).join("") +
+        '<span class="sbx-stb-tp">' + (tab === "skill" ? r.tp : r.used) + "</span></div>").join("");
+    }
+    return '<div class="sbx-stb">' + tabs + '<div class="sbx-stb-bd">' + body + "</div></div>";
   }
   function tbRemove() { ["sbx-tb", "sbx-tbl", "sbx-tbr"].forEach((id) => document.getElementById(id)?.remove()); }
   function mountTBTab() {
