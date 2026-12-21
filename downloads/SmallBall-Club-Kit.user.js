@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.307.1
+// @version      1.307.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.307.1";   // filled in by the build
+  const KIT_VERSION = "1.307.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.307.2", d: "Dec 21", k: "fix", items: ["⚾ <b>Already in the Lockout League?</b> The 🏟 Leagues tab no longer asks you to join when one of your clubs already reps a team, even if that club is asleep in the Club Kit."] },
     { v: "1.307.1", d: "Dec 21", k: "fix", items: ["📺 <b>Fewer SBSN live reminders:</b> the little slide-out that says SBSN is live on Twitch now comes at most 3 times a day, once in the morning, once in the afternoon and once at night (your computer’s clock). The red LIVE chip still shows the whole show."] },
     { v: "1.307.0", d: "Dec 21", k: "big", items: ["₵ <b>Brawl Bucks are now Club Bucks, ×10.</b> Same money, new name, shown as ₵2,500. Every amount went up ten times together (wallets, the Hill Shop, game pay, streaks, bets and tournament payouts), so nothing you had is worth less. Season 1 wallets also came back for the 🎄 Holiday Ladder. SBSN Dingers keep their name and bank at ₵10 each."] },
     { v: "1.306.0", d: "Dec 21", items: ["🎨 <b>Modern field for the Deluxe Trainer:</b> a new look for the trainer field, with striped grass, a running track and a dark outfield wall. Cages, boards and men stay right where they are. Turn it on with 🎨 Modern field in the DT switches (⚙️ More on phones)."] },
@@ -23058,9 +23059,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   // 🏟 Leagues tab: the Lockout League and the CFB Playoff for your clubs (with Play buttons when a game is due), and
   // where to find more leagues. Without the Games page tabs it only shows when one of your clubs is in a league.
+  // ⚾ Lockout League rows count every club of yours, asleep ones too (Slip, Dec 21: "Hide SBmlb nudge for folks signed up already").
   function mountGamesLeagues(main, acts) {
     let el = document.getElementById("sbx-glg");
-    const mine = awakeIds(), LG = dueLeague(mine), CF = dueCfb(mine).filter((x) => x.g.status !== "final"), D = DUE.lg, C = DUE.cfb;
+    const mine = awakeIds(), LG = dueLeague(ownIds()), CF = dueCfb(mine).filter((x) => x.g.status !== "final"), D = DUE.lg, C = DUE.cfb;
     if (!document.getElementById("sbx-gsec") && !LG.length && !CF.length) { el?.remove(); return; }
     if (!el) { el = document.createElement("section"); el.id = "sbx-glg"; el.addEventListener("click", dueClick); }
     const ref = document.getElementById("sbx-gcards") || acts;

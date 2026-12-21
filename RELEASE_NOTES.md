@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.307.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.307.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.307.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.307.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.307.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.307.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.36 |
@@ -16,7 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 📺 **Tournament Rundown out of the way** (Slip, Dec 21: "busy and in the way"; website): on a tournament's bracket page, Latest from SBSN is now one slim bar with the newest result and how long ago. Tap ▾ to open a trimmed rundown (short story, up next, the last 5 results with short round names like W Semi); ✕ hides it until SBSN publishes something new. Your open/closed choice is remembered.
-- ⚾ **No Lockout League join nudge for owners already signed up** (Slip, Dec 21; Club Kit 1.307.2 and SmallBall.Club): the site's Lockout League banner and home-page slide hide once this browser knows one of your clubs reps a team (from signing in on the join page, or your club picked on League Central or a bracket page), and the kit's 🏟 Leagues tab stops showing 📧 Join when any club of yours reps a team, asleep ones too.
 - 👵👦 **Lockout League made easy for everyone** (Slip, Dec 21: "nice and easy to navigate for youngsters to old folks"; website + Tournament Central 4.36): League Central opens with a Start here card (3 steps and a Join button for newcomers; your matchup, today's score in words and your ▶ Play buttons for reps), one line per series, a big bottom menu on phones (Home, My games, Standings, Chat, Help) on every league page, an A / A+ text size button, and no small print under 13px. Every score names its teams ("Red Sox lead today, 3–0"). The Lockout League Round-Up puts your games first, says the day's score in wins (every game counts for both teams), and Best of the SBMLB uses team names and owner · club ID.
 - 🃏 **Collector Card on every Real Stats player page** (Slip, Dec 21): each man's SmallBall.club Collector Card for the season, built from his Real Stats (per 10 games up top, his season line under it, ★ club stars, RC on a rookie's first season), on his most-played park. 📸 Share his card makes a picture for Discord.
 - 🎄 **Holiday items say what they are** (HoldTheHill.gs 4.31, Slip's ask): each holiday item now shows its regular name too, like ❄️ Snow Plow (Margin Eraser), in the Discord bot, the Master Form, the shop and the leaderboard.
@@ -30,6 +29,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.307.2: ⚾ no join nudge for reps)
+- ⚾ **No Lockout League join nudge for owners already signed up** (Slip, Dec 21; Club Kit 1.307.2 and SmallBall.Club): the site's Lockout League banner and home-page slide hide once this browser knows one of your clubs reps a team (from signing in on the join page, or your club picked on League Central or a bracket page), and the kit's 🏟 Leagues tab stops showing 📧 Join when any club of yours reps a team, asleep ones too.
 
 ## December 21, 2026 (Club Kit 1.307.1: 📺 fewer live reminders)
 - 📺 **SBSN live reminder at most 3 times a day** (Slip, Dec 21; Club Kit 1.307.1 and SmallBall.Club): the slide-out that says SBSN is live on Twitch comes once in the morning, once in the afternoon and once at night at most (was every 6 hours). The red LIVE chip is unchanged.
