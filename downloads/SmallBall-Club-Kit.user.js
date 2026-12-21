@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.294.3
+// @version      1.294.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.294.3";   // filled in by the build
+  const KIT_VERSION = "1.294.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4284,6 +4284,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.294.4", d: "Dec 20", k: "fix", items: ["🛠 More behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.3", d: "Dec 20", k: "fix", items: ["🛠 More behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.2", d: "Dec 20", k: "fix", items: ["🛠 Behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.1", d: "Dec 20", k: "small", items: ["🔭 <b>Deluxe Trainer zoom bar retired (phones):</b> the zone bar over the Deluxe Trainer's field is gone, so the whole field shows again with nothing above it."] },
@@ -7251,7 +7252,7 @@ const SBX_MOBILE = true;
   // Lab v11 (Slip, Dec 19: "Speed control, Auto all, all to rest, finish with a gear settings or more icon that pops up rest of
   // the choices and then finally far right bigger than other options is the finish training button"): no scrolling, no arrows.
   const LTB_M = [["[data-dtspeed]", "⏩", ""], ['#dt .dk-cmds [data-do="auto"]', "🤖", "Auto all"], ['#dt .dk-cmds [data-do="rest"]', "😴", "Rest all"]];
-  const LTB_X = [["[data-dtbg]", "⏱️", "Background"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Positions"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Sound"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "ClipBoard"], ["[data-dtelf]", "🧝", "DarkElf"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtat]", "🧰", "Kit"]];
+  const LTB_X = [["[data-dtbg]", "⏱️", "Background"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Positions"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Sound"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "ClipBoard"], ["[data-dtelf]", "🧝", "DarkElf"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtat]", "🧰", "Kit"], ["#dt-bigfs", "⛶", "Full screen"]];
   const LTBS = { more: false };
   function labTb() {
     let r = document.getElementById("sbx-ltb"); const ph = document.getElementById("sbx-dtph"), send = document.getElementById("sbx-dtr");
@@ -7263,7 +7264,7 @@ const SBX_MOBILE = true;
     if (!r) { r = document.createElement("div"); r.id = "sbx-ltb"; r.addEventListener("click", labTbClick); }
     if (send.previousElementSibling !== r) send.insertAdjacentElement("beforebegin", r);
     const q = (sel) => (sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel));
-    const chip = ([sel, ic, ab], i, side) => { const o = q(sel); if (!o) return "";
+    const chip = ([sel, ic, ab], i, side) => { const o = q(sel); if (!o || o.hidden) return "";   // DT hides ⛶ where the phone has no full screen (iPhone)
       const on = o.getAttribute("aria-pressed") === "true" || o.classList.contains("on") || /stop/i.test(o.textContent), off = o.classList.contains("off");
       const lbl = ab || ((o.textContent || "").replace(/[^\d.×x]/g, "") || "1×");
       return '<button type="button" data-ltb="' + side + i + '" class="' + (on ? "sbx-ltb-on" : off ? "sbx-ltb-off" : "") + '"><i>' + ic + "</i><span>" + esc(lbl) + "</span></button>"; };
@@ -7404,7 +7405,8 @@ ${X} .sbx-lh-off{align-self:flex-start;padding:6px 10px;border-radius:999px;back
 #sbx-labhdr .sbx-lh-grip{display:flex;align-items:center;justify-content:center;width:100%;height:16px;touch-action:none;cursor:ns-resize}#sbx-labhdr .sbx-lh-grip i{display:block;width:48px;height:4px;border-radius:2px;background:#64748b}
 #sbx-labhdr .sbx-lh-seam button{all:unset;display:none;position:absolute;right:6px;top:-6px;width:26px;height:26px;border-radius:50%;background:#facc15;color:#111;font:800 14px/26px system-ui,sans-serif;text-align:center;cursor:pointer}
 #sbx-labhdr .sbx-lh-seam.sbx-lh-hc button{display:block}
-html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx-ltb #sbx-dtzst:has(.sbx-dtz-mu){display:none!important}
+html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx-ltb #sbx-dtzst:has(.sbx-dtz-mu):not(:has(.sbx-dtz-hd button)){display:none!important}
+html.sbx-ltb #dt #dt-bigfs{display:none!important}
 #sbx-ltb{all:initial;box-sizing:border-box;display:block;width:100%;padding:6px 8px;background:#0b1220;border-top:1px solid #1f2a44;border-bottom:1px solid #1f2a44;font:700 12px/1.1 system-ui,-apple-system,sans-serif;color:#e5e7eb}
 #sbx-ltb *{box-sizing:border-box;margin:0;font:inherit;color:inherit}
 #sbx-ltb button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
