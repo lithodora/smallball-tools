@@ -332,7 +332,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var top = hi + head(esc(nick(m.c.team)) + ' vs ' + esc(nick(opp.team)));
     if (s.status === 'drawn' || di < 0) { box.innerHTML = top + '<p class="mbig">Starts ' + esc(etWhen(s.start)) + '</p><p class="msub">Come back then for your ▶ Play buttons.</p>' + links(s); return; }
     var ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity), left0 = Math.max(0, ends - Date.now());
-    var sumL = '<p class="mbig">' + esc(dayWords(D, s, d, true)) + '</p><p class="msub">Game ' + (di + 1) + ' of ' + nDays(s) + ' · ' + esc(serWords(D, s)) + ' · today ends ' + esc(etWhen(ends)) + (left0 ? ' (' + Math.floor(left0 / 36e5) + ' h ' + Math.floor(left0 % 36e5 / 6e4) + ' min left)' : '') + '</p>';
+    var sumL = '<p class="mbig">' + esc(dayWords(D, s, d, true)) + '</p>' + batLine(D, s, d, home) + '<p class="msub">Game ' + (di + 1) + ' of ' + nDays(s) + ' · ' + esc(serWords(D, s)) + ' · today ends ' + esc(etWhen(ends)) + (left0 ? ' (' + Math.floor(left0 / 36e5) + ' h ' + Math.floor(left0 % 36e5 / 6e4) + ' min left)' : '') + '</p>';
     if (s.rost && (s.rost.h.concat(s.rost.a)).indexOf(String(ME)) < 0) { box.innerHTML = top + sumL + '<p class="msub">You joined after this series was drawn, so you play from the <b>next</b> series. Cheer on your team in the meantime.</p>' + links(s); return; }
     var used = d.used || {}, pairs = d.pairs || [], cap = D.perDay || 3, mineUsed = used[ME] || 0, left = Math.max(0, cap - mineUsed);
     var lockedOpp = s.rost ? (home ? s.rost.a : s.rost.h) : null, perPair = Math.ceil(cap / Math.max(1, lockedOpp ? lockedOpp.length : opp.reps.length));
@@ -363,6 +363,19 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     return '<div class="mtabs" role="group" aria-label="Your teams"><span class="mtl">Your ' + L.length + ' teams' + (n ? ' · <b class="due">' + n + ' games left today</b>' : '') + '. Tap one to switch:</span>' + html + '</div>'; }
   // 🗣 scores in plain words, always with the team name (Slip, Dec 21)
   function half(n) { n = +n || 0; var f = Math.floor(n); return n - f >= 0.5 ? (f ? f + '½' : '½') : String(f); }
+  // ⚾ Today's win-% battle + what your team needs (Slip, Dec 21: "Anywhere you can initiate an mlb game you need to know daily
+  // pct battle and whether the team needs help or pad a lead"). Same rule and numbers as the league (hp/ap, d.w).
+  function batLine(D, s, d, home) {
+    if (!d || d.off || d.done || d.w === 'rain') return '';
+    var my = home ? 'h' : 'a', th = home ? 'a' : 'h', Me = nick(nm(D, home ? s.home : s.away).team), Th = nick(nm(D, home ? s.away : s.home).team);
+    var pc = function (p, g) { return !g ? '—' : p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p || 0)).slice(-3); };   // hp/ap = the league's day win %, (wins+1)/(games+2)
+    var rec = function (w, g) { return half(w || 0) + '–' + half((g || 0) - (w || 0)); };
+    var pill = function (bg, fg, t) { return '<b style="display:inline-block;border-radius:999px;padding:3px 12px;background:' + bg + ';color:' + fg + ';white-space:nowrap">' + t + '</b>'; };
+    if (!d.n) return '<p class="msub" style="font-size:16px">' + pill('#334155', '#e2e8f0', '🆕 No games yet today: the first win sets the pace') + '</p>';
+    var mw = d[my] || 0, tw = d[th] || 0, k = d.w === my ? 1 : d.w === th ? -1 : 0;   // d.w = who leads by the league's rule (win %, then games, then runs)
+    return '<p class="msub" style="font-size:16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span>📊 Win % today: <b>' + esc(Me) + ' ' + pc(d[my + 'p'], d[my + 'g']) + '</b> (' + rec(mw, d[my + 'g']) + ') vs ' + esc(Th) + ' ' + pc(d[th + 'p'], d[th + 'g']) + ' (' + rec(tw, d[th + 'g']) + ')</span>' +
+      (k > 0 ? pill('#166534', '#dcfce7', '📈 Ahead: pad the lead') : k < 0 ? pill('#991b1b', '#fee2e2', '🆘 Behind: your team needs help') : pill('#334155', '#e2e8f0', '⚖️ Tied: your next win breaks it')) + '</p>';
+  }
   function dayWords(D, s, d, today) {
     if (!d || d.off) return 'Not in yet';
     if (d.w === 'rain') return '🌧️ Rainout: no games that day';
