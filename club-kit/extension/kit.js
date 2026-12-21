@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.298.1";   // filled in by the build
+  const KIT_VERSION = "1.299.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.299.0", d: "Dec 21", items: [], mob: ["⚙️ <b>Deluxe Trainer switches in one place:</b> the switches that sat at the end of the men list (Player size, TP pies, Roomier rest, DarkElf Mode, Skill chime, Board, Tickets and the rest) now live in ⚙️ More, under Trainer switches."] },
     { v: "1.298.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.298.0", d: "Dec 21", items: [], mob: ["❔ <b>Deluxe Trainer walk-through:</b> the first time you open the new phone Deluxe Trainer, a few quick bubbles show you the top board, sorting, tap-to-zoom, the Send bar, the toolbar and ✅ Finish. See it again any time from ⚙️ More → ❔ Walk-through. (Grumpy Mode skips it.)"] },
     { v: "1.297.0", d: "Dec 21", items: ["🔢 <b>Same man, same rest spot in the Deluxe Trainer:</b> with 🛋 Roomier rest on, resting men line up by roster order, so man #1 always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. Predictable: you always know where to grab him."] },
@@ -6825,6 +6826,16 @@
   const LTB_M = [["[data-dtspeed]", "⏩", ""], ['#dt .dk-cmds [data-do="auto"]', "🤖", "Auto all"], ['#dt .dk-cmds [data-do="rest"]', "😴", "Rest all"]];
   const LTB_X = [["[data-dtbg]", "⏱️", "Background"], ['#dt .dk-cmds [data-do="pos"]', "🧢", "Positions"], ['#dt .dk-cmds [data-do="sound"]', "🔊", "Sound"], ['#dt .dk-cmds [data-do="names"]', "🏷", "Names"], ['[data-dtft="lu"]', "🧩", "Lineup"], ['[data-dtft="pw"]', "📋", "ClipBoard"], ["[data-dtelf]", "🧝", "DarkElf"], ["[data-dtzoom]", "🔍", "Size"], ["[data-dtat]", "🧰", "Kit"], ["#dt-bigfs", "⛶", "Full screen"]];
   const LTBS = { more: false };
+  // Slip (Dec 20, 10:15 PM MT): "Move all the options and toggles from end of the DT player selector into the one more gear
+  // setting": the switches and links under the men list (📊 Board, 🎟 Tickets, 🧢 Standard trainer, 🧝 DarkElf, 🔔 chime,
+  // 🧍 size, 🥧 pies, 🛋 roomy …) hide there and show as rows in ⚙️ More; each row presses the hidden original, so it keeps
+  // its own logic and wording (on/off shows in the row).
+  const LTB_GO = ["board", "tix", "st"];   // these open something, so ⚙️ More closes first
+  function ltbRows() {
+    const rows = [...document.querySelectorAll("#sbx-dtl .body > button.mrow[data-dtx]")];
+    if (!rows.length) return "";
+    return '<div class="sbx-ltb-xh">Trainer switches</div><div class="sbx-ltb-xs" data-s="x">' + rows.map((o) => '<button type="button" data-ltb="d:' + esc(o.dataset.dtx) + '">' + esc((o.textContent || "").trim()) + "</button>").join("") + "</div>";
+  }
   function labTb() {
     let r = document.getElementById("sbx-ltb"); const ph = document.getElementById("sbx-dtph"), send = document.getElementById("sbx-dtr");
     const want = labOn("tb") && ph && send && send.parentElement === ph;
@@ -6840,14 +6851,14 @@
       const lbl = ab || ((o.textContent || "").replace(/[^\d.×x]/g, "") || "1×");
       return '<button type="button" data-ltb="' + side + i + '" class="' + (on ? "sbx-ltb-on" : off ? "sbx-ltb-off" : "") + '"><i>' + ic + "</i><span>" + esc(lbl) + "</span></button>"; };
     const fin = q("[data-dtfin]");
-    const mo = LTBS.more ? '<div class="sbx-ltb-mo"><div class="sbx-ltb-mh"><b>⚙️ More trainer options</b><button type="button" data-ltb="more">✕</button></div><div class="sbx-ltb-g" data-s="m">' + LTB_X.map((x, i) => chip(x, i, "x")).join("") + '<button type="button" data-ltb="walk"><i>❔</i><span>Walk-through</span></button>' + "</div></div>" : "";
+    const mo = LTBS.more ? '<div class="sbx-ltb-mo"><div class="sbx-ltb-mh"><b>⚙️ More trainer options</b><button type="button" data-ltb="more">✕</button></div><div class="sbx-ltb-g" data-s="m">' + LTB_X.map((x, i) => chip(x, i, "x")).join("") + '<button type="button" data-ltb="walk"><i>❔</i><span>Walk-through</span></button>' + "</div>" + ltbRows() + "</div>" : "";
     const html = mo + '<div class="sbx-ltb-r"><div class="sbx-ltb-s" data-s="a">' + LTB_M.map((x, i) => chip(x, i, "m")).join("") +
       '<button type="button" data-ltb="more" class="' + (LTBS.more ? "sbx-ltb-on" : "") + '"><i>⚙️</i><span>More</span></button></div>' +
       (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish training</button>' : "") + "</div>";
     // Only the chip groups get redrawn when a chip's state changes; ✅ Finish stays the same button, so a tap that lands
     // while DT updates isn't lost (Slip: "Finish button isn't working really").
     if (r.dataset.h !== html) { const sa = r.querySelector('[data-s="a"]'), sm = r.querySelector('[data-s="m"]'), same = !!r.querySelector(".sbx-ltb-fin") === !!fin && !!sm === LTBS.more;
-      if (sa && same) { const t = document.createElement("div"); t.innerHTML = html; for (const [a, k] of [[sa, "a"], [sm, "m"]]) { if (!a) continue; const n = t.querySelector('[data-s="' + k + '"]').innerHTML; if (a.innerHTML !== n) a.innerHTML = n; } }
+      if (sa && same) { const t = document.createElement("div"); t.innerHTML = html; for (const [a, k] of [[sa, "a"], [sm, "m"], [r.querySelector('[data-s="x"]'), "x"]]) { if (!a) continue; const n = t.querySelector('[data-s="' + k + '"]').innerHTML; if (a.innerHTML !== n) a.innerHTML = n; } }
       else r.innerHTML = html; r.dataset.h = html; }
   }
   // ❔ First-load walk-through of the phone Deluxe Trainer (Slip, Dec 20: "Yeah give a walk through on first load"): a few
@@ -6937,6 +6948,8 @@
     if (k === "fin") { t.classList.add("sbx-ltb-go"); setTimeout(() => t.classList.remove("sbx-ltb-go"), 600); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {} dtFinish(); return; }   // straight to the wrap-up, not through the hidden bar
     if (k === "more") { LTBS.more = !LTBS.more; labTb(); return; }
     if (k === "walk") { LTBS.more = false; labTb(); dtWalk(true); return; }
+    if (k.slice(0, 2) === "d:") { const o = document.querySelector('#sbx-dtl [data-dtx="' + k.slice(2) + '"]'); if (LTB_GO.includes(k.slice(2))) { LTBS.more = false; labTb(); } if (o) o.click();
+      for (const ms of [60, 300, 900]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms); return; }
     const sel = (k[0] === "m" ? LTB_M : LTB_X)[+k.slice(1)][0];
     const o = sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel); if (o) o.click();
     for (const ms of [150, 500, 1100]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms);
@@ -7070,7 +7083,11 @@ html.sbx-ltb #dt #dt-bigfs{display:none!important}
 #sbx-ltb .sbx-ltb-on{background:#1e3a8a!important;border-color:#3b82f6!important;color:#fff}#sbx-ltb .sbx-ltb-off{opacity:.5}
 #sbx-ltb .sbx-ltb-mo{margin:0 0 8px;padding:10px;border-radius:16px;background:#0f172a;border:1px solid #334155}
 #sbx-ltb .sbx-ltb-mh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px;font-weight:800}#sbx-ltb .sbx-ltb-mh button{width:32px;height:28px;text-align:center;font-size:16px}
-#sbx-ltb .sbx-ltb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sbx-ltb .sbx-ltb-g button{height:58px}
+#sbx-ltb .sbx-ltb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#sbx-ltb .sbx-ltb-xh{margin:10px 2px 6px;font:800 12px system-ui,-apple-system,sans-serif;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
+#sbx-ltb .sbx-ltb-xs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sbx-ltb .sbx-ltb-xs button{display:flex;align-items:center;min-height:40px;padding:6px 9px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font:700 12px/1.25 system-ui,-apple-system,sans-serif;text-align:left}
+html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-ltb .sbx-ltb-g button{height:58px}
 #sbx-ltb .sbx-ltb-fin{flex:2 1 0;min-width:0;height:54px;padding:0 6px;border-radius:14px;background:transparent;color:#4ade80;border:2px solid #22c55e;font:800 15px/1.1 system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}#sbx-ltb .sbx-ltb-fin.sbx-ltb-go,#sbx-ltb .sbx-ltb-fin:active{background:#22c55e33;color:#fff}
 #sbx-ltb button:active{transform:scale(.94);filter:brightness(1.3)}
 #sbx-lp-man #sbx-dtk{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important}`;
