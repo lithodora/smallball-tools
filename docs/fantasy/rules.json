@@ -40,8 +40,65 @@
     "minGames": 5
   },
   "roster": {
-    "hitters": 6,
+    "note": "One man per Pro League level slot plus Flex spots from any level (Slip, Dec 21). Each slot takes a hitter or a pitcher; exactly 'pitchers' of the 9 are pitchers.",
+    "slots": [
+      {
+        "k": "PL1",
+        "lg": [
+          1
+        ]
+      },
+      {
+        "k": "PL2",
+        "lg": [
+          2
+        ]
+      },
+      {
+        "k": "PL3",
+        "lg": [
+          3
+        ]
+      },
+      {
+        "k": "PL4–6",
+        "lg": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "k": "PL7–8",
+        "lg": [
+          7,
+          8
+        ]
+      },
+      {
+        "k": "Junior",
+        "lg": [
+          9
+        ]
+      },
+      {
+        "k": "Flex",
+        "lg": []
+      },
+      {
+        "k": "Flex",
+        "lg": []
+      },
+      {
+        "k": "Flex",
+        "lg": []
+      }
+    ],
     "pitchers": 3,
     "perClub": 2
+  },
+  "test": {
+    "note": "Test teams (scripts/fantasy-test-teams.mjs makes them once) play daily head-to-head matchups from 'start' (Eastern day) so we can watch the game work before Season 487.",
+    "start": "2026-12-22"
   }
 }

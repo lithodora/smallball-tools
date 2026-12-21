@@ -78,9 +78,9 @@ const et = new Date(B.updated).toLocaleString("en-US", { timeZone: "America/New_
 const mine = new Date(B.updated).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 const active = Object.values(B.clubs).filter((c) => c[CI.active]).length;
 $("#sub").textContent = `${B.name} · updated ${et} ET (${mine} your time) · scoring is being tuned`;
-$("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only</span>${R.perDay ? `<span class="pill">🗓 First <b>${R.perDay.games}</b> games a day count</span>` : ""}<span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · ${R.roster.hitters} hitters + ${R.roster.pitchers} pitchers</span>`;
-const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["best", "💰 Best $" + R.price.cap + " roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]];
-let tab = localStorage.getItem("sbc-fan-tab") || "H", sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
+$("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only</span>${R.perDay ? `<span class="pill">🗓 First <b>${R.perDay.games}</b> games a day count</span>` : ""}<span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · 9 slots: one per level + 3 Flex</span>`;
+const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["test", "🧪 Test league"], ["best", "💰 Best roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]];
+let tab = localStorage.getItem("sbc-fan-tab") || "test", sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
 function tabs() { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); }
 $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem("sbc-fan-tab", tab); tabs(); draw(); };
 const manRow = (m, i) => { const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n">${ptsCell(m.day)}</td><td class="n">${fmt(m.hi)}</td><td class="n price">$${m.$}</td></tr>`; };
@@ -93,6 +93,8 @@ function list(role) {
   <div class="card"><table><thead><tr>${H.map(([t, k]) => `<th class="${k ? "n" : ""}" data-k="${k}">${t}${k && k === sort ? " ▼" : ""}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 200).map(manRow).join("") || `<tr><td colspan="9" class="empty">No men match.</td></tr>`}</tbody></table></div>
   <p class="note">Showing ${Math.min(200, rows.length)} of ${rows.length}. "Today" is ${esc(B.today)} (Eastern). Tap a column to sort.</p>`;
 }
+const SLOTS = R.roster.slots || [];
+const slotRows = (list, extra) => list.map(([si, id], i) => { const m = byId[id]; if (!m) return ""; const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td><span class="lg" style="margin:0;font-weight:700">${esc((SLOTS[si] || {}).k || "")}</span></td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td>${extra(m)}</tr>`; }).join("");
 function draw() {
   const v = $("#view");
   if (tab === "H" || tab === "P") {
@@ -104,10 +106,23 @@ function draw() {
   } else if (tab === "best") {
     const b = B.best;
     if (!b) { v.innerHTML = `<div class="card"><div class="empty">Not enough games yet.</div></div>`; return; }
-    const ms = b.men.map((id) => byId[id]).filter(Boolean).sort((a, c) => (a.role > c.role) - (a.role < c.role) || c.pts - a.pts);
-    v.innerHTML = `<div class="card"><table><thead><tr><th>#</th><th>Man</th><th>Club</th><th class="n">G</th><th class="n">Points</th><th class="n">Pts/G</th><th class="n">Today</th><th class="n">Best game</th><th class="n">Test $</th></tr></thead><tbody>${ms.map(manRow).join("")}</tbody></table>
+    v.innerHTML = `<div class="card"><table><thead><tr><th>Slot</th><th>Man</th><th>Club</th><th class="n">G</th><th class="n">Points</th><th class="n">Pts/G</th><th class="n">Test $</th></tr></thead><tbody>${slotRows(b.men, (m) => `<td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n price">$${m.$}</td>`)}</tbody></table>
     <div class="tot"><span>$${b.spent} of $${R.price.cap} spent</span><b>${fmt(b.pts)} points</b></div></div>
-    <p class="note">The best roster anyone could have picked so far, knowing what we know now: ${R.roster.hitters} hitters and ${R.roster.pitchers} pitchers from active clubs, at most ${R.roster.perClub} men from one club, inside the $${R.price.cap} cap. It shows whether the prices and points feel right.</p>`;
+    <p class="note">The best roster anyone could have picked so far, knowing what we know now: one man from each level slot (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex from any level, ${R.roster.pitchers} of them pitchers, from active clubs, at most ${R.roster.perClub} from one club, inside the $${R.price.cap} cap.</p>`;
+  } else if (tab === "test") {
+    const T = B.test;
+    if (!T) { v.innerHTML = `<div class="card"><div class="empty">No test teams yet.</div></div>`; return; }
+    const st = T.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.w - a.w || a.l - b.l || b.total - a.total);
+    const started = B.days.some((d) => d >= T.start);
+    const byDay = {}; for (const g of T.games) (byDay[g.d] = byDay[g.d] || []).push(g);
+    const dayList = Object.keys(byDay).sort().reverse();
+    const sc = (x) => (x == null ? "–" : fmt(x));
+    const nice = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    v.innerHTML = `<p class="note" style="margin-top:0">Eight pretend managers drafted on Dec 21 under the real rules, each with its own style. From ${nice(T.start)} (Eastern days) they play a head-to-head matchup every day: the roster with more points that day wins. ${started ? "" : "<b>First matchups start " + nice(T.start) + ".</b>"} Tap a team to see its roster.</p>
+    <div class="card"><table><thead><tr><th>#</th><th>Team</th><th>Style</th><th class="n">W-L-T</th><th class="n">Points</th><th class="n">Today</th><th class="n">Spent</th></tr></thead><tbody>${st.map((t, r) => `<tr data-tm="${t.i}" style="cursor:pointer"><td class="rk">${r + 1}</td><td class="nm">${esc(t.name)}</td><td class="cl">${esc(t.style)}</td><td class="n">${t.w}-${t.l}-${t.t}</td><td class="n">${ptsCell(t.total)}</td><td class="n">${sc(t.byDay[B.today])}</td><td class="n price">$${t.spent}</td></tr><tr class="tm-r" data-r="${t.i}" hidden><td colspan="7" style="padding:4px 0 12px"><table><tbody>${slotRows(t.men, (m) => `<td class="n price">$${m.$}</td><td class="n">${fmt(m.ppg)}/g</td>`)}</tbody></table></td></tr>`).join("")}</tbody></table></div>
+    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacing:.5px">MATCHUPS</h3>
+    ${dayList.map((d) => `<div style="margin-bottom:12px"><div style="font:700 17px 'Barlow Condensed',sans-serif;color:var(--gold);margin:0 2px 6px">${nice(d)}${byDay[d][0].live ? " · LIVE" : byDay[d][0].done ? " · FINAL" : " · UP NEXT"}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">${byDay[d].map((g) => { const A = T.teams[g.a], Bt = T.teams[g.b], aw = g.done && g.as > g.bs, bw = g.done && g.bs > g.as; return `<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(A.name)}</span><span>${sc(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${esc(Bt.name)}</span><span>${sc(g.bs)}</span></div></div>`; }).join("")}</div></div>`).join("")}`;
+    v.querySelectorAll("tr[data-tm]").forEach((tr) => (tr.onclick = () => { const r = v.querySelector(`tr[data-r="${tr.dataset.tm}"]`); r.hidden = !r.hidden; }));
   } else if (tab === "games") {
     v.innerHTML = `<div class="card"><table><thead><tr><th>#</th><th>Man</th><th>Club</th><th>Against</th><th>Day</th><th class="n">Points</th></tr></thead><tbody>${B.single.map(([id, g, d, o, p], i) => { const m = byId[id] || { n: "?", t: 0, role: "H" }, c = club(m.t); return `<tr><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="cl">${esc((B.clubs[o] || [])[0] || "club " + o)}</td><td class="cl">${esc(d)}</td><td class="n">${ptsCell(p)}</td></tr>`; }).join("")}</tbody></table></div>`;
   } else if (tab === "clubs") {

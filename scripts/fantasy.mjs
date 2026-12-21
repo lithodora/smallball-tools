@@ -65,32 +65,56 @@ function prices(cur, prev) {
   return out;
 }
 
-// Best roster under the cap so far (hindsight, for tuning): pick k men per role by knapsack on price, then cap men per club.
-function bestRoster(pool) {
-  const RO = R.roster, cap = R.price.cap;
-  const best = (cands, k) => {   // dp[j][b] = best points with j men costing exactly b
-    const dp = Array.from({ length: k + 1 }, () => new Array(cap + 1).fill(-Infinity)), pick = Array.from({ length: k + 1 }, () => Array.from({ length: cap + 1 }, () => null));
-    dp[0][0] = 0; pick[0][0] = [];
-    for (const m of cands) for (let j = k; j >= 1; j--) for (let b = cap; b >= m.$; b--) {
-      const v = dp[j - 1][b - m.$] + m.pts; if (v > dp[j][b]) { dp[j][b] = v; pick[j][b] = pick[j - 1][b - m.$].concat([m]); }
+// Which roster slots a man may fill: his club's level slot, plus every Flex slot (rules.roster.slots, lg [] = any level).
+export const slotOK = (slot, lg) => !slot.lg.length || slot.lg.includes(lg);
+
+// Best roster so far (hindsight, for tuning): fill rules.roster.slots in order, exactly roster.pitchers pitchers,
+// inside the cap, at most roster.perClub men per club, nobody twice. DP over (money spent, pitchers so far); club and
+// duplicate limits are fixed by banning the weaker clash and solving again.
+export function bestRoster(pool, lgOf) {
+  const RO = R.roster, cap = R.price.cap || 999, NP = RO.pitchers;
+  const ban = new Set();   // "slotIndex:id"
+  for (let tries = 0; tries < 40; tries++) {
+    const cand = RO.slots.map((sl, si) => {
+      const ok = pool.filter((m) => slotOK(sl, lgOf(m.t)) && !ban.has(si + ":" + m.id));
+      return ok.filter((m) => m.role === "H").sort((a, b) => b.pts - a.pts).slice(0, 40).concat(ok.filter((m) => m.role === "P").sort((a, b) => b.pts - a.pts).slice(0, 15));
+    });
+    let st = new Map([["0|0", { v: 0, men: [] }]]);
+    for (let si = 0; si < cand.length; si++) {
+      const nx = new Map();
+      for (const [key, cur] of st) { const [sp, np] = key.split("|").map(Number);
+        for (const m of cand[si]) { const s2 = sp + m.$, p2 = np + (m.role === "P" ? 1 : 0); if (s2 > cap || p2 > NP) continue;
+          const k2 = s2 + "|" + p2, v = cur.v + m.pts, o = nx.get(k2); if (!o || v > o.v) nx.set(k2, { v, men: cur.men.concat([[si, m]]) }); } }
+      st = nx;
     }
-    return dp[k].map((v, b) => ({ v, b, men: pick[k][b] }));
-  };
-  const ban = new Set();
-  for (let tries = 0; tries < 12; tries++) {
-    const H = pool.filter((m) => m.role === "H" && !ban.has(m.id)).sort((a, b) => b.pts - a.pts).slice(0, 120);
-    const P = pool.filter((m) => m.role === "P" && !ban.has(m.id)).sort((a, b) => b.pts - a.pts).slice(0, 60);
-    const bh = best(H, RO.hitters), bp = best(P, RO.pitchers);
-    const bhUpTo = []; let run = null; for (const x of bh) { if (!run || x.v > run.v) run = x; bhUpTo.push(run); }
-    let top = null;
-    for (const p of bp) if (p.men && p.v > -Infinity) { const h = bhUpTo[cap - p.b]; if (h && h.men && (!top || h.v + p.v > top.v)) top = { v: h.v + p.v, men: h.men.concat(p.men) }; }
+    let top = null; for (const [key, x] of st) if (+key.split("|")[1] === NP && (!top || x.v > top.v)) top = x;
     if (!top) return null;
-    const byClub = {}; top.men.forEach((m) => (byClub[m.t] = byClub[m.t] || []).push(m));
-    const over = Object.values(byClub).find((a) => a.length > RO.perClub);
-    if (!over) return { pts: r2(top.v), spent: top.men.reduce((s, m) => s + m.$, 0), men: top.men.map((m) => m.id) };
-    ban.add(over.sort((a, b) => a.pts - b.pts)[0].id);
+    const seen = {}, club = {}; let clash = null;
+    for (const [si, m] of top.men) { if (seen[m.id] != null) { clash = [si, m]; break; } seen[m.id] = si; (club[m.t] = club[m.t] || []).push([si, m]); }
+    if (!clash) { const over = Object.values(club).find((a) => a.length > RO.perClub); if (over) clash = over.sort((a, b) => a[1].pts - b[1].pts)[0]; }
+    if (!clash) return { pts: r2(top.v), spent: top.men.reduce((s, [, m]) => s + m.$, 0), men: top.men.map(([si, m]) => [si, m.id]) };
+    ban.add(clash[0] + ":" + clash[1].id);
   }
   return null;
+}
+
+// Test teams (docs/fantasy/test-teams.json): daily points from rules.test.start on, round-robin head-to-head each Eastern day.
+function testLeague(T, dayPts, allDays) {
+  if (!T || !T.teams || !T.teams.length) return null;
+  const days = allDays.filter((d) => d >= T.start), n = T.teams.length, teams = T.teams.map((t) => ({ ...t, total: 0, w: 0, l: 0, t: 0, byDay: {} }));
+  for (const tm of teams) for (const d of days) { const v = r2(tm.men.reduce((s, [, id]) => s + ((dayPts[id] || {})[d] || 0), 0)); tm.byDay[d] = v; tm.total = r2(tm.total + v); }
+  // circle method: day i pairs teams so everyone meets everyone once every n-1 days
+  const ids = teams.map((_, i) => i), pairsFor = (r) => { const a = [ids[0]].concat(ids.slice(1).slice(r % (n - 1)).concat(ids.slice(1).slice(0, r % (n - 1)))); const out = []; for (let i = 0; i < n / 2; i++) out.push([a[i], a[n - 1 - i]]); return out; };
+  const start = Date.parse(T.start + "T12:00:00Z"), dayNo = (d) => Math.round((Date.parse(d + "T12:00:00Z") - start) / 864e5);
+  const games = [];
+  const last = days.length ? days[days.length - 1] : T.start, through = new Date(Date.parse(last + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  for (let k = 0; k <= dayNo(through); k++) {
+    const d = new Date(start + k * 864e5).toISOString().slice(0, 10), done = d < last, live = d === last && days.includes(d);
+    for (const [x, y] of pairsFor(k)) { const g = { d, a: x, b: y, as: teams[x].byDay[d] ?? null, bs: teams[y].byDay[d] ?? null, done };
+      if (done) { if (g.as > g.bs) { teams[x].w++; teams[y].l++; } else if (g.bs > g.as) { teams[y].w++; teams[x].l++; } else { teams[x].t++; teams[y].t++; } }
+      g.live = live; games.push(g); }
+  }
+  return { start: T.start, teams: teams.map(({ byDay, ...t }) => ({ ...t, byDay })), games };
 }
 
 const index = readJ(path.join(RS, "index.json"), { seasons: [] });
@@ -122,7 +146,10 @@ const pool = Object.entries(inPool).map(([id, m]) => {
 const singles = [];
 for (const [id, m] of Object.entries(inPool)) for (const g of m.games) singles.push([+id, g.g, g.d, g.o, g.pts]);
 singles.sort((a, b) => b[4] - a[4]);
-const roster = bestRoster(pool.filter((m) => m.G > 0 && clubs[m.t].on));
+const roster = bestRoster(pool.filter((m) => m.G > 0 && clubs[m.t].on), (t) => clubs[t].lg);
+const dayPts = {};
+for (const [id, m] of Object.entries(inPool)) for (const g of m.games) { const x = dayPts[id] = dayPts[id] || {}; x[g.d] = r2((x[g.d] || 0) + g.pts); }
+const test = testLeague(readJ(path.join(OUT, "test-teams.json"), null), dayPts, days);
 const board = {
   v: 1, season, name: sn.season ? sn.season.name : "Season " + season, closes_at: sn.season ? sn.season.closes_at : null, updated: new Date().toISOString(), today, days,
   games: R.games, leagues: LG,
@@ -130,7 +157,7 @@ const board = {
   ccols: ["n", "lg", "s10", "played", "active", "last"], lgMax,
   cols: ["id", "n", "t", "role", "G", "pts", "ppg", "day", "hi", "$"],
   men: pool.sort((a, b) => b.pts - a.pts).map((m) => [m.id, m.n, m.t, m.role, m.G, m.pts, m.ppg, m.day, m.hi, m.$]),
-  single: singles.slice(0, 40), best: roster,
+  single: singles.slice(0, 40), best: roster, test,
 };
 // keep the old "updated" time when nothing else changed, so the robot doesn't commit every half hour for nothing
 const oldB = readJ(path.join(OUT, String(season), "board.json"), null);
