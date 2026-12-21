@@ -192,6 +192,21 @@
       const [h, d] = B[bd].split("|"); if (d && !showAvg) continue; keep[bd] = B[bd]; B[bd] = h + "|avg " + a + u; }
     return keep;
   }
+  // 🎨 Modern field (Slip, Dec 21: "Add modern skin toggle"). Swaps DT's own field picture (t.img.field, the 1024×631 art
+  // drawn under the 137 px header) for Slip's Nano Banana field, hosted on smallball.club (CORS open, so the canvas stays
+  // clean for clips). Cages, machines, boards and men are DT's own sprites on top, so nothing moves. Off puts DT's picture
+  // back. If the picture can't load, DT's own field stays. Switch: sbx-dt-skin ("modern" = on).
+  const DT_SKINS = { modern: "https://smallball.club/club-kit/dt-skins/modern-v1.webp" };
+  const dtSkinKey = () => { try { return localStorage.getItem("sbx-dt-skin") || ""; } catch (_) { return ""; } };
+  function dtSkin(t) {
+    const I = t.img; if (!I) return; const want = DT_SKINS[dtSkinKey()] || ""; if (t.__sbxSkinWant === want) return;
+    if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field;
+    t.__sbxSkinWant = want;
+    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; return; }
+    const im = new Image(); im.crossOrigin = "anonymous"; im.__sbxSkin = true;
+    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; I.field = im; } };
+    im.src = want;
+  }
   // 👋 Welcome in the outfield grass (Slip, Dec 21: "a rotating welcome message when you pull it up … Nothing stays").
   // When DT opens a club: "WELCOME BACK, <first name>" fades into the outfield, then "<CLUB NAME>" with "NOW TRAINING",
   // then the grass is clear again (about 7 s, once per club per page). Burned into the turf like the lane marks
@@ -269,7 +284,7 @@
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { try { dtSkin(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {}
