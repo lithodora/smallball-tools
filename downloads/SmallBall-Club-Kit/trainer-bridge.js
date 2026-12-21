@@ -412,8 +412,81 @@
     // 😴 everyone resting? (the kit's phone Rest all button turns into 🏃 Send all to field)
     const up = (D.field.men || []).filter((m) => !m.gone && m.spot !== "BENCH"), ar = up.length && up.every((m) => m.spot === "REST") ? "1" : "0";
     if (r.dataset.sbxStAllRest !== ar) r.dataset.sbxStAllRest = ar;
+    // 🎯 ST++ full screen: where each man is right now (P, C, 1B…, BOX, DECK, REST, BENCH) for the kit's lineup column
+    const sp = {}; for (const m of D.field.men || []) if (m.pid != null && !m.gone) sp[m.pid] = m.spot; const sv = JSON.stringify(sp); if (r.dataset.sbxStSpots !== sv) r.dataset.sbxStSpots = sv;
   } catch (_) {} }
   setInterval(stFocusPub, 250); setInterval(stTpPub, 500);
+  // 🏏 Chalk trails (ST++; Slip, Dec 21: "Add chalk trails for hits on ST+++"): every batted ball leaves a chalk line on the grass
+  // from home plate to where it came down, drawn as the ball flies, with a small ✕ and the distance at the end. The last one is
+  // bright, older ones fade out over a minute (8 at most); home runs in gold, fouls faint. Drawn on SmallBall's own ground-marks
+  // layer (drawPlaces0, under the men), so a trail never covers a player. On while the kit sets <html data-sbx-chalk="1">.
+  // 1.69.5.866 (Slip: "Give me better chalk lines for hitting"): real chalk look. A rough hand-drawn line (soft wide stroke +
+  // two thin wobbly ones), the ball's flight arc drawn faintly in the air while it flies, a chalk ring + dust where it landed and
+  // a small dark distance tag ("292 ft"). Homers land at the wall spot SmallBall picks (gold, ★ HR tag). Older hits thin out
+  // to a line and a dot, then fade.
+  const CHK = { list: [], n: 0 };
+  const chalkOn = () => document.documentElement.dataset.sbxChalk === "1";
+  function chalkHit(b, hard, hr) {
+    if (!chalkOn()) return;
+    const f = b && b.flight, to = (hr && b.overFence) || (f && f.to); if (!to || !isFinite(to.x) || !isFinite(to.y)) return;
+    const foul = !hr && to.y < Math.abs(to.x) - 2, ft = Math.round(Math.hypot(to.x, to.y));
+    const peak = Math.max(4, Math.min(140, +(f && f.peak) || 20)), dur = Math.max(500, Math.min(4000, +(f && f.dur) || 1500));
+    CHK.list.push({ x: to.x, y: to.y, ft, hr: !!hr, hard: !!hard, foul, peak, dur, seed: ++CHK.n * 9301 % 233280, at: Date.now() }); if (CHK.list.length > 10) CHK.list.shift();
+  }
+  function chalkRng(seed) { let t = seed || 1; return () => (t = (t * 9301 + 49297) % 233280) / 233280; }
+  function chalkLine(g, a0, a1, w, rgb, al, seed, k) {
+    const L = Math.hypot(a1.x - a0.x, a1.y - a0.y); if (L < 2) return;
+    const nx = -(a1.y - a0.y) / L, ny = (a1.x - a0.x) / L, n = Math.max(2, Math.round(L / (7 * k)));
+    g.strokeStyle = "rgba(" + rgb + "," + (al * 0.28).toFixed(3) + ")"; g.lineWidth = w * 2.6; g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.stroke();
+    for (let pass = 0; pass < 2; pass++) {
+      const r = chalkRng(seed + pass * 77); g.strokeStyle = "rgba(" + rgb + "," + (al * (pass ? 0.55 : 0.9)).toFixed(3) + ")"; g.lineWidth = w * (pass ? 0.6 : 1);
+      g.beginPath();
+      for (let i = 0; i <= n; i++) { const t = i / n, j = (r() - 0.5) * w * 0.9 + (pass ? w * 0.45 : 0); const x = a0.x + (a1.x - a0.x) * t + nx * j, y = a0.y + (a1.y - a0.y) * t + ny * j; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+  }
+  function chalkTag(g, x, y, right, txt, rgb, al, k) {
+    g.font = "800 " + Math.round(11 * k) + "px system-ui, sans-serif"; const w = g.measureText(txt).width + 10 * k, h = 15 * k, bx = right ? x - w : x, by = y - h / 2, r = 4 * k;
+    g.fillStyle = "rgba(10,18,12," + (al * 0.72).toFixed(3) + ")"; g.beginPath(); g.moveTo(bx + r, by); g.arcTo(bx + w, by, bx + w, by + h, r); g.arcTo(bx + w, by + h, bx, by + h, r); g.arcTo(bx, by + h, bx, by, r); g.arcTo(bx, by, bx + w, by, r); g.fill();
+    g.strokeStyle = "rgba(" + rgb + "," + (al * 0.8).toFixed(3) + ")"; g.lineWidth = 1 * k; g.stroke();
+    g.fillStyle = "rgba(" + rgb + "," + al.toFixed(3) + ")"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, bx + w / 2, by + h / 2 + 0.5 * k);
+  }
+  function chalkHook(P) {
+    if (!P || P.__sbxChalk || typeof P.drawPlaces0 !== "function") return; P.__sbxChalk = true;
+    const dp = P.drawPlaces0;
+    P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
+      if (!chalkOn() || !CHK.list.length || !this.active || !this.host || !this.host.view || (this.field && this.field.abat)) return out;
+      const v = this.host.view, k = +(this.host.spriteScale && this.host.spriteScale()) || 1, now = Date.now();
+      CHK.list = CHK.list.filter((h) => now - h.at < 90000);
+      g.save(); g.lineCap = "round"; g.lineJoin = "round";
+      CHK.list.forEach((h, i) => {
+        const last = i === CHK.list.length - 1, age = (now - h.at) / 90000, grow = Math.min(1, (now - h.at) / h.dur);
+        const rgb = h.hr ? "255,206,64" : "246,244,232", al = (h.foul ? 0.35 : last ? 0.95 : 0.55) * (1 - age * 0.9);
+        const ex = h.x * grow, ey = h.y * grow, s0 = Math.min(0.5, 22 / Math.max(1, h.ft)), a0 = v.ground(h.x * s0, h.y * s0), a1 = v.ground(ex, ey);
+        if (grow <= s0) return;
+        chalkLine(g, a0, a1, (last ? 2 : h.hard ? 1.5 : 1.2) * k, rgb, al, h.seed, k);
+        // the ball's path in the air, faint, only while it flies and just after
+        if (last && v.project && now - h.at < h.dur + 1800) {
+          const fa = al * 0.5 * Math.max(0, Math.min(1, 1 - (now - h.at - h.dur) / 1800)); g.setLineDash([2 * k, 5 * k]); g.lineWidth = 1.6 * k;
+          g.strokeStyle = "rgba(" + rgb + "," + fa.toFixed(3) + ")"; g.beginPath();
+          for (let s = 0; s <= 24; s++) { const t = (s / 24) * grow, z = 3 + 4 * h.peak * t * (1 - t); const q = v.project(h.x * t, h.y * t, z); s ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }
+          g.stroke(); g.setLineDash([]);
+        }
+        if (grow < 1) return;
+        if (last || h.hr) {
+          const r = chalkRng(h.seed + 5), rx = 7 * k, ry = rx * 0.45; g.strokeStyle = "rgba(" + rgb + "," + (al * 0.9).toFixed(3) + ")"; g.lineWidth = 1.6 * k;
+          g.beginPath(); g.ellipse(a1.x, a1.y, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = "rgba(" + rgb + "," + (al * 0.6).toFixed(3) + ")";
+          for (let d = 0; d < 9; d++) { const an = r() * Math.PI * 2, rr = (0.6 + r() * 0.9) * rx; g.beginPath(); g.arc(a1.x + Math.cos(an) * rr, a1.y + Math.sin(an) * rr * 0.45, (0.6 + r() * 0.8) * k, 0, Math.PI * 2); g.fill(); }
+          const dl = Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1, ux = (a1.x - a0.x) / dl, uy = (a1.y - a0.y) / dl;
+          chalkTag(g, a1.x + ux * 26 * k + (h.x < 0 ? 8 : -8) * k, a1.y + uy * 14 * k, h.x < 0 ? 1 : 0, (h.hr ? "★ HR " : h.foul ? "foul " : "") + h.ft + " ft", rgb, al, k);
+        } else { g.fillStyle = "rgba(" + rgb + "," + (al * 0.85).toFixed(3) + ")"; g.beginPath(); g.ellipse(a1.x, a1.y, 2.6 * k, 1.4 * k, 0, 0, Math.PI * 2); g.fill(); }
+      });
+      g.restore();
+    } catch (_) {} return out; };
+  }
+  setInterval(() => { try { chalkHook(window.smallballPractice); } catch (_) {} }, 1000);
+
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
@@ -1807,7 +1880,7 @@
     P.hitBall = function (b, hard, man, ...more) {
       const of = b && b.overFence;   // balls are reused, so a home run is a NEW overFence set by this hit
       const r = hit.call(this, b, hard, man, ...more);
-      try { const D = trainer(); if (D && D.field === this && !this.abat && b && b.kind === "bp" && man && man.pid != null) { const hr = !!(b.overFence && b.overFence !== of); batHit(D, b, hard, man, hr); if (funOn()) cageHit(D, this, b, hard, man, hr); } } catch (_) {}
+      try { const D = trainer(); if (D && D.field === this && !this.abat && b && b.kind === "bp" && man && man.pid != null) { const hr = !!(b.overFence && b.overFence !== of); batHit(D, b, hard, man, hr); try { chalkHit(b, hard, hr); } catch (_) {} if (funOn()) cageHit(D, this, b, hard, man, hr); } } catch (_) {}
       return r;
     };
     if (typeof P.batRep === "function") {
