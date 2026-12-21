@@ -2,7 +2,7 @@
    The same switch the Club Kit reads: the bot's /live (switched by On Air / the Producer Desk) plus live/live.json (a scheduled show).
    Slip, Dec 13: "might be a little much. Make it a slide out reminder every 6 hours or so": a small card slides out of the
    bottom-left corner with ▶ Watch, chat and bet (the SBSN Companion), 📺 Mini and ✕, at most once every 6 hours in this browser
-   (localStorage "sbc-sbsn-nudge-at", counted from when it showed), and slides back in by itself after 15 seconds.
+   (Dec 21: now at most once each morning, afternoon and night; localStorage "sbc-sbsn-nudge-at", counted from when it showed), and slides back in by itself after 15 seconds.
    Drawn in its own shadow box so a page's styles can't change it. Never on the companion, SBSN or remote pages themselves. */
 (function () {
   if (window.__sbcLive) return; window.__sbcLive = 1;
@@ -21,6 +21,10 @@
     if (d.live === true || (d.live !== false && isFinite(s) && now >= s && now < e)) return { key: String(d.start || 'live'), title: d.title || '' };
     return null;
   }
+  // 🌅 Slip, Dec 21: "at most 3 times a day. Morning afternoon night": once in each part of the day on this computer's clock
+  // (morning 4 AM–noon, afternoon noon–5 PM, night 5 PM–4 AM), and never within 2 hours of the last one. Same rule as the Club Kit.
+  function part(t) { var d = new Date(t - 4 * 3600e3), h = d.getHours(); return d.toDateString() + (h < 8 ? 'm' : h < 13 ? 'a' : 'n'); }
+  function due(at) { return !at || (Date.now() - at >= 2 * 3600e3 && part(at) !== part(Date.now())); }
   function close() { if (host) { host.remove(); host = null; } }
   function pop(st) {
     if (host || !document.body) return;
@@ -97,7 +101,7 @@
     var st = state();
     if (!st) { close(); miniOff(); return; }
     if (miniGet().k === st.key) mini(st.key); else miniOff();
-    if (Date.now() - (+get(NUDGE) || 0) < 6 * 3600e3) return;
+    if (!due(+get(NUDGE) || 0)) return;
     pop(st);
   }
   function check() {

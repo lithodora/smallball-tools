@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.307.0";   // filled in by the build
+  const KIT_VERSION = "1.307.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.307.1", d: "Dec 21", k: "fix", items: ["📺 <b>Fewer SBSN live reminders:</b> the little slide-out that says SBSN is live on Twitch now comes at most 3 times a day, once in the morning, once in the afternoon and once at night (your computer’s clock). The red LIVE chip still shows the whole show."] },
     { v: "1.307.0", d: "Dec 21", k: "big", items: ["₵ <b>Brawl Bucks are now Club Bucks, ×10.</b> Same money, new name, shown as ₵2,500. Every amount went up ten times together (wallets, the Hill Shop, game pay, streaks, bets and tournament payouts), so nothing you had is worth less. Season 1 wallets also came back for the 🎄 Holiday Ladder. SBSN Dingers keep their name and bank at ₵10 each."] },
     { v: "1.306.0", d: "Dec 21", items: ["🎨 <b>Modern field for the Deluxe Trainer:</b> a new look for the trainer field, with striped grass, a running track and a dark outfield wall. Cages, boards and men stay right where they are. Turn it on with 🎨 Modern field in the DT switches (⚙️ More on phones)."] },
     { v: "1.305.0", d: "Dec 21", items: ["🔢 <b>New Deluxe Trainer rest spots:</b> men #1–4 rest in the top-left corner outside the running track, and #5–12 rest inside the track by the THROW board in rows of 3, 3 and 2. Nobody stands on the track any more. Same man, same spot, every time."] },
@@ -14959,10 +14960,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const key = st.key || String(st.d.start || "live");
       if (sbsnMiniGet().k === key) sbsnMini(key); else sbsnMiniOff();
       // Slip, Dec 13: "might be a little much. Make it a slide out reminder every 6 hours or so". A small card slides out
-      // of the bottom-left corner at most once every 6 hours in this browser (counted from when it showed, whatever you
+      // of the bottom-left corner at most once each morning, afternoon and night in this browser (Dec 21, sbsnNudgeDue) (counted from when it showed, whatever you
       // press), tucks itself away after a few seconds, and the red LIVE chip stays for the rest of the show.
       let nAt = 0; try { nAt = +localStorage.getItem(SBSN_NUDGE) || 0; } catch (_) {}
-      if (Date.now() - nAt >= 6 * 3600e3 && !document.getElementById("sbx-sbsn-pop")) sbsnPop(tw, name, key);
+      if (sbsnNudgeDue(nAt) && !document.getElementById("sbx-sbsn-pop")) sbsnPop(tw, name, key);
     } else { const pop = document.getElementById("sbx-sbsn-pop"); if (pop) pop.remove(); sbsnMiniOff(); }
   }
   // 📺 Mini player (Slip, Dec 8: "a floating frame with the stream when it's live"): a small Twitch player you drag anywhere,
@@ -15027,8 +15028,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     (document.head || document.documentElement).appendChild(st);
   }
   const sbsnKey = (st) => (st && st.live ? st.key || String(st.d.start || "live") : "");
-  // 📺 The live reminder (Slip, Dec 13): a small card that slides out of the bottom-left corner, at most once every 6 hours
-  // per browser (localStorage "sbx-sbsn-nudge-at"), and slides back in by itself after 15 seconds (it waits while the mouse
+  // 🌅 Slip, Dec 21: "Twitch LIVE nudge popup should only happen at most 3 times a day. Morning afternoon night". The day is cut
+  // into three parts on this computer's clock (morning 4 AM–noon, afternoon noon–5 PM, night 5 PM–4 AM) and the slide-out
+  // shows at most once in each part, so 3 a day at most. It also waits 2 hours after the last one, so 11:59 then 12:01 can't happen.
+  const sbsnPart = (t) => { const d = new Date(t - 4 * 3600e3), h = d.getHours(); return d.toDateString() + (h < 8 ? "m" : h < 13 ? "a" : "n"); };
+  const sbsnNudgeDue = (at) => !at || (Date.now() - at >= 2 * 3600e3 && sbsnPart(at) !== sbsnPart(Date.now()));
+  // 📺 The live reminder (Slip, Dec 13): a small card that slides out of the bottom-left corner, at most once each morning,
+  // afternoon and night per browser (Dec 21) (localStorage "sbx-sbsn-nudge-at"), and slides back in by itself after 15 seconds (it waits while the mouse
   // is on it). ▶ Watch, 📺 Mini player and ✕. Only a link; nothing plays here unless you open the mini player.
   function sbsnPop(tw, name, key) {
     if (!popTurn("sbsn", true)) return;   // 📣 not over another pop-up; it tries again on the next check
