@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.32 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.33 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔁 **Swap your Hill club** (HoldTheHill.gs 4.33, Slip's rule): register or `/join` with a different club and it takes your club's place on Hold the Hill. Free on the Holiday Ladder (you keep your spot); from Season 2 on it costs ₵10,000, starts at the bottom and is heavy for the rest of the season.
 - 🔭 **SmallBall Phenomena on the Watch** (Slip, Dec 21: "Upset HTML page with hover able info" … "includes the walks at centennial"; website): smallball.club/realstats/watch/ tracks odd patterns day by day, facts only. 😱 Big upsets (every time period, by star gap, giant killers, most-upset favorites, day by day, every upset) and 🚶 Walks at Centennial Field (walks a game there vs every other park, every park, most walks in a game, day by day). Hover or tap anything for details. Pictures to share live at smallball.club/realstats/share/.
 - 😱 **Upsets of the day in the Morning Round-Up** (Slip, Dec 21; Tournament Central 4.37): yesterday's big upsets (lower-star club beat a club more than 1.5★ above it), biggest gap first, with ▶ Rewatch and 📊 Box score, plus 📈 Upset trends: last 3, 7 and 14 days vs since the comeback, how often it happens by star gap, Pro League vs other games, the season's biggest upset and the clubs with the most upset wins. Comes with the 📊 leaders pick.
 - 😱 **Big upsets on Real Stats** (Slip, Dec 21: "start tracking games with over 1.5* difference where underdog wins"; website): smallball.club/realstats/#/upsets lists every game where the lower-star club beat a club more than 1.5★ above it (star ratings in tenths, exhibitions left out), with totals since the comeback, season by season and for the last 3, 7 and 14 days, how often it happens by star gap, Pro League vs other games, and newest or biggest-gap first. Box scores of an upset show a 😱 Big upset line. Updated every half hour by the Player leaders robot.
