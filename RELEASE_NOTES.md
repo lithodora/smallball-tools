@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.310.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.310.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.310.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.310.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.311.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.311.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.311.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.311.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🧹 **Tidier game lists + quieter box score pop-ups** (Club Kit 1.311.0, Slip, Dec 21): click a score in any game list for its box score, click the game (or ⋯) for a game card with 📺 Watch, 📰 Box score, 📄 SmallBall's report and 🆔 Copy game ID. The 🆔 number and Report move into the card; Watch and Box score become small icons (⚙ → 📰 Box scores & spoilers → 🧹 Tidy game lists to switch back). The **Box score ready** corner pop-up has its own switch, and 😤 Grumpy Mode and 🔕 turn it off too.
 - 😱 **Upsets of the day in the Morning Round-Up** (Slip, Dec 21; Tournament Central 4.37): yesterday's big upsets (lower-star club beat a club more than 1.5★ above it), biggest gap first, with ▶ Rewatch and 📊 Box score, plus 📈 Upset trends: last 3, 7 and 14 days vs since the comeback, how often it happens by star gap, Pro League vs other games, the season's biggest upset and the clubs with the most upset wins. Comes with the 📊 leaders pick.
 - 😱 **Big upsets on Real Stats** (Slip, Dec 21: "start tracking games with over 1.5* difference where underdog wins"; website): smallball.club/realstats/#/upsets lists every game where the lower-star club beat a club more than 1.5★ above it (star ratings in tenths, exhibitions left out), with totals since the comeback, season by season and for the last 3, 7 and 14 days, how often it happens by star gap, Pro League vs other games, and newest or biggest-gap first. Box scores of an upset show a 😱 Big upset line. Updated every half hour by the Player leaders robot.
 - ⭐ **One star number** (Club Kit 1.310.1, Slip, Dec 21: “Is the second number hidden everywhere?”): the club cards and the Hill & tournaments page drop the second star number too, so only the star badge shows. Hover, click or tap it for how it’s made.
@@ -37,6 +36,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.311.0: 🧹 tidier game lists, 🤫 box score pop-up switch)
+- 🧹 **Tidier game lists + quieter box score pop-ups** (Club Kit 1.311.0, Slip, Dec 21): click a score in any game list for its box score, click the game (or ⋯) for a game card with 📺 Watch, 📰 Box score, 📄 SmallBall's report and 🆔 Copy game ID. The 🆔 number and Report move into the card; Watch and Box score become small icons (⚙ → 📰 Box scores & spoilers → 🧹 Tidy game lists to switch back). The **Box score ready** corner pop-up has its own switch, and 😤 Grumpy Mode and 🔕 turn it off too.
 
 ## December 21, 2026 (Club Kit 1.309.2: 🪜 SBSN viewer levels)
 - 🪜 **SBSN viewer levels** (Slip, Dec 21: "bursting at seams as we get close to levels/ 3 viewers, 5 viewers, 10 viewers, 20, etc."; Club Kit 1.309.2): the SBSN panel on twitch.tv shows the next viewer level (3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100…) with 🔥 1 more! at one away. On Air's top bar does the same and bursts (flashing, shaking) at 1 to go, with a LEVEL UP when we cross one.
