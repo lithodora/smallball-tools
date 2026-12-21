@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.30 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.31 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 **Holiday items say what they are** (HoldTheHill.gs 4.31, Slip's ask): each holiday item now shows its regular name too, like ❄️ Snow Plow (Margin Eraser), in the Discord bot, the Master Form, the shop and the leaderboard.
 - 🗞 **Best of the SBMLB looks like a sports page** (Slip, Dec 21; Tournament Central 4.34): each game is a headline ("Anaheim walks off on Sacramento, 14–13") and a line score with each side's MLB team badge and colour, winner in bold; close game days get a Wins/Runs box and series a W/L strip. On League Central, the Morning Round-Up and the Lockout League Round-Up.
 - 📣 **Hill news in #trash-talk** (HoldTheHill.gs 4.30, Slip's picks): short posts for High Drama and Classic games, a quick recap of every title shot, a 👑 new-Ace post and a 🌙 Heckler's wrap of the day after midnight Mountain. Each leads with the Drama scale (😴 Snoozer, ⚾ Ballgame, 🔥 High Drama, 🎞 Classic, 💀 Instant Legend) and red boxes.
 - 📈 **Season Futures** (Slip, Dec 21; Hold the Hill 4.29): Brawl Bucks bets on SmallBall's own Pro League season, at smallball.club/fantasy/futures/ and on the Bet Board: who wins the First, Second, Third, Fourth and Junior Leagues, who moves up or drops out, and First/Second League club win totals. Odds come from playing out the rest of the season thousands of times and move as the table moves; lines close 24 hours before the season ends and pay from the final table. Season 486's lines are a first look; betting opens with Season 487. Linked from both fantasy pages and the SB Alerts Daily Dugout card.
