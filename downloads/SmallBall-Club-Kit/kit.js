@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.312.0";   // filled in by the build
+  const KIT_VERSION = "1.312.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.312.1", d: "Dec 21", k: "fix", items: ["🪜 <b>Ladder Jump is easy to read:</b> on the Hill page’s Who you can charge list, the “with a Ladder Jump” option was pale yellow on white. It’s now a light yellow chip with dark text, so it reads on light and dark looks."] },
     { v: "1.312.0", d: "Dec 21", k: "small", items: ["⚾ <b>SBMLB chip:</b> if a club of yours is signed up for the MLB Lockout League, a red-and-blue <b>SBMLB</b> chip sits with Chat · Hill · Tournaments at the bottom right, with a count of the league games you can still start today. Tap it for a card with each of your teams: today's game, starts left, who's next and ▶ Play as that club, plus 🗂️ League Central. Hide it in ⚙ → 🔘 Chips."] },
     { v: "1.311.0", d: "Dec 21", k: "big", t: "🧹 TIDIER GAME LISTS", mob: ["📰 The <b>Box score ready</b> pop-up has its own switch now (⚙ → 📰 Box scores &amp; spoilers), and 😤 Grumpy Mode turns it off too."], items: ["📰 <b>Click a score, get the box score:</b> in every game list (club pages, the Games page's Your games) the score is now the box score link. Look for the little 📰 beside it.", "🎟 <b>Click a game for its game card:</b> the matchup, the final, the player of the game and four big buttons: 📺 Watch, 📰 Box score, 📄 SmallBall's report and 🆔 Copy game ID. The ⋯ button at the end of each row opens it too.", "🧹 <b>Cleaner rows:</b> the 🆔 game number and Report moved into the game card, and Watch and Box score are small 📺 📰 icons. Rather have the old row? ⚙ → 📰 Box scores &amp; spoilers → 🧹 Tidy game lists.", "🤫 <b>Box score ready pop-ups:</b> the corner pop-up after your games has its own switch now (the Box score buttons stay), and 😤 Grumpy Mode and its 🔕 link turn it off too."] },
     { v: "1.310.1", d: "Dec 21", k: "small", items: ["⭐ <b>One star number:</b> the club card, the Hill &amp; tournaments page and the Master Team List show only the star badge now (no second 8.6 number). Hover, click or tap it to see how it’s made."] },
@@ -20406,7 +20407,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
 #sbx-hpage .hh-t small{font:700 11px system-ui;opacity:.8}
 #sbx-hpage .hh-t.ace{background:linear-gradient(135deg,#facc15,#f59e0b)}
 #sbx-hpage .hh-t.bell{background:linear-gradient(135deg,#fde047,#f97316)}
-#sbx-hpage .hh-t.jump{background:transparent;color:#fde68a !important;border:1px dashed #facc15;box-shadow:none}
+#sbx-hpage .hh-t.jump{background:#fef3c7;color:#78350f !important;border:1px dashed #d97706;box-shadow:none}
 #sbx-hpage .hh-t.busy{background:#3f3f46;color:#e5e7eb !important;border:1px dashed #a1a1aa;box-shadow:none;cursor:not-allowed}
 #sbx-hpage .hh-msg{font-size:13px;padding:4px 0}
 #sbx-hpage .hh-msg .hp-btn{margin-left:6px;padding:5px 11px;font-size:12.5px}
