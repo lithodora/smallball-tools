@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.294.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.294.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.294.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.294.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.294.2: 🧪 Lab: thumb swipes between DT zones)
+- 🧪 **Lab test mode only** (Club Kit 1.294.2, Slip's ask): in the phone Deluxe Trainer's tap zones, a thumb swipe on the grass slides to the next zone (zones sit like the field: Rest, Lane, Skill on top; Pen, Diamond, Cages below). Dragging a man still moves him. Nothing changes for players outside Lab.
 
 ## December 20, 2026 (Club Kit 1.294.1: 🔭 DT zoom bar retired on phones)
 - 🔭 **Deluxe Trainer zoom bar retired on phones** (Club Kit 1.294.1, Slip's call): the zone bar over the field is gone. Tap zones (tap a station to zoom in, tap the grass to zoom out, men still grab as before) are in 🧪 Lab test mode only for now.
