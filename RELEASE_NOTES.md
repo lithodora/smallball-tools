@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎯 **ST++ Full width: board spans the field, batting card always in view** (Club Kit 1.320.1, Slip, Dec 21: "Upper scoreboard should span width of field in full width mode" + "make sure [the batting stats window] fits without scrolling").
 - 🗑 **Farm trash talk** (HoldTheHill.gs 4.40, Slip, Dec 21: "farm trash"): the Farm Hill gets its own trash-talk channel. Big-drama Farm games, Farm title fights, 🐕 new Farm Dogs and a nightly 🌱 Farm wrap post there once the Config cell FARM_TALK_WEBHOOK_URL has the channel's webhook.
 - 🔁 **Club swaps stay on the Hill** (HoldTheHill.gs 4.39): when an owner already on Hold the Hill signs up another club, it's a swap on the Hill now, even if that club is under the Farm line (it used to land on the Farm). A club that stepped off can be swapped back in.
 - 👆 **Picked man stands out in the Deluxe Trainer** (Club Kit 1.316.1, Slip, Dec 21: "More obvious selector (make that in mobile if we haven't)"): pulsing gold ring round his TP pie + bobbing gold arrow over his head, on computer, iPad and phone (from the private kit).

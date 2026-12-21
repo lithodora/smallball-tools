@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.320.0";   // filled in by the build
+  const KIT_VERSION = "1.320.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.320.1", d: "Dec 21", k: "fix", items: ["🎯 <b>ST++ Full width:</b> the top board now spans the whole width of the field, and the batting stats card always shows at the bottom of the left wing, even on short screens (the club list above it scrolls instead)."] },
     { v: "1.320.0", d: "Dec 21", k: "small", mob: ["💬 <b>The Chat chip is on every page now:</b> games, the trainers and the Community page too, with its unread count. It keeps off the field, and on a game held upright the chat opens under the field so you can watch and chat."], items: ["💬 <b>The Chat chip is on every page now:</b> games, the Community page and the trainers\u2019 full-screen layouts too, with its unread count. On a game it keeps off the field, and the chat window opens beside the field when there\u2019s room."] },
     { v: "1.319.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Deluxe Trainer\u2019s men list shows TP left as a bar (pies stay on the field)."], items: ["🎯 <b>ST++ normal view like the DT:</b> the Standard Trainer\u2019s side columns now sit beside the field as wings at a readable size (🧢 Your club on the left with a gold ⚙️ Trainer settings button on top, the Trainer\u2019s Assistant on the right), and the field gets the middle.", "📊 <b>DT men list bars:</b> on the computer the Deluxe Trainer\u2019s men list shows TP left as a bar instead of a pie. Pies stay on phones and on the field."] },
     { v: "1.318.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Standard Trainer\u2019s top board has the Deluxe Trainer\u2019s tabs: 📊 Skill board · 📈 Gains · 📉 Losses · 👤 Man card."], items: ["📊 <b>ST++ top board like the DT\u2019s:</b> the board above the Standard Trainer field has the same tabs as the Deluxe Trainer: 📊 Skill board (every man\u2019s seven skills and TP), 📈 Gains and 📉 Losses since the trainer opened, and 👤 Man card. Pick a man and his card opens; with nobody picked it shows the Skill board. Click a heading to sort, click a man to pick him."] },
@@ -11839,12 +11840,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const H0 = document.documentElement, wide = H0.classList.contains("sbx-stpp") && !H0.classList.contains("sbx-stpp-fs");
     const WW = Math.max(200, Math.min(300, Math.round(innerWidth * 0.15))), wv = wide ? WW + 12 + "px" : "";
     if (H0.style.getPropertyValue("--sbx-stw") !== wv) { if (wv) H0.style.setProperty("--sbx-stw", wv); else H0.style.removeProperty("--sbx-stw"); }
-    const fs = Math.max(8, Math.min(14, 11 * (b.w / 1330))), bar = wide ? 0 : Math.round(b.w * RAIL_BAR), inner = b.w - bar * 2;
+    const fs = Math.max(8, Math.min(14, 11 * (b.w / 1330))), fsw = H0.classList.contains("sbx-stpp") && H0.classList.contains("sbx-stpp-fs"), bar = wide || fsw ? 0 : Math.round(b.w * RAIL_BAR), inner = b.w - bar * 2;
     const set = (e, x, y, w, h, extra) => { if (!e) return; const st = "display:;left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;font-size:" + fs.toFixed(1) + "px"; if (e.dataset.pos !== st) { e.dataset.pos = st; e.style.cssText = st; if (extra) extra(e); } };
     set(el, b.x + bar, b.y, inner, b.h, (e) => e.classList.toggle("thin", inner < 800));
     const big = (e) => e && (e.style.fontSize = Math.max(10, Math.min(18, fs * 1.4)).toFixed(1) + "px");
     if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
-    else { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }
+    else if (!fsw) { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }   // Full width: the wings hold them, the board spans the field (Slip, Dec 21)
     tbMarquee();
     if (tab) tab.style.cssText = "display:;left:" + Math.round(b.x + 12) + "px;top:" + Math.round(b.y) + "px";
     if (dk && dk.classList.contains("tbdrop")) { dk.style.left = Math.round(b.x + bar) + "px"; dk.style.top = Math.round(b.y + b.h + 4) + "px"; dk.style.width = Math.round(inner) + "px"; dk.style.maxHeight = Math.round(b.H - b.h - 8) + "px"; }
@@ -24720,6 +24721,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stpplu .sbx-lu-c span { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
       #sbx-stpplu { left: 6px; width: calc(var(--sbx-fsl, 260px) / var(--sbx-fsz, 1)); zoom: var(--sbx-fsz, 1); top: calc(6px / var(--sbx-fsz, 1)); bottom: calc(6px / var(--sbx-fsz, 1)); }
       /* the batting card lives in the left wing in full screen, so it never sits on the field */
+      /* Full width: the batting card always shows (Slip, Dec 21: "make sure it fits without scrolling"); the club list scrolls instead */
+      html.sbx-stpp-fs #sbx-stpplu { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
+      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-rail { flex: 1 1 auto !important; min-height: 60px !important; overflow-y: auto !important; scrollbar-width: thin; }
+      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-in, html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-bb { flex: none !important; }
       html.sbx-stpp-fs #sbx-stpplu .sbx-stpp-bb > #sbx-batboard { position: static !important; width: 100% !important; transform: none !important; margin: 8px 0 0 !important; }
       #sbx-stppctl h4, #sbx-stpplu h4, #sbx-stppctl .sbx-stpp-in h4, #sbx-stpplu .sbx-stpp-in h4 { display: block; font: 900 11px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fde68a; padding: 10px 4px 6px; }
       #sbx-stppctl h3, #sbx-stpplu h3 { display: block; font: 900 16px/1.1 system-ui, sans-serif; padding: 2px 4px 4px; }
