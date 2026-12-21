@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name=viewport]'))</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
+<title>Season Futures · SmallBall Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* 📈 Season Futures (Slip, Dec 21 2026: "fantasy section should have the betting too"). Reads ../futures.json
+   (scripts/season-futures.mjs). Bets go to the Hill like the Bet Board: bot /league/web do:'hbet' with the exact line
+   the Hill offers (board.json betOpts), after the SmallBall alerts sign-in (localStorage sbx-alerts-me). */
+:root{--navy:#13203f;--navy2:#0a1330;--chalk:#f4ecd8;--red:#c8102e;--gold:#f2b807;--green:#1c5a34;--line:#2a3c6b;--mute:#9fb0d6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Inter,system-ui,sans-serif}
+.stitch{height:14px;background:var(--chalk) repeating-linear-gradient(135deg,transparent 0 10px,var(--red) 10px 16px,transparent 16px 26px)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 18px 90px}
+a{color:var(--gold)}
+h1{font-family:'Alfa Slab One',serif;font-weight:400;font-size:clamp(28px,5vw,44px);margin:6px 0 0;line-height:1}
+h1 span{color:var(--gold)}
+.sub{color:var(--mute);margin:8px 0 12px}
+.fu-nav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.fu-nav a{background:var(--navy2);border:1px solid var(--line);border-radius:9px;padding:5px 12px;font:700 16px 'Barlow Condensed',sans-serif;color:var(--chalk);text-decoration:none}
+.fu-nav a.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.fu-state{background:var(--navy2);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.fu-state b{color:var(--gold)}
+.fu-wallet{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--green);border:1px solid #2f8a53;border-radius:10px;padding:8px 14px;margin-bottom:12px}
+.fu-wallet .big{font:700 22px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.fu-stakes{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.fu-stakes button{background:var(--navy2);color:var(--chalk);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:700 15px 'Barlow Condensed',sans-serif;cursor:pointer}
+.fu-stakes button.on{background:var(--gold);color:var(--navy)}
+.fu-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--gold);margin-bottom:12px}
+.fu-tabs button{background:var(--navy2);color:var(--chalk);border:0;border-radius:10px 10px 0 0;padding:8px 13px;font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer}
+.fu-tabs button[aria-selected=true]{background:var(--gold);color:var(--navy)}
+.fu-mk{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.fu-mk h2{font:700 21px 'Barlow Condensed',sans-serif;margin:0 0 8px;letter-spacing:.3px}
+.fu-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.fu-row:first-of-type{border-top:0}
+.fu-club b{font-weight:700}
+.fu-club small{display:block;color:var(--mute)}
+.fu-bar{height:5px;border-radius:3px;background:#24345e;margin-top:4px;overflow:hidden}
+.fu-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd166)}
+.fu-odds{display:flex;gap:6px}
+.fu-odd{min-width:86px;background:var(--chalk);color:var(--navy);border:0;border-radius:9px;padding:6px 10px;font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer;text-align:center;line-height:1.1}
+.fu-odd small{display:block;font:600 11px Inter,sans-serif;color:#44506e}
+.fu-odd.off{background:#2a3658;color:var(--mute);cursor:default}
+.fu-odd.off small{color:var(--mute)}
+.fu-res{font:700 15px 'Barlow Condensed',sans-serif;padding:4px 10px;border-radius:8px}
+.fu-res.won{background:#1c5a34;color:#bff5cf}.fu-res.lost{background:#4a1c25;color:#ffc2cc}.fu-res.void{background:#333;color:#ccc}
+.fu-how{color:var(--mute);font-size:14px}
+.fu-how li{margin:4px 0}
+#fu-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,94vw);background:#0b1430;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px #0009;z-index:9;white-space:pre-line}
+#fu-toast.bad{border-color:var(--red)}
+#fu-toast .fu-tb{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+#fu-toast button{background:var(--gold);color:var(--navy);border:0;border-radius:8px;padding:6px 12px;font:700 15px 'Barlow Condensed',sans-serif;cursor:pointer}
+#fu-toast button+button{background:var(--navy2);color:var(--chalk);border:1px solid var(--line)}
+@media (max-width:560px){.fu-row{grid-template-columns:1fr}.fu-odds{justify-content:flex-start}.fu-stakes{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="stitch"></div>
+<div class="wrap">
+  <div class="fu-nav"><a href="../test/">🏈 Season fantasy</a><a href="../daily/">⚾ Daily Dugout</a><a class="on" href="./">📈 Season Futures</a><a href="../../hill/bets/">🎰 Bet Board</a></div>
+  <h1>📈 Season <span>Futures</span></h1>
+  <div class="sub" id="fu-sub">Brawl Bucks bets on SmallBall's own Pro League season: who wins each league, who moves up or drops out, and club win totals.</div>
+  <div class="fu-state" id="fu-state">Loading the lines…</div>
+  <div class="fu-wallet" id="fu-wallet" hidden></div>
+  <div class="fu-tabs" id="fu-tabs" role="tablist"></div>
+  <div id="fu-body"></div>
+  <ul class="fu-how">
+    <li>Odds come from playing out the rest of the season thousands of times: each club's record so far, its stars, and how often it plays its Pro League games. They move as the table moves.</li>
+    <li>Lines close 24 hours before the SmallBall season ends and pay from the final table (the last copy saved, about 20 minutes before the close). A club that leaves its league before the end is a void bet: stake back.</li>
+    <li>Same wallet and rules as the Hill's Bet Board: biggest bet, the daily 🎟️ free bet, and betting on your own clubs is allowed.</li>
+  </ul>
+</div>
+<div id="fu-toast" hidden><div id="fu-tt"></div><div class="fu-tb" id="fu-tbs"></div></div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
+  var F = null, B = null, ME = null, MY = null, tab = null, stake = 25, busy = false;
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  try { var s0 = localStorage.getItem('sbx-bets-stake'); if (s0 && s0 !== 'free') stake = Number(s0) || 25; } catch (x) { }
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return Number(x || 0).toLocaleString(); }
+  function fo(o) { return o == null ? '' : o > 0 ? '+' + o : '−' + Math.abs(o); }
+  function win(st, o) { return Math.floor(o > 0 ? st * o / 100 : st * 100 / Math.abs(o)); }
+  function label(l) { return '📈 SEASON · ' + l.q + ' (' + fo(l.odds) + ')'; }
+  function when(iso) { var d = new Date(iso); return d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; }
+  function toast(t, bad, btns) {
+    $('fu-tt').textContent = t; $('fu-toast').className = bad ? 'bad' : ''; btns = btns || [['OK', function () { $('fu-toast').hidden = true; }]];
+    $('fu-tbs').innerHTML = btns.map(function (b, i) { return '<button data-tb="' + i + '">' + esc(b[0]) + '</button>'; }).join('');
+    $('fu-tbs').onclick = function (e) { var b = e.target.closest('[data-tb]'); if (b) btns[Number(b.getAttribute('data-tb'))][1](); };
+    $('fu-toast').hidden = false;
+  }
+  function api(body) {
+    body.city = 'alerts:';
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'Couldn\'t reach the Hill. Try again in a minute.' }; });
+  }
+  // Is this exact line on the Hill right now? (The Hill offers a SmallBall season only when it ends inside the Hill season.)
+  function live(l) { return !!(B && B.betOpts && B.betOpts.indexOf(label(l)) >= 0); }
+  function anyLive() { return !!(B && B.betOpts && B.betOpts.some(function (x) { return /^📈 SEASON · /.test(x); })); }
+  function cap() { if (!MY) return 0; var R = (B && B.betRule) || { pct: 4.2, flat: 250 }, bb = MY.bank; return Math.max(0, Math.min(R.flat || 250, Math.min(bb, Math.max(5, Math.floor(bb * (R.pct || 4.2) / 100))))); }
+
+  function drawState() {
+    if (!F) { $('fu-state').textContent = 'No futures yet.'; return; }
+    var res = F.past && F.past.results ? Object.keys(F.past.results).length : 0;
+    var t = '<b>Season ' + F.season + '</b> · ';
+    if (!F.open) t += 'Lines are closed (they close 24 hours before the season ends). Bets pay when the season ends, ' + esc(when(F.closes)) + '.';
+    else if (anyLive()) t += 'Open for betting until <b>' + esc(when(F.lockAt)) + '</b>. Tap any odds to bet.';
+    else t += 'A first look at the lines. <b>Betting opens with Season ' + (F.season + 1) + '</b> (this season ends after the Hill\'s Holiday Ladder, so its bets couldn\'t settle in the same wallet). Odds update every 30 minutes.';
+    if (res) t += '<br>Season ' + F.past.season + ' futures are settled.';
+    $('fu-state').innerHTML = t;
+  }
+  function drawWallet() {
+    var w = $('fu-wallet');
+    if (!anyLive()) { w.hidden = true; return; }
+    w.hidden = false;
+    if (!ME) { w.innerHTML = '🔑 <span>Sign in to bet: use the same email as <a href="../../alerts/">SB Alerts</a> or the <a href="../../hill/bets/">Bet Board</a>.</span>'; return; }
+    if (!MY) { w.innerHTML = '<span>Loading your wallet…</span>'; return; }
+    var st = [25, 50, 100, 250].filter(function (v) { return v <= cap(); });
+    if (st.indexOf(stake) < 0 && stake !== 'free') stake = st[st.length - 1] || 0;
+    w.innerHTML = '<span>' + esc(MY.name || 'Your') + ' · <span class="big">' + n(MY.bank) + ' BB</span></span>' +
+      '<span class="fu-stakes">' + (MY.free ? '<button data-st="free"' + (stake === 'free' ? ' class="on"' : '') + '>🎟️ Free</button>' : '') +
+      st.map(function (v) { return '<button data-st="' + v + '"' + (stake === v ? ' class="on"' : '') + '>' + v + '</button>'; }).join('') + '</span>';
+  }
+  function drawTabs() {
+    if (!F || !F.markets) { $('fu-tabs').innerHTML = ''; return; }
+    var kinds = [['W', '🏆 League winners'], ['U', '⬆ Moving up'], ['D', '⬇ Dropping out'], ['T', '📊 Win totals']].filter(function (k) { return F.markets.some(function (m) { return m.kind === k[0]; }); });
+    if (!tab || !kinds.some(function (k) { return k[0] === tab; })) tab = kinds.length ? kinds[0][0] : null;
+    $('fu-tabs').innerHTML = kinds.map(function (k) { return '<button role="tab" data-k="' + k[0] + '" aria-selected="' + (tab === k[0]) + '">' + k[1] + '</button>'; }).join('');
+  }
+  function drawBody() {
+    if (!F || !F.markets) { $('fu-body').innerHTML = ''; return; }
+    var res = F.results || {};
+    var out = F.markets.filter(function (m) { return m.kind === tab; }).map(function (m) {
+      var rows = [], byClub = {};
+      m.lines.forEach(function (l) { var k = l.team + ''; if (!byClub[k]) { byClub[k] = []; rows.push(k); } byClub[k].push(l); });
+      return '<div class="fu-mk"><h2>' + esc(m.t) + '</h2>' + rows.map(function (k) {
+        var ls = byClub[k], a = ls[0], p = Math.round((a.p || 0) * 100);
+        var name = a.club ? '<b>' + esc(a.club) + '</b> <small>' + esc(a.owner || '') + (a.stars != null ? ' · ' + (a.stars / 1).toFixed(0) + '★' : '') + ' · ' + a.w + '–' + a.l + ' so far' + (m.kind === 'T' ? ' · line ' + a.line : '') + '</small>' : '<b>' + esc(a.q) + '</b>';
+        var odds = ls.map(function (l) {
+          var r = res[l.id]; if (r) return '<span class="fu-res ' + r + '">' + (m.kind === 'W' ? '' : esc(side(l)) + ' ') + (r === 'won' ? '✅ Won' : r === 'lost' ? '✗ Lost' : 'Void') + '</span>';
+          var on = live(l);
+          return '<button class="fu-odd' + (on ? '' : ' off') + '" data-id="' + esc(l.id) + '">' + (m.kind === 'W' ? '' : '<small>' + esc(side(l)) + '</small>') + fo(l.odds) + '</button>';
+        }).join('');
+        return '<div class="fu-row"><div class="fu-club">' + name + (m.kind === 'T' ? '' : '<div class="fu-bar" title="' + p + '% chance in our simulation"><i style="width:' + Math.max(2, p) + '%"></i></div>') + '</div><div class="fu-odds">' + odds + '</div></div>';
+      }).join('') + '</div>';
+    });
+    $('fu-body').innerHTML = out.join('') || '<div class="fu-mk">No lines here right now.</div>';
+  }
+  function side(l) { return /: YES$/.test(l.q) ? 'YES' : /: NO$/.test(l.q) ? 'NO' : / over /.test(l.q) ? 'OVER' : / under /.test(l.q) ? 'UNDER' : ''; }
+  function draw() { drawState(); drawWallet(); drawTabs(); drawBody(); }
+  function findLine(id) { var hit = null; (F.markets || []).forEach(function (m) { m.lines.forEach(function (l) { if (l.id === id) hit = l; }); }); return hit; }
+
+  function bet(l) {
+    if (busy) return;
+    var free = stake === 'free', amt = free ? ((B && B.freeBet) || 25) : stake, lab = label(l);
+    if (!free && !(amt > 0)) { toast('You need some Brawl Bucks to bet.', true); return; }
+    toast('📈 ' + l.q + ' ' + fo(l.odds) + '\n' + (free ? '🎟️ Free bet' : n(amt) + ' BB') + ' to win ' + n(win(amt, l.odds)) + '.', false,
+      [['Bet it', function () {
+        busy = true; toast('Placing your bet with the Hill…');
+        api({ do: 'hbet', email: ME.e, k: ME.k, pick: lab, stake: free ? 0 : amt }).then(function (o) {
+          busy = false;
+          if (o && o.ok) { toast('🎰 Locked in: ' + l.q + ' ' + fo(l.odds) + '. Good luck!'); loadMe(); return; }
+          if (o && o.me && o.me.moved) { toast('↩️ The odds moved, so nothing was bet. It\'s ' + o.me.moved.replace(/^.*\(/, '(') + ' now. Reload to bet the new line.', true); return; }
+          toast('↩️ That bet didn\'t go through, nothing was taken: ' + String((o && (o.error || o.content)) || 'try again').replace(/\*\*/g, ''), true);
+        });
+      }], ['Cancel', function () { $('fu-toast').hidden = true; }]]);
+  }
+  document.addEventListener('click', function (e) {
+    var k = e.target.closest('[data-k]'); if (k) { tab = k.getAttribute('data-k'); drawTabs(); drawBody(); return; }
+    var s = e.target.closest('[data-st]'); if (s) { var v = s.getAttribute('data-st'); stake = v === 'free' ? 'free' : Number(v); try { localStorage.setItem('sbx-bets-stake', String(stake)); } catch (x) { } drawWallet(); return; }
+    var b = e.target.closest('.fu-odd'); if (!b) return;
+    var l = findLine(b.getAttribute('data-id')); if (!l) return;
+    if (b.classList.contains('off')) { toast(anyLive() ? 'That line just moved. Reload the page for the new odds.' : 'Betting opens with Season ' + (F.season + 1) + '. These are a first look.', true); return; }
+    if (!ME) { toast('Sign in first with the email you use for SB Alerts.', true, [['Sign in', function () { location.href = '../../alerts/'; }], ['Later', function () { $('fu-toast').hidden = true; }]]); return; }
+    if (!MY) { toast('Still loading your wallet. One sec.', true); return; }
+    bet(l);
+  });
+  function loadMe() {
+    if (!ME || !anyLive()) { drawWallet(); return; }
+    api({ do: 'hbetme', email: ME.e, k: ME.k }).then(function (o) {
+      if (o && o.ok && o.me) MY = o.me;
+      else if (o && o.form) { MY = null; $('fu-wallet').innerHTML = 'Your alerts email isn\'t the Google email you use on the Hill. Bet these on the Master Form or with /bet in Discord.'; return; }
+      drawWallet();
+    });
+  }
+  Promise.all([
+    fetch('../futures.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch('../../hill/board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+  ]).then(function (a) { F = a[0]; B = a[1]; draw(); loadMe(); });
+})();
+</script>
+</body>
+</html>

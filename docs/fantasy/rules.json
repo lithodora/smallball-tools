@@ -113,5 +113,21 @@
       "lines": 6,
       "minDays": 3
     }
+  },
+  "futures": {
+    "note": "📈 Season Futures (scripts/season-futures.mjs): which leagues get which lines, how many simulated seasons, the juice, and when lines close.",
+    "sims": 4000,
+    "vig": 0.08,
+    "lockHours": 24,
+    "minP": 0.02,
+    "maxP": 0.95,
+    "bubble": [0.12, 0.88],
+    "winner": [1, 2, 3, 4, 9],
+    "up": [2, 3, 4],
+    "down": [1, 2, 3],
+    "totals": [1, 2],
+    "games": { "1": 18, "other": 20 },
+    "maxTotals": 10,
+    "maxYesNo": 8
   }
 }

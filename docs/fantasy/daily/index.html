@@ -161,7 +161,7 @@ const clubCell = (m, day) => `<span class="dd-cl">${esc(clubName(m.t))}${owner(m
 const manCell = (m) => `<span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="dd-nm">${esc(m.n)}</span>`;
 const et = new Date(D.updated).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
 $("#sub").textContent = `Today is ${nice(D.today)} (Eastern) · updated ${et} ET · scoring is being tuned`;
-$("#pills").innerHTML = `<span class="dd-pill">⚾ Pick <b>${DR.picks}</b>: ${DR.picks - DR.pitchers} bats + ${DR.pitchers} arm</span><span class="dd-pill">⭐ Captain scores <b>${DR.captain}×</b></span><span class="dd-pill">🏟 At most <b>${DR.perClub}</b> from one club</span><span class="dd-pill">🔒 Locks at <b>midnight</b> Eastern</span>`;
+$("#pills").innerHTML = `<span class="dd-pill">⚾ Pick <b>${DR.picks}</b>: ${DR.picks - DR.pitchers} bats + ${DR.pitchers} arm</span><span class="dd-pill">⭐ Captain scores <b>${DR.captain}×</b></span><span class="dd-pill">🏟 At most <b>${DR.perClub}</b> from one club</span><span class="dd-pill">🔒 Locks at <b>midnight</b> Eastern</span><a class="dd-pill" href="../futures/" style="text-decoration:none">📈 Season Futures</a>`;
 
 const TABS = [["pick", "📝 Pick"], ["mol", "⬆⬇ More or Less"], ["today", "🔴 Today"], ["h2h", "⚔ Series matchups"], ["lead", "🏆 Leaders"], ["men", "👥 Men"]];
 let tab = localStorage.getItem("sbc-dd-tab") || "pick";

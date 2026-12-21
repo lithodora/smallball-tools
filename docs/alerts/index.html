@@ -996,7 +996,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function loadFan() {
     var url = 'https://smallball.club/fantasy/daily/';
     Promise.all([fetch('/fantasy/daily.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch('https://smallball-bot.bamafan425.workers.dev/fantasy/daily', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'me', email: ME.e, k: ME.k }) }).then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch('https://smallball-bot.bamafan425.workers.dev/fantasy/daily', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'me', email: ME.e, k: ME.k }) }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('/fantasy/futures.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (x) {
       var D = x[0], me = x[1] || {}, card = $('c-fan'); if (!D) return;
       var picks = me.picks || {}, mol = me.mol || {}, next = (D.pickDays || [])[0], rows = [], todo = 0;
@@ -1008,10 +1009,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         else { todo++; rows.push('<div class="row">📝 <b>Pick your lineup for ' + fanDay(next) + '</b> <small>(locks at midnight Eastern)</small></div>'); }
         if ((D.props || {})[next]) { if (mol[next]) rows.push('<div class="row">✅ More or Less calls in</div>'); else { todo++; rows.push('<div class="row">⬆⬇ <b>Make your 6 More or Less calls</b></div>'); } }
       }
+      // 📈 Season Futures: the First League favourite, one tap to the lines
+      var FU = x[2], fw = FU && FU.open && (FU.markets || []).filter(function (m) { return m.kind === 'W'; })[0], fl = fw && fw.lines[0];
+      if (fl) rows.push('<div class="row">📈 <b>Season Futures:</b> ' + esc(fl.club) + ' lead the ' + esc(fw.t.replace(/^🏆 Who wins the |\?$/g, '')) + ' at ' + (fl.odds > 0 ? '+' + fl.odds : '−' + Math.abs(fl.odds)) + '</div>');
       if (!rows.length) { card.hidden = true; return; }
       card.hidden = false;
       $('fan-n').hidden = !todo; $('fan-n').textContent = todo ? todo + ' to do' : '';
-      $('fan-body').innerHTML = rows.join('') + '<div style="margin-top:8px"><a class="golive" href="' + url + '">⚾ Open Daily Dugout</a></div>' +
+      $('fan-body').innerHTML = rows.join('') + '<div style="margin-top:8px"><a class="golive" href="' + url + '">⚾ Open Daily Dugout</a>' + (fl ? ' &nbsp; <a class="golive" href="https://smallball.club/fantasy/futures/">📈 Season Futures</a>' : '') + '</div>' +
         '<p class="dim" style="margin:6px 0 0;font-size:13px">A daily fantasy game on the MLB Lockout League: pick 5 men, captain scores double. Test run.</p>';
     });
   }
