@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.304.1
+// @version      1.304.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.304.1";   // filled in by the build
+  const KIT_VERSION = "1.304.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.304.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.304.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.304.0", d: "Dec 21", items: ["📊 <b>Averages on the Deluxe Trainer boards:</b> the THROW board’s second line now shows the man’s average throw instead of “on line / ft off”, and the POWER and PITCH boards trade their “best” line with his average every few seconds (average of his last 10). Skill and Contact boards already show a running on-target %."] },
     { v: "1.303.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
@@ -27571,7 +27572,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   function bpcDrop(pid, skill) {
     if (!BPC.skills[skill] || !bpcOn()) return false;
     const D = trainer(); if (!D || !D.field) return false;
-    return ["P", "C"].some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+    const hit = ["P", "C"].some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+    if (hit) (BPC.got = BPC.got || {})[skill] = 1;
+    return hit;
   }
   function bpcButton() {
     let b = document.getElementById("sbx-bpcoach");
@@ -27632,7 +27635,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (b.title !== t) b.title = t;
   }
   setInterval(() => { try { bpdButton(); } catch (_) {} }, 500);
-  BLK.list.push(() => bpcOn() ? "⚾ P and C reps (🧑‍🏫 BP Coach" + (BPC.held ? ", " + BPC.held + (BPC.held === 1 ? " rep" : " reps") + " held back" : "") + ")" : "");
+  // Slip: "Spell out which skills aren't being trained. Ie pitch and catch. Not p and c": one line per skill BP Coach has held
+  // back so far (Pitching and Catching until the first rep comes in); the kit shows each as its own chip.
+  const BPC_NM = [["pitch_skill", "⚾ Pitching"], ["catch_skill", "🧤 Catching"], ["pass_power", "💪 Throwing"], ["run_speed", "🏃 Running"], ["contact_odds", "🎯 Contact"], ["swing_power", "💥 Power"], ["swing_skill", "🤝 Swing skill"]];
+  BLK.list.push(() => { if (!bpcOn()) return ""; const got = BPC.got || {}, l = BPC_NM.filter(([k]) => got[k]); return (l.length ? l : BPC_NM.slice(0, 2)).map(([, n]) => n + " (🧑‍🏫 BP Coach)").join(" · "); });
   function drlKick(D) {
     const f = D.field, S = drlSlots(drlGet()); DRL.why = "";
     if (S.length < 2) return;
