@@ -36,7 +36,7 @@ td{padding:6px;border-bottom:1px dashed #cfc3a5;white-space:nowrap}
 tr.on td{background:#ffe9a8}
 .dd-nm{font-weight:700}
 .dd-cl{color:#4a5675;font-size:13px}
-.dd-mlb{display:inline-block;background:var(--navy);color:var(--gold);border-radius:6px;padding:1px 7px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.3px}
+.dd-mlb{display:inline-block;background:var(--navy);color:var(--gold);white-space:nowrap;border-radius:6px;padding:1px 7px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.3px}
 .dd-pts{font-weight:700;color:var(--green)}
 .dd-neg{color:var(--red)}
 .dd-pos{display:inline-block;width:38px;text-align:center;border-radius:6px;font:700 13px 'Barlow Condensed',sans-serif;padding:1px 0;background:var(--navy);color:var(--gold)}
@@ -142,7 +142,8 @@ const men = D.men.map((m) => Object.fromEntries(D.cols.map((k, i) => [k, m[i]]))
 const clubName = (t) => (D.clubs[t] || [])[0] || "club " + t, owner = (t) => (D.clubs[t] || [])[1] || "";
 // Slip (Dec 21): list each man's SmallBall club AND the MLB team it plays for that day.
 const mlb = (t, day) => ((D.days[day] || {})[t] || []).map((city) => D.team[city] || city);
-const clubCell = (m, day) => `<span class="dd-cl">${esc(clubName(m.t))}${owner(m.t) ? " · " + esc(owner(m.t)) : ""}</span> ${mlb(m.t, day).map((x) => `<span class="dd-mlb">${esc(x)}</span>`).join(" ")}`;
+const clubCell = (m, day) => `<span class="dd-cl">${esc(clubName(m.t))}${owner(m.t) ? " · " + esc(owner(m.t)) : ""}</span> ${((D.days[day] || {})[m.t] || []).map((city) => { const [ab, bg, fg, ac] = tc(city);
+  return `<span class="dd-mlb" style="background:${bg};color:${fg};box-shadow:inset 0 -3px 0 ${ac}"><b>${ab}</b> ${esc(D.team[city] || city)}</span>`; }).join(" ")}`;
 const manCell = (m) => `<span class="dd-pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="dd-nm">${esc(m.n)}</span>`;
 const et = new Date(D.updated).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
 $("#sub").textContent = `Today is ${nice(D.today)} (Eastern) · updated ${et} ET · scoring is being tuned`;
