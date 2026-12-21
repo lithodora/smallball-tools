@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.307.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.307.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.307.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.307.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.307.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.307.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.307.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.36 |
@@ -16,7 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 👵👦 **Lockout League made easy for everyone** (Slip, Dec 21: "nice and easy to navigate for youngsters to old folks"; website + Tournament Central 4.36): League Central opens with a Start here card (3 steps and a Join button for newcomers; your matchup, today's score in words and your ▶ Play buttons for reps), one line per series, a big bottom menu on phones (Home, My games, Standings, Chat, Help) on every league page, an A / A+ text size button, and no small print under 13px. Every score names its teams ("Red Sox lead today, 3–0"). The Lockout League Round-Up puts your games first, says the day's score in wins (every game counts for both teams), and Best of the SBMLB uses team names and owner · club ID.
-- 📺 **SBSN live reminder at most 3 times a day** (Slip, Dec 21; Club Kit 1.307.1 and SmallBall.Club): the slide-out that says SBSN is live on Twitch comes once in the morning, once in the afternoon and once at night at most (was every 6 hours). The red LIVE chip is unchanged.
 - 🃏 **Collector Card on every Real Stats player page** (Slip, Dec 21): each man's SmallBall.club Collector Card for the season, built from his Real Stats (per 10 games up top, his season line under it, ★ club stars, RC on a rookie's first season), on his most-played park. 📸 Share his card makes a picture for Discord.
 - 🎄 **Holiday items say what they are** (HoldTheHill.gs 4.31, Slip's ask): each holiday item now shows its regular name too, like ❄️ Snow Plow (Margin Eraser), in the Discord bot, the Master Form, the shop and the leaderboard.
 - 🗞 **Best of the SBMLB looks like a sports page** (Slip, Dec 21; Tournament Central 4.34): each game is a headline ("Anaheim walks off on Sacramento, 14–13") and a line score with each side's MLB team badge and colour, winner in bold; close game days get a Wins/Runs box and series a W/L strip. On League Central, the Morning Round-Up and the Lockout League Round-Up.
@@ -29,6 +28,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.307.1: 📺 fewer live reminders)
+- 📺 **SBSN live reminder at most 3 times a day** (Slip, Dec 21; Club Kit 1.307.1 and SmallBall.Club): the slide-out that says SBSN is live on Twitch comes once in the morning, once in the afternoon and once at night at most (was every 6 hours). The red LIVE chip is unchanged.
 
 ## December 21, 2026 (Club Kit 1.307.0: ₵ Club Bucks)
 - ₵ **Brawl Bucks are now Club Bucks, ×10** (Slip, Dec 21: "Go for the new name and scale up"; Hold the Hill 4.32, Club Kit 1.307.0, Tournament Central 4.35): same money, new name, shown as ₵2,500 everywhere (Hill Leaderboard, Shop, Bet Board, Season Futures, SB Alerts, the Club Kit, the Master Form and Discord). Every amount went up ten times together: wallets, open bets and wagers, item prices, game pay, streak pay and milestones, the Bell bounty, the gang pot, tournament payouts and held winnings, the daily free bet (₵250) and the biggest bet (₵2,500). SBSN Dingers keep their name and bank into Hill wallets at ₵10 each. The Hill feed and #trash-talk get an announcement when it switches over.
