@@ -1,4 +1,4 @@
-# 📋 Assistant Trainer ClipBoard (Club Kit 1.285.0)
+# 📋 Trainer’s Assistant ClipBoard (Club Kit 1.285.0)
 
 How the ClipBoard is built, what it stores, and how another tool can read it. Player-facing help is in the
 ClipBoard itself (the **?** button), on the website (`docs/club-kit/clipboard.html`) and in
@@ -10,7 +10,7 @@ ClipBoard itself (the **?** button), on the website (`docs/club-kit/clipboard.ht
 |---|---|
 | `club-kit/extension/clipboard-core.js` | The rules, with no page, storage or game calls: spreads, the +/− bag rules, the preset library (built-in + edited + custom), team default + each man's own, group apply and its impact count, status (Not set / 0 baseballs), resolve, today's plan, labels, guide formats, TP targets, read-back check, the Pitcher name rule, role list clean-up, import from the old planners. Sets `window.SBXCB`. |
 | `club-kit/extension/clipboard-help.js` | The ClipBoard guide (15 topics, 12 walkthroughs) as data. Sets `window.SBXCB_HELP`. The same text is copied into the website guide by `node scripts/build-clipboard-help.mjs`. |
-| `club-kit/extension/kit.js`, section "📋 Assistant Trainer ClipBoard" | The ClipBoard window (four sheets and three panels: Roles, Presets, the Help handbook), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide on the Trainer Board and the dock, trainer-type marks, the ClipBoard part of Club Kit settings. |
+| `club-kit/extension/kit.js`, section "📋 Trainer’s Assistant ClipBoard" | The ClipBoard window (four sheets and three panels: Roles, Presets, the Help handbook), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide on the Trainer Board and the dock, trainer-type marks, the ClipBoard part of Club Kit settings. |
 | `club-kit/extension/trainer-bridge.js` | Unchanged. Its `sched` op sets a man's DT baseballs (`m.sched` and DT's own `localStorage["sb.dt.balls.<pid>"]`), `auto` presses DT's own AutoTrain, and `<html data-sbx-dt-men>` publishes every man's `sched` twice a second, which is what the read-back uses. |
 | `tools/clipboard-test.mjs` | Node tests for `clipboard-core.js`. |
 | `tools/clipboard-ui-test.mjs` | Chrome tests on stand-in pages (club page, Deluxe Trainer stand-in driven through the real bridge, Standard Trainer). |

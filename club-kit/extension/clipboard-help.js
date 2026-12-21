@@ -6,7 +6,7 @@
   "use strict";
   const T = (id, title, html) => ({ id, title, html });
   const HELP = {
-    title: "The Assistant Trainer ClipBoard",
+    title: "The Trainer’s Assistant ClipBoard",
     intro:
       "<p>The ClipBoard is SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. You give each man <b>10 baseballs</b> a day across seven stations, and the trainer reads them as shares of his TP. This handbook has <b>Topics</b> and <b>How do I…</b> walkthroughs: pick one below. Each chapter ends with <b>Previous</b>, <b>Contents</b> and <b>Next</b>; <b>← Back</b> at the top returns to the ClipBoard just as you left it.</p>" +
       "<p>Nothing on the ClipBoard trains by itself. Only <b>Take it to the field</b> sends anything to a trainer, and only <b>AutoTrain ON</b> (Deluxe Trainer) presses DT's own AutoTrain.</p>",

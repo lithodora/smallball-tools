@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.295.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.295.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.295.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.295.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.295.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.295.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.295.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.295.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.295.1: 🧰 Trainer’s Assistant)
+- 🧰 **New name** (Club Kit 1.295.1, Slip's call): the kit's Assistant Trainer is now the **Trainer’s Assistant**, **TA** for short, in every edition, the website and the guides. Only the name changed: same buttons, same saved settings.
 
 ## December 20, 2026 (Club Kit 1.295.0: 💤 Retire or 🙈 hide a club)
 - 💤 **Retire a club** (Club Kit 1.295.0, Slip's ask): on the 📋 Master Team List or in ⚙ (next to each club), 💤 marks a club retired. It's dimmed, sits at the bottom, has no Play or Train buttons, and any Play, Exhibition or Train press for it (the kit's or SmallBall's own while it's picked) stops at a "type WAKE" box: ⏰ Wake for 10 minutes or ☀ Un-retire for good, then press the button again yourself.
