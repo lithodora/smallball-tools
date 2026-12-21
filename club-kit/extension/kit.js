@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.294.2";   // filled in by the build
+  const KIT_VERSION = "1.294.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3801,6 +3801,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.294.3", d: "Dec 20", k: "fix", items: ["🛠 More behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.2", d: "Dec 20", k: "fix", items: ["🛠 Behind-the-scenes work on a Deluxe Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.294.1", d: "Dec 20", k: "small", items: ["🔭 <b>Deluxe Trainer zoom bar retired (phones):</b> the zone bar over the Deluxe Trainer's field is gone, so the whole field shows again with nothing above it."] },
     { v: "1.294.0", d: "Dec 20", items: ["🔢 <b>One tie rule for every skill sort</b>: men tied on a skill now line up in roster order everywhere (Deluxe Trainer lists, Standard Trainer list, team page squad table, kit Skill board), so a row of 100s always comes out the same way. New <b>🔢 Roster #</b> button by The squad: numbers each man by roster spot and opens your squad in roster order."],
@@ -6601,11 +6602,17 @@
   function labPanelHtml(p, D, S) {
     const men = (D.men || []).filter((m) => Array.isArray(m.s));
     const pickRow = (m, inner, cls) => '<button type="button" class="sbx-lh-r' + (m.act ? " sbx-lh-act" : "") + (cls || "") + '" data-lhpick="' + esc(String(m.pid)) + '"><b>' + esc(labNm(m.name)) + "</b>" + inner + "</button>";
-    const head = (first) => '<div class="sbx-lh-hd"><b>' + (first || "") + "</b>" + LABH_SK.map((ic) => "<em>" + ic + "</em>").join("") + "</div>";
+    // ↕ Sorting (Slip, Dec 20: "Make sure the tables up top are sortable … a sort by button or something that doesn't take up a
+    // ton of space"): the header row IS the sort bar. Tap a skill icon to sort by it (tap again to flip), tap the left corner
+    // chip to go back to the panel's own order (Total for gains/losses, club order for the board). Kept per panel.
+    const [sk, sd] = labGet("sort-" + p, "").split(":"), dir = sd === "a" ? 1 : -1;
+    const head = (first) => '<div class="sbx-lh-hd"><button type="button" class="sbx-lh-so' + (sk ? "" : " sbx-lh-son") + '" data-lhsort="' + p + ':" title="Back to the usual order">↕ ' + (first || (p === "board" ? "Order" : "Total")) + "</button>" +
+      LABH_SK.map((ic, j) => '<button type="button" class="sbx-lh-so' + (sk === String(j) ? " sbx-lh-son" : "") + '" data-lhsort="' + p + ":" + j + '" title="Sort by ' + LABH_NM[j] + '">' + ic + (sk === String(j) ? (dir < 0 ? "▾" : "▴") : "") + "</button>").join("") + "</div>";
+    const bySk = (list, val) => (sk === "" || sk == null ? list : list.slice().sort((a, b) => dir * ((+val(a)[+sk] || 0) - (+val(b)[+sk] || 0))));
     if (p === "board") {
       const avg = LABH_SK.map((_, j) => men.reduce((a, m) => a + (+m.s[j] || 0), 0) / Math.max(1, men.length)), best = LABH_SK.map((_, j) => Math.max(...men.map((m) => +m.s[j] || 0)));
       return '<div class="sbx-lh-tb">' + head() + '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Team</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div>" +
-        men.map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return '<span style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
+        bySk(men, (m) => m.s).map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return '<span style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
         '<div class="sbx-lh-mu">Underlined = club best. Dim = 5+ under the team average.</div></div>';
     }
     if (p === "gain" || p === "loss") {
@@ -6620,7 +6627,7 @@
       const cell = (x) => (x >= 0.05 ? '<span class="' + (sg > 0 ? "sbx-lh-up" : "sbx-lh-dn") + '">' + (sg > 0 ? "+" : "−") + labF(x) + "</span>" : '<span class="sbx-lh-z">·</span>');
       return '<div class="sbx-lh-rg">' + LAB_RG.map(([k, nm]) => '<button type="button" data-lhrg="' + p + ":" + k + '"' + (k === rg ? ' class="sbx-lh-on"' : "") + ">" + nm + "</button>").join("") + "</div>" +
         '<div class="sbx-lh-tb sbx-lh-g">' + head("") + '<div class="sbx-lh-r sbx-lh-avg"><b>' + (sg > 0 ? "📈" : "📉") + ' Avg</b>' + tot.map(cell).join("") + "</div>" +
-        rows.map((r) => pickRow(r.m, r.v.map(cell).join(""), r.t < 0.05 ? " sbx-lh-quiet" : "")).join("") +
+        bySk(rows, (r) => r.v).map((r) => pickRow(r.m, r.v.map(cell).join(""), r.t < 0.05 ? " sbx-lh-quiet" : "")).join("") +
         (rg === "ses" ? "" : '<div class="sbx-lh-mu">Past days come from the sessions the kit has seen for this club.</div>') + "</div>";
     }
     return "";
@@ -6811,6 +6818,8 @@
     const f = t.closest("[data-labf]"); if (f && e.type === "change") { labSet(f.dataset.labf, f.checked ? "1" : "0"); labHdr(); return; }
     if (e.type !== "click") return;
     const redo = () => { const h = document.getElementById("sbx-labhdr"); if (h) h.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); document.querySelectorAll(".sbx-lh-b,#sbx-lthumb").forEach((x) => { x.removeAttribute("data-h"); x._busy = 0; }); labHdr(); try { dtRails(); } catch (_) {} };
+    const so = t.closest("[data-lhsort]"); if (so) { const [p, k] = so.dataset.lhsort.split(":"), [ck, cd] = labGet("sort-" + p, "").split(":");
+      labSet("sort-" + p, !k ? "" : k + ":" + (ck === k && cd !== "a" ? "a" : "d")); redo(); return; }
     const v = t.closest("[data-lhv]"); if (v) { const k = v.dataset.lhv;
       if (k === "lab") LABH.menu = !LABH.menu; else if (k === "laboff") { try { localStorage.setItem("sbx-lab", "0"); } catch (_) {} location.reload(); return; }
       else { LABH.v = k; LABH.menu = false; labSet("hdrv", k); }
@@ -6852,6 +6861,9 @@ ${X} .sbx-lh-rg button,${F} .sbx-lh-rg button{flex:none;padding:4px 9px;border-r
 ${X} .sbx-lh-tb,${F} .sbx-lh-tb{display:flex;flex-direction:column}
 ${X} .sbx-lh-hd,${X} .sbx-lh-r,${F} .sbx-lh-hd,${F} .sbx-lh-r{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));align-items:center;gap:2px;padding:2px 0;text-align:center;width:100%}
 ${X} .sbx-lh-hd em,${F} .sbx-lh-hd em{font-style:normal;color:#94a3b8;font-size:12px}
+${X} .sbx-lh-hd .sbx-lh-so,${F} .sbx-lh-hd .sbx-lh-so{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:24px;border-radius:6px;font:700 12px/1 system-ui,-apple-system,sans-serif;color:#94a3b8;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+${X} .sbx-lh-hd .sbx-lh-so:first-child,${F} .sbx-lh-hd .sbx-lh-so:first-child{justify-content:flex-start;padding:0 2px;font-size:11px}
+${X} .sbx-lh-hd .sbx-lh-son,${F} .sbx-lh-hd .sbx-lh-son{background:#1e3a8a;color:#fff}
 ${X} .sbx-lh-r,${F} .sbx-lh-r{border-top:1px solid #16213a;font-weight:700}${X} .sbx-lh-r b,${F} .sbx-lh-r b{text-align:left;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ${X} .sbx-lh-act,${F} .sbx-lh-act{background:#facc1522}${X} .sbx-lh-best,${F} .sbx-lh-best{text-decoration:underline;text-decoration-thickness:2px}${X} .sbx-lh-low,${F} .sbx-lh-low{opacity:.5}
 ${X} .sbx-lh-avg,${F} .sbx-lh-avg{color:#e2e8f0;background:#111a2e}${X} .sbx-lh-quiet,${F} .sbx-lh-quiet{opacity:.45}
