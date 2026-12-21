@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.312.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.312.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.312.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.312.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.313.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.313.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.313.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.313.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⭐ **Decimal chips by default** (Club Kit 1.313.0, Slip, Dec 21: “Trim down options and preset most folks to the simple decimal chips with easy flip”): everyone who hasn’t picked Simple or Simple + decimal now sees ★7.4 decimal chips. The ⭐ Star style picker is down to Decimal chips, Simple + decimal and Simple (the +/− and arrow looks are gone; anyone on them moves to Decimal chips). Flip chips on and off from any star badge’s pop-up, the ⚙ club tabs menu or the 🧰 Club Kit menu to compare side by side.
 - 🔁 **Swap your Hill club** (HoldTheHill.gs 4.33, Slip's rule): register or `/join` with a different club and it takes your club's place on Hold the Hill. Free on the Holiday Ladder (you keep your spot); from Season 2 on it costs ₵10,000, starts at the bottom and is heavy for the rest of the season.
 - 🔭 **SmallBall Phenomena on the Watch** (Slip, Dec 21: "Upset HTML page with hover able info" … "includes the walks at centennial"; website): smallball.club/realstats/watch/ tracks odd patterns day by day, facts only. 😱 Big upsets (every time period, by star gap, giant killers, most-upset favorites, day by day, every upset) and 🚶 Walks at Centennial Field (walks a game there vs every other park, every park, most walks in a game, day by day). Hover or tap anything for details. Pictures to share live at smallball.club/realstats/share/.
 - 😱 **Upsets of the day in the Morning Round-Up** (Slip, Dec 21; Tournament Central 4.37): yesterday's big upsets (lower-star club beat a club more than 1.5★ above it), biggest gap first, with ▶ Rewatch and 📊 Box score, plus 📈 Upset trends: last 3, 7 and 14 days vs since the comeback, how often it happens by star gap, Pro League vs other games, the season's biggest upset and the clubs with the most upset wins. Comes with the 📊 leaders pick.
