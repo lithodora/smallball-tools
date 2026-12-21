@@ -125,19 +125,23 @@
     for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
     g.restore();
   }
-  // 🏏 Cage split tags (Slip, Dec 21: "label the guesstimate percentage that each cage sends skills of"): DT's batSkill()
-  // gives each cage swing's rep to the cage's own skill half the time and a quarter each to the other two bat skills. Drawn
-  // under the batter's feet, before the men, so they never cover anyone. Switch: sbx-dt-cagetag ("0" = off).
-  const DT_CAGE = [[650, 675, "POW 50%", "SKL 25 · CON 25"], [815, 282, "SKL 50%", "POW 25 · CON 25"], [775, 612, "CON 50%", "POW 25 · SKL 25"]];
+  // 📏 Throw lane distances (Slip, Dec 21: "Only add the numbers to the throw cage but make them more subtle like they blend
+  // with grass"; this replaced the 1.300.0 cage split tags). Feet from the thrower, painted faintly on the turf like chalk
+  // marks: a tick every 25 ft, a number every 50 ft. DT: the ball lands at x = 680 − ft × 1.69, the lane ends at 272.
+  // Drawn before the men, so nothing covers anyone. Switch: sbx-dt-cagetag ("0" = off; key kept from the old tags).
+  const DT_LANE = { y: 222, from: 680, end: 272, ppf: 1.69, top: 207, bot: 237 };
   const dtCageTagOn = () => { try { return localStorage.getItem("sbx-dt-cagetag") !== "0"; } catch (_) { return true; } };
   function dtCageTags(t) {
     const g = t.g; if (!g) return;
-    g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-    for (const [x, y, a, b] of DT_CAGE) {
-      g.font = "800 12px system-ui, sans-serif"; const w = Math.max(g.measureText(a).width, (g.font = "600 10px system-ui, sans-serif", g.measureText(b).width)) + 12;
-      g.fillStyle = "rgba(8,12,24,.72)"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y + 16, w, 28, 7); else g.rect(x - w / 2, y + 16, w, 28); g.fill();
-      g.fillStyle = "#fde68a"; g.font = "800 12px system-ui, sans-serif"; g.fillText(a, x, y + 25);
-      g.fillStyle = "rgba(255,255,255,.8)"; g.font = "600 10px system-ui, sans-serif"; g.fillText(b, x, y + 37);
+    const L = DT_LANE; g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.globalCompositeOperation = "soft-light";
+    for (let pass = 0; pass < 2; pass++) {   // soft-light tints the grass; a faint normal pass keeps it readable
+      if (pass) { g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.22; } else g.globalAlpha = 0.9;
+      for (let ft = 25; L.from - ft * L.ppf >= L.end; ft += 25) {
+        const x = L.from - ft * L.ppf, big = ft % 50 === 0;
+        g.strokeStyle = "#f4f7ef"; g.lineWidth = big ? 2 : 1.4;
+        g.beginPath(); g.moveTo(x, L.top + 1); g.lineTo(x, L.top + (big ? 7 : 5)); g.moveTo(x, L.bot - (big ? 7 : 5)); g.lineTo(x, L.bot - 1); g.stroke();
+        if (big) { g.fillStyle = "#f4f7ef"; g.font = "700 13px system-ui, sans-serif"; g.fillText(String(ft), x, L.y + 1); }
+      }
     }
     g.restore();
   }
