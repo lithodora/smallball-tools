@@ -1,8 +1,8 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/classics · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+// #/g/<game> · #/classics · #/upsets · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
 import { cardName } from "../cards/card-names.mjs";
-import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC } from "./stats.mjs";
+import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
@@ -87,7 +87,7 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, classics, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, classics, upsets, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
@@ -474,7 +474,8 @@ async function gamePage(id) {
   const CL = await J(GD + "classics.json"), row = CL && CL.g && CL.g.find((r) => r[0] === g.id), dm = drama(g);
   const dScore = row ? row[2] : dm ? dm.pts : 0, dTags = row ? (row[3] ? row[3].split("|") : []) : dm ? dm.tags : [], dStage = row ? row[4] : "";
   const dramaLine = dScore ? `<p class="sub drama"><a href="#/classics" class="dlab" title="${esc(GLOSS.Drama)}">🎞 Drama ${dScore}</a>${dScore >= CLASSIC ? ' <span class="chip classic">Classic</span>' : ""}${dStage ? " · " + esc(dStage) : ""}${dTags.length ? " · " + dTags.map(esc).join(" · ") : ""}</p>` : "";
-  view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${dramaLine}${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
+  const up = g.k !== "exhibition" && upsetOf(g), upLine = up && up.up ? `<p class="sub drama"><a href="#/upsets" class="dlab" title="${esc(GLOSS.Upset)}">😱 Big upset</a> · the ${((up.dog === "a" ? g.a : g.h).s10 / 10).toFixed(1)}★ club beat a ${((up.dog === "a" ? g.h : g.a).s10 / 10).toFixed(1)}★ club, ${(up.gap / 10).toFixed(1)}★ apart</p>` : "";
+  view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${dramaLine}${upLine}${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
   ${ls}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
   $("#sharebtn").addEventListener("click", () => {
     const stars = (s) => (s.s10 ? (s.s10 / 10).toFixed(1) + "★" : s.s ? s.s + "★" : "");
@@ -634,6 +635,37 @@ async function classics() {
   ${pick.slice(0, 150).map((r, i) => { const [wt, wr, ws, lt, lr, ls] = win(r); return `<tr><td>${i + 1}</td><td class="${r[2] >= CLASSIC ? "hi" : ""}"><a href="#/g/${r[0]}">${r[2]}</a></td><td class="l"><a href="#/g/${r[0]}">${day(r[1])}</a></td><td class="l">${club(wt)} <span class="who">${ws ? ws + "★" : ""}</span></td><td class="hi">${wr}</td><td class="l">${club(lt)} <span class="who">${ls ? ls + "★" : ""}</span></td><td>${lr}</td><td>${r[12]}</td><td class="l">${esc(r[4] || "")}</td><td class="l">${(r[3] ? r[3].split("|") : []).map(esc).join(" · ")}</td></tr>`; }).join("") || '<tr><td colspan="10" class="l">No games match these switches.</td></tr>'}
   </tbody></table></div>${pick.length > 150 ? `<p class="sub">Top 150 of ${n0(pick.length)}.</p>` : ""}<p class="sub">The best Hold the Hill and PL1–3 classics are also <a href="../cards/">SmallBall.club Collector Cards</a>.</p></div>`;
   view.querySelectorAll(".clk button").forEach((b) => b.addEventListener("click", () => { clKind = b.dataset.k; classics().then(addShareIcons); }));
+}
+
+// 😱 Big upsets (Slip, Dec 21: "Real Stats needs to start tracking games with over 1.5* difference where underdog wins" … "broken
+// down by since comeback, season by season and last 2 weeks … or running time periods last 3 7 14"). The robot
+// (scripts/upsets.mjs) writes upsets.json: totals per window and every upset. Its own window buttons; the page's
+// Games/League/stars switches don't apply (an upset is never a good match).
+let upWin = "all", upSort = "new";
+async function upsets() {
+  const U = await J("upsets.json");
+  if (!U || !U.windows) { view.innerHTML = '<div class="card"><h2>😱 Big upsets</h2><p class="sub">No upset numbers yet: the robot adds them on its next run.</p></div>'; return; }
+  const W = U.windows.find((w) => w.k === upWin) || U.windows[0];
+  const inWin = (r) => W.k === "all" ? true : W.k[0] === "s" ? r[2] === +W.k.slice(1) : Date.parse(r[1]) > Date.parse(U.updated_at) - +W.k.slice(1) * 864e5;
+  const rows = U.g.filter(inWin).sort((x, y) => upSort === "gap" ? y[3] - x[3] || (x[1] < y[1] ? 1 : -1) : (x[1] < y[1] ? 1 : -1));
+  const day = (at) => new Date(at).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+  const st = (v) => (v / 10).toFixed(1) + "★", p1 = (v) => (v == null ? "—" : v + "%");
+  const mx = Math.max(1, ...W.bands.map((b) => b.pct || 0));
+  const asOf = new Date(U.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+  view.innerHTML = `<section class="hero"><div><h1>😱 Big upsets</h1><p class="sub">Games where the two clubs' <a href="#/glossary" title="${esc(GLOSS.Gap)}">star ratings</a> were more than 1.5★ apart (in tenths, e.g. 6.0★ vs 7.6★) and the lower-star club won. Exhibitions don't count. Numbers as of ${esc(asOf)}.</p>
+  <div class="seg upw" role="group" aria-label="Which time period">${U.windows.map((w) => `<button type="button" data-w="${w.k}" aria-pressed="${w.k === W.k}">${esc(w.label)}</button>`).join("")}</div></div></section>
+  <section class="tiles">${[["clap", n0(W.upsets), "big upsets"], ["cap", n0(W.games), "games more than 1.5★ apart"], ["sprint", p1(W.pct), "won by the lower-star club"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <section class="grid"><div class="card"><h3>How big the gap was</h3><p class="sub">${esc(W.label)}${W.note ? " · " + esc(W.note) : ""} · how often the lower-star club won, by star gap</p>
+  <div class="cmp">${W.bands.map((b, i) => `<span>${esc(b.label)}</span><div class="bar${i === 0 ? " me" : ""}" data-n="${b.upsets} of ${b.games}" title="${b.upsets} upsets in ${b.games} games" style="width:${(100 * (b.pct || 0) / mx).toFixed(1)}%"></div><b>${p1(b.pct)}</b>`).join("")}</div></div>
+  <div class="card"><h3>Every time period</h3><div class="scroll"><table><thead><tr><th class="l">When</th>${th("Upset")}<th>Games</th>${th("Upset %")}<th>Pro League</th><th>Other games</th></tr></thead><tbody>
+  ${U.windows.map((w) => `<tr${w.k === W.k ? ' class="tot"' : ""}><td class="l">${esc(w.label)}</td><td class="hi">${n0(w.upsets)}</td><td>${n0(w.games)}</td><td>${p1(w.pct)}</td><td>${w.pro.upsets} of ${w.pro.games} (${p1(w.pro.pct)})</td><td>${w.other.upsets} of ${w.other.games} (${p1(w.other.pct)})</td></tr>`).join("")}
+  </tbody></table></div><p class="sub">${n0(U.no_stars)} older games aren't counted: one club's star rating in tenths wasn't known.</p></div></section>
+  <div class="card"><h3>The upsets · ${esc(W.label)}</h3><div class="seg ups" role="group" aria-label="Order">${[["new", "Newest first"], ["gap", "Biggest gap first"]].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === upSort}">${l}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>#</th><th class="l">Day</th>${th("Gap")}<th class="l">Underdog (won)</th><th>R</th><th class="l">Favorite</th><th>R</th><th class="l">Game</th></tr></thead><tbody>
+  ${rows.slice(0, 200).map((r, i) => `<tr><td>${i + 1}</td><td class="l"><a href="#/g/${r[0]}">${day(r[1])}</a></td><td class="hi">${(r[3] / 10).toFixed(1)}★</td><td class="l">${club(r[5])} <span class="who">${st(r[8])}</span></td><td class="hi">${r[7]}</td><td class="l">${club(r[9])} <span class="who">${st(r[12])}</span></td><td>${r[11]}</td><td class="l">${r[4] ? "⭐ Pro League" : ""} <a href="#/g/${r[0]}">box score</a> · <a href="https://play.smallball.com/games/${r[0]}">▶ watch</a></td></tr>`).join("") || '<tr><td colspan="8" class="l">No upsets in this time period yet.</td></tr>'}
+  </tbody></table></div>${rows.length > 200 ? `<p class="sub">200 of ${n0(rows.length)}.</p>` : ""}</div>`;
+  view.querySelectorAll(".upw button").forEach((b) => b.addEventListener("click", () => { upWin = b.dataset.w; upsets().then(addShareIcons); }));
+  view.querySelectorAll(".ups button").forEach((b) => b.addEventListener("click", () => { upSort = b.dataset.s; upsets().then(addShareIcons); }));
 }
 
 async function records() {

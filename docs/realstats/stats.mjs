@@ -147,6 +147,9 @@ export const GLOSS = {
   PF: "Park factor: runs at this park compared with the same star tiers at other parks. 100 = normal, 150 = 50% more runs, 70 = 30% fewer.",
   "HR PF": "Park factor for home runs: 100 = normal, 300 = three times the homers.",
   Drama: "Drama score: how wild a game was, from its line score. Points for extra innings, a walk-off, coming back from 3+ runs down, lead changes, a one-run or two-run finish, a go-ahead run in the 8th or later, a slugfest (30+ runs, close) or a pitchers' duel (3 runs or fewer), and both clubs 9★+. Hill title shots and PL1–3 games get a bump. 15 or more = a Classic game.",
+  Upset: "A big upset: the club with the lower star rating beat a club more than 1.5★ above it (star ratings in tenths, e.g. 6.0★ over 7.6★). Exhibitions don't count.",
+  Gap: "Star gap: how far apart the two clubs' star ratings were, in tenths of a star.",
+  "Upset %": "How often the lower-star club won when the two clubs were more than 1.5★ apart.",
   Classic: "A Classic game has a Drama score of 15 or more. The best Hold the Hill and PL1–3 classics also become SmallBall.club Collector Cards.",
 };
 export const GLOSS_GROUPS = [
@@ -155,7 +158,7 @@ export const GLOSS_GROUPS = [
   ["Batting rates", ["AVG", "OBP", "SLG", "OPS", "OPS+", "ISO", "BABIP", "wOBA", "K%", "BB%", "HR/100", "HR per PA", "Lefty OPS", "Righty OPS"]],
   ["Pitching", ["W", "W-L", "IP", "K (P)", "RA/9", "RA9+", "FIP", "WHIP", "K/9", "BB/9", "K-BB%"]],
   ["Fielding", ["PO", "A", "E", "DP", "RF", "FLD%"]],
-  ["Games", ["Drama", "Classic"]],
+  ["Games", ["Drama", "Classic", "Upset", "Gap", "Upset %"]],
   ["Clubs and parks", ["W%", "Home W%", "Runs/G", "RS/G", "RA/G", "HR/G", "Pyth", "Luck", "PF", "HR PF"]],
 ];
 
@@ -190,6 +193,17 @@ export function drama(g) {
   if (total <= 3 && Math.min(a.s || 0, h.s || 0) >= 8) { pts += 2; tags.push("Pitchers' duel"); }
   if (Math.min(a.s || 0, h.s || 0) >= 9) pts += 2;
   return { pts, tags, inn, win, walkoff };
+}
+// 😱 Big upsets (Slip, Dec 21: "games with over 1.5* difference where underdog wins"). Star ratings in tenths (s10);
+// more than 15 tenths apart = a big-gap game, and the lower-star club winning it = an upset. Shared by the page and
+// scripts/upsets.mjs (→ docs/realstats/upsets.json).
+export const UPSET_GAP = 15;
+export const UPSET_BANDS = [[16, 20, "1.6–2.0★"], [21, 30, "2.1–3.0★"], [31, 999, "3.1★ or more"]];
+export function upsetOf(g) {
+  const a = g.a, h = g.h; if (!a || !h || !a.s10 || !h.s10 || a.r === h.r) return null;
+  const gap = Math.abs(a.s10 - h.s10); if (gap <= UPSET_GAP) return null;
+  const dog = a.s10 < h.s10 ? "a" : "h", win = h.r > a.r ? "h" : "a";
+  return { gap, dog, up: dog === win };
 }
 // The bump for big stages: Hill title shot 4 (+1 when the king falls), Farm title 2, revenge 2, ladder 1; PL1 3, PL2 2, PL3 1.
 export function stageBonus(hill, pl) {
