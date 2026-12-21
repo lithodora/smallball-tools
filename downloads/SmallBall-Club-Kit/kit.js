@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.293.0";   // filled in by the build
+  const KIT_VERSION = "1.293.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2730,9 +2730,12 @@
     if (bar.previousElementSibling !== sw) sw.after(bar);
     if (ctl.parentNode !== bar) bar.prepend(ctl);
     const w = Math.round(sw.getBoundingClientRect().width); if (w > 100 && bar.style.width !== w + "px") bar.style.width = w + "px";
+    const bm = sw.style.marginLeft === "auto" ? "auto" : ""; if (bar.style.marginLeft !== bm) bar.style.marginLeft = bar.style.marginRight = bm;   // ⤢ Fit centers the game: the bar under it follows
     if (!MOBILE) {
-      let vb = bar.querySelector(".wb-view");
-      if (!vb) { vb = document.createElement("button"); vb.type = "button"; vb.className = "wb-view"; vb.title = "📺 How SmallCast sits around the game: wings, Jumbotron, below, above, floating or off"; vb.onclick = (e) => { e.preventDefault(); e.stopPropagation(); wviewOpen(vb); }; }
+      // .wb-vw: 🏟 Skins and 📌 Watch while I browse share the .wb-view look, so "the first .wb-view" could be one of them
+      // once the bar reordered itself, and that button got relabelled "📺 View" (two View buttons, no 📌, Dec 20)
+      let vb = bar.querySelector(".wb-vw");
+      if (!vb) { vb = document.createElement("button"); vb.type = "button"; vb.className = "wb-view wb-vw"; vb.title = "📺 How SmallCast sits around the game: wings, Jumbotron, below, above, floating or off"; vb.onclick = (e) => { e.preventDefault(); e.stopPropagation(); wviewOpen(vb); }; }
       const bo = document.getElementById("sbx-bonly-grp"); if (vb.parentNode !== bar || vb.nextElementSibling !== bo) { if (bo && bo.parentNode === bar) bar.insertBefore(vb, bo); else bar.appendChild(vb); }
       const lbl = "📺 View: " + WV_NAMES[wviewCur()] + " ▾"; if (vb.textContent !== lbl) vb.textContent = lbl;
       if (on("skinbtn")) {   // 🏟 the skin manager from the bar under the game too (Slip, Dec 16)
@@ -3794,6 +3797,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.293.1", d: "Dec 20", k: "fix", items: ["🎛 <b>Fit to screen lines up the buttons:</b> with ⤢ Fit on, the bar of buttons under the game sat off to the left of the game. It lines up right under it now. Also fixed: the bar could show 📺 View twice, with 📌 Watch while I browse missing; each button shows once again."], mob: [] },
     { v: "1.293.0", d: "Dec 20", k: "small", items: ["🧍 <b>XL players in the trainers, and bigger TP pies:</b> a 🧍 button on the Deluxe Trainer bar (and in its men list) draws the men M, L or XL, and the TP pies under them are bigger and grow with them. The Standard trainer gets a 🧍 size button beside 🧰 Asst. Trainer and a TP pie under every man (SmallBall's own TP ring, which it showed only under the man you picked)."] },
     { v: "1.292.0", d: "Dec 20", items: ["😤 <b>Grumpy Mode and pop-ups your way:</b> ⚙ → 📣 Pop-ups now has All, <b>1️⃣ Once each</b> (every kind of kit pop-up shows one time, then never again) and <b>😤 Grumpy</b> (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every pop-up also has a 🔕 Don't show me this one again link. Everything still works, it just keeps quiet. The 🎄 lights stay up: we're grumpy, not the Grinch."] },
     { v: "1.291.2", d: "Dec 20", k: "small", items: ["🐞 <b>Sim bugs go to the Commissioner's Office:</b> the 🐞 Bug card's 💬 button now opens #commissioners-office on the main SmallBall Discord, where the Commish reads bug reports."] },
@@ -9490,7 +9494,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
     const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
-    const wvo = e.target.closest("[data-wview]"); if (wvo) { e.preventDefault(); wviewOpen(document.querySelector("#sbx-wbar .wb-view") || wvo); return; }
+    const wvo = e.target.closest("[data-wview]"); if (wvo) { e.preventDefault(); wviewOpen(document.querySelector("#sbx-wbar .wb-vw") || wvo); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const chm = e.target.closest("[data-chm]");
     if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
@@ -10122,7 +10126,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     { t: "🏆 Tournament games in lights", sel: "#sbx-lg-sc", b: "Tournament games wear their tournament's colors. <b>🔴 LIVE</b> cards have a Watch button, and <b>⏳ UP NEXT</b> shows open matches." },
     { t: "🧢 Your clubs and the Hill", sel: "#sbx-cw-r", b: "The right wing shows each of your clubs: record, last 10, league spot, Hill or Farm spot and tournaments. Its other tab is the <b>Hold the Hill ladder</b>." },
     { t: "🧰 The toolbar", sel: ".sbx-dash .wtools", b: "Radio, Skins, Multiview, Add this game, Share and Settings all live here while you watch." },
-    { t: "✏️ Make it fit your screen", sel: "#sbx-wbar .wb-view, #sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>📺 View</b> under the game picks a layout (wide or narrow wings, Jumbotron, below, above, float). <b>✏️ Edit layout</b> fine-tunes it: size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
+    { t: "✏️ Make it fit your screen", sel: "#sbx-wbar .wb-vw, #sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>📺 View</b> under the game picks a layout (wide or narrow wings, Jumbotron, below, above, float). <b>✏️ Edit layout</b> fine-tunes it: size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
   ];
   function watchTour(start) {
     let i = start || 0, lit = null; document.getElementById("sbx-wtour")?.remove();
@@ -23849,6 +23853,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (want !== fitW) {
       fitW = want;
       if (want) { st.style.maxWidth = want + "px"; st.style.marginLeft = st.style.marginRight = "auto"; } else st.style.maxWidth = st.style.marginLeft = st.style.marginRight = "";
+      if (document.documentElement.classList.contains("sbx-wpg")) try { wbar(); } catch (_) {}   // the bar under the game lines up with it right away
       dispatchEvent(new Event("resize"));
     }
     const wb = isTrainer() ? null : document.getElementById("sbx-wbar");   // 🎛 game page: ⤢ Fit sits in the watch bar
@@ -23864,7 +23869,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       };
       document.body.appendChild(b);
     }
-    if (wb) { const vb = wb.querySelector(".wb-view"); if (b.parentNode !== wb || (vb && b.nextElementSibling !== vb)) { if (vb) wb.insertBefore(b, vb); else wb.appendChild(b); } }
+    if (wb) { const vb = wb.querySelector(".wb-vw"); if (b.parentNode !== wb || (vb && b.nextElementSibling !== vb)) { if (vb) wb.insertBefore(b, vb); else wb.appendChild(b); } }
     else if (b.parentNode !== document.body) document.body.appendChild(b);
     const lbl = fitOn() ? "⤡ Full size" : "⤢ Fit to screen";
     if (b.textContent !== lbl) b.textContent = lbl;
