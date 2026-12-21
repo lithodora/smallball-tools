@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.292.0
+// @version      1.293.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.292.0";   // filled in by the build
+  const KIT_VERSION = "1.293.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4148,6 +4148,7 @@ const SBX_TABLET = true;
       '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
+      '<div class="s-row"><b style="min-width:140px">🧍 Player size</b><label>Men on the field <select data-dtset="size">' + DT_SZ.map(([v, l]) => '<option value="' + v + '"' + (dtSize() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">L and XL draw the men bigger (where you grab them stays the same).</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="pies"' + (dtPiesOn() ? " checked" : "") + '> <b>🥧 TP pies under men</b></label><span class="muted">A TP pie on the grass under each man on the field.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
@@ -4226,6 +4227,7 @@ const SBX_TABLET = true;
       else if (k === "dec") localStorage.setItem("sbx-dt-live", c.checked ? "1" : "0");
       else if (k === "roomy") localStorage.setItem("sbx-dt-roomy", c.checked ? "1" : "0");
       else if (k === "pies") localStorage.setItem("sbx-dt-pies", c.checked ? "1" : "0");
+      else if (k === "size") localStorage.setItem("sbx-dt-size", c.value);
       else if (k === "spent") localStorage.setItem("sbx-dt-0rest", c.checked ? "1" : "0");
     } catch (_) {} paintSettings(); }));
     tpfWire();
@@ -4276,6 +4278,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.293.0", d: "Dec 20", k: "small", items: ["🧍 <b>XL players in the trainers, and bigger TP pies:</b> a 🧍 button on the Deluxe Trainer bar (and in its men list) draws the men M, L or XL, and the TP pies under them are bigger and grow with them. The Standard trainer gets a 🧍 size button beside 🧰 Asst. Trainer and a TP pie under every man (SmallBall's own TP ring, which it showed only under the man you picked)."] },
     { v: "1.292.0", d: "Dec 20", items: ["😤 <b>Grumpy Mode and pop-ups your way:</b> ⚙ → 📣 Pop-ups now has All, <b>1️⃣ Once each</b> (every kind of kit pop-up shows one time, then never again) and <b>😤 Grumpy</b> (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every pop-up also has a 🔕 Don't show me this one again link. Everything still works, it just keeps quiet. The 🎄 lights stay up: we're grumpy, not the Grinch."] },
     { v: "1.291.2", d: "Dec 20", k: "small", items: ["🐞 <b>Sim bugs go to the Commissioner's Office:</b> the 🐞 Bug card's 💬 button now opens #commissioners-office on the main SmallBall Discord, where the Commish reads bug reports."] },
     { v: "1.291.1", d: "Dec 20", k: "small", items: ["🏟️ <b>Park picture in the League center too:</b> the 🔭 PL Scout list on the Season page now shows a small picture of the park in each scouting card's 🏟️ Where box."] },
@@ -6302,7 +6305,20 @@ const SBX_TABLET = true;
     if (b.textContent !== t) { b.textContent = t; b.title = off ? "The Club Kit's Asst. Trainer is off on this trainer. Tap to bring it back." : "Turn the Club Kit's Asst. Trainer (Trainer Board, rails, notes, Finish) off on this trainer"; }
     if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p);
   }
-  setInterval(() => { try { atOffMark(); atSwST(); } catch (_) {} }, 1000);
+  // 🧍 Player size on the Standard trainer (Slip, Dec 20: "XL mode … maybe ST too"): SmallBall's own S · M · L size buttons
+  // (plus the kit's XL on computers) live in its hidden top bar here, so a chip next to 🧰 presses them: M → L → XL.
+  function stSizeBtn() {
+    const a = document.getElementById("sbx-atsw"); let b = document.getElementById("sbx-stsz");
+    const pick = (v) => [...document.querySelectorAll('[data-size="' + v + '"]')].find((x) => !x.closest("#sbx-stsz"));
+    const order = ["medium", "large", "sbxxl"].filter((v) => pick(v)), lbl = { medium: "M", large: "L", sbxxl: "XL", small: "S" };
+    if (!a || !a.parentElement || order.length < 2) { b?.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-stsz"; b.title = "Club Kit: player size on the field (M, L, XL)";
+      b.onclick = () => { let cur = "medium"; try { cur = localStorage.getItem("smallball.size") || "medium"; } catch (_) {} const i = order.indexOf(cur), nx = order[(i + 1) % order.length]; const x = pick(nx); if (x) x.click(); setTimeout(stSizeBtn, 80); }; }
+    if (b.previousElementSibling !== a) a.after(b);
+    let cur = "medium"; try { cur = localStorage.getItem("smallball.size") || "medium"; } catch (_) {}
+    const t = "🧍 " + (lbl[cur] || "M"); if (b.textContent !== t) b.textContent = t;
+  }
+  setInterval(() => { try { atOffMark(); atSwST(); stSizeBtn(); } catch (_) {} }, 1000);
   // 📇 SmallBall's big player card under the field (.st-pcard, a copy of the stadium scoreboard's card) folds away with
   // one tap and stays folded on this device (Slip, Dec 12: "make it easier to hide"). Shown only while SmallBall shows the card.
   const PCARD_OFF = "sbx-st-pcard-off";
@@ -6335,6 +6351,7 @@ const SBX_TABLET = true;
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtat]")) { atOffSet("dt", !atOff("dt")); if (atOff("dt")) { DTU.board = false; document.getElementById("sbx-dtboard")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); } dtBar(); try { dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
+        if (e.target.closest("[data-dtxl]")) { dtSizeNext(); dtBar(); try { const r = document.getElementById("sbx-dtl"); if (r) r.dataset.sig = ""; dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtelf]")) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} dtBar(); try { const r = document.getElementById("sbx-dtl"); if (r) r.dataset.sig = ""; dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtpw]")) { dtTab("pw"); return; }
         if (e.target.closest("[data-dtlu]")) { dtTab("lu"); return; }
@@ -6355,6 +6372,9 @@ const SBX_TABLET = true;
     // 🧝 DarkElf Mode button (Slip, Dec 19: "easy to find"): lit when on, one click on/off. Sits before ⏩.
     { let eb = el.querySelector("[data-dtelf]"); if (!eb) { eb = document.createElement("button"); eb.type = "button"; eb.dataset.dtelf = "1"; eb.title = "Club Kit: DarkElf Mode, for training one man at a time (the skill chime rings for the man you picked). Also in ⚙ settings."; const sp = el.querySelector("[data-dtspeed]"); if (sp) sp.insertAdjacentElement("beforebegin", eb); else el.appendChild(eb); }
       const eo = dtElfOn(), et = innerWidth <= 640 ? "🧝" : eo ? "🧝 DarkElf: on" : "🧝 DarkElf"; if (eb.textContent !== et) eb.textContent = et; if (eb.getAttribute("aria-pressed") !== String(eo)) eb.setAttribute("aria-pressed", String(eo)); }
+    // 🧍 Player size (Slip, Dec 20: "XL mode on the DT"): M → L → XL, one click each. Sits before 🧝.
+    { let xb = el.querySelector("[data-dtxl]"); if (!xb) { xb = document.createElement("button"); xb.type = "button"; xb.dataset.dtxl = "1"; xb.title = "Club Kit: player size on the field (M, L, XL). Also in the men list and ⚙ settings."; const eb = el.querySelector("[data-dtelf]"); if (eb) eb.insertAdjacentElement("beforebegin", xb); else el.appendChild(xb); }
+      const xt = "🧍 " + dtSizeLbl(); if (xb.textContent !== xt) xb.textContent = xt; }
     const zb = el.querySelector("[data-dtzoom]"); if (zb) zb.hidden = !(MOBILE && on("trnzoom"));
     { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
       if (sb) { if (sb.textContent !== st) sb.textContent = st; const p = String(!!lv); if (sb.getAttribute("aria-pressed") !== p) sb.setAttribute("aria-pressed", p); } }
@@ -6511,6 +6531,7 @@ const SBX_TABLET = true;
     if (t.closest('[data-dtx="elf"]')) { try { localStorage.setItem("sbx-dt-darkelf", dtElfOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="chime"]')) { const c = dtChime(), nx = c === "off" ? "pick" : c === "pick" ? "all" : "off"; try { localStorage.setItem("sbx-dt-chime", nx); if (nx === "off") localStorage.setItem("sbx-dt-darkelf", "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dec"]')) { try { localStorage.setItem("sbx-dt-live", dtDecOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="size"]')) { dtSizeNext(); rail.dataset.sig = ""; dtRails(); try { dtBar(); } catch (_) {} return; }
     if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -7447,7 +7468,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig && !kitPressed()) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -7460,6 +7481,7 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
         '<button type="button" class="mrow" data-dtx="elf" style="text-align:center;font-size:12px!important" title="For one-man-at-a-time training (asked for by DarkElf): the skill chime rings for the man you picked">🧝 DarkElf Mode: <b>' + (dtElfOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="chime" style="text-align:center;font-size:12px!important" title="A chime when a man really gains a skill point (not a part point or a point won back after a leak). Tap to switch: off, the man you picked, everyone">🔔 Skill chime: <b>' + ({ off: "off", pick: "picked man", all: "everyone" })[dtChime()] + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="dec" style="text-align:center;font-size:12px!important" title="The kit re-reads each man\'s real skills (picked man every 10 s, the rest every minute; read-only), so resting men\'s numbers don\'t go stale">🔄 Live skills: <b>' + (dtDecOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="size" style="text-align:center;font-size:12px!important" title="How big the men are drawn on the field: M, L, XL">🧍 Player size: <b>' + dtSizeLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="pies" style="text-align:center;font-size:12px!important" title="A TP pie on the grass under each man\'s feet">🥧 TP pies under men: <b>' + (dtPiesOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
@@ -7541,6 +7563,10 @@ html.sbx-ltb #sbx-dtrow,html.sbx-ltb #sbx-dtft,html.sbx-ltb #sbx-dkslim,html.sbx
   const dtDecOn = () => { try { return localStorage.getItem("sbx-dt-live") !== "0"; } catch (_) { return true; } };   // 🔢 decimals + live skill re-reads (on for everyone, Slip Dec 19)
   const dtRoomyOn = () => { try { return localStorage.getItem("sbx-dt-roomy") !== "0"; } catch (_) { return true; } };
   const dtPiesOn = () => { try { return localStorage.getItem("sbx-dt-pies") !== "0"; } catch (_) { return true; } };
+  const DT_SZ = [["m", "M"], ["l", "L"], ["xl", "XL"]];
+  const dtSize = () => { try { const v = localStorage.getItem("sbx-dt-size"); return DT_SZ.some(([k]) => k === v) ? v : "m"; } catch (_) { return "m"; } };
+  const dtSizeNext = () => { const i = DT_SZ.findIndex(([k]) => k === dtSize()); try { localStorage.setItem("sbx-dt-size", DT_SZ[(i + 1) % DT_SZ.length][0]); } catch (_) {} };
+  const dtSizeLbl = () => (DT_SZ.find(([k]) => k === dtSize()) || DT_SZ[0])[1];
   const dtSpentOn = () => { try { return localStorage.getItem("sbx-dt-0rest") !== "0"; } catch (_) { return true; } };
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
   // Old DT TP-plan table saves (sbx-dt-plans, Dec 5): read once by the ClipBoard's migration, left in place.
@@ -25700,10 +25726,15 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // "0" = off): a flat pie on the grass under each man's feet, drawn just before DT draws him, so his sprite always sits
   // on top of it (never covers a player). Green, gold at 30% or less, an orange ring when he's out. Read-only.
   const DTP = { on: true, at: 0 };
-  const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; } return DTP.on; };
+  // 🧍 Player size (Slip, Dec 20: "XL mode on the DT"; sbx-dt-size m|l|xl, M to start): DT draws every man at one fixed
+  // size, so the kit draws him bigger around his own feet (L 1.4×, XL 1.8×, the game player's L and kit XL). Only the
+  // drawing grows: where he stands, where you grab him and everything DT does stay the same.
+  const DT_SIZES = { m: 1, l: 1.4, xl: 1.8 };
+  const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; DTP.k = DT_SIZES[lsv("sbx-dt-size", "m")] || 1; } return DTP.on; };
+  const dtSizeK = () => { dtPiesOn(); return DTP.k || 1; };
   function dtPie(t, m) {
     const g = t.g, S = t.srv; if (!g || !S || typeof S.fitLeft !== "function" || m == null || m.pid == null || !isFinite(m.x) || !isFinite(m.y)) return;
-    const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 10;
+    const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 14 * (1 + (dtSizeK() - 1) * 0.6);
     g.save(); g.translate(m.x, m.y + 1); g.scale(1, 0.5); g.globalAlpha = 0.92;
     g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
     if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); g.closePath(); g.fill(); }
@@ -25746,7 +25777,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {} return dm.call(this, m, ...a); }; }
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+      const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
+      g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
@@ -26232,6 +26265,19 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   function bgReps(ms) { try { return govReps(ms); } catch (_) { return Infinity; } }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
+  // 🥧 TP pies under every man in the Standard trainer too (Slip, Dec 20: "maybe ST too"; same switch as DT, sbx-dt-pies).
+  // ST already draws SmallBall's own TP ring under the man you picked and the man you drag (practice rings(), drawn on the
+  // grass before any man, so it never covers a player). The kit asks for that same ring under every man on the field.
+  function stRingsHook(P) {
+    if (P.__sbxRings || typeof P.rings !== "function") return; P.__sbxRings = true; const rg = P.rings;
+    P.rings = function (...a) { const out = rg.apply(this, a); try {
+      if (!this.active || !this.link || !this.field || !dtPiesOn() || !Array.isArray(out) || !out.length && !(this.field.men || []).length) return out;
+      const L = this.link, fm = (L.config && L.config.fit_max) || 100, spin = out[0] ? out[0].spin : (this.field.clock || 0) / 2400 * Math.PI * 2;
+      for (const m of this.field.men || []) { if (!m || m.pid == null || m.indoors || !isFinite(m.x) || !isFinite(m.y) || out.some((r) => r.x === m.x && r.y === m.y)) continue;
+        out.push({ x: m.x, y: m.y, frac: Math.max(0, Math.min(1, (+L.fitLeft(m.pid) || 0) / fm)), spin }); }
+    } catch (_) {} return out; };
+  }
+  setInterval(() => { try { const D = window.smallballPractice; if (D) stRingsHook(D); } catch (_) {} }, 1000);
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
   // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
   // active player) or send him to a station, the track or rest, the same way dragging him there does.
