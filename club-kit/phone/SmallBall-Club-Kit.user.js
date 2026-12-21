@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.314.1
+// @version      1.314.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.314.1";   // filled in by the build
+  const KIT_VERSION = "1.314.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4350,6 +4350,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.314.2", d: "Dec 21", k: "small", items: ["⚾ <b>Today's win-% battle wherever you start a Lockout League game:</b> the SBMLB chip card, the 🏟 Leagues tab and the ⚡ Game due bar show both teams' win % today and a plain call: 📈 Ahead: pad the lead, 🆘 Behind: your team needs help, or ⚖️ Tied."] },
     { v: "1.314.1", d: "Dec 21", k: "fix", items: ["⚡ <b>Due up is easy to read on phones:</b> on My SmallBall, each game that's due is a tidy card now: club and ▶ Go to game on top, then the game and why it's due across the full width (it was squeezed to one word per line). Same fix on iPad."] },
     { v: "1.314.0", d: "Dec 21", k: "big", t: "⚙️ DELUXE TRAINER, TIDIED UP", mob: [], items: ["⚙️ <b>DT settings in one place:</b> on a computer or iPad the Deluxe Trainer's top bar is down to ClipBoard, speed, ⛶ Full screen, ⚙️ DT settings and Finish. ⚙️ DT settings opens a full-screen control panel with every board, tool and switch, each with a plain line on what it does (Esc closes). The switches under the men list moved in there too.", "📈 <b>Training now:</b> the right-hand column shows who is at each station, his TP, what he has gained this session (✨ when a gain lands) and his last reading. 4+ men on the track fold into one row. Pick a man and his card shows under it; unpick him and his card stays as 🕘 Last picked.", "🏷 <b>Your club banner up top:</b> SmallBall's club banner (name, stars, Team TP, Next club) sits at the right end of the top bar, with your club's logo when it has one. On small screens it stays under the field.", "⏩ <b>Kit speed beside SmallBall's FF:</b> the kit's speed button sits right above SmallBall's red FF button.", "🧱 <b>Modern field:</b> one outfield wall (the fence no longer looks like it's peeling at the ends)."] },
     { v: "1.313.0", d: "Dec 21", k: "small", items: ["⭐ <b>Decimal chips is the new star look:</b> star ratings now show as ★7.4 chips for everyone who hasn't picked Simple or Simple + decimal. Tap any star badge (or ⚙ → ⇄ Star chips) to flip chips on and off and compare. The picker is down to Decimal chips, Simple + decimal and Simple."] },
@@ -23285,6 +23286,24 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   }
   const dueNm = (id) => { const sel = document.getElementById("who-team"), o = sel && [...sel.options].find((x) => x.value === String(id)); return o ? o.textContent.replace(/\s*-[A-Za-z]{2,4}-\s*$/, "").trim() : "club " + id; };
   // ⚾ MLB Lockout League: each club of yours that reps a team, its series today and who it can still start a game against
+  // ⚾ Today's win-% battle (Slip, Dec 21: "Anywhere you can initiate an mlb game you need to know daily pct battle and whether
+  // the team needs help or pad a lead"). Every league game counts for both teams, so the side with more wins today leads
+  // (ties: the run difference, the day's w). k = lead | trail | even | none.
+  function lgBat(d, my, myTeam, thTeam) {
+    const th = my === "h" ? "a" : "h", nick = (t) => String(t || "").split(" ").slice(-1)[0];
+    const hf = (x) => String(Math.round((x || 0) * 2) / 2), rec = (w, g) => hf(w) + "–" + hf((g || 0) - (w || 0));
+    const pc = (p) => (p < 0 ? "—" : p >= 1000 ? "1.000" : "." + ("00" + Math.round(p)).slice(-3));
+    if (!d || d.off || d.done || d.w === "rain") return null;
+    if (!d.n) return { k: "none", call: "🆕 No games yet today: the first win sets the pace", t: "" };
+    // the league's own day rule (Tournament Central lgDays_): win % = (wins+1)/(games+2) (hp/ap), d.w = who leads, ties broken on games then runs
+    const mw = d[my] || 0, tw = d[th] || 0, mg = d[my + "g"] || 0, tg = d[th + "g"] || 0, mp = mg ? d[my + "p"] || 0 : -1, tp = tg ? d[th + "p"] || 0 : -1;
+    const k = d.w === my ? "lead" : d.w === th ? "trail" : "even";
+    const tie = mp === tp && k !== "even" ? " (even on win %, " + (k === "lead" ? "ahead" : "behind") + " on the tiebreak)" : "";
+    return { k, t: "Today: " + nick(myTeam) + " " + pc(mp) + " (" + rec(mw, mg) + ") vs " + nick(thTeam) + " " + pc(tp) + " (" + rec(tw, tg) + ")" + tie,
+      call: k === "lead" ? "📈 Ahead: pad the lead" : k === "trail" ? "🆘 Behind: your team needs help" : "⚖️ Tied: your next win breaks it" };
+  }
+  const lgBatHtml = (b, sm) => !b ? "" : '<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;' + (sm ? "font-size:12.5px" : "") + '">' + (b.t ? "<span>" + esc(b.t) + "</span>" : "") +
+    '<b style="border-radius:999px;padding:1px 8px;white-space:nowrap;background:' + (b.k === "lead" ? "#166534;color:#dcfce7" : b.k === "trail" ? "#991b1b;color:#fee2e2" : "#334155;color:#e2e8f0") + '">' + esc(b.call) + "</b></span>";
   function dueLeague(mine) {
     const D = DUE.lg, out = [], DAY = 864e5; if (!D || !D.cities) return out;
     const cap = D.perDay || 3;
@@ -23300,6 +23319,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       if (s.rost && (s.rost.h || []).concat(s.rost.a || []).map(String).indexOf(me) < 0) { row.note = "plays from the next series (rosters locked at the draw)"; out.push(row); return; }
       const d = (s.days || [])[di] || {}, used = d.used || {}, pairs = d.pairs || [], lock = s.rost ? (home ? s.rost.a : s.rost.h).map(String) : null;
       const reps = (oc.reps || []).filter((x) => !lock || lock.indexOf(String(x.id)) >= 0), per = Math.ceil(cap / Math.max(1, lock ? lock.length : reps.length));
+      row.bat = lgBat(d, home ? "h" : "a", c.team, oc.team);
       row.day = di + 1; row.left = Math.max(0, cap - (used[me] || 0)); row.ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity);
       if (row.left) row.opps = reps.filter((x) => pairs.filter((p) => p === me + "-" + x.id).length < per).map((x) => ({ id: String(x.id), n: x.name, st: x.stars }));
       out.push(row);
@@ -23346,7 +23366,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     }));
     const D = DUE.lg;
     dueLeague(mine).filter((r) => r.opps.length).forEach((r) => { const o = r.opps[0];
-      add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + (D && D.trial !== false ? " · 🧪 trial run, play when you can" : "") + cdn(new Date(r.ends).toISOString()) }); });
+      add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.bat ? " · " + lgBatHtml(r.bat, true) : "") + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + (D && D.trial !== false ? " · 🧪 trial run, play when you can" : "") + cdn(new Date(r.ends).toISOString()) }); });
     dueCfb(mine).filter((x) => x.due).forEach((x) => add({ tab: "lg", me: x.me, opp: String(x.opp.id), what: "🏈 CFB Playoff · " + x.school + " vs " + x.oppSchool, line: "<b>" + esc(dueNm(x.me)) + "</b> vs " + esc(tOwn(x.opp)) + " <code>" + esc(x.opp.id) + "</code> · you've started " + x.starts + " of " + x.need + (x.g.air ? " · play by <b>" + esc(etWhen(x.g.air, { weekday: "short" })) + "</b>" + cdn(new Date(x.g.air).toISOString()) : "") }));
     // ⭐ Pro League HQ phase 5: each ProLeague club's next fixture it starts (the visiting club starts), one row per club
     if (on("plhq")) {
@@ -23422,7 +23442,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     else if (!LG.length) h += '<div class="gl-l">None of your clubs rep a team yet.' + (D.opening > Date.now() ? " Opening Day is <b>" + esc(etWhen(D.opening, { weekday: "short", month: "short", day: "numeric" })) + "</b>." : "") + " Rep up to 3 MLB cities, a different club on each.</div>" +
       '<div class="gl-b"><a class="sbx-k-btn sm" href="' + SBX_SITE + 'league/join/" target="_blank" rel="noopener">📧 Join the league</a></div>';
     else LG.forEach((r) => {
-      h += '<div class="gl-l"><b>' + esc(dueNm(r.me)) + "</b> reps the <b>" + esc(r.team) + "</b> · " + (r.note ? esc(r.note) : "Game " + r.day + " vs the <b>" + esc(r.oppTeam) + "</b> · " + r.left + " of " + (D.perDay || 3) + " left today" + cdn(new Date(r.ends).toISOString())) + "</div>";
+      h += '<div class="gl-l"><b>' + esc(dueNm(r.me)) + "</b> reps the <b>" + esc(r.team) + "</b> · " + (r.note ? esc(r.note) : "Game " + r.day + " vs the <b>" + esc(r.oppTeam) + "</b> · " + r.left + " of " + (D.perDay || 3) + " left today" + cdn(new Date(r.ends).toISOString())) + (r.bat ? "<br>" + lgBatHtml(r.bat) : "") + "</div>";
       if (r.opps.length) h += '<div class="gl-b">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <small>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</small>")).join("") + "</div>";
       else if (!r.note) h += '<div class="gl-l">✅ Done for today. New games at midnight ET.</div>';
     });
@@ -24407,7 +24427,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       const o = r.opps[0];
       const st = o ? "Game " + r.day + " today: <b>" + r.left + " of " + cap + "</b> starts left · next: " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code>" + (r.oppTeam ? " (the " + esc(r.oppTeam) + ")" : "") + (r.ends ? cdn(new Date(r.ends).toISOString()) : "")
         : r.s && r.day ? "✓ Game " + r.day + ": you've started all you can today" : esc(r.note || "Waiting for the next series");
-      return '<div style="margin-top:7px;display:flex;align-items:center;gap:8px">' + tb(r.team) + '<span style="flex:1;min-width:0"><b>' + esc(r.team) + '</b> <small style="opacity:.75">' + esc(dueNm(r.me)) + "</small><br><span style=\"font-size:12.5px;opacity:.92\">" + st + "</span></span>" +
+      return '<div style="margin-top:7px;display:flex;align-items:center;gap:8px">' + tb(r.team) + '<span style="flex:1;min-width:0"><b>' + esc(r.team) + '</b> <small style="opacity:.75">' + esc(dueNm(r.me)) + "</small><br><span style=\"font-size:12.5px;opacity:.92\">" + st + "</span>" + (r.bat ? "<br>" + lgBatHtml(r.bat, true) : "") + "</span>" +
         (o ? '<a href="' + esc(liveStart(r.me, o.id)) + '" style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">▶ Play</a>' : "") + "</div>";
     }).join("");
     return '<div style="pointer-events:auto;background:linear-gradient(180deg,#0f2a5c,#0b1430);color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid #c8102e">' +
