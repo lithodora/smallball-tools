@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.1): a Send row built into the men row (🟡 On deck, ⚾ Pitcher, 🧤 Catcher, 💎 Infield, 🌳 Outfield, 😴 Rest); the big player cards fold away; less empty space.
 
 ## December 21, 2026 (Club Kit 1.300.0: 🏏 cage split tags, roomier rest spots 7–12)
 - 🏏 **Cage split tags** (Club Kit 1.300.0, Slip's ask): a small tag under each Deluxe Trainer batting cage shows our best guess at where its swings go: 50% to the cage's own skill, 25% to each of the other two bat skills (SmallBall's trainer code picks the skill this way for every swing). Drawn under the men, never over them. Switch: 🏏 Cage split tags (⚙️ More on phones, end of the men list on computers).
