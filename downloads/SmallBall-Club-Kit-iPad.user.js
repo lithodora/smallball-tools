@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.296.0
+// @version      1.297.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.296.0";   // filled in by the build
+  const KIT_VERSION = "1.297.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4201,7 +4201,7 @@ const SBX_TABLET = true;
       '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🧍 Player size</b><label>Men on the field <select data-dtset="size">' + DT_SZ.map(([v, l]) => '<option value="' + v + '"' + (dtSize() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">L and XL draw the men bigger (where you grab them stays the same).</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="pies"' + (dtPiesOn() ? " checked" : "") + '> <b>🥧 TP pies under men</b></label><span class="muted">A TP pie on the grass under each man on the field.</span></div>' +
-      '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own numbered spot in roster order (#1 on spot 1, #2 on spot 2…), so you always know where to grab him.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
     const tpaS = !q || match("tp alerts training points out of tp empty level percent filling refill full sb alerts 25 10 chime buzz vibrate pop-up notification club spent pocket trainer maxed max 100 ceiling wasted rest") ? (() => {
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.297.0", d: "Dec 21", items: ["🔢 <b>Same man, same rest spot in the Deluxe Trainer:</b> with 🛋 Roomier rest on, resting men line up by roster order, so man #1 always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. Predictable: you always know where to grab him."] },
     { v: "1.296.0", d: "Dec 20", k: "big", items: ["📱 <b>The Deluxe Trainer on phones has a new layout</b> (phone kit): a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe between zones, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. Tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"], mob: ["📱 <b>Your Deluxe Trainer has a new phone layout:</b> a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe the grass to the next one, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. ⏱️ Background training starts on. Take the tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"] },
     { v: "1.295.1", d: "Dec 20", items: ["🧰 <b>New name: Trainer’s Assistant (TA).</b> The kit’s Assistant Trainer is now called the Trainer’s Assistant everywhere you see it (TA for short, like the 🧰 TA: on/off button in the Standard Trainer). Same tool, same settings, nothing to redo."] },
     { v: "1.295.0", d: "Dec 20", items: ["💤 <b>Retire or hide a club:</b> on the 📋 Master Team List (and in ⚙ next to each club), 💤 retires a club: it’s dimmed, sinks to the bottom and loses its Play and Train buttons, and any Play, Exhibition or Train press for it stops at a “type WAKE” check, so it can’t be woken by mistake. 🙈 hides a club from every kit list (tabs, dashboard, menus, Play as, Game due, My SmallBall, tickets) and from SmallBall’s club picker; hidden clubs wait folded at the bottom of the list, ready to come back."] },
@@ -7085,7 +7086,7 @@ const SBX_TABLET = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -24304,6 +24305,95 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const hh = document.querySelector("header.top"), hv = hh ? hh.offsetHeight + "px" : ""; if (hv && H.style.getPropertyValue("--sbx-hdr-h") !== hv) H.style.setProperty("--sbx-hdr-h", hv);
   }
   // 🏋️ Phone trainer: a clean "SmallBall Trainer" banner (club name, ☰ MENU) instead of SmallBall's full header and the live bar
+  // 📱 ST++ Focus (🧪 Lab, Slip, Dec 21: "bring ST++ into full screen and focus mode … mainly thinking with mobile … The top
+  // buttons are so many right now … take from DT as far as organization and information display"). Mockups:
+  // claude.ai/artifact/Q5AfEKWZYt49nkN2yLn25h. SmallBall's own button rows (#pr-bar) fold into a ⋯ More sheet (the same
+  // buttons, nothing moved or copied: the bar itself becomes the sheet), a 4-button thumb bar sits at the bottom and presses
+  // SmallBall's own Rest All / Field Balls / A-Bat (lit and greyed like them), ✅ Finish goes in the Trainer header, and the
+  // Asst. Trainer men list becomes one swipe row under the field (the picked man's card above it is unchanged).
+  // Off while the Deluxe Trainer is open. Read-only like every trainer button: it only clicks SmallBall's own buttons.
+  const stfDtUp = () => { const d = document.getElementById("dt"); return !!(d && d.getClientRects().length); };
+  function stfWant() { return MOBILE && LAB && labOn("stf") && isTrainer() && !atOff("st") && !!document.getElementById("pr-bar") && !stfDtUp(); }
+  const STF_B = [["pr-restall", "😴", "Rest all"], ["pr-balls", "⚾", "Field balls"], ["pr-abat", "🏏", "A-Bat"]];
+  function stfMore(open) {
+    const H = document.documentElement; H.classList.toggle("sbx-stf-more", !!open);
+    let bk = document.getElementById("sbx-stfback");
+    if (open && !bk) { bk = document.createElement("div"); bk.id = "sbx-stfback"; bk.onclick = () => stfMore(false); document.body.appendChild(bk); }
+    if (!open) bk?.remove();
+    document.querySelector("#sbx-stfbar [data-stfmore]")?.classList.toggle("on", !!open);
+  }
+  function stfStyle() {
+    if (document.getElementById("sbx-stf-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-stf-css";
+    st.textContent = `
+      html.sbx-stf body { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      html.sbx-stf #pr-bar, html.sbx-m.sbx-trnhead-on.sbx-stf #pr-bar, html.sbx-stf #sbx-finish { display: none !important; }
+      html.sbx-stf #sbx-trnhead .lg b { display: none !important; }
+      html.sbx-stf.sbx-stf-more #pr-bar, html.sbx-m.sbx-trnhead-on.sbx-stf.sbx-stf-more #pr-bar { display: grid !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: auto !important; max-height: 74vh; overflow-y: auto; z-index: 2147483001; margin: 0 !important; border-radius: 18px 18px 0 0 !important; padding: 10px 12px calc(18px + env(safe-area-inset-bottom)) !important; box-shadow: 0 -12px 34px rgba(0,0,0,.5) !important; box-sizing: border-box; }
+      html.sbx-stf #pr-bar > .pr-conn, html.sbx-stf #pr-bar > #pr-find, html.sbx-stf #pr-bar > #pr-team { display: none !important; }
+      #sbx-stfmh { display: none; }
+      html.sbx-stf.sbx-stf-more #sbx-stfmh { display: flex !important; align-items: center; gap: 8px; grid-column: 1 / -1; position: sticky; top: -10px; z-index: 1; background: inherit; padding: 2px 0 4px; }
+      #sbx-stfmh b { flex: 1; font: 900 20px/1 system-ui, sans-serif; }
+      #sbx-stfmh button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #1c2740; color: #fff; font: 800 13px system-ui, sans-serif; }
+      #sbx-stfback { position: fixed; inset: 0; z-index: 2147483000; background: rgba(5,10,20,.5); }
+      #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
+      #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #sbx-stfbar button i { font-style: normal; font-size: 19px; line-height: 1; }
+      #sbx-stfbar button.on { background: #b3261e; color: #fff; }
+      #sbx-stfbar button[disabled] { opacity: .45; }
+      #sbx-stfbar button:active { transform: translateY(1px); filter: brightness(1.15); }
+      #sbx-trnhead [data-stffin] { flex: none; min-height: 40px; padding: 0 12px; margin-left: 6px; border-radius: 10px; border: 0; background: #15803d; color: #fff; font: 800 14px system-ui, sans-serif; white-space: nowrap; }
+      html.sbx-stf #sbx-dock.mob { margin: 8px 0 !important; padding: 8px !important; }
+      html.sbx-stf #sbx-dock.mob .dk-h, html.sbx-stf #sbx-dock.mob .ma { display: none !important; }
+      html.sbx-stf #sbx-dock.mob .msort { margin: 0 0 6px; }
+      html.sbx-stf #sbx-dock.mob .mgrid { flex-direction: row !important; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+      html.sbx-stf #sbx-dock.mob .mgrid::-webkit-scrollbar { display: none; }
+      html.sbx-stf #sbx-dock.mob .mt { flex: 0 0 auto; padding: 7px 10px !important; border-radius: 12px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
+      html.sbx-stf #sbx-dock.mob .mt .mk, html.sbx-stf #sbx-dock.mob .mt .mg { display: none !important; }
+      html.sbx-stf #sbx-dock.mob .mn > b { flex: none; max-width: 8.5em; font-size: 13px; }
+      html.sbx-stf #sbx-dock.mob .mn > i { width: auto; }
+      html.sbx-stf #sbx-dock.mob .mb { width: auto; gap: 4px; }
+      html.sbx-stf #sbx-dock.mob .mb .at-bar { width: 34px; flex: none; }
+    `;
+    document.head.appendChild(st);
+  }
+  function mountStf() {
+    const H = document.documentElement;
+    // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
+    const ro = MOBILE && LAB && labOn("strest") && isTrainer();
+    if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
+    let bar = document.getElementById("sbx-stfbar");
+    if (!stfWant()) {
+      if (bar || H.classList.contains("sbx-stf")) { bar?.remove(); document.getElementById("sbx-stfmh")?.remove(); document.querySelector("#sbx-trnhead [data-stffin]")?.remove(); stfMore(false); H.classList.remove("sbx-stf"); }
+      return;
+    }
+    stfStyle(); H.classList.add("sbx-stf");
+    if (!bar) {
+      bar = document.createElement("nav"); bar.id = "sbx-stfbar"; bar.setAttribute("aria-label", "Trainer buttons");
+      bar.innerHTML = STF_B.map(([id, ic, l]) => '<button type="button" data-stfb="' + id + '"><i>' + ic + "</i><span>" + l + "</span></button>").join("") +
+        '<button type="button" data-stfmore title="Every other trainer button"><i>⋯</i><span>More</span></button>';
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-stfb]");
+        if (b) { const s = document.getElementById(b.dataset.stfb); if (s && !s.disabled) s.click(); setTimeout(mountStf, 80); return; }
+        if (e.target.closest("[data-stfmore]")) stfMore(!H.classList.contains("sbx-stf-more"));
+      });
+      document.body.appendChild(bar);
+    }
+    // lit and greyed like SmallBall's own buttons (aria-pressed / disabled)
+    bar.querySelectorAll("[data-stfb]").forEach((b) => { const s = document.getElementById(b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
+      if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); });
+    // the sheet's own header inside SmallBall's bar (only shows while the sheet is open)
+    const pb = document.getElementById("pr-bar"); let mh = document.getElementById("sbx-stfmh");
+    if (!mh) { mh = document.createElement("div"); mh.id = "sbx-stfmh"; mh.innerHTML = '<b>⋯ More</b><button type="button" data-stfclose>✕ Close</button>'; mh.addEventListener("click", (e) => { if (e.target.closest("[data-stfclose]")) stfMore(false); }); }
+    if (pb && pb.firstElementChild !== mh) pb.insertBefore(mh, pb.firstChild);
+    // ✅ Finish in the Trainer header
+    const hd = document.getElementById("sbx-trnhead");
+    if (hd && on("builder") && !hd.querySelector("[data-stffin]")) {
+      const f = document.createElement("button"); f.type = "button"; f.dataset.stffin = ""; f.textContent = "✅ Finish"; f.title = "Done training: see what this session did, then sort out your lineup";
+      f.addEventListener("click", (e) => { e.stopPropagation(); const t = tplanTeam(); if (t) atWrapUp(t); });
+      const mb = hd.querySelector("[data-thm]"); if (mb) mb.insertAdjacentElement("beforebegin", f); else hd.appendChild(f);
+    }
+  }
   function mountTrnHead() {
     const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
     let b = document.getElementById("sbx-trnhead");
@@ -24668,7 +24758,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       if (!MOBILE && !TABLET) { safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
@@ -25928,6 +26018,19 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const DT_REST = [
     [[55, 194], [23, 194], [86, 189], [58, 236], [23, 236], [23, 277], [23, 319], [23, 360], [23, 401]],
     [[196, 302], [160, 302], [194, 266], [158, 261], [124, 302], [154, 347], [118, 347], [115, 389]]];
+  // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
+  // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
+  // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
+  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277], [23, 319], [23, 360], [23, 401],
+    [124, 302], [160, 302], [196, 302], [118, 347], [154, 347], [115, 389], [158, 261], [194, 266]];
+  function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
+    if (i < 0) i = (t.men || []).indexOf(m); return i; }
+  function dtRestNums(t) {
+    const g = t.g, n = Math.min(DT_RO.length, (t.men || []).length); if (!g || !n) return;
+    g.save(); g.font = "800 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.88)";
+    for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
+    g.restore();
+  }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
   const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
   function dtChime(big) { try {
@@ -25950,25 +26053,26 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     // DT's own "stars" sound (the old DT chime) when DT's sound is on; the kit's bell when DT is muted, and on a new star
     if (!t.muted && typeof t.sound === "function") { try { t.sound({ kind: "ui", what: "stars" }); } catch (_) {} if (big) dtChime(true); } else dtChime(big);
   }
-  function dtRestSpot(t, m, e) {
-    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
-    const free = (a) => DT_REST[a].map((_, i) => a + ":" + i).filter((id) => !taken.has(id));
-    const order = e === 0 || e === 1 ? [e, 1 - e] : [0, 1].sort((x, y) => free(y).length / DT_REST[y].length - free(x).length / DT_REST[x].length);
-    for (const a of order) { const f = free(a); if (f.length) return f[0]; }
+  function dtRestSpot(t, m) {
+    const ri = dtRosterIdx(t, m); if (ri >= 0 && ri < DT_RO.length && ri < (t.men || []).length) return ri;
+    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs != null && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
+    const mine = new Set((t.men || []).map((o) => dtRosterIdx(t, o)).filter((i) => i >= 0 && i < DT_RO.length));
+    for (let i = 0; i < DT_RO.length; i++) if (!taken.has(i) && !mine.has(i)) return i;
+    for (let i = 0; i < DT_RO.length; i++) if (!taken.has(i)) return i;
     return null;
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5 && dtRoomy()) dtRestNums(this); this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
       t.goRest = function (m, e, ...a) {
-        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m, e); } catch (_) {}
-        if (!id) return gr.call(this, m, e, ...a);
-        const [ai, si] = id.split(":").map(Number), p = DT_REST[ai][si];
+        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m); } catch (_) {}
+        if (id == null) return gr.call(this, m, e, ...a);
+        const p = DT_RO[id];
         this.leave(m); m.__sbxRs = id;
         this.walkTo(m, p[0], p[1], () => { m.mode = "rest"; m.restNext = Infinity; m.dir = 4; }, !1);
       }; }
@@ -25977,8 +26081,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const t = dtNow(); if (!t || !t.__sbxDtx) return; const roomy = dtRoomy(), spent = dtSpentRest(), now = performance.now();
     for (const m of t.men || []) { if (!m || m.pid == null || m.mode === "held") continue;
       // 🛋 a man who reached rest some other way (dragged there, or before the kit hooked in) gets his own spot too
-      if (m.mode === "rest") { if (roomy && !m.__sbxRs) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
-        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; } continue; }
+      if (m.mode === "rest") { if (roomy && m.__sbxRs == null) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
+        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; }
+        else if (roomy && m.__sbxRs != null && m.mode === "rest") { const w = dtRestSpot(t, m); if (w != null && w !== m.__sbxRs) t.goRest(m); }   // 🔢 roster order changed: walk to his own spot
+        continue; }
       if (!spent) continue;
       // also a man DT left idle beside a station (Slip, Dec 19: "sticking at the skill cage top right"): when his last
       // AutoTrain ball there ends, DT sets him idle off the slot, then turns his AutoTrain off at 0 TP, so he just stands there.
@@ -26189,7 +26295,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       TAGS.box.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50";
       document.body.appendChild(TAGS.box);
       const css = document.createElement("style");
-      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
+      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.ro{font-size:9px;padding:2px 4px;opacity:.85}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
       document.head.appendChild(css);
     }
     TAGS.box.style.display = "";
@@ -26203,8 +26309,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       let el = TAGS.els.get(m.pid);
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
-      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + short(m.name); if (el.textContent !== txt) el.textContent = txt;
-      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
+      // 🔢 numbered rest spots: a resting man's tag is small and reads his spot number + last name ("3 Marsh"), so the rest area stays readable
+      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < ST_RO.length ? String(m.name || "").trim().split(/\s+/).pop() : "";
+      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + (ln ? ro + 1 + " " + ln : short(m.name)); if (el.textContent !== txt) el.textContent = txt;
+      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln ? " ro" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
@@ -26460,6 +26568,38 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     } catch (_) {} return out; };
   }
   setInterval(() => { try { const D = window.smallballPractice; if (D) stRingsHook(D); } catch (_) {} }, 1000);
+  // 🔢 Numbered rest spots in the Standard trainer (Slip, Dec 21: "with the men spread out resting can we have number resting
+  // zones for roster order … 1-12, #1 always goes to #1"; 🧪 Lab on phones for now, the kit sets <html data-sbx-strest="1">).
+  // SmallBall packs resting men 19 ft apart past first base (restSlot), so they pile up. The kit gives roster man #1 spot 1,
+  // #2 spot 2… (12 spots in 3 rows of 4, 18–35 ft apart, inside SmallBall's own rest area), and writes the numbers on the grass (on
+  // SmallBall's own labels layer, which already cuts out every man, so a number never covers a player).
+  const ST_RO = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
+  const stRoOn = () => document.documentElement.dataset.sbxStrest === "1";
+  function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
+  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < ST_RO.length ? { x: ST_RO[i][0], y: ST_RO[i][1] } : null; }
+  function stRestHook(P) {
+    const F = P.field;
+    if (F && !F.__sbxRo && typeof F.restSlot === "function" && typeof F.toRestArea === "function") { F.__sbxRo = true;
+      const rs = F.restSlot, tr = F.toRestArea;
+      F.restSlot = function (m, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) return s; } } catch (_) {} return rs.call(this, m, ...a); };
+      F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
+    if (!P.__sbxRoNums && typeof P.drawPlaces0 === "function") { P.__sbxRoNums = true; const dp = P.drawPlaces0;
+      P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
+        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(ST_RO.length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
+          g.save(); g.font = "800 " + Math.round(12 * k) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.9)";
+          for (let i = 0; i < n; i++) { const q = v.ground(ST_RO[i][0], ST_RO[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
+          g.restore(); } } catch (_) {} return out; }; }
+  }
+  setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const on = stRoOn() && D.active;
+    for (const m of D.field.men || []) { if (!m || m.gone || m === D.field.held) continue;
+      if (!on || m.spot !== "REST") { if (m.restNext === Infinity) m.restNext = D.field.clock || 0; continue; }   // switched off: SmallBall's own mingling again
+      const s = stRoSpot(D, m); if (!s) continue;
+      // a man already resting somewhere else in the rest area walks to his own numbered spot
+      if (!m.restAt || Math.hypot(m.restAt.x - s.x, m.restAt.y - s.y) > 3) { D.field.toRestArea(m, s, m.why || "resting"); continue; }
+      // and stands still on it (SmallBall's resting men drift toward each other: restAlive waits for restNext)
+      if (m.doing && m.doing.kind === "rest") { if (m.restNext !== Infinity) m.restNext = Infinity; if (Math.hypot(m.x - s.x, m.y - s.y) > 6) D.field.toRestArea(m, s, m.why || "resting"); }
+    }
+  } catch (_) {} }, 1000);
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
   // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
   // active player) or send him to a station, the track or rest, the same way dragging him there does.
@@ -26471,7 +26611,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (m.post) return ["dia", "Diamond"];
     // 🧝 DarkElf (Dec 19): a man strolling inside the rest area (or walking to his rest spot) reads Rest, not Walking, so
     // the Skill board's Where column doesn't flicker
-    if (m.mode === "walk" && (m.__sbxRs || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
+    if (m.mode === "walk" && (m.__sbxRs != null || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
   }

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.296.0";   // filled in by the build
+  const KIT_VERSION = "1.297.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3717,7 +3717,7 @@
       '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🧍 Player size</b><label>Men on the field <select data-dtset="size">' + DT_SZ.map(([v, l]) => '<option value="' + v + '"' + (dtSize() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">L and XL draw the men bigger (where you grab them stays the same).</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="pies"' + (dtPiesOn() ? " checked" : "") + '> <b>🥧 TP pies under men</b></label><span class="muted">A TP pie on the grass under each man on the field.</span></div>' +
-      '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own spot, so you can grab the one you want.</span></div>' +
+      '<div class="s-row"><label><input type="checkbox" data-dtset="roomy"' + (dtRoomyOn() ? " checked" : "") + '> <b>🛋 Roomier rest areas</b></label><span class="muted">Each resting man gets his own numbered spot in roster order (#1 on spot 1, #2 on spot 2…), so you always know where to grab him.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="spent"' + (dtSpentOn() ? " checked" : "") + '> <b>😮‍💨 0 TP walks to rest</b></label><span class="muted">A man out of TP leaves his station, so AutoTrain can send its next man in.</span></div></section>' : "";
     // 🔔 TP alerts (Pocket Trainer, Dec 19): levels, who counts, and how each one reaches you. Saves as you change it.
     const tpaS = !q || match("tp alerts training points out of tp empty level percent filling refill full sb alerts 25 10 chime buzz vibrate pop-up notification club spent pocket trainer maxed max 100 ceiling wasted rest") ? (() => {
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.297.0", d: "Dec 21", items: ["🔢 <b>Same man, same rest spot in the Deluxe Trainer:</b> with 🛋 Roomier rest on, resting men line up by roster order, so man #1 always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. Predictable: you always know where to grab him."] },
     { v: "1.296.0", d: "Dec 20", k: "big", items: ["📱 <b>The Deluxe Trainer on phones has a new layout</b> (phone kit): a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe between zones, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. Tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"], mob: ["📱 <b>Your Deluxe Trainer has a new phone layout:</b> a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe the grass to the next one, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. ⏱️ Background training starts on. Take the tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"] },
     { v: "1.295.1", d: "Dec 20", items: ["🧰 <b>New name: Trainer’s Assistant (TA).</b> The kit’s Assistant Trainer is now called the Trainer’s Assistant everywhere you see it (TA for short, like the 🧰 TA: on/off button in the Standard Trainer). Same tool, same settings, nothing to redo."] },
     { v: "1.295.0", d: "Dec 20", items: ["💤 <b>Retire or hide a club:</b> on the 📋 Master Team List (and in ⚙ next to each club), 💤 retires a club: it’s dimmed, sinks to the bottom and loses its Play and Train buttons, and any Play, Exhibition or Train press for it stops at a “type WAKE” check, so it can’t be woken by mistake. 🙈 hides a club from every kit list (tabs, dashboard, menus, Play as, Game due, My SmallBall, tickets) and from SmallBall’s club picker; hidden clubs wait folded at the bottom of the list, ready to come back."] },
@@ -6601,7 +6602,7 @@
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -23820,6 +23821,95 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const hh = document.querySelector("header.top"), hv = hh ? hh.offsetHeight + "px" : ""; if (hv && H.style.getPropertyValue("--sbx-hdr-h") !== hv) H.style.setProperty("--sbx-hdr-h", hv);
   }
   // 🏋️ Phone trainer: a clean "SmallBall Trainer" banner (club name, ☰ MENU) instead of SmallBall's full header and the live bar
+  // 📱 ST++ Focus (🧪 Lab, Slip, Dec 21: "bring ST++ into full screen and focus mode … mainly thinking with mobile … The top
+  // buttons are so many right now … take from DT as far as organization and information display"). Mockups:
+  // claude.ai/artifact/Q5AfEKWZYt49nkN2yLn25h. SmallBall's own button rows (#pr-bar) fold into a ⋯ More sheet (the same
+  // buttons, nothing moved or copied: the bar itself becomes the sheet), a 4-button thumb bar sits at the bottom and presses
+  // SmallBall's own Rest All / Field Balls / A-Bat (lit and greyed like them), ✅ Finish goes in the Trainer header, and the
+  // Asst. Trainer men list becomes one swipe row under the field (the picked man's card above it is unchanged).
+  // Off while the Deluxe Trainer is open. Read-only like every trainer button: it only clicks SmallBall's own buttons.
+  const stfDtUp = () => { const d = document.getElementById("dt"); return !!(d && d.getClientRects().length); };
+  function stfWant() { return MOBILE && LAB && labOn("stf") && isTrainer() && !atOff("st") && !!document.getElementById("pr-bar") && !stfDtUp(); }
+  const STF_B = [["pr-restall", "😴", "Rest all"], ["pr-balls", "⚾", "Field balls"], ["pr-abat", "🏏", "A-Bat"]];
+  function stfMore(open) {
+    const H = document.documentElement; H.classList.toggle("sbx-stf-more", !!open);
+    let bk = document.getElementById("sbx-stfback");
+    if (open && !bk) { bk = document.createElement("div"); bk.id = "sbx-stfback"; bk.onclick = () => stfMore(false); document.body.appendChild(bk); }
+    if (!open) bk?.remove();
+    document.querySelector("#sbx-stfbar [data-stfmore]")?.classList.toggle("on", !!open);
+  }
+  function stfStyle() {
+    if (document.getElementById("sbx-stf-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-stf-css";
+    st.textContent = `
+      html.sbx-stf body { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      html.sbx-stf #pr-bar, html.sbx-m.sbx-trnhead-on.sbx-stf #pr-bar, html.sbx-stf #sbx-finish { display: none !important; }
+      html.sbx-stf #sbx-trnhead .lg b { display: none !important; }
+      html.sbx-stf.sbx-stf-more #pr-bar, html.sbx-m.sbx-trnhead-on.sbx-stf.sbx-stf-more #pr-bar { display: grid !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: auto !important; max-height: 74vh; overflow-y: auto; z-index: 2147483001; margin: 0 !important; border-radius: 18px 18px 0 0 !important; padding: 10px 12px calc(18px + env(safe-area-inset-bottom)) !important; box-shadow: 0 -12px 34px rgba(0,0,0,.5) !important; box-sizing: border-box; }
+      html.sbx-stf #pr-bar > .pr-conn, html.sbx-stf #pr-bar > #pr-find, html.sbx-stf #pr-bar > #pr-team { display: none !important; }
+      #sbx-stfmh { display: none; }
+      html.sbx-stf.sbx-stf-more #sbx-stfmh { display: flex !important; align-items: center; gap: 8px; grid-column: 1 / -1; position: sticky; top: -10px; z-index: 1; background: inherit; padding: 2px 0 4px; }
+      #sbx-stfmh b { flex: 1; font: 900 20px/1 system-ui, sans-serif; }
+      #sbx-stfmh button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #1c2740; color: #fff; font: 800 13px system-ui, sans-serif; }
+      #sbx-stfback { position: fixed; inset: 0; z-index: 2147483000; background: rgba(5,10,20,.5); }
+      #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
+      #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #sbx-stfbar button i { font-style: normal; font-size: 19px; line-height: 1; }
+      #sbx-stfbar button.on { background: #b3261e; color: #fff; }
+      #sbx-stfbar button[disabled] { opacity: .45; }
+      #sbx-stfbar button:active { transform: translateY(1px); filter: brightness(1.15); }
+      #sbx-trnhead [data-stffin] { flex: none; min-height: 40px; padding: 0 12px; margin-left: 6px; border-radius: 10px; border: 0; background: #15803d; color: #fff; font: 800 14px system-ui, sans-serif; white-space: nowrap; }
+      html.sbx-stf #sbx-dock.mob { margin: 8px 0 !important; padding: 8px !important; }
+      html.sbx-stf #sbx-dock.mob .dk-h, html.sbx-stf #sbx-dock.mob .ma { display: none !important; }
+      html.sbx-stf #sbx-dock.mob .msort { margin: 0 0 6px; }
+      html.sbx-stf #sbx-dock.mob .mgrid { flex-direction: row !important; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+      html.sbx-stf #sbx-dock.mob .mgrid::-webkit-scrollbar { display: none; }
+      html.sbx-stf #sbx-dock.mob .mt { flex: 0 0 auto; padding: 7px 10px !important; border-radius: 12px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
+      html.sbx-stf #sbx-dock.mob .mt .mk, html.sbx-stf #sbx-dock.mob .mt .mg { display: none !important; }
+      html.sbx-stf #sbx-dock.mob .mn > b { flex: none; max-width: 8.5em; font-size: 13px; }
+      html.sbx-stf #sbx-dock.mob .mn > i { width: auto; }
+      html.sbx-stf #sbx-dock.mob .mb { width: auto; gap: 4px; }
+      html.sbx-stf #sbx-dock.mob .mb .at-bar { width: 34px; flex: none; }
+    `;
+    document.head.appendChild(st);
+  }
+  function mountStf() {
+    const H = document.documentElement;
+    // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
+    const ro = MOBILE && LAB && labOn("strest") && isTrainer();
+    if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
+    let bar = document.getElementById("sbx-stfbar");
+    if (!stfWant()) {
+      if (bar || H.classList.contains("sbx-stf")) { bar?.remove(); document.getElementById("sbx-stfmh")?.remove(); document.querySelector("#sbx-trnhead [data-stffin]")?.remove(); stfMore(false); H.classList.remove("sbx-stf"); }
+      return;
+    }
+    stfStyle(); H.classList.add("sbx-stf");
+    if (!bar) {
+      bar = document.createElement("nav"); bar.id = "sbx-stfbar"; bar.setAttribute("aria-label", "Trainer buttons");
+      bar.innerHTML = STF_B.map(([id, ic, l]) => '<button type="button" data-stfb="' + id + '"><i>' + ic + "</i><span>" + l + "</span></button>").join("") +
+        '<button type="button" data-stfmore title="Every other trainer button"><i>⋯</i><span>More</span></button>';
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-stfb]");
+        if (b) { const s = document.getElementById(b.dataset.stfb); if (s && !s.disabled) s.click(); setTimeout(mountStf, 80); return; }
+        if (e.target.closest("[data-stfmore]")) stfMore(!H.classList.contains("sbx-stf-more"));
+      });
+      document.body.appendChild(bar);
+    }
+    // lit and greyed like SmallBall's own buttons (aria-pressed / disabled)
+    bar.querySelectorAll("[data-stfb]").forEach((b) => { const s = document.getElementById(b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
+      if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); });
+    // the sheet's own header inside SmallBall's bar (only shows while the sheet is open)
+    const pb = document.getElementById("pr-bar"); let mh = document.getElementById("sbx-stfmh");
+    if (!mh) { mh = document.createElement("div"); mh.id = "sbx-stfmh"; mh.innerHTML = '<b>⋯ More</b><button type="button" data-stfclose>✕ Close</button>'; mh.addEventListener("click", (e) => { if (e.target.closest("[data-stfclose]")) stfMore(false); }); }
+    if (pb && pb.firstElementChild !== mh) pb.insertBefore(mh, pb.firstChild);
+    // ✅ Finish in the Trainer header
+    const hd = document.getElementById("sbx-trnhead");
+    if (hd && on("builder") && !hd.querySelector("[data-stffin]")) {
+      const f = document.createElement("button"); f.type = "button"; f.dataset.stffin = ""; f.textContent = "✅ Finish"; f.title = "Done training: see what this session did, then sort out your lineup";
+      f.addEventListener("click", (e) => { e.stopPropagation(); const t = tplanTeam(); if (t) atWrapUp(t); });
+      const mb = hd.querySelector("[data-thm]"); if (mb) mb.insertAdjacentElement("beforebegin", f); else hd.appendChild(f);
+    }
+  }
   function mountTrnHead() {
     const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
     let b = document.getElementById("sbx-trnhead");
@@ -24184,7 +24274,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       if (!MOBILE && !TABLET) { safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
