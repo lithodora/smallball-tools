@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.300.4
+// @version      1.300.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.300.4";   // filled in by the build
+  const KIT_VERSION = "1.300.5";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.300.5", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.4", d: "Dec 21", k: "fix", items: ["🥧 <b>The TP pies under the men turn slowly again</b>, like the old Deluxe Trainer's, so a small slice isn't hidden behind a man's legs."] },
     { v: "1.300.3", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
@@ -7095,7 +7096,7 @@ const SBX_MOBILE = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -24499,7 +24500,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const H = document.documentElement;
     // 🔢 numbered rest spots (the bridge reads this flag; ST only, phones in the Lab for now)
     const ro = MOBILE && LAB && labOn("strest") && isTrainer();
-    const rv = labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
+    const rv = labOn("strests") ? "S" : labOn("strestl") ? "L" : "1";   // ⬅ left side (3B, by the bench) or the usual right side
     if (ro && H.dataset.sbxStrest !== rv) H.dataset.sbxStrest = rv; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
@@ -26802,8 +26803,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   // 3B, 4 rows of 3 from just past SmallBall's bench seats out along the line (the back rows reach a little into the left-field corner). SmallBall rests a man by his REST spot, not by
   // where he stands, so resting there counts the same. Picked with html data-sbx-strest="L" (the kit's switch).
   const ST_RO_L = [[-100, 100], [-130, 100], [-160, 100], [-100, 132], [-130, 132], [-160, 132], [-100, 164], [-130, 164], [-160, 164], [-100, 196], [-130, 196], [-160, 196]];
-  const stRo = () => (document.documentElement.dataset.sbxStrest === "L" ? ST_RO_L : ST_RO_R);
-  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L"; };
+  const ST_RO_S = ST_RO_L.slice(0, 6).concat(ST_RO_R.slice(0, 6));   // ↔ split: roster #1–6 on the left (3B side), #7–12 on the right
+  const stRo = () => { const v = document.documentElement.dataset.sbxStrest; return v === "S" ? ST_RO_S : v === "L" ? ST_RO_L : ST_RO_R; };
+  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L" || v === "S"; };
   function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
   function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < stRo().length ? { x: stRo()[i][0], y: stRo()[i][1] } : null; }
   function stRestHook(P) {

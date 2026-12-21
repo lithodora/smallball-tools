@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.300.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.300.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.300.5 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.300.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.300.5: Standard Trainer test work)
 - 🧪 Standard Trainer phone test (Lab only): resting men split, roster #1–6 on the left by the bench, #7–12 on the right (Club Kit 1.300.5).
 
 ## December 21, 2026 (Club Kit 1.300.4: 🥧 pies turn again)
