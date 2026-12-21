@@ -691,8 +691,9 @@
   // 3B, 4 rows of 3 from just past SmallBall's bench seats out along the line (the back rows reach a little into the left-field corner). SmallBall rests a man by his REST spot, not by
   // where he stands, so resting there counts the same. Picked with html data-sbx-strest="L" (the kit's switch).
   const ST_RO_L = [[-100, 100], [-130, 100], [-160, 100], [-100, 132], [-130, 132], [-160, 132], [-100, 164], [-130, 164], [-160, 164], [-100, 196], [-130, 196], [-160, 196]];
-  const stRo = () => (document.documentElement.dataset.sbxStrest === "L" ? ST_RO_L : ST_RO_R);
-  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L"; };
+  const ST_RO_S = ST_RO_L.slice(0, 6).concat(ST_RO_R.slice(0, 6));   // ↔ split: roster #1–6 on the left (3B side), #7–12 on the right
+  const stRo = () => { const v = document.documentElement.dataset.sbxStrest; return v === "S" ? ST_RO_S : v === "L" ? ST_RO_L : ST_RO_R; };
+  const stRoOn = () => { const v = document.documentElement.dataset.sbxStrest; return v === "1" || v === "L" || v === "S"; };
   function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
   function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < stRo().length ? { x: stRo()[i][0], y: stRo()[i][1] } : null; }
   function stRestHook(P) {
