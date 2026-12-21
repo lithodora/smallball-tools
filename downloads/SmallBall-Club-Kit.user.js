@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.300.1
+// @version      1.300.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.300.1";   // filled in by the build
+  const KIT_VERSION = "1.300.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4328,6 +4328,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.300.2", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.0", d: "Dec 21", items: ["🏏 <b>Cage split tags in the Deluxe Trainer:</b> under each batting cage, our best guess at where its swings go: half to the cage's own skill, a quarter to each other bat skill (from SmallBall's trainer code). Off switch with the other DT switches. 🔢 Numbered rest spots: men 7–12 now rest in two rows of three by the REST sign, where there's room."] },
     { v: "1.299.1", d: "Dec 21", k: "fix", items: ["🛠 Kit tips no longer show up as “undefined”, plus more work on a Standard Trainer test feature for phones."] },
@@ -24686,6 +24687,8 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     const ap = (D.men.find((m) => m.act) || {}).pid;
     if (ap != null && ap !== STH.ap) STH.v = "man"; STH.ap = ap;   // a man picked: his card shows (like the DT)
     if (!STH.v) STH.v = labGet("sthv", "board");
+    // Slip: "Default to showing skill board on the upper part instead of empty until man is selected"
+    if (STH.v === "man" && ap == null) STH.v = "board";
     const S = labSes(D), i = Math.max(0, STHP.findIndex((x) => x[0] === STH.v)), cur = STHP[i];
     const tabs = '<button type="button" class="sbx-sth-ar" data-sthstep="-1" aria-label="Previous board">◀</button><button type="button" class="sbx-sth-cur" data-sthstep="1">' + cur[1] + " " + cur[2] + "<i>" + (i + 1) + "/" + STHP.length + '</i></button><button type="button" class="sbx-sth-ar" data-sthstep="1" aria-label="Next board">▶</button>';
     const T = h.querySelector(".sbx-sth-t"); if (T.dataset.h !== tabs) { T.dataset.h = tabs; T.innerHTML = tabs; }
