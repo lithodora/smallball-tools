@@ -1399,7 +1399,17 @@
           if (!man) out = { ok: false, msg: "Couldn't find " + (d.name || "him") + " in the trainer." };
           else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
           else if (d.sbxAt === "focus") { D.field.setFocus(man); D.dirty = true; out = { ok: true }; }
-          else out = place(D, man, d.spot);
+          else {
+            // 💎 Infield / 🌳 Outfield (Slip, Dec 21: "SEND BAR SHOULD HAVE ON DECK, pitcher catcher outfield infield"): an open
+            // spot there first, else the one whose man has the least TP left (he swaps out, the same as dropping a man on him).
+            let sp = d.spot;
+            if (sp === "IF" || sp === "OF") {
+              const L = (sp === "IF" ? ["1B", "2B", "SS", "3B"] : ["LF", "CF", "RF"]).filter((x) => x !== man.spot);
+              const tp = (m) => { try { return +D.link.fitLeft(m.pid) || 0; } catch (_) { return 0; } };
+              sp = L.find((x) => !manAt(D.field, x)) || L.slice().sort((x, y) => tp(manAt(D.field, x)) - tp(manAt(D.field, y)))[0];
+            }
+            out = sp ? place(D, man, sp) : { ok: false, msg: "He's already there." };
+          }
         }
       }
     } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }

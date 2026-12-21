@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.300.0";   // filled in by the build
+  const KIT_VERSION = "1.300.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.300.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.300.0", d: "Dec 21", items: ["🏏 <b>Cage split tags in the Deluxe Trainer:</b> under each batting cage, our best guess at where its swings go: half to the cage's own skill, a quarter to each other bat skill (from SmallBall's trainer code). Off switch with the other DT switches. 🔢 Numbered rest spots: men 7–12 now rest in two rows of three by the REST sign, where there's room."] },
     { v: "1.299.1", d: "Dec 21", k: "fix", items: ["🛠 Kit tips no longer show up as “undefined”, plus more work on a Standard Trainer test feature for phones."] },
     { v: "1.299.0", d: "Dec 21", items: [], mob: ["⚙️ <b>Deluxe Trainer switches in one place:</b> the switches that sat at the end of the men list (Player size, TP pies, Roomier rest, DarkElf Mode, Skill chime, Board, Tickets and the rest) now live in ⚙️ More, under Trainer switches."] },
@@ -23972,6 +23973,20 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfblk { all: initial; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px 7px; background: #0b1220; overflow-x: auto; scrollbar-width: none; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; color: #fed7aa; }
       #sbx-stfblk b { all: unset; flex: none; font: 900 10px/1 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fb923c; }
       #sbx-stfblk span { all: unset; flex: none; white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: linear-gradient(180deg, #3a1d0b, #2a1407); border: 1px solid rgba(249,115,22,.55); color: #fed7aa; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; }
+      html.sbx-stf #sbx-sendbar, html.sbx-stf .st-pcard, html.sbx-stf #sbx-pcardtg, html.sbx-stf #sbx-dock .msort { display: none !important; }
+      html.sbx-stf, html.sbx-stf body { background: #0b1220 !important; }
+      html.sbx-stf #sbx-stfdrill, html.sbx-stf #sbx-stfblk, html.sbx-stf #sbx-stfsend, html.sbx-stf #sbx-sthdr { width: 100vw !important; margin-left: calc(50% - 50vw) !important; margin-right: 0 !important; }
+      html.sbx-stf #sbx-dock { margin: 0 !important; border-radius: 0 !important; padding: 2px 8px 8px !important; border: 0 !important; box-shadow: none !important; background: #0b1220 !important; }
+      html.sbx-stf .main { gap: 0 !important; row-gap: 0 !important; }
+      html.sbx-stf .stage-col { gap: 0 !important; }
+      #sbx-stfsend { all: initial; box-sizing: border-box; display: block; padding: 4px 8px 6px; background: #0b1220; border-top: 1px solid #1f2a44; font: 600 12px/1.2 system-ui, -apple-system, sans-serif; color: #cbd5e1; }
+      #sbx-stfsend .sbx-stfs-h { all: unset; display: block; padding: 2px 2px 5px; font: 600 12px/1.2 system-ui, -apple-system, sans-serif; color: #94a3b8; }
+      #sbx-stfsend .sbx-stfs-h b { all: unset; color: #fff; font-weight: 800; }
+      #sbx-stfsend .sbx-stfs-r { all: unset; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+      #sbx-stfsend button { all: unset; box-sizing: border-box; min-height: 48px; border-radius: 11px; background: #1a2337; border: 1px solid #2a3654; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 10.5px/1.1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+      #sbx-stfsend button i { font-style: normal; font-size: 17px; line-height: 1; }
+      #sbx-stfsend button[disabled] { opacity: .4; cursor: default; }
+      #sbx-stfsend button.sbx-ok { background: #16a34a; border-color: #16a34a; color: #fff; }
       html.sbx-stf #sbx-drillset { z-index: 2147483002 !important; }
       #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
       #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -24001,7 +24016,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
-      stfDrill(false); document.getElementById("sbx-stfblk")?.remove();
+      stfDrill(false); stfSend(false); document.getElementById("sbx-stfblk")?.remove();
       if (bar || H.classList.contains("sbx-stf")) { bar?.remove(); document.getElementById("sbx-stfmh")?.remove(); document.querySelector("#sbx-trnhead [data-stffin]")?.remove(); stfMore(false); H.classList.remove("sbx-stf"); }
       return;
     }
@@ -24020,7 +24035,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // lit and greyed like SmallBall's own buttons (aria-pressed / disabled)
     bar.querySelectorAll("[data-stfb]").forEach((b) => { const s = document.getElementById(b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
       if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); });
-    stfDrill(true);
+    stfDrill(true); stfSend(true);
     // the sheet's own header inside SmallBall's bar (only shows while the sheet is open)
     const pb = document.getElementById("pr-bar"); let mh = document.getElementById("sbx-stfmh");
     if (!mh) { mh = document.createElement("div"); mh.id = "sbx-stfmh"; mh.innerHTML = '<b>⋯ More</b><button type="button" data-stfclose>✕ Close</button>'; mh.addEventListener("click", (e) => { if (e.target.closest("[data-stfclose]")) stfMore(false); }); }
@@ -24059,6 +24074,31 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (dr.nextElementSibling !== bk) dr.insertAdjacentElement("afterend", bk);
     const bh = "<b>⛔ Not training</b>" + parts.map((x) => "<span>" + esc(x.replace(/^the /, "")) + "</span>").join("");
     if (bk.dataset.h !== bh) { bk.dataset.h = bh; bk.innerHTML = bh; }
+  }
+  // 🎯 Send row built into the men row (Slip, Dec 21: "Player card not needed. Easier selector bar with send bar built right
+  // in. SEND BAR SHOULD HAVE ON DECK, pitcher catcher outfield infield"): the picked man's name and six big sends right above
+  // the men row. Uses the kit's own Send (the trainer's own pick-up-and-set-down). The big player cards fold away.
+  const STF_S = [["DECK", "🟡", "On deck"], ["P", "⚾", "Pitcher"], ["C", "🧤", "Catcher"], ["IF", "💎", "Infield"], ["OF", "🌳", "Outfield"], ["REST", "😴", "Rest"]];
+  function stfSend(want) {
+    let r = document.getElementById("sbx-stfsend");
+    if (!want) { r?.remove(); return; }
+    const col = document.querySelector(".stage-col"); if (!col) return;
+    if (!r) {
+      r = document.createElement("div"); r.id = "sbx-stfsend";
+      for (const ty of ["pointerdown", "touchstart", "mousedown"]) r.addEventListener(ty, (e) => e.stopPropagation());
+      r.addEventListener("click", (e) => { const b = e.target.closest("[data-stfs]"); if (!b || b.disabled) return; const m = stfPicked(); if (!m) return;
+        atSendTo(m.name, b.dataset.stfs, m.player_id); b.classList.add("sbx-ok"); setTimeout(() => b.classList.remove("sbx-ok"), 700); });
+    }
+    if (col.lastElementChild !== r) col.appendChild(r);
+    const m = stfPicked();
+    const html = '<div class="sbx-stfs-h">' + (m ? "Send <b>" + esc(m.name) + "</b> to" : "👇 Pick a man, then send him") + "</div><div class=\"sbx-stfs-r\">" +
+      STF_S.map(([k, ic, l]) => '<button type="button" data-stfs="' + k + '"' + (m ? "" : " disabled") + "><i>" + ic + "</i><span>" + l + "</span></button>").join("") + "</div>";
+    if (r.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { r.dataset.h = html; r.innerHTML = html; }
+  }
+  function stfPicked() {
+    const fp = document.documentElement.dataset.sbxFocus || "", team = tplanTeam(), c = team && PROF[team];
+    if (!fp || !c || !c.data || !Array.isArray(c.data.roster)) return null;
+    return c.data.roster.find((p) => String(p.player_id) === fp) || null;
   }
   // 👆 ST++ tap to zoom (🧪 Lab, phones; Slip, Dec 21: "We need a tap to zoom in the new mobile st++"): a short tap on open
   // ground zooms the field in around that spot; zoomed in, a thumb swipe slides the view that way and a tap on the grass zooms
