@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.314.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.314.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.314.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.314.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.315.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.315.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.315.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.315.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎯 **ST++ on the computer** (Club Kit 1.315.0, Slip, Dec 21: "start porting the Mobile ST+++ changes to Desktop ST++ … and we'll work on getting it to public", then "Go"): the Standard Trainer on a computer gets one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish) with everything else under ⋯ More, ⛔ Not training as one chip per skill, and resting men spread out. ↔ Full width fills the browser window: your club, skill log, where each man is and the batting card on the left; a gold ⚙️ Trainer settings button with every switch, then the Trainer's Assistant, on the right; ⛶ for true full screen. 🏏 Chalk lines for every hit, with the distance. Tested from 1024×768 to 4K. Switch: ⚙ → 🏋️ Trainer → 🎯 ST++ on the computer. Phones: the 🧪 test layout's Horn button has a 📯 now.
 - ⚡ **Due up is easy to read on phones** (Club Kit 1.314.1, Slip, Dec 21): on My SmallBall's ⚡ Due up tab each game is a card on phones and iPad, with the game and why it's due across the full width (it was one word per line). The ▶ Go to game label no longer drops out of its button, club IDs are readable on the light look, and the game icon shows once.
 - 🌱 **Farm Hill line moves to 7.77★** (HoldTheHill.gs 4.34, Slip's call): Farm clubs now stay down until they're over 7.77★ (7.8★ and up on the club page) and hold the Farm mound; clubs up to 7.77★ can join the Farm.
 - ⚙️ **Deluxe Trainer tidied up on computers and iPad** (Club Kit 1.314.0, Slip, Dec 21: "Clean up top bar … full screen control panel … gains feed for whoever is training currently"; "That can be public"): top bar trimmed to ClipBoard · speed · ⛶ Full screen · ⚙️ DT settings · Finish; ⚙️ DT settings opens a full-screen control panel with every tool and switch; 📈 Training now feed in the right column with the picked (or 🕘 last picked) man's card under it; SmallBall's club banner up in the top bar with your logo; kit speed right above SmallBall's FF; SmallBall's round ⛶ button folded into the bar; Modern field shows one outfield wall. Checked from 1024×768 to 3840×2160.
@@ -44,6 +43,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.315.0: 🎯 ST++ on the computer)
+- 🎯 **ST++ on the computer** (Club Kit 1.315.0, Slip, Dec 21: "start porting the Mobile ST+++ changes to Desktop ST++ … and we'll work on getting it to public", then "Go"): the Standard Trainer on a computer gets one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish) with everything else under ⋯ More, ⛔ Not training as one chip per skill, and resting men spread out. ↔ Full width fills the browser window: your club, skill log, where each man is and the batting card on the left; a gold ⚙️ Trainer settings button with every switch, then the Trainer's Assistant, on the right; ⛶ for true full screen. 🏏 Chalk lines for every hit, with the distance. Tested from 1024×768 to 4K. Switch: ⚙ → 🏋️ Trainer → 🎯 ST++ on the computer. Phones: the 🧪 test layout's Horn button has a 📯 now.
 
 ## December 21, 2026 (Club Kit 1.314.2: ⚾ today's win-% battle)
 - ⚾ **Today's win-% battle wherever you start an SBMLB game** (Slip, Dec 21: "Anywhere you can initiate an mlb game you need to know daily pct battle and whether the team needs help or pad a lead"; Club Kit 1.314.2 + website): the SBMLB chip card, the kit's 🏟 Leagues tab and ⚡ Game due bar, SB Alerts' Due Up, League Central's Start here card and each Team Clubhouse show both teams' win % today with a plain call: 📈 Ahead: pad the lead, 🆘 Behind: your team needs help, ⚖️ Tied, or 🆕 no games yet. It uses the league's own day % and tiebreaks, so it always matches who's winning the day.
