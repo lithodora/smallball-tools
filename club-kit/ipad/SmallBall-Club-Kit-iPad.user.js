@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.291.0
+// @version      1.291.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.291.0";   // filled in by the build
+  const KIT_VERSION = "1.291.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2895,7 +2895,7 @@ const SBX_TABLET = true;
       #sbx-lc .sc-r { font-weight: 800; } #sbx-lc .sc-r.W { color: #22c55e; } #sbx-lc .sc-r.L { color: #ef4444; } #sbx-lc .sc-next { font-weight: 800; color: #facc15; } #sbx-lc .sc-up { opacity: .6; } #sbx-lc .sc-live { color: #f87171; font-weight: 800; } #sbx-lc .sc-chev { opacity: .5; }
       #sbx-lc tr.sc-x > td { padding: 0 !important; background: rgba(127,127,127,.05); }
       #sbx-lc .sc-card { padding: 12px 14px; border-left: 3px solid #facc15; } #sbx-lc .sc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; } #sbx-lc .sc-top b { font-size: 16px; } #sbx-lc .sc-top span { opacity: .75; font-size: 12.5px; } #sbx-lc .sc-top a { margin-left: auto; font-size: 12.5px; }
-      #sbx-lc .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } #sbx-lc .sc-sec { padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.1); margin-bottom: 8px; font-size: 13px; } #sbx-lc .sc-sec h5 { margin: 0 0 4px; font: 800 12px system-ui; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+      #sbx-lc .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } #sbx-lc .sc-sec { padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.1); margin-bottom: 8px; font-size: 13px; } #sbx-lc .sc-pkimg { display: block; width: 100%; height: 64px; object-fit: cover; border-radius: 8px; margin: 0 0 6px; background: rgba(0,0,0,.25); } #sbx-lc .sc-sec h5 { margin: 0 0 4px; font: 800 12px system-ui; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
       #sbx-lc .sc-l10 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 3px 14px; } #sbx-lc .sc-l10 > div { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-l10 small { opacity: .6; }
       #sbx-lc .sc-tr { display: flex; flex-wrap: wrap; gap: 6px 14px; } #sbx-lc .sc-tr small { opacity: .65; }
       #sbx-lc .sc-lu { width: 100%; border-collapse: collapse; font-size: 12.5px; } #sbx-lc .sc-lu th, #sbx-lc .sc-lu td { padding: 3px 6px; text-align: right; } #sbx-lc .sc-lu th:nth-child(2), #sbx-lc .sc-lu td:nth-child(2) { text-align: left; } #sbx-lc .sc-lu tr.p td { color: #fbbf24; }
@@ -4271,6 +4271,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.291.1", d: "Dec 20", k: "small", items: ["🏟️ <b>Park picture in the League center too:</b> the 🔭 PL Scout list on the Season page now shows a small picture of the park in each scouting card's 🏟️ Where box."] },
     { v: "1.291.0", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies under the men in the Deluxe Trainer:</b> every man on the field has a little TP pie on the grass under his feet again: green, gold at 30% or less, an orange ring when he's out. It sits under him, so it never covers a player. Turn it off with 🥧 TP pies under men in the kit's men list or ⚙ → 🧝 Deluxe Trainer."] },
     { v: "1.290.2", d: "Dec 20", k: "small", items: ["🥧 <b>TP pies are back in the Deluxe Trainer:</b> each man in the kit's men list now has a little TP pie beside his TP (green, gold when he's under 30%, an orange ring when he's out), like the pies on SmallBall's own roster cards. On phones that roster has been hidden since 1.263.2, so this brings the pies back under the field."] },
     { v: "1.290.1", d: "Dec 20", k: "small", items: ["🏟️ <b>See the ballpark in PL Scout:</b> the Ballpark box in a 🔎 Scout report (ProLeague fixtures on the Games page and Pro League HQ → Opponents) now shows a small picture of the park the game is played in, not just its name."] },
@@ -17948,6 +17949,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), MP = scGet("p" + me, "/teams/" + me + "/profile", 600000);
     if (!P || P._fail) return '<div class="sc-load">' + (P && P._fail ? "Couldn't load this club right now." : "Scouting " + esc(honClub(row ? row.name : "")) + "…") + "</div>";
     const home = String(fx.home_team_id) === String(oid), park = home ? P.home_park : MP && MP.home_park;
+    // 🏟 the park's own picture in the Where box (Slip, Dec 20), same as PL Scout's Ballpark box
+    const pkId = +((home ? P.home_park_id : MP && MP.home_park_id) || 0) || +(Object.keys(PARKS).find((k) => PARKS[k] === park) || 0);
+    const pkPic = PARKS[pkId] ? '<img class="sc-pkimg" src="/parks/' + pkId + '/art.jpg" alt="' + esc(PARKS[pkId]) + '" title="' + esc(park || PARKS[pkId]) + '" loading="lazy">' : "";
     const sec = (t, b) => '<div class="sc-sec"><h5>' + t + "</h5>" + b + "</div>";
     const form = scForm(oid) || [];
     const G = (SCO.c["g" + oid] || {}).rows || [];
@@ -17974,7 +17978,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<div class="sc-card">' +
       '<div class="sc-top"><b>' + esc(honClub(P.name)) + "</b> " + scStars(+P.star10 || 0) + ' <span>' + (P.stars || "?") + " stars · " + esc(P.owner_nick || "") + (P.country_name ? " · " + esc(P.country_name) : "") + '</span><a href="#/team/' + esc(String(oid)) + '">Team page ›</a></div>' +
       '<div class="sc-grid">' +
-      sec("🏟️ Where", (home ? "At <b>their</b> park" : "At <b>your</b> park") + (park ? ": " + esc(park) : "") + (home ? "" : " (you're home)")) +
+      sec("🏟️ Where", pkPic + (home ? "At <b>their</b> park" : "At <b>your</b> park") + (park ? ": " + esc(park) : "") + (home ? "" : " (you're home)")) +
       sec("📊 " + esc(lg.name) + " League", row ? "#" + row.rank + " · " + row.wins + "–" + row.losses + " · runs " + (row.runs_for ?? 0) + "–" + (row.runs_against ?? 0) + (row.outlook === "up" ? " · ▲ going up" : row.outlook === "down" ? " · ▼ dropping" : "") : "–") +
       sec("📚 Last season", lastSeason) +
       sec("🤝 You vs them", h2hTxt) +

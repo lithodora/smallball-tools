@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏟️ **Park picture in the League center PL Scout too** (Club Kit 1.291.1, Slip said yes): the 🔭 PL Scout list on the Season page shows the park picture in each card's Where box, like the Scout report does.
 - 🥧 **TP pies under the men in the Deluxe Trainer** (Club Kit 1.291.0, Slip's Sunday suggestion): every man on the DT field has a small TP pie on the grass under his feet (green, gold at 30% or less, orange ring when he's out). It's drawn beneath him, so it never covers a player. Switch: 🥧 TP pies under men (men list, or ⚙ → 🧝 Deluxe Trainer).
 
 ## December 20, 2026 (Club Kit 1.290.2: 🥧 TP pies back, 🏟️ ballpark picture in PL Scout)
