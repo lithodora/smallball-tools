@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **SmallBall.club Collector Cards: set checklists** (Slip, Dec 21): smallball.club/cards/ shows the teaser and the first four sets to collect: 🏆 PL1 Champions (every title, Seasons 13–483, from hogziller's Record Book), 👑 All-time Great Owners, 📜 SmallBall Lore and ⚾ Season Highlights (every no-hitter and perfect game, added as they happen). Packs open in the Club Kit from January 1 (Season 487).
 - ✨ **MLB Daily Dugout: smoother sprites** (Slip, Dec 21): card sprites are rounded with the same pixel-art smoother as the Club Kit's enhanced sprites (stair-step edges round off, colours stay crisp), and the grey ground shadow is gone.
 - 🃏 **MLB Daily Dugout cards look like SmallBall Cards** (Slip, Dec 21): each swipe card is a baseball card with the club's home ballpark behind SmallBall's own player sprite, a ★ star chip, position chip, the name in big block letters and three stat tiles, framed in his MLB team's colours. Grid tiles and lineup spots show the sprite too.
 - 🃏 **MLB Daily Dugout: swipe to pick** (Slip, Dec 21): picking is now phone-first. Your 5 lineup spots stay pinned on top, today's games are team-coloured chips you can tap to filter, and men come as big cards in their MLB team's colours: swipe right to add, left to skip, ⭐ to add as captain. A ▦ Grid view shows team-coloured tiles to tap instead.
