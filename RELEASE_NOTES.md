@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.298.1): a row of big icons right under the field (👟 Cleats Off, ⚾ Around the horn, ⏩ speed, ✅ Finish), and TP pies back in the men row.
 
 ## December 21, 2026 (Club Kit 1.298.0: ❔ phone Deluxe Trainer walk-through)
 - ❔ **Walk-through on first load** (Club Kit 1.298.0, Slip's ask): the first time a phone player opens the new Deluxe Trainer, six quick bubbles point out the top board, sorting, tap-to-zoom, the Send bar, the toolbar and ✅ Finish training. Bubbles never sit on the field. Replay it from ⚙️ More → ❔ Walk-through. It counts as a kit pop-up, so 😤 Grumpy Mode and 🔕 skip it.
