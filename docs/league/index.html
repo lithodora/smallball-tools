@@ -104,7 +104,18 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 .steps3 small{display:block;color:#c3cce0;font-size:15px}
 .bigbtns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}.bigbtns a{flex:1 1 220px;text-align:center;text-decoration:none;font:800 19px/1.2 Barlow,system-ui,sans-serif;border-radius:14px;padding:14px 16px;background:var(--red);color:#fff}
 .bigbtns a.alt{background:#15264a;border:1px solid var(--edge);font-size:17px}
-.start .pick{margin:12px 0 0;font-size:16px}.start .pick select{font-size:16px;padding:8px 10px;max-width:100%}
+.start .pick{margin:12px 0 0;font-size:16px}.start .pick>label{display:block;margin:0 0 6px}.pick-id{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.pick-id>label{width:100%}
+.pick-id input{font:inherit;font-size:16px;width:9em;padding:8px 10px;border-radius:8px;background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+.pick-id button{all:unset;cursor:pointer;font:800 16px/1 Barlow,system-ui,sans-serif;padding:10px 16px;border-radius:8px;background:#ffd23f;color:#10203f}.pick-id button:focus-visible{outline:3px solid #fff}#pick-err{margin:6px 0 0}#pick-err:empty{display:none}
+.start .rem{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:16px;cursor:pointer}.start .rem input{width:22px;height:22px;accent-color:#ffd23f;margin:0}
+#pick-l[hidden],#locked[hidden]{display:none}
+.locked{margin:12px 0 0;font-size:15px;color:#c3cce0}.locked button{all:unset;cursor:pointer;text-decoration:underline;color:#ffd23f;margin-left:4px}.locked button:focus-visible{outline:2px solid #fff}.start .pick select{font-size:16px;padding:8px 10px;max-width:100%}
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}.mtabs .mtl{width:100%;color:#c3cce0;font-size:15px}
+.mtab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:2px solid var(--edge);background:#15264a;color:var(--ink);font:700 17px/1.2 Barlow,system-ui,sans-serif;min-height:48px}
+.mtab small{display:block;font:600 13px/1.2 system-ui,sans-serif;color:#c3cce0}.mtab .due{color:#ffd23f}.mtab:hover{border-color:#ffd23f}.mtab:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.mtab.on{background:#ffd23f;border-color:#ffd23f;color:#10203f}.mtab.on small,.mtab.on .due{color:#10203f}
+@media (max-width:700px){.mtab{flex:1 1 100%}}
 .mtop{display:flex;align-items:center;gap:8px;font:800 22px/1.2 Barlow,system-ui,sans-serif;margin:0 0 4px}
 .mbig{font:800 21px/1.25 Barlow,system-ui,sans-serif;color:#fff;margin:4px 0 2px}.msub{color:#c3cce0;font-size:16px;margin:0 0 10px}
 .start .opp{font-size:17px;padding:10px 12px}.start .opp .go{font-size:17px;padding:10px 18px}
@@ -131,7 +142,11 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       <li><span class="n">3</span><span><b>Your team wins the day if it wins more games.</b><small>We count everything for you. Nothing to report.</small></span></li></ol>
     <div class="bigbtns"><a href="join/">🤝 Join a team</a><a class="alt" href="#rules">❓ How it works</a></div></div>
   <div id="mine-wrap" hidden><div id="mine"></div></div>
-  <label class="pick" id="pick-l"><span id="pick-t">Already on a team? Pick your club to see your games:</span> <select id="pick"></select></label>
+  <div class="pick" id="pick-l"><label for="pick" id="pick-t">Already on a team? Find your name:</label> <select id="pick"></select>
+    <span class="pick-id"><label for="pick-id">or type your club ID</label> <input id="pick-id" inputmode="numeric" autocomplete="off" placeholder="like 8897"> <button type="button" id="pick-go">Go</button></span>
+    <div id="pick-err" class="msub" role="status"></div>
+    <label class="rem"><input type="checkbox" id="rem" checked> 📌 Remember me on this device (locks in your team)</label></div>
+  <p class="locked" id="locked" hidden>📌 Remembered on this device as <b id="locked-who"></b>. <button type="button" id="forget">Not you? Forget me</button></p>
 </section>
 <div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 <section class="now live" id="now">
@@ -237,8 +252,17 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   }
   // 📅 Series, your games, standings.
   var UNREAD = {}, LAST = null;
-  var DAY = 864e5, ME = ''; try { ME = localStorage.getItem('sblg_club') || ''; } catch (e) { }
-  var q = /[?&]club=(\d+)/.exec(location.search); if (q) ME = q[1];
+  // 📌 your pick is saved in this browser twice (localStorage + a year-long cookie, refreshed each visit) and, with
+  // "Remember me on this device" (Slip, Dec 21: "Remember me option that really locks things in"), locked: shared links
+  // (?club=) and other clubs this browser knows can't change it; only your own team tabs or "Forget me" do.
+  var DAY = 864e5, ME = '', LOCK = false;
+  function ck(k) { var m = new RegExp('(?:^|; )' + k + '=([^;]*)').exec(document.cookie); return m ? decodeURIComponent(m[1]) : ''; }
+  function keep(id, lock) { if (lock != null) LOCK = !!lock; try { if (id) localStorage.setItem('sblg_club', id); else localStorage.removeItem('sblg_club'); localStorage.setItem('sblg_lock', LOCK ? '1' : '0'); } catch (e) { }
+    var age = id ? 31536000 : 0; document.cookie = 'sblg_club=' + encodeURIComponent(id || '') + ';path=/;max-age=' + age + ';SameSite=Lax'; document.cookie = 'sblg_lock=' + (LOCK ? 1 : 0) + ';path=/;max-age=' + age + ';SameSite=Lax'; }
+  try { ME = localStorage.getItem('sblg_club') || ''; LOCK = localStorage.getItem('sblg_lock') === '1'; } catch (e) { }
+  if (!ME) { ME = ck('sblg_club'); LOCK = ck('sblg_lock') === '1'; }
+  var q = /[?&]club=(\d+)/.exec(location.search); if (q && !LOCK) ME = q[1];
+  if (ME) keep(ME);
   function teamOf(D, club) { var hit = null; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { if (String(r.id) === String(club)) hit = { c: c, r: r }; }); }); return hit; }
   function nm(D, city) { var c = (D.cities || []).filter(function (x) { return x.city === city; })[0]; return c ? c : { city: city, team: city, reps: [] }; }
   function who(D, id) { var hit = String(id); (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; }
@@ -271,15 +295,35 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     // 👋 Start here (Slip, Dec 21: "easy to navigate for youngsters to old folks"): visitors get 3 steps and a Join button;
     // a rep who picked their club gets their matchup, today's score in words and their ▶ Play buttons first.
     var all = []; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { all.push({ c: c, r: r }); }); });
-    var sel = $('pick'); sel.innerHTML = '<option value="">' + (all.length ? 'Pick your club…' : 'No reps yet') + '</option>' + all.map(function (x) { return '<option value="' + esc(x.r.id) + '"' + (String(x.r.id) === String(ME) ? ' selected' : '') + '>' + esc(x.r.name) + ' · ' + esc(x.r.id) + ' · ' + esc(x.c.team) + '</option>'; }).join('');
-    sel.onchange = function () { ME = sel.value; try { localStorage.setItem('sblg_club', ME); } catch (e) { } paint(D); };
+    // 🔎 easy pick (Slip, Dec 21: "Gotta make it easy to pick your team"): a club this browser already knows (join page sign-in,
+    // tournament pages) is picked for you; otherwise find your NAME (one line per owner, all their teams) or type your club ID.
+    var forgot = ''; try { forgot = localStorage.getItem('sblg_forgot'); } catch (e) { }
+    if ((!ME || !teamOf(D, ME)) && !forgot) { var known = ''; try { known = [localStorage.getItem('sblg_rep'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { }
+      var hit = known.split(/\s+/).filter(function (id) { return id && teamOf(D, id); })[0]; if (hit) { ME = hit; keep(ME); } }
+    var owners = {}, onames = []; all.forEach(function (x) { var k = String(x.r.name || '').trim().toLowerCase(); if (!owners[k]) { owners[k] = []; onames.push(k); } owners[k].push(x); });
+    onames.sort(); var meK = (teamOf(D, ME) || { r: {} }).r.name; meK = String(meK || '').trim().toLowerCase();
+    var sel = $('pick'); sel.innerHTML = '<option value="">' + (all.length ? 'Tap to find your name…' : 'No reps yet') + '</option>' + onames.map(function (k) { var L = owners[k];
+      return '<option value="' + esc(L[0].r.id) + '"' + (k === meK ? ' selected' : '') + '>' + esc(L[0].r.name) + ' · ' + (L.length > 1 ? L.length + ' teams: ' + L.map(function (x) { return nick(x.c.team); }).join(', ') : nick(L[0].c.team) + ' · club ' + L[0].r.id) + '</option>'; }).join('');
+    var pickIt = function (id) { ME = id; keep(ME, $('rem').checked); try { localStorage.removeItem('sblg_forgot'); } catch (e) { } $('pick-err').textContent = ''; paint(D); var t = $('start'); if (t) t.scrollIntoView({ block: 'start' }); };
+    sel.onchange = function () { if (sel.value) pickIt(sel.value); };
+    var go = function () { var v = $('pick-id').value, mm = /team\/(\d+)/.exec(v), id = mm ? mm[1] : v.replace(/\D/g, '');
+      if (!id) { $('pick-err').textContent = 'Type the number of your SmallBall club (it\'s in your club\'s web address after /team/).'; return; }
+      if (!teamOf(D, id)) { $('pick-err').innerHTML = 'Club ' + esc(id) + ' isn\'t on a league team yet. Just joined? It shows up within a few minutes. Not joined? <a href="join/">Join a team</a>.'; return; }
+      $('pick-id').value = ''; pickIt(id); };
+    $('pick-go').onclick = go; $('pick-id').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     var m = ME && teamOf(D, ME), box = $('mine');
     $('start-new').hidden = !!m; $('mine-wrap').hidden = !m;
+    // 📌 locked: hide the picker, show who's remembered + Forget me
+    $('pick-l').hidden = !!(m && LOCK); $('locked').hidden = !(m && LOCK); $('rem').checked = m ? LOCK : true;
+    if (m && LOCK) $('locked-who').textContent = m.r.name;
+    $('rem').onchange = function () { if (teamOf(D, ME)) { keep(ME, $('rem').checked); paint(D); } };
+    $('forget').onclick = function () { ME = ''; keep('', false); try { localStorage.setItem('sblg_forgot', '1'); } catch (e) { } paint(D); };
     var jb = document.querySelector('.joinbar'); if (jb) jb.style.display = m ? 'none' : '';   // reps already joined
-    $('pick-t').textContent = m ? 'Not you? Switch club:' : 'Already on a team? Pick your club to see your games:';
+    $('pick-t').textContent = m ? 'Not you? Find your name:' : 'Already on a team? Find your name:';
     if (!m) { box.innerHTML = ''; return; }
+    var nc = $('nav-club'); if (nc) nc.href = 'club/#' + encodeURIComponent((TEAMS[m.c.city] || [0, m.c.city])[1].toLowerCase());
     var head = function (t) { return '<div class="mtop">' + badge(m.c.city) + '<span>' + t + '</span></div>'; };
-    var hi = '<h2 style="margin:0 0 6px">Hi ' + esc(m.r.name) + ' 👋</h2>';
+    var hi = '<h2 style="margin:0 0 6px">Hi ' + esc(m.r.name) + ' 👋</h2>' + teamTabs(D, m);
     var links = function (s) { return '<div class="mlinks"><a href="club/#' + encodeURIComponent((TEAMS[m.c.city] || [0, m.c.city])[1].toLowerCase()) + '">🧢 Team chat (Clubhouse)</a>' + (s && s.id ? '<a href="series/#' + encodeURIComponent(s.id) + '">🗣 This matchup: every game + chirps</a>' : '') + '</div>'; };
     var s = (D.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === m.c.city || x.away === m.c.city); })[0];
     if (!s && D.opening > Date.now()) { box.innerHTML = hi + head(esc(m.c.team)) + '<p class="msub">You learn your first opponent at the draw, ' + esc(etWhen(D.opening - 12 * 36e5)) + '. Opening Day is ' + esc(etWhen(D.opening)) + ': come back then for your Play buttons.</p>' + links(); return; }
@@ -300,6 +344,23 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
         return '<div class="opp"><span>' + esc(r.name) + ' <small style="color:var(--muted)">· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</span>' + act + '</div>';
       }).join('') + links(s);
   }
+  // 🔀 Switch teams (Slip, Dec 21: "Switch between multiple MLB teams easily"): an owner can rep up to 3 MLB teams, a
+  // different club on each. Their clubs = every rep with the same owner name; one big tab each, with today's games left.
+  function myClubs(D, m) { var nmL = String(m.r.name || '').trim().toLowerCase(), out = [];
+    (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.name || '').trim().toLowerCase() === nmL) out.push({ c: c, r: r }); }); });
+    return out; }
+  function clubToday(D, x) { var id = String(x.r.id), s = (D.series || []).filter(function (y) { return (y.status === 'open' || y.status === 'drawn') && (y.home === x.c.city || y.away === x.c.city); })[0];
+    if (!s) return { t: 'sits out this series' };
+    if (s.status === 'drawn') return { t: 'starts ' + etWhen(s.start) };
+    if (s.rost && s.rost.h.concat(s.rost.a).indexOf(id) < 0) return { t: 'plays from next series' };
+    var d = (s.days || [])[dayIdx(s)] || {}, cap = D.perDay || 3, left = Math.max(0, cap - ((d.used || {})[id] || 0));
+    var opp = nick(nm(D, s.home === x.c.city ? s.away : s.home).team);
+    return left ? { t: left + ' to play vs ' + opp, n: left } : { t: '✅ all ' + cap + ' played today' }; }
+  function teamTabs(D, m) { var L = myClubs(D, m); if (L.length < 2) return '';
+    var n = 0, html = L.map(function (x) { var on = String(x.r.id) === String(ME), st = clubToday(D, x); n += st.n || 0;
+      return '<button type="button" class="mtab' + (on ? ' on' : '') + '" data-club="' + esc(x.r.id) + '" aria-pressed="' + on + '">' + badge(x.c.city) + '<span>' + esc(nick(x.c.team)) + ' <small>club ' + esc(x.r.id) + ' · <span class="' + (st.n ? 'due' : '') + '">' + esc(st.t) + '</span></small></span></button>'; }).join('');
+    setTimeout(function () { [].forEach.call(document.querySelectorAll('.mtab[data-club]'), function (b) { b.onclick = function () { if (String(b.dataset.club) === String(ME)) return; ME = b.dataset.club; keep(ME); paint(D); var t = $('start'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView(); }; }); }, 0);
+    return '<div class="mtabs" role="group" aria-label="Your teams"><span class="mtl">Your ' + L.length + ' teams' + (n ? ' · <b class="due">' + n + ' games left today</b>' : '') + '. Tap one to switch:</span>' + html + '</div>'; }
   // 🗣 scores in plain words, always with the team name (Slip, Dec 21)
   function half(n) { n = +n || 0; var f = Math.floor(n); return n - f >= 0.5 ? (f ? f + '½' : '½') : String(f); }
   function dayWords(D, s, d, today) {
@@ -421,7 +482,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   function clubUnread() { var me = null; try { me = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { } if (!me || !me.e || !me.k) return;
     fetch('https://sbsn-live.bamafan425.workers.dev/club', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'n', e: me.e, k: me.k }) }).then(function (r) { return r.json(); }).then(function (o) {
       if (!o || !o.ok) return; UNREAD = o.unread || {}; var n = 0, first = (o.teams || [])[0]; Object.keys(UNREAD).forEach(function (k) { n += UNREAD[k] || 0; });
-      var a = $('nav-club'); if (a) { a.innerHTML = '🏠 My clubhouse' + (n ? ' <b class="unr">' + n + '</b>' : ''); if (first) a.href = 'club/#' + encodeURIComponent((TEAMS[first] || [0, first])[1].toLowerCase()); }
+      var a = $('nav-club'); if (a) { a.innerHTML = '🏠 My clubhouse' + (n ? ' <b class="unr">' + n + '</b>' : ''); if (first && !(LAST && ME && teamOf(LAST, ME))) a.href = 'club/#' + encodeURIComponent((TEAMS[first] || [0, first])[1].toLowerCase()); }
       if (LAST) draw(LAST); }).catch(function () { }); }
   function load() { fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { }); }
   // 🎞 Best of the SBMLB (Slip, Dec 21): yesterday's best league games by Drama, the closest game days and series that went to

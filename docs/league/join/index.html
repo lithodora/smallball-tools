@@ -157,6 +157,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function paintMe(r, all, max) {
     all = all || [r]; max = max || 3;
     try { localStorage.setItem('sblg_rep', all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // ⚾ hides the site's join nudge (league-promo.js)
+    // 📌 League Central opens on your team from now on (unless you already locked in one of your own clubs there)
+    try { var ids = all.map(function (x) { return String(x.id); }), cur = localStorage.getItem('sblg_club') || ''; if (ids[0] && ids.indexOf(cur) < 0 && localStorage.getItem('sblg_lock') !== '1') { localStorage.setItem('sblg_club', ids[0]); localStorage.removeItem('sblg_forgot'); document.cookie = 'sblg_club=' + ids[0] + ';path=/;max-age=31536000;SameSite=Lax'; } } catch (e) { }
     show(['v-me']); $('title').textContent = all.length > 1 ? 'Your teams' : 'Your team';
     $('me-team').textContent = all.length > 1 ? '⚾ You rep ' + all.length + ' teams' : '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
     $('me-line').innerHTML = 'Signed in as ' + esc(ME.e) + '. Rep up to ' + max + ' teams, a different club on each.';

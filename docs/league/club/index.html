@@ -241,7 +241,13 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
   setInterval(poll, 8000); document.addEventListener('visibilitychange', poll);
 
   // ---------- go ----------
-  function route() { CITY = cityOf(location.hash); if (!CITY && !location.hash && MY.length) { location.replace('#' + hashOf(MY[0])); return; } paint(); hi(); window.scrollTo(0, 0); }
+  // 🔀 the team picked on League Central (localStorage sblg_club) and that owner's other teams (same rep name), Dec 21
+  function lcMine() { var id = ''; try { id = localStorage.getItem('sblg_club') || ''; } catch (e) { } var me = null, out = []; if (!id) return { c: '', L: out };
+    ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) me = { c: c.city, n: String(r.name || '').trim().toLowerCase() }; }); });
+    if (me) ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.name || '').trim().toLowerCase() === me.n && out.indexOf(c.city) < 0) out.push(c.city); }); });
+    return { c: me ? me.c : '', L: out }; }
+  function route() { CITY = cityOf(location.hash); var lc = lcMine(); if (!MY.length) MY = lc.L;
+    if (!CITY && !location.hash && (lc.c || MY.length)) { location.replace('#' + hashOf(lc.c && (MY.indexOf(lc.c) >= 0 || !ME) ? lc.c : MY[0])); return; } paint(); hi(); window.scrollTo(0, 0); }
   window.addEventListener('hashchange', route);
   function load(first) { return fetch('../league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { D = d; if (first) return; paint(); } }).catch(function () { }); }
   load(true).then(function () {
