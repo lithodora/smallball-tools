@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.2): the top board shows the 📊 Skill board until you pick a man.
 
 ## December 21, 2026 (Club Kit 1.300.1)
 - 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.300.1): a Send row built into the men row (🟡 On deck, ⚾ Pitcher, 🧤 Catcher, 💎 Infield, 🌳 Outfield, 😴 Rest); the big player cards fold away; less empty space.
