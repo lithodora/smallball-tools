@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔭 SmallBall Phenomena on the Watch · Real Stats</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AD%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="🔭 SmallBall Phenomena on the Watch"><meta property="og:description" content="Odd things happening in SmallBall games, tracked over time: big upsets (lower-star clubs beating clubs 1.5★+ above them) and the walks at Centennial Field.">
+<meta property="og:image" content="https://smallball.club/realstats/share/upsets.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 🔭 SmallBall Phenomena on the Watch (Slip, Dec 21: "Upset HTML page with hover able info" … "Becomes part of the SmallBall phenomenon on the watch and includes the walks at centennial").
+   Reads ../upsets.json (scripts/upsets.mjs) and ../watch.json (scripts/phenomena.mjs), both every half hour. Facts only, no "why". New phenomenon = a new section + its numbers in phenomena.mjs. */
+:root{--navy:#14213D;--red:#C8102E;--mute:#5B6475;--line:#E3E6EC;--bg:#F6F4EE;--light:#8A94A8;--track:#EEF0F4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.4 Inter,system-ui,sans-serif}
+a{color:inherit}
+.top{background:var(--navy);color:#fff;padding:30px clamp(16px,4vw,48px) 26px}
+.k{color:#FFD166;font:700 13px Inter,sans-serif;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+h1{margin:0;font:900 clamp(36px,6vw,56px)/1 Archivo,sans-serif;font-stretch:115%}
+.top p{margin:10px 0 0;color:#C9D1E0;font-size:17px;max-width:820px}
+.top nav{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:15px}.top nav a{color:#fff;text-decoration:none;border-bottom:2px solid #FFD166}
+.wrap{max-width:1200px;margin:0 auto;padding:24px clamp(12px,3vw,40px);display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border-radius:16px;padding:20px 22px;border:1px solid var(--line);min-width:0}.full{grid-column:1/-1}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+h2{margin:0 0 4px;font:900 22px Archivo,sans-serif}.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.hero{display:flex;gap:18px 40px;flex-wrap:wrap}.hero div{cursor:help}.hero b{display:block;font:900 clamp(40px,6vw,64px)/1 Archivo,sans-serif;color:var(--navy)}.hero div:first-child b{color:var(--red)}.hero span{color:var(--mute);font-size:15px}
+.hr{display:grid;grid-template-columns:minmax(110px,190px) 1fr minmax(120px,210px);align-items:center;gap:12px;padding:6px 4px;border-radius:8px;cursor:help}
+.hr:hover,.hr:focus,.hr.on{background:#F3F5F9;outline:none}
+.hl{font-weight:700}.ht{height:22px;background:var(--track);border-radius:4px}.ht i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--navy)}
+.hr.hot .ht i{background:var(--red)}
+.hv b{font:900 21px Archivo,sans-serif;margin-right:6px}.hv span{color:var(--mute);font-size:13px}
+@media(max-width:560px){.hr{grid-template-columns:1fr auto}.hr .ht{grid-column:1/-1;grid-row:2}}
+.cols{display:flex;align-items:flex-end;gap:4px;height:210px;border-bottom:1px solid #C9CED8;padding-top:20px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:help;min-width:0}
+.col i{display:block;width:100%;background:var(--navy);border-radius:4px 4px 0 0;min-height:2px}.col.s0 i{background:var(--light)}
+.col em{font:700 12px Inter;font-style:normal;margin-bottom:3px}
+.col:hover i,.col.on i{background:var(--red)}
+.xl{display:flex;gap:4px;margin-top:6px}.xl div{flex:1;text-align:center;font-size:11px;color:var(--mute);min-width:0;overflow:hidden}
+@media(max-width:700px){.col em{display:none}.xl div:nth-child(odd){visibility:hidden}}
+ol{margin:0;padding-left:22px}li{margin:4px 0;padding:4px 6px;border-radius:8px;font-size:15px;cursor:help}li:hover,li.on{background:#F3F5F9}li b{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Inter;color:var(--navy);cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+tbody tr{cursor:help}tbody tr:hover,tbody tr.on{background:#F3F5F9}td.g b{color:var(--red)}
+.scroll{overflow-x:auto}
+.foot{max-width:1200px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 30px;color:var(--mute);font-size:13px}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:300px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(20,33,61,.25);opacity:0;transition:opacity .12s}
+#tip.show{opacity:1}#tip b{color:#FFD166}#tip .t{font:800 14px Archivo,sans-serif;margin-bottom:4px;color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.ph{grid-column:1/-1;margin:14px 0 -4px;scroll-margin-top:12px}.ph h2{font-size:clamp(26px,4vw,34px)}.ph p{margin:6px 0 0;color:var(--mute)}
+.col.c i{background:#2F6B3A}.col.c:hover i,.col.c.on i{background:var(--red)}
+</style></head><body>
+<header class="top"><div class="k" id="asof">SmallBall Real Stats</div><h1>🔭 SmallBall Phenomena on the Watch</h1>
+<p>Odd things happening in SmallBall games, tracked day by day. Just what the numbers show, not why. Hover or tap anything for more.</p>
+<nav><a href="#upsets">😱 Big upsets</a><a href="#centennial">🚶 Walks at Centennial Field</a><a href="../share/upsets.png">📸 Upsets picture</a><a href="../">Real Stats home</a></nav></header>
+<main class="wrap" id="main"><div class="card full">Loading…</div></main>
+<div class="foot" id="foot"></div>
+<div id="tip" role="tooltip"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = (v) => Number(v || 0).toLocaleString("en-US"), st = (v) => (v / 10).toFixed(1) + "★", pc = (v) => (v == null ? "—" : v + "%");
+const day = (iso) => new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+const etDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const TIPS = []; const tipAttr = (html) => ` data-tip="${TIPS.push(html) - 1}" tabindex="0"`;
+const [U, WJ] = await Promise.all(["../upsets.json", "../watch.json"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.json()).catch(() => null)));
+if (!U || !U.windows) { $("#main").innerHTML = '<div class="card full">No numbers yet. Try again in a few minutes.</div>'; throw 0; }
+const W = (k) => U.windows.find((w) => w.k === k);
+const G = U.g; // [id, at, season, gap, pro, w, wn, wr, ws10, l, ln, lr, ls10]
+const gameLine = (r) => `${esc(r[6])} (${st(r[8])}) beat ${esc(r[10])} (${st(r[12])}), ${r[7]}–${r[11]}`;
+const windowGames = (w) => G.filter((r) => w.k === "all" ? true : w.k[0] === "s" ? r[2] === +w.k.slice(1) : Date.parse(r[1]) > Date.parse(U.updated_at) - +w.k.slice(1) * 864e5);
+const a = W("all"), seasons = U.windows.filter((w) => w.k[0] === "s");
+const order = [a, ...seasons.slice().reverse(), W("d14"), W("d7"), W("d3")].filter(Boolean);
+const newestSeason = Math.max(...G.map((r) => r[2]));
+$("#asof").textContent = "SmallBall Real Stats · updated " + new Date(U.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+
+// hero
+const hero = [[n0(a.upsets), "big upsets since the comeback", `<div class="t">Since the comeback</div>Every upset Real Stats has read, Season ${Math.min(...seasons.map((w) => +w.k.slice(1)))} on.`],
+  [n0(a.games), "games more than 1.5★ apart", `<div class="t">Big-gap games</div>Both clubs' star ratings known in tenths and more than 1.5★ apart. Exhibitions left out.`],
+  [pc(a.pct), "won by the lower-star club", `<div class="t">Upset rate</div><b>${a.upsets}</b> of <b>${n0(a.games)}</b> big-gap games went to the underdog.`],
+  [pc(W("d7").pct), "last 7 days", `<div class="t">Last 7 days</div><b>${W("d7").upsets}</b> upsets in <b>${n0(W("d7").games)}</b> big-gap games.`]];
+// windows
+const mx = Math.max(...order.map((w) => w.pct || 0)) || 1;
+const winTip = (w) => { const gs = windowGames(w).sort((x, y) => y[3] - x[3]).slice(0, 3);
+  return `<div class="t">${esc(w.label)}</div><b>${w.upsets}</b> upsets in <b>${n0(w.games)}</b> big-gap games (${pc(w.pct)})<br>Pro League: ${w.pro.upsets} of ${n0(w.pro.games)} (${pc(w.pro.pct)})<br>Other games: ${w.other.upsets} of ${n0(w.other.games)} (${pc(w.other.pct)})<br>By gap: ${w.bands.map((b) => `${esc(b.label)} ${pc(b.pct)}`).join(" · ")}${gs.length ? "<br><br>Biggest gaps:<br>" + gs.map((r) => `• ${gameLine(r)} <b>${st(r[3])}</b>`).join("<br>") : ""}`; };
+const bmx = Math.max(...a.bands.map((b) => b.pct || 0)) || 1;
+const bandTip = (b, lo, hi) => { const gs = G.filter((r) => r[3] >= lo && r[3] <= hi).sort((x, y) => (x[1] < y[1] ? 1 : -1)).slice(0, 3);
+  return `<div class="t">${esc(b.label)} apart</div>The lower-star club won <b>${b.upsets}</b> of <b>${n0(b.games)}</b> (${pc(b.pct)}), since the comeback.${gs.length ? "<br><br>Latest:<br>" + gs.map((r) => `• ${day(r[1])}: ${gameLine(r)}`).join("<br>") : ""}`; };
+const BANDS = [[16, 20], [21, 30], [31, 999]];
+// giant killers + biggest of the season
+const wins = {}; G.forEach((r) => { (wins[r[5]] = wins[r[5]] || { t: r[5], n: r[6], g: [] }).g.push(r); });
+const giants = Object.values(wins).sort((x, y) => y.g.length - x.g.length || x.t - y.t).slice(0, 5);
+const losers = {}; G.forEach((r) => { (losers[r[9]] = losers[r[9]] || { t: r[9], n: r[10], g: [] }).g.push(r); });
+const victims = Object.values(losers).sort((x, y) => y.g.length - x.g.length || x.t - y.t).slice(0, 5);
+const big = G.filter((r) => r[2] === newestSeason).sort((x, y) => y[3] - x[3] || x[0] - y[0]).slice(0, 5);
+const clubTip = (c, verb) => `<div class="t">${esc(c.n)} · #${c.t}</div>${c.g.length} upset${c.g.length === 1 ? "" : "s"} ${verb}:<br>` + c.g.slice(0, 6).map((r) => `• ${day(r[1])}: ${gameLine(r)} <b>${st(r[3])}</b>`).join("<br>") + (c.g.length > 6 ? `<br>…and ${c.g.length - 6} more` : "");
+const gameTip = (r) => `<div class="t">Game ${r[0]} · ${day(r[1])}</div>${gameLine(r)}<br>Gap <b>${st(r[3])}</b>${r[4] ? " · ⭐ Pro League" : ""} · Season ${r[2]}<br>Click for the box score.`;
+// days
+const days = U.days || [], today = etDay(U.updated_at);
+const dmx = Math.max(...days.map((d) => (d[1] ? 100 * d[2] / d[1] : 0))) || 1;
+const s486 = seasons.map((w) => +w.k.slice(1)).sort((x, y) => y - x)[0];
+const dayTip = (d) => { const gs = G.filter((r) => etDay(r[1]) === d[0]).sort((x, y) => y[3] - x[3]).slice(0, 4);
+  return `<div class="t">${new Date(d[0] + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${d[0] === today ? " (so far)" : ""}</div><b>${d[2]}</b> upsets in <b>${d[1]}</b> big-gap games (${d[1] ? (100 * d[2] / d[1]).toFixed(1) : 0}%)${gs.length ? "<br><br>" + gs.map((r) => `• ${gameLine(r)} <b>${st(r[3])}</b>`).join("<br>") : ""}`; };
+const firstNew = (U.days || []).find((d) => G.some((r) => r[2] === s486 && etDay(r[1]) === d[0]));
+let win = "d14";
+function table() {
+  const w = W(win) || a, rows = windowGames(w).sort((x, y) => (x[1] < y[1] ? 1 : -1));
+  return `<div class="seg" id="tw">${order.map((x) => `<button type="button" data-w="${x.k}" aria-pressed="${x.k === w.k}">${esc(x.label)}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>Day</th><th>Gap</th><th>Underdog (won)</th><th>Score</th><th>Favorite</th><th></th></tr></thead><tbody>
+  ${rows.slice(0, 150).map((r) => `<tr${tipAttr(gameTip(r))} data-go="../#/g/${r[0]}"><td>${day(r[1])}</td><td class="g"><b>${st(r[3])}</b></td><td>${esc(r[6])} · #${r[5]} <span style="color:var(--mute)">${st(r[8])}</span></td><td>${r[7]}–${r[11]}</td><td>${esc(r[10])} · #${r[9]} <span style="color:var(--mute)">${st(r[12])}</span></td><td>${r[4] ? "⭐ PL" : ""}</td></tr>`).join("") || '<tr><td colspan="6">No upsets in this period yet.</td></tr>'}
+  </tbody></table></div>${rows.length > 150 ? `<p class="note">Newest 150 of ${n0(rows.length)}.</p>` : ""}`;
+}
+// 🚶 Walks at Centennial Field (found Dec 16 on Real Stats). watch.json centennial: windows, parks, days, most.
+function centennial() {
+  const C = WJ && WJ.centennial; if (!C) return '<section class="ph" id="centennial"><h2>🚶 Walks at Centennial Field</h2><p>Numbers coming on the next robot run.</p></section>';
+  const w0 = C.windows.find((w) => w.k === "all"), wl = C.windows;
+  const pmx = Math.max(...C.parks.map((p) => p.bbpg || 0)) || 1;
+  const wTip = (w) => `<div class="t">${esc(w.label)}</div>Centennial Field: <b>${w.cent.bbpg ?? "—"}</b> walks a game (${n0(w.cent.games)} games, ${pc(w.cent.bbp)} of plate appearances, middle game ${w.cent.med ?? "—"}, most ${w.cent.max ?? "—"})<br>Every other park: <b>${w.other.bbpg ?? "—"}</b> a game (${n0(w.other.games)} games, ${pc(w.other.bbp)})`;
+  const cmx = Math.max(...wl.map((w) => w.cent.bbpg || 0)) || 1;
+  const dmx2 = Math.max(...C.days.map((d) => (d[1] ? d[2] / d[1] : 0))) || 1;
+  const cDayTip = (d) => `<div class="t">${new Date(d[0] + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div>Centennial Field: <b>${d[1] ? (d[2] / d[1]).toFixed(1) : "—"}</b> walks a game (${d[1]} games, ${n0(d[2])} walks)<br>Every other park: <b>${d[3] ? (d[4] / d[3]).toFixed(1) : "—"}</b> a game (${n0(d[3])} games)`;
+  const mTip = (r) => `<div class="t">Game ${r[0]} · ${day(r[1])}</div>${esc(r[5])} · #${r[4]} ${r[6]}, ${esc(r[9])} · #${r[8]} ${r[10]}<br><b>${r[3]}</b> walks: ${r[7]} by ${esc(r[5])}, ${r[11]} by ${esc(r[9])}<br>Click for the box score.`;
+  const recent = C.windows.find((w) => w.k === "d3");
+  return `<section class="ph" id="centennial"><h2>🚶 Walks at Centennial Field</h2><p>Walks a game (both clubs) at Centennial Field compared with every other park. First spotted on Real Stats on Dec 16. Exhibitions left out.</p></section>
+<div class="card full"><div class="hero">${[[w0.cent.bbpg, "walks a game at Centennial since the comeback", wTip(w0)], [w0.other.bbpg, "walks a game at every other park", wTip(w0)], [w0.cent.max, "most walks in one Centennial game", `<div class="t">Most walks in one game</div>${C.most[0] ? mTip(C.most[0]) : ""}`], [recent ? recent.cent.bbpg : "—", "at Centennial, last 3 days", recent ? wTip(recent) : ""]].map(([v, l, t]) => `<div${tipAttr(t)}><b>${v ?? "—"}</b><span>${l}</span></div>`).join("")}</div></div>
+<div class="card full"><h2>Centennial vs everywhere else</h2><p class="sub">Walks a game at Centennial Field, by time period</p>
+${wl.map((w) => `<div class="hr${w.k === "all" ? " hot" : ""}"${tipAttr(wTip(w))}><div class="hl">${esc(w.label)}</div><div class="ht"><i style="width:${(100 * (w.cent.bbpg || 0) / cmx).toFixed(1)}%"></i></div><div class="hv"><b>${w.cent.bbpg ?? "—"}</b><span>${n0(w.cent.games)} games · elsewhere ${w.other.bbpg ?? "—"}</span></div></div>`).join("")}</div>
+<div class="card"><h2>Every park</h2><p class="sub">Walks a game, since the comeback</p>
+${C.parks.map((p) => `<div class="hr${p.pk === C.pk ? " hot" : ""}"${tipAttr(`<div class="t">${esc(p.name)}</div><b>${p.bbpg}</b> walks a game in ${n0(p.games)} games<br>${pc(p.bbp)} of plate appearances · middle game ${p.med} · most ${p.max}`)} style="grid-template-columns:130px 1fr 70px"><div class="hl">${esc(p.name)}</div><div class="ht"><i style="width:${(100 * (p.bbpg || 0) / pmx).toFixed(1)}%"></i></div><div class="hv"><b>${p.bbpg}</b></div></div>`).join("")}</div>
+<div class="card"><h2>Most walks in a game</h2><p class="sub">Centennial Field. Click for the box score.</p>
+<ol>${C.most.slice(0, 8).map((r) => `<li${tipAttr(mTip(r))} data-go="../#/g/${r[0]}">${day(r[1])}: ${esc(r[5])} vs ${esc(r[9])} · <b>${r[3]} walks</b></li>`).join("")}</ol></div>
+<div class="card full"><h2>Day by day</h2><p class="sub">Walks a game at Centennial Field each day (Eastern). Small number under each day = Centennial games that day.</p>
+<div class="cols">${C.days.map((d) => { const v = d[1] ? d[2] / d[1] : 0; return `<div class="col c"${tipAttr(cDayTip(d))}><em>${d[1] ? Math.round(v) : ""}</em><i style="height:${(100 * v / dmx2).toFixed(1)}%"></i></div>`; }).join("")}</div>
+<div class="xl">${C.days.map((d) => `<div>${d[0].slice(5).replace("-", "/")}<br>${d[1]}</div>`).join("")}</div></div>`;
+}
+$("#main").innerHTML = `
+<section class="ph" id="upsets"><h2>😱 Big upsets</h2><p>Games where the lower-star club beat a club more than 1.5★ above it. Star ratings in tenths (6.0★ vs 7.6★ counts, 6.0★ vs 7.5★ doesn't). Exhibitions left out.</p></section>
+<div class="card full"><div class="hero">${hero.map(([v, l, t]) => `<div${tipAttr(t)}><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
+<div class="card full"><h2>How often the underdog wins</h2><p class="sub">Share of games more than 1.5★ apart won by the lower-star club</p>
+${order.map((w) => `<div class="hr${w.k === "all" ? " hot" : ""}"${tipAttr(winTip(w))}><div class="hl">${esc(w.label)}</div><div class="ht"><i style="width:${(100 * (w.pct || 0) / mx).toFixed(1)}%"></i></div><div class="hv"><b>${pc(w.pct)}</b><span>${w.upsets} of ${n0(w.games)} games</span></div></div>`).join("")}</div>
+<div class="card"><h2>The bigger the gap, the rarer</h2><p class="sub">Since the comeback, by how far apart the clubs were</p>
+${a.bands.map((b, i) => `<div class="hr"${tipAttr(bandTip(b, ...BANDS[i]))} style="grid-template-columns:110px 1fr 130px"><div class="hl">${esc(b.label)}</div><div class="ht"><i style="width:${(100 * (b.pct || 0) / bmx).toFixed(1)}%"></i></div><div class="hv"><b>${pc(b.pct)}</b><span>${b.upsets} of ${n0(b.games)}</span></div></div>`).join("")}
+<p class="note">Pro League ${pc(a.pro.pct)} (${a.pro.upsets} of ${n0(a.pro.games)}) · other games ${pc(a.other.pct)} (${a.other.upsets} of ${n0(a.other.games)})</p></div>
+<div class="card"><h2>Biggest upsets of Season ${newestSeason}</h2><p class="sub">Widest star gap first. Click for the box score.</p>
+<ol>${big.map((r) => `<li${tipAttr(gameTip(r))} data-go="../#/g/${r[0]}">${gameLine(r)} · <b>${st(r[3])} apart</b></li>`).join("")}</ol></div>
+<div class="card"><h2>Giant killers</h2><p class="sub">Most upset wins since the comeback</p>
+<ol>${giants.map((c) => `<li${tipAttr(clubTip(c, "won"))} data-go="../#/c/${c.t}">${esc(c.n)} · #${c.t} <b>${c.g.length}</b></li>`).join("")}</ol></div>
+<div class="card"><h2>Most upset</h2><p class="sub">Favorites that lost the most upsets since the comeback</p>
+<ol>${victims.map((c) => `<li${tipAttr(clubTip(c, "lost"))} data-go="../#/c/${c.t}">${esc(c.n)} · #${c.t} <b>${c.g.length}</b></li>`).join("")}</ol></div>
+<div class="card full"><h2>Day by day</h2><p class="sub">Upset % each day (Eastern). Small number under each day = games more than 1.5★ apart. Light bars = Season ${s486 - 1}, dark = Season ${s486}.</p>
+<div class="cols">${days.map((d) => { const p = d[1] ? 100 * d[2] / d[1] : 0; const isNew = firstNew && d[0] >= firstNew[0]; return `<div class="col${isNew ? "" : " s0"}"${tipAttr(dayTip(d))}><em>${Math.round(p)}%</em><i style="height:${(100 * p / dmx).toFixed(1)}%"></i></div>`; }).join("")}</div>
+<div class="xl">${days.map((d) => `<div>${d[0].slice(5).replace("-", "/")}<br>${d[1]}</div>`).join("")}</div></div>
+<div class="card full"><h2>Every upset</h2><p class="sub">Newest first. Hover for details, click for the box score.</p><div id="tbl">${table()}</div></div>` + centennial();
+$("#foot").innerHTML = `Since the comeback = every game SmallBall Real Stats has read, Season 485 on. ${n0(U.no_stars)} older games aren't counted (a club's star rating in tenths wasn't recorded). Updated every half hour. <a href="../">SmallBall Real Stats</a>`;
+// tooltip: hover on computers, tap on phones (tap again to open the box score)
+const tip = $("#tip"); let on = null, shownAt = 0;
+const place = (x, y) => { const r = tip.getBoundingClientRect(), vw = innerWidth, vh = innerHeight; let l = x + 14, t = y + 14; if (l + r.width > vw - 8) l = Math.max(8, x - r.width - 14); if (t + r.height > vh - 8) t = Math.max(8, y - r.height - 14); tip.style.left = l + "px"; tip.style.top = t + "px"; };
+const show = (el, x, y) => { if (on && on !== el) on.classList.remove("on"); if (on !== el) shownAt = Date.now(); on = el; el.classList.add("on"); tip.innerHTML = TIPS[+el.dataset.tip]; tip.classList.add("show"); if (x == null) { const b = el.getBoundingClientRect(); x = b.left + b.width / 2; y = b.bottom; } place(x, y); };
+const hide = () => { tip.classList.remove("show"); if (on) on.classList.remove("on"); on = null; };
+document.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const el = e.target.closest && e.target.closest("[data-tip]"); if (el) show(el, e.clientX, e.clientY); else hide(); });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#tw button"); if (b) { win = b.dataset.w; $("#tbl").innerHTML = table(); hide(); return; }
+  const el = e.target.closest && e.target.closest("[data-tip]");
+  if (!el) { hide(); return; }
+  const mouse = e.pointerType === "mouse";
+  if (!mouse && (on !== el || Date.now() - shownAt < 600)) { show(el); return; }   // phones: first tap = info, second tap = open
+  if (el.dataset.go) location.href = el.dataset.go; else if (on !== el) show(el); else hide();
+});
+document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el) show(el); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); if (e.key === "Enter" && on && on.dataset.go) location.href = on.dataset.go; });
+addEventListener("scroll", () => { if (on && tip.classList.contains("show")) { const b = on.getBoundingClientRect(); place(b.left + b.width / 2, b.bottom); } }, { passive: true });
+</script>
+<script src="../../assets/sitebar.js?v=20261219q" defer></script>
+</body></html>

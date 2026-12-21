@@ -69,7 +69,7 @@ if (top) facts.push(`Biggest upset of Season ${top[2]}: ${top[6]} · #${top[5]} 
 const wins = {}; list.forEach(r => { const k = r[5]; wins[k] = wins[k] || { t: r[5], n: r[6], c: 0 }; wins[k].c++; });
 const giant = Object.values(wins).filter(x => x.c >= 2).sort((x, y) => y.c - x.c || x.t - y.t).slice(0, 3);
 if (giant.length) facts.push('Most upset wins since the comeback: ' + giant.map(x => `${x.n} · #${x.t} (${x.c})`).join(' · ') + '.');
-const roundup = { day: yd, games: yb[0], upsets: yb[1], list: yList.slice(0, 3).map(item), facts, u: 'https://smallball.club/realstats/#/upsets' };
+const roundup = { day: yd, games: yb[0], upsets: yb[1], list: yList.slice(0, 3).map(item), facts, u: 'https://smallball.club/realstats/watch/#upsets' };
 const out = { v: 1, gap: UPSET_GAP, no_stars: noStars, windows, days, roundup,
   cols: ['id', 'at', 'season', 'gap', 'pro', 'w', 'wn', 'wr', 'ws10', 'l', 'ln', 'lr', 'ls10'], g: list };
 const old = J('docs/realstats/upsets.json', {});
