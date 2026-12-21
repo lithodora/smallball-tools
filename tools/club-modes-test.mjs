@@ -39,6 +39,15 @@ const st = () => p.evaluate(() => { const e = document.getElementById("sbx-hpage
     chips: [...e.querySelectorAll(".ac-chips button")].map((b) => b.textContent), opt104: getComputedStyle(document.querySelector('#who-team option[value="103"]')).display }; });
 let s = await st();
 ok(s && s.ids.length === 4 && s.play.length === 4, "Master Team List shows 4 clubs, each with Play", s);
+// ★ 💤 🙈 sit at the left of the club name, not with Play/Train (Slip, Dec 21), and ★ toggles a favorite (club tab picks)
+const lay = await p.evaluate(() => { const r = document.querySelector('tr[data-acid="102"]'); return { inName: !!r.querySelector("td.c .ac-md [data-acfav]") && !!r.querySelector("td.c .ac-md [data-acmode=ret]") && !!r.querySelector("td.c .ac-md [data-acmode=hide]"), inAct: !!r.querySelector(".ac-act .ac-md"), left: r.querySelector(".ac-md").getBoundingClientRect().right <= r.querySelector("td.c a").getBoundingClientRect().left, fav: r.querySelector("[data-acfav]").classList.contains("on") }; });
+ok(lay.inName && !lay.inAct && lay.left, "★ 💤 🙈 left of the club name, none beside Play/Train", lay);
+ok(lay.fav, "with no picks saved, every tabbed club shows ★", lay);
+await p.evaluate(() => document.querySelector('[data-acfav="102"]').click()); await p.waitForTimeout(400);
+const fv = await p.evaluate(() => ({ on: document.querySelector('[data-acfav="102"]').classList.contains("on"), on1: document.querySelector('[data-acfav="101"]').classList.contains("on") }));
+ok(!fv.on && fv.on1, "☆ un-favorites one club, the others stay ★", fv);
+await p.evaluate(() => document.querySelector('[data-acfav="102"]').click()); await p.waitForTimeout(400);
+ok(await p.evaluate(() => document.querySelector('[data-acfav="102"]').classList.contains("on")), "★ again makes it a favorite");
 await p.evaluate(() => document.querySelector('[data-acmode="ret"][data-acmid="104"]').click()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-acmode="hide"][data-acmid="103"]').click()); await p.waitForTimeout(500);
 s = await st();
@@ -49,6 +58,7 @@ ok(s && s.chips.some((c) => /Retired\s*1/.test(c)), "a 💤 Retired filter chip"
 ok(s && s.opt104 === "none", "hidden club gone from SmallBall's club picker (CSS)", s && s.opt104);
 ok(await p.evaluate(() => JSON.parse(localStorage.getItem("sbx-club-modes")).toString() !== ""), "modes saved");
 if (shot) await p.locator("#sbx-hpage").screenshot({ path: shot });
+if (shot) { await p.evaluate(() => { for (const e of document.querySelectorAll("body *")) if (!e.closest("#sbx-hpage") && getComputedStyle(e).position === "fixed") e.style.display = "none"; }); await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(500); await p.locator("#sbx-hpage").screenshot({ path: shot.replace(/\.png$/, "-phone.png") }); await p.setViewportSize({ width: 1300, height: 1000 }); await p.waitForTimeout(300); }
 // the wake guard on a kit Train link for the retired club
 await p.evaluate(() => { const a = document.createElement("a"); a.id = "t-train"; a.href = "/training?team=104"; a.textContent = "Train"; document.body.appendChild(a); });
 await p.evaluate(() => { document.getElementById("sbx-storecard")?.remove(); document.getElementById("t-train").click(); }); await p.waitForTimeout(500);
