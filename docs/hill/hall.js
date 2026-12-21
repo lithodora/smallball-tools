@@ -10,7 +10,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
   'use strict';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HALL = { seasons: [] };
-  var TREE_ON = Date.parse('2026-12-21T06:59:00Z'), BALL = Date.parse('2027-01-01T05:00:00Z'), TREE_OFF = Date.parse('2027-01-02T05:00:00Z'), DAY0 = Date.parse('2026-12-21T05:00:00Z');   // 🎄 Season 1's buzzer (Dec 20, 11:59 PM MT) → midnight ET Dec 31; twists by ET day
+  var TREE_ON = Date.parse('2026-12-21T14:00:00Z'), BALL = Date.parse('2027-01-01T05:00:00Z'), TREE_OFF = Date.parse('2027-01-02T05:00:00Z'), DAY0 = Date.parse('2026-12-21T05:00:00Z');   // 🎄 Season 1's buzzer (Dec 20, 11:59 PM MT) → midnight ET Dec 31; twists by ET day
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function D() { return window.__D || {}; }
   function link(id) { return id ? ' · <a class="cid" href="https://play.smallball.com/#/team/' + esc(id) + '" target="_blank" rel="noopener">ID ' + esc(id) + '</a>' : ''; }
@@ -192,7 +192,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     var now = Date.now(), on = now >= TREE_ON && now < BALL ? Math.floor((now - DAY0) / 864e5) : -1;
     return '<div class="soon"><h2 class="bb">🎄 Up next: the Hill goes holiday</h2><p class="lede">Season 1 is just the warm-up. First the Holiday Ladder lights up the moment Season 1 ends (<b>Dec 20</b>), then Season 2 (the classic Hill) kicks off in January. Here\'s the sneak peek.</p>'
       + '<div class="tz xmas" id="tz-xmas"><div class="row2"><div><div class="hype">🔥 COMING SOONEST · THE FIRST HOLIDAY LADDER IN HILL HISTORY</div><div class="kick">DEC 20 – MIDNIGHT ET DEC 31 · A TWIST EVERY DAY</div><h3>The Holiday Ladder</h3>'
-      + '<p>Season 1\'s final buzzer sounds Sunday night, Dec 20 (11:59 PM Mountain). Right after, the Holiday Ladder opens: a fresh climb in sign-up order, a new twist every day, and a stocking full of holiday items for everyone. It\'s its own little season between seasons, and its final order is where <b>Season 2</b> starts.</p>'
+      + '<p>Season 1\'s final buzzer sounds Sunday night, Dec 20 (11:59 PM Mountain). The Holiday Ladder opens <b>Monday, Dec 21 at 7:00 AM Mountain</b> (9:00 AM ET): a fresh climb in sign-up order with one club per owner (your highest-star club), a surprise twist every day, and a stocking full of holiday items for everyone. 🛒 <b>Stock up for Season 2:</b> items you buy on the Holiday Ladder and don\'t use carry into Season 2 (up to 5 of each). It\'s its own little season between seasons, and its final order is where <b>Season 2</b> starts.</p>'
       + '<div class="perks"><span>🎁 <b>One of each holiday item</b> to start</span><span>🧳 Your regular items are <b>saved for Season 2</b></span><span>🪜 The final order <b>starts Season 2</b></span><span>🪩 Winner decided at the <b>ball drop</b> (midnight ET)</span></div>'
       + '<div class="kick" id="xk">' + (now < TREE_ON ? 'THE TREE LIGHTS UP IN' : now < BALL ? 'BALL DROP IN' : 'HAPPY NEW YEAR') + '</div><div class="clk" id="xc"></div></div><div>' + treeSVG() + '</div></div>'
       + '<h4>🎁 A surprise twist every day</h4>' + cards(nights(), on) + '<h4>🎅 Holiday items</h4>' + cards(XITEMS)

@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+<title>Season Recap · Hold the Hill · SmallBall</title>
+<meta name="description" content="Hold the Hill season recap: the champion Ace, every award, the reigns, the final ladder and the Brawl Bucks leaders.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- 📜 Hold the Hill season recap (Slip, Dec 20, 2026: "Plan a full recap report that can be posted on the site until tomorrow 7am
+     when the Holiday Ladder starts"). ?s=1 reads recap/season-1.json, which the Hill script saves from the closed season's board
+     just before the next ladder opens; until that file exists it reads the live board.json. Owner names use the first-name rule (own()). -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:15px/1.45 Oswald,system-ui,sans-serif}
+a{color:#ffd166}
+.bb{font-family:Anton,Impact,sans-serif;letter-spacing:.04em;font-weight:400}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 60px}
+.hero{text-align:center;padding:26px 12px 18px;background:radial-gradient(ellipse at top,#3b0a12,#0E1B33 70%);border-bottom:4px solid #C8102E}
+.hero small{display:block;color:#ffd166;letter-spacing:.2em;font-size:13px}
+.hero h1{margin:4px 0 2px;font-size:clamp(38px,8vw,72px);line-height:1;text-shadow:0 3px 0 #C8102E}
+.hero p{margin:6px 0 0;opacity:.85}
+.champ{margin:18px auto 0;max-width:560px;padding:14px 18px;border:3px solid #ffd166;background:linear-gradient(135deg,#14532d,#a16207);box-shadow:0 4px 0 #000;text-align:center}
+.champ b{display:block;font-size:30px;color:#fff;text-shadow:0 2px 0 #000}.champ span{display:block;font-size:15px;opacity:.9}
+.next{margin:14px auto 0;max-width:560px;padding:10px 14px;border:2px dashed #ffd166;text-align:center}
+.next .clk{font-family:Anton,Impact,sans-serif;font-size:34px;color:#fff;font-variant-numeric:tabular-nums}
+h2{margin:28px 0 10px;font-size:26px;color:#ffd166;border-bottom:2px solid rgba(255,209,102,.3);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.aw i{font-style:normal;font-size:26px;float:left;margin-right:8px}.aw b{display:block;color:#ffd166}.aw .w{font-size:17px;color:#fff}.aw small{display:block;opacity:.7;font-size:12px;clear:both;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stats .card{flex:1 1 140px;text-align:center}.stats b{display:block;font-family:Anton,Impact,sans-serif;font-size:36px;color:#ffd166;line-height:1}.stats small{opacity:.75;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}th{color:#ffd166;font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+.muted{opacity:.7;font-size:13px}
+.back{display:inline-block;margin-top:24px}
+</style><script src="../../assets/sitebar.js?v=20261219q" defer></script></head><body>
+<div class="hero"><small class="bb">HOLD THE HILL · SEASON RECAP</small><h1 class="bb" id="ttl">Season Recap</h1><p id="sub">Loading the final board…</p><div id="top"></div></div>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),S=q.get('s')||'1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+/* 👤 same first-name rule as the leaderboard (Slip's privacy rule for owner names) */
+function own(s){var t=String(s||'').replace(/\s+/g,' ').trim();if(!t)return '';var w=t.split(' ');return w.length>=2&&w.length<=4&&w.every(function(x){return /^\p{L}[\p{L}'’.-]*$/u.test(x)})&&!/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little)$/i.test(w[0])?w[0]:t;}
+var IDS={};function clb(x){var id=x&&(x.clubId||IDS[x.name]);return id?'ID '+id:String((x&&x.club)||'');}
+function day(s){return s?new Date(s).toLocaleDateString([],{month:'short',day:'numeric'}):'';}
+function hrs(a,b){return Math.max(0,((b?new Date(b):new Date())-new Date(a))/36e5);}
+function fmtH(h){return h>=48?Math.round(h/24)+' days':h>=1?Math.round(h)+' h':Math.round(h*60)+' min';}
+var SRC=['season-'+S.replace('.','-')+'.json?t='+Date.now(),'https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main','../board.json?t='+Date.now()],frozen=false;
+function get(i){if(i>=SRC.length){document.getElementById('sub').textContent='The recap is warming up. Check back in a minute.';return;}
+ fetch(SRC[i],{cache:'no-store',headers:i===1?{Accept:'application/vnd.github.raw+json'}:{}}).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(D){frozen=i===0;draw(D);}).catch(function(){get(i+1);});}
+function draw(D){
+ var nm=D.seasonName||('Season '+(D.season||S)),A=D.ace,aw=D.awards||[],cup=D.cup||[],rg=D.reigns||[],lad=D.ladder||[],W=D.wallet||[],G=D.games||{},F=D.farm||{},NX=D.nextSeason;
+ [A].concat(lad,F.ace?[F.ace]:[],F.ladder||[]).forEach(function(x){if(x&&x.clubId&&!IDS[x.name])IDS[x.name]=x.clubId;});
+ document.title=nm+' Recap · Hold the Hill · SmallBall';
+ document.getElementById('ttl').textContent=nm+' Recap';
+ document.getElementById('sub').innerHTML=(D.seasonStart?day(D.seasonStart)+' – ':'')+(D.seasonEnd?day(D.seasonEnd):'')+(D.seasonClosed?' · <b>FINAL</b>':' · the awards post once the last charges are settled')+(frozen?'':' · live from the leaderboard');
+ var t='';
+ if(A)t+='<div class="champ"><span class="bb">♠️ THE '+esc(nm.toUpperCase())+' ACE</span><b class="bb">'+esc(own(A.name))+'</b><span>'+esc(clb(A))+' · '+(A.rdef||0)+' defenses this reign · '+(A.rpts||0)+' reign pts</span></div>';
+ if(NX&&NX.name&&NX.start&&new Date(NX.start)>new Date())t+='<div class="next"><div>'+esc(NX.name)+' opens in</div><div class="clk" id="clk" data-at="'+Date.parse(NX.start)+'"></div><div class="muted">'+new Date(NX.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+' your time · one club per owner · 🛒 stock up for Season 2</div></div>';
+ document.getElementById('top').innerHTML=t;
+ var h='';
+ // big numbers
+ var reigns=rg.filter(function(r){return true;}),defs=reigns.reduce(function(a,r){return a+(+r.defenses||0);},0),who={};
+ reigns.forEach(function(r){var k=r.name;var o=who[k]=who[k]||{name:r.name,club:r.club,n:0,h:0,d:0,pts:0,best:0};o.n++;o.h+=hrs(r.start,r.end);o.d+=(+r.defenses||0);o.pts+=(+r.pts||0);o.best=Math.max(o.best,+r.pts||0);});
+ var aces=Object.keys(who).map(function(k){return who[k];}).sort(function(a,b){return b.h-a.h;});
+ var gs=G.season||{};
+ h+='<h2 class="bb">📊 By the numbers</h2><div class="stats">'
+  +'<div class="card"><b>'+((gs.hill||0)+(gs.farm||0))+'</b><small>Hill games'+(gs.farm?' ('+gs.hill+' Hill · '+gs.farm+' Farm)':'')+'</small></div>'
+  +'<div class="card"><b>'+reigns.length+'</b><small>Reigns</small></div>'
+  +'<div class="card"><b>'+aces.length+'</b><small>Different Aces</small></div>'
+  +'<div class="card"><b>'+defs+'</b><small>Title defenses</small></div>'
+  +'<div class="card"><b>'+(lad.length+(A?1:0))+'</b><small>Clubs on the Hill</small></div></div>';
+ if(aw.length)h+='<h2 class="bb">🏆 The awards</h2><div class="grid">'+aw.map(function(x){return '<div class="card aw"><i>'+esc(x.icon)+'</i><b class="bb">'+esc(x.name)+'</b><span class="w">'+(x.who?esc(own(x.who)):'<i>nobody</i>')+'</span>'+(x.club?'<div class="muted">'+esc(clb({name:x.who,club:x.club}))+'</div>':'')+(x.value?'<div>'+esc(x.value)+'</div>':'')+'<small>'+esc(x.what||'')+'</small></div>';}).join('')+'</div>';
+ h+='<div class="two"><div>';
+ if(cup.length)h+='<h2 class="bb">🏆 Bench Clearer Cup</h2><table><tr><th>#</th><th>Owner</th><th>Club</th><th class="n">Pts</th></tr>'+cup.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+esc(x.pts)+'</td></tr>';}).join('')+'</table>';
+ h+='</div><div>';
+ if(W.length)h+='<h2 class="bb">💰 Brawl Bucks leaders</h2><table><tr><th>#</th><th>Owner</th><th class="n">BB</th><th class="n">Best 🔥</th></tr>'+W.slice().sort(function(a,b){return b.bank-a.bank;}).slice(0,10).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(own(x.name))+'</td><td class="n">'+esc(x.bank)+'</td><td class="n">'+esc(x.best||0)+'</td></tr>';}).join('')+'</table>';
+ h+='</div></div>';
+ if(aces.length)h+='<h2 class="bb">👑 Time on the mound</h2><table><tr><th>Ace</th><th>Club</th><th class="n">Reigns</th><th class="n">On the mound</th><th class="n">Defenses</th><th class="n">Best reign</th></tr>'+aces.slice(0,15).map(function(x){return '<tr><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+x.n+'</td><td class="n">'+fmtH(x.h)+'</td><td class="n">'+x.d+'</td><td class="n">'+x.best+' pts</td></tr>';}).join('')+'</table>';
+ h+='<h2 class="bb">🪜 Final ladder</h2><table><tr><th>#</th><th>Owner</th><th>Club</th><th class="n">W-L</th></tr>'+(A?'<tr><td>♠</td><td>'+esc(own(A.name))+'</td><td>'+esc(clb(A))+'</td><td class="n">'+(A.w||0)+'-'+(A.l||0)+'</td></tr>':'')+lad.map(function(x){return '<tr><td>'+esc(x.rank)+'</td><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+x.w+'-'+x.l+'</td></tr>';}).join('')+'</table>';
+ if(F.ladder&&F.ladder.length)h+='<h2 class="bb">🌱 Farm Hill</h2><p>'+(F.ace?'🐕 Farm Dog: <b>'+esc(own(F.ace.name))+'</b> · '+esc(clb(F.ace)):'')+'</p><table><tr><th>#</th><th>Owner</th><th>Club</th><th class="n">W-L</th></tr>'+F.ladder.map(function(x){return '<tr><td>'+esc(x.rank)+'</td><td>'+esc(own(x.name))+'</td><td>'+esc(clb(x))+'</td><td class="n">'+x.w+'-'+x.l+'</td></tr>';}).join('')+'</table>';
+ if(reigns.length)h+='<h2 class="bb">📜 Every reign</h2><table><tr><th>#</th><th>Ace</th><th>From</th><th class="n">Held</th><th class="n">Defenses</th><th class="n">Pts</th><th>Ended by</th></tr>'+reigns.map(function(r){return '<tr><td>'+esc(r.n)+(r.revenge?' 🔥':'')+'</td><td>'+esc(own(r.name))+'</td><td>'+day(r.start)+'</td><td class="n">'+fmtH(hrs(r.start,r.end))+'</td><td class="n">'+esc(r.defenses)+'</td><td class="n">'+esc(r.pts)+'</td><td>'+esc(r.endedBy?own(r.endedBy):(r.end?'':'still on the mound'))+'</td></tr>';}).join('')+'</table>';
+ h+='<a class="back" href="../">⛰️ Back to the Live Hold the Hill Leaderboard</a>';
+ document.getElementById('app').innerHTML=h;
+ var c=document.getElementById('clk');if(c){var tk=function(){var r=Math.max(0,+c.dataset.at-Date.now()),s=Math.floor(r/1e3);c.textContent=r?Math.floor(s/3600)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2):'OPEN';};tk();setInterval(tk,1000);}
+}
+get(0);
+})();
+</script></body></html>

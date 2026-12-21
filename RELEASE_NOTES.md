@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.22 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.23 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 **Holiday Ladder opening day** (HoldTheHill.gs 4.23): the 📜 Season 1 recap is on the site (smallball.club/hill/recap/) and the Holiday Ladder opens Mon Dec 21 at 7:00 AM MT. One club per owner: your highest-star club (the Ace keeps the mound). Day one is double Brawl Bucks and a half-price shop. 🛒 Items you buy on the Holiday Ladder and don't use carry into Season 2, up to 5 of each item.
 
 ## December 20, 2026 (Club Kit 1.291.2: 🐞 sim bugs → Commissioner's Office; Hill 4.22 Final Bell)
 - 🐞 **Sim bugs go to the Commissioner's Office** (Club Kit 1.291.2, Slip's ask): the 🐞 Bug card's 💬 button and its tips now point to #commissioners-office on the main SmallBall Discord.

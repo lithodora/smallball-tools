@@ -240,6 +240,11 @@ function hcF(r){r=Math.max(0,r);var s=Math.floor(r/1e3),hh=Math.floor(s/3600),mm
  h+='<div class="hcd"><b class="hct bb">'+(ms>0?'⏳ FINAL BELL · '+esc(nm.toUpperCase()):'🔔 FINAL BUZZER · '+esc(nm.toUpperCase()))+'<\/b><span class="hcn'+(ms>0&&ms<36e5?' zz':'')+'" data-end="'+se+'">'+hcF(ms)+'<\/span>'+x+'<\/div>';
  if(ms>0&&!window.__hcdT){window.__hcdT=setInterval(function(){document.querySelectorAll('.hcd .hcn[data-end]').forEach(function(el){el.textContent=hcF(+el.dataset.end-Date.now());});},1000);}
 })();
+/* 📜 v4.23 (Slip, Dec 20: a full recap on the site until the Holiday Ladder opens at 7 AM): between a closed season and the next one's set start. */
+(function(){var NX=D.nextSeason;if(!D.seasonClosed||!NX||!NX.start)return;var at=Date.parse(NX.start);if(isNaN(at)||at<=Date.now())return;var nm=D.seasonName||('Season '+D.season);
+ h+='<div class="hcd"><b class="hct bb">📜 '+esc(nm.toUpperCase())+' IS IN THE BOOKS</b><p class="hcb"><a href="recap/?s='+esc(String(D.season).replace('.','-'))+'" style="color:#ffd166;font-size:20px">📜 See the full '+esc(nm)+' recap: the Ace, every award, every reign →</a></p><p>'+esc(NX.name)+' opens in</p><span class="hcn" data-end="'+at+'">'+hcF(at-Date.now())+'</span><p class="hcx">'+esc(when(NX.start))+' · one club per owner (your highest-star club) · 🛒 stock up for Season 2: items you buy on the '+esc(NX.name)+' and don\'t use carry over (up to 5 of each).</p></div>';
+ if(!window.__hcdT){window.__hcdT=setInterval(function(){document.querySelectorAll('.hcd .hcn[data-end]').forEach(function(el){el.textContent=hcF(+el.dataset.end-Date.now());});},1000);}
+})();
 var PM=D.promo;if(PM)h+='<div class="promo"><b class="bb">🌟 CALLED UP TO THE BIG HILL 🌟<\/b><span>'+esc(PM.name)+' · '+esc(PM.club)+' · '+esc(PM.clubId)+' · '+esc(PM.stars)+'★<\/span><em>Homegrown on the 🌱 Farm Hill, now #'+esc(PM.rank)+' on Hold the Hill, holding the 🥇 Golden Knuckles: one charge at the Ace from anywhere, any win takes the hill.<\/em><\/div>';
 if(D.revenge)h+='<div class="alert bb">🔥 ACE\'S REVENGE PENDING: '+esc(D.revenge.name)+' must win by more than '+esc(D.revenge.margin)+(D.revenge.until?' · ⏳ declare within '+(function(ms){ms=Math.max(0,ms);var h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?h+'h '+m+'m':m+'m'})(D.revenge.until-Date.now()):'')+'<\/div>';
 var lad=D.ladder||[],ch=D.charges||[],ms=D.matches||[],rg=D.reigns||[];
@@ -383,6 +388,6 @@ var tries=0,w=setInterval(function(){if(!document.querySelector('.tabs')){if(++t
 })();
 </script>
 <script src="opening-day.js?v=1795936191" defer></script>
-<script src="hall.js?v=1797720000" defer></script>
+<script src="hall.js?v=1797825000" defer></script>
 <script>document.addEventListener('input',function(e){if(!e.target||e.target.id!=='obq')return;var q=e.target.value.trim().toLowerCase();document.querySelectorAll('.obt tr[data-n]').forEach(function(r){r.style.display=!q||r.getAttribute('data-n').indexOf(q)>-1?'':'none';});});</script>
 <script src="../assets/tz.js?v=1"></script></body></html>
