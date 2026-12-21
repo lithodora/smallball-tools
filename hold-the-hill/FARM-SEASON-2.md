@@ -24,7 +24,7 @@ All amounts are Club Bucks (₵), after the ×10 change (Hill 4.32). Everything 
 Slip, Dec 21 (later): "Make draft announcement that farm will use items and become a more true mini hill. Owners can use second teams and third teams that are lower stars. efficient use of teams can “farm” club bucks with certain guardrails to prevent abuse and reserve right to change how it works as always." Owners can run 2nd and 3rd lower-star clubs on the Farm (already allowed; the daily cap is per owner across all of them). Announcement draft: /mnt/project-files/hill-finale/farm-season2-announcement.md (project files).
 
 ## Money
-- 🛒 **Items 40% off** when bought on the Farm. **Farm-bought items can only be used on the Farm** (so nobody stocks up cheap for the main Hill).
+- 🛒 **Items cost 33% of full price on the Farm** (a third of the price; Slip, Dec 21: "Items work and are 33% of full price cheap on farm to encourage item use and understand them"; this replaced the first plan's 40% off). Farm-bought items are used on the Farm. **When a club is called up, it can bring up to 3 of each Farm-bought item** to Hold the Hill ("Can only bring 3 of each item with your team from the farm"); the rest stay Farm-only.
 - 💰 **Farm games pay 25% more** than Hill games (with today's defaults, ₵100 played / ₵250 win / ₵100 charge on the Hill becomes ₵125 / ₵315 / ₵125 on the Farm).
 - 🧢 **Daily cap:** Farm game pay stops at a per-owner daily cap, all their Farm clubs together; games past it still count, they just don't pay. The plan said "1,000" in the old Brawl Bucks scale: **₵10,000 a day** after the ×10 change (Slip can set it lower).
 
