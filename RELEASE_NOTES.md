@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.299.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.299.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.299.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.299.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.299.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.299.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.299.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.299.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 21, 2026 (Club Kit 1.299.1)
 - 🛠 Kit tips (like the Deluxe Trainer tap-to-zoom tip) no longer show as “undefined undefined” (Club Kit 1.299.1).
 - 🧪 Lab test mode, phone Standard Trainer (Club Kit 1.299.1): 👆 tap the field to zoom in there, swipe to look around, tap the grass to zoom back out; a top board where SmallBall's scoreboard was (👤 Man card, 📊 Skill board, 📈 Gains, 📉 Losses, like the phone DT); and ⛔ Not training shows as slim amber chips under the icon row.
 
