@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.37 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.38 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔔 **More Farm Bells** (HoldTheHill.gs 4.38, Slip, Dec 21: "More bells"): the Farm Hill's Bell now rings about once a day (7 a week, 45 minutes each) instead of twice a week.
 - ⭐ **Club stars stay fresh on the Hill** (HoldTheHill.gs 4.37, Slip, Dec 21: "auto update for teams in the system or a command for a player to reupdate his teams stars"): every Hold the Hill and Farm Hill club's SmallBall stars are re-read every 20 minutes (clubs outside the Star Leagues too), and the new Discord command `/stars` re-checks your own clubs right now, saves them, and runs the Farm call-up check on the spot.
 - 🌱 **The Farm Hill rules start now** (HoldTheHill.gs 4.36, Slip, Dec 21: "Turn it on now"): the Farm's mini-Hill rules, a-third-price Farm items and +25% Farm pay are live on the Holiday Ladder instead of waiting for Season 2. The Farm rules on the Hill page are updated.
 - 🌱 **The Farm Hill becomes a real mini Hill in Season 2** (HoldTheHill.gs 4.35, Slip, Dec 21: "How big farm build? Let's do it"): from Season 2 (New Year's Day) the Farm plays the Hill's rules, a bit softer: charge up to 3 spots, 12 h rematch wait, a lost charge at the Farm Dog drops you to #4 with 20 minutes of rest, the mound opens like the Hill's, 2 Bells a week (45 min), Revenge at 300 reign points. 🌱 Farm items cost a third of the price and are used on the Farm; a club called up brings up to 3 of each. Farm games pay 25% more, up to ₵10,000 a day per owner. The Holiday Ladder Farm stays the open ladder until then.

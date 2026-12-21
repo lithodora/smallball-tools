@@ -15,7 +15,7 @@ All amounts are Club Bucks (₵), after the ×10 change (Hill 4.32). Everything 
 | Rematch wait | 24 h | **12 h** |
 | Lose at the Ace / Farm Dog | to #5, 42 min recovery | **to #4, 20 min recovery** |
 | Open-mound clock, title margins, Brass Knuckles | on | on, same as the Hill |
-| 🔔 The Bell | 3 a week, 60 min | **2 a week, 45 min** |
+| 🔔 The Bell | 3 a week, 60 min | **7 a week (about one a day), 45 min** (Slip, Dec 21: "More bells") |
 | 🔥 Ace's Revenge | 500 reign pts | **300 reign pts** |
 | Reign points, defenses | on | on, same as the Hill |
 | 🗡️ Ajax Assassins gang rule | on | **off** (ladder too small) |
