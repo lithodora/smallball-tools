@@ -51,7 +51,7 @@ const pickDays = Object.keys(dayClubs).filter((d) => d > today).sort().slice(0, 
 // Every man: role, Lockout points per day, and his recent form in all games (first 3 a day, last 7 days).
 const idx = readJ(path.join(RS, "index.json"), { seasons: [] });
 const seasons = (idx.seasons || []).map((s) => s.n).sort((a, b) => b - a).slice(0, 2);
-const men = {}, pts = {};
+const men = {}, pts = {}, parks = {};   // parks: club -> { park id: home games } (for the card's ballpark picture)
 const formFrom = etDay(now - 7 * 864e5);
 for (const season of seasons.slice().reverse()) {
   const dir = path.join(RS, String(season), "players"); if (!fs.existsSync(dir)) continue;
@@ -61,6 +61,8 @@ for (const season of seasons.slice().reverse()) {
     for (const [id, p] of Object.entries(d.p)) {
       const gl = p.gl || [], pitched = gl.filter((x) => x[C.pos] === "P").length, role = pitched * 2 > gl.length ? "P" : "H";
       const m = men[id] = Object.assign(men[id] || { G: 0, pts: 0, fG: 0, fPts: 0 }, { n: p.n, t: String(p.t), role });
+      const lastRow = gl.reduce((b, x) => (!b || x[C.g] > b[C.g] ? x : b), null); if (lastRow) m.pos = lastRow[C.pos] || m.pos || "";
+      for (const x of gl) if (x[C.home] && x[C.pk]) { const q = parks[p.t] = parks[p.t] || {}; q[x[C.pk]] = (q[x[C.pk]] || 0) + 1; }
       const seen = {};
       for (const x of gl.slice().sort((a, b) => a[C.g] - b[C.g])) {
         if (role === "P" ? !(x[C.ip] > 0) : x[C.pos] === "P") continue;
@@ -74,7 +76,7 @@ for (const season of seasons.slice().reverse()) {
 // Pool = men whose club plays a Lockout game today or on a pick day; plus anyone who has scored in the Lockout League.
 const poolClubs = new Set([today, ...pickDays].flatMap((d) => Object.keys(dayClubs[d] || {})));
 const pool = Object.entries(men).filter(([id, m]) => poolClubs.has(m.t) || pts[id]).map(([id, m]) =>
-  [+id, m.n, m.t, m.role, m.G, m.pts, m.G ? r2(m.pts / m.G) : 0, m.fG ? r2(m.fPts / m.fG) : 0]);
+  [+id, m.n, m.t, m.role, m.G, m.pts, m.G ? r2(m.pts / m.G) : 0, m.fG ? r2(m.fPts / m.fG) : 0, m.pos || ""]);
 pool.sort((a, b) => b[7] - a[7]);
 const inPool = new Set(pool.map((m) => String(m[0])));
 const keep = etDay(now - (D.keepDays || 14) * 864e5);
@@ -117,10 +119,11 @@ for (const [st, en] of Object.entries(windows).map(([a, b]) => [+a, b]).sort((a,
   matchups.push({ from, to, done, live: !done && st <= now, games });
 }
 for (const x of Object.values(leaders)) Object.assign(x, rec[x.id] || { w: 0, l: 0, t: 0 });
+for (const [id, c] of Object.entries(clubs)) { const q = parks[id] || {}; c[3] = Number(Object.keys(q).sort((x, y) => q[y] - q[x])[0]) || 0; }
 const out = {
   v: 1, updated: new Date().toISOString(), today, pickDays, rules: D, team, clubs, series,
   days: Object.fromEntries([today, ...pickDays].map((d) => [d, dayClubs[d] || {}])),
-  cols: ["id", "n", "t", "role", "lG", "lPts", "lPpg", "form"], men: pool, pts: ptsOut, saved, entries,
+  cols: ["id", "n", "t", "role", "lG", "lPts", "lPpg", "form", "pos"], men: pool, pts: ptsOut, saved, entries,
   matchups, leaders: Object.values(leaders).sort((a, b) => b.total - a.total),
 };
 if (oldOut && JSON.stringify({ ...oldOut, updated: 0 }) === JSON.stringify({ ...out, updated: 0 })) out.updated = oldOut.updated;

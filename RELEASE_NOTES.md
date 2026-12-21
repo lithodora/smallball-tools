@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **MLB Daily Dugout cards look like SmallBall Cards** (Slip, Dec 21): each swipe card is a baseball card with the club's home ballpark behind SmallBall's own player sprite, a ★ star chip, position chip, the name in big block letters and three stat tiles, framed in his MLB team's colours. Grid tiles and lineup spots show the sprite too.
 - 🃏 **MLB Daily Dugout: swipe to pick** (Slip, Dec 21): picking is now phone-first. Your 5 lineup spots stay pinned on top, today's games are team-coloured chips you can tap to filter, and men come as big cards in their MLB team's colours: swipe right to add, left to skip, ⭐ to add as captain. A ▦ Grid view shows team-coloured tiles to tap instead.
 - ⚾ **MLB Daily Dugout** (test, Slip's Dec 21 calls): a daily fantasy game on the MLB Lockout League at smallball.club/fantasy/daily/. Pick 5 men (4 bats, 1 arm) from clubs repping an MLB team that day, each listed with his SmallBall club and MLB team, plus a captain who scores double. Only that day's Lockout League games count; picks lock at midnight Eastern. Managers meet head-to-head over each Lockout series (Mon–Wed, Thu–Sun).
 - 🏁 **SmallBall Fantasy test league is now season-long**: standings go by total points for the season only, with no matchups (Pro League games are spread out). Also fixed the 📝 My team tab losing your saved team after switching tabs.
