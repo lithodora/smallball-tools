@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.289.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.289.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.289.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.289.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.290.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.290.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.290.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.290.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.290.0: 📰 PL HQ box scores, 🎛 Fit fits the buttons)
 - 📰 **Pro League HQ: final scores open the box score** (Club Kit 1.290.0): click any played game's score in the HQ to see its box score.
 - 🎛 **Fit to screen fits the buttons too** (Club Kit 1.289.3, Slip's Sunday suggestion): on the game page, ⤢ Fit now leaves room for the bar of buttons under the game, so the game and its buttons both show on your screen without scrolling.
 
