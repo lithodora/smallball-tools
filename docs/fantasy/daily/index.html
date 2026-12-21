@@ -99,7 +99,7 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
 .sbc-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,42,.05) 0%,rgba(18,12,42,0) 35%,rgba(18,12,42,.94) 70%)}
 .sbc-star{position:absolute;top:10px;left:10px;background:#ffe066;color:#2b1f5c;border-radius:999px;padding:3px 11px;font:400 17px Bungee,sans-serif;box-shadow:0 3px 0 #b8860b}
 .sbc-team{position:absolute;top:10px;right:10px;background:var(--tb);color:var(--tf);border:2px solid var(--ta);border-radius:999px;padding:3px 10px;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:1px;text-transform:uppercase}
-.sbc-spr{position:absolute;left:50%;top:48px;width:180px;height:190px;margin-left:-90px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 7px 0 rgba(0,0,0,.4));pointer-events:none}
+.sbc-spr{position:absolute;left:50%;top:48px;width:180px;height:190px;margin-left:-90px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
 .sbc-low{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 16px;display:flex;flex-direction:column;gap:4px}
 .sbc-chips{display:flex;gap:5px;flex-wrap:wrap}
 .sbc-chips span{font-size:11px;font-weight:700;border-radius:4px;padding:2px 6px}
@@ -251,7 +251,40 @@ function entryCard(e, d) {
   return `<div class="dd-card" style="padding:10px 14px"><div class="dd-tot" style="padding:0 0 6px"><span>${esc(e.name)}</span>${ptsCell(e.total)}</div>
     <table><tbody>${e.men.map((id, i) => { const m = byId[id] || { n: "#" + id, t: "", role: "H" }; return `<tr><td>${manCell(m)}${id === e.cap ? `<span class="dd-c">C ${DR.captain}×</span>` : ""}<div>${clubCell(m, d)}</div></td><td class="n">${ptsCell(e.by[i])}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
-function draw() {
+// Smooth sprites (Slip, Dec 21: "check the card convo for smoothing"): the cards thread picked a pixel-art smoother
+// (Scale2x, run twice, same as the Club Kit's ✨ enhanced sprites): it rounds the stair-step edges and keeps the colours
+// crisp, where a blur would smear them. Done once per pose in the browser and kept for the visit.
+const SMOOTH = new Map();
+function smooth(src) {
+  if (SMOOTH.has(src)) return SMOOTH.get(src);
+  const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
+    const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    let a = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer.slice(0)), w = W, h = H;
+    // the repo's sprites are saved at 4× (blocks of 4×4 pixels): back to one pixel per block first, or Scale2x has nothing to round
+    for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
+      for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
+      if (same) { w = W / f; h = H / f; const d = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = a[j * f * W + i * f]; a = d; break; } }
+    // drop the grey ground shadow (half-see-through black pixels), which looks odd floating on a card
+    for (let k = 0; k < a.length; k++) { const al = a[k] >>> 24; if (al > 0 && al < 200 && (a[k] & 0xffffff) === 0) a[k] = 0; }
+    for (let pass = 0; pass < 2; pass++) {
+      const o = new Uint32Array(w * h * 4), at = (i, j) => a[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), L = at(i - 1, j), D = at(i, j + 1);
+        let p1 = P, p2 = P, p3 = P, p4 = P;
+        if (L === A && L !== D && A !== B) p1 = A; if (A === B && A !== L && B !== D) p2 = B; if (D === L && D !== B && L !== A) p3 = L; if (B === D && B !== A && D !== L) p4 = D;
+        const k = j * 2 * w * 2 + i * 2; o[k] = p1; o[k + 1] = p2; o[k + w * 2] = p3; o[k + w * 2 + 1] = p4;
+      }
+      a = o; w *= 2; h *= 2;
+    }
+    const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
+    ok(c2.toDataURL("image/png"));
+  } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
+  SMOOTH.set(src, pr); return pr;
+}
+const smoothAll = (root) => root.querySelectorAll("img.sbc-spr,img.dd-tspr,img.dd-sspr").forEach((im) => { const src = im.getAttribute("src"); if (/^data:/.test(src)) return;
+  const hit = SMOOTH.get(src); if (hit && hit.done) { im.src = hit.done; return; } smooth(src).then((u) => { SMOOTH.get(src).done = u; if (im.isConnected) im.src = u; }); });
+function draw() { draw0(); smoothAll($("#view")); }
+function draw0() {
   const v = $("#view");
   if (tab === "pick") return pickView(v);
   if (tab === "today") {
