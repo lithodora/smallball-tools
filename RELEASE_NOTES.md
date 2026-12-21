@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏟️ **Ballpark picture in PL Scout** (Club Kit 1.290.1, Slip's Sunday suggestion): the Ballpark box in a 🔎 Scout report (Games page ProLeague fixtures and Pro League HQ → Opponents) shows a small picture of the park, not just its name.
 
 ## December 20, 2026 (Club Kit 1.290.0: 📰 PL HQ box scores, 🎛 Fit fits the buttons)
 - 📰 **Pro League HQ: final scores open the box score** (Club Kit 1.290.0): click any played game's score in the HQ to see its box score.
