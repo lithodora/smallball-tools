@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.303.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.303.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.303.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.303.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.304.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.304.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.304.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.304.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -27,6 +27,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏁 **SmallBall Fantasy test league is now season-long**: standings go by total points for the season only, with no matchups (Pro League games are spread out). Also fixed the 📝 My team tab losing your saved team after switching tabs.
 - 📝 **SmallBall Fantasy: pick your team** (test board, Slip's "Build next phase", Dec 21): sign in with your SmallBall alerts email, fill the 9 slots, save. Saved teams show on 🏁 Standings; a man you add scores from the next Eastern day. Needs the bot paste (new /fantasy route).
 - 🧪 **SmallBall Fantasy: level slots + test league** (test board, Slip's asks Dec 21): rosters are now one man per Pro League level (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex, 3 of them pitchers. Eight pretend test teams with different drafting styles play daily head-to-head matchups from Dec 22, so the game can be watched for a week before Season 487.
+
+## December 21, 2026 (Club Kit 1.304.0: 📊 board averages)
+- 📊 **Averages on the Deluxe Trainer boards** (Club Kit 1.304.0, Slip's call): the THROW board shows the man's average throw where "on line / ft off" was, and the POWER and PITCH boards trade their "best" line with his average every few seconds (his last 10). The 1.303.0 tab under the THROW board is gone. Same switch as the heat map.
 
 ## December 21, 2026 (Club Kit 1.303.0: 🔥 throw heat map)
 - 🔥 **Throw heat map** (Club Kit 1.303.0, Slip's call): the Deluxe Trainer's throwing lane glows softly where the man's last 10 throws landed, hotter where they stack, and his average distance shows on a tab under the THROW board. Each man keeps his own. Switch: 🔥 Throw heat map (⚙️ More on phones).
