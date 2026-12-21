@@ -31,6 +31,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .divs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media (max-width:820px){.divs{grid-template-columns:1fr}}
 .div h4{margin:0 0 6px;font:700 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.best{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:0 0 8px}.best-it{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px}.best-it.cl{border-left-color:var(--red)}.best-k{font:700 12px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}.best-h{font-weight:800;margin:4px 0 2px}.best-d{font-size:14px;color:var(--muted)}.best-l{margin-top:6px;font-weight:700;font-size:14px}.best-l a{text-decoration:none;margin-right:12px}.best-day{font-size:15px;color:var(--muted);font-weight:600}
 .city{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .city.on{border-color:#3d5a99}
 .ser a.hq{display:block;margin-top:10px;text-align:center;font-weight:800;font-size:14px;text-decoration:none;background:#15264a;border:1px solid #3d5a99;border-radius:999px;padding:6px 10px;color:var(--ink)}.ser a.hq:hover{border-color:var(--gold)}
@@ -107,6 +108,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <section id="scoreboard"><div id="series-wrap" hidden><h2 id="series-h">This series</h2>
 <p class="hint">⚔️ <b>Play any club on the other squad, once each per day.</b> Every club starts up to <span class="pd">3</span> games a day, so spread them across their squad, and come back tomorrow to do it again. Small squad on the other side? Play the same club more than once: against a 1-club squad, all 3 of your games can be against it.</p><div id="series" class="sgrid"></div><p class="fine" id="offs"></p></div></section>
 <section id="standings"><div id="stand-wrap" hidden><h2>📊 Standings</h2><div id="stand" class="divs"></div></div></section>
+<section id="best"><div id="best-wrap" hidden><h2>🎞 Best of the SBMLB <span id="best-day" class="best-day"></span></h2><div id="best-box" class="best"></div><p class="fine">Drama score = extra innings, walk-offs, comebacks, lead changes and close finishes, from the line score; 15+ is a Classic. <a href="../realstats/#/classics">Every classic on SmallBall Real Stats</a></p></div></section>
 <section id="schedule"><h2>📅 Schedule</h2><p class="fine" style="margin:0 0 10px">Two series a week. Each is drawn 12 hours before it opens (noon ET the day before), so you know your next opponent by lunch. Pick your club under My games to highlight your team.</p><div id="sched" class="sgrid"><p class="fine">Loading…</p></div></section>
 <section id="squads"><h2>🧢 Squads: the 30 teams</h2>
 <p class="fine" id="wait"></p>
@@ -364,6 +366,18 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var a = $('nav-club'); if (a) { a.innerHTML = '🏠 My clubhouse' + (n ? ' <b class="unr">' + n + '</b>' : ''); if (first) a.href = 'club/#' + encodeURIComponent((TEAMS[first] || [0, first])[1].toLowerCase()); }
       if (LAST) draw(LAST); }).catch(function () { }); }
   function load() { fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { }); }
+  // 🎞 Best of the SBMLB (Slip, Dec 21): yesterday's best league games by Drama, the closest game days and series that went to
+  // the wire. ../realstats/rewatch.json mlb (scripts/classic-games.mjs, every 30 min).
+  function best() { fetch('../realstats/rewatch.json?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (R) {
+    var M = R && R.mlb; if (!M) return; var G = M.games || [], D = (M.days || []).concat(M.series || []); if (!G.length && !D.length) return;
+    var ok = function (u) { return /^https:\/\/(play\.smallball\.com\/games\/\d+|smallball\.club\/realstats\/)/.test(String(u || '')); };
+    $('best-box').innerHTML = G.map(function (x) { return '<div class="best-it' + (x.classic ? ' cl' : '') + '"><div class="best-k">Game · Drama ' + Number(x.drama || 0) + (x.classic ? ' · ★ Classic' : '') + '</div><div class="best-h">' + esc(x.h) + '</div><div class="best-d">' + esc(x.d) + '</div><div class="best-l">' +
+      (ok(x.watch) ? '<a href="' + esc(x.watch) + '" target="_blank" rel="noopener">▶ Rewatch</a>' : '') + (ok(x.box) ? '<a href="' + esc(x.box.replace('https://smallball.club/', '../')) + '">📊 Box score</a>' : '') + '</div></div>'; }).join('') +
+      D.map(function (x) { return '<div class="best-it"><div class="best-k">' + (x.day ? 'Game day' : 'Series') + '</div><div class="best-h">' + esc(x.h) + '</div><div class="best-d">' + esc(x.d) + '</div></div>'; }).join('');
+    var dd = R.day ? new Date(R.day + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    $('best-day').textContent = dd ? '· ' + dd : ''; $('best-wrap').hidden = false;
+  }).catch(function () { }); }
+  best();
   load(); clubUnread(); setInterval(function () { if (!document.hidden) load(); }, 120000); setInterval(function () { if (!document.hidden) clubUnread(); }, 300000);   // 📡 games in progress come and go: refresh every 2 minutes
 })();
 </script>
