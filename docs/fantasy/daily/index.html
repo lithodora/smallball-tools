@@ -91,7 +91,7 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
 .dd-tile.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 .dd-tile.no{opacity:.4}
 .dd-tile em{position:absolute;right:6px;bottom:4px;font-style:normal;background:var(--gold);color:var(--navy);border-radius:50%;width:22px;height:22px;text-align:center;font-weight:700}
-@media (max-width:520px){.wrap{padding:12px 10px 30px}.dd-snm{font-size:12.5px}.dd-slot{min-height:70px}}
+@media (max-width:520px){.dd-pills{flex-wrap:nowrap;overflow-x:auto;gap:6px}.dd-pill{flex:none;font-size:14px;padding:4px 9px}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none;font-size:15px;padding:7px 10px}h1{font-size:30px}.wrap>div:first-child{font-size:12px;letter-spacing:2px}.wrap{padding:12px 10px 30px}.dd-snm{font-size:12.5px}.dd-slot{min-height:70px}}
 /* SmallBall Cards look (shared with the cards thread's mockup): MLB team colours replace the frame colour */
 .sbc-card{padding:8px;border:0;background:linear-gradient(135deg,var(--ta),var(--tb) 40%,var(--tb) 60%,var(--ta));box-shadow:0 18px 40px #000b;font-family:'Space Grotesk',Inter,sans-serif}
 .sbc-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#120c2a;color:#f4f0ff}
@@ -159,7 +159,7 @@ let PICKS = {}, day = D.pickDays[0] || "", SEL = [], CAP = 0, TEAM = localStorag
 const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
 const post = (body) => fetch(API + "/fantasy/daily", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
 const loadDay = () => { const e = PICKS[day]; SEL = e ? e.men.slice() : []; CAP = e ? e.cap : 0; if (e) TEAM = e.name; };
-async function loadMine() { if (!ME) return; const o = await post({ do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { PICKS = o.picks || {}; loadDay(); } if (tab === "pick") draw(); }
+async function loadMine() { if (!ME) return; const o = await post({ do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { PICKS = o.picks || {}; loadDay(); } draw(); }
 
 function signIn(v) {
   v.innerHTML = `<div class="dd-card" style="max-width:520px;padding:16px 18px"><h3 style="margin-top:4px">Sign in to pick your lineup</h3><p class="dd-cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a> (same sign-in as the season game and the Bet Board).</p>
@@ -247,9 +247,12 @@ function pickView(v) {
     if (!o.ok) msg = o.error || "That didn't save."; else { PICKS[day] = o.entry; msg = "✅ Saved for " + nice(day) + ". You can change it until midnight Eastern."; } draw(); };
 }
 
+const myId = () => (Object.values(PICKS)[0] || {}).id;
+const isTest = (e) => String(e.id).startsWith("t") && String(e.name).startsWith("🧪");
 function entryCard(e, d) {
-  return `<div class="dd-card" style="padding:10px 14px"><div class="dd-tot" style="padding:0 0 6px"><span>${esc(e.name)}</span>${ptsCell(e.total)}</div>
-    <table><tbody>${e.men.map((id, i) => { const m = byId[id] || { n: "#" + id, t: "", role: "H" }; return `<tr><td>${manCell(m)}${id === e.cap ? `<span class="dd-c">C ${DR.captain}×</span>` : ""}<div>${clubCell(m, d)}</div></td><td class="n">${ptsCell(e.by[i])}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const mine = e.id && e.id === myId(), why = isTest(e) ? ((D.tests || []).find((t) => t.id === e.id) || {}).why : "";
+  return `<div class="dd-card" style="padding:10px 14px${mine ? ";box-shadow:0 0 0 4px var(--gold),0 6px 0 var(--navy2)" : ""}">${mine ? `<div class="dd-c" style="display:inline-block;margin:0 0 6px">⭐ YOUR LINEUP</div>` : ""}${why ? `<div class="dd-cl" style="margin-bottom:4px">Pretend manager · ${esc(why)}</div>` : ""}<div class="dd-tot" style="padding:0 0 6px"><span>${esc(e.name)}</span>${ptsCell(e.total)}</div>
+    <table><tbody>${e.men.map((id, i) => { const m = byId[id] || { n: "#" + id, t: "", role: "H" }; return `<tr><td style="white-space:normal">${manCell(m)}${id === e.cap ? `<span class="dd-c">C ${DR.captain}×</span>` : ""}<div>${clubCell(m, d)}</div></td><td class="n">${ptsCell(e.by[i])}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
 // Smooth sprites (Slip, Dec 21: "check the card convo for smoothing"): the cards thread picked a pixel-art smoother
 // (Scale2x, run twice, same as the Club Kit's ✨ enhanced sprites): it rounds the stair-step edges and keeps the colours
@@ -288,7 +291,7 @@ function draw0() {
   const v = $("#view");
   if (tab === "pick") return pickView(v);
   if (tab === "today") {
-    const list = (D.entries || {})[D.today] || [];
+    const list = ((D.entries || {})[D.today] || []).slice().sort((x, y) => (y.id === myId()) - (x.id === myId()));
     v.innerHTML = `<p class="dd-note" style="margin-top:0">${nice(D.today)}: points so far from today's Lockout League games. Updates about every half hour.</p>` +
       (list.length ? `<div class="dd-grid">${list.map((e) => entryCard(e, D.today)).join("")}</div>` : `<div class="dd-card"><div class="dd-empty">No lineups for today. Picks for tomorrow are open on 📝 Pick.</div></div>`);
     const past = Object.keys(D.entries || {}).filter((d) => d < D.today).sort().reverse();
@@ -297,9 +300,9 @@ function draw0() {
   }
   if (tab === "h2h") {
     const M = D.matchups || [];
-    v.innerHTML = `<p class="dd-note" style="margin-top:0">Every manager with a lineup in a series meets one other manager. Your daily scores add up over the series (Monday to Wednesday, Thursday to Sunday), just like the Lockout League's own series. More points wins.</p>` +
+    v.innerHTML = `<p class="dd-note" style="margin-top:0">Every manager with a lineup in a series meets one other manager (🧪 teams are pretend managers we use for testing). Your daily scores add up over the series (Monday to Wednesday, Thursday to Sunday), just like the Lockout League's own series. More points wins.</p>` +
       (M.map((w) => `<h3>${nice(w.from)} to ${nice(w.to)}${w.live ? " · LIVE" : w.done ? " · FINAL" : " · UP NEXT"}</h3>` + (w.games.length ? `<div class="dd-grid">${w.games.map((g) => { const aw = w.done && g.b && g.as > g.bs, bw = w.done && g.b && g.bs > g.as;
-        return `<div class="dd-card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(g.an)}</span><span>${fmt(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${g.b ? esc(g.bn) : "<i>bye</i>"}</span><span>${g.b ? fmt(g.bs) : ""}</span></div></div>`; }).join("")}</div>` : `<div class="dd-card"><div class="dd-empty">No lineups in this series yet.</div></div>`)).join("") || `<div class="dd-card"><div class="dd-empty">No series yet.</div></div>`);
+        return `<div class="dd-card" style="padding:10px 14px${myId() && (g.a === myId() || g.b === myId()) ? ";box-shadow:0 0 0 4px var(--gold)" : ""}"><div style="display:flex;justify-content:space-between;font-weight:${aw ? 700 : 400}"><span>${esc(g.an)}</span><span>${fmt(g.as)}</span></div><div style="display:flex;justify-content:space-between;font-weight:${bw ? 700 : 400}"><span>${g.b ? esc(g.bn) : "<i>bye</i>"}</span><span>${g.b ? fmt(g.bs) : ""}</span></div></div>`; }).join("")}</div>` : `<div class="dd-card"><div class="dd-empty">No lineups in this series yet.</div></div>`)).join("") || `<div class="dd-card"><div class="dd-empty">No series yet.</div></div>`);
     return;
   }
   if (tab === "lead") {

@@ -91,6 +91,42 @@ try {
   const r = await fetch(BOT + "/fantasy?daily=1", { headers: { "User-Agent": "SmallBall-Tools Fantasy robot" } });
   if (r.ok) saved = (await r.json()).days || {}; else console.log("Daily picks: the bot said " + r.status + "; keeping the last copy.");
 } catch (e) { console.log("Daily picks: couldn't reach the bot (" + e.message + "); keeping the last copy."); }
+// 🧪 Pretend managers (Slip, Dec 21: "build out some test matchups and teams for some testing over next week"): eight
+// styles draft a legal lineup for each day before it starts, saved in docs/fantasy/daily-test.json so a day's picks never
+// change once drafted. They score and meet in series matchups like everyone else; their ids start with "t".
+const TEST_STYLES = [
+  ["t1", "🧪 Chalk Talk", "chalk", "best Lockout points per game"], ["t2", "🧪 Heat Check", "form", "hottest last 7 days"],
+  ["t3", "🧪 Ace in the Hole", "ace", "best arm as captain"], ["t4", "🧪 Hometown Heroes", "home", "one MLB team's clubs first"],
+  ["t5", "🧪 Club Stack", "stack", "two from the best club"], ["t6", "🧪 Deep Cuts", "deep", "men with few Lockout games"],
+  ["t7", "🧪 Dice Roller", "dice", "a little luck in every pick"], ["t8", "🧪 Bench Mob", "grind", "most Lockout games played"],
+];
+const testFile = path.join(OUT, "daily-test.json"), testSaved = readJ(testFile, {});
+let seed = 1; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+function testDraft(style, d) {
+  const plays = dayClubs[d] || {}, all = pool.filter((m) => plays[m[2]]).map((m) => ({ id: m[0], t: m[2], role: m[3], lG: m[4], lPpg: m[6], form: m[7] }));
+  const score = { chalk: (m) => m.lPpg, form: (m) => m.form, ace: (m) => m.lPpg, home: (m) => m.lPpg, stack: (m) => m.lPpg,
+    deep: (m) => (m.lG <= 4 ? 100 : 0) + m.form, dice: () => rnd(), grind: (m) => m.lG * 10 + m.lPpg }[style];
+  let list = all.slice().sort((x, y) => score(y) - score(x));
+  if (style === "home") { const cities = [...new Set(Object.values(plays).flat())], city = cities[Math.floor(rnd() * cities.length)];
+    list = list.filter((m) => (plays[m.t] || []).includes(city)).concat(list.filter((m) => !(plays[m.t] || []).includes(city))); }
+  if (style === "stack") { const best = list.find((m) => m.role !== "P"); if (best) list = list.filter((m) => m.t === best.t).concat(list.filter((m) => m.t !== best.t)); }
+  const pick = [], per = {}, need = { P: D.pitchers, H: D.picks - D.pitchers };
+  for (const m of list) { const r = m.role === "P" ? "P" : "H"; if (need[r] <= 0 || (per[m.t] || 0) >= D.perClub) continue; need[r]--; per[m.t] = (per[m.t] || 0) + 1; pick.push(m); if (pick.length === D.picks) break; }
+  if (pick.length < D.picks) return null;
+  const cap = style === "ace" ? pick.find((m) => m.role === "P") : style === "dice" ? pick[Math.floor(rnd() * pick.length)] : pick.filter((m) => m.role !== "P").sort((x, y) => score(y) - score(x))[0] || pick[0];
+  return { men: pick.map((m) => m.id), cap: cap.id };
+}
+let testNew = 0;
+for (const d of [today, ...pickDays]) {
+  if (testSaved[d] || !dayClubs[d] || (d === today && Object.keys(testSaved).length)) continue;   // today only on the very first run
+  seed = Number(d.replace(/-/g, "")) % 2147483647 || 1;
+  testSaved[d] = TEST_STYLES.map(([id, name, style]) => { const x = testDraft(style, d); return x && { id, name, ...x, at: now }; }).filter(Boolean); testNew++;
+}
+for (const d of Object.keys(testSaved)) if (d < keep) delete testSaved[d];
+if (testNew) fs.writeFileSync(testFile, JSON.stringify(testSaved));
+saved = Object.assign({}, saved || {});
+for (const [d, list] of Object.entries(testSaved)) saved[d] = [...(saved[d] || []).filter((e) => !String(e.id).startsWith("t")), ...list];
+
 const entries = {}, leaders = {};
 for (const [d, list] of Object.entries(saved || {})) {
   if (d < keep && d !== today) continue;
@@ -124,7 +160,7 @@ const out = {
   v: 1, updated: new Date().toISOString(), today, pickDays, rules: D, team, clubs, series,
   days: Object.fromEntries([today, ...pickDays].map((d) => [d, dayClubs[d] || {}])),
   cols: ["id", "n", "t", "role", "lG", "lPts", "lPpg", "form", "pos"], men: pool, pts: ptsOut, saved, entries,
-  matchups, leaders: Object.values(leaders).sort((a, b) => b.total - a.total),
+  tests: TEST_STYLES.map(([id, name, style, why]) => ({ id, name, style, why })), matchups, leaders: Object.values(leaders).sort((a, b) => b.total - a.total),
 };
 if (oldOut && JSON.stringify({ ...oldOut, updated: 0 }) === JSON.stringify({ ...out, updated: 0 })) out.updated = oldOut.updated;
 const s = JSON.stringify(out); let old = null; try { old = fs.readFileSync(path.join(OUT, "daily.json"), "utf8"); } catch (_) {}
