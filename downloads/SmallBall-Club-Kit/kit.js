@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.315.0";   // filled in by the build
+  const KIT_VERSION = "1.316.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.316.0", d: "Dec 21", k: "big", t: "⚾ A LIVELIER DELUXE TRAINER", mob: ["⚾ <b>Cages on the field:</b> the big diamond shows each batting cage's last man: power balls fly out and leave a crater (homers fly over the wall with a pennant), a gold ring round home plate grows with his contact %, a green heat map in shallow centre shows his skill swings. Switch: ⚙️ More → Trainer switches.", "🧤 <b>Bullpen catcher:</b> swap the bullpen net for a catcher crouched behind the PITCH board (⚙️ More → Trainer switches).", "🥎 The Skill cage gets a plate like the other cages."], items: ["📊 <b>Computer scoreboard:</b> DT's top board gets tabs: 📊 Skill board (all 12 men), 📈 Gains, 📉 Losses and 👤 Man card. Click a man to pick him, a skill to sort.", "⚾ <b>Cages on the field:</b> power balls fly out of home and leave a crater (homers sail over the wall with a pennant), a gold ring round home plate grows with his contact %, and a green heat map in shallow centre shows his skill swings.", "🔘 Icons beside ClipBoard, AutoTrain, Rest All and Positions. 🥎 A plate at the Skill cage. 🧤 Bullpen: net or catcher. 🌑 Soft shadows under everything on the Modern field.", "All of it can be switched in ⚙️ DT settings."] },
     { v: "1.315.0", d: "Dec 21", k: "big", t: "🎯 ST++ ON THE COMPUTER", mob: ["📯 The <b>Horn</b> button in the phone 🧪 test layout of the Standard Trainer has a horn now (the baseball looked like the mound)."], items: ["🎯 <b>ST++ on the computer:</b> the Standard Trainer gets a tidy layout. SmallBall\u2019s and the kit\u2019s button rows fold into ⋯ More, and one row of big buttons sits right under the field: 👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all (it turns into 🏃 Send all to field once everyone rests) · ↔ Full width · ✅ Finish. ⛔ Not training shows one chip per skill (⚾ Pitching, 🧤 Catching…). Resting men spread out in the rest area, using the bench circles for extras.", "↔ <b>Full width:</b> fills your browser window with the field in the middle. The left wing has your club, the skill log, 📍 where each man is and the batting card; the right wing has a big gold ⚙️ Trainer settings button that folds out every switch and Trainer Option, then the Trainer\u2019s Assistant. ⛶ Full screen inside it is the true full screen; ↩ Exit wide goes back. Works from small laptops to 4K screens.", "🏏 <b>Chalk lines for hits:</b> every batted ball leaves a chalk line from home to where it landed, with a faint arc while it flies and a small distance tag. Home runs in gold. Drawn under the men, never over them.", "📝 Training notes fold to their tab when there\u2019s no room beside the field. Switch: ⚙ → 🏋️ Trainer → 🎯 ST++ on the computer."] },
     { v: "1.314.2", d: "Dec 21", k: "small", items: ["⚾ <b>Today's win-% battle wherever you start a Lockout League game:</b> the SBMLB chip card, the 🏟 Leagues tab and the ⚡ Game due bar show both teams' win % today and a plain call: 📈 Ahead: pad the lead, 🆘 Behind: your team needs help, or ⚖️ Tied."] },
     { v: "1.314.1", d: "Dec 21", k: "fix", items: ["⚡ <b>Due up is easy to read on phones:</b> on My SmallBall, each game that's due is a tidy card now: club and ▶ Go to game on top, then the game and why it's due across the full width (it was squeezed to one word per line). Same fix on iPad."] },
@@ -6047,7 +6048,7 @@
     }
     // ✕ Slip (Dec 14): hide SmallBall's big red round ✕ (#dt-bigx, top-right, fixed) while our bar is up: on phones it sits
     // on top of the kit's buttons and panels. Closing stays easy: ✅ Finish here, or SmallBall's own Close in its desk.
-    document.documentElement.classList.add("sbx-nobigx"); document.documentElement.classList.toggle("sbx-dtcpb", !MOBILE && !dtFlow());
+    document.documentElement.classList.add("sbx-nobigx"); document.documentElement.classList.toggle("sbx-dtcpb", !MOBILE && !dtFlow()); if (document.documentElement.dataset.sbxDtdesk !== (MOBILE ? "0" : "1")) document.documentElement.dataset.sbxDtdesk = MOBILE ? "0" : "1";
     if (el.parentElement !== top) { const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest"); if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el); }
     { const off = atOff("dt"), ab = el.querySelector("[data-dtat]"), at = off ? "🧰 Kit: off" : innerWidth <= 640 ? "🧰" : "🧰 Kit"; if (ab) { if (ab.textContent !== at) ab.textContent = at; if (ab.getAttribute("aria-pressed") !== String(!off)) ab.setAttribute("aria-pressed", String(!off)); } }
     el.querySelectorAll("[data-dtboard]").forEach((bb) => { const p = String(DTU.board && (DTU.tab === bb.dataset.dtboard || (bb.dataset.dtboard === "loss" && DTU.tab === "fact"))); if (bb.getAttribute("aria-pressed") !== p) bb.setAttribute("aria-pressed", p); });
@@ -6214,6 +6215,10 @@
   async function dtRailClick(e) {
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     { const lw = t.closest("[data-dtlast]"); if (lw && !t.closest("[data-dtpick]") && !(D.men || []).some((m) => m.act)) { const m = (D.men || []).find((x) => String(x.pid) === lw.dataset.dtlast); if (m) { await dtCmd({ op: "active", pid: m.pid }); m.act = true; } } }
+    if (t.closest('[data-dtx="pen"]')) { try { localStorage.setItem("sbx-dt-pen", localStorage.getItem("sbx-dt-pen") === "catcher" ? "cage" : "catcher"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="dsb"]')) { try { localStorage.setItem("sbx-dt-board", localStorage.getItem("sbx-dt-board") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="icons"]')) { try { localStorage.setItem("sbx-dt-icons", localStorage.getItem("sbx-dt-icons") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="cages"]')) { try { localStorage.setItem("sbx-dt-cages", localStorage.getItem("sbx-dt-cages") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="trk"]')) { DTU.trkOpen = !DTU.trkOpen; const K = document.getElementById("sbx-dtk"); if (K) K.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="kitset"]')) { try { openSettings(); } catch (_) {} return; }
     if (t.closest('[data-dtx="cp"]')) { dtCpOpen(); return; }
@@ -7220,7 +7225,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dk-hide"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -7243,6 +7248,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "dec", "🔄", "Live skills", "Re-reads each man's real skills now and then, so resting men's numbers don't go stale.", () => (dtDecOn() ? "on" : "off")],
     ]],
     ["🎨 Field and look", [
+    ["rail", "dsb", "📊", "Computer scoreboard", "Tabs over DT's top board: Skill board, Gains, Losses, Man card.", () => (dtLsv("sbx-dt-board") !== "0" ? "on" : "off")],
+    ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
+    ["rail", "cages", "⚾", "Cages on the field", "Power ball flights and craters, contact ring, skill heat on the big diamond.", () => (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off")],
+    ["rail", "pen", "🧤", "Bullpen", "The net, or a catcher crouched behind the PITCH board.", () => (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage")],
     ["rail", "size", "🧍", "Player size", "Men on the field: M, L or XL. Tap to change.", () => dtSizeLbl()],
     ["rail", "pies", "🥧", "TP pies under men", "A TP pie on the grass under each man's feet.", () => (dtPiesOn() ? "on" : "off")],
     ["rail", "roomy", "🛋", "Roomier rest areas", "Each resting man gets his own spot, so they don't clump.", () => (dtRoomyOn() ? "on" : "off")],
@@ -7404,6 +7413,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="cages" style="text-align:center;font-size:12px!important" title="The big diamond shows each batting cage’s last man: power ball flights and homer flags, a contact ring round home plate, a skill heat map in shallow centre">⚾ Cages on the field: <b>' + (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="pen" style="text-align:center;font-size:12px!important" title="The bullpen: DT’s net, or a catcher crouched behind the PITCH board">🧤 Bullpen: <b>' + (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";

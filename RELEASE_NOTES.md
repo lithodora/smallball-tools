@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.315.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.315.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.315.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.315.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.316.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.316.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.316.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.316.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **A livelier Deluxe Trainer** (Club Kit 1.316.0, Slip, Dec 21: "Go public with scoreboard header icons power ball flight skill modern shadows bullpen catcher cages on the field"): computer/iPad 📊 scoreboard tabs over DT's top board (Skill board, Gains, Losses, Man card) and 🔘 header button icons; everywhere: ⚾ cages on the field (power ball flights + craters + homer pennants, contact ring, skill heat map), 🥎 Skill cage plate, 🧤 bullpen net or catcher, 🌑 shadows on the Modern field. Switches in ⚙️ DT settings (phones: ⚙️ More).
 - ⚡ **Due up is easy to read on phones** (Club Kit 1.314.1, Slip, Dec 21): on My SmallBall's ⚡ Due up tab each game is a card on phones and iPad, with the game and why it's due across the full width (it was one word per line). The ▶ Go to game label no longer drops out of its button, club IDs are readable on the light look, and the game icon shows once.
 - 🌱 **Farm Hill line moves to 7.77★** (HoldTheHill.gs 4.34, Slip's call): Farm clubs now stay down until they're over 7.77★ (7.8★ and up on the club page) and hold the Farm mound; clubs up to 7.77★ can join the Farm.
 - ⚙️ **Deluxe Trainer tidied up on computers and iPad** (Club Kit 1.314.0, Slip, Dec 21: "Clean up top bar … full screen control panel … gains feed for whoever is training currently"; "That can be public"): top bar trimmed to ClipBoard · speed · ⛶ Full screen · ⚙️ DT settings · Finish; ⚙️ DT settings opens a full-screen control panel with every tool and switch; 📈 Training now feed in the right column with the picked (or 🕘 last picked) man's card under it; SmallBall's club banner up in the top bar with your logo; kit speed right above SmallBall's FF; SmallBall's round ⛶ button folded into the bar; Modern field shows one outfield wall. Checked from 1024×768 to 3840×2160.

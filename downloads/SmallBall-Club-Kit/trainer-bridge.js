@@ -204,7 +204,7 @@
     t.__sbxSkinWant = want;
     if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; dtSkinWall(t, false); return; }
     const im = new Image(); im.crossOrigin = "anonymous"; im.__sbxSkin = true;
-    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; I.field = im; dtSkinWall(t, true); } };
+    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; let f = im; try { f = dtSkinShade(im); } catch (_) {} I.field = f; dtSkinWall(t, true); } };
     im.src = want;
   }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
@@ -292,14 +292,274 @@
     for (let i = 0; i < DT_RO.length; i++) if (!taken.has(i)) return i;
     return null;
   }
+  // 🌑 Shadows on the Modern field (Slip, Dec 21: "Do we need shadows for all the stuff too?"): DT's classic field has a shadow
+  // painted under every cage, board and machine; the Modern picture has none, so they looked pasted on. The kit bakes soft
+  // shadows into its copy of the Modern picture once, at each of DT's own sprite spots (walls left out), falling down-right.
+  const DT_SHADE = [["display_contact", 828, 682, 62], ["display_pitch", 74, 635, 100], ["display_power", 529, 693, 63], ["display_skill", 678, 303, 63], ["display_throw", 175, 228, 62],
+    ["gun_green", 762, 222, 108], ["gun_red2", 595, 610, 106], ["gun_yellow", 722, 551, 108], ["single_cannon", 877, 577, 13]];
+  function dtSkinShade(im) {
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"), k = im.width / 1024; x.drawImage(im, 0, 0);
+    x.save(); x.scale(k, k); x.translate(0, -137); x.globalCompositeOperation = "multiply";
+    for (const [, sx, sy, w] of DT_SHADE) { const cx = sx + w * 0.58, cy = sy - 1, rx = w * 0.6 + 5, ry = Math.max(7, w * 0.16);
+      x.save(); x.translate(cx, cy); x.scale(1, ry / rx); const gr = x.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx); gr.addColorStop(0, "rgba(0,0,0,.6)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rx, 0, 7); x.fill(); x.restore(); }
+    x.restore(); c.__sbxSkin = true; return c;
+  }
+  // 🧤 Bullpen: cage or catcher (Slip, Dec 21: "Add an option for the bullpen to have cage or catcher"). DT draws its bullpen as
+  // one picture (display_pitch: the net plus the PITCH board). Catcher swaps that picture for one with the PITCH board only and
+  // a crouched catcher behind it, cut from the Modern field art (where Slip's Nano catcher sits), so the pitcher throws to him.
+  // Works on the classic and Modern field. Switch: sbx-dt-pen ("catcher"; anything else = DT's cage).
+  const DTPN = { want: "", src: null, c: null };
+  function dtPen(t) {
+    const I = t.img; if (!I) return; let want = ""; try { want = localStorage.getItem("sbx-dt-pen") === "catcher" ? "catcher" : ""; } catch (_) {}
+    if (!t.__sbxPen0 && I.display_pitch && !I.display_pitch.__sbxPen) t.__sbxPen0 = I.display_pitch;
+    if (!want) { if (t.__sbxPen0 && I.display_pitch !== t.__sbxPen0) I.display_pitch = t.__sbxPen0; return; }
+    if (DTPN.c) { if (I.display_pitch !== DTPN.c) I.display_pitch = DTPN.c; return; }
+    if (DTPN.src || !t.__sbxPen0) return; const im = new Image(); im.crossOrigin = "anonymous"; DTPN.src = im;
+    im.onload = () => { try { const p0 = t.__sbxPen0, c = document.createElement("canvas"); c.width = 100; c.height = 70; const x = c.getContext("2d"), k = im.width / 1024;
+      const cc = document.createElement("canvas"); cc.width = 52; cc.height = 46; const y = cc.getContext("2d");   // the catcher, feathered round the edge
+      y.drawImage(im, 100 * k, 440 * k, 52 * k, 46 * k, 0, 0, 52, 46); y.globalCompositeOperation = "destination-in"; y.translate(26, 23); y.scale(1, 46 / 52);
+      const gr = y.createRadialGradient(0, 0, 14, 0, 0, 26); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); y.fillStyle = gr; y.beginPath(); y.arc(0, 0, 26, 0, 7); y.fill();
+      x.drawImage(cc, 50 - 21, -2, 42, 37);
+      x.drawImage(p0, 18, 28, 64, 42, 18, 28, 64, 42);   // DT's PITCH board, in front of him
+      c.__sbxPen = true; DTPN.c = c; } catch (_) { DTPN.c = null; } };
+    im.src = DT_SKINS.modern;
+  }
+  // ⚾ Cages on the field (Slip, Dec 21: "use the field to show what's happening in the batting cages … Chalk lines, Homer flags
+  // … obvious which data is from which cage"). The big diamond in the middle of DT shows each cage's last man and his last 10,
+  // in that cage's fence colour: 🔴 Power = chalk trails out of home plate + a pennant on the wall for every homer (gold = his
+  // longest) + a banner on the centre-field wall (HR count, longest); 🟡 Contact = a ring round home plate that grows with his
+  // contact %; 🟢 Skill = a heat map in a target ring in shallow centre (tight and hot when he's on target). Real: power
+  // distance and every hit/miss (DT's readings). Made up: the direction of each power ball (DT has none), and 330 ft = homer.
+  // Under the men (trails, ring, heat); pennants + banner go on the wall after DT's own drawing. Switch: sbx-dt-cages ("0" = off).
+  const DTC = { team: null, pw: {}, ct: {}, sk: {}, by: {} };
+  const dtCagesOn = () => { try { return localStorage.getItem("sbx-dt-cages") !== "0"; } catch (_) { return true; } };
+  const DTC_H = { x: 455, y: 636 }, DTC_HR = 330, DTC_PPF = 376 / 330, DTC_COL = { power: "#ff4a3a", contact: "#ffb52e", skill: "#9be05a" };
+  const dtcPt = (ft, deg) => ({ x: DTC_H.x + Math.sin(deg * Math.PI / 180) * ft * DTC_PPF, y: DTC_H.y - Math.cos(deg * Math.PI / 180) * ft * DTC_PPF });
+  const DTC_SK = dtcPt(212, 0);
+  function dtCagesHook(t) {
+    if (typeof t.reading !== "function") return; const rd = t.reading;
+    t.reading = function (m, bd, v, ...a) {
+      try { if (m && m.pid != null && isFinite(+v) && (bd === "power" || bd === "contact" || bd === "skill")) {
+        if (DTC.team !== this.teamId) { DTC.team = this.teamId; DTC.pw = {}; DTC.ct = {}; DTC.sk = {}; DTC.by = {}; }
+        const M = DTC[bd === "power" ? "pw" : bd === "contact" ? "ct" : "sk"], L = M[m.pid] || (M[m.pid] = []);
+        L.push(bd === "power" ? { ft: +v, deg: Math.random() * 76 - 38 + (m.lefty ? 9 : -9), at: performance.now() } : +v > 0); if (L.length > 10) L.shift(); DTC.by[bd] = m.pid;
+      } } catch (_) {}
+      return rd.call(this, m, bd, v, ...a);
+    };
+  }
+  const dtcList = (k, bd) => { const pid = DTC.by[bd], L = pid != null && DTC[k][pid]; return L && L.length ? L : null; };
+  function dtcChalk(g, fn) { for (let pass = 0; pass < 2; pass++) { g.save(); g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = pass ? 0.45 : 1; try { fn(pass); } finally { g.restore(); } } }
+  function dtcLabel(g, txt, x, y, col) { g.save(); g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)"; g.fillStyle = col; g.strokeText(txt, x, y); g.fillText(txt, x, y); g.restore(); }
+  function dtCagesUnder(t) {
+    const g = t.g; if (!g || DTC.team !== t.teamId) return; const H = DTC_H;
+    const ct = dtcList("ct", "contact");
+    if (ct) { const pc = Math.round(100 * ct.filter(Boolean).length / ct.length), r = 18 + pc * 1.1;   // 🟡 contact ring
+      dtcChalk(g, () => { const gr = g.createRadialGradient(H.x, H.y, r * 0.55, H.x, H.y, r); gr.addColorStop(0, "rgba(255,181,46,0)"); gr.addColorStop(1, "rgba(255,181,46,.45)");
+        g.fillStyle = gr; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.fill(); g.strokeStyle = DTC_COL.contact; g.lineWidth = 2.5; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.stroke(); });
+      dtcLabel(g, "CONTACT " + pc + "%", H.x, H.y + r * 0.62 + 12, "#ffd27a"); }
+    const sk = dtcList("sk", "skill");
+    if (sk) { const T = DTC_SK, pc = Math.round(100 * sk.filter(Boolean).length / sk.length);   // 🟢 skill heat map
+      dtcChalk(g, () => { g.strokeStyle = DTC_COL.skill; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(T.x, T.y, 26, 17, 0, 0, 7); g.stroke(); g.setLineDash([]); });
+      sk.forEach((on, i) => { const a = i * 137.5 * Math.PI / 180, rr = on ? 4 + (i % 4) * 4 : 34 + (i % 3) * 14, x = T.x + Math.cos(a) * rr, y = T.y + Math.sin(a) * rr * 0.65, age = 0.45 + 0.55 * (i + 1) / sk.length;
+        dtcChalk(g, () => { const gr = g.createRadialGradient(x, y, 0, x, y, 16); gr.addColorStop(0, "rgba(155,224,90," + ((on ? 0.75 : 0.35) * age).toFixed(2) + ")"); gr.addColorStop(1, "rgba(155,224,90,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }); });
+      dtcLabel(g, "SKILL " + pc + "% on target", T.x, T.y + 40, "#c8f59a"); }
+    const pw = dtcList("pw", "power");
+    // 🔴 power trails (Slip, Dec 21: "more satisfying when they show up … like a ball traveling and landing. A little bomb hole"):
+    // each trail is the ball's own flight arc. The newest one draws itself behind the ball as it flies (dtCagesOver draws the
+    // ball), then a homer leaves the park and the rest land in a scorched little crater that stays (older ones fade).
+    const now = performance.now();
+    if (pw) pw.forEach((h, i) => { const age = (i + 1) / pw.length, last = i === pw.length - 1, f = dtcFly(h, now), s = Math.min(1, f.s), N = Math.max(2, Math.ceil(28 * s));
+      if (s <= 0) return; const P = []; for (let k = 0; k <= N; k++) P.push(dtcArc(h, (k / N) * s));
+      dtcChalk(g, () => { g.globalAlpha *= 0.35 + 0.65 * age; g.strokeStyle = DTC_COL.power; g.lineWidth = last ? 2.4 : 1.5; g.setLineDash(last ? [] : [7, 4]); g.lineCap = "round";
+        g.beginPath(); P.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); g.setLineDash([]); });
+      if (f.s < 1 || h.ft >= DTC_HR) return;
+      const L = dtcArc(h, 1), r = 4 + Math.min(4, h.ft / 80);   // 💣 the crater: dark scorched hole, a lighter dirt rim, burned into the grass
+      g.save(); g.globalAlpha = 0.45 + 0.55 * age;
+      const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, r * 2.2); gr.addColorStop(0, "rgba(40,22,10,.85)"); gr.addColorStop(0.45, "rgba(70,40,18,.6)"); gr.addColorStop(0.7, "rgba(150,105,60,.45)"); gr.addColorStop(1, "rgba(150,105,60,0)");
+      g.fillStyle = gr; g.beginPath(); g.ellipse(L.x, L.y, r * 2.2, r * 1.35, 0, 0, 7); g.fill();
+      g.fillStyle = "rgba(25,12,5,.9)"; g.beginPath(); g.ellipse(L.x, L.y, r * 0.8, r * 0.48, 0, 0, 7); g.fill();
+      g.restore(); });
+  }
+  // 🥎 Skill cage plate (Slip, Dec 21: "add the plate to the skill cage no matter what even old DT mode"): DT's field art has a
+  // dirt circle and plate at the Power and Contact cages but none at the Skill cage. The kit copies the Contact cage's own
+  // patch from whatever field is showing (DT's classic one or the 🎨 Modern one), feathers its edge and lays it at the Skill
+  // cage's batter spot (815, 282), under the men. Always on, no switch. Cached per field picture.
+  const DTPL = { img: null, c: null }, DTPL_SRC = { x: 775, y: 614 }, DTPL_AT = { x: 815, y: 282 }, DTPL_W = 76, DTPL_H = 50;
+  function dtPlate(t) {
+    const g = t.g, im = t.img && t.img.field; if (!g || !im || !(im.width > 0)) return;
+    if (DTPL.img !== im) { DTPL.img = im; DTPL.c = null; try {
+      const k = im.width / 1024, c = document.createElement("canvas"); c.width = DTPL_W; c.height = DTPL_H; const x = c.getContext("2d");
+      x.drawImage(im, (DTPL_SRC.x - DTPL_W / 2) * k, (DTPL_SRC.y - 137 - DTPL_H / 2) * k, DTPL_W * k, DTPL_H * k, 0, 0, DTPL_W, DTPL_H);
+      x.globalCompositeOperation = "destination-in"; x.translate(DTPL_W / 2, DTPL_H / 2); x.scale(1, DTPL_H / DTPL_W);
+      const gr = x.createRadialGradient(0, 0, DTPL_W * 0.3, 0, 0, DTPL_W / 2); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = gr; x.beginPath(); x.arc(0, 0, DTPL_W / 2, 0, 7); x.fill(); DTPL.c = c; } catch (_) { DTPL.c = null; } }
+    if (DTPL.c) g.drawImage(DTPL.c, DTPL_AT.x - DTPL_W / 2, DTPL_AT.y - DTPL_H / 2);
+  }
+  // Ball flight: s = 0…1 along his arc, over 0.9–1.7 s by distance. Ground path is a straight line from home plate to where
+  // it lands (a homer flies on to its real distance, up to 430 ft); height is a parabola, taller for longer balls.
+  const dtcFly = (h, now) => { const dur = 900 + Math.min(800, h.ft * 2); const e = h.at ? (now - h.at) / dur : 9; return { s: e, dur, e }; };
+  function dtcArc(h, s) { const end = dtcPt(Math.min(h.ft, 430), h.deg), gx = DTC_H.x + (end.x - DTC_H.x) * s, gy = DTC_H.y - 4 + (end.y - DTC_H.y + 4) * s, z = 4 * Math.min(95, h.ft * 0.24) * s * (1 - s);
+    return { x: gx, y: gy - z, gx, gy, z }; }
+  function dtcBall(g, h, now) {   // the ball in the air with its shadow, then the impact: flash, a dust ring and flying dirt
+    const f = dtcFly(h, now); if (f.e >= 1.6) return;
+    if (f.e < 1) { const q = dtcArc(h, f.e); g.save();
+      g.fillStyle = "rgba(0,0,0," + (0.35 - Math.min(0.25, q.z / 300)).toFixed(2) + ")"; g.beginPath(); g.ellipse(q.gx, q.gy, 4 - Math.min(2, q.z / 40), 2, 0, 0, 7); g.fill();
+      const r = 3.6 + q.z / 45; g.shadowColor = "rgba(255,80,60,.9)"; g.shadowBlur = 8; g.fillStyle = "#fff"; g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fill();
+      g.shadowBlur = 0; g.strokeStyle = "#d22"; g.lineWidth = 0.8; g.beginPath(); g.arc(q.x - r * 0.35, q.y, r * 0.7, -0.9, 0.9); g.stroke(); g.restore(); return; }
+    const k = (f.e - 1) / 0.6, L = dtcArc(h, 1); g.save();   // 0 → 1 over the next ~0.6 of a flight
+    if (h.ft >= DTC_HR) { g.globalAlpha = 1 - k; g.fillStyle = "#ffd84a"; g.font = "900 " + (13 + 6 * k) + "px system-ui, sans-serif"; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)";
+      g.strokeText("GONE! " + Math.round(h.ft) + " FT", L.x, L.y - 14 - 18 * k); g.fillText("GONE! " + Math.round(h.ft) + " FT", L.x, L.y - 14 - 18 * k); g.restore(); return; }
+    g.globalAlpha = Math.max(0, 1 - k);
+    if (k < 0.3) { g.fillStyle = "rgba(255,235,170," + (0.8 * (1 - k / 0.3)).toFixed(2) + ")"; g.beginPath(); g.ellipse(L.x, L.y, 10 + 20 * k, 6 + 12 * k, 0, 0, 7); g.fill(); }
+    g.strokeStyle = "rgba(185,140,90,.9)"; g.lineWidth = 3 * (1 - k) + 0.5; g.beginPath(); g.ellipse(L.x, L.y, 6 + 26 * k, 3.5 + 15 * k, 0, 0, 7); g.stroke();
+    g.fillStyle = "#7a5530"; for (let j = 0; j < 9; j++) { const a = j * 0.698 + h.deg, d = 4 + 22 * k, up = 26 * k * (1 - k) * (1 + (j % 3) * 0.4);
+      g.beginPath(); g.arc(L.x + Math.cos(a) * d, L.y + Math.sin(a) * d * 0.55 - up, 1.8 + (j % 2), 0, 7); g.fill(); }
+    g.restore();
+  }
+  function dtCagesOver(t) {
+    const g = t.g, pw = DTC.team === t.teamId && dtcList("pw", "power"); if (!g || !pw) return;
+    const now = performance.now(), wallS = (h) => DTC_HR / Math.min(h.ft, 430);   // a homer's pennant pops up as the ball clears the wall
+    const hrs = pw.filter((h) => h.ft >= DTC_HR && dtcFly(h, now).e >= wallS(h)), best = Math.max(...pw.map((h) => h.ft));
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    for (const h of pw) try { dtcBall(g, h, now); } catch (_) {}
+    for (const h of hrs) { const w = dtcPt(DTC_HR, h.deg), pop = Math.min(1, (dtcFly(h, now).e - wallS(h)) * 4), x = w.x, y = w.y - 30 * pop, gold = h.ft === best;   // pennant on the wall where it left
+      g.strokeStyle = "#f2f2f2"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 30); g.lineTo(x, y); g.stroke();
+      const gr = g.createLinearGradient(x, y, x + 22, y + 6); gr.addColorStop(0, gold ? "#ffd84a" : DTC_COL.power); gr.addColorStop(1, gold ? "#e0a010" : "#b31b10");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 11, y + 1, x + 22, y + 6); g.quadraticCurveTo(x + 11, y + 9, x, y + 13); g.closePath(); g.fill();
+      g.fillStyle = "#fff"; g.font = "800 9px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(String(Math.round(h.ft)), x + 2, y + 6.5); }
+    const txt = "POWER  ·  HR " + hrs.length + "/" + pw.length + "  ·  LONG " + Math.round(best) + " FT";   // banner on the centre-field wall
+    g.font = "900 12px system-ui, sans-serif"; const bw = g.measureText(txt).width + 26, bx = DTC_H.x - bw / 2, by = 280;
+    const bg = g.createLinearGradient(0, by, 0, by + 20); bg.addColorStop(0, "#e8372a"); bg.addColorStop(1, "#a3170e");
+    g.fillStyle = bg; g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, bw, 20, 4); else g.rect(bx, by, bw, 20); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, DTC_H.x, by + 10.5);
+    g.restore();
+  }
+  // 📊 Computer scoreboard (Slip, Dec 21: "Build it in private", from the desk-scoreboard mock): a tighter board laid over
+  // DT's own header scoreboard on computers, with tabs 📊 Skill board (all 12 men, two columns), 📈 Gains and 📉 Losses since
+  // DT opened, and 👤 Man card (the picked man: skills, TP, today's +/−, cage and station averages). Tap a man to pick him
+  // (DT's own pick, nothing moves); tap a skill heading to sort by it, again to go back to roster order. Read-only.
+  // Switch: sbx-dt-board ("0" = DT's own board). Tab kept in sbx-dt-board-tab.
+  const DSB = { el: null, tab: "", sort: "", sig: "", at: 0 }, DSB_R = { l: 216, t: 10, r: 810, b: 124 };
+  const DSB_SK = ["PIT", "CAT", "THR", "RUN", "SKL", "POW", "CON"], DSB_SKN = ["Pitching", "Catching", "Throwing", "Running", "Bat skill", "Bat power", "Bat contact"];
+  const DSB_SKM = ["Pitching", "Catching", "Throwing", "Running", "Bat skill", "Power", "Contact"];
+  const DSB_TABS = [["skill", "📊 Skill board"], ["gain", "📈 Gains"], ["loss", "📉 Losses"], ["man", "👤 Man card"]];
+  const dsbOn = () => { try { return localStorage.getItem("sbx-dt-board") !== "0"; } catch (_) { return true; } };
+  const dsbEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const dsbCol = (v) => v >= 70 ? "#7ee081" : v >= 50 ? "#ffd27a" : "#d5dbe6";
+  const DSB_CSS = `#sbx-dsb,#sbx-dsb *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;text-transform:none;letter-spacing:0;box-shadow:none;text-shadow:none;min-width:0;min-height:0;width:auto;height:auto;float:none}
+#sbx-dsb{position:absolute;z-index:3;width:${DSB_R.r - DSB_R.l}px!important;height:${DSB_R.b - DSB_R.t}px!important;transform-origin:0 0;background:linear-gradient(#0c1018,#05070b)!important;border-radius:6px;box-shadow:inset 0 0 0 1px #2a3242!important;font:11px/1.25 system-ui,"Segoe UI",sans-serif!important;color:#e8ecf3!important;padding:4px 8px!important;display:flex;flex-direction:column;gap:2px;overflow:hidden;user-select:none}
+#sbx-dsb .sbx-dsb-tb{display:flex;gap:4px;align-items:center;height:17px!important}
+#sbx-dsb .sbx-dsb-tab{padding:1px 7px!important;border-radius:9px;background:#1b2230!important;font-weight:700!important;font-size:10.5px!important;color:#aeb8ca!important;cursor:pointer;white-space:nowrap}
+#sbx-dsb .sbx-dsb-tab.sbx-on{background:#2b6be0!important;color:#fff!important}
+#sbx-dsb .sbx-dsb-say{margin-left:auto;color:#ffd27a!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+#sbx-dsb .sbx-dsb-gr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#sbx-dsb table,#sbx-dsb tbody,#sbx-dsb thead{border-collapse:collapse!important;width:100%!important;table-layout:auto;background:none!important;border:0!important}
+#sbx-dsb td,#sbx-dsb th{padding:0 2px!important;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:10.5px!important;line-height:13.4px!important;height:auto!important;border:0!important;background:none!important;vertical-align:middle}
+#sbx-dsb th{color:#7f8aa0!important;font-size:9px!important;line-height:12px!important;font-weight:700!important;cursor:pointer}
+#sbx-dsb th.sbx-on{color:#ffd27a!important}
+#sbx-dsb tr{background:none!important;border:0!important;cursor:pointer}
+#sbx-dsb tr.sbx-act td{background:#1d2a44!important}
+#sbx-dsb td.sbx-dsb-nm{text-align:left;max-width:78px;overflow:hidden;text-overflow:ellipsis}
+#sbx-dsb td.sbx-dsb-nm s{color:#7f8aa0!important;text-decoration:none!important;font-size:9px!important;margin-right:3px}
+#sbx-dsb .sbx-dsb-sup{font-size:8px!important;margin-left:1px;vertical-align:top;line-height:10px!important}
+#sbx-dsb .sbx-dsb-tp{color:#9fd3ff!important}#sbx-dsb .sbx-dsb-up{color:#7ee081!important}#sbx-dsb .sbx-dsb-dn{color:#ff7a6e!important}#sbx-dsb .sbx-dsb-z{color:#3c4556!important}
+#sbx-dsb .sbx-dsb-none{color:#7f8aa0!important;padding:18px 0 0!important;text-align:center}
+#sbx-dsb .sbx-dsb-mc{display:grid;grid-template-columns:150px 1fr 160px;gap:10px;flex:1}
+#sbx-dsb .sbx-dsb-big{font-size:17px!important;font-weight:800!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#sbx-dsb .sbx-dsb-sub{color:#aeb8ca!important;display:block}
+#sbx-dsb .sbx-dsb-sk{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 6px}
+#sbx-dsb .sbx-dsb-sk div{background:#121826!important;border-radius:4px;padding:1px 5px!important}
+#sbx-dsb .sbx-dsb-sk span{display:block;color:#7f8aa0!important;font-size:9px!important;white-space:nowrap;overflow:hidden}
+#sbx-dsb .sbx-dsb-sk b{font-size:14px!important;font-weight:700!important}
+#sbx-dsb .sbx-dsb-sk i{font-style:normal;font-size:10px!important;margin-left:3px}
+#sbx-dsb .sbx-dsb-cg div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+#sbx-dsb .sbx-dsb-cg span{color:#7f8aa0!important}`;
+  function dsbRows(t) {
+    const base = DTK.base || {};
+    return (t.men || []).filter((m) => m && m.pid != null).map((m, i) => { const c = t.srv.card(m.pid) || {}, b = base[m.pid];
+      const s = DT_SK.map((k) => Math.floor(+c[k] || 0)), d = b ? s.map((v, j) => v - b.s[j]) : s.map(() => 0);
+      const tp = Math.round(typeof t.fitPct === "function" ? t.fitPct(m) : 0);
+      return { m, i: t.men.indexOf(m), n: i + 1, name: String(m.name || "").replace(/^\d+\s+/, ""), pos: m.pos || "", s, d, tp, tpUsed: b ? Math.max(0, b.tp - Math.round(+t.srv.fitLeft(m.pid) || 0)) : 0, mood: Math.round(+c.mood || 0) }; });
+  }
+  function dsbTable(t, R, kind) {
+    const act = t.men[t.active], sk = DSB.sort === "" ? -1 : +DSB.sort;
+    let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : kind === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]);
+    if (kind === "loss") { L = L.filter((r) => r.d.some((v) => v < 0)); if (!L.length) return `<div class="sbx-dsb-none">📉 No skill has dropped since DT opened.</div>`; }
+    if (kind === "gain" && !R.some((r) => r.d.some((v) => v > 0))) return `<div class="sbx-dsb-none">📈 No gains yet since DT opened. They show here as men train.</div>`;
+    const head = `<tr><th style="text-align:left" data-sbxs="">#&nbsp;Man</th>${DSB_SK.map((h, j) => `<th class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</th>`).join("")}<th>${kind === "skill" ? "TP" : "TP used"}</th></tr>`;
+    const row = (r) => `<tr data-sbxi="${r.i}" class="${r.m === act ? "sbx-act" : ""}"><td class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</td>` +
+      r.s.map((v, j) => { const d = r.d[j];
+        if (kind === "skill") return `<td style="color:${dsbCol(v)}">${v}${d > 0 ? `<span class="sbx-dsb-up sbx-dsb-sup">+${d}</span>` : ""}</td>`;
+        if (kind === "gain") return d > 0 ? `<td class="sbx-dsb-up">+${d}</td>` : `<td class="sbx-dsb-z">·</td>`;
+        return d < 0 ? `<td class="sbx-dsb-dn">${d}</td>` : `<td class="sbx-dsb-z">·</td>`; }).join("") +
+      `<td class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</td></tr>`;
+    const h = Math.ceil(L.length / 2);
+    return `<div class="sbx-dsb-gr"><table>${head}${L.slice(0, h).map(row).join("")}</table><table>${L.length > 1 ? head : ""}${L.slice(h).map(row).join("")}</table></div>`;
+  }
+  function dsbMan(t, R) {
+    const act = t.men[t.active], r = R.find((x) => x.m === act) || R[0]; if (!r) return `<div class="sbx-dsb-none">Pick a man.</div>`;
+    const pid = r.m.pid, st = (DTK.st && DTK.st[pid]) || {}, avg = (k) => st[k] && st[k].n ? st[k].sum / st[k].n : null;
+    const pw = DTC.pw[pid], ct = DTC.ct[pid], skl = DTC.sk[pid], hr = pw ? pw.filter((p) => p.ft >= DTC_HR).length : 0;
+    const pc = (L) => L && L.length ? Math.round(100 * L.filter(Boolean).length / L.length) + "% (" + L.length + ")" : "–";
+    const th = DTH.av.throw && DTH.av.throw[pid], pt = DTH.av.pitch && DTH.av.pitch[pid];
+    const av = (L) => L && L.length ? Math.round(L.reduce((a, v) => a + v, 0) / L.length) : null;
+    const lines = [["⚾ Pitch avg", av(pt) != null ? av(pt) + " mph" : avg("pen") != null ? Math.round(avg("pen")) + " mph" : "–"],
+      ["🎯 Throw avg", av(th) != null ? av(th) + " ft" : avg("lane") != null ? Math.round(avg("lane")) + " ft" : "–"],
+      ["💥 Power", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"],
+      ["🟡 Contact", pc(ct)], ["🟢 Skill", pc(skl)], ["🏃 Lap", st.track && st.track.best != null ? st.track.best.toFixed(1) + " s best" : "–"]];
+    const tpL = Math.round(+t.srv.fitLeft(pid) || 0);
+    return `<div class="sbx-dsb-mc"><div><span class="sbx-dsb-big">${dsbEsc(r.name)}</span><span class="sbx-dsb-sub">#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · lefty" : ""} · mood ${r.mood}</span>` +
+      `<span class="sbx-dsb-sub" style="margin-top:6px"><b class="sbx-dsb-tp" style="font-size:15px">${r.tp}%</b> TP · ${tpL} left</span><span class="sbx-dsb-sub">Today: <b class="sbx-dsb-up">+${r.d.reduce((a, v) => a + Math.max(0, v), 0)}</b>${r.d.some((v) => v < 0) ? ` <b class="sbx-dsb-dn">${r.d.reduce((a, v) => a + Math.min(0, v), 0)}</b>` : ""} skill · ${r.tpUsed} TP used</span></div>` +
+      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div><span>${DSB_SKM[j]}</span><b style="color:${dsbCol(v)}">${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
+      `<div class="sbx-dsb-cg" title="His last 10 at each cage, this DT session">${lines.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`;
+  }
+  function dsbTick() { try {
+    const t = dtNow(), cv = t && (t.cv || (t.root && t.root.querySelector("canvas")) || document.querySelector("#dt-cv"));
+    if (!t || !cv || !dsbOn() || document.documentElement.dataset.sbxDtdesk !== "1" || window.matchMedia("(max-width: 700px)").matches || !cv.offsetParent) { if (DSB.el) { DSB.el.remove(); DSB.el = null; DSB.sig = ""; } return; }
+    if (!DSB.el || !DSB.el.isConnected) {
+      if (!document.getElementById("sbx-dsb-css")) { const s = document.createElement("style"); s.id = "sbx-dsb-css"; s.textContent = DSB_CSS; document.head.appendChild(s); }
+      const el = document.createElement("div"); el.id = "sbx-dsb"; DSB.sig = "";
+      el.addEventListener("click", (e) => { const tt = dtNow(); if (!tt) return; const a = e.target.closest("[data-sbxt],[data-sbxs],[data-sbxi]"); if (!a) return; e.stopPropagation();
+        if (a.dataset.sbxt) { DSB.tab = a.dataset.sbxt; DSB.sort = ""; try { localStorage.setItem("sbx-dt-board-tab", DSB.tab); } catch (_) {} }
+        else if (a.dataset.sbxs != null) DSB.sort = DSB.sort === a.dataset.sbxs ? "" : a.dataset.sbxs;
+        else if (a.dataset.sbxi != null) { const i = +a.dataset.sbxi; if (tt.men[i]) tt.active = i; }
+        DSB.sig = ""; dsbTick(); });
+      ["pointerdown", "mousedown", "touchstart", "wheel"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+      cv.parentElement.appendChild(el); DSB.el = el;
+    }
+    const el = DSB.el, op = el.offsetParent || cv.parentElement, cr = cv.getBoundingClientRect(), or = op.getBoundingClientRect(), k = cr.width / 1024;
+    const pos = `left:${(cr.left - or.left + op.scrollLeft + DSB_R.l * k).toFixed(1)}px;top:${(cr.top - or.top + op.scrollTop + DSB_R.t * k).toFixed(1)}px;transform:scale(${k.toFixed(4)})`;
+    if (el.dataset.pos !== pos) { el.dataset.pos = pos; el.style.cssText = pos; }
+    if (!DSB.tab) { try { DSB.tab = localStorage.getItem("sbx-dt-board-tab") || "skill"; } catch (_) { DSB.tab = "skill"; } }
+    const now = performance.now(); if (DSB.sig && now - DSB.at < 700) return; DSB.at = now;
+    const R = dsbRows(t), act = t.men[t.active];
+    const say = act ? (act.mode === "rest" ? (t.srv.fitLeft(act.pid) <= 0 ? "Out of TP, resting" : "Resting") : t.auto ? "AutoTrain on" : "") : "";
+    const body = DSB.tab === "man" ? dsbMan(t, R) : dsbTable(t, R, DSB.tab);
+    const html = `<div class="sbx-dsb-tb">${DSB_TABS.map(([k2, l]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}">${l}</span>`).join("")}<span class="sbx-dsb-say">${dsbEsc(act ? String(act.name || "").replace(/^\d+\s+/, "") + (say ? " · " + say : "") : "")}</span></div>${body}`;
+    if (html !== DSB.sig) { DSB.sig = html; el.innerHTML = html; }
+  } catch (_) {} }
+  setInterval(dsbTick, 250);
+  // 🔘 Icons on DT's header buttons (Slip, Dec 21: "add icons to clipboard auto train rest all positions"): a small icon in a
+  // dark round badge beside each painted button, on the side toward the scoreboard: 📋 ClipBoard, 🤖 AutoTrain, 😴 Rest All,
+  // 🧢 Positions. Drawn after DT's frame, display only (the buttons work as before). Switch: sbx-dt-icons ("0" = off).
+  const DT_ICONS = [["📋", 198, 60], ["🤖", 198, 96], ["😴", 832, 60], ["🧢", 834, 98]];
+  const dtIconsOn = () => { try { return localStorage.getItem("sbx-dt-icons") !== "0"; } catch (_) { return true; } };
+  function dtCmdIcons(t) {
+    const g = t.g; if (!g) return; g.save();
+    try { g.textAlign = "center"; g.textBaseline = "middle"; g.font = '17px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+      for (const [ic, x, y] of DT_ICONS) { g.globalAlpha = 1; g.fillStyle = "rgba(8,14,40,.72)"; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.2;
+        g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.fillText(ic, x, y + 1); } }
+    finally { g.restore(); }
+  }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { try { dtSkin(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { try { dtSkin(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
-    try { dtHeatHook(t); } catch (_) {}
+    try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {}
     if (typeof t.draw === "function") { const dw = t.draw; t.draw = function (...a) { let keep = null; try { if (dtHeatOn()) keep = dtBoardsAvg(this); } catch (_) {}
-      try { return dw.apply(this, a); } finally { if (keep) for (const k in keep) if (this.boards) this.boards[k] = keep[k]; } }; }
+      try { return dw.apply(this, a); } finally { if (keep) for (const k in keep) if (this.boards) this.boards[k] = keep[k]; try { if (dtCagesOn()) dtCagesOver(this); } catch (_) {} try { if (dtIconsOn()) dtCmdIcons(this); } catch (_) {} } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
