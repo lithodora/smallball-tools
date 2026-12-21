@@ -63,6 +63,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
 </style><script src="../../assets/sitebar.js?v=20261219q" defer></script></head>
 <body>
 <div class="wrap">
+<script src="../easy.js?v=1"></script>
 <p class="kick"><a href="../">⚾ League Central</a> · Team Clubhouse</p>
 <div id="pickwrap" class="pick"><label for="pick">🏠 Clubhouse:</label><select id="pick"></select><span id="myteams" class="muted"></span></div>
 <div id="lobby" hidden><h2>🏠 Pick a clubhouse</h2><p class="muted">Every team has a home: its squad, its series, and a private chat just for its reps.</p><div class="tiles" id="tiles"></div></div>
@@ -120,7 +121,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
     var t = TEAMS[c] || ['', '?', '#15264a', '#fff', '#f2b705'], r = cityRec(c), S = (D && D.standings && D.standings[c]) || { w: 0, l: 0, sw: 0, sl: 0 };
     var el = document.documentElement.style; el.setProperty('--t1', t[2]); el.setProperty('--t2', t[3]); el.setProperty('--t3', t[4]);
     var div = r.tdiv || ((D && D.circuits && D.circuits[r.circuit]) || '') + (r.div ? ' ' + r.div : '');
-    $('hero').innerHTML = '<div class="big">' + esc(t[1]) + '</div><div><h1>' + esc(t[0]) + ' Clubhouse</h1><div class="sub">' + esc(div || 'SmallBall MLB Lockout League') + '</div><div class="rec"><span>' + S.w + '–' + S.l + ' in games</span><span>' + (S.sw || 0) + '–' + (S.sl || 0) + ' in series</span><span>' + (r.n || 0) + (D ? '/' + (D.cap || 8) : '') + ' reps</span></div></div>';
+    $('hero').innerHTML = '<div class="big">' + esc(t[1]) + '</div><div><h1>' + esc(t[0]) + ' Clubhouse</h1><div class="sub">' + esc(div || 'SmallBall MLB Lockout League') + '</div><div class="rec"><span>Game days: ' + S.w + ' won, ' + S.l + ' lost</span><span>Series: ' + (S.sw || 0) + ' won, ' + (S.sl || 0) + ' lost</span><span>' + (r.n || 0) + (D ? ' of ' + (D.cap || 8) : '') + ' owners on the team</span></div></div>';
     document.title = t[0] + ' Clubhouse · SmallBall MLB Lockout League';
   }
   function curSeries(c) { return ((D && D.series) || []).filter(function (s) { return (s.status === 'open' || s.status === 'drawn') && (s.home === c || s.away === c); }).sort(function (a, b) { return a.start - b.start; }); }

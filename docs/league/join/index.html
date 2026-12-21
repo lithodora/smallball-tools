@@ -31,9 +31,11 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 .squad .you{border:2px dashed var(--gold);border-radius:8px;padding:6px 8px;margin-top:6px;color:var(--gold);font-weight:800}
 .rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
 .trial{background:#10301d;border:1px solid #22c55e;border-left:5px solid #22c55e;border-radius:14px;padding:12px 16px;margin:0 0 16px;color:#e6ffe9}.trial b{color:#fff}.trial a{color:#f2b705}
+.cid{margin:-4px 0 12px;font-size:15px}.cid summary{cursor:pointer;color:#f2b705;font-weight:700}.cid p{margin:6px 0 0;color:#c3cce0}
 </style><script src="../../assets/sitebar.js?v=20261219q" defer></script></head>
 <body>
 <div class="wrap">
+<script src="../easy.js?v=1"></script>
 <p class="kick"><a href="../" style="color:inherit;text-decoration:none">⚾ SmallBall MLB Lockout League</a></p>
 <h1 id="title">Join up with your team's squad</h1>
 <p class="lead">Every MLB team is a <b>squad of SmallBall owners</b>, up to 8 of them. You don't play alone: your squad wins or loses together, so share lineups, scout the other side, and train each other stronger.</p>
@@ -45,6 +47,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   <label for="team">The team you root for</label><select id="team"></select>
   <div id="sq1"></div>
   <label for="club">Your club's ID <small>(the number on your SmallBall club page)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
+  <details class="cid"><summary>Where's my club ID?</summary><p>Open your club on <a href="https://play.smallball.com/" target="_blank" rel="noopener">play.smallball.com</a> and look at the address bar: the number at the end is your club ID. In <b>play.smallball.com/#/team/465942</b> it's <b>465942</b>. You can also paste the whole address here and we'll pick out the number.</p></details>
   <label for="email">Your email <small>(for your code and series alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
   <button class="go" id="b-start">🤝 Join up (email me a code)</button>
   <p class="muted">Join up to 3 squads, a different club on each (add more from your team page). Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
@@ -140,11 +143,13 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function show(v) { ['v-start', 'v-login', 'v-code', 'v-me'].forEach(function (id) { $(id).hidden = v.indexOf(id) < 0; }); }
   function askCode(email) { pendingEmail = email; $('code-to').textContent = email; $('code').value = ''; show(['v-code']); $('title').textContent = 'Enter your code'; setTimeout(function () { $('code').focus(); }, 50); }
   $('b-start').onclick = function () {
-    var e = $('email').value.trim(), team = $('team').value, club = $('club').value.replace(/\D/g, '');
+    var e = $('email').value.trim(), team = $('team').value, club = cid($('club').value);
     if (!team) { $('e-start').textContent = 'Pick your team.'; return; }
     if (!club) { $('e-start').textContent = 'Type your club\'s ID.'; return; }
     api({ do: 'start', email: e, city: team, club: club }, this, $('e-start')).then(function (o) { if (o) askCode(e.toLowerCase()); });
   };
+  // a club ID, or a pasted club page address (…/#/team/465942)
+  function cid(v) { var m = /team\/(\d+)/.exec(v || ''); return m ? m[1] : String(v || '').replace(/\D/g, ''); }
   $('b-login').onclick = function () { var e = $('email2').value.trim(); api({ do: 'login', email: e }, this, $('e-login')).then(function (o) { if (o) askCode(e.toLowerCase()); }); };
   $('b-back').onclick = function () { start(); };
   $('b-code').onclick = function () { api({ do: 'verify', email: pendingEmail, code: $('code').value.replace(/\D/g, '') }, this, $('e-code')).then(function (o) { if (o) signedIn(o); }); };
@@ -177,7 +182,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   }
   $('b-add').onclick = function () {
     $('ok-add').textContent = '';
-    var team = $('team2').value, club = $('club2').value.replace(/\D/g, '');
+    var team = $('team2').value, club = cid($('club2').value);
     if (!team) { $('e-add').textContent = 'Pick a team.'; return; }
     if (!club) { $('e-add').textContent = 'Type the club\'s ID.'; return; }
     api({ do: 'add', email: ME.e, k: ME.k, city: team, club: club }, this, $('e-add')).then(function (o) { if (o) { $('club2').value = ''; $('team2').value = ''; paintMe(o.rep, o.reps, o.max); $('ok-add').textContent = '✓ You now rep the ' + teamName(team); } });
