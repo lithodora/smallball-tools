@@ -94,12 +94,13 @@
   const DT_SIZES = { m: 1, l: 1.4, xl: 1.8 };
   const dtPiesOn = () => { const n = performance.now(); if (n - DTP.at > 1000) { DTP.at = n; DTP.on = lsv("sbx-dt-pies", "1") !== "0"; DTP.k = DT_SIZES[lsv("sbx-dt-size", "m")] || 1; } return DTP.on; };
   const dtSizeK = () => { dtPiesOn(); return DTP.k || 1; };
+  // The pie turns slowly, one turn every 2.4 s like SmallBall's own TP ring, so a small slice doesn't stay hidden behind his legs (Slip, Dec 21).
   function dtPie(t, m) {
     const g = t.g, S = t.srv; if (!g || !S || typeof S.fitLeft !== "function" || m == null || m.pid == null || !isFinite(m.x) || !isFinite(m.y)) return;
     const fm = +(S.config && S.config.fit_max) || 100, p = Math.max(0, Math.min(1, (+S.fitLeft(m.pid) || 0) / fm)), r = 14 * (1 + (dtSizeK() - 1) * 0.6);
     g.save(); g.translate(m.x, m.y + 1); g.scale(1, 0.5); g.globalAlpha = 0.92;
     g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.fill();
-    if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); g.closePath(); g.fill(); }
+    if (p > 0) { g.fillStyle = p > 0.3 ? "#3fbf5a" : "#e7b43a"; g.beginPath(); g.moveTo(0, 0); const a0 = (performance.now() / 2400 % 1) * Math.PI * 2 - Math.PI / 2; g.arc(0, 0, r, a0, a0 + Math.PI * 2 * p); g.closePath(); g.fill(); }
     else { g.strokeStyle = "#ff8a2a"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.stroke(); }
     g.restore();
   }
