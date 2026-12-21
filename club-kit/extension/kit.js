@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.303.0";   // filled in by the build
+  const KIT_VERSION = "1.303.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.303.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.303.0", d: "Dec 21", items: ["🔥 <b>Throw heat map in the Deluxe Trainer:</b> the throwing lane glows softly where the man’s last 10 throws landed (hotter where they stack, newest brightest), and his average shows on a tab under the THROW board. Each man keeps his own. Off switch with the other DT switches."] },
     { v: "1.302.0", d: "Dec 21", items: ["👋 <b>Welcome in the Deluxe Trainer grass:</b> when the trainer opens a club, “Welcome back, &lt;your first name&gt;” fades into the outfield grass, then your club’s name with “Now training”, then the grass clears (about 7 seconds, nothing stays, nobody covered). Off switch with the other DT switches."] },
     { v: "1.301.0", d: "Dec 21", items: ["📏 <b>Throw lane distances in the Deluxe Trainer:</b> faint marks painted along the throwing lane, a tick every 25 ft and a number every 50 ft, counted from the thrower (the same feet as the THROW board). The cage split tags from 1.300.0 are gone. Off switch with the other DT switches."] },
@@ -23949,7 +23950,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // Off while the Deluxe Trainer is open. Read-only like every trainer button: it only clicks SmallBall's own buttons.
   const stfDtUp = () => { const d = document.getElementById("dt"); return !!(d && d.getClientRects().length); };
   function stfWant() { return MOBILE && LAB && labOn("stf") && isTrainer() && !atOff("st") && !!document.getElementById("pr-bar") && !stfDtUp(); }
-  const STF_B = [["pr-restall", "😴", "Rest all"], ["pr-balls", "⚾", "Field balls"], ["pr-abat", "🏏", "A-Bat"]];
+  // Slip (Dec 21, 5 AM MT): "Only need rest all option easily accessible. If all are resting have it switch to send all to
+  // field. Field balls can be hidden under more." One big button: 😴 Rest all, or 🏃 Send all to field (SmallBall's own
+  // Positions) once every man off the bench is resting (the bridge sets html data-sbx-st-all-rest). Field balls, A-Bat in ⋯ More.
+  const STF_B = [["pr-restall", "😴", "Rest all"]];
+  const stfAllRest = () => document.documentElement.dataset.sbxStAllRest === "1";
   function stfMore(open) {
     const H = document.documentElement; H.classList.toggle("sbx-stf-more", !!open);
     let bk = document.getElementById("sbx-stfback");
@@ -23999,10 +24004,18 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfsend button[disabled] { opacity: .4; cursor: default; }
       #sbx-stfsend button.sbx-ok { background: #16a34a; border-color: #16a34a; color: #fff; }
       html.sbx-stf #sbx-drillset { z-index: 2147483002 !important; }
-      #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
+      #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
       #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       #sbx-stfbar button i { font-style: normal; font-size: 19px; line-height: 1; }
       #sbx-stfbar button.on { background: #b3261e; color: #fff; }
+      #sbx-stfbar button.sbx-stf-fld { background: #15803d; color: #fff; }
+      #sbx-stfbar button { flex-direction: row !important; gap: 8px !important; font-size: 15px !important; }
+      #sbx-stfbar button i { font-size: 22px !important; }
+      /* ⋯ More: ⛔ Not training already shows as chips under the field; ⚙️ Trainer Options opens as its own sheet on top
+         (it used to open under its button, off the bottom of the screen) */
+      html.sbx-stf #pr-bar #sbx-blk { display: none !important; }
+      html.sbx-stf .sbx-kopt.open .sbx-kgrp.sbx-koptpanel { position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important; max-width: none !important; min-width: 0 !important; max-height: 70vh; overflow-y: auto; z-index: 2147483602 !important; border-radius: 16px !important; padding: 12px !important; box-shadow: 0 -10px 40px rgba(0,0,0,.6) !important; }
+      html.sbx-stf .sbx-koptpanel > button { min-height: 48px; }
       #sbx-stfbar button[disabled] { opacity: .45; }
       #sbx-stfbar button:active { transform: translateY(1px); filter: brightness(1.15); }
       #sbx-trnhead [data-stffin] { flex: none; min-height: 40px; padding: 0 12px; margin-left: 6px; border-radius: 10px; border: 0; background: #15803d; color: #fff; font: 800 14px system-ui, sans-serif; white-space: nowrap; }
@@ -24039,14 +24052,15 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         '<button type="button" data-stfmore title="Every other trainer button"><i>⋯</i><span>More</span></button>';
       bar.addEventListener("click", (e) => {
         const b = e.target.closest("[data-stfb]");
-        if (b) { const s = document.getElementById(b.dataset.stfb); if (s && !s.disabled) s.click(); setTimeout(mountStf, 80); return; }
+        if (b) { const s = document.getElementById(b.dataset.stfb === "pr-restall" && stfAllRest() ? "pr-pos" : b.dataset.stfb); if (s && !s.disabled) s.click(); setTimeout(mountStf, 80); return; }
         if (e.target.closest("[data-stfmore]")) stfMore(!H.classList.contains("sbx-stf-more"));
       });
       document.body.appendChild(bar);
     }
     // lit and greyed like SmallBall's own buttons (aria-pressed / disabled)
-    bar.querySelectorAll("[data-stfb]").forEach((b) => { const s = document.getElementById(b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
-      if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); });
+    bar.querySelectorAll("[data-stfb]").forEach((b) => { const fld = b.dataset.stfb === "pr-restall" && stfAllRest(), s = document.getElementById(fld ? "pr-pos" : b.dataset.stfb), dis = !s || !!s.disabled, lit = !!s && s.getAttribute("aria-pressed") === "true";
+      if (b.disabled !== dis) b.disabled = dis; b.classList.toggle("on", lit); b.classList.toggle("sbx-stf-fld", fld);
+      if (b.dataset.stfb === "pr-restall") { const h = fld ? "<i>🏃</i><span>Send all to field</span>" : "<i>😴</i><span>Rest all</span>"; if (b.innerHTML !== h) b.innerHTML = h; b.title = fld ? "Everyone is resting: send every man back to his place (SmallBall's Positions)" : "Send the men on the field to rest (SmallBall's Rest All)"; } });
     stfDrill(true); stfSend(true);
     // the sheet's own header inside SmallBall's bar (only shows while the sheet is open)
     const pb = document.getElementById("pr-bar"); let mh = document.getElementById("sbx-stfmh");
@@ -24084,7 +24098,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!parts.length) { bk?.remove(); return; }
     if (!bk) { bk = document.createElement("div"); bk.id = "sbx-stfblk"; bk.title = "These kit switches hold reps back: those skills get no reps and cost no TP until you turn the switch off."; }
     if (dr.nextElementSibling !== bk) dr.insertAdjacentElement("afterend", bk);
-    const bh = "<b>⛔ Not training</b>" + parts.map((x) => "<span>" + esc(x.replace(/^the /, "")) + "</span>").join("");
+    // Slip: "The not training bubble can just list which skills are off": "🧤 the drill men's catching (⚾ …)" → "🧤 Catching"
+    const sk = (x) => { const t = x.replace(/\s*\(.*$/, "").replace(/^(\S+)\s+(?:the drill men's\s+)?/, "$1 ").trim(), m = /^(\S+)\s+(.*)$/.exec(t); return m ? m[1] + " " + m[2].charAt(0).toUpperCase() + m[2].slice(1) : t; };
+    const bh = "<b>⛔ Not training</b>" + [...new Set(parts.map(sk))].map((x) => "<span>" + esc(x) + "</span>").join("");
     if (bk.dataset.h !== bh) { bk.dataset.h = bh; bk.innerHTML = bh; }
   }
   // 🎯 Send row built into the men row (Slip, Dec 21: "Player card not needed. Easier selector bar with send bar built right
