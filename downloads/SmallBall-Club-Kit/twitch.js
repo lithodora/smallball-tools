@@ -178,6 +178,10 @@
       font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #toast.on { opacity: 1; }
     #toast.bad { background: #5a1a22; }
+    .tw-gl { margin-top: 6px; }
+    .tw-gr { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .tw-gb { height: 6px; border-radius: 999px; background: #22365c; overflow: hidden; margin-top: 3px; }
+    .tw-gb i { display: block; height: 100%; background: #f0b400; border-radius: 999px; }
     .p.min .bd, .p.min nav, .p.min .ft, .p.min .sc, .p.min #toast { display: none; }
   `;
 
@@ -232,6 +236,38 @@
       <p class="note"><a href="${HILL}" target="_blank" rel="noopener">⛰️ Open Hold the Hill</a> · <a href="${COMP}" target="_blank" rel="noopener">🎰 Full SBSN Companion</a> (tournaments, ProLeagues, the bet feed and more)</p>`;
   }
 
+
+  // ---------- 📣 Hype: SBSN's goals + one-tap hype lines (Slip, Dec 21: "Help charge the chat to reach goals and share") ----------
+  const VIEWS = RELAY.replace(/\/state$/, "/views"), VPAGE = "https://smallball.club/sbsn/viewers/", TWURL = "twitch.tv/" + CHANNEL;
+  const VW = { j: null, at: 0, busy: false };
+  async function viewsLoad() {
+    if (VW.busy || Date.now() - VW.at < 120000) return; VW.busy = true; VW.at = Date.now();
+    try { const r = await fetch(VIEWS + "?d=30&h=1", { credentials: "omit" }); const j = r.ok ? await r.json() : null; if (j && j.ok) { VW.j = j; if (CFG.tab === "hype") paint(); } } catch (_) {} finally { VW.busy = false; }
+  }
+  function hypeLines() {
+    const j = VW.j || {}, N = j.now || {}, G = j.goals || {}, L = [];
+    const n = N.live ? num(N.tw) : 0;
+    if (G.tw) L.push(n && n < G.tw ? "🔥 " + n + " of us here, let's hit " + G.tw + "! Share the stream with a friend 👉 " + TWURL : "🔥 Share the stream with a friend and let's keep this crowd growing 👉 " + TWURL);
+    if (G.fol && N.fol != null && N.fol < G.fol) L.push("❤️ " + (G.fol - N.fol) + " follows to go to " + G.fol + "! Not following yet? Tap Follow, it's free and pings you when SBSN goes live");
+    else L.push("❤️ Not following yet? Tap Follow, it's free and pings you when SBSN goes live");
+    L.push("📺 Got the Club Kit? Watch SmallBall together on the SBSN Community Channel too: play.smallball.com/#/sbsn");
+    L.push("📈 Watch the SBSN crowd grow: smallball.club/sbsn/viewers");
+    return L;
+  }
+  function meterHtml(label, have, goal) {
+    if (!goal) return "";
+    const p = Math.max(0, Math.min(100, Math.round((100 * (num(have) || 0)) / goal)));
+    return `<div class="tw-gl"><div class="tw-gr"><span>${esc(label)}</span><b>${have == null ? "–" : num(have)} / ${num(goal)}${num(have) >= goal ? " ✓" : ""}</b></div><div class="tw-gb"><i style="width:${p}%"></i></div></div>`;
+  }
+  function hypeHtml() {
+    viewsLoad();
+    const j = VW.j, N = (j && j.now) || {}, G = (j && j.goals) || {}, S = (j && j.streams) || [], ls = S[S.length - 1];
+    const goals = j ? `<h3>🎯 SBSN goals</h3>${meterHtml("🟣 Watching now", N.live ? N.tw : 0, G.tw)}${meterHtml("🟣 Average, last stream", ls ? ls.avg : null, G.tw)}${meterHtml("❤️ Followers", N.fol, G.fol)}${meterHtml("📺 Community Channel now", N.ch, G.ch)}`
+      : '<p class="empty">Loading the goals…</p>';
+    const lines = hypeLines().map((t, i) => `<button class="vote" data-hype="${i}">${esc(t)}<small>Tap to send it in chat</small></button>`).join("");
+    return goals + `<h3>Hype the chat</h3>${lines}<div class="quick"><button data-act="copylink">📋 Copy stream link<small>For Discord or a DM</small></button><button data-act="vpage">📈 Viewers page<small>History and records</small></button></div>`;
+  }
+
   function paint() {
     if (!ROOT) return;
     const p = ROOT.getElementById("p");
@@ -245,7 +281,7 @@
     const bd = ROOT.getElementById("bd"), a = ROOT.activeElement;
     if (a && a.tagName === "INPUT" && bd.contains(a)) return;   // don't wipe what they're typing; the next feed update repaints
     const top = bd.scrollTop;
-    bd.innerHTML = CFG.tab === "games" ? gamesHtml() : CFG.tab === "hill" ? hillHtml() : betHtml();
+    bd.innerHTML = CFG.tab === "games" ? gamesHtml() : CFG.tab === "hill" ? hillHtml() : CFG.tab === "hype" ? hypeHtml() : betHtml();
     bd.scrollTop = top;
     place();
   }
@@ -273,7 +309,7 @@
     ROOT.innerHTML = `<style>${CSS}</style><div class="p" id="p" role="region" aria-label="SBSN bets and games (Club Kit)">
       <div class="hd" id="hd" title="Drag to move"><span class="grip" aria-hidden="true">⠿</span><b class="t"><span class="dot" id="dot"></span>⚾ SBSN</b><span class="sc" id="sc"></span>
         <button class="ib" id="mn" data-act="min" aria-label="Shrink or open the panel">–</button></div>
-      <nav><button data-tab="bet">🎰 Bet</button><button data-tab="games">🎟️ Games</button><button data-tab="hill">⛰️ Hill</button></nav>
+      <nav><button data-tab="bet">🎰 Bet</button><button data-tab="games">🎟️ Games</button><button data-tab="hill">⛰️ Hill</button><button data-tab="hype" title="SBSN goals and hype lines for chat">📣 Hype</button></nav>
       <div class="bd" id="bd"></div>
       <div class="ft"><span>Club Kit · sends to chat as you</span><a href="${COMP}" target="_blank" rel="noopener">Companion ↗</a></div>
       <div id="toast" role="status" aria-live="polite"></div></div>`;
@@ -300,7 +336,10 @@
         return;
       }
       if (b.dataset.c) { send(b.dataset.c); return; }
+      if (b.dataset.hype) { const t = hypeLines()[num(b.dataset.hype)]; if (t) send(t); return; }
       const a = b.dataset.act;
+      if (a === "copylink") { copyIt("https://www." + TWURL, "share it anywhere"); return; }
+      if (a === "vpage") { window.open(VPAGE, "_blank", "noopener"); return; }
       if (a === "min") { CFG.min = !CFG.min; save(); paint(); place(); if (!CFG.min) liveLoad(); return; }
       if (a === "pickgo") {
         const v = (ROOT.getElementById("pickx").value || "").replace(/\D/g, "");

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.307.2";   // filled in by the build
+  const KIT_VERSION = "1.308.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.308.0", d: "Dec 21", items: ["📈 <b>SBSN goals in the Community Channel chat:</b> a 🎯 bar shows how many are watching together against the channel\u2019s goal, with <b>📣 Invite</b> (copies a ready-to-paste invite) and <b>📈</b> for the new viewers page (smallball.club/sbsn/viewers/: Channel and Twitch history, records, goals). New records and goals reached pop into the chat. On Twitch, the SBSN panel has a new <b>📣 Hype</b> tab: the goals plus one-tap hype lines for chat."], mob: ["📈 <b>SBSN goals in the Community Channel chat:</b> a 🎯 bar shows how many are watching together against the goal, with <b>📣 Invite</b> to copy an invite and <b>📈</b> for the new viewers page (smallball.club/sbsn/viewers/). New records and goals reached pop into the chat."] },
     { v: "1.307.2", d: "Dec 21", k: "fix", items: ["⚾ <b>Already in the Lockout League?</b> The 🏟 Leagues tab no longer asks you to join when one of your clubs already reps a team, even if that club is asleep in the Club Kit."] },
     { v: "1.307.1", d: "Dec 21", k: "fix", items: ["📺 <b>Fewer SBSN live reminders:</b> the little slide-out that says SBSN is live on Twitch now comes at most 3 times a day, once in the morning, once in the afternoon and once at night (your computer’s clock). The red LIVE chip still shows the whole show."] },
     { v: "1.307.0", d: "Dec 21", k: "big", items: ["₵ <b>Brawl Bucks are now Club Bucks, ×10.</b> Same money, new name, shown as ₵2,500. Every amount went up ten times together (wallets, the Hill Shop, game pay, streaks, bets and tournament payouts), so nothing you had is worth less. Season 1 wallets also came back for the 🎄 Holiday Ladder. SBSN Dingers keep their name and bank at ₵10 each."] },
@@ -15756,7 +15757,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else { const list = crMix([...CHC.gm.values()].sort((a, b) => (a.n || 0) - (b.n || 0))); sig = "gm" + CHC.gid + "|" + crPlaysSig() + "|" + list.map((x) => x.id).join(",");
       html = !CHC.gid ? '<div class="e">Game chat opens when the channel has a game on.</div>' : list.map((x) => (x.pl ? '<div class="pl">' + esc(x.pl) : '<div><b style="color:#fde68a">' + esc(x.name || "") + "</b>" + esc(x.text || "")) + (x.at ? "<i>" + esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + "</i>" : "") + "</div>").join("") || '<div class="e">No one has said anything about this game yet. Be the first!</div>'; }
     own.querySelector(".ch-oe").textContent = CHC.err || "";
-    chAnnPaint(own, m); crPinPaint(own, m); crPickPaint(own, m);
+    chAnnPaint(own, m); crPinPaint(own, m); crGoalPaint(own, m); crPickPaint(own, m);
     if (L.dataset.n === sig) return; L.dataset.n = sig; L.innerHTML = html;
     if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; }
   }
@@ -16132,6 +16133,33 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // "Up next" slate between games, a ticker of the other live games under the park, and big plays as gold lines in ⚾ Game chat.
   // Read-only on SmallBall (it reads /games/all and the game frame's own scoreboard); nothing is sent to SmallBall.
   const CH_ROOM = CH_RELAY.replace(/\/state$/, "/room"), CR_RX = ["🔥", "😱", "⚾", "👏", "😂", "💪"];
+  // 🎯 Goal bar in the 📺 Channel chat (Slip, Dec 21: "viewer ship history graph … Help charge the chat to reach goals and
+  // share"): how many are watching together against the channel's goal (the sbsn-live relay's /views, read every 5
+  // minutes), 📣 Invite copies a ready-to-paste invite, 📈 opens the history page. Records and reached goals also drop into
+  // the chat as lines from 📈 SBSN (the relay posts those itself).
+  const CH_VIEWS = CH_RELAY.replace(/\/state$/, "/views"), CH_VPAGE = "https://smallball.club/sbsn/viewers/";
+  const CRG = { at: 0, g: null, best: null, busy: false };
+  async function crGoalLoad() {
+    if (CRG.busy || Date.now() - CRG.at < 300000) return; CRG.busy = true; CRG.at = Date.now();
+    try { const j = await fetch(CH_VIEWS + "?d=1&h=1", { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (j && j.ok) { CRG.g = j.goals || null; CRG.best = j.best || null; } } finally { CRG.busy = false; }
+  }
+  function crInvite() { const n = CR.n || 0; return "Come watch SmallBall with us on the SBSN Community Channel" + (n > 1 ? " (" + n + " of us on right now)" : "") + "! Get the free Club Kit at https://smallball.club/club-kit/ then open https://play.smallball.com/#/sbsn · SBSN is on Twitch too: https://www.twitch.tv/smallballsportsnetwork"; }
+  function crGoalPaint(own, m) {
+    crGoalLoad();
+    let b = own.querySelector("[data-goalbar]"); const G = CRG.g && CRG.g.ch, n = CR.n || 0;
+    if (m !== "ch" || !G || !n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.className = "ch-goal"; b.dataset.goalbar = "1"; const pb = own.querySelector("[data-pinbar]"); if (pb) pb.after(b); else own.prepend(b); }
+    const rec = CRG.best && CRG.best.c ? Number(CRG.best.c.n) || 0 : 0, pct = Math.min(100, Math.round((100 * n) / G));
+    const msg = n >= G ? "🎉 Goal hit: <b>" + n + "</b> watching together!" + (rec > n ? " Record " + rec + "." : n >= rec ? " That ties or beats the record." : "") : "🎯 <b>" + n + "</b> of " + G + " watching together. Bring a friend!";
+    const h = '<span class="gt">' + msg + '<i class="gm"><i style="width:' + pct + '%"></i></i></span><button type="button" data-ginv title="Copy an invite to paste in Discord, a DM or anywhere">📣 Invite</button><a href="' + CH_VPAGE + '" target="_blank" rel="noopener" title="SBSN viewers: history, records and goals">📈</a>';
+    if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("#sbx-chpage [data-ginv]"); if (!t) return; e.preventDefault();
+    const done = () => { t.textContent = "✓ Copied"; setTimeout(() => { t.textContent = "📣 Invite"; }, 1800); };
+    try { navigator.clipboard.writeText(crInvite()).then(done, () => { CHC.err = "Couldn't copy. Here it is: " + crInvite(); chChatDraw(); }); } catch (_) { CHC.err = crInvite(); chChatDraw(); }
+  });
   // 🛡 Channel mods (Slip, Dec 15: "take away driver privileges from certain users or make super drivers"): only a kit holding
   // the mod key gets the mod buttons (🚫 bench, ⭐ super driver in 👀 Who's watching, 🗑 on chat lines). The room checks the
   // key; the public kit has none.
@@ -16266,6 +16294,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-pin{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);font:700 12px/1.3 system-ui,sans-serif;color:#e0f2fe}#sbx-chpage .ch-pin span{flex:1;min-width:0}#sbx-chpage .ch-pin button{all:unset;cursor:pointer;opacity:.7}" +
       "#sbx-chpage .ch-pk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 8px 6px;padding:7px 10px;border-radius:8px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.4);font:12px/1.2 system-ui,sans-serif;color:#ede9fe}#sbx-chpage .ch-pk .q{font-weight:800}#sbx-chpage .ch-pk button{all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:rgba(167,139,250,.22);font-weight:700;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-pk button.on{background:#a78bfa;color:#1e1b4b}#sbx-chpage .ch-pk small{opacity:.7;width:100%}" +
       "#sbx-chpage .ch-pinb{all:unset;cursor:pointer;padding:0 8px;font-size:15px}#sbx-chpage .ch-pinb[hidden]{display:none}" +
+      "#sbx-chpage .ch-goal{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 10px;border-radius:8px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);font:700 12px/1.3 system-ui,sans-serif;color:#fef3c7}#sbx-chpage .ch-goal .gt{flex:1;min-width:0}#sbx-chpage .ch-goal .gm{display:block;height:5px;border-radius:999px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}#sbx-chpage .ch-goal .gm i{display:block;height:100%;background:#ffd166;border-radius:999px}#sbx-chpage .ch-goal button{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;background:#ffd166;color:#1b1300;font:800 11px/1.2 system-ui,sans-serif;white-space:nowrap}#sbx-chpage .ch-goal a{text-decoration:none;font-size:15px}" +
       "#sbx-chpage .ch-rg{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}#sbx-chpage .ch-rg[hidden]{display:none}#sbx-chpage .ch-rg .ch-radio{margin-left:0;padding:8px 14px;font-size:13px}" +
       "#sbx-chpage .ch-rg .rv{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.08);border-radius:999px;padding:2px 4px}#sbx-chpage .ch-rg .rv[hidden]{display:none}#sbx-chpage .ch-rg .rv button{all:unset;cursor:pointer;min-width:24px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#e2e8f0;font:800 14px/1 system-ui,sans-serif}#sbx-chpage .ch-rg .rv button:hover{background:rgba(255,255,255,.12)}#sbx-chpage .ch-rg .rv b{font:700 11px/1 system-ui,sans-serif;color:#cbd5e1;min-width:32px;text-align:center}" +
       "#sbx-chpage .ch-rg .bt{font:800 11px/1 system-ui,sans-serif;color:#fecaca;background:rgba(239,68,68,.18);border-radius:999px;padding:5px 8px;white-space:nowrap}#sbx-chpage .ch-rg .bt[hidden]{display:none}" +
