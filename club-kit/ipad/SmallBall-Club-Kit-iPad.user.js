@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.299.0
+// @version      1.299.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.299.0";   // filled in by the build
+  const KIT_VERSION = "1.299.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4329,6 +4329,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.299.1", d: "Dec 21", k: "fix", items: ["🛠 Kit tips no longer show up as “undefined”, plus more work on a Standard Trainer test feature for phones."] },
     { v: "1.299.0", d: "Dec 21", items: [], mob: ["⚙️ <b>Deluxe Trainer switches in one place:</b> the switches that sat at the end of the men list (Player size, TP pies, Roomier rest, DarkElf Mode, Skill chime, Board, Tickets and the rest) now live in ⚙️ More, under Trainer switches."] },
     { v: "1.298.1", d: "Dec 21", k: "fix", items: ["🛠 More work on a Standard Trainer test feature for phones (nothing changes for you yet)."] },
     { v: "1.298.0", d: "Dec 21", items: [], mob: ["❔ <b>Deluxe Trainer walk-through:</b> the first time you open the new phone Deluxe Trainer, a few quick bubbles show you the top board, sorting, tap-to-zoom, the Send bar, the toolbar and ✅ Finish. See it again any time from ⚙️ More → ❔ Walk-through. (Grumpy Mode skips it.)"] },
@@ -7089,7 +7090,7 @@ const SBX_TABLET = true;
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1]];
+  const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
   const LAB_PUB = ["hdr", "tb", "zones", "stbot"];
@@ -12437,6 +12438,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime); g.gain.exponentialRampToValueAtTime(0.25, A.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + 0.6); o.start(); o.stop(A.currentTime + 0.65); } catch (_) {}
   }
   function toast(e) {
+    if (typeof e === "string") { const m = /^(\S+)\s+(.*)$/.exec(e) || [, "💡", e]; e = { ico: m[1], title: "Tip", text: m[2] }; }   // a few callers pass plain text: was "undefined undefined"
     let wrap = document.getElementById("sbx-toasts");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "sbx-toasts"; wrap.style.cssText = "position:fixed;z-index:2147483500;top:58px;right:14px;display:flex;flex-direction:column;gap:8px;width:min(360px,92vw)"; document.body.appendChild(wrap); }
     const t = document.createElement("div");
@@ -24448,6 +24450,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stfdrill button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-stfdrill button[aria-pressed="true"] { background: #b3261e; border-color: #b3261e; color: #fff; }
       #sbx-stfdrill button.sbx-stf-fin { flex: 1.6 1 0; background: #16a34a; border-color: #16a34a; color: #fff; font-size: 13px; }
+      #sbx-stfblk { all: initial; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px 7px; background: #0b1220; overflow-x: auto; scrollbar-width: none; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; color: #fed7aa; }
+      #sbx-stfblk b { all: unset; flex: none; font: 900 10px/1 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fb923c; }
+      #sbx-stfblk span { all: unset; flex: none; white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: linear-gradient(180deg, #3a1d0b, #2a1407); border: 1px solid rgba(249,115,22,.55); color: #fed7aa; font: 700 11.5px/1.2 system-ui, -apple-system, sans-serif; }
       html.sbx-stf #sbx-drillset { z-index: 2147483002 !important; }
       #sbx-stfbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482990; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,22,38,.96); border-top: 1px solid rgba(237,230,211,.14); box-sizing: border-box; }
       #sbx-stfbar button { all: unset; box-sizing: border-box; min-height: 56px; border-radius: 12px; background: #233150; color: #ede6d3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px/1.1 system-ui, sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -24477,7 +24482,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (ro && H.dataset.sbxStrest !== "1") H.dataset.sbxStrest = "1"; else if (!ro && H.dataset.sbxStrest) delete H.dataset.sbxStrest;
     let bar = document.getElementById("sbx-stfbar");
     if (!stfWant()) {
-      stfDrill(false);
+      stfDrill(false); document.getElementById("sbx-stfblk")?.remove();
       if (bar || H.classList.contains("sbx-stf")) { bar?.remove(); document.getElementById("sbx-stfmh")?.remove(); document.querySelector("#sbx-trnhead [data-stffin]")?.remove(); stfMore(false); H.classList.remove("sbx-stf"); }
       return;
     }
@@ -24526,6 +24531,132 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return '<button type="button" data-stfp="' + id + '" aria-pressed="' + (o.getAttribute("aria-pressed") === "true") + '" title="' + esc(o.title || o.textContent || "") + '"><i>' + esc(ic) + "</i><span>" + esc(nm || rest.slice(0, 12)) + "</span></button>"; }).join("") +
       (on("builder") ? '<button type="button" class="sbx-stf-fin" data-stffin title="Done training: see what this session did, then sort out your lineup"><i>✅</i><span>Finish</span></button>' : "");
     if (dr.dataset.h !== html && !(typeof kitPressed === "function" && kitPressed())) { dr.dataset.h = html; dr.innerHTML = html; }
+    // ⛔ Not training, under the row (Slip: "Need the warning bubble on main screen display in a sexier way"): one slim line of
+    // amber chips, one per switch that holds reps back, read from the kit's own note (which stays in ⋯ More).
+    let bk = document.getElementById("sbx-stfblk");
+    const parts = String((document.getElementById("sbx-blk") || {}).textContent || "").replace(/^⛔\s*Not training:\s*/, "").split(" · ").map((x) => x.trim()).filter(Boolean);
+    if (!parts.length) { bk?.remove(); return; }
+    if (!bk) { bk = document.createElement("div"); bk.id = "sbx-stfblk"; bk.title = "These kit switches hold reps back: those skills get no reps and cost no TP until you turn the switch off."; }
+    if (dr.nextElementSibling !== bk) dr.insertAdjacentElement("afterend", bk);
+    const bh = "<b>⛔ Not training</b>" + parts.map((x) => "<span>" + esc(x.replace(/^the /, "")) + "</span>").join("");
+    if (bk.dataset.h !== bh) { bk.dataset.h = bh; bk.innerHTML = bh; }
+  }
+  // 👆 ST++ tap to zoom (🧪 Lab, phones; Slip, Dec 21: "We need a tap to zoom in the new mobile st++"): a short tap on open
+  // ground zooms the field in around that spot; zoomed in, a thumb swipe slides the view that way and a tap on the grass zooms
+  // back out. SmallBall's own canvases (#stage + #overlay) are scaled inside its own clipping box, and SmallBall maps every
+  // touch through the canvas's on-screen box, so picking, dragging and throwing still land where you touch. SmallBall gets
+  // every touch first: a touch that grabbed a man, a ball or a button (SmallBall marks it handled) is never a zoom tap, and a
+  // quick second tap is still SmallBall's double-tap magnet.
+  const STZ = { k: 1, cx: 0, cy: 0, one: null, t: 0, sig: "", ch0: 0, cw0: 0 };
+  function stzWant() { return MOBILE && LAB && labOn("stz") && isTrainer() && !atOff("st") && !!document.querySelector(".st-crop #stage") && !stfDtUp(); }
+  function stzEls() { const crop = document.querySelector(".st-crop"), cv = crop && crop.querySelector("#stage"), ov = crop && crop.querySelector("#overlay"); return { crop, cv, ov }; }
+  function stzCut() { return stHdrWant() ? 0.27 : 0; }   // the top of SmallBall's picture is its scoreboard; the kit's board replaces it
+  function stzOff() {
+    const { crop, cv, ov } = stzEls();
+    [cv, ov].forEach((e) => { if (e) { e.style.transform = ""; e.style.transformOrigin = ""; e.style.transition = ""; } });
+    if (crop) { crop.style.height = ""; crop.style.aspectRatio = ""; }
+    document.documentElement.classList.remove("sbx-stz-in", "sbx-stz-cut"); STZ.sig = ""; STZ.k = 1;
+  }
+  function stzApply(anim) {
+    const { crop, cv, ov } = stzEls(); if (!crop || !cv) return;
+    const W0 = cv.offsetWidth, H0 = cv.offsetHeight, CW = crop.clientWidth; if (!W0 || !H0 || !CW) return;
+    if (!crop.style.height || STZ.cw0 !== CW) { crop.style.height = ""; crop.style.aspectRatio = ""; STZ.ch0 = crop.clientHeight; STZ.cw0 = CW; }
+    const cr = crop.getBoundingClientRect(), wr = cv.offsetParent ? cv.offsetParent.getBoundingClientRect() : cr;
+    const bx = wr.left - cr.left + cv.offsetLeft, by = wr.top - cr.top + cv.offsetTop, cut = stzCut() * H0, CH = Math.max(40, STZ.ch0 - cut), k = STZ.k;
+    const xa = -bx, xb = -bx + CW, ya = -by + cut, yb = -by + STZ.ch0, wx = CW / k, wy = CH / k;
+    const vx = k === 1 ? xa : Math.max(xa, Math.min(xb - wx, STZ.cx - wx / 2)), vy = k === 1 ? ya : Math.max(ya, Math.min(yb - wy, STZ.cy - wy / 2));
+    const tx = -bx - k * vx, ty = -by - k * vy;   // canvas-local point p sits at bx + tx + k*p in the box
+    const tf = k === 1 && !cut ? "" : "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + k + ")";
+    const sig = [tf, CH, CW].join("|"); if (sig === STZ.sig) return; STZ.sig = sig;
+    crop.style.aspectRatio = "auto"; crop.style.height = Math.round(CH) + "px";
+    [cv, ov].forEach((e) => { if (!e) return; e.style.transformOrigin = "0 0"; e.style.transition = anim ? "transform .25s ease" : "none"; e.style.transform = tf; });
+    document.documentElement.classList.toggle("sbx-stz-in", k > 1); document.documentElement.classList.toggle("sbx-stz-cut", !!cut);
+  }
+  function stzGo(k, cx, cy) { STZ.k = k; if (cx != null) { STZ.cx = cx; STZ.cy = cy; } stzApply(true); }
+  function stzHook(crop) {
+    if (crop.__sbxStz) return; crop.__sbxStz = true;
+    crop.addEventListener("pointerdown", (e) => { clearTimeout(STZ.t); STZ.one = e.isPrimary && stzWant() ? { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, hit: false, cv: e.target && e.target.tagName === "CANVAS" } : null; }, true);
+    crop.addEventListener("pointerdown", (e) => { if (STZ.one && e.pointerId === STZ.one.id && e.defaultPrevented) STZ.one.hit = true; });   // SmallBall took it (man, ball, button)
+    crop.addEventListener("pointercancel", () => { STZ.one = null; }, true);
+    crop.addEventListener("pointerup", (e) => {
+      const o = STZ.one; STZ.one = null;
+      if (!o || e.pointerId !== o.id || o.hit || !o.cv || !stzWant()) return;
+      const { cv } = stzEls(), r = cv && cv.getBoundingClientRect(); if (!r || !r.width) return;
+      const dx = e.clientX - o.x, dy = e.clientY - o.y, dist = Math.hypot(dx, dy), W0 = cv.offsetWidth, H0 = cv.offsetHeight;
+      if (STZ.k > 1 && dist > 40 && Date.now() - o.t < 900) {   // a thumb swipe on open ground: slide the view that way
+        const s = W0 / r.width; STZ.cx -= dx * s * 1.6; STZ.cy -= dy * s * 1.6; stzApply(true); return;
+      }
+      if (Date.now() - o.t > 600 || dist > 14) return;
+      const lx = ((e.clientX - r.left) / r.width) * W0, ly = ((e.clientY - r.top) / r.height) * H0;
+      STZ.t = setTimeout(() => { if (STZ.k > 1) stzGo(1); else stzGo(2.2, lx, ly); }, 380);   // wait out SmallBall's double-tap magnet
+    }, true);
+  }
+  function mountStz() {
+    if (!stzWant()) { if (STZ.sig || document.documentElement.classList.contains("sbx-stz-cut")) stzOff(); return; }
+    const { crop } = stzEls(); stzHook(crop); stzApply(false);
+    if (!STZ.hint) { STZ.hint = 1; let seen = "1"; try { seen = localStorage.getItem("sbx-stz-tip"); localStorage.setItem("sbx-stz-tip", "1"); } catch (_) {}
+      if (!seen) try { toast("👆 Tap the field to zoom in there. Swipe to look around, tap the grass to zoom back out. Men pick up and drag as always."); } catch (_) {} }
+  }
+  window.addEventListener("resize", () => { STZ.sig = ""; STZ.cw0 = 0; try { if (stzWant()) stzApply(false); } catch (_) {} });
+  // 📋 ST++ top board (🧪 Lab, phones; Slip: "make use of the scoreboard up top like in DT"): the kit's board sits where
+  // SmallBall's scoreboard was (that strip of the picture is cropped off): 👤 Man card (the picked man's 7 skills in the
+  // DT colours, TP and today's change), 📊 Skill board, 📈 Gains and 📉 Losses, the same boards as the phone DT. Read only;
+  // a name picks that man (like tapping him).
+  const STH = { v: "", ap: null };
+  const STHP = [["man", "👤", "Man card"], ["board", "📊", "Skill board"], ["gain", "📈", "Gains"], ["loss", "📉", "Losses"]];
+  function stHdrWant() { return MOBILE && LAB && labOn("sthdr") && isTrainer() && !atOff("st") && !!document.querySelector(".st-crop") && !stfDtUp(); }
+  function stHdrData() {
+    const team = tplanTeam(), c = team && PROF[team]; if (!c || !c.data || !Array.isArray(c.data.roster)) return null;
+    const fp = document.documentElement.dataset.sbxFocus || "";
+    return { team: String(team), men: stLive(c.data.roster).map((p) => ({ pid: p.player_id, name: p.name, tp: +p.tp || 0, act: fp !== "" && String(p.player_id) === fp, s: SKL.map(([, k]) => +p[k] || 0) })) };
+  }
+  function stHdrCss() {
+    if (document.getElementById("sbx-sthdr-css")) return; labHdrCss();
+    const src = (document.getElementById("sbx-labhdr-css") || {}).textContent || "", c = document.createElement("style"); c.id = "sbx-sthdr-css";
+    c.textContent = src.split("#sbx-labhdr#sbx-labhdr").join("#sbx-sthdr#sbx-sthdr") + `
+html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:none!important}
+#sbx-sthdr#sbx-sthdr{border-top:0;border-bottom:1px solid #1f2a44}
+#sbx-sthdr#sbx-sthdr .sbx-sth-t{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#101a2e}
+#sbx-sthdr#sbx-sthdr .sbx-sth-t button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;border-radius:9px;background:#1a2337;display:flex;align-items:center;justify-content:center;font:700 13px/1 system-ui,-apple-system,sans-serif;color:#e5e7eb;touch-action:manipulation}
+#sbx-sthdr#sbx-sthdr .sbx-sth-t .sbx-sth-ar{width:40px}#sbx-sthdr#sbx-sthdr .sbx-sth-t .sbx-sth-cur{flex:1}#sbx-sthdr#sbx-sthdr .sbx-sth-t i{font-style:normal;color:#94a3b8;font-weight:500;margin-left:6px}
+#sbx-sthdr#sbx-sthdr .sbx-sth-man{padding:8px}#sbx-sthdr#sbx-sthdr .sbx-sth-mh{display:flex;align-items:center;gap:8px;min-height:26px}#sbx-sthdr#sbx-sthdr .sbx-sth-mh b{font:800 17px/1 system-ui,-apple-system,sans-serif;color:#fff}
+#sbx-sthdr#sbx-sthdr .sbx-sth-mh span{margin-left:auto;display:flex;align-items:center;gap:5px;font-weight:700}#sbx-sthdr#sbx-sthdr .sbx-sth-mh u{display:inline-block;width:16px;height:16px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#ffffff26 0);text-decoration:none}
+#sbx-sthdr#sbx-sthdr .sbx-sth-tl{display:flex;gap:4px;margin-top:6px}#sbx-sthdr#sbx-sthdr .sbx-sth-tl>div{flex:1;min-width:0;height:62px;border-radius:9px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#sbx-sthdr#sbx-sthdr .sbx-sth-tl small{font:600 9.5px/1 system-ui,-apple-system,sans-serif;color:#a9b3c9}#sbx-sthdr#sbx-sthdr .sbx-sth-tl strong{font:800 24px/1.05 system-ui,-apple-system,sans-serif}#sbx-sthdr#sbx-sthdr .sbx-sth-tl em{font-style:normal;font-size:9.5px;font-weight:800;color:#6ee79a;min-height:10px}#sbx-sthdr#sbx-sthdr .sbx-sth-tl em.dn{color:#f87171}
+#sbx-sthdr#sbx-sthdr .sbx-sth-mu{padding:10px;color:#94a3b8;font-weight:500}`;
+    document.head.appendChild(c);
+  }
+  function stHdrMan(D, S) {
+    const m = D.men.find((x) => x.act);
+    if (!m) return '<div class="sbx-sth-mu">👆 Tap a man (on the field or in the row below) to see his card here.</div>';
+    const b = S.b[String(m.pid)] || m.s;
+    return '<div class="sbx-sth-man"><div class="sbx-sth-mh"><b>' + esc(m.name || "") + '</b><span><u style="--p:' + Math.max(0, Math.min(100, Math.round(m.tp))) + '"></u>' + Math.round(m.tp) + " TP</span></div>" +
+      '<div class="sbx-sth-tl">' + m.s.map((v, j) => { const g = Math.round(((+v || 0) - (+b[j] || 0)) * 10) / 10;
+        return '<div title="' + LABH_NM[j] + '"><small>' + LABH_NM[j] + '</small><strong style="color:' + dtKcol(+v || 0) + '">' + labF(v) + "</strong><em" + (g < 0 ? ' class="dn"' : "") + ">" + (g ? (g > 0 ? "+" : "−") + labF(Math.abs(g)) : "") + "</em></div>"; }).join("") + "</div></div>";
+  }
+  function mountStHdr() {
+    let h = document.getElementById("sbx-sthdr");
+    if (!stHdrWant()) { h?.remove(); return; }
+    const D = stHdrData(), crop = document.querySelector(".st-crop"); if (!D || !crop) return;
+    stHdrCss();
+    if (!h) { h = document.createElement("div"); h.id = "sbx-sthdr"; h.innerHTML = '<div class="sbx-sth-b"></div><div class="sbx-sth-t"></div>'; h.addEventListener("click", stHdrClick); }
+    if (crop.previousElementSibling !== h) crop.insertAdjacentElement("beforebegin", h);
+    const ap = (D.men.find((m) => m.act) || {}).pid;
+    if (ap != null && ap !== STH.ap) STH.v = "man"; STH.ap = ap;   // a man picked: his card shows (like the DT)
+    if (!STH.v) STH.v = labGet("sthv", "board");
+    const S = labSes(D), i = Math.max(0, STHP.findIndex((x) => x[0] === STH.v)), cur = STHP[i];
+    const tabs = '<button type="button" class="sbx-sth-ar" data-sthstep="-1" aria-label="Previous board">◀</button><button type="button" class="sbx-sth-cur" data-sthstep="1">' + cur[1] + " " + cur[2] + "<i>" + (i + 1) + "/" + STHP.length + '</i></button><button type="button" class="sbx-sth-ar" data-sthstep="1" aria-label="Next board">▶</button>';
+    const T = h.querySelector(".sbx-sth-t"); if (T.dataset.h !== tabs) { T.dataset.h = tabs; T.innerHTML = tabs; }
+    const B = h.querySelector(".sbx-sth-b"), html = cur[0] === "man" ? stHdrMan(D, S) : '<div class="sbx-lh-slot"><div class="sbx-lh-b">' + labPanelHtml(cur[0], D, S) + "</div></div>";
+    if (B.dataset.h !== html && !labBusy(B) && !(typeof kitPressed === "function" && kitPressed())) { B.dataset.h = html; B.innerHTML = html; }
+  }
+  async function stHdrClick(e) {
+    const t = e.target; if (!t || !t.closest) return;
+    const redo = () => { const h = document.getElementById("sbx-sthdr"); if (h) h.querySelectorAll("[data-h]").forEach((x) => x.removeAttribute("data-h")); mountStHdr(); };
+    const st = t.closest("[data-sthstep]"); if (st) { const i = STHP.findIndex((x) => x[0] === STH.v); STH.v = STHP[(Math.max(0, i) + +st.dataset.sthstep + STHP.length) % STHP.length][0]; labSet("sthv", STH.v); redo(); return; }
+    const so = t.closest("[data-lhsort]"); if (so) { const [p, k] = so.dataset.lhsort.split(":"), [ck, cd] = labGet("sort-" + p, "").split(":"); labSet("sort-" + p, !k ? "" : k + ":" + (ck === k && cd !== "a" ? "a" : "d")); redo(); return; }
+    const rg = t.closest("[data-lhrg]"); if (rg) { const [p, k] = rg.dataset.lhrg.split(":"); labSet("rg-" + p, k); redo(); return; }
+    const p = t.closest("[data-lhpick]"); if (p) { try { await atAsk({ sbxAt: "focus", pid: p.dataset.lhpick }); } catch (_) {} setTimeout(redo, 120); }
   }
   function mountTrnHead() {
     const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
@@ -24891,7 +25022,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(mountStHdr); safe(mountStz); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       if (!MOBILE && !TABLET) { safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
