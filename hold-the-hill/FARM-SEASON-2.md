@@ -3,7 +3,7 @@
 **Slip, Dec 21, 2026:** "We'll bring all the hill rules (with some nerfs if needed) to the farm hill for season 2. Discounted items and slightly juiced club buck payouts for games to help out newer players or allow vet hill players to farm money with their low star clubs (to a limit, but that's where to do it and trian up your new team)."
 Then, on the plan below: "Build it out after Friday after reset but keep note prominent and remind me if I do something different."
 
-**Status:** approved; **not built yet**. Build it after the Friday (Dec 25) reset so it's live when Season 2 opens (Jan 1, 2027). If a later Farm change goes against this plan, point Slip back to this page before building it.
+**Status:** **built in HoldTheHill.gs 4.35 (Dec 21)**, switched off until Season 2 opens (Jan 1, 2027): Config `FARM_RULES` (on/off) and `FARM_RULES_FROM` (2). Farm pay with today's defaults is ₵125 played / ₵313 win / ₵125 charge. Farm items are bought on the Master Form shop as "🌱 Farm …" choices (Items rows tagged `🌱 Farm item` in Notes). If a later Farm change goes against this plan, point Slip back to this page before building it.
 
 All amounts are Club Bucks (₵), after the ×10 change (Hill 4.32). Everything should be a Config setting Slip can tune.
 
