@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.318.0";   // filled in by the build
+  const KIT_VERSION = "1.319.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3867,6 +3867,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.319.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Deluxe Trainer\u2019s men list shows TP left as a bar (pies stay on the field)."], items: ["🎯 <b>ST++ normal view like the DT:</b> the Standard Trainer\u2019s side columns now sit beside the field as wings at a readable size (🧢 Your club on the left with a gold ⚙️ Trainer settings button on top, the Trainer\u2019s Assistant on the right), and the field gets the middle.", "📊 <b>DT men list bars:</b> on the computer the Deluxe Trainer\u2019s men list shows TP left as a bar instead of a pie. Pies stay on phones and on the field."] },
     { v: "1.318.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Standard Trainer\u2019s top board has the Deluxe Trainer\u2019s tabs: 📊 Skill board · 📈 Gains · 📉 Losses · 👤 Man card."], items: ["📊 <b>ST++ top board like the DT\u2019s:</b> the board above the Standard Trainer field has the same tabs as the Deluxe Trainer: 📊 Skill board (every man\u2019s seven skills and TP), 📈 Gains and 📉 Losses since the trainer opened, and 👤 Man card. Pick a man and his card opens; with nobody picked it shows the Skill board. Click a heading to sort, click a man to pick him."] },
     { v: "1.317.0", d: "Dec 21", k: "big", t: "🎯 ST++ ON EVERY DEVICE", mob: ["📱 <b>ST++ on your phone:</b> the Standard Trainer gets the phone layout everyone tested: the Skill board up top (a man\u2019s card once you pick him), one row of big buttons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), a Send row (🟡 On deck · ⚾ P · 🧤 C · 💎 IF · 🌳 OF · 😴 Rest), and 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom. Tap the grass to zoom in. Chalk lines for every hit, resting men spread out. Off: ⚙ → 🏋️ Trainer → 📱 the Standard Trainer phone layout.", "📱 <b>iPad:</b> the computer ST++ layout with ↔ Full width.", "👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring and bobbing gold arrow as the Deluxe Trainer."], items: ["👆 <b>The man you picked</b> in the Standard Trainer gets the same pulsing gold ring round his feet and a bobbing gold arrow over his head as the Deluxe Trainer. Both drawn on the grass, never over a player.", "📱 ST++ is on phones and iPads now too, so the Standard Trainer looks the same on every device."] },
     { v: "1.316.1", d: "Dec 21", k: "small", items: ["👆 <b>Easier to see who you picked in the Deluxe Trainer:</b> the man you picked gets a pulsing gold ring round his TP pie and a bobbing gold arrow over his head (with 🥧 TP pies on)."] },
@@ -6026,6 +6027,8 @@
       st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}html.sbx-nobigx.sbx-dtcpb #dt #dt-bigfs{display:none!important}#sbx-dtbar button[data-dtfs][aria-pressed=true]{background:#1d4fb8!important;color:#fff!important}" +
         "html.sbx-dtcpb:not(.sbx-atoff-dt) #sbx-dtbar [data-dtat],html.sbx-dtcpb #sbx-dtbar [data-dtboard],html.sbx-dtcpb #sbx-dtbar [data-dtlu],html.sbx-dtcpb #sbx-dtbar [data-dtxl],html.sbx-dtcpb #sbx-dtbar [data-dtbg],html.sbx-dtcpb #sbx-dtbar [data-dttix],html.sbx-dtcpb #sbx-dtbar [data-dtst],html.sbx-dtcpb #sbx-dtbar [data-dtelf]{display:none!important}#sbx-dtbar button[data-dtcp]{background:#ffe07a!important;color:#1b1300!important;border-color:#f0b429!important;font-weight:800!important}html:not(.sbx-dtcpb) #sbx-dtbar [data-dtcp],html:not(.sbx-dtcpb) #sbx-dtbar [data-dtfs]{display:none!important}" +
         "html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx]:not([data-dtx=board]):not([data-dtx=tix]):not([data-dtx=st]):not([data-dtx=cp]){display:none!important}#sbx-dtl .body>button.mrow[data-dtx=cp]{display:none}html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx=cp]{display:flex!important;align-items:center;justify-content:center;min-height:42px!important;margin:2px 0 8px!important;font:900 15px system-ui,sans-serif!important;color:#1b1300!important;background:linear-gradient(#ffe07a,#f0b429)!important;border:2px solid #fff3c4!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(240,180,41,.45)!important}" +
+        // Computer/iPad men list: TP left as a bar (Slip, Dec 21: bars read better in the wing; pies stay on phones and the field).
+        "html.sbx-dtcpb #sbx-dtl .sbx-dtpie{flex:0 1 64px;min-width:28px;width:auto;height:8px;border-radius:4px;background:linear-gradient(90deg,#3fbf5a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 1px 2px #0008}html.sbx-dtcpb #sbx-dtl .sbx-dtpie.low{background:linear-gradient(90deg,#e7b43a calc(var(--p)*1%),#ffffff26 0)}html.sbx-dtcpb #sbx-dtl .sbx-dtpie.empty{background:#ffffff26;box-shadow:0 0 0 1.5px #ff8a2a inset}" +
         "#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}#sbx-dtbar button[data-dtelf][aria-pressed=true]{background:#0f766e!important;color:#fff!important;border-color:#0f766e!important}";
@@ -7928,7 +7931,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       // keys typed in the notes stay in them (SmallBall's and the kit's trainer shortcuts never see them)
       for (const ev of ["keydown", "keyup", "keypress"]) el.addEventListener(ev, (e) => { if (/input|textarea/i.test((e.target || {}).tagName || "")) e.stopPropagation(); });
     }
-    const room = (() => { const cv = document.querySelector("canvas#stage") || document.querySelector("canvas"), r = cv ? cv.getBoundingClientRect() : null; return !r || r.left - 16 >= 200; })();
+    const room = (() => { const cv = document.querySelector("canvas#stage") || document.querySelector("canvas"), r = cv ? cv.getBoundingClientRect() : null; return !r || (r.left - 16 >= 200 && !document.documentElement.classList.contains("sbx-stpp")); })();   // ST++ wings sit where the notes would
     if (room) AT.notesPeek = false;
     const open = sd.n && (room || AT.notesPeek);   // no room beside the field: show the 📝 tab; a click opens it over the edge until folded
     el.style.width = open ? atSideW() + "px" : "";
@@ -11830,11 +11833,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sl = document.getElementById("sbx-tbl"), sr = document.getElementById("sbx-tbr");
     if (!b) { [el, tab, sl, sr].forEach((x) => x && (x.style.display = "none")); return; }
     // The side columns fill the picture's black bars, top to bottom; the band runs between them over the scoreboard.
-    const fs = Math.max(8, Math.min(14, 11 * (b.w / 1330))), bar = Math.round(b.w * RAIL_BAR), inner = b.w - bar * 2;
+    // ST++ normal view (Slip, Dec 21: "normal view should get changes too"): like the DT, the side columns are wings beside
+    // the field at a readable size (the page makes room for them), and the band runs the field's full width.
+    const H0 = document.documentElement, wide = H0.classList.contains("sbx-stpp") && !H0.classList.contains("sbx-stpp-fs");
+    const WW = Math.max(200, Math.min(300, Math.round(innerWidth * 0.15))), wv = wide ? WW + 12 + "px" : "";
+    if (H0.style.getPropertyValue("--sbx-stw") !== wv) { if (wv) H0.style.setProperty("--sbx-stw", wv); else H0.style.removeProperty("--sbx-stw"); }
+    const fs = Math.max(8, Math.min(14, 11 * (b.w / 1330))), bar = wide ? 0 : Math.round(b.w * RAIL_BAR), inner = b.w - bar * 2;
     const set = (e, x, y, w, h, extra) => { if (!e) return; const st = "display:;left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;font-size:" + fs.toFixed(1) + "px"; if (e.dataset.pos !== st) { e.dataset.pos = st; e.style.cssText = st; if (extra) extra(e); } };
     set(el, b.x + bar, b.y, inner, b.h, (e) => e.classList.toggle("thin", inner < 800));
     const big = (e) => e && (e.style.fontSize = Math.max(10, Math.min(18, fs * 1.4)).toFixed(1) + "px");
-    set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big);
+    if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
+    else { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }
     tbMarquee();
     if (tab) tab.style.cssText = "display:;left:" + Math.round(b.x + 12) + "px;top:" + Math.round(b.y) + "px";
     if (dk && dk.classList.contains("tbdrop")) { dk.style.left = Math.round(b.x + bar) + "px"; dk.style.top = Math.round(b.y + b.h + 4) + "px"; dk.style.width = Math.round(inner) + "px"; dk.style.maxHeight = Math.round(b.H - b.h - 8) + "px"; }
@@ -11906,6 +11915,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (sp) { if (!AT.tbSel) { atToast("Pick a man first (the lineup, or on the field)."); return; } atSendTo(AT.tbSel.name, sp.dataset.rsend, AT.tbSel.player_id); return; }
         const a = e.target.closest("[data-tb]"); if (!a) return;
         const k = a.dataset.tb;
+        if (k === "stppset") { stppMore(true); return; }
         if (k === "stbt" || k === "stbs") { if (k === "stbt") { AT.stbTab = a.dataset.v; AT.stbSort = ""; try { localStorage.setItem("sbx-st-board-tab", AT.stbTab); } catch (_) {} } else AT.stbSort = AT.stbSort === a.dataset.v ? "" : a.dataset.v; el.dataset.sig = ""; atRedraw(); return; }
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
@@ -11939,7 +11949,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         // The chip IS his TP bar: gold fills from the left as far as his TP left (green when full), and the name rides on it.
         const fill = tpaCol(tp, 1) || (tp >= 99.5 ? "rgba(22,163,74,.55)" : "rgba(202,138,4,.5)"), w = Math.max(0, Math.min(100, tp));
         return '<button type="button" class="m tpb' + (selP && selP.player_id === p.player_id ? " sel" : "") + '" style="background:linear-gradient(90deg,' + fill + " " + w + "%,rgba(255,255,255,.06) " + w + '%)" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="' + esc(p.name) + ": " + tp + " TP left" + (sp ? ", " + sp + " spent this session" : "") + '"><span class="nm"><span class="mq">' + esc(tidyNm(p.name)) + '</span></span><span class="tp">' + tp + (sp ? "<i>−" + sp + "</i>" : "") + "</span></button>"; };
-      const L = '<div class="zh">🧢 Your club <span style="opacity:.6;font-weight:700;letter-spacing:0;text-transform:none">TP left</span></div><div class="lu">' + (c.data.roster ? stLive(c.data.roster) : roster).map((p) => man(p, "")).join("") + "</div>" + tbLog(team, S);
+      const L = '<button type="button" class="sbx-stl-set" data-tb="stppset" title="Every SmallBall and kit button, switch and Trainer Option">⚙️ Trainer settings</button><div class="zh">🧢 Your club <span style="opacity:.6;font-weight:700;letter-spacing:0;text-transform:none">TP left</span></div><div class="lu">' + (c.data.roster ? stLive(c.data.roster) : roster).map((p) => man(p, "")).join("") + "</div>" + tbLog(team, S);
       let M = '<div class="z"><div class="zh">🎯 Selected</div><div class="empty">Press a man in the lineup (or on the field) to see his card here.</div>' + (tip ? '<div class="tip">' + esc(tip) + "</div>" : "") + "</div>";
       if (selP) {
         const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [];
@@ -24595,6 +24605,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       #sbx-stppblk b { all: unset; font: 900 10.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fb923c; }
       #sbx-stppblk span { all: unset; white-space: nowrap; padding: 5px 11px; border-radius: 999px; background: linear-gradient(180deg, #3a1d0b, #2a1407); border: 1px solid rgba(249,115,22,.55); color: #fed7aa; font: 700 12px/1.2 system-ui, -apple-system, sans-serif; }
       html.sbx-stpp #pr-bar #sbx-blk { display: none !important; }
+      /* normal view: room for the wings beside the field (SmallBall's inventory moves under the field) */
+      html.sbx-stpp:not(.sbx-stpp-fs) body > .wrap { max-width: none !important; padding-left: 30px !important; box-sizing: border-box !important; }
+      html.sbx-stpp:not(.sbx-stpp-fs) .main { grid-template-columns: minmax(0, 1fr) !important; }
+      html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col { padding-left: var(--sbx-stw, 0px) !important; padding-right: var(--sbx-stw, 0px) !important; box-sizing: border-box !important; }
+      html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col .st-crop { max-width: 100% !important; }
+      html.sbx-stpp .sbx-stl-set { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 0 0 .5em; padding: .6em; border-radius: .7em; background: #ffe07a; color: #1b1300; border: 1px solid #f0b429; font: 900 1.05em/1 system-ui, sans-serif; }
+      html.sbx-stpp-fs .sbx-stl-set, html:not(.sbx-stpp) .sbx-stl-set { display: none !important; }
     `;
     document.head.appendChild(st);
   }
