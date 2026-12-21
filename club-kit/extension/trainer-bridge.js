@@ -108,6 +108,19 @@
   const DT_REST = [
     [[55, 194], [23, 194], [86, 189], [58, 236], [23, 236], [23, 277], [23, 319], [23, 360], [23, 401]],
     [[196, 302], [160, 302], [194, 266], [158, 261], [124, 302], [154, 347], [118, 347], [115, 389]]];
+  // 🔢 Numbered rest spots (Slip, Dec 21: "number resting zones for roster order … 1-12, #1 always goes to #1 … Predictable.
+  // Same guy in same spot"). The same 17 spots, numbered in reading order: roster man #1 always rests on spot 1, #2 on 2…
+  // (roster order = the order SmallBall lists the club's men). A man past the 17th takes the first free spot.
+  const DT_RO = [[23, 194], [55, 194], [86, 189], [23, 236], [58, 236], [23, 277], [23, 319], [23, 360], [23, 401],
+    [124, 302], [160, 302], [196, 302], [118, 347], [154, 347], [115, 389], [158, 261], [194, 266]];
+  function dtRosterIdx(t, m) { const R = (t.srv && t.srv.team && t.srv.team.roster) || []; let i = R.findIndex((x) => x && x.player_id === m.pid);
+    if (i < 0) i = (t.men || []).indexOf(m); return i; }
+  function dtRestNums(t) {
+    const g = t.g, n = Math.min(DT_RO.length, (t.men || []).length); if (!g || !n) return;
+    g.save(); g.font = "800 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.88)";
+    for (let i = 0; i < n; i++) { const [x, y] = DT_RO[i]; g.strokeText(String(i + 1), x, y + 17); g.fillText(String(i + 1), x, y + 17); }
+    g.restore();
+  }
   // DT's station spots (Cn slots): power, skill, contact cages, bullpen, throwing lane, the catching gun's four
   const DT_SLOTS = [[650, 675], [815, 282], [775, 612], [125, 512], [686, 222], [850, 470], [905, 455], [870, 400], [925, 385]];
   function dtChime(big) { try {
@@ -130,25 +143,26 @@
     // DT's own "stars" sound (the old DT chime) when DT's sound is on; the kit's bell when DT is muted, and on a new star
     if (!t.muted && typeof t.sound === "function") { try { t.sound({ kind: "ui", what: "stars" }); } catch (_) {} if (big) dtChime(true); } else dtChime(big);
   }
-  function dtRestSpot(t, m, e) {
-    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
-    const free = (a) => DT_REST[a].map((_, i) => a + ":" + i).filter((id) => !taken.has(id));
-    const order = e === 0 || e === 1 ? [e, 1 - e] : [0, 1].sort((x, y) => free(y).length / DT_REST[y].length - free(x).length / DT_REST[x].length);
-    for (const a of order) { const f = free(a); if (f.length) return f[0]; }
+  function dtRestSpot(t, m) {
+    const ri = dtRosterIdx(t, m); if (ri >= 0 && ri < DT_RO.length && ri < (t.men || []).length) return ri;
+    const taken = new Set(); for (const o of t.men || []) if (o && o !== m && o.__sbxRs != null && (o.mode === "rest" || o.mode === "walk") && !o.slot && !o.run && !o.toTrack) taken.add(o.__sbxRs);
+    const mine = new Set((t.men || []).map((o) => dtRosterIdx(t, o)).filter((i) => i >= 0 && i < DT_RO.length));
+    for (let i = 0; i < DT_RO.length; i++) if (!taken.has(i) && !mine.has(i)) return i;
+    for (let i = 0; i < DT_RO.length; i++) if (!taken.has(i)) return i;
     return null;
   }
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5 && dtRoomy()) dtRestNums(this); this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
       t.goRest = function (m, e, ...a) {
-        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m, e); } catch (_) {}
-        if (!id) return gr.call(this, m, e, ...a);
-        const [ai, si] = id.split(":").map(Number), p = DT_REST[ai][si];
+        let id = null; try { if (m && dtRoomy()) id = dtRestSpot(this, m); } catch (_) {}
+        if (id == null) return gr.call(this, m, e, ...a);
+        const p = DT_RO[id];
         this.leave(m); m.__sbxRs = id;
         this.walkTo(m, p[0], p[1], () => { m.mode = "rest"; m.restNext = Infinity; m.dir = 4; }, !1);
       }; }
@@ -157,8 +171,10 @@
     const t = dtNow(); if (!t || !t.__sbxDtx) return; const roomy = dtRoomy(), spent = dtSpentRest(), now = performance.now();
     for (const m of t.men || []) { if (!m || m.pid == null || m.mode === "held") continue;
       // 🛋 a man who reached rest some other way (dragged there, or before the kit hooked in) gets his own spot too
-      if (m.mode === "rest") { if (roomy && !m.__sbxRs) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
-        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; } continue; }
+      if (m.mode === "rest") { if (roomy && m.__sbxRs == null) { t.goRest(m, Math.hypot(m.x - 48, m.y - 205) <= Math.hypot(m.x - 200, m.y - 305) ? 0 : 1); }
+        else if (!roomy && m.restNext === Infinity) { m.restNext = t.clock || 0; m.__sbxRs = null; }
+        else if (roomy && m.__sbxRs != null && m.mode === "rest") { const w = dtRestSpot(t, m); if (w != null && w !== m.__sbxRs) t.goRest(m); }   // 🔢 roster order changed: walk to his own spot
+        continue; }
       if (!spent) continue;
       // also a man DT left idle beside a station (Slip, Dec 19: "sticking at the skill cage top right"): when his last
       // AutoTrain ball there ends, DT sets him idle off the slot, then turns his AutoTrain off at 0 TP, so he just stands there.
@@ -369,7 +385,7 @@
       TAGS.box.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50";
       document.body.appendChild(TAGS.box);
       const css = document.createElement("style");
-      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
+      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.ro{font-size:9px;padding:2px 4px;opacity:.85}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
       document.head.appendChild(css);
     }
     TAGS.box.style.display = "";
@@ -383,8 +399,10 @@
       let el = TAGS.els.get(m.pid);
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
-      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + short(m.name); if (el.textContent !== txt) el.textContent = txt;
-      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
+      // 🔢 numbered rest spots: a resting man's tag is small and reads his spot number + last name ("3 Marsh"), so the rest area stays readable
+      const ro = m.spot === "REST" && stRoOn() ? stRoIdx(D, m) : -1, ln = ro >= 0 && ro < ST_RO.length ? String(m.name || "").trim().split(/\s+/).pop() : "";
+      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + (ln ? ro + 1 + " " + ln : short(m.name)); if (el.textContent !== txt) el.textContent = txt;
+      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (ln ? " ro" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
@@ -640,6 +658,38 @@
     } catch (_) {} return out; };
   }
   setInterval(() => { try { const D = window.smallballPractice; if (D) stRingsHook(D); } catch (_) {} }, 1000);
+  // 🔢 Numbered rest spots in the Standard trainer (Slip, Dec 21: "with the men spread out resting can we have number resting
+  // zones for roster order … 1-12, #1 always goes to #1"; 🧪 Lab on phones for now, the kit sets <html data-sbx-strest="1">).
+  // SmallBall packs resting men 19 ft apart past first base (restSlot), so they pile up. The kit gives roster man #1 spot 1,
+  // #2 spot 2… (12 spots in 3 rows of 4, 18–35 ft apart, inside SmallBall's own rest area), and writes the numbers on the grass (on
+  // SmallBall's own labels layer, which already cuts out every man, so a number never covers a player).
+  const ST_RO = [[100, 55], [130, 55], [160, 55], [190, 55], [100, 90], [130, 90], [160, 90], [190, 90], [137, 125], [155, 125], [173, 125], [190, 125]];   // x ≤ 190 and y ≥ 55: the phone field crops the far right, SmallBall's size buttons sit bottom right
+  const stRoOn = () => document.documentElement.dataset.sbxStrest === "1";
+  function stRoIdx(P, m) { const R = (P.link && P.link.team && P.link.team.roster) || []; return m ? R.findIndex((x) => x && x.player_id === m.pid) : -1; }
+  function stRoSpot(P, m) { const i = stRoIdx(P, m); return i >= 0 && i < ST_RO.length ? { x: ST_RO[i][0], y: ST_RO[i][1] } : null; }
+  function stRestHook(P) {
+    const F = P.field;
+    if (F && !F.__sbxRo && typeof F.restSlot === "function" && typeof F.toRestArea === "function") { F.__sbxRo = true;
+      const rs = F.restSlot, tr = F.toRestArea;
+      F.restSlot = function (m, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) return s; } } catch (_) {} return rs.call(this, m, ...a); };
+      F.toRestArea = function (m, e, ...a) { try { if (stRoOn()) { const s = stRoSpot(P, m); if (s) e = s; } } catch (_) {} return tr.call(this, m, e, ...a); }; }
+    if (!P.__sbxRoNums && typeof P.drawPlaces0 === "function") { P.__sbxRoNums = true; const dp = P.drawPlaces0;
+      P.drawPlaces0 = function (g, ...a) { const out = dp.call(this, g, ...a); try {
+        if (stRoOn() && this.active && this.link && this.host && this.host.view) { const v = this.host.view, n = Math.min(ST_RO.length, ((this.link.team && this.link.team.roster) || []).length), k = +(this.host.spriteScale && this.host.spriteScale()) || 1;
+          g.save(); g.font = "800 " + Math.round(12 * k) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.fillStyle = "rgba(255,255,255,.9)";
+          for (let i = 0; i < n; i++) { const q = v.ground(ST_RO[i][0], ST_RO[i][1] - 9); g.strokeText(String(i + 1), q.x, q.y); g.fillText(String(i + 1), q.x, q.y); }
+          g.restore(); } } catch (_) {} return out; }; }
+  }
+  setInterval(() => { try { const D = window.smallballPractice; if (!D || !D.field) return; stRestHook(D); const on = stRoOn() && D.active;
+    for (const m of D.field.men || []) { if (!m || m.gone || m === D.field.held) continue;
+      if (!on || m.spot !== "REST") { if (m.restNext === Infinity) m.restNext = D.field.clock || 0; continue; }   // switched off: SmallBall's own mingling again
+      const s = stRoSpot(D, m); if (!s) continue;
+      // a man already resting somewhere else in the rest area walks to his own numbered spot
+      if (!m.restAt || Math.hypot(m.restAt.x - s.x, m.restAt.y - s.y) > 3) { D.field.toRestArea(m, s, m.why || "resting"); continue; }
+      // and stands still on it (SmallBall's resting men drift toward each other: restAlive waits for restNext)
+      if (m.doing && m.doing.kind === "rest") { if (m.restNext !== Infinity) m.restNext = Infinity; if (Math.hypot(m.x - s.x, m.y - s.y) > 6) D.field.toRestArea(m, s, m.why || "resting"); }
+    }
+  } catch (_) {} }, 1000);
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
   // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
   // active player) or send him to a station, the track or rest, the same way dragging him there does.
@@ -651,7 +701,7 @@
     if (m.post) return ["dia", "Diamond"];
     // 🧝 DarkElf (Dec 19): a man strolling inside the rest area (or walking to his rest spot) reads Rest, not Walking, so
     // the Skill board's Where column doesn't flicker
-    if (m.mode === "walk" && (m.__sbxRs || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
+    if (m.mode === "walk" && (m.__sbxRs != null || [[48, 205], [200, 305]].some(([x, y]) => Math.hypot(m.x - x, m.y - y) < 110))) return ["rest", "Rest"];
     if (m.mode === "walk") return ["walk", "Walking"];
     return ["idle", "Waiting"];
   }
