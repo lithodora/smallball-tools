@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.309.2";   // filled in by the build
+  const KIT_VERSION = "1.310.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3859,6 +3859,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.310.0", d: "Dec 21", k: "small", items: ["⭐ <b>What's in a star rating:</b> hover, click or tap any star badge to see how it's made: the club's 1–100 stars, how SmallBall rounds up to the rating, and what the decimal and + / − mean. The Master Team List no longer shows a second number beside the badge."] },
     { v: "1.309.2", d: "Dec 21", k: "small", mob: [], items: ["🪜 <b>SBSN viewer levels on Twitch:</b> the SBSN panel on twitch.tv shows the next viewer level SBSN is chasing (3, 5, 10, 15, 20…) in its header, with a 🔥 1 more! when we\u2019re one viewer away."] },
     { v: "1.309.1", d: "Dec 21", k: "small", mob: [], items: ["🎯 <b>SBSN peak goal on Twitch:</b> the SBSN panel on twitch.tv shows how many are watching against the peak-viewer goal right in its header, on every tab."] },
     { v: "1.309.0", d: "Dec 21", k: "small", items: ["⭐ <b>Master Team List: ★ 💤 🙈 moved to the left.</b> The favorite, retire and hide buttons now sit at the far left of each club, away from ▶ Play and 🏋️ Train, so you can’t hit the wrong one. New ★ makes a club a favorite (it joins your club tabs and My SmallBall’s ★ Favorites); click it again to take it out."] },
@@ -13060,7 +13061,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (stars == null || stars === "" || isNaN(+stars)) return null;
     const s = Math.max(1, Math.min(100, Math.round(+stars))), t = Math.max(1, Math.ceil(s / 10)), r = s - (t - 1) * 10;
     const k = r <= 3 ? "lo" : r >= 8 ? "hi" : "mi", lo = (t - 1) * 10;
-    return { s, t, r, k, tip: t + "★ club, " + s + " stars (" + t + "★ covers " + (lo + 1) + "–" + t * 10 + ": " + (lo + 1) + "–" + (lo + 3) + " low, " + (lo + 4) + "–" + (lo + 7) + " middle, " + (lo + 8) + "–" + t * 10 + " high)" };
+    return { s, t, r, k, tip: s + " club stars (" + (s / 10).toFixed(1) + " out of 10). SmallBall rounds up to " + t + "★ (" + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars). Decimal ." + (r - 1) + " = where " + s + " sits inside " + t + "★ (" + (lo + 1) + " = " + t + ".0, " + t * 10 + " = " + t + ".9). Top 3 (" + (lo + 8) + "–" + t * 10 + ") get + or ▲, bottom 3 (" + (lo + 1) + "–" + (lo + 3) + ") − or ▼. Click for more." };
   }
   // One star badge in the player's style. tier = the rating SmallBall shows (star10); a club whose stars disagree
   // (SmallBall's star10 can lag) gets the rating with no mark. sz "big" = club cards.
@@ -13073,15 +13074,43 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function starBadge(stars, tier, sz, style, color) {
     const st = style || sstyGet(), cl = color || sclrGet(), L0 = starLvl(stars), t = +tier || (L0 ? L0.t : 0); if (!t) return "";
     const L = L0 && L0.t === t ? L0 : null, big = sz === "big" ? " sbx-sbbig" : "";
-    const tip = L ? L.tip : t + "★ club";
+    const tip = L ? L.tip : t + "★ club (SmallBall's star rating; click for how it works)", dat = ' data-sbt="' + t + '"' + (L ? ' data-sbs="' + L.s + '"' : "");
     const cc = sclrOf(t, cl);
-    if (st === "dec" || st === "dcc") return '<span class="sbx-sb sbx-sbd' + (st === "dcc" ? " sbx-sbc" : "") + big + '" style="--c:' + cc + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
-    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
+    if (st === "dec" || st === "dcc") return '<span class="sbx-sb sbx-sbd' + (st === "dcc" ? " sbx-sbc" : "") + big + '" style="--c:' + cc + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
+    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
     const ar = st === "art" || st === "arc", chip = st === "pmc" || st === "arc";
     const mk = !L || L.k === "mi" ? "" : ar ? (L.k === "hi" ? "▲" : "▼") : (L.k === "hi" ? "+" : "−");
     const lv = cl === "level" && mk ? "; --s:" + (L.k === "hi" ? "#16a34a" : "#dc2626") : "";
-    return '<span class="sbx-sb ' + (chip ? "sbx-sbc" : "sbx-sbt") + (ar ? " sbx-sba" : "") + (lv ? " sbx-sblv" : "") + big + '" style="--c:' + cc + lv + '" title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + '<span class="sbx-sbs">' + mk + "</span></span>";
+    return '<span class="sbx-sb ' + (chip ? "sbx-sbc" : "sbx-sbt") + (ar ? " sbx-sba" : "") + (lv ? " sbx-sblv" : "") + big + '" style="--c:' + cc + lv + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + '<span class="sbx-sbs">' + mk + "</span></span>";
   }
+  // ⭐ Click or tap a star badge (Slip, Dec 21): how the number is made and how SmallBall rounds up.
+  function sbExplain(sv, t) {
+    const L = starLvl(sv), lo = (t - 1) * 10, rows = [];
+    rows.push("<b>" + t + "★ club</b>" + (L ? " · " + L.s + " club stars" : ""));
+    if (L) {
+      rows.push("SmallBall gives every club <b>1 to 100 club stars</b>. This club has <b>" + L.s + "</b>, which is <b>" + (L.s / 10).toFixed(1) + "</b> out of 10.");
+      rows.push("SmallBall <b>rounds up</b> to show the star rating: any club from " + (lo + 1) + " to " + t * 10 + " stars is a <b>" + t + "★</b> club. So " + (L.s / 10).toFixed(1) + " shows as " + t + "★.");
+      rows.push("The kit's decimal shows where the club sits <b>inside</b> " + t + "★: " + (lo + 1) + " stars = " + t + ".0, " + t * 10 + " stars = " + t + ".9. This club is <b>★" + t + "." + (L.r - 1) + "</b>, " + (L.r === 10 ? "the very top of " + t + "★" + (t < 10 ? ", 1 star from " + (t + 1) + "★." : ".") : L.r === 1 ? "the very bottom of " + t + "★." : (t < 10 ? (11 - L.r) + " stars from " + (t + 1) + "★." : (100 - L.s) + " from the 100-star top.")));
+      rows.push("The + / − looks: top 3 (" + (lo + 8) + "–" + t * 10 + ") get <b>+</b> or <b>▲</b>, bottom 3 (" + (lo + 1) + "–" + (lo + 3) + ") get <b>−</b> or <b>▼</b>, the middle shows just " + t + "★.");
+    } else rows.push("SmallBall gives every club 1 to 100 club stars and rounds up to the star rating: " + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars. The kit hasn't read this club's exact stars yet, so it shows just the rating.");
+    rows.push('<span class="sbx-sbtip-f">Good matches are clubs with the same star rating. Change the look in ⚙ → ⭐ Star style.</span>');
+    return rows.map((x) => "<p>" + x + "</p>").join("");
+  }
+  function sbTipClose() { document.getElementById("sbx-sbtip")?.remove(); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".sbx-sb[data-sbt]");
+    if (!b || b.closest("#sbx-tabs, #sbx-modal, .sbx-ssg, .sbx-sso, #sbx-sbtip")) { if (!(e.target.closest && e.target.closest("#sbx-sbtip"))) sbTipClose(); return; }
+    e.preventDefault(); e.stopPropagation();
+    const was = document.getElementById("sbx-sbtip"); sbTipClose(); if (was && was.dataset.for === b.dataset.sbt + "|" + (b.dataset.sbs || "")) return;
+    if (!document.getElementById("sbx-sbtip-css")) { const st = document.createElement("style"); st.id = "sbx-sbtip-css"; st.textContent = "#sbx-sbtip,#sbx-sbtip *{all:revert;box-sizing:border-box}#sbx-sbtip{position:fixed;z-index:2147483600;max-width:min(340px,calc(100vw - 16px));background:#111827;color:#f3f4f6;border:1px solid #374151;border-radius:12px;padding:10px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}#sbx-sbtip p{margin:0 0 6px;padding:0;color:inherit;font:inherit}#sbx-sbtip p:first-child{font-size:14px}#sbx-sbtip b{font-weight:800;color:#fde68a}#sbx-sbtip .sbx-sbtip-f{opacity:.75;font-size:12px}"; document.head.appendChild(st); }
+    const d = document.createElement("div"); d.id = "sbx-sbtip"; d.dataset.for = b.dataset.sbt + "|" + (b.dataset.sbs || ""); d.setAttribute("role", "dialog");
+    d.innerHTML = sbExplain(b.dataset.sbs ? +b.dataset.sbs : null, +b.dataset.sbt); document.body.appendChild(d);
+    const r = b.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+    d.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + "px";
+    d.style.top = Math.round(r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") sbTipClose(); });
+  addEventListener("scroll", sbTipClose, { passive: true, capture: true });
   // On any club's page: the club's star badge beside SmallBall's stars (any style but Simple).
   function mountStarLvl() {
     const m = location.hash.match(/^#\/team\/(\d+)/);
@@ -21228,7 +21257,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     const acMd = (r) => '<span class="ac-md"><button type="button" data-acfav="' + r.id + '" class="' + (r.fav ? "on" : "") + '" title="' + (r.fav ? "★ Favorite: in your club tabs and ★ Favorites. Click to take it out" : "Make this a ★ favorite (adds it to your club tabs and ★ Favorites)") + '">' + (r.fav ? "★" : "☆") + '</button><button type="button" data-acmode="ret" data-acmid="' + r.id + '" class="' + (r.ret ? "on" : "") + '" title="' + (r.ret ? "Retired. Click to bring it back: Play and Train return" : "Retire: dim this club and guard Play and Train so it can\'t be woken by mistake") + '">' + (r.ret ? "☀" : "💤") + '</button><button type="button" data-acmode="hide" data-acmid="' + r.id + '" title="Hide this club from every kit list (it waits under Hidden clubs at the bottom)">🙈</button></span>';
     h += rows.map((r) => '<tr data-acid="' + r.id + '"' + (r.ret ? ' class="ac-zz"' : "") + '><td class="c"><div class="ac-cw">' + acMd(r) + '<a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></div></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
-      '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+      '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "")) + "</td>" +
       '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
       '<td class="ac-tr" data-l="Train">' + train(r) + "</td>" +
       '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
@@ -22412,7 +22441,7 @@ html.sbx-t #sbx-my td.my-trc{display:block}html.sbx-t #sbx-my .my-tn{display:non
       h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + "<th></th>" + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change") + "<th></th></tr></thead><tbody>";   // the empty last column takes the Master Team List's last-column rules (narrow; hidden sort pill on phones)
       h += rows.map((r) => '<tr data-acid="' + r.id + '"' + (isRetired(r.id) ? ' class="ac-zz"' : "") + '><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
         '<td class="ac-ac"><div class="ac-act">' + (isRetired(r.id) ? '<span class="ac-zzl" title="Retired: Play and Train are kept away so this club isn\'t woken by mistake">💤 Retired</span>' : '<button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a>') + "</div></td>" +
-        '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>") + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+        '<td>' + ((sstyOn() || on("gstars")) ? starBadge(r.avg != null ? r.avg * 10 : null, r.st) : '<span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "")) + "</td>" +
         '<td class="ac-tpc"><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + '</span></div><div class="my-tn">' + note(r) + '</div></td><td class="ac-tr my-trc" data-l="Train">' + note(r) + "</td>" +
         '<td class="ac-gm" data-l="Good">' + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
         '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + '</span></td><td class="my-end"></td></tr>').join("");
