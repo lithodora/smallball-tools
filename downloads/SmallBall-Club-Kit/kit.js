@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.297.0";   // filled in by the build
+  const KIT_VERSION = "1.298.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3845,6 +3845,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.298.0", d: "Dec 21", items: [], mob: ["❔ <b>Deluxe Trainer walk-through:</b> the first time you open the new phone Deluxe Trainer, a few quick bubbles show you the top board, sorting, tap-to-zoom, the Send bar, the toolbar and ✅ Finish. See it again any time from ⚙️ More → ❔ Walk-through. (Grumpy Mode skips it.)"] },
     { v: "1.297.0", d: "Dec 21", items: ["🔢 <b>Same man, same rest spot in the Deluxe Trainer:</b> with 🛋 Roomier rest on, resting men line up by roster order, so man #1 always rests on spot 1, #2 on spot 2 and so on, with the numbers on the grass. Predictable: you always know where to grab him."] },
     { v: "1.296.0", d: "Dec 20", k: "big", items: ["📱 <b>The Deluxe Trainer on phones has a new layout</b> (phone kit): a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe between zones, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. Tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"], mob: ["📱 <b>Your Deluxe Trainer has a new phone layout:</b> a top board with your 📊 Skill board, 📈 Gains, 📉 Losses and 👤 Man card (tap a skill icon to sort), tap a station on the field to zoom in and swipe the grass to the next one, and one toolbar with ⏩ speed, 🤖 Auto all, 😴 Rest all, ⚙️ More and a big ✅ Finish training. ⏱️ Background training starts on. Take the tour: <a href=\"https://smallball.club/club-kit/phone-dt/\" target=\"_blank\" rel=\"noopener\">smallball.club/club-kit/phone-dt</a>"] },
     { v: "1.295.1", d: "Dec 20", items: ["🧰 <b>New name: Trainer’s Assistant (TA).</b> The kit’s Assistant Trainer is now called the Trainer’s Assistant everywhere you see it (TA for short, like the 🧰 TA: on/off button in the Standard Trainer). Same tool, same settings, nothing to redo."] },
@@ -4664,7 +4665,7 @@
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-grumpy"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-grumpy", "sbx-dtwalk"], POP = { k: "" };
   function popTurn(k, live) {
     if (!popOk(k)) return false;   // 😤 Grumpy Mode, 🔕 muted, or 1️⃣ already seen once
     if (POP_IDS.some((id) => document.getElementById(id))) return false;
@@ -4682,8 +4683,8 @@
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Brawl Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["xmas", "🎄 Christmas note"]];
-  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"]];
+  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Brawl Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"]];
+  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
   function popsPut(o) { try { localStorage.setItem(POPS_KEY, JSON.stringify(o)); } catch (_) {} }
@@ -6496,7 +6497,7 @@
       DTZ.sig = sig; document.documentElement.classList.toggle("sbx-dtz-in", k > 1);
     }
     if (!DTZ.hint) { DTZ.hint = 1; let seen = "1"; try { seen = localStorage.getItem("sbx-dtz-tiphint"); localStorage.setItem("sbx-dtz-tiphint", "1"); } catch (_) {}
-      if (!seen) try { toast("👆 Tap a station to zoom in on it. Tap the grass to see the whole field again. Tap or drag a man as always."); } catch (_) {} }
+      if (!seen && !dtWalkDue()) try { toast("👆 Tap a station to zoom in on it. Tap the grass to see the whole field again. Tap or drag a man as always."); } catch (_) {} }
     dtzStats();
   }
   // Our own numbers for the zone's station(s) (Slip: "If you need to put our own numbers for throwing on zoom mode that's
@@ -6811,6 +6812,7 @@
     labThumb([], big);   // the old thumb row under the men is gone: the slim selector under the scoreboard replaced it
     try { labTb(); } catch (_) {}
     try { dtzApply(false); } catch (_) {}
+    try { dtWalk(); } catch (_) {}
   }
   // 👍 Thumb row (Slip: "Send to bar and player selector stay low in mobile for easy thumb access … Maybe even buttons to change
   // upper scoreboard below? Easy scroll arrows"): ◀ ▶ flip the scoreboard's tab from down by the men list.
@@ -6837,7 +6839,7 @@
       const lbl = ab || ((o.textContent || "").replace(/[^\d.×x]/g, "") || "1×");
       return '<button type="button" data-ltb="' + side + i + '" class="' + (on ? "sbx-ltb-on" : off ? "sbx-ltb-off" : "") + '"><i>' + ic + "</i><span>" + esc(lbl) + "</span></button>"; };
     const fin = q("[data-dtfin]");
-    const mo = LTBS.more ? '<div class="sbx-ltb-mo"><div class="sbx-ltb-mh"><b>⚙️ More trainer options</b><button type="button" data-ltb="more">✕</button></div><div class="sbx-ltb-g" data-s="m">' + LTB_X.map((x, i) => chip(x, i, "x")).join("") + "</div></div>" : "";
+    const mo = LTBS.more ? '<div class="sbx-ltb-mo"><div class="sbx-ltb-mh"><b>⚙️ More trainer options</b><button type="button" data-ltb="more">✕</button></div><div class="sbx-ltb-g" data-s="m">' + LTB_X.map((x, i) => chip(x, i, "x")).join("") + '<button type="button" data-ltb="walk"><i>❔</i><span>Walk-through</span></button>' + "</div></div>" : "";
     const html = mo + '<div class="sbx-ltb-r"><div class="sbx-ltb-s" data-s="a">' + LTB_M.map((x, i) => chip(x, i, "m")).join("") +
       '<button type="button" data-ltb="more" class="' + (LTBS.more ? "sbx-ltb-on" : "") + '"><i>⚙️</i><span>More</span></button></div>' +
       (fin ? '<button type="button" class="sbx-ltb-fin" data-ltb="fin">✅ Finish training</button>' : "") + "</div>";
@@ -6847,11 +6849,93 @@
       if (sa && same) { const t = document.createElement("div"); t.innerHTML = html; for (const [a, k] of [[sa, "a"], [sm, "m"]]) { if (!a) continue; const n = t.querySelector('[data-s="' + k + '"]').innerHTML; if (a.innerHTML !== n) a.innerHTML = n; } }
       else r.innerHTML = html; r.dataset.h = html; }
   }
+  // ❔ First-load walk-through of the phone Deluxe Trainer (Slip, Dec 20: "Yeah give a walk through on first load"): a few
+  // bubbles that ring each part (top board, sort, field, Send bar, toolbar, ✅ Finish). Shown once per browser (sbx-dtwalk),
+  // it's a kit pop-up of kind "dtwalk" (😤 Grumpy / 🔕 / 1️⃣ Once each apply). ⚙️ More → ❔ Walk-through replays it any time.
+  // Slip's rule: nothing may cover men on the field, so a bubble never sits over the field (#sbx-dtz); only a thin ring does.
+  const DTW_KEY = "sbx-dtwalk";
+  const DTW = { on: false, i: 0, t: 0, t0: 0 };
+  const DTW_STEPS = [
+    ["#sbx-labhdr", "📊 Your numbers, up top", "Skill board, 📈 Gains, 📉 Losses and the 👤 Man card. Flip pages with ◀ ▶. Pull the grip down for the full list."],
+    ["#sbx-labhdr .sbx-lh-so", "↕ Sort any board", "Tap a skill icon to sort by it. Tap it again to flip the order. ↕ puts it back."],
+    ["#sbx-dtz", "👆 Tap to zoom", "Tap a station to zoom in on it. Swipe with your thumb to the next one. Tap the grass to see the whole field. Men still pick up and drag like always."],
+    ["#sbx-dtr", "🚀 The Send bar", "Pick a man, then tap a station here to send him. No dragging needed."],
+    ["#sbx-ltb", "🧰 Your toolbar", "Speed, 🤖 Auto all, 😴 Rest all, and ⚙️ More for everything else (this walk-through lives there too)."],
+    ["#sbx-ltb .sbx-ltb-fin", "✅ Always finish here", "Finish training shows what the session bought and lets you keep your new positions. Have fun!"],
+  ];
+  function dtWalkDue() { try { return labOn("hdr") && labOn("tb") && !localStorage.getItem(DTW_KEY) && popOk("dtwalk"); } catch (_) { return false; } }
+  function dtWalk(force) {
+    if (DTW.on) return dtWalkPlace();
+    if (!force) {
+      if (!dtWalkDue() || !document.getElementById("sbx-labhdr") || !document.getElementById("sbx-ltb") || !document.getElementById("sbx-dtz")) { DTW.t0 = 0; return; }
+      if (!DTW.t0) { DTW.t0 = Date.now(); return; }
+      if (Date.now() - DTW.t0 < 2000) return;   // let the trainer settle first
+      if (!popTurn("dtwalk", true)) return;     // another kit pop-up is up: try on a later refresh
+    }
+    try { localStorage.setItem(DTW_KEY, "1"); localStorage.setItem("sbx-dtz-tiphint", "1"); } catch (_) {}
+    DTW.on = true; DTW.i = -1; dtWalkCss(); dtWalkGo(1);
+    DTW.t = setInterval(() => { try { dtWalkPlace(); } catch (_) {} }, 400);
+  }
+  function dtWalkCss() {
+    if (document.getElementById("sbx-dtwalk-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-dtwalk-css";
+    st.textContent = "#sbx-dtwalk{position:fixed;left:10px;right:10px;z-index:2147483400;max-width:420px;margin:0 auto;box-sizing:border-box;background:#111a2e;color:#f4ebd9;border:2px solid #facc15;border-radius:14px;padding:12px 14px 10px;box-shadow:0 8px 28px rgba(0,0,0,.55);font:14px/1.4 system-ui,-apple-system,sans-serif;text-align:left}" +
+      "#sbx-dtwalk *{box-sizing:border-box;margin:0;letter-spacing:normal;text-transform:none}" +
+      "#sbx-dtwalk .sbx-dw-t{font-weight:800;font-size:15px;color:#fde68a;padding-right:22px}" +
+      "#sbx-dtwalk .sbx-dw-p{margin-top:5px}" +
+      "#sbx-dtwalk .sbx-dw-r{display:flex;align-items:center;gap:8px;margin-top:10px}" +
+      "#sbx-dtwalk .sbx-dw-d{flex:1;font-size:12px;opacity:.7}" +
+      "#sbx-dtwalk button{font:700 14px system-ui,-apple-system,sans-serif;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid #475569;background:#1e293b;color:#f4ebd9}" +
+      "#sbx-dtwalk button.sbx-dw-n{background:#facc15;border-color:#facc15;color:#111a2e}" +
+      "#sbx-dtwalk .sbx-dw-x{position:absolute;top:6px;right:8px;padding:2px 6px;border:0;background:none;color:#94a3b8;font-size:16px}" +
+      "#sbx-dtwalk-ring{position:fixed;z-index:2147483399;pointer-events:none;border:3px solid #facc15;border-radius:12px;box-shadow:0 0 0 4px rgba(250,204,21,.25);transition:all .2s ease}";
+    document.head.appendChild(st);
+  }
+  function dtWalkGo(d) {
+    let i = DTW.i + d;
+    while (i >= 0 && i < DTW_STEPS.length && !document.querySelector(DTW_STEPS[i][0])) i += d >= 0 ? 1 : -1;   // skip parts not on screen
+    if (i < 0) i = DTW.i; if (i >= DTW_STEPS.length) return dtWalkEnd();
+    DTW.i = i; const [sel, t, b] = DTW_STEPS[i], last = !DTW_STEPS.slice(i + 1).some((x) => document.querySelector(x[0]));
+    let el = document.getElementById("sbx-dtwalk");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-dtwalk"; el.addEventListener("click", dtWalkClick); }
+    dtWalkHost(el);
+    el.innerHTML = '<button type="button" class="sbx-dw-x" data-dw="x" aria-label="Close">✕</button><div class="sbx-dw-t">' + esc(t) + '</div><div class="sbx-dw-p">' + esc(b) + "</div>" +
+      '<div class="sbx-dw-r"><span class="sbx-dw-d">' + (i + 1) + " of " + DTW_STEPS.length + "</span>" + (i > 0 ? '<button type="button" data-dw="b">‹ Back</button>' : "") +
+      '<button type="button" class="sbx-dw-n" data-dw="n">' + (last ? "Got it 👍" : "Next ›") + "</button></div>";
+    const tg = document.querySelector(sel); try { tg.scrollIntoView({ block: "start" }); } catch (_) {}   // its top at the top: room under it for the bubble, off the field
+    dtWalkPlace();
+  }
+  function dtWalkClick(e) {
+    const b = e.target.closest && e.target.closest("[data-dw]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.dw; if (k === "x") return dtWalkEnd(); dtWalkGo(k === "b" ? -1 : 1);
+  }
+  // ring the part; the bubble goes under or over it, but never over the field
+  function dtWalkPlace() {
+    const el = document.getElementById("sbx-dtwalk"), tg = DTW.on && document.querySelector(DTW_STEPS[DTW.i][0]);
+    if (!el || !tg) return dtWalkEnd();
+    let ring = document.getElementById("sbx-dtwalk-ring"); if (!ring) { ring = document.createElement("div"); ring.id = "sbx-dtwalk-ring"; }
+    dtWalkHost(ring); dtWalkHost(el);
+    const r = tg.getBoundingClientRect(), vh = window.innerHeight, f = (document.getElementById("sbx-dtz") || tg).getBoundingClientRect(), h = el.offsetHeight || 120, g = 8;
+    Object.assign(ring.style, { left: r.left - 4 + "px", top: r.top - 4 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" });
+    const fits = (y) => y >= 4 && y + h <= vh - 4 && (y + h <= f.top || y >= f.bottom);
+    const tries = [r.bottom + g, r.top - g - h, f.bottom + g, f.top - g - h];
+    let y = tries.find(fits); if (y == null) y = Math.max(4, vh - h - 4);
+    el.style.top = Math.round(y) + "px";
+  }
+  function dtWalkHost(x) { const h = document.getElementById("dt") || document.body; if (x.parentElement !== h || h.lastElementChild !== x && h.lastElementChild.id !== "sbx-dtwalk") h.appendChild(x); }
+  function dtWalkEnd() {
+    DTW.on = false; clearInterval(DTW.t); DTW.t = 0;
+    const was = !!document.getElementById("sbx-dtwalk");
+    document.getElementById("sbx-dtwalk")?.remove(); document.getElementById("sbx-dtwalk-ring")?.remove();
+    if (was) try { document.getElementById("dt")?.scrollTo({ top: 0 }); } catch (_) {}   // back to the board and field
+  }
   function labTbClick(e) {
     const t = e.target && e.target.closest && e.target.closest("button"); if (!t) return;
     const k = t.dataset.ltb; if (!k) return;
     if (k === "fin") { t.classList.add("sbx-ltb-go"); setTimeout(() => t.classList.remove("sbx-ltb-go"), 600); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {} dtFinish(); return; }   // straight to the wrap-up, not through the hidden bar
     if (k === "more") { LTBS.more = !LTBS.more; labTb(); return; }
+    if (k === "walk") { LTBS.more = false; labTb(); dtWalk(true); return; }
     const sel = (k[0] === "m" ? LTB_M : LTB_X)[+k.slice(1)][0];
     const o = sel[0] === "#" ? document.querySelector(sel) : document.querySelector("#sbx-dtph " + sel); if (o) o.click();
     for (const ms of [150, 500, 1100]) setTimeout(() => { try { labTb(); } catch (_) {} }, ms);
