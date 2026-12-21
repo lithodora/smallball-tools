@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🥧 **TP pies under the men in the Deluxe Trainer** (Club Kit 1.291.0, Slip's Sunday suggestion): every man on the DT field has a small TP pie on the grass under his feet (green, gold at 30% or less, orange ring when he's out). It's drawn beneath him, so it never covers a player. Switch: 🥧 TP pies under men (men list, or ⚙ → 🧝 Deluxe Trainer).
 
 ## December 20, 2026 (Club Kit 1.290.2: 🥧 TP pies back, 🏟️ ballpark picture in PL Scout)
 - 🥧 **TP pies are back in the Deluxe Trainer** (Club Kit 1.290.2, Slip's Sunday suggestion): each man in the kit's men list (the strip under the field on phones, the left list on computers) shows a TP pie beside his TP again: green, gold under 30%, an orange ring when he's out. They went missing on phones when SmallBall's roster list under the trainer was hidden in 1.263.2.
