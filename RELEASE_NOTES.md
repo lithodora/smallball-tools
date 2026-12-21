@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.292.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.292.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.292.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.292.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.293.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.293.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.293.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.293.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.30 |
@@ -15,8 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 20, 2026 (Club Kit 1.293.0: 🧍 XL players in the trainers, bigger TP pies)
 - 🧍 **XL players in the trainers, bigger TP pies** (Club Kit 1.293.0, Slip's ask): Deluxe Trainer: a 🧍 M / L / XL button on the kit's DT bar (also in the men list and ⚙ → 🧝 Deluxe Trainer) draws the men bigger, and the TP pies under them are bigger and grow with them. Standard trainer: a 🧍 size button beside 🧰 Asst. Trainer (presses SmallBall's own S · M · L sizes and the kit's XL), and SmallBall's own TP ring now shows under every man, not just the one you picked (same 🥧 switch).
-- Nothing yet.
 
 ## December 20, 2026 (Club Kit 1.292.0: 😤 Grumpy Mode; Hill 4.24 Wild West hours)
 - 😤 **Grumpy Mode, Once each and 🔕 Never this one** (Club Kit 1.292.0, Slip's ask: "some folks have requested it. Womp womp"): ⚙ → 📣 Pop-ups has All, 1️⃣ Once each (every kind of kit pop-up shows one time, then never again) and 😤 Grumpy (no kit pop-ups, promos or nudges at all), plus 🔕 Pick which to tick off any you never want. Every kit pop-up has a small 🔕 Don't show me this one again link. A one-time (and self-aware) pop-up about pop-ups tells everyone it's there. TP alerts, box score chimes and the LIVE chip aren't touched.
