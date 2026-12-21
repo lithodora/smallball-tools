@@ -62,6 +62,7 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
 </style><script src="../../assets/sitebar.js?v=20261219q" defer></script></head>
 <body>
 <div class="wrap">
+<script src="../easy.js?v=1"></script>
 <p class="kick"><a href="../">⚾ League Central</a> · Series HQ</p>
 <div id="lobby" hidden><h2>🗣 Series HQ</h2><p class="muted">Pick a series for the full scoreboard, both squads and the chirp board.</p><div class="lob" id="lob"></div></div>
 <div id="one" hidden>
@@ -119,16 +120,17 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
     var n = nDays(s), need = Math.floor(n / 2) + 1, lead = w[0] === w[1] ? 'Series tied' : (w[0] > w[1] ? nick(s.away) : nick(s.home)) + (s.status === 'open' || s.status === 'drawn' ? ' lead' : ' win');
     $('hero').innerHTML = side(s.away, 'a') + '<div class="mid"><small>Series ' + ((s.w || 0) + 1) + ' · ' + n + ' games</small><div class="sc">' + w[0] + '–' + w[1] + '</div><small>' + esc(lead) + '</small>' + (open ? '<span class="st">LIVE · GAME ' + (di + 1) + '</span>' : s.status === 'drawn' ? '<small>starts ' + esc(when(s.start)) + '</small>' : '<span class="st" style="background:#15264a">FINAL</span>') + '</div>' + side(s.home, 'h');
     $('days').innerHTML = Array.apply(null, { length: n }).map(function (_, i) { var d = (s.days || [])[i] || {}, live = open && i === di;
-      var res = d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? T(d.w === 'h' ? s.home : s.away)[1] + ' win' : live ? 'today' + (d.n ? ' · ' + (d.hg || 0) + ' played' : '') : '–';
-      return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? fx(d.a) + '–' + fx(d.h) : '–') + '</b>' + res + '</div>'; }).join('');
+      var ld = (d.a || 0) === (d.h || 0) ? '' : nick((d.a || 0) > (d.h || 0) ? s.away : s.home);
+      var res = d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? nick(d.w === 'h' ? s.home : s.away) + ' won' : live ? (d.n ? (ld ? ld + ' lead today' : 'tied today') + ' · ' + (d.hg || 0) + ' played' : 'today · no games yet') : '–';
+      return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? A[1] + ' ' + fx(d.a) + ' – ' + fx(d.h) + ' ' + H[1] : '–') + '</b>' + esc(res) + '</div>'; }).join('');
     var d = open ? (s.days || [])[di] || {} : {}, per = (D && D.perDay) || 3;
     var live = (d.live || []);
     $('live-card').hidden = !live.length;
     $('live').innerHTML = live.map(function (g) { var by = g.s === 'h' ? s.home : s.away, vs = g.s === 'h' ? s.away : s.home; return '<div class="opp"><span><span class="dot"></span>' + badge(by) + ' ' + esc(who(g.by)) + ' <small class="muted">vs</small> ' + badge(vs) + ' ' + esc(who(g.vs)) + '</span><a class="go" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
     var sq = function (c, k) { var ids = (s.rost && s.rost[k]) || rec(c).reps.map(function (r) { return String(r.id); });
       return '<h3>' + badge(c) + esc(T(c)[0]) + '</h3>' + (ids.length ? ids.map(function (id) { var r = rec(c).reps.filter(function (x) { return String(x.id) === String(id); })[0] || {};
-        return '<div class="rep"><span>' + (r.cap ? '🧢 ' : '') + esc(who(id)) + (r.stars != null ? '<span class="stars">' + esc(r.stars) + '★</span>' : '') + '</span>' + (open ? '<span class="used">today <b>' + ((d.used || {})[id] || 0) + '/' + per + '</b></span>' : '') + '</div>'; }).join('') : '<p class="muted">No reps.</p>'); };
-    $('squads').innerHTML = sq(s.away, 'a') + sq(s.home, 'h') + (open ? '<p class="muted" style="margin:8px 0 0">"today" = games each club has started today (up to ' + per + '). Days run midnight to midnight ET.</p>' : '');
+        return '<div class="rep"><span>' + (r.cap ? '🧢 ' : '') + esc(who(id)) + (r.stars != null ? '<span class="stars">' + esc(r.stars) + '★</span>' : '') + '</span>' + (open ? '<span class="used">started today: <b>' + ((d.used || {})[id] || 0) + ' of ' + per + '</b></span>' : '') + '</div>'; }).join('') : '<p class="muted">No reps.</p>'); };
+    $('squads').innerHTML = sq(s.away, 'a') + sq(s.home, 'h') + (open ? '<p class="muted" style="margin:8px 0 0">Each club can start up to ' + per + ' games a day. Days run midnight to midnight ET.</p>' : '');
     // 📜 the matchup's all-time page + every game of this series (from history.json)
     var mid = [T(s.home)[1].toLowerCase(), T(s.away)[1].toLowerCase()].sort().join('-');
     if (!$('mu-link')) $('days').insertAdjacentHTML('afterend', '<p id="mu-link" style="margin:-4px 0 14px"></p>');
@@ -136,7 +138,8 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
     var hs = hist(s.id), G = (hs && hs.games) || [];
     $('games-card').hidden = !G.length;
     $('games').innerHTML = G.slice().sort(function (p, q) { return q[1] - p[1]; }).map(function (g) { var st0 = g[6] === 'h' ? s.home : s.away, op = st0 === s.home ? s.away : s.home, f = g[7], won = g[4] > g[5];
-      return '<div class="rep"><span>' + badge(st0) + ' ' + esc(who(g[2])) + ' <small>vs</small> ' + badge(op) + ' ' + esc(who(g[3])) + '</span><span class="used"><b>' + g[4] + '–' + g[5] + '</b> ' + (won ? 'W' : g[5] > g[4] ? 'L' : 'T') + (f != null && !(f & 1) ? ' · didn\'t count' : f & 2 ? ' · half win' : '') + '</span></div>'; }).join('') + '<p class="muted" style="margin:6px 0 0">Score shows the starting club first.</p>';
+      var wc = won ? st0 : op, lc = won ? op : st0, wi = won ? g[2] : g[3], li = won ? g[3] : g[2], hi = Math.max(g[4], g[5]), lo = Math.min(g[4], g[5]);
+      return '<div class="rep"><span>' + badge(wc) + ' ' + esc(who(wi)) + ' <small>' + (hi === lo ? 'tied' : 'beat') + '</small> ' + badge(lc) + ' ' + esc(who(li)) + '</span><span class="used"><b>' + hi + '–' + lo + '</b>' + (f != null && !(f & 1) ? ' · didn\'t count' : f & 2 ? ' · half win' : '') + '</span></div>'; }).join('') + '<p class="muted" style="margin:6px 0 0">Newest first. A half win is a win over a club 3★ or more smaller.</p>';
     boardPaint();
   }
 

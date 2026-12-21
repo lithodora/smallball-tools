@@ -68,5 +68,5 @@
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=3'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=2'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=3'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
-  var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=2'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up   // ⚾ league banner (only while announced)
+  var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=3'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up   // ⚾ league banner (only while announced)
 })();

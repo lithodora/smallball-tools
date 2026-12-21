@@ -71,6 +71,7 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
 </style><script src="../../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
+<script src="../easy.js?v=1"></script>
 <p class="kick"><a href="../">⚾ League Central</a> · Matchup HQ</p>
 <div id="lobby" hidden><h2>📜 Matchup HQ</h2><p class="muted">Every rivalry in the league: the all-time record between two teams, every series they've played, and a rivalry board that never resets.</p><div class="lob" id="lob"></div></div>
 <div id="one" hidden>
@@ -141,9 +142,9 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
         if (!big || diff > big.d) big = row; if (diff > 0 && (!close || diff < close.d)) close = row; });
     });
     var hero = function (c, k, i) { var t = T(c); return '<div class="side ' + k + '"><div class="big">' + esc(t[1]) + '</div><div class="nm">' + esc(t[0]) + '</div><a href="../club/#' + esc(t[1].toLowerCase()) + '">🏠 Clubhouse</a></div>'; };
-    var lead = sw[0] === sw[1] ? (L.length ? 'All square in series' : 'First meeting ahead') : (sw[0] > sw[1] ? nick(A) : nick(B)) + ' lead the series count';
+    var lead = sw[0] === sw[1] ? (L.length ? 'All square in series' : 'First meeting ahead') : (sw[0] > sw[1] ? nick(A) : nick(B)) + ' lead in series won';
     $('hero').innerHTML = hero(A, 'a', 0) + '<div class="mid"><small>All-time series</small><div class="sc">' + sw[0] + '–' + sw[1] + '</div><small>' + esc(lead) + '</small></div>' + hero(B, 'h', 1);
-    $('stats').innerHTML = [['Series played', L.filter(function (s) { return s.status !== 'drawn'; }).length], ['Game days won', dw[0] + '–' + dw[1]], ['Games won', played ? gw[0] + '–' + gw[1] : '–'], ['Runs', played ? runs[0] + '–' + runs[1] : '–']].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    $('stats').innerHTML = [['Series played', L.filter(function (s) { return s.status !== 'drawn'; }).length], ['Game days won', dw[0] + '–' + dw[1], 1], ['Games won', played ? gw[0] + '–' + gw[1] : '–', 1], ['Runs', played ? runs[0] + '–' + runs[1] : '–', 1]].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + (x[2] ? ' (' + esc(nick(A)) + '–' + esc(nick(B)) + ')' : '') + '</span></div>'; }).join('');
     var nx = L.filter(function (s) { return s.status === 'open' || s.status === 'drawn'; })[0];
     $('next').innerHTML = nx ? '<div class="next"><span>' + (nx.status === 'open' ? '🔴 <b>Playing now:</b> ' : '📅 <b>Next meeting:</b> ') + badge(nx.away) + ' ' + esc(nick(nx.away)) + ' @ ' + badge(nx.home) + ' ' + esc(nick(nx.home)) + (nx.status === 'drawn' && nx.start ? ', starts ' + esc(when(nx.start)) : '') + '</span><a class="go" href="../series/#' + encodeURIComponent(nx.id) + '">🗣 Series HQ</a></div>' : '';
     $('list').innerHTML = L.length ? L.slice().reverse().map(function (s) { var w = wins(s);
