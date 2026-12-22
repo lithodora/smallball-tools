@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.320.2
+// @version      1.321.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.320.2";   // filled in by the build
+  const KIT_VERSION = "1.321.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3995,6 +3995,7 @@ const SBX_MOBILE = true;
     const radio = document.getElementById("sbx-radio-launch"), rows = [];
     if (radio) rows.push(it("radio", "📻", "Radio", radio.classList.contains("on") ? "On the air now" : "Mack and Dewey call your games"));
     if (on("skinbtn")) rows.push(it("skins", "🏟", "Stadium skins", "Your own picture for each park"));
+    rows.push(it("cards", "🃏", "Collector Cards", Date.now() < CARDS_PARTY ? "🎄 Rip party: Dec 24, 7 PM Eastern" : Date.now() < CARDS_PARTY_END ? "🎄 Your Christmas packs are here!" : "Rip packs, see your binder", "https://smallball.club/cards/open/#mine"));
     if (document.getElementById("tk-launch")) rows.push(it("mv", "📺", "Multiview", "Watch several games at once"));
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
@@ -4350,6 +4351,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.321.0", d: "Dec 22", k: "big", t: "🃏 COLLECTOR CARDS: CHRISTMAS EVE RIP PARTY", items: ["🎄 <b>Free card packs for Christmas:</b> on <b>Christmas Eve at 7 PM Eastern</b> everyone gets <b>5 free Christmas packs</b>: your own clubs first, then league packs. Your men in your club's colours and logo, a holo in every pack, rare holiday visitors, one 1 of 1 per club, and rip all 5 for a 🌟 <b>Christmas Star</b>. Find it under 🧰 Club Kit → 🃏 <b>Collector Cards</b>, and share your snags in the chat!"] },
     { v: "1.320.2", d: "Dec 22", k: "fix", items: ["👓 <b>Easier to read in 2005 day:</b> the ⭐ Star Style vote instructions, the 💬 chat page title and the Prize Vault link on 🎟 Tickets.", "💬 The 🧰 Club Kit button and the store bar no longer cover the chat page typing box."] },
     { v: "1.320.1", d: "Dec 21", k: "fix", items: ["🎯 <b>ST++ Full width:</b> the top board now spans the whole width of the field, and the batting stats card always shows at the bottom of the left wing, even on short screens (the club list above it scrolls instead)."] },
     { v: "1.320.0", d: "Dec 21", k: "small", mob: ["💬 <b>The Chat chip is on every page now:</b> games, the trainers and the Community page too, with its unread count. It keeps off the field, and on a game held upright the chat opens under the field so you can watch and chat."], items: ["💬 <b>The Chat chip is on every page now:</b> games, the Community page and the trainers\u2019 full-screen layouts too, with its unread count. On a game it keeps off the field, and the chat window opens beside the field when there\u2019s room."] },
@@ -5231,7 +5233,7 @@ const SBX_MOBILE = true;
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"]];
+  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5274,7 +5276,7 @@ const SBX_MOBILE = true;
     const add = (host, k) => { if (!host || host.querySelector(":scope > .sbx-pmute")) return; const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.dataset.pmute = k; b.textContent = "🔕 Don't show me this one again"; host.appendChild(b); };
     POP_EL.forEach(([id, k]) => add(document.getElementById(id), k));
     const m = document.getElementById("sbx-modal");
-    if (m && !m.dataset.sbxPk && ["new", "ssty", "sky", "xmas"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
+    if (m && !m.dataset.sbxPk && ["new", "ssty", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
     if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
     if (!popDeco.on) {
       popDeco.on = true;
@@ -18251,6 +18253,41 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // 🙈 your clubs minus the hidden ones (for lists), and 💤 minus retired ones too (for anything that nudges you to play)
   const shownIds = () => new Set([...ownIds()].filter((id) => !isHiddenClub(id)));
   const awakeIds = () => new Set([...ownIds()].filter((id) => !isAsleep(id)));
+  // 🃏 Collector Cards rip party (Slip, Dec 22: "Club Kit gets cards. Start on Christmas Eve evening with a rip party and
+  // encourage folks to share their snags in chat"). Two one-time cards (kind "cards", so 😤 Grumpy / 🔕 / 1️⃣ cover them):
+  // a heads-up before the party, and "it's on" from Dec 24, 7 PM Eastern until Dec 28. Each links to smallball.club/cards/open/,
+  // where the free Christmas packs are opened and saved (the kit itself never posts or buys anything).
+  const CARDS_PARTY = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2026, 11, 28, 5);
+  (function cardsParty() {
+    const now = Date.now(); if (now > CARDS_PARTY_END) return;
+    const live = now >= CARDS_PARTY, KEY = live ? "sbx-cards-party" : "sbx-cards-tease";
+    let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (_) {}
+    if (seen) return;
+    let tries = 0;
+    const show = () => {
+      if (!popOk("cards") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
+      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || document.getElementById("sbx-tnpromo") || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
+      if (!live && !popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
+      popMark("cards");
+      const t = new Date(CARDS_PARTY).toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
+      const ov = sbxModal("🃏 Christmas Eve rip party", "", false), box = ov.querySelector(".box");
+      box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
+        '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +
+        '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The rip party is ON!" : "Christmas Eve rip party") + "</h3>" +
+        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b> are here: your own clubs first, then league packs from around SmallBall. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>!" : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each (your own clubs first) open <b>" + esc(t) + "</b> (7 PM Eastern, Dec 24). Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
+        '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
+        "<li>⚾ Your own men, with your club's colours and logo</li>" +
+        "<li>✨ A holo in every pack, plus Refractors, Gold /50s and one 1 of 1 per club</li>" +
+        "<li>🎅 Rare holiday visitors: Santa Small, Snowball Sam, Comet and Cookies &amp; Milk</li>" +
+        "<li>💬 Share your snags in the chat!</li></ul>" +
+        (live ? "" : '<p style="text-align:center;margin:0 0 12px;opacity:.85">Sign in with SB Alerts on the cards page (your clubs come from your alerts list). You can rip a preview pack now and keep your own men\u2019s cards.</p>') +
+        '<div class="acts" style="justify-content:center"><a class="b go" href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener" data-cgo>' + (live ? "🎁 Open my Christmas packs" : "🃏 Rip a preview pack") + '</a><button class="b" type="button" data-cno>Later</button></div>';
+      box.querySelector("[data-cgo]").onclick = () => ov.remove();
+      box.querySelector("[data-cno]").onclick = () => ov.remove();
+    };
+    setTimeout(show, live ? 4000 : 9000);
+  })();
   // 🎄 Christmas note (Slip, Dec 5, 2026): once per device, a holiday hello pointing everyone at the Deluxe Trainer in the
   // Club Kit. Shows until Dec 31, 2026; never on the trainer or while watching a game; waits for any other kit box to close.
   (function xmasNote() {
