@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.322.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.322.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.322.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.322.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.322.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.322.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.322.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.322.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -15,8 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎯 **Good match picks in SB Alerts follow the 4★ rule** (SmallBallTournament.gs 4.40): a 4★ club now sees how far it is from the ProLeague too. Before, the picks only counted clubs at 5★ or better.
-- 🎯 **ProLeague rule fixed** (Club Kit 1.322.1): a BigLeague club goes up with a winning good-match record at 4★ or better, as SmallBall's own page says. The kit said 5★ on club pages, the Season page and the Master Team List.
 - 🔰 **Rookie cards for real rookies** (Slip, Dec 22: "Should new be a rookie card"): a brand-new man gets a Rookie card (RC + ROOKIE) before his first game and keeps it all season once he plays. A veteran who just joined a club or hasn't played yet gets a plain NEW tag, not a rookie card. The robot tells them apart by each man's SmallBall career line (a Rookie ticket wipes it).
 - ⚾ **Lockout League banner gone** (website, Slip, Dec 21): the join banner no longer shows across the top of smallball.club or in the home page news strip. The league is still in the Play menu.
 - 🆕 **Every man gets a card + random holos** (Slip, Dec 22: "Only 11 men in my pack… the newest rookie Jerry didn't show up"; "Random Holos for now"): packs now hold every man on the club's roster. Men with no games yet get a card with a 🆕 NEW tag. A pack's holo is now a random man. Your own club's holo is drawn once and stays the same, so re-ripping can't fish for a favourite. Holos you already kept stay yours.
@@ -76,6 +74,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.322.1: ProLeague rule fixed)
+- 🎯 **ProLeague rule fixed** (Club Kit 1.322.1): a BigLeague club goes up with a winning good-match record at 4★ or better, as SmallBall's own page says. The kit said 5★ on club pages, the Season page and the Master Team List.
+- 🎯 **Good match picks in SB Alerts follow the 4★ rule** (SmallBallTournament.gs 4.40): a 4★ club now sees how far it is from the ProLeague too. Before, the picks only counted clubs at 5★ or better.
 
 ## December 22, 2026 (Club Kit 1.322.0: 🏆 Fantasy mode)
 - 🏆 **Club Kit Fantasy mode** (1.322.0, Slip OK'd the mockup Dec 21): ⚙ → 🏆 Fantasy mode (off to start). Pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today; everyone else in the fantasy pool shows his price and points a game. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. Computers, phones and iPads.

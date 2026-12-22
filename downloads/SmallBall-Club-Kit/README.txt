@@ -336,7 +336,7 @@ What you get
   is made transparent. Logos show on your tabs, your dashboard cards and your club page header. Only you see them.
 - Club dashboard at the top of every page: a card per club with its star rating front and centre (ten stars,
   a different colour for every level from bronze to gold, plus the men's average), home stadium,
-  Junior-league status (winning good-match record at 5 stars or better), a TP bar with when the starters and bench
+  Junior-league status (winning good-match record at 4 stars or better), a TP bar with when the starters and bench
   will be full (by design a starter refills in 48 hours and the bench in 24) and roughly when to Quick Train
   the bench and the full team (with a ⚡ when they're ready), how many stars until the next star tier
   (good matches are clubs with the same star rating), good-match and BigLeague records, runs a game,

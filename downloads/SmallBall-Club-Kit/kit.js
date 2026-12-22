@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.322.0";   // filled in by the build
+  const KIT_VERSION = "1.322.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3876,6 +3876,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.322.1", d: "Dec 22", k: "fix", items: ["🎯 <b>ProLeague rule fixed:</b> a BigLeague club goes up with a winning good-match record at 4★ or better. The kit said 5★."] },
     { v: "1.322.0", d: "Dec 22", k: "big", t: "🏆 FANTASY MODE", items: ["🏆 <b>Fantasy mode</b> (⚙ → 🏆 Fantasy mode, off to start): pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today. Everyone else in the fantasy pool shows his price and points a game, so you can scout while you browse. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. The game itself lives at <a href=\"https://smallball.club/fantasy/\" target=\"_blank\" rel=\"noopener\">smallball.club/fantasy</a>."] },
     { v: "1.321.0", d: "Dec 22", k: "big", t: "🃏 COLLECTOR CARDS: CHRISTMAS EVE RIP PARTY", items: ["🎄 <b>Free card packs for Christmas:</b> on <b>Christmas Eve at 7 PM Eastern</b> everyone gets <b>5 free Christmas packs</b>: your own clubs first, then league packs. Your men in your club's colours and logo, a holo in every pack, rare holiday visitors, one 1 of 1 per club, and rip all 5 for a 🌟 <b>Christmas Star</b>. Find it under 🧰 Club Kit → 🃏 <b>Collector Cards</b>, and share your snags in the chat!"] },
     { v: "1.320.2", d: "Dec 22", k: "fix", items: ["👓 <b>Easier to read in 2005 day:</b> the ⭐ Star Style vote instructions, the 💬 chat page title and the Prize Vault link on 🎟 Tickets.", "💬 The 🧰 Club Kit button and the store bar no longer cover the chat page typing box."] },
@@ -13100,7 +13101,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const onLadder = prof.league_id && prof.league_id > 0;
     let badge;
     if (onLadder) badge = `<span class="badge ok">On the ladder: ${esc(prof.league_name || "ProLeague")}</span>`;
-    else if (star10 != null && star10 < 5) badge = `<span class="badge no">Needs 5★ for the ProLeague</span>`;
+    else if (star10 != null && star10 < 4) badge = `<span class="badge no">Needs 4★ for the ProLeague</span>`;
     else if (net > 0) badge = `<span class="badge ok">▲ On track for the ProLeague · +${net}</span>`;
     else badge = `<span class="badge no">Needs ${1 - net} more good-match win${1 - net === 1 ? "" : "s"} for the ProLeague</span>`;
     const shown = games.filter(keepGame);
@@ -18039,7 +18040,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   }
   // 🎯 ProLeague status on the Season page, one line per club of yours: already in a ProLeague (which one), or
   // where it stands on the way in. The rule (SmallBall's): at the season change the Junior league fills from the
-  // top of the BigLeague table with clubs that have a winning record at 5★ or better. Read-only, profiles cached 10 min.
+  // top of the BigLeague table with clubs that have a winning record at 4★ or better. Read-only, profiles cached 10 min.
   const PLS = { busy: {}, fail: {} };
   // 🎯 The same ProLeague call on every team page, as a bold line in the header under the records (any club).
   function mountPlqHead() {
@@ -18054,11 +18055,11 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let cls, big;
     if (+d.league_id > 0) { cls = "in"; big = "🏆 In the ProLeague · " + (d.league_name || "League " + d.league_id); }
     else if (!r || !(w + l)) { cls = "no"; big = "🎯 ProLeague: no BigLeague good matches yet"; }
-    else if (st < 5) { cls = "no"; big = "🎯 ProLeague: needs 5★ (now " + st + "★)"; }
+    else if (st < 4) { cls = "no"; big = "🎯 ProLeague: needs 4★ (now " + st + "★)"; }
     else if (w <= l) { const need = l - w + 1; cls = "close"; big = "🎯 ProLeague: " + need + " good-match win" + (need > 1 ? "s" : "") + " short"; }
     else { cls = "yes"; big = "🎯 ProLeague: ▲ goes up if the season ended now"; }
     const html = '<b>' + esc(big) + "</b><span>" + esc(cls === "in" ? sub.replace(/^Good matches[^·]*· /, "") : sub) + "</span>";
-    if (!el) { el = document.createElement("a"); el.id = "sbx-plqh"; el.href = "#/season"; el.title = "To go up: 5★ or better and a winning good-match record (BigLeague games against clubs at the same star rating), when the season changes. Open the Season page's League center."; }
+    if (!el) { el = document.createElement("a"); el.id = "sbx-plqh"; el.href = "#/season"; el.title = "To go up: 4★ or better and a winning good-match record (BigLeague games against clubs at the same star rating), when the season changes. Open the Season page's League center."; }
     if (el.previousElementSibling !== rec) rec.insertAdjacentElement("afterend", el);
     if (el.className !== cls) el.className = cls;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
@@ -18079,7 +18080,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
         const r = (d.record || []).find((x) => +x.league_id === 0), w = r ? +r.wins || 0 : 0, l = r ? +r.losses || 0 : 0;
         const rk = r && r.rank ? " · #" + r.rank + " in the BigLeague" : "";
         if (!r || !(w + l)) { cls = "no"; txt = "No BigLeague good matches yet"; }
-        else if (st < 5) { cls = "no"; txt = "Needs 5★ to go up (now " + st + "★) · " + w + "–" + l + rk; }
+        else if (st < 4) { cls = "no"; txt = "Needs 4★ to go up (now " + st + "★) · " + w + "–" + l + rk; }
         else if (w <= l) { const need = l - w + 1; cls = "close"; txt = w + "–" + l + " · " + need + " win" + (need > 1 ? "s" : "") + " short of a winning record" + rk; }
         else { cls = "yes"; txt = "▲ Going up if the season ended now · " + w + "–" + l + " · " + st + "★" + rk; }
       }
@@ -18091,7 +18092,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if ((MOBILE || TABLET || on("seasontabs")) && el.dataset.sbxss !== "pro") el.dataset.sbxss = "pro";
     const order = { yes: 0, close: 1, in: 2, no: 3 };
     rows.sort((a, b) => order[a.cls] - order[b.cls] || a.nm.localeCompare(b.nm));
-    const html = '<div class="ph">🎯 ProLeague status <span>winning record + 5★ goes up at the season change</span></div>' +
+    const html = '<div class="ph">🎯 ProLeague status <span>winning record + 4★ goes up at the season change</span></div>' +
       (rows.length ? rows.map((r) => '<a href="#/team/' + r.id + '" class="' + r.cls + '"><b>' + esc(r.nm) + "</b><span>" + r.txt + "</span></a>").join("") : '<div class="pe">Loading your clubs…</div>');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
@@ -18154,8 +18155,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     return { cls: "big", txt: "BigLeague" + (b ? " · #" + b.rank : ""), lg: null };
   }
   // 🎯 Who's going into the ProLeague: BigLeague clubs (not already in a ProLeague) SmallBall marks as going in,
-  // then the ones close: a winning record but under 5★, 5★+ a few wins short of a winning record, or
-  // a winning record at 5★+ that SmallBall hasn't marked yet. From the BigLeague's top 500 (SmallBall shows no further).
+  // then the ones close: a winning record but under 4★, 4★+ a few wins short of a winning record, or
+  // a winning record at 4★+ that SmallBall hasn't marked yet. From the BigLeague's top 500 (SmallBall shows no further).
   function lcQual(L, mine) {
     const B = (LC.t.big || {}).rows || [], inPro = new Set();
     L.forEach((x) => ((LC.t["p" + x.league_id] || {}).rows || []).forEach((r) => inPro.add(String(r.team_id))));
@@ -18165,10 +18166,10 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       const w = +r.wins || 0, l = +r.losses || 0, st = +r.star10 || 0, need = l - w + 1;
       let s = null, k = 0;
       if (r.outlook === "in") s = { cls: "in", txt: "▲ Qualifies" };
-      else if (st >= 5 && w > l) { s = { cls: "close", txt: "Winning record + 5★, not marked to go up yet" }; k = 0; }
-      else if (st >= 5 && need <= 5) { s = { cls: "close", txt: "Needs " + need + " more win" + (need > 1 ? "s" : "") + " (winning record)" }; k = need; }
-      else if (st === 4 && w > l) { s = { cls: "close", txt: "Needs 5★ (now 4★)" }; k = 6; }
-      else if (st === 4 && need <= 3) { s = { cls: "close", txt: "Needs 5★ and " + need + " more win" + (need > 1 ? "s" : "") }; k = 7 + need; }
+      else if (st >= 4 && w > l) { s = { cls: "close", txt: "Winning record + 4★, not marked to go up yet" }; k = 0; }
+      else if (st >= 4 && need <= 5) { s = { cls: "close", txt: "Needs " + need + " more win" + (need > 1 ? "s" : "") + " (winning record)" }; k = need; }
+      else if (st === 3 && w > l) { s = { cls: "close", txt: "Needs 4★ (now 3★)" }; k = 6; }
+      else if (st === 3 && need <= 3) { s = { cls: "close", txt: "Needs 4★ and " + need + " more win" + (need > 1 ? "s" : "") }; k = 7 + need; }
       if (!s && mine && mine.has(String(r.team_id))) { s = { cls: "far", txt: lcWhy(w, l, st) }; k = 50; }
       if (s) out.push(Object.assign({}, r, { _s: s, _k: s.cls === "in" ? -1 : k }));
     }
@@ -18184,7 +18185,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
         if (!d || Date.now() - c.at > 600000) { if (!LC.pb[id] && !(LC.pf[id] > Date.now())) { LC.pb[id] = 1; profileOf(id, 600000).catch(() => { LC.pf[id] = Date.now() + 60000; }).finally(() => { LC.pb[id] = 0; mountLeagues(); }); } if (!d) continue; }
         if (+d.league_id > 0) { out.push({ team_id: id, name: d.name, owner_nick: d.owner_nick, star10: d.star10, rank: "", wins: null, losses: null, _s: { cls: "stay", txt: "🏆 Already in the " + (d.league_name || "ProLeague") }, _k: 70 }); continue; }
         const rec = (d.record || []).find((x) => +x.league_id === 0), w = rec ? +rec.wins || 0 : 0, l = rec ? +rec.losses || 0 : 0, st = +d.star10 || 0;
-        const txt = !rec || !(w + l) ? "No BigLeague good matches yet" : lcWhy(w, l, st) + (st >= 5 && w > l ? "" : "") + " · outside the BigLeague's top 500";
+        const txt = !rec || !(w + l) ? "No BigLeague good matches yet" : lcWhy(w, l, st) + " · outside the BigLeague's top 500";
         out.push({ team_id: id, name: d.name, owner_nick: d.owner_nick, star10: st, rank: rec && rec.rank ? rec.rank : "", wins: rec ? w : null, losses: rec ? l : null, played: rec ? rec.played : null, _s: { cls: "far", txt }, _k: 60 });
       }
     }
@@ -18192,9 +18193,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   }
   function lcWhy(w, l, st) {
     const need = l - w + 1, a = [];
-    if (st < 5) a.push("needs 5★ (now " + st + "★)");
+    if (st < 4) a.push("needs 4★ (now " + st + "★)");
     if (w <= l) a.push("needs " + need + " more win" + (need > 1 ? "s" : "") + " for a winning record");
-    if (!a.length) return "Winning record + 5★, not marked to go up yet";
+    if (!a.length) return "Winning record + 4★, not marked to go up yet";
     const t = a.join(" and "); return t[0].toUpperCase() + t.slice(1);
   }
   // ⭐ Player leaders: the whole season's top players across SmallBall (from the Player leaders robot, which reads
@@ -19125,7 +19126,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       clubs.map((id) => chip(id, esc(dueNm(id)) + " <small>" + esc(PLHQ.F[id][0].league_name || "") + "</small>", plhqCount(plhqItems(id)).mine)).join("") + "</span>" +
       '<span class="pq-seg" title="Which games count for each opponent\'s form">' + PLHQ_SETS.map(([k, t]) => '<button type="button" data-pqs="' + k + '" class="' + (set === k ? "on" : "") + '">' + t + "</button>").join("") + "</span></div>";
     if (!ids.length) h += '<div class="pq-e">Sign in to SmallBall to see your clubs.</div>';
-    else if (!clubs.length) h += '<div class="pq-e">' + (PLHQ.busy || !PLHQ.at ? "⏳ Looking for your ProLeague clubs…" : "None of your clubs is in a ProLeague right now. A club goes up from the top of the BigLeague table (5★ and up, with a winning good-match record).") + "</div>";
+    else if (!clubs.length) h += '<div class="pq-e">' + (PLHQ.busy || !PLHQ.at ? "⏳ Looking for your ProLeague clubs…" : "None of your clubs is in a ProLeague right now. A club goes up from the top of the BigLeague table (4★ and up, with a winning good-match record).") + "</div>";
     else {
       const nOpp = plhqOpps(L).length, tb = (k, t) => '<button type="button" data-pqt="' + k + '" class="' + (PLHQ.tab === k ? "on" : "") + '">' + t + "</button>";
       h += '<div class="pq-tabs">' + tb("todo", "📋 To do") + tb("opp", "🔎 Opponents <small>" + nOpp + "</small>") + tb("table", "📊 Table") + tb("mine", "📈 My season") + "</div>";
@@ -19473,8 +19474,8 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       const seen = new Set(), keys = ["big"].concat(L.map((x) => "p" + x.league_id), Array.from({ length: 10 }, (_, i) => "s" + (i + 1)));
       for (const k of keys) for (const r of ((LC.t[k] || {}).rows || [])) { const id = String(r.team_id); if (seen.has(id)) continue; if (String(r.name || "").toLowerCase().includes(q) || String(r.owner_nick || "").toLowerCase().includes(q) || String(r.code || "").toLowerCase() === q) { seen.add(id); rows.push(r); } }
       title = "Clubs matching “" + esc(U.q.trim()) + "”"; sub = rows.length + " found in the lists the kit has loaded (the BigLeague's top 500, every ProLeague, and the Star Leagues you've opened)";
-    } else if (sel === "q") { rows = qRows; title = "🎯 ProLeague qualifying"; sub = qn + "" + (LC.ss ? " went into the ProLeague" : " qualify if the season ended now") + " (winning record at 5★+, top of the BigLeague table) · " + qc + " close but not there yet" + (qRows.length > qn + qc ? " · plus where each of your other clubs stands" : ""); }
-    else if (sel === "big") { rows = (LC.t.big || {}).rows || []; title = "BigLeague"; sub = "Top " + rows.length + " · open to every club; the best with a winning record at 5★+ go up"; }
+    } else if (sel === "q") { rows = qRows; title = "🎯 ProLeague qualifying"; sub = qn + "" + (LC.ss ? " went into the ProLeague" : " qualify if the season ended now") + " (winning record at 4★+, top of the BigLeague table) · " + qc + " close but not there yet" + (qRows.length > qn + qc ? " · plus where each of your other clubs stands" : ""); }
+    else if (sel === "big") { rows = (LC.t.big || {}).rows || []; title = "BigLeague"; sub = "Top " + rows.length + " · open to every club; the best with a winning record at 4★+ go up"; }
     else if (sel[0] === "p") { const lg = L.find((x) => "p" + x.league_id === sel) || {}; rows = (LC.t[sel] || {}).rows || []; title = (lg.name || "") + " League"; sub = (lg.teams || rows.length) + " clubs" + (lg.rise ? " · top " + lg.rise + " go up" : "") + (lg.fall ? " · bottom " + lg.fall + " drop" : "") + (LC.ss ? " · how it ended" : " · if the season ended now"); }
     else { isStar = true; rows = (LC.t[sel] || {}).rows || []; title = sel.slice(1) + "★ Star League"; sub = rows.length + " clubs · with each club's ProLeague status"; }
     const ready = q.length >= 2 || LC.t[sel === "big" || sel === "q" ? "big" : sel];
@@ -19492,7 +19493,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     const isQ = sel === "q" && q.length < 2;
     const tbl = !ready ? '<div class="lc-e">Loading…</div>' : !total ? '<div class="lc-e">' + (rows.length ? "No clubs match that filter here." : q.length >= 2 ? "No club or owner by that name in the lists loaded so far. Open a Star League to search it too." : "Nobody here yet.") + "</div>" :
       "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th>" + (isQ ? "" : "<th class=\"n\">W–L</th>") + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status" + (isQ ? " · good-match record" : "") + "</th></tr></thead><tbody>" +
-      shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
+      shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 4★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
     const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("daylead") ? chip("day", "📅 Today's leaders", "", false) : "") + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>" +
       (on("honor") ? (() => { const HR = honrLoad(), my = HR && HR.clubs ? [...mine].filter((id) => HR.clubs[id] && HR.clubs[id].rk).length : 0; return '<div class="lc-row"><i>Honor</i>' + chip("honr", "🎖️ SBPR & Honor", HR ? (HR.qualified || 0) + " ranked" : "", my > 0) + "</div>"; })() : "");
@@ -21636,7 +21637,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     let pc, pt;
     if (+d.league_id > 0) { pc = "in"; pt = "🏆 " + (d.league_name || "ProLeague") + (pro && (+pro.wins || +pro.losses) ? " · " + (+pro.wins || 0) + "–" + (+pro.losses || 0) + (pro.rank ? " · #" + pro.rank : "") : ""); }
     else if (!big || !(w + l)) { pc = "no"; pt = "No good matches yet"; }
-    else if (st < 5) { pc = "no"; pt = "Needs 5★"; }
+    else if (st < 4) { pc = "no"; pt = "Needs 4★"; }
     else if (w <= l) { const need = l - w + 1; pc = "close"; pt = need + " win" + (need > 1 ? "s" : "") + " short"; }
     else { pc = "yes"; pt = "▲ Going up"; }
     return { id: String(id), dt: acDt(String(id)), nm, st, avg: d.stars != null ? +d.stars / 10 : null, tp, tpMax, pct, sH, bH, tH, w, l, rk: big && big.rank ? +big.rank : 0, pc, pt };
@@ -21714,7 +21715,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
     let h = '<div class="ac-top"><div class="ac-tl"><h1>Master Team List<small>Every club you own on one page. Click a column to sort, a row to open the club. Read-only: nothing is played or trained for you.</small></h1></div>' +
       '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Updating " + ok.filter((r) => !r.old).length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span>' + (on("tixinv") ? '<a class="ac-rf" href="#/tickets" style="text-decoration:none">🎟 Ticket inventory</a>' : "") + '<button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
     h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + chip("dt", "🏋️ DT") + chip("nodt", "No DT") + (cnt.ret ? chip("ret", "💤 Retired") : "") + "</div>";
-    h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
+    h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (4★ and a winning good-match record)") + (HRD ? th("sb", "SBPR / Honor", "SBPR, the SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank; under it, career Honor (the average stars of every club this club has beaten)") : "") + "<th></th></tr></thead><tbody>";
     const acMd = (r) => '<span class="ac-md"><button type="button" data-acfav="' + r.id + '" class="' + (r.fav ? "on" : "") + '" title="' + (r.fav ? "★ Favorite: in your club tabs and ★ Favorites. Click to take it out" : "Make this a ★ favorite (adds it to your club tabs and ★ Favorites)") + '">' + (r.fav ? "★" : "☆") + '</button><button type="button" data-acmode="ret" data-acmid="' + r.id + '" class="' + (r.ret ? "on" : "") + '" title="' + (r.ret ? "Retired. Click to bring it back: Play and Train return" : "Retire: dim this club and guard Play and Train so it can\'t be woken by mistake") + '">' + (r.ret ? "☀" : "💤") + '</button><button type="button" data-acmode="hide" data-acmid="' + r.id + '" title="Hide this club from every kit list (it waits under Hidden clubs at the bottom)">🙈</button></span>';
     h += rows.map((r) => '<tr data-acid="' + r.id + '"' + (r.ret ? ' class="ac-zz"' : "") + '><td class="c"><div class="ac-cw">' + acMd(r) + '<a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></div></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
