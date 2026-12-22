@@ -1,6 +1,6 @@
 // 🌙 SmallBall Tonight promo check: loads the Club Kit on a stand-in SmallBall page and checks the one-time video card
 // (the wide cut on the computer), its clip reminder and links, that it stays off /training, shows once, then comes back:
-// the ball-toss card a day later, the video every 3 days.
+// the light ball-toss line at most once a day, and never the video again (Dec 22).
 // usage: node tools/tonight-promo-test.mjs [shot.png]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -24,10 +24,10 @@ const card = (p) => p.evaluate(() => { const e = document.getElementById("sbx-tn
   const vis = (q) => { const x = e.querySelector(q); return !!(x && x.getClientRects().length); };
   return { txt: e.textContent, src: v.currentSrc || (v.querySelector("source") || {}).src, muted: v.muted, sub: e.querySelector("[data-sub]").href, tw: e.querySelector("[data-tw]").href, r: e.getBoundingClientRect().toJSON(), t: v.currentTime, vid: vis("video"), info: vis("[data-s2]"), snd: vis("[data-snd]") }; });
 let p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
-await p.goto("https://play.smallball.com/training"); await p.evaluate(() => localStorage.setItem("sbx-tour-v1", "1"));   // the first-run tour goes first; the promo waits for it
+await p.goto("https://play.smallball.com/training"); await p.evaluate(() => { localStorage.setItem("sbx-starvote", "simple"); localStorage.setItem("sbx-cards-tease", "1"); localStorage.setItem("sbx-cards-party", "1"); localStorage.setItem("sbx-store-move", JSON.stringify({ never: true })); localStorage.setItem("sbx-xmas-2026", "1"); localStorage.setItem("sbx-tour-v1", "1"); });   // the first-run tour goes first; the promo waits for it
 await p.reload(); await p.waitForTimeout(6500);
 ok(!(await card(p)), "not on /training (the game player)");
-await p.evaluate(() => localStorage.setItem("sbx-seen-version", "1.0.0"));   // an update is waiting: What's new would open
+await p.evaluate(() => localStorage.setItem("sbx-seen-version", "1.330.0"));   // an update is waiting: What's new would open
 await p.goto("https://play.smallball.com/"); await p.waitForTimeout(1500);
 ok(!(await card(p)), "waits a few seconds after the page opens");
 await p.waitForTimeout(5000); let c = await card(p);
@@ -57,15 +57,14 @@ await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
 const toss = (p) => p.evaluate(() => { const e = document.getElementById("sbx-tnpromo"); if (!e || e.querySelector("video")) return null; const a = e.querySelector("[data-art]"); return { txt: e.textContent, art: a && a.style.backgroundImage, r: e.getBoundingClientRect().toJSON() }; });
 await p.evaluate(() => localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 25 * 36e5))); await p.reload(); await p.waitForTimeout(6800);
 let tc = await toss(p);
-ok(tc && /SmallBall Tonight/.test(tc.txt) && /Watch the open/.test(tc.txt) && /toss-(rex|dez|nico|hoss)\.png/.test(tc.art), "a day later: the ball-toss card", tc);
+ok(tc && /SmallBall Tonight/.test(tc.txt) && /Open/.test(tc.txt) && /toss-(rex|dez|nico|hoss)\.png/.test(tc.art), "a day later: the ball-toss card", tc);
 ok(tc && tc.r.bottom <= 900 && tc.r.left >= 0, "toss card on screen", tc && tc.r);
-await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-vid]").click()); await p.waitForTimeout(400);
-let cv = await card(p); ok(cv && cv.vid && !cv.muted, "▶ Watch the open: the video card, with sound", cv && [cv.vid, cv.muted]);
+await p.evaluate(() => document.querySelector("#sbx-tnpromo .sbx-lite-go").click()); await p.waitForTimeout(400);
+let cv = await card(p); ok(cv && cv.vid && !cv.muted, "▶ Open: the video card, with sound", cv && [cv.vid, cv.muted]);
 await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
 await p.reload(); await p.waitForTimeout(6800); ok(!(await card(p)) && !(await toss(p)), "then nothing again the same day");
-await p.evaluate(() => { localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 4 * 864e5)); localStorage.setItem("sbx-tnpromo-toss", String(Date.now() - 2 * 36e5)); }); await p.reload(); await p.waitForTimeout(6800);
-cv = await card(p); ok(cv && cv.vid, "3+ days later: the video card again", cv);
-await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
+await p.evaluate(() => { localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 4 * 864e5)); localStorage.setItem("sbx-tnpromo-toss", String(Date.now() - 25 * 36e5)); }); await p.reload(); await p.waitForTimeout(6800);
+ok(!!(await toss(p)), "days later: still the light line, not the video");
 await p.evaluate(() => { localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 25 * 36e5)); localStorage.setItem("sbx-tnpromo-toss", String(Date.now() - 2 * 36e5)); }); await p.reload(); await p.waitForTimeout(6800);
 ok(!(await toss(p)), "no toss card if one showed in the last 20 h");
 await p.evaluate(() => { localStorage.removeItem("sbx-tnpromo-at"); localStorage.setItem("sbx-tnpromo-toss", "0"); }); await p.reload(); await p.waitForTimeout(6800);
