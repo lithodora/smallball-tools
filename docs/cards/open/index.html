@@ -229,6 +229,9 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": 
 const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
 const SEASON = 486, PACK = 12;
+// the set's title (Benton, Dec 22: "485 cards title"): the 486 packs carry Season 485 numbers, so the set is named Season 485.
+// SEASON stays the data season (pack files, kept-card keys, serials); SET_NAME is only what the cards and page say.
+const SET_NAME = 485;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
 
 // smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
@@ -357,7 +360,7 @@ function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.
 function backHtml(m, club) {
   if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
-      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition</div></div></div></div>`;
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
   if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
@@ -378,7 +381,7 @@ function backHtml(m, club) {
     <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
     <div class="cb-bd"><div><div class="cb-k">Season ${m.ss || SEASON} with ${esc(m.stn && m.st !== club.t ? m.stn : club.n)}</div><table class="cb-t">${t}</table>${pool ? `<div class="cb-pool">${pool}${poolX}</div>` : ""}</div>
       <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
-      <div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
+      <div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
 }
 const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
 function legHtml(m) {
@@ -398,7 +401,7 @@ function giftHtml(m) {
     <img class="gf-santa" src="${svgUrl("santa")}" alt="Santa Small">
     <div class="gf-nm">Santa Small</div><div class="gf-tk">🎟 Quick Train ticket</div>
     <div class="gf-line">Redeem this card and a real Quick Train ticket from the Prize Vault goes to your club. One per person, only ${m.of || 10} in all.</div>
-    <div class="gf-ft">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div>${LIGHTS}</div></div>`;
+    <div class="gf-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div>${LIGHTS}</div></div>`;
 }
 // 🍪 Cookies & Milk: the club's pitcher and catcher on one card (Slip picked it, Dec 22)
 function batHtml(m, club) {
@@ -410,7 +413,7 @@ function batHtml(m, club) {
     <img class="bt-cm" src="${svgUrl("cookies")}" alt="">
     <div class="cc-low"><div class="cc-chips"><span class="c1">P</span><span class="c1">C</span><span class="c4">🎄 XMAS</span></div>
       <div class="bt-nm">${esc(p.n || "?")} <span>&amp;</span> ${esc(c.n || "?")}</div><div class="cc-cl">${esc(club.n)} · #${club.t} · the battery</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div>
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div>
     <div class="cc-shine"></div>${LIGHTS}</div></div>`;
 }
 function cardHtml(m, club) {
@@ -425,7 +428,7 @@ function cardHtml(m, club) {
     <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 
@@ -464,7 +467,7 @@ function showPack(given) {
   PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   $("#msg").textContent = given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards · 1 holo guaranteed`;
   $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
-    <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SEASON} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
+    <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SET_NAME} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
   const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(() => deal(GIVEN), 550); }, 650); };
   pk.addEventListener("click", go); pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 }
@@ -647,7 +650,7 @@ window.SBC = { cardHtml, backHtml, smoothIn, fitBack };   // for the mockup/test
 // ---------- start ----------
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
-$("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SEASON} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
+$("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SET_NAME} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
 const route = () => { const h = location.hash; if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route(); loadMine();
 </script>

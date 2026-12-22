@@ -1501,7 +1501,7 @@ async function cardsRoute(req, env) {
   }
   if (!t) return out({ ok: false, error: 'Which club?' }, 400);
   const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json');
-  if (!P || !P.men || !P.men.length) return out({ ok: false, error: 'That club has no Season ' + CARDS_SEASON + ' pack.' });
+  if (!P || !P.men || !P.men.length) return out({ ok: false, error: 'That club has no Christmas pack.' });
   const club = { t: P.club.t, n: P.club.n, st: P.club.st }; if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }
   const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
