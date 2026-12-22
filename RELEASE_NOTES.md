@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.320.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.320.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.320.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.320.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.320.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.320.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.320.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.320.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.37 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎯 **ST++ Full width: board spans the field, batting card always in view** (Club Kit 1.320.1, Slip, Dec 21: "Upper scoreboard should span width of field in full width mode" + "make sure [the batting stats window] fits without scrolling").
 - 🗑 **Farm trash talk** (HoldTheHill.gs 4.40, Slip, Dec 21: "farm trash"): the Farm Hill gets its own trash-talk channel. Big-drama Farm games, Farm title fights, 🐕 new Farm Dogs and a nightly 🌱 Farm wrap post there once the Config cell FARM_TALK_WEBHOOK_URL has the channel's webhook.
 - 🔁 **Club swaps stay on the Hill** (HoldTheHill.gs 4.39): when an owner already on Hold the Hill signs up another club, it's a swap on the Hill now, even if that club is under the Farm line (it used to land on the Farm). A club that stepped off can be swapped back in.
 - 👆 **Picked man stands out in the Deluxe Trainer** (Club Kit 1.316.1, Slip, Dec 21: "More obvious selector (make that in mobile if we haven't)"): pulsing gold ring round his TP pie + bobbing gold arrow over his head, on computer, iPad and phone (from the private kit).
@@ -52,6 +51,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.320.1: 🎯 ST++ Full width fixes)
+- 🎯 **ST++ Full width: board spans the field, batting card always in view** (Club Kit 1.320.1, Slip, Dec 21: "Upper scoreboard should span width of field in full width mode" + "make sure [the batting stats window] fits without scrolling").
 
 ## December 21, 2026 (Club Kit 1.320.0: 💬 Chat chip on every page)
 - 💬 **The Chat chip is on every page** (Club Kit 1.320.0, Slip, Dec 21: "Chat chip should be on screen always to be consistent.. Even game pages"): it now shows on game pages, the Community page and the trainers' full-screen layouts too, with its unread count, on computer, iPad and phone. It keeps off the field, and on a game the chat window opens beside the field (under it on a phone held upright) when there's room.
