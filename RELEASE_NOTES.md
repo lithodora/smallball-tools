@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌟 **New Collector Cards sets** (Slip, Dec 22: "anyone playing right now is a legend!"):
+  - **Legends of Today:** a gold card for every active owner (137 today), tagged with what they've done since the return: Hill King, Tournament Champ, No-Hit Club, PL Contender, Community, Returner or New Blood. New owners get a card the day they show up.
+  - **🤝 Old School · New School:** a then-and-now card for 14 old legends who are playing again.
+  - **⚽ Footy:** 6 rare Footy cards, led by "Footy Is Coming Back", starring Jwizz.
 - 🌭 **Hot Dog cards** (Slip, Dec 22: "more common regular hot dog, not the ultra rare spinning glizzy"): a still mustard-and-ketchup striped frame with a few hot dogs in the sky. About 1 card in 16 comes out as a Hot Dog, in preview packs and in packs you keep.
 - 🎨 **Cards wear your club's real uniform** (Slip, Dec 22: "1064's unis are red with white caps"): the men on Collector Cards now show the club's own cap and uniform colours from SmallBall, the same colours the game uses, instead of the same white and red on every card.
 - 🌭 **HAWT DOG cards** (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest card in Collector Cards. It has a sizzling mustard-and-ketchup refractor frame, hot dogs raining behind the man, a 🌭 topper and its own reveal. Only 12 exist each season, numbered as they're pulled. Any pack ripped for keeps (Christmas, league) has a 1 in 150 chance that its holo turns HAWT DOG.

@@ -92,11 +92,11 @@ const ini=s=>(String(s||'?').replace(/[^A-Za-z0-9 ]/g,'').trim().split(/\s+/).ma
 function em(c,set){
  if(set==='lore') return `<div class="em">${esc(c.when)}</div>`;
  if(c.club&&logos.has(String(c.club))) return `<div class="em"><img src="${BOT}/logos/${c.club}.png" alt="" loading="lazy"></div>`;
- return `<div class="em">${esc(ini(set==='owners'?c.name:(c.clubName||c.name)))}</div>`;
+ return `<div class="em">${esc(ini(set==='owners'||set==='today'||set==='duo'||set==='footy'?c.name:(c.clubName||c.name)))}</div>`;
 }
 function card(c,set){const x=cardIn(c,set);return c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x;}
 function cardIn(c,set){
- const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : '';
+ const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy') ? esc(c.clubName) : '';
  return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in"><span class="no">${esc(c.no)}</span>${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
  ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':'NOT PRINTED YET'}</div></div></div>`;
 }

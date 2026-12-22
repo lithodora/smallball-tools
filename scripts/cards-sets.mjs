@@ -91,11 +91,66 @@ const classicCards = cg.map((g, i) => ({
   tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 20 ? 'gold' : 'base'
 }));
 
+// 🌟 Legends of Today (Slip, Dec 22: "include all active owners cause anyone playing right now is a legend!"): one card for
+// every owner on the Active Owners list (docs/owners/owners.json = started a game this season), with tags they earned since
+// the return. 🤝 Old School · New School (Slip: "have an old school new school duo card"): owners who were legends back then
+// (Great Owners or PL1 titles in the Record Book) and are playing now get a second card with both eras on it.
+const Jr = (f) => { try { return JSON.parse(rd(f)); } catch { return null; } };
+const OW = (Jr('docs/owners/owners.json') || {}).owners || [];
+const byClub = new Map(); OW.forEach((o) => (o.teams || []).forEach((t) => byClub.set(String(t.id), o.k)));
+const earned = new Map(); const tagOf = (k, tag, fact) => { if (!k) return; const e = earned.get(k) || { tags: new Set(), facts: [] }; if (!e.tags.has(tag)) e.tags.add(tag); if (fact) e.facts.push(fact); earned.set(k, e); };
+// Hill: reigns and defenses, by club
+const hill = Jr('docs/hill/board.json') || {}, hc = {}; (hill.ladder || []).forEach((l) => { hc[l.name] = String(l.clubId); });
+const reigns = {}; (hill.reigns || []).forEach((r) => { const k = byClub.get(hc[r.name]); if (!k) return; const x = reigns[k] = reigns[k] || { n: 0, d: 0 }; x.n++; x.d += r.defenses || 0; });
+Object.entries(reigns).forEach(([k, x]) => tagOf(k, 'Hill King', `${x.n} Hill reign${x.n > 1 ? 's' : ''}` + (x.d ? `, ${x.d} defenses` : '')));
+// SBTC champions
+for (const d of fs.readdirSync(new URL('../docs/t/', import.meta.url)).filter((x) => x !== 'practice')) {
+  const b = Jr(`docs/t/${d}/bracket.json`); if (!b || !b.champ) continue;
+  const ids = b.champ.clubs ? b.champ.clubs.map((c) => c.id) : [b.champ.id];
+  ids.forEach((id) => tagOf(byClub.get(String(id)), 'Tournament Champ', `won ${b.name}`));
+}
+// no-hitters since the return
+const nh = {}; ((Jr('docs/players/honors.json') || {}).nh || []).forEach((g) => { const k = byClub.get(String(g.t)); if (k) { const x = nh[k] = nh[k] || { n: 0, p: 0 }; x.n++; if (g.perfect) x.p++; } });
+Object.entries(nh).forEach(([k, x]) => tagOf(k, 'No-Hit Club', `${x.n} no-hitter${x.n > 1 ? 's' : ''}` + (x.p ? ` (${x.p} perfect)` : '')));
+// PL1–3 top three right now (newest season snapshot)
+const snaps = fs.readdirSync(new URL('../docs/seasons/', import.meta.url)).filter((x) => /^\d+$/.test(x)).sort((a, b) => a - b);
+const st = snaps.length ? Jr(`docs/seasons/${snaps.at(-1)}/standings.json`) : null;
+if (st) for (const L of ['1', '2', '3']) ((st[L] || {}).rows || []).slice(0, 3).forEach((r) => tagOf(byClub.get(String(r.team_id)), 'PL Contender', `#${r.rank} in PL${L} with ${clean(r.name)}`));
+// Community: people who build things for everyone (Slip edits this list)
+const COMMUNITY = { hogziller: 'built the SmallBall Record Book', darkelf: 'DarkElf Mode came from his asks', lithodora: 'builds SmallBall Radio', slip: 'runs SBTC, the Hill and SmallBall Tools', commish: 'brought SmallBall back' };
+OW.forEach((o) => { const c = COMMUNITY[String(o.n).toLowerCase()]; if (c) tagOf(o.k, 'Community', c); });
+// the old days: Great Owners + PL1 titles
+const oldFacts = new Map(); greatCards.forEach((g) => oldFacts.set(g.name.toLowerCase(), g.line));
+const titleN = {}; champs.forEach((c) => { if (c.o) titleN[c.o.toLowerCase()] = (titleN[c.o.toLowerCase()] || 0) + 1; });
+Object.entries(titleN).forEach(([o, n]) => { if (!oldFacts.has(o) && n >= 2) oldFacts.set(o, `${n} PL1 titles`); });
+const bestTeam = (o) => (o.teams || []).slice().sort((a, b) => (b.g || 0) - (a.g || 0))[0] || {};
+const nowLine = (o, e, n = 2) => [`${(o.teams || []).length} club${(o.teams || []).length === 1 ? '' : 's'}`, `${o.sg} game${o.sg === 1 ? '' : 's'} this season`, ...(e ? e.facts.slice(0, n) : [])].join(' · ');
+const ORDER = ['Community', 'PL Contender', 'Hill King', 'Tournament Champ', 'No-Hit Club'];
+const todayCards = OW.slice().sort((a, b) => (earned.get(b.k)?.tags.size || 0) - (earned.get(a.k)?.tags.size || 0) || b.sg - a.sg || String(a.n).localeCompare(String(b.n)))
+  .map((o, i) => { const e = earned.get(o.k), t = bestTeam(o), tags = [...(e ? ORDER.filter((x) => e.tags.has(x)) : []), o.ret ? 'Returner' : 'New Blood'];
+    return { no: 'TD-' + String(i + 1).padStart(3, '0'), name: owner(o.n), club: t.id || null, clubName: clean(t.n || ''), line: nowLine(o, e), tags, tag: tags.slice(0, 2).join(' · '), rare: 'gold' }; });   // Slip: legend cards are gold, signed autos /25
+const duoCards = OW.filter((o) => oldFacts.has(String(o.n).toLowerCase()) || oldFacts.has(owner(o.n).toLowerCase()))
+  .map((o) => ({ o, then: oldFacts.get(String(o.n).toLowerCase()) || oldFacts.get(owner(o.n).toLowerCase()) }))
+  .sort((a, b) => (earned.get(b.o.k)?.tags.size || 0) - (earned.get(a.o.k)?.tags.size || 0) || b.o.sg - a.o.sg)
+  .map(({ o, then }, i) => { const e = earned.get(o.k), t = bestTeam(o);
+    return { no: 'DU-' + String(i + 1).padStart(2, '0'), name: owner(o.n), club: t.id || null, clubName: clean(t.n || ''), then, now: nowLine(o, e), line: `Then: ${then.split(' · ').slice(0, 2).join(' · ')} · Now: ${nowLine(o, e, 1)}`, tags: ['Old School', 'New School', ...(e ? ORDER.filter((x) => e.tags.has(x)) : [])], tag: 'Old School · New School', rare: 'gold' }; });
+
+// ⚽ Footy (Slip, Dec 22: "a few rare footy cards including footy coming back (and give it to Jwizz)"): from the Record Book's Footy boards.
+const footyRows = (t) => rows(t).filter((r) => r.length > 1);
+const d1 = footyRows('Most Division 1 titles'), fo = footyRows('Footy owner power, last 10 seasons');
+const footyCards = [
+  { no: 'FT-01', name: 'Footy Is Coming Back', clubName: 'Starring Jwizz', owner: 'Jwizz', line: 'SmallBall Footy is on its way back, and Jwizz has the ball.', tag: 'Coming back', rare: 'gold' },
+  ...d1.slice(0, 3).map(([r, id, n, t], i) => ({ no: 'FT-0' + (i + 2), name: clean(n), club: null, clubName: 'Footy club #' + id, line: `${t} Division 1 titles · #${r} all time`, tag: i ? 'Footy' : 'Footy GOAT', rare: 'gold' })),
+  ...fo.slice(0, 2).map(([r, o, , , , tot], i) => ({ no: 'FT-0' + (i + 5), name: owner(o), clubName: 'Footy owner', line: `#${r} Footy owner power, last 10 seasons (${Number(tot).toLocaleString('en-US')} points)`, tag: 'Footy', rare: 'gold' })),
+];
 const sets = [
   { id: 'champs', name: 'PL1 Champions', icon: '🏆', note: 'Every Pro League 1 title, Seasons ' + champs[0].s + '–' + champs.at(-1).s + '. From hogziller\'s Record Book.', cards: champCards },
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },
   { id: 'classics', name: 'Classic Games', icon: '🎞', note: 'The wildest Hold the Hill and PL1–3 games: walk-offs, extra innings, big comebacks, lead changes. Picked from the line score, facts only.', cards: classicCards },
+  { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
+  { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },
+  { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },
   { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games since the lights came back on. Each one is printed the day it happens.', cards: hl },
 ];
 const file = new URL('../docs/cards/sets.json', import.meta.url);
