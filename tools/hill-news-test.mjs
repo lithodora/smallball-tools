@@ -1,0 +1,57 @@
+// 📰 Hill news as pictures: results, the Prop of the Hour, the daily twist, the nightly wrap, the awards and the mound opening, and the
+// plain words whenever a picture can't be drawn. The Hill talks to the real bot code; the rest is faked. Run: node tools/hill-news-test.mjs [folder for the pictures]
+import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import assert from "node:assert"; import { fileURLToPath } from "node:url";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save = process.argv[2], file = (f) => { const b = fs.readFileSync(path.join(root, "discord-bot/art", f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const { default: W } = await import("../discord-bot/worker.js"), pics = new Map();
+const env = { SHARED_SECRET: "s", LOGOS: { get: async () => null, put: async () => {} }, CLIPVIDS: { head: async (k) => pics.get(k) || null, get: async () => null, put: async (k, v) => { pics.set(k, v); } },
+  ART_FILES: { wasm: file("resvg.wasm"), slab: file("AlfaSlabOne-Regular.ttf"), cond: file("BarlowCondensed-ExtraBold.ttf"), ...Object.fromEntries(["swing", "windup", "sprint", "gun", "slide", "stance"].map((k) => [k, file(k + ".png")])) } };
+const draw = async (b) => (await W.fetch(new Request("https://b.test/art", { method: "POST", body: JSON.stringify({ secret: "s", ...b }) }), env, {})).json();
+
+let cache = {}, sent = [], asks = [], down = false, hour = "1", clock = new Date("2026-12-23T07:30:00Z"), props = { BOT_SECRET: "s", BOT_WORKER_URL: "https://b.test" };
+const P = () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: (k) => { delete props[k]; }, getProperties: () => props });
+const G = vm.createContext({ console, PropertiesService: { getScriptProperties: P }, CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, v) => { cache[k] = v; } }) },
+  Utilities: { formatDate: (d, z, f) => (f === "H" ? hour : f === "yyyy-MM-dd" ? d.toISOString().slice(0, 10) : f === "MM-dd" ? "12-22" : f.startsWith("yyyy") ? d.toISOString() : "Tue Dec 22") },
+  UrlFetchApp: { fetch: (u, o) => { const b = JSON.parse(o.payload), ans = (c, x) => ({ getResponseCode: () => c, getContentText: () => JSON.stringify(x) });
+    if (/\/art$/.test(u)) { if (down) return ans(500, {}); asks.push(b); return ans(200, { ok: true, url: "https://b.test/art/n" + asks.length + ".png", pics: (b.pics || []).map((p) => ({ url: `https://b.test/art/${p.z}.png` })) }); }
+    sent.push(b.body || b); return ans(200, {}); } } });
+vm.runInContext(fs.readFileSync(path.join(root, "hold-the-hill/HoldTheHill.gs"), "utf8"), G);
+const cfg = { SEASON: 5, SEASON_NAME: "Holiday Ladder", CHALLENGE_REACH: 5, LADDER_POST_SIZE: 15, DISCORD_WEBHOOK_URL: "https://discord.com/api/webhooks/123456789012345678/t", TALK_WEBHOOK_URL: "https://discord.com/api/webhooks/123456789012345679/t", BOARD_LINK: "https://smallball.club/hill/", PRIZES: "Bragging rights" };
+const men = [0, 1, 2, 3].map((r) => ({ Email: "p" + r, Discord: "Owner " + r, Club: "Club " + r, ClubID: String(100 + r), DiscordID: "10000000000000000" + r, Rank: r, Wins: 1, Losses: 1, Status: "Active" }));
+let matches = []; const S = vm.runInContext("SHEETS", G), logs = [];
+Object.assign(G, { cfg_: () => cfg, now_: () => clock, log_: (...a) => logs.push(a.join(" ")), players_: () => ({ rows: men }), readTable_: (n) => ({ rows: n === S.MATCHES ? matches : [] }), snapshotBoard_: () => {}, heavy_: () => false, botChannelOf_: () => "111111111111111111", moundNext_: () => "#4 is next.", sameOwner_: () => false });
+const last = () => asks.at(-1).news, E = () => sent.at(-1).embeds, plain = (f) => { down = true; cache = {}; sent = []; f(); down = false; cache = {}; return JSON.stringify(sent); };
+
+// results: the outcome saved with the game picks the picture and its words
+for (const [type, out, kind, big, note] of [["Ladder", "Al takes #4", "takes", "Al takes #4", ""], ["Ladder", "Bo holds #3 · Al drops 2", "holds", "Bo holds #3", "Al drops 2"], ["Ladder", "Won by 1, needed 3+: no change", "short", "No change", "Won by 1, needed 3+"], ["Ladder", "Won, already above: no change", "short", "No change", "Won, already above"],
+  ["Title", "Defense #5 (+160)", "ace", "The Ace holds", "Defense #5 (+160 pts)"], ["Title", "Won by 1, needed 2+: the Ace holds · Defense #6 (+320)", "short", "The Ace holds", "Won by 1, needed 2+ · Defense #6 (+320 pts)"], ["Title", "Bell: won by 1, needed 3+: #1 contender · Defense #2 (+20)", "short", "#1 contender", "Won by 1, needed 3+ · Defense #2 (+20 pts)"],
+  ["Revenge", "Ace's Revenge: reclaims the hill", "revenge", "Takes the hill back", ""], ["Revenge", "Revenge denied · Defense #3 (+40)", "ace", "The Ace holds", "Revenge denied · Defense #3 (+40 pts)"], ["Revenge", "Revenge fell short (won by 2, needed more than 4) · Defense #3 (+40)", "short", "Revenge fell short", "Won by 2, needed more than 4 · Defense #3 (+40 pts)"]]) {
+  assert.match(G.resultPic_(type, out, "FINAL 9-4"), /^\n⟦P:\d+:https:/); const n = last(); assert.deepEqual([n.kind, n.big, n.note], [kind, big, note], out); assert.equal((await draw({ news: n })).ok, true); }
+assert.equal(G.resultPic_("Title", "Takes the hill", "FINAL 9-4"), "", "a new Ace has its own picture"); G.withLad_("farm", () => G.resultPic_("Title", "Defense #5 (+160)", "x")); assert.equal(last().big, "The Farm Dog holds"); assert.equal(last().farm, 1); assert.equal((await draw({ news: last() })).ok, true);
+sent = []; G.post_("⛰️ **Hill result** · final **9–4** · game `5`" + G.resultPic_("Ladder", "Al takes #4", "FINAL 9-4")); assert.equal(E().length, 1); assert.match(E()[0].image.url, /\/n\d+\.png/); assert.equal(E()[0].color, 0x0f8a4b); assert.doesNotMatch(JSON.stringify(sent), /⟦/);
+sent = []; G.post_("👑 **NEW ACE!** x" + "\n⟦P:5:https://b.test/art/z.png⟧"); assert.equal(E().length, 2, "a post with its own picture keeps it"); assert.match(E()[0].image.url, /ace\.png/);
+
+// 🌙 the nightly wrap
+matches = [{ Date: "2026-12-23T01:00:00Z", Winner: "Al", Loser: "Bo", WinnerRuns: 11, LoserRuns: 3, Outcome: "Al holds #3 · Bo drops 5", Type: "Ladder" }, { Date: "2026-12-23T02:00:00Z", Winner: "Al", Loser: "Cy", WinnerRuns: 4, LoserRuns: 3, Outcome: "Takes the hill", Type: "Title" }, { Date: "2026-12-23T03:00:00Z", Winner: "Al", Loser: "Cy", WinnerRuns: 4, LoserRuns: 3, Outcome: "Defense #1 (+10)", Type: "Title" }];
+const day = "2026-12-23"; props["TALK_DRAMA_" + day] = '{"s":12,"t":"Al 4–3 Cy"}'; sent = []; G.talkWrap0_(day, [""], "");
+assert.deepEqual(JSON.parse(JSON.stringify(last().rows)), [["GAME OF THE DAY", "Al 4–3 Cy", "DRAMA 12"], ["HILL GAMES", "", "3"], ["THE MOUND", "Al", "1 NEW"], ["BIGGEST FALL", "Bo, lost 11–3 to Al", "DOWN 5"], ["BUSIEST", "Al. Somebody get them a nap.", "3 GAMES"]]);
+assert.equal(sent.length, 1); assert.equal(E().length, 1); assert.doesNotMatch(E()[0].description || "", /Biggest fall/); assert.equal((await draw({ news: last() })).ok, true); assert.match(plain(() => G.talkWrap0_(day, [""], "")), /Biggest fall/);
+
+// 🎁 the twist, 🏆 the awards, ⏰ the mound
+const tw = { day: "12-22", icon: "🛷", name: "Sledding Hill", what: "Reach two extra spots up, any win takes the spot (no margin needed), and a lost charge drops you just 1 spot." }; G.holidayTwist_ = () => tw; sent = []; G.holidayTick_(cfg); assert.equal(sent.length, 2); for (const m of sent) { assert.ok(m.embeds[0].image); assert.doesNotMatch(JSON.stringify(m), /two extra spots/); }
+assert.equal((await draw({ news: last() })).ok, true); props.HOLI_TWIST_DAY = props.HOLI_TALK_DAY = ""; assert.match(plain(() => G.holidayTick_(cfg)), /two extra spots/);
+G.awards_ = () => ({ ace: { name: "N*S", club: "Ajax", value: "On the mound" }, giant: { name: "Al", club: "C", value: "5★>7★ (+25)" }, sharp: { name: "Bo", club: "D", value: "+₵12,400 betting" } }); sent = []; const n0 = asks.length; G.post_(G.awardsText_(false)); assert.equal(asks.length, n0 + 2); assert.equal(E().length, 2); assert.match(E()[0].description || E()[0].title, /award race|Prizes/);
+for (const a of asks.slice(n0)) { assert.ok(a.news.rows.length <= 7); assert.equal((await draw({ news: a.news })).ok, true); } assert.match(JSON.stringify(asks.slice(n0)), /5 over 7 \(\+25\)/); assert.match(plain(() => G.post_(G.awardsText_(true))), /Haymaker/);
+sent = []; G.moundOpenTo_ = () => 2; const z = G.ladderZones_(cfg, men[0], men.slice(1), null, "shot"); assert.equal(asks.at(-1).pics.length, 1); assert.deepEqual([...asks.at(-1).pics[0].clubs].map((c) => c.rank), [1, 2]);
+G.post_("⏰ **The mound is open to #1–#2**\nAny win takes the hill.\n📢 <@100000000000000001> <@100000000000000002>\n" + z); assert.equal(sent.at(-1).content, "<@100000000000000001> <@100000000000000002>"); assert.doesNotMatch(E()[0].description || "", /<@/); assert.equal(E().length, 2);
+
+// 🎯 the Prop of the Hour keeps its buttons
+Object.assign(G, { pothCur_: () => null, refreshFormChoices: () => {}, betLink_: () => "https://f.test/bet", titleLive_: () => false, dayDecided_: () => ({}), dayMidnight_: () => new Date("2026-12-24T07:00:00Z") }); hour = "10"; sent = []; G.pothTick_(cfg, { day, props: [{ key: "ten", q: "💥 Somebody scores 10+ in a Hill game", yes: 270, no: -340 }], ace: [] });
+assert.equal(last().kind, "poth"); assert.match(last().plate[0], /was \+270/); assert.match(JSON.stringify(sent), /Bet it now/); assert.match(E()[0].title, /Prop of the Hour/); assert.ok(E()[0].image); assert.ok(G.cardButtons_(E()[0].title)); assert.equal((await draw({ news: last() })).ok, true);
+
+// odd values draw, a failure rests, and CLUB_CARDS=false turns the pictures off
+for (const v of [{}, { kind: "zzz", rows: "x", plate: 4 }, { kind: "wrap", rows: [null, [], ["<b>&", "x".repeat(300), "🔥"]] }, { big: "word ".repeat(60), note: "word ".repeat(90) }]) assert.equal((await draw({ news: v })).ok, true);
+for (const [k, v] of pics) assert.ok(Buffer.from(v).readUInt32BE(16) >= Buffer.from(v).readUInt32BE(20) * 1.3, k + " is wide enough for Discord");
+down = true; cache = {}; assert.equal(G.newsPic_("wrap", {}), ""); assert.ok(cache.NEWS_ART_DOWN); down = false; assert.equal(G.newsPic_("wrap", {}), ""); cache = {}; cfg.CLUB_CARDS = "FALSE"; assert.equal(G.newsPic_("wrap", {}), "");
+assert.deepEqual(logs.filter((l) => /ERROR/.test(l)), []);
+if (save) for (const [f, v] of pics) fs.writeFileSync(path.join(save, path.basename(f)), v);
+console.log("Hill news test: all good");
