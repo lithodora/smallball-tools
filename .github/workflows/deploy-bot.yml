@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - 'discord-bot/worker.js'
+      - 'discord-bot/art/**'
       - 'tools/deploy-bot.mjs'
   workflow_dispatch:
 

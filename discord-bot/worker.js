@@ -95,6 +95,7 @@ const COMMANDS = [
   { name: 'stars', description: '⭐ Re-check my clubs\' stars on the Hill and Farm now' },
   { name: 'hillname', description: '🏷️ The name the Hill and the Farm show for you. Blank shows it', options: [
     { type: STR, name: 'name', description: 'Your new Hill name (2-24 characters), or "reset" for your Discord username', required: false, max_length: 24 }] },
+  { name: 'card', description: '🃏 Your club card in Hill and Farm posts: look, battle cry, stickers' },
   { name: 'gang', description: '🗡️ The Ajax Assassins Rule: join the gang going after the Ace', options: [
     { type: STR, name: 'do', description: 'Join (default), leave, or see the gang', required: false, choices: [
       { name: '🗡️ Join the gang', value: 'join' }, { name: '🔫 Go: pull the trigger (#1 only)', value: 'go' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }, { name: '📨 Invite someone (pick who)', value: 'invite' }] },
@@ -110,7 +111,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
@@ -138,6 +139,7 @@ export default {
       const r = await fetch(`${API}/channels/${o.channel_id}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
+    if (url.pathname === '/art' || url.pathname.indexOf('/art/') === 0) return artRoute(req, env, ctx, url);   // 🎨 the Hill's club cards and matchup graphics
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
@@ -180,6 +182,7 @@ export default {
     if (i.type === 3) {
       const id = i.data.custom_id;
       if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
+      if (id.indexOf('cc_') === 0) return cardButton(i, env, ctx, id, base);   // 🃏 club cards: look, words, and the mods' Approve / Reject / Block
       if (id.indexOf('skin_') === 0) return skinButton(i, env, id);   // 🏟 community skin Feature / Remove
       if (id.indexOf('clan_') === 0) return clanButton(i, env, id);   // 🛡️ clan applications
       if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
@@ -249,6 +252,7 @@ export default {
     // the boxes
     if (i.type === 5) {
       const v = {}; (i.data.components || []).forEach((row) => (row.components || []).forEach((c) => { v[c.custom_id] = c.value; }));
+      if (String(i.data.custom_id).indexOf('cc_say:') === 0) { ctx.waitUntil(cardWords(i, env, base, i.data.custom_id.slice(7), v)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (i.data.custom_id === 'tsignup_modal') {   // first time: save the club(s), then sign up with the first
         const first = (String(v.club_id || '').match(/\d{2,9}/) || [''])[0];
         ctx.waitUntil((async () => {
@@ -275,6 +279,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
+      if (where === 'card') { ctx.waitUntil(cardCommand(env, base)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (where === 'clan') { const o = {}; (i.data.options || []).forEach((x) => { o[x.name] = x.value; }); ctx.waitUntil(clanCommand(env, base, o)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (where === 'bracket') { ctx.waitUntil(name === 'challenges' ? challengesReply(base) : bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
@@ -347,7 +352,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n🔁 **Slow Pitch every season, automatically?** `/autosignup` (off to start; `/autosignup on:Off` stops it).\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Club Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/use` 🎒 put up a Shield, set a Trap Card or call an Intentional Walk\n`/hillname` change the name the Hill shows for you\n`/stars` re-check your clubs\' stars now\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/use` 🎒 put up a Shield, set a Trap Card or call an Intentional Walk\n`/hillname` change the name the Hill shows for you\n`/card` 🃏 your club card: look, battle cry, stickers\n`/stars` re-check your clubs\' stars now\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
@@ -3443,4 +3448,247 @@ async function featFindLogo(l) {
     } catch (e) { /* no picture */ }
   }
   return '';
+}
+
+// ── 🃏 Club cards and matchup graphics (Slip, Dec 22) ──────────────────────────────────────────────────────────
+// "Bring team logos and owner into the announcements as separate cards" / "Let folks modify how they look and what they
+// say" / "matchup details … easy to read graphics". The Hill asks for the pictures just before it posts; if anything
+// here fails the Hill posts plain text, as it always did.
+//   POST /art { secret, match?, clubs: [{ id, club, owner, did, farm, pose, when }] } → { ok, ms, match, clubs: [{ url, color, say }] }
+//   GET  /art/<key>.png       a drawn picture (R2 under art/, else KV). Same card = same address, so it's drawn once.
+// Kept in LOGOS: cc:<club> { by, look, stk } (how that club's card looks), cc:u:<Discord ID> { w: { cry, charge, … } } (the
+// owner's approved words, on all their clubs), cc:pend:<Discord ID> (words waiting), cc:block:<Discord ID>,
+// cc:own:<Discord ID> (what the Hill said is theirs: clubs, bought upgrades, Club Bucks; for an hour).
+// Who owns a club: the Hill's own list, by the Discord account linked to that Hill spot (the same link /charge uses).
+// A card's look counts only while the club is still that Discord account's.
+// 📣 Everyone gets one battle cry. 🛒 More lines (for a charge, a defense, a win, a loss), stickers and special looks cost Club
+// Bucks and are kept for good; the Hill script sells them (cardBuy_) and holds the list of who bought what.
+// Words go through ccCheck (automatic), then a mod's Approve. The posts go to CARD_CHANNEL, else LOGO_CHANNEL. Drawing: discord-bot/art/draw.mjs.
+const CC_WHEN = { cry: '📣 Battle cry', charge: '⚔️ When I charge', defend: '🛡️ When I get charged', win: '✅ When I win', lose: '❌ When I lose' };
+const CC_MAX = 60, CC_PER_HOUR = 6;
+let ART_KIT = null;
+async function artKit(env) {
+  if (ART_KIT) return ART_KIT;
+  const [D, R, f] = await Promise.all([import('./art/draw.mjs'), import('./art/resvg.mjs'), env.ART_FILES || import('./art/files.mjs').then((m) => m.default)]);
+  const u8 = (b) => new Uint8Array(b);
+  try { await R.initWasm(f.wasm); } catch (e) { if (!/Already initialized/i.test(String(e))) throw e; }
+  const fonts = [u8(f.slab), u8(f.cond)]; D.setFonts(fonts[0], fonts[1]);
+  const men = {}; Object.keys(f).forEach((k) => { if (!/^(wasm|slab|cond)$/.test(k)) men[k] = pngUri(u8(f[k])); });
+  ART_KIT = { D, men, png(svg) {
+    const r = new R.Resvg(svg, { fitTo: { mode: 'width', value: 900 }, font: { fontBuffers: fonts, loadSystemFonts: false } });
+    try { const im = r.render(), out = im.asPng(); im.free(); return out; } finally { r.free(); } } };
+  return ART_KIT;
+}
+function pngUri(u8) { let s = ''; for (let k = 0; k < u8.length; k += 8192) s += String.fromCharCode.apply(null, u8.subarray(k, k + 8192)); return 'data:image/png;base64,' + btoa(s); }
+const ccGet = async (env, k) => { try { return JSON.parse((await env.LOGOS.get(k)) || 'null'); } catch (e) { return null; } };
+const artUrl = (key) => 'https://smallball-bot.bamafan425.workers.dev/art/' + key + '.png';
+// Draw it unless that exact picture is already saved. Returns its address.
+async function artSave(env, spec, svg) {
+  const kit = await artKit(env), key = (await sha(JSON.stringify([kit.D.ART_V, spec]))).slice(0, 24), R2 = env.CLIPVIDS;
+  if (R2 ? await R2.head('art/' + key + '.png') : await env.LOGOS.get('art:' + key, 'arrayBuffer')) return artUrl(key);
+  const png = kit.png(await svg(kit));
+  if (R2) await R2.put('art/' + key + '.png', png, { httpMetadata: { contentType: 'image/png' } }); else await env.LOGOS.put('art:' + key, png.slice().buffer, { expirationTtl: 180 * 86400 });
+  return artUrl(key);
+}
+// One club's card: { url, color, say }. `c.look` wins over the saved one (the /card preview).
+async function clubCard(env, c, idx) {
+  const kit = await artKit(env), id = String(c.id || '').replace(/\D/g, '').slice(0, 12), rec = await ccGet(env, 'cc:' + id), uid = String(c.did || '').replace(/\D/g, '');
+  const mine = rec && rec.by && rec.by === uid ? rec : null, look = kit.D.lookOf(mine && mine.look, id || 0);
+  const spec = { t: 'club', id, club: String(c.club || '').slice(0, 60), owner: String(c.owner || '').slice(0, 40), farm: c.farm ? 1 : 0, look, stk: mine && kit.D.STICKERS[mine.stk] ? mine.stk : '', pose: c.pose === 'windup' ? 'windup' : 'swing', lg: (idx && idx[id]) || 0 };
+  const url = await artSave(env, spec, async (k) => {
+    const buf = spec.lg ? await env.LOGOS.get('img:' + id, 'arrayBuffer') : null;
+    return k.D.clubSvg(Object.assign({}, spec, { logo: buf ? pngUri(new Uint8Array(buf)) : '', man: k.men[spec.pose] }));
+  });
+  const u = uid && !(await env.LOGOS.get('cc:block:' + uid)) ? await ccGet(env, 'cc:u:' + uid) : null, w = (u && u.w) || {};
+  return { url, color: parseInt(kit.D.LOOKS[look].edge.slice(1), 16), say: w[c.when] || w.cry || '', look, stk: spec.stk };
+}
+const ART_TEST = { match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
+  clubs: [{ id: '0', club: 'Test Club', owner: 'Home Nine', pose: 'swing', when: 'charge' }, { id: '0', club: 'Farm Test', owner: 'Road Nine', farm: true, pose: 'windup', when: 'defend' }] };
+async function artRoute(req, env, ctx, url) {
+  const m = /^\/art\/([0-9a-f]{24})\.png$/.exec(url.pathname);
+  if (req.method === 'GET' && m) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null, hit = cache && (await cache.match(req)); if (hit) return hit;
+    const o = env.CLIPVIDS ? await env.CLIPVIDS.get('art/' + m[1] + '.png') : null, buf = o ? await o.arrayBuffer() : env.LOGOS ? await env.LOGOS.get('art:' + m[1], 'arrayBuffer') : null;
+    if (!buf) return new Response('no picture', { status: 404 });
+    const res = new Response(buf, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
+    if (cache) ctx.waitUntil(cache.put(req, res.clone()));
+    return res;
+  }
+  const test = req.method === 'GET' && url.pathname === '/art/test';   // a health check anyone can open: one fixed sample, drawn once per ART_V
+  if (!test && (req.method !== 'POST' || url.pathname !== '/art')) return new Response('not found', { status: 404 });
+  const o = test ? ART_TEST : await req.json().catch(() => ({})), out = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+  if (!test && (!o.secret || !env.SHARED_SECRET || o.secret !== env.SHARED_SECRET)) return out({ ok: false, error: 'not allowed' }, 403);
+  if (!env.LOGOS) return out({ ok: false, error: 'no storage' }, 503);
+  const t0 = Date.now();
+  try {
+    const idx = (await ccGet(env, 'index')) || {}, clubs = [];
+    for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));
+    const M = o.match && typeof o.match === 'object' ? o.match : null;
+    const match = M ? await artSave(env, { t: 'match', m: M }, (k) => k.D.matchSvg(Object.assign({}, M, { man: k.men.swing }))) : '';
+    return out({ ok: true, ms: Date.now() - t0, match, clubs });
+  } catch (e) { console.log('art failed', String((e && e.stack) || e)); return out({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, 500); }
+}
+
+// /card: the private editor. Shows one of your Hill or Farm clubs, menus for its look and sticker, your words and the upgrades.
+async function cardPatch(base, data) {
+  await fetch(`${API}/webhooks/${base.app_id}/${base.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ content: '', embeds: [], components: [], allowed_mentions: { parse: [] } }, data)) });
+}
+async function ccAsk(env, base, extra) {   // the Hill's answer: { cards: [{ id, club, owner, farm }], own: [keys], bank, price: { line, sticker, look }, shop }
+  const r = await call(env, 'hill', Object.assign({}, base, { action: 'cardclubs', no_reply: true }, extra || {})), me = r && r.data && r.data.cards ? r.data : null;
+  if (me && me.cards.length) await env.LOGOS.put('cc:own:' + base.user.id, JSON.stringify(me), { expirationTtl: 3600 });
+  return { me, content: r && r.content };
+}
+async function cardCommand(env, base) {
+  if (!env.LOGOS) return cardPatch(base, { content: 'Club cards aren\'t set up on the bot yet.' });
+  const { me, content } = await ccAsk(env, base);
+  if (!me || !me.cards.length) return cardPatch(base, { content: content || '❌ The Hill didn\'t answer. Try `/card` again in a minute.' });
+  return cardShow(env, base, me, me.cards[0].id);
+}
+// Everything for sale: key → { name, price kind }. look:<k> and stk:<k> come from the drawing kit, line:<k> from CC_WHEN.
+function ccStock(kit) {
+  const out = {};
+  Object.keys(CC_WHEN).filter((q) => q !== 'cry').forEach((q) => { out['line:' + q] = { name: CC_WHEN[q] + ' line', kind: 'line' }; });
+  Object.keys(kit.D.STICKERS).forEach((q) => { out['stk:' + q] = { name: '🏷️ ' + kit.D.STICKERS[q] + ' sticker', kind: 'sticker' }; });
+  Object.keys(kit.D.LOOKS).filter((q) => kit.D.LOOKS[q].buy).forEach((q) => { out['look:' + q] = { name: kit.D.LOOKS[q].name + ' look', kind: 'look' }; });
+  return out;
+}
+const ccBucks = (n) => '₵' + (Number(n) || 0).toLocaleString('en-US');
+const ccHas = (me, k) => (me.own || []).indexOf(k) >= 0;
+const ccMenu = (custom_id, placeholder, options) => ({ type: 1, components: [{ type: 3, custom_id, placeholder, options: options.slice(0, 25) }] });
+async function cardShow(env, base, me, club, note) {
+  const c = me.cards.find((x) => String(x.id) === String(club)); if (!c) return cardPatch(base, { content: 'Type `/card` again: that club isn\'t on your list.' });
+  try {
+    const kit = await artKit(env), idx = (await ccGet(env, 'index')) || {}, uid = String(base.user.id), D = kit.D;
+    const k = await clubCard(env, Object.assign({}, c, { did: uid }), idx), w = ((await ccGet(env, 'cc:u:' + uid)) || {}).w || {};
+    const pend = await ccGet(env, 'cc:pend:' + uid), blocked = await env.LOGOS.get('cc:block:' + uid);
+    const lines = Object.keys(CC_WHEN).filter((q) => q === 'cry' || ccHas(me, 'line:' + q)).map((q) => '**' + CC_WHEN[q] + ':** ' + (w[q] ? '“' + w[q] + '”' : '*nothing yet*'));
+    const state = blocked ? '\n\n🚫 The mods turned off your own words. Your look still works.' : pend ? '\n\n⏳ Your new words are waiting for a mod to approve them.' : '';
+    const comps = [];
+    if (me.cards.length > 1) comps.push(ccMenu('cc_club', 'Another club…', me.cards.map((x) => ({ label: cut40((x.farm ? '🌱 ' : '⛰️ ') + x.club + ' · ' + x.id), value: String(x.id), default: x === c }))));
+    comps.push(ccMenu('cc_pick:' + c.id, '🎨 Pick a look…', Object.keys(D.LOOKS).filter((q) => !D.LOOKS[q].buy || ccHas(me, 'look:' + q)).map((q) => ({ label: D.LOOKS[q].name, value: q, default: q === k.look }))));
+    const stk = Object.keys(D.STICKERS).filter((q) => ccHas(me, 'stk:' + q));
+    if (stk.length) comps.push(ccMenu('cc_stk:' + c.id, '🏷️ Sticker…', [{ label: 'No sticker', value: '-', default: !k.stk }].concat(stk.map((q) => ({ label: D.STICKERS[q], value: q, default: q === k.stk })))));
+    const btns = blocked ? [] : [{ type: 2, style: 1, label: 'Change my words', emoji: { name: '📣' }, custom_id: 'cc_words:' + c.id }];
+    if (me.shop) btns.push({ type: 2, style: 3, label: 'Upgrades', emoji: { name: '🛒' }, custom_id: 'cc_shop:' + c.id });
+    if (btns.length) comps.push({ type: 1, components: btns });
+    await cardPatch(base, { content: note || '', embeds: [{ title: '🃏 Your club card', color: k.color, image: { url: k.url },
+      description: lines.join('\n') + state + (idx[c.id] ? '' : '\n\n🖼 No logo yet: set one in the Club Kit and tap **Share with everyone**.'), footer: { text: 'It shows in Hill and Farm posts about this club. Your words go with all your clubs.' } }], components: comps });
+  } catch (e) { console.log('card failed', String((e && e.stack) || e)); await cardPatch(base, { content: '❌ Couldn\'t draw your card just now. Try `/card` again in a minute.' }); }
+}
+async function cardShop(env, base, me, club, pick) {
+  const kit = await artKit(env), stock = ccStock(kit), price = (k) => Number((me.price || {})[stock[k].kind]) || 0, back = { type: 2, style: 2, label: 'Back to my card', custom_id: 'cc_back:' + club };
+  if (pick && stock[pick] && !ccHas(me, pick)) return cardPatch(base, { content: '🛒 **' + stock[pick].name + '** for **' + ccBucks(price(pick)) + '**? You have ' + ccBucks(me.bank) + '. It\'s yours for good, on all your clubs.', components: [{ type: 1, components: [{ type: 2, style: 3, label: 'Buy it', custom_id: 'cc_buy:' + club + ':' + pick }, back] }] });
+  const left = Object.keys(stock).filter((k) => !ccHas(me, k));
+  if (!left.length) return cardPatch(base, { content: '🏆 You own every card upgrade.', components: [{ type: 1, components: [back] }] });
+  return cardPatch(base, { content: '🛒 **Card upgrades** · you have **' + ccBucks(me.bank) + '**\nExtra lines take over from your battle cry at the right moment. Everything you buy is yours for good.', components: [
+    ccMenu('cc_want:' + club, 'Pick an upgrade…', left.map((k) => ({ label: cut40(stock[k].name + ' · ' + ccBucks(price(k))), value: k }))), { type: 1, components: [back] }] });
+}
+// 🚧 The automatic check on anything an owner types, before a mod ever sees it (Slip, Dec 22: "Put some guardrails on what they can
+// type for a battle cry initially before it even gets to me"). Returns { t } (the clean line) or { why }.
+// The blocked words are stored scrambled (base64) only so this public file doesn't print them. ANY = blocked inside any word,
+// WORD = blocked as a whole word (so "class" and "Scunthorpe" are fine). Mild words like "damn" still go to a mod.
+const CC_ANY = atob('ZnVjayBmdWsgc2hpdCBuaWdnIGZhZ2dvdCB3aG9yZSBiaXRjaCBhc3Nob2xlIHJhcGlzdCBwdXNzeSBkaWxkbyBwb3JuIHdhbmsgaml6eiBibG93am9iIGhhbmRqb2IgaGl0bGVyIG5hemkga2lrZSB3ZXRiYWNrIGNoaW5rIHRyYW5ueSByZXRhcmQgcGVkb3BoIG1vdGhlcmYgY29ja3N1Y2sgZGlja2hlYWQgcGVuaXMgdmFnaW5h').split(' '), CC_WORD = new Set(atob('YXNzIGFyc2UgZmFnIGR5a2UgY29vbiBzcGljIGdvb2sgcGFraSB0aXQgdGl0dGllcyBib29iIGN1bSBjb2NrIGRpY2sgc2x1dCByYXBlIHJhcGVkIHJhcGluZyBzZXggc2V4eSBudWRlIGFuYWwgYW51cyBra2sga3lzIGhlaWwgamloYWQgaXNpcyBuaWdnYSBuaWdhIG5pZ2dlciBuaWdlciBwZWRvIG1vbGVzdCB0d2F0IHByaWNrIGJhc3RhcmQgaG9lIGhvZXMgdGhvdCBmdWMgZnVxIGZjayBwaHVjayBwaHVrIGJ0Y2ggYmlhdGNoIHNodCB3dGYgc3RmdSBtaWxmIHN1aWNpZGUgbWV0aCBoZXJvaW4gY29jYWluZSB0ZXJyb3Jpc3QgaG9sb2NhdXN0IGx5bmNoIGdlc3RhcG8gc3dhc3Rpa2EgY3VudCBjdW50eQ==').split(' ')), CC_PHRASE = atob('a2lsbCB5b3Vyc2VsZnxraWxsIHlvdXIgc2VsZnxraWxsIHVyc2VsZnxoYW5nIHlvdXJzZWxmfGdvIGRpZXxkaWUgaW4gYSBmaXJlfG5lY2sgeW91cnNlbGZ8ZW5kIHlvdXIgbGlmZXx3aGl0ZSBwb3dlcnxoZWlsfGdhcyB0aGV8Z28gYmFjayB0byB5b3VyIGNvdW50cnl8aSB3aWxsIGtpbGx8Z29ubmEga2lsbCB5b3V8a2lsbCB5b3V8a2lsbCB5b3VyIGZhbWlseXx5b3VyIG1vbXx5b3VyIG1vdGhlcnx5b3VyIHdpZmV8eW91ciBzaXN0ZXJ8eW91ciBkYXVnaHRlcnx5b3VyIGtpZHN8Ym9tYiB0aHJlYXR8c2hvb3QgdXA=').split('|');
+const CC_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g', $: 's', '!': 'i', '+': 't' };
+function ccCheck(raw) {
+  const t = String(raw || '').normalize('NFKC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+  if (!t) return { t: '' };
+  if (t.length > CC_MAX) return { why: 'keep it to ' + CC_MAX + ' characters' };
+  if (/https?:|www\.|discord\s*\.|\b[a-z0-9-]+\s?\.\s?(?:com|net|org|gg|io|club|tv|co|me|ly|xyz|link|app|dev)\b/i.test(t)) return { why: 'no links' };
+  if (/[@#<>`*_~|\\[\]{}]/.test(t)) return { why: 'no tags, pings or formatting signs' };
+  if (!/^[\p{Script=Latin}\p{N} .,!?¡¿'"&%$+:;()\/=-]+$/u.test(t)) return { why: 'plain letters, numbers and punctuation only' };
+  if ((t.match(/\p{L}/gu) || []).length < 2) return { why: 'use some words' };
+  if (/(?:\d[\s().-]*){7,}/.test(t)) return { why: 'no phone or long numbers' };
+  if (/(.)\1{4,}/iu.test(t) || /([!?.,])\1{3,}/.test(t)) return { why: 'too many repeated letters or signs' };
+  const flat = t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  // read it a few ways: as typed, with number-for-letter swaps, with doubled letters squeezed, and with s p a c e d letters joined
+  const forms = new Set();
+  [flat.replace(/[^a-z]+/g, ' '), flat.replace(/[01345789$!+]/g, (c) => CC_LEET[c] || c).replace(/[^a-z ]+/g, '')].forEach((f) => {
+    const j = f.replace(/\b(?:[a-z] ){2,}[a-z]\b/g, (m) => m.replace(/ /g, ''));
+    [f, j, f.replace(/(.)\1+/g, '$1'), j.replace(/(.)\1+/g, '$1')].forEach((x) => forms.add(x.replace(/\s+/g, ' ').trim()));
+  });
+  for (const f of forms) {
+    const words = f.split(' ');
+    if (words.some((x) => CC_WORD.has(x) || CC_WORD.has(x.replace(/s$/, '')) || CC_ANY.some((b) => x.indexOf(b) >= 0)) || CC_PHRASE.some((b) => (' ' + f + ' ').indexOf(' ' + b + ' ') >= 0)) return { why: 'keep it clean and friendly' };
+  }
+  return { t };
+}
+async function cardButton(i, env, ctx, id, base) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } }), uid = String(base.user.id);
+  if (!env.LOGOS) return say('Club cards aren\'t set up on the bot yet.');
+  const part = id.split(':'), act = part[0], club = part[1], at = part[2], pick = String((i.data.values || [])[0] || '');
+  if (/^cc_(club|pick|stk|words|shop|want|buy|back)$/.test(act)) {
+    const me = await ccGet(env, 'cc:own:' + uid), c = me && me.cards.find((x) => String(x.id) === (act === 'cc_club' ? pick : club));
+    if (!c) return say('This card has been open a while. Type `/card` for a fresh one.');
+    if (act === 'cc_words') {
+      if (await env.LOGOS.get('cc:block:' + uid)) return say('🚫 The mods turned off your own words. Your look still works.');
+      const rec = await ccGet(env, 'cc:u:' + uid), pend = await ccGet(env, 'cc:pend:' + uid), w = Object.assign({}, rec && rec.w, pend && pend.w);
+      return json({ type: 9, data: { custom_id: 'cc_say:' + c.id, title: '📣 Your words', components: Object.keys(CC_WHEN).filter((q) => q === 'cry' || ccHas(me, 'line:' + q)).map((q) => box(q, CC_WHEN[q], Object.assign({ max_length: CC_MAX, placeholder: q === 'cry' ? 'Clean, friendly, no links' : 'Blank = use my battle cry' }, w[q] ? { value: w[q] } : {}))) } });
+    }
+    ctx.waitUntil((async () => {
+      try {
+        if (act === 'cc_shop') return await cardShop(env, base, me, c.id);
+        if (act === 'cc_want') return await cardShop(env, base, me, c.id, pick);
+        if (act === 'cc_buy') {
+          const k = part.slice(2).join(':'), kit = await artKit(env), it = ccStock(kit)[k]; if (!it) return await cardShow(env, base, me, c.id);
+          await cardPatch(base, { content: '⏳ Buying…' });
+          const r = await ccAsk(env, base, { action: 'cardbuy', key: k, kind: it.kind, name: it.name });
+          return await cardShow(env, base, r.me && r.me.cards.length ? r.me : me, c.id, r.content || '❌ The Hill didn\'t answer. Type `/card` in a minute to see if it went through.');
+        }
+        if (act === 'cc_pick' || act === 'cc_stk') {
+          const kit = await artKit(env), rec = await ccGet(env, 'cc:' + c.id), next = Object.assign({}, rec && rec.by === uid ? rec : {}, { by: uid });
+          if (act === 'cc_pick') { const L = kit.D.LOOKS[pick]; if (L && (!L.buy || ccHas(me, 'look:' + pick))) next.look = pick; }
+          else if (pick === '-') delete next.stk; else if (kit.D.STICKERS[pick] && ccHas(me, 'stk:' + pick)) next.stk = pick;
+          await env.LOGOS.put('cc:' + c.id, JSON.stringify(next));
+          // KV can read back the old copy for a moment, so draw from what was just saved
+          return await cardShow(Object.assign({}, env, { LOGOS: ccFresh(env.LOGOS, 'cc:' + c.id, JSON.stringify(next)) }), base, me, c.id);
+        }
+        return await cardShow(env, base, me, c.id);
+      } catch (e) { console.log('card button failed', String((e && e.stack) || e)); await cardPatch(base, { content: '❌ That didn\'t work. Try `/card` again in a minute.' }); }
+    })());
+    return json({ type: 6 });
+  }
+  // the mods' buttons
+  let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can do that.');
+  const who = base.user.global_name || base.user.username || 'a mod', e = ((i.message && i.message.embeds) || [])[0] || {}, owner = club;
+  const done = (line, color, comps) => json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, color, footer: { text: line } }], components: comps || [] } });
+  if (!/^\d{15,21}$/.test(String(owner))) return say('That button is out of date.');
+  if (act === 'cc_unblock') { await env.LOGOS.delete('cc:block:' + owner); return done('✅ Unblocked by ' + who + '. Their approved words show again.', 0x64748b); }
+  if (act === 'cc_block') {
+    await env.LOGOS.put('cc:block:' + owner, '1'); await env.LOGOS.delete('cc:pend:' + owner);
+    return done('🚫 Blocked by ' + who + '. None of their words show.', 0xc8102e, [{ type: 1, components: [{ type: 2, style: 2, label: 'Unblock', custom_id: 'cc_unblock:' + owner }] }]);
+  }
+  const pend = await ccGet(env, 'cc:pend:' + owner);
+  if (!pend || String(pend.at) !== String(at)) return done('Out of date: they changed or cleared these words since.', 0x64748b);
+  if (act === 'cc_ok') {
+    if (await env.LOGOS.get('cc:block:' + owner)) return done('🚫 This owner\'s words are blocked. Nothing changed.', 0x64748b);
+    await env.LOGOS.put('cc:u:' + owner, JSON.stringify({ w: pend.w })); await env.LOGOS.delete('cc:pend:' + owner);
+    return done('✅ Approved by ' + who, 0x16a34a, [{ type: 1, components: [{ type: 2, style: 4, label: 'Block their words', custom_id: 'cc_block:' + owner }] }]);
+  }
+  if (act === 'cc_no') { await env.LOGOS.delete('cc:pend:' + owner); return done('✖️ Rejected by ' + who + '. Their earlier words, if any, stay.', 0x64748b); }
+  return say('That button is out of date.');
+}
+const ccFresh = (kv, key, val) => ({ get: (k, t) => (k === key ? Promise.resolve(val) : kv.get(k, t)), put: (...a) => kv.put(...a), delete: (k) => kv.delete(k) });
+async function cardWords(i, env, base, club, v) {
+  const uid = String(base.user.id), me = await ccGet(env, 'cc:own:' + uid), c = me && me.cards.find((x) => String(x.id) === String(club));
+  if (!c) return cardPatch(base, { content: 'This card has been open a while. Type `/card` for a fresh one.' });
+  if (await env.LOGOS.get('cc:block:' + uid)) return cardShow(env, base, me, c.id);
+  const old = ((await ccGet(env, 'cc:u:' + uid)) || {}).w || {}, w = {}, bad = [];
+  Object.keys(CC_WHEN).filter((q) => q === 'cry' || ccHas(me, 'line:' + q)).forEach((q) => { const r = ccCheck(v[q]); if (r.why) bad.push('**' + CC_WHEN[q] + ':** ' + r.why); else if (r.t) w[q] = r.t; });
+  if (bad.length) return cardShow(env, base, me, c.id, '✋ Nothing was sent. Fix this and try again:\n' + bad.join('\n'));
+  const fresh = Object.keys(w).filter((q) => w[q] !== old[q]), rk = 'cc:rl:' + uid, n = Number(await env.LOGOS.get(rk)) || 0, ch = env.CARD_CHANNEL || env.LOGO_CHANNEL;
+  if (fresh.length && n >= CC_PER_HOUR) return cardShow(env, base, me, c.id, 'That\'s a lot of changes for one hour. Try again later.');
+  if (fresh.length && (!ch || !env.BOT_TOKEN)) return cardShow(env, base, me, c.id, '❌ New words can\'t be checked right now, so they weren\'t saved.');
+  // a line they cleared stops showing now; a changed one keeps the old words until a mod says yes
+  const keep = {}; Object.keys(w).forEach((q) => { if (old[q]) keep[q] = old[q]; });
+  await env.LOGOS.put('cc:u:' + uid, JSON.stringify({ w: keep }));
+  if (!fresh.length) { await env.LOGOS.delete('cc:pend:' + uid); return cardShow(env, base, me, c.id, '✅ Saved.'); }
+  await env.LOGOS.put(rk, String(n + 1), { expirationTtl: 3600 });
+  const at = Date.now(); await env.LOGOS.put('cc:pend:' + uid, JSON.stringify({ w, at }));
+  const btn = (style, label, k) => ({ type: 2, style, label, custom_id: k });
+  const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+    embeds: [{ title: ('📣 New words from ' + (c.owner || base.user.username) + ' · ' + c.id).slice(0, 250), url: 'https://play.smallball.com/#/team/' + c.id, color: 0xf2b705, description: fresh.map((q) => '**' + CC_WHEN[q] + ':** “' + w[q] + '”').join('\n') + '\n\nPassed the automatic check. Nothing new shows until you approve it.' }],
+    components: [{ type: 1, components: [btn(3, 'Approve', 'cc_ok:' + uid + ':' + at), btn(4, 'Reject', 'cc_no:' + uid + ':' + at), btn(2, 'Block their words', 'cc_block:' + uid)] }], allowed_mentions: { parse: [] } }) }).catch(() => null);
+  if (!r || !r.ok) { await env.LOGOS.delete('cc:pend:' + uid); return cardShow(env, base, me, c.id, '❌ New words can\'t be checked right now, so they weren\'t saved.'); }
+  return cardShow(env, base, me, c.id, '✅ Sent. A mod checks new words before they show.');
 }

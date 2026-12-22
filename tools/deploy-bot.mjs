@@ -3,7 +3,7 @@
 // (KV / R2 / email bindings, secrets, variables, cron triggers). As a guard it reads the Worker's bindings
 // before and after, and fails loudly if any went missing.
 // Needs: CF_API_TOKEN (repo secret). Optional: CF_ACCOUNT_ID, CF_WORKER (found by themselves when left out).
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const TOKEN = process.env.CF_API_TOKEN;
 if (!TOKEN) { console.error('❌ The repo secret CF_API_TOKEN is missing. See docs/DEPLOY-SETUP.md (Discord bot).'); process.exit(1); }
@@ -45,6 +45,9 @@ if (!/export default\s*\{/.test(code)) throw new Error('discord-bot/worker.js is
 const fd = new FormData();
 fd.append('metadata', new Blob([JSON.stringify({ main_module: 'worker.js' })], { type: 'application/json' }));
 fd.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
+// 🎨 The drawing kit for club cards and matchup graphics (discord-bot/art/), loaded by worker.js only when needed.
+const TYPES = { mjs: 'application/javascript+module', wasm: 'application/wasm', ttf: 'application/octet-stream', png: 'application/octet-stream' };
+for (const f of readdirSync('discord-bot/art')) { const t = TYPES[f.split('.').pop()]; if (t) fd.append('art/' + f, new Blob([readFileSync('discord-bot/art/' + f)], { type: t }), 'art/' + f); }
 await cf(base + '/content', { method: 'PUT', body: fd });
 console.log('✅ Code uploaded (' + code.length + ' bytes).');
 
