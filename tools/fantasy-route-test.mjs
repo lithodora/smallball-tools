@@ -30,6 +30,19 @@ const pub = await go("GET");
 ok(pub.rosters.length === 1 && !JSON.stringify(pub).includes("example.com"), "public list has the team and no email");
 const s2 = await go("POST", { do: "save", email: "x", k: "good", name: "Moneyball Mice", men: best });
 ok(s2.ok && s2.roster.swaps === 0, "saving the same roster again costs no swaps");
+// a man swapped out keeps his points: back-date the roster, swap slot 0 for a same-level, same-role man no dearer
+{ const key = Object.keys(store).find((k) => /^fantasy:\d+$/.test(k)), all = JSON.parse(store[key]); Object.values(all)[0].men.forEach((x) => { x[2] = "2026-01-01"; }); store[key] = JSON.stringify(all);
+  const I = (k) => B.cols.indexOf(k), CI = (k) => B.ccols.indexOf(k), byId = Object.fromEntries(B.men.map((m) => [m[I("id")], m]));
+  const [si0, id0] = best[0], m0 = byId[id0], lg0 = B.clubs[m0[I("t")]][CI("lg")], used = new Set(best.map((x) => x[1])), clubsUsed = best.map((x) => byId[x[1]][I("t")]);
+  const alt = B.men.find((m) => !used.has(m[I("id")]) && m[I("role")] === m0[I("role")] && m[I("$")] <= m0[I("$")] && B.clubs[m[I("t")]] && B.clubs[m[I("t")]][CI("lg")] === lg0 && B.clubs[m[I("t")]][CI("active")] && !clubsUsed.includes(m[I("t")]));
+  if (alt) { const nx = best.map((x) => x.slice()); nx[0] = [si0, alt[I("id")]];
+    const s3 = await go("POST", { do: "save", email: "x", k: "good", name: "Moneyball Mice", men: nx });
+    ok(s3.ok && s3.roster.swapLog.length === 1 && s3.roster.swaps === 1 && s3.roster.past.length === 1 && s3.roster.past[0][1] === id0 && s3.roster.past[0][2] === "2026-01-01", "swapped-out man kept in past with his days" + (s3.ok ? "" : " (" + s3.error + ")"));
+    // the week's swaps are used up: the next one is refused
+    if (s3.ok) { const all2 = JSON.parse(store[key]), r = Object.values(all2)[0]; r.men.forEach((x) => { x[2] = "2026-01-01"; }); r.swapLog = [r.swapLog[0], r.swapLog[0]]; store[key] = JSON.stringify(all2);
+      const s4 = await go("POST", { do: "save", email: "x", k: "good", name: "Moneyball Mice", men: best });
+      ok(!s4.ok && /left this week/.test(s4.error || ""), "a 3rd swap in one week is refused (" + (s4.error || "saved!") + ")"); } }
+  else ok(true, "(no same-level swap candidate on this board; past check skipped)"); }
 // ⚾ MLB Daily Dugout (/fantasy/daily)
 const dgo = async (method, body) => (await W.fetch(new Request("https://bot.test/fantasy/daily", method === "GET" ? {} : { method, body: JSON.stringify(body), headers: { "content-type": "application/json" } }), env, { waitUntil() {} })).json();
 const DJ = JSON.parse(fs.readFileSync("docs/fantasy/daily.json")), RU = JSON.parse(fs.readFileSync("docs/fantasy/rules.json")).daily;

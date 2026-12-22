@@ -1402,7 +1402,7 @@ async function fantasyRoute(req, env) {
   const idx = await getJson('fantasy/index.json'); if (!idx || !idx.current) return out({ ok: false, error: 'Fantasy isn\'t open yet.' }, 503);
   const url = new URL(req.url), season = String(Number(url.searchParams.get('s')) || idx.current), key = 'fantasy:' + season;
   const read = async () => { try { return JSON.parse((await kv.get(key)) || '{}'); } catch (e) { return {}; } };
-  const pub = (r) => ({ id: r.id, name: r.name, men: r.men, at: r.at, swaps: r.swaps || 0 });
+  const pub = (r) => ({ id: r.id, name: r.name, men: r.men, past: r.past || [], at: r.at, swaps: r.swaps || 0, swapLog: r.swapLog || [] });
   if (req.method === 'GET') { const all = await read(); return out({ season: +season, rosters: Object.values(all).map(pub) }, 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
@@ -1437,8 +1437,20 @@ async function fantasyRoute(req, env) {
   // a man keeps his start day if he was already in that slot; anyone new scores from tomorrow (Eastern)
   const was = {}; ((mine && mine.men) || []).forEach((x) => { was[x[0] + ':' + x[1]] = x[2]; });
   const tomorrow = etDayNow(1), swaps = (mine ? mine.swaps || 0 : 0) + (mine ? pick.filter(([si, mid]) => !was[si + ':' + mid]).length : 0);
+  // 🔁 Swap limit (Slip, Dec 21 "poke holes"): rules.roster.swapsPerWeek a week (Monday to Sunday, Eastern, by the day the
+  // change starts). Free: your first roster, redoing a man who hasn't started yet, and replacing a man whose club went inactive.
+  const oldBy = {}; ((mine && mine.men) || []).forEach((x) => { oldBy[x[0]] = x; });
+  const charged = mine ? pick.filter(([si, mid]) => { const o = oldBy[si]; if (!o || o[1] === mid || o[2] >= tomorrow) return false;
+    const om = men[o[1]], oc = om && B.clubs[om[I('t')]]; return !!(oc && oc[CI('active')]); }).length : 0;
+  const wk = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); };
+  const log = ((mine && mine.swapLog) || []).filter((d) => wk(d) === wk(tomorrow)), perWeek = Number(RO.swapsPerWeek) || 0;
+  if (perWeek && log.length + charged > perWeek) return out({ ok: false, error: 'That\'s ' + charged + ' swap' + (charged === 1 ? '' : 's') + ', and you have ' + Math.max(0, perWeek - log.length) + ' of ' + perWeek + ' left this week (they reset Monday). Swapping out a man whose club went inactive is free.' });
+  const swapLog = log.concat(Array(charged).fill(tomorrow));
   if (Object.values(all).some((r) => r.id !== id && String(r.name).toLowerCase() === name.toLowerCase())) return out({ ok: false, error: 'Another team already has that name.' });
-  all[id] = { id, name, men: pick.map(([si, mid]) => [si, mid, was[si + ':' + mid] || tomorrow]), at: Date.now(), swaps };
+  // a man swapped out keeps what he scored for this team: [slot, id, from, until] (until = first day not counted)
+  const keep = {}; pick.forEach(([si, mid]) => { keep[si + ':' + mid] = 1; });
+  const past = ((mine && mine.past) || []).concat(((mine && mine.men) || []).filter((x) => !keep[x[0] + ':' + x[1]] && x[2] < tomorrow).map((x) => [x[0], x[1], x[2], tomorrow])).slice(-200);
+  all[id] = { id, name, men: pick.map(([si, mid]) => [si, mid, was[si + ':' + mid] || tomorrow]), past, at: Date.now(), swaps, swapLog };
   await kv.put(key, JSON.stringify(all));
   return out({ ok: true, season: +season, roster: pub(all[id]), spent });
 }

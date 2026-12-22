@@ -29,6 +29,10 @@ export function pitchPts(x, P = R.pitch) {
     + (x[C.hra] || 0) * P.hrAllowed + (x[C.w] ? P.win : 0) + (x[C.w] && !x[C.ra] ? P.shutout : 0);
 }
 
+// Club -> owner (Real Stats owners.json). A game between two clubs of the same owner never scores (Slip, Dec 21:
+// "poke holes": 7.7% of Season 486's counted games were an owner playing himself, and they scored more).
+const OWN = (readJ(path.join(RS, "owners.json"), { c: {} }).c) || {};
+const sameOwner = (a, b) => { const x = (OWN[a] || {}).o, y = (OWN[b] || {}).o; return !!x && x === y; };
 // Every man in one season: role (P = mostly pitched), games and points in counted games.
 function seasonMen(season) {
   const dir = path.join(RS, String(season), "players"), men = {};
@@ -39,7 +43,7 @@ function seasonMen(season) {
     const d = readJ(path.join(dir, f), null); if (!d || !d.p) continue;
     if (d.days && d.days.length > days.length) days = d.days;
     for (const [id, p] of Object.entries(d.p)) {
-      const rows = (p.gl || []).filter((x) => modeOK(x[C.f], R.games, "any"));
+      const rows = (p.gl || []).filter((x) => modeOK(x[C.f], R.games, "any") && !sameOwner(p.t, x[C.o]));
       const pitched = (p.gl || []).filter((x) => x[C.pos] === "P").length, role = pitched * 2 > (p.gl || []).length ? "P" : "H";
       // per-day cap (rules.perDay.games): only his first N counted games of each Eastern day score (lower game id = earlier)
       const cap = (R.perDay && R.perDay.games) || Infinity, seen = {};
@@ -159,8 +163,11 @@ let league = (readJ(path.join(OUT, String(season), "board.json"), {}) || {}).lea
 try {
   const r = await fetch(BOT + "/fantasy?s=" + season, { headers: { "User-Agent": "SmallBall-Tools Fantasy robot" } });
   if (r.ok) { const j = await r.json();
-    league = { teams: (j.rosters || []).map((t) => { const men = t.men.map(([si, id, from]) => [si, id, from, r2(Object.entries(dayPts[id] || {}).reduce((s, [d, v]) => s + (d >= from ? v : 0), 0))]);
-      return { id: t.id, name: t.name, swaps: t.swaps || 0, total: r2(men.reduce((s, m) => s + m[3], 0)), day: r2(t.men.reduce((s, [, id, from]) => s + (B_TODAY >= from ? ((dayPts[id] || {})[B_TODAY] || 0) : 0), 0)), men }; })
+    // men who were swapped out keep what they scored while on the team: [slot, id, from, until (not counted), points]
+    const ptsIn = (id, from, until) => r2(Object.entries(dayPts[id] || {}).reduce((s, [d, v]) => s + (d >= from && (!until || d < until) ? v : 0), 0));
+    league = { teams: (j.rosters || []).map((t) => { const men = t.men.map(([si, id, from]) => [si, id, from, ptsIn(id, from)]);
+      const past = (t.past || []).map(([si, id, from, until]) => [si, id, from, until, ptsIn(id, from, until)]).filter((x) => x[4] !== 0);
+      return { id: t.id, name: t.name, swaps: t.swaps || 0, past, total: r2(men.reduce((s, m) => s + m[3], 0) + past.reduce((s, m) => s + m[4], 0)), day: r2(t.men.reduce((s, [, id, from]) => s + (B_TODAY >= from ? ((dayPts[id] || {})[B_TODAY] || 0) : 0), 0)), men }; })
       .sort((a, b) => b.total - a.total || b.day - a.day) };
   } else console.log("Rosters: the bot said " + r.status + "; keeping the last copy.");
 } catch (e) { console.log("Rosters: couldn't reach the bot (" + e.message + "); keeping the last copy."); }

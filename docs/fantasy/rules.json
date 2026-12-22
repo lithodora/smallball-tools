@@ -42,7 +42,9 @@
     "minGames": 5
   },
   "roster": {
-    "note": "One man per Pro League level slot plus Flex spots from any level (Slip, Dec 21). Each slot takes a hitter or a pitcher; exactly 'pitchers' of the 9 are pitchers.",
+    "note": "One man per Pro League level slot plus Flex spots from any level (Slip, Dec 21). Each slot takes a hitter or a pitcher; exactly 'pitchers' of the 9 are pitchers. swapsPerWeek: swaps a week (Monday to Sunday, Eastern); replacing a man whose club went inactive, or one who hasn't started yet, is free. One prize-eligible team per SmallBall owner (prizeNote).",
+    "swapsPerWeek": 2,
+    "prizeNote": "One team per SmallBall owner can win a prize. Before a prize goes out, the winner's owner name is checked.",
     "slots": [
       {
         "k": "PL1",
