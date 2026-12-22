@@ -25,7 +25,7 @@ const RELAUNCH = "2026-11-15";
 // The old champions list was checked by hand for the Record Book: these handles look like real names but aren't.
 const HANDLE = /^(c ret|sure|bat|parnassus|the|old|big|patty|salvage|fearless|new|stan|lil|mr|tza|sphere|tim's|pvt|xst|country|tight|sonic|dan|ice|sb)\b/i;
 const REAL_LC = new Set(["nelson almodovar", "marc gorecki", "randy madril", "rob lew", "kurt j", "mikey herrada", "alex mcloud"]);
-export const champName = (s) => { const t = String(s || "").replace(/\s*\([^)]*\)\s*$/, "").trim(); return HANDLE.test(t) ? t : REAL_LC.has(t.toLowerCase()) ? t.split(" ")[0] : ownerName(t); };
+export const champName = (s) => { const t = String(s || "").replace(/\s*\([^)]*\)\s*$/, "").trim(); return HANDLE.test(t) ? t : REAL_LC.has(t.toLowerCase()) ? t.split(" ")[0] : safeName(t); };
 // "-XsT-Slip", "~Pvt~Ross", "Slip -XsT-" are the same owner with a clan tag on.
 export const norm = (s) => { const t = String(s || "").normalize("NFKC").toLowerCase().trim(), u = t.replace(/^[-~*]+[^-~*\s]{1,6}[-~*]+(?=\S)/, "").replace(/\s*[-~*][^-~*\s]{1,6}[-~*]$/, ""); return (u || t).replace(/[\s_.\-~*]+/g, "") || t; };
 // Names we know are one person: Dr.Trywheel became trywheel (same account), and "New Standard is N*S" (Benton, Dec 22).
@@ -47,12 +47,28 @@ export function finder(snap, alias) {
 }
 // The first-name rule cuts this handle to one letter.
 const SHOW = { 83283: "C Ret" };
+// Team History reaches back to every old account, so it is stricter than ownerName(): a real name dressed up with a clan tag, a
+// nickname, a title or a number ("Ann Lee (XY)", "Ann "Ace" Lee", "Coach Ann Lee") is cut to the first name too. When in doubt it
+// cuts. The bot's histName() is the same code: change both.
+const ART = /^(the|a|an|el|la|los|las|le|da|de|del|der|team|club)$/i, TTL = /^(mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|mister|uncle|aunt|papa|mama|doc)\.?$/i;
+export function safeName(s) {
+  let t = String(s || "").replace(/\s+/g, " ").trim(); const cut = ownerName(t); if (cut !== t) return cut;
+  if (/\s(and|&|\/|aka)\s|,/i.test(t) && !ART.test(t.split(" ")[0])) {   // "Ann Lee and Bo Ray", "Lee, Ann", "Ann Lee, Jr."
+    const p = t.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|\/|aka)\s+/i).filter((x) => x && !/^(jr|sr|esq|ii|iii)\.?$/i.test(x));
+    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map(safeName).join(", ") || t;
+  }
+  t = t.replace(/\s*[([{]([^)\]}]*)[)\]}]?/g, (m, x) => (ownerName(x.trim()) !== x.trim() ? "" : m)).trim() || t;   // "Ace (Ann Lee)" -> "Ace"
+  if (/[([{][^)\]}]*$/.test(t)) t = t.replace(/\s*[([{][^)\]}]*$/, "") || t;   // a bracket nobody closed
+  const core = t.replace(/[([{][^)\]}]*[)\]}]?/g, " ").replace(/"+[^"]*\s?[^"]*"+(?=\s|$)/g, " ").replace(/(^|\s)[-~*|=]+[^\s]{1,8}[-~*|=]+(?=\s|$)/g, " ");
+  const w = core.split(/\s+/).filter((x) => /\p{L}/u.test(x)); if (w.length < 2 || ART.test(w[0])) return t;
+  return TTL.test(w[0]) ? (w.length > 2 ? w[0] + " " + w[1] : t) : w[0];
+}
 // Some owners typed an email address as their name: never show it.
-const shown = (n) => (/\S@\S+\.\S/.test(String(n)) ? "Unnamed owner" : ownerName(n));
+export const shown = (n) => (/\S@\S+\.\S/.test(String(n)) ? "Unnamed owner" : safeName(n));
 
 // ---------- what we remember ----------
 export function see(M, id, o, at) {   // o = { k: account, nick, name, f: founded, titles, top, asleep }
-  const p = M.base[id], h = hash(o.nick), key = String(o.k);
+  const p = M.base[id], h = o.cut || hash(o.nick), key = String(o.k);
   if (p && p.k !== key) {
     const last = M.log.filter((x) => x.c === +id).at(-1);
     if (!last || last.to !== key) M.log.push({ c: +id, at, from: p.k, fn: p.n, fh: p.h, to: key, tn: shown(o.nick), th: h, was: p.name, now: o.name || p.name });
@@ -131,7 +147,7 @@ function champions() {
   const m = fs.readFileSync(path.join(DOCS, "records/champions.js"), "utf8").match(/RB\.champs\s*=\s*String\.raw`([\s\S]*?)`/);
   return m[1].split("\n").filter(Boolean).map((l) => l.split("\t")).filter((r) => /^\d+$/.test((r[2] || "").trim())).map((r) => ({ s: parseInt(r[0], 10), name: r[1], id: +r[2], tr: r[3] || "" }));
 }
-const readSnap = (f) => { const m = new Map(); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const [id, k, nick, name, fd, z, h] = l.split("\t"); if (id && k) m.set(id, { k, nick, name, f: fd, asleep: +z, h }); } return m; };
+const readSnap = (f) => { const m = new Map(); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const [id, k, nick, name, fd, z, h, cut] = l.split("\t"); if (id && k) m.set(id, { k, nick, name, f: fd, asleep: +z, h, cut }); } return m; };
 
 async function lookup(id) {   // public page, no log-in: an account number, or a club number when no account has it
   const r = await fetch(BASE + "/owners/" + id, { headers: { Accept: "application/json", "User-Agent": "SmallBall-Tools team history (github.com/slipnsliders/smallball-tools)" }, signal: AbortSignal.timeout(20000) });
@@ -144,6 +160,7 @@ async function main() {
   fs.mkdirSync(DIR, { recursive: true });
   const F = (n) => path.join(DIR, n), B = readJ(F("base.json"), { clubs: {}, alias: {}, tried: {} }), H = readJ(F("handoffs.json"), { v: 1, log: [] });
   if (!H.log.length && Object.keys(B.clubs).length > 50 && !fs.existsSync(F("handoffs.json"))) throw new Error("handoffs.json is missing but base.json isn't: stopping so the log isn't started over");
+  for (const b of Object.values(B.clubs)) b.n = shown(b.n); for (const x of H.log) { x.fn = shown(x.fn); x.tn = shown(x.tn); }   // names saved before a rule got stricter
   const M = { base: B.clubs, alias: B.alias, log: H.log }, today = new Date().toISOString().slice(0, 10), before = M.log.length;
   const seasons = seasonsOnDisk(), champs = champions();
   const want = new Set([...champs.map((c) => String(c.id)), ...seasons.flatMap((s) => s.rows.map((r) => String(r.team_id))), ...M.log.map((x) => String(x.c))]);
@@ -152,7 +169,7 @@ async function main() {
     const now = readSnap(arg("snap")), prev = arg("prev") && fs.existsSync(arg("prev")) ? readSnap(arg("prev")) : null;
     for (const [id, o] of now) {
       const p = prev && prev.get(id);
-      if (!M.base[id] && p && p.k !== o.k) see(M, id, { k: p.k, nick: p.nick, name: p.name, f: p.f }, today);   // a club we weren't following: start from last week's owner
+      if (!M.base[id] && p && p.k !== o.k) see(M, id, { k: p.k, nick: p.nick, cut: p.cut, name: p.name, f: p.f }, today);   // a club we weren't following: start from last week's owner
       // The list takes ~12 minutes to read: if the half-hourly check just caught this club moving, an older page of the list isn't a move back.
       const last = M.log.filter((x) => x.c === +id).at(-1);
       if (last && last.from === o.k && Date.parse(today) - Date.parse(last.at) <= 2 * 864e5) continue;

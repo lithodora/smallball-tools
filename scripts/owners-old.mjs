@@ -6,7 +6,7 @@
 // Read-only on SmallBall; needs SB_COOKIE.
 import fs from "fs";
 import { ownerName } from "./owners.mjs";
-import { hash } from "./history.mjs";   // the name as a fingerprint, so the Team History wizard can match a full name we never show
+import { hash, shown } from "./history.mjs";   // the name as a fingerprint, so the Team History wizard can match a full name we never show
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -47,7 +47,7 @@ async function main() {
       // marks the last account made before the relaunch.
       if (legacy && +r.team_id > lastOld && +r.team_id < 5e6) lastOld = +r.team_id;
       if (r.owner_id == null) continue;
-      if (SNAP) snap.push([r.team_id, r.owner_id, tidy(/\S@\S+\.\S/.test(String(r.owner_nick)) ? "Unnamed owner" : ownerName(r.owner_nick)), tidy(r.name), String(r.founded_on || "").slice(0, 10), r.retired_since ? 1 : 0, hash(r.owner_nick)].join("\t"));
+      if (SNAP) snap.push([r.team_id, r.owner_id, tidy(shown(r.owner_nick)), tidy(r.name), String(r.founded_on || "").slice(0, 10), r.retired_since ? 1 : 0, hash(r.owner_nick), hash(ownerName(r.owner_nick))].join("\t"));
       const o = owners[r.owner_id] = owners[r.owner_id] || { n: norm(r.owner_nick), old: false };
       if (!o.n && r.owner_nick) o.n = norm(r.owner_nick);
       if (legacy) o.old = true;
