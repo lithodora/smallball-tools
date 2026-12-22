@@ -1377,6 +1377,9 @@ const CARDS_SANTA_P = 1 / 60, CARDS_SANTA_MAX = 10;
 const CARDS_QT = ['Pitching', 'Throwing', 'Running', 'Catching', 'Bat Power', 'Bat Contact', 'Bat Skill'];
 // 🍪 Cookies & Milk battery card (Slip picked it, Dec 22): your club's pitcher and catcher on one card, about 1 Christmas pack in 4.
 const CARDS_BAT_P = 1 / 4;
+const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   // Mo's clubs (docs/owners/owners.json)
+  card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-15', id: 'LR-15-HOLO', n: 'The Walk Season', when: 'Season 485', tag: 'Moment', rare: 'gold', par: 'holo', one: 1, owner: 'Mo', ed: 'gift',
+    line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 async function cardsRoute(req, env) {
@@ -1401,6 +1404,14 @@ async function cardsRoute(req, env) {
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   const mint = async (cards) => { const k = 'cards:mint:' + CARDS_SEASON, n = Number(await kv.get(k)) || 0; cards.forEach((c, i) => { c.mint = n + i + 1; }); await kv.put(k, String(n + cards.length)); };
   const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+  // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
+  // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
+  for (const G of CARDS_GIFTS) {
+    if (!G.clubs.some((c) => mine.includes(c)) || (B.gifts || {})[G.key]) continue;
+    const kG = 'cards:gift:' + G.key, got = await kv.get(kG); if (got && got !== id) continue;
+    const c = Object.assign({}, G.card, { at: new Date(now).toISOString() }); await mint([c]);
+    B.cards.push(c); B.gifts = Object.assign({}, B.gifts, { [G.key]: now }); await save(); await kv.put(kG, id);
+  }
   if (String(b.do) === 'me') return view();
   if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
     // A legendary club (3+ PL1 titles in hogziller's Record Book, docs/cards/sets.json) picked by the server: up to 4 of its title

@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards: a 1 of 1 holographic "The Walk Season" goes straight to Mo's binder the first time Mo signs in on the Rip page; new SmallBall Lore card OSBC (THE Official SmallBall Chat, 2003–2006).
+
 - 🚶 Collector Cards: "The Walk Season" Moment card in SmallBall Lore (Season 485 at Centennial Field: 122,876 walks in 1,414 games, art of the fans rioting), and 4 walk-fest box scores added to Classic Games (313 walks in one game, the most in a good match, two one-run good matches).
 
 - 🃏 Collector Cards fronts are all design now, like a real baseball card; every number is on the back. The back uses Good matches+ games once a man has 5, else his Pro League games once he has 5, else all his games, and says which. Real season totals.

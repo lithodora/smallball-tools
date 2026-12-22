@@ -94,6 +94,8 @@ const lore = [
   // 🚶 Moment card (Benton, Dec 22: "a moment card for all the walks"; his rioting-fans picture, signs re-lettered);
   // numbers from docs/realstats/watch.json, Season 485
   ['Season 485', 'The Walk Season', '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.'],
+  // 💬 Benton, Dec 22: "Throw in a OSBC SmallBall lore card. THE official SmallBall chat" (dates from broadcast-kit/LORE.md)
+  ['Dec 31, 2003', 'OSBC', 'THE Official SmallBall Chat opens on New Year\'s Eve and runs until Oct 18, 2006. Some owners visited. Some owners lived there.'],
 ].map(([when, name, line], i) => ({ no: 'LR-' + String(i + 1).padStart(2, '0'), name, when, line, tag: i === 14 ? 'Moment' : undefined, img: i === 14 ? '/cards/img/walk-season.jpg' : undefined, rare: i === 12 || i === 14 ? 'gold' : 'base' }));
 
 // ⚾ Season Highlights: every no-hitter and perfect game since Season 484 came back.
