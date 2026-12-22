@@ -201,6 +201,8 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .cb-nm{letter-spacing:.4px}.cb-sub{font-size:12px;opacity:1}
 .cb-t{font-size:12.5px}.cb-t th{font-size:10px}.cb-t td{font-weight:700}
 .cb-k{font-size:10.5px}.cb-best{font-size:12.5px}.cb-fact{font-size:12px;color:#2e2640}.cb-ft{font-size:10px;color:#5a506c}
+/* a back with lots of extras shrinks to stay card size (fitBack) */
+.cb-in.tight .cb-bd{gap:4px;padding:7px 10px}.cb-in.tight .cb-fact,.cb-in.tight .cb-best{font-size:10.5px;line-height:1.3}.cb-in.tight .cb-ft{font-size:8.5px}.cb-in.tight .cb-hd{padding:6px 10px}
 .lg-nm{text-shadow:-1.5px -1.5px 0 #0b0718,1.5px -1.5px 0 #0b0718,-1.5px 1.5px 0 #0b0718,1.5px 1.5px 0 #0b0718,0 4px 0 #000}.lg-line{font-size:13.5px;color:#fff}.lg-ft{font-size:10px;color:#e4dcff}
 </style>
 </head>
@@ -349,6 +351,8 @@ function tint(root) {
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack" };
+// Backs are always the same size as the front: squeeze the extras when there are many.
+function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
 function backHtml(m, club) {
   if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
@@ -500,7 +504,7 @@ function addBinder(m, where) {
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
   s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close</p>`;
-    document.body.appendChild(b); smoothIn(b); const fl = b.querySelector(".flip"); fl.focus();
+    document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
 }
@@ -633,7 +637,7 @@ function keepBox() {
     MINE = o; drawMine(); k.innerHTML = `<span class="ok">✓ Kept! ${esc(holo.n)}'s holo is in your binder below.</span>`; };
 }
 
-window.SBC = { cardHtml, backHtml, smoothIn };   // for the mockup/test scripts
+window.SBC = { cardHtml, backHtml, smoothIn, fitBack };   // for the mockup/test scripts
 // ---------- start ----------
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];

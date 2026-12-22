@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards: a card back is always the same size as its front; backs with lots of extras squeeze their small print to fit.
+
 - 🃏 Collector Cards backs: the stats row just says "Season"; which games count (Good matches+, Pro League or all) is a small note under the table.
 
 - 🃏 Collector Cards: New_Standard now shows as N*S on his Great Owner card and his 29 PL1 Champions cards.
