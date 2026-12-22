@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.329.0";   // filled in by the build
+  const KIT_VERSION = "1.329.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2568,7 +2568,14 @@
       #sbx-lc .pl-r.me { background: rgba(250,204,21,.15) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef9c3 !important; }
       #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
       canvas.sbx-mvcv { object-fit: contain; image-rendering: pixelated; vertical-align: middle; display: inline-block; }
-      #sbx-uniw { display: inline-flex !important; position: relative; align-items: center; gap: 4px; margin: 0; padding: 2px 6px !important; min-height: 0 !important; line-height: 1 !important; cursor: pointer; color: inherit; }
+      #sbx-uniww { display: inline-flex !important; align-items: center; gap: 5px; margin: 0; padding: 2px 6px !important; min-height: 0 !important; line-height: 1 !important; }
+      #sbx-uniww button { all: unset; box-sizing: border-box; display: inline-flex; position: relative; align-items: center; justify-content: center; gap: 4px; cursor: pointer; line-height: 1; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: none !important; box-shadow: none !important; color: inherit !important; }
+      #sbx-uniww button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 999px; }
+      #sbx-uniww #sbx-uniwq { width: 14px; height: 14px; border: 1px solid currentColor !important; font: 700 10px/1 system-ui, sans-serif !important; opacity: .75; cursor: help; }
+      #sbx-uniww #sbx-uniwq:hover { opacity: 1; }
+      #sbx-uniwt, #sbx-uniwt * { all: revert; box-sizing: border-box; }
+      #sbx-uniwt { position: fixed; z-index: 2147483500; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 12px; border: 1px solid #475569; background: #0b1220; color: #f1f5f9; box-shadow: 0 10px 26px rgba(0,0,0,.5); font: 14px/1.4 system-ui, sans-serif; text-align: left; pointer-events: none; }
+      #sbx-uniwt p { margin: 5px 0 0; }
       #sbx-uniw i { font-style: normal; font-size: 12px; }
       #sbx-uniw u { position: relative; width: 22px; height: 12px; flex: none; border-radius: 999px; background: #64748b; text-decoration: none; }
       #sbx-uniw u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
@@ -2576,8 +2583,9 @@
       #sbx-uniw[aria-checked="true"] u::after { left: 12px; }
       #sbx-unip { display: flex; align-items: flex-end; }
       #sbx-unip :is(img, canvas) { width: 54px; height: 54px; image-rendering: pixelated; margin-left: -10px; }
-      html.sbx-vin .teamhead .facts #sbx-uniw { background: #fff !important; border: 1px solid #8f94c8 !important; border-radius: 999px !important; padding: 2px 6px !important; }
-      html:is(.sbx-m, .sbx-t) #sbx-uniw::before { content: ""; position: absolute; inset: -10px -8px; }   /* small to look at, still easy to tap */
+      html.sbx-vin .teamhead .facts #sbx-uniww { background: #fff !important; border: 1px solid #8f94c8 !important; border-radius: 999px !important; padding: 2px 6px !important; }
+      html:is(.sbx-m, .sbx-t) #sbx-uniww { gap: 12px; }
+      html:is(.sbx-m, .sbx-t) #sbx-uniww button::before { content: ""; position: absolute; inset: -12px -6px; }   /* small to look at, still easy to tap */
       #sbx-lc .pl-cv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
       #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
       #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
@@ -3919,6 +3927,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.329.1", d: "Dec 22", k: "fix", items: ["👕 <b>A ? on the uniforms switch:</b> point at the 👕 slider on a club\u2019s page (or tap its ? on a phone) to read what it does."] },
     { v: "1.329.0", d: "Dec 22", k: "small", items: ["👕 <b>One uniforms switch for every club:</b> the little 👕 slider on any club\u2019s page now turns home and away uniforms on or off for every club in the game at once. When the two clubs\u2019 colours clash, the home club wears white."] },
     { v: "1.328.1", d: "Dec 22", k: "fix", items: ["👕 <b>Smaller uniforms switch:</b> the home and away uniforms switch in a club\u2019s page header is now just the 👕 and a small slider (green = on)."] },
     { v: "1.328.0", d: "Dec 22", k: "big", t: "🏏 BATTING PRACTICE IN ST++", items: ["🕳 <b>In the hole:</b> pick a man and press 🕳 In the hole under the Standard Trainer field. The next time the on-deck circle opens he walks over to it, once, so the next batter is always ready. Nothing else moves by itself.", "🧑‍🏫 <b>BP Coach:</b> one switch and your pitcher and catcher just throw and catch batting practice. They send no reps, so they spend no TP and gain nothing, and the batter trains as normal."] },
@@ -19674,20 +19683,40 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     const cv = img.nextElementSibling; if (cv && cv.classList.contains("sbx-mvcv")) { cv.remove(); img.style.display = ""; }   // the moving man is redrawn in the new colours
     delete img.dataset.sbxmv;
   }
+  // the ? beside the switch: hover the pill (or tap the ?) for what it does
+  function unwTip(show) {
+    document.getElementById("sbx-uniwt")?.remove(); const w = document.getElementById("sbx-uniww"); if (!show || !w) return;
+    const t = document.createElement("div"); t.id = "sbx-uniwt"; t.setAttribute("role", "tooltip");
+    t.innerHTML = "<b>👕 Home &amp; away uniforms</b><p><b>On:</b> in every game you watch, the home team wears its own colors and the away team wears them flipped (cap and uniform swapped). If the colors clash, the home team wears white.</p><p><b>Off:</b> every team wears its own colors.</p><p>One switch for every team. Only what you see changes, and games show it on computers.</p>";
+    document.body.appendChild(t); const r = w.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    t.style.left = Math.round(Math.max(8, Math.min(vw - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2))) + "px";
+    t.style.top = Math.round(r.bottom + 8 + t.offsetHeight > innerHeight ? Math.max(8, r.top - t.offsetHeight - 8) : r.bottom + 8) + "px";
+  }
+  addEventListener("scroll", () => { if (document.getElementById("sbx-uniwt")) unwTip(false); }, { passive: true, capture: true });
+  addEventListener("hashchange", () => unwTip(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") unwTip(false); });
+  document.addEventListener("click", (e) => { if (!(e.target.closest && e.target.closest("#sbx-uniwq"))) unwTip(false); });
   function mountUniw() {
     const id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], facts = document.querySelector("main .teamhead .facts"), num = document.querySelector("main .teamhead .tnum b");
     let el = document.getElementById("sbx-uniw"), row = document.getElementById("sbx-unip");
     const men = Array.from(document.querySelectorAll("main table.squad img.spr")), cur = men[0] && unwNums(men[0]);   // the squad list always wears the club's own colours
-    if (!on("uniw") || !id || !facts || !cur || !num || num.textContent.replace(/\D/g, "") !== id) { el?.remove(); row?.remove(); return; }
+    if (!on("uniw") || !id || !facts || !cur || !num || num.textContent.replace(/\D/g, "") !== id) { if (el) { el.parentNode.remove(); unwTip(false); } row?.remove(); return; }
     if (UNW.id !== id || UNW.home.hat !== cur.hat || UNW.home.uni !== cur.uni) { UNW.id = id; UNW.home = cur; UNW.away = UNW_AWAY(cur); row?.remove(); row = null; }
     const two = FEAT.unis !== false;
     if (!el) {
-      el = document.createElement("button"); el.type = "button"; el.id = "sbx-uniw"; el.className = "fact"; el.setAttribute("role", "switch"); el.setAttribute("aria-label", "Home and away uniforms");
+      el = document.createElement("button"); el.type = "button"; el.id = "sbx-uniw"; el.setAttribute("role", "switch"); el.setAttribute("aria-label", "Home and away uniforms");
       el.innerHTML = '<i aria-hidden="true">👕</i><u aria-hidden="true"></u>';
       el.addEventListener("click", () => { const v = FEAT.unis === false; mysSet("unis", v); if (!MOBILE && !TABLET) try { localStorage.setItem("sbx-unis", v ? "1" : "0"); } catch (_) {} mountUniw(); moveSprites(); });
+      const w = document.createElement("span"), q = document.createElement("button"); w.id = "sbx-uniww"; w.className = "fact"; q.type = "button"; q.id = "sbx-uniwq"; q.textContent = "?"; q.setAttribute("aria-label", "What the uniforms switch does");
+      w.append(el, q);
+      w.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") unwTip(true); });
+      w.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") unwTip(false); });
+      q.addEventListener("focus", () => { if (q.matches(":focus-visible")) unwTip(true); }); q.addEventListener("blur", () => unwTip(false));
+      let tap = false; q.addEventListener("pointerdown", (e) => { tap = e.pointerType !== "mouse" && !!document.getElementById("sbx-uniwt"); });
+      q.addEventListener("click", () => { unwTip(!tap); tap = false; });   // a second tap closes it
     }
-    if (!el.isConnected) { const at = num.closest(".fact"); if (at && at.parentNode === facts) at.after(el); else facts.appendChild(el); }
-    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); el.title = "Home & away uniforms for every club: " + (two ? "ON. In the games you watch, home clubs wear their own colours and away clubs wear them flipped. If they clash, the home club wears white. Click to turn off." : "OFF. Every club wears its own colours. Click to turn on."); }
+    if (!el.isConnected) { const at = num.closest(".fact"); if (at && at.parentNode === facts) at.after(el.parentNode); else facts.appendChild(el.parentNode); }
+    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); }
     // SmallBall shows five men in other clubs' headers; your own club's header gets the same row
     let art = document.querySelector("main .teamhead .squadart"); const side = document.querySelector("main .teamhead .th-side");
     if (!art && side) {
