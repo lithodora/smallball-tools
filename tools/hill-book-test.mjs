@@ -44,9 +44,11 @@ const E = (m) => m.b.embeds[0], T = () => JSON.parse(props.BOOK_TIX || "[]");
 // one board a day
 hour = 7; G.bookBoard_(cfg); assert.equal(posts.length, 0, "nothing before 8 AM"); hour = 8; G.bookBoard_(cfg); assert.equal(posts.length, 1);
 const board = posts[0]; assert.equal(board.via, "/send"); assert.deepEqual(board.b.components[0].components.map((x) => x.custom_id || x.url), ["hbet", "hme", "https://smallball.club/hill/bets/"]);
-let v = arts.at(-1)[1]; assert.deepEqual(JSON.parse(JSON.stringify(v.ace)), [["N*S", "+175", 1, { id: "101", club: "Night Nine", owner: "N*S", did: "5" }, 0], ["Godric", "+325", 0, { id: "102", club: "Lions", owner: "Godric", did: "" }, 0], ["Anyone else", "+1360", 0, null, 0]]); assert.match(v.foot, /2 matchup lines .* 1 of them title shot\./); assert.equal(v.props.length, 3);
+const all = () => Object.assign({}, ...arts.slice(-3).map((a) => a[1])); // the board is three pictures, one list each
+assert.deepEqual(arts.map((a) => a[1].title), ["ACE AT MIDNIGHT", "TODAY ON THE HILL", "ACE AT SEASON END"]); assert.equal(board.b.embeds.length, 3); assert.equal(board.b.embeds[2].image.url, JSON.parse(props.BOOK_BOARD).urls[2]);
+let v = all(); assert.deepEqual(JSON.parse(JSON.stringify(v.ace)), [["N*S", "+175", 1, { id: "101", club: "Night Nine", owner: "N*S", did: "5" }, 0], ["Godric", "+325", 0, { id: "102", club: "Lions", owner: "Godric", did: "" }, 0], ["Anyone else", "+1360", 0, null, 0]]); assert.match(v.foot, /2 matchup lines .* 1 of them title shot\./); assert.equal(v.props.length, 3);
 G.bookBoard_(cfg); assert.equal(board.edits, 0, "same odds = no change"); props["DAY_DONE_" + day] = '{"ten":1}'; pending = true; G.bookBoard_(cfg); assert.equal(board.edits, 0, "held while a result waits to air");
-pending = false; title = true; G.bookBoard_(cfg); assert.equal(posts.length, 1); assert.equal(board.edits, 1); v = arts.at(-1)[1]; assert.equal(v.props[1][3], "HIT"); assert.ok(v.aceNote); title = false;
+pending = false; title = true; G.bookBoard_(cfg); assert.equal(posts.length, 1); assert.equal(board.edits, 1); v = all(); assert.equal(v.props[1][3], "HIT"); assert.ok(v.aceNote); title = false;
 const sent = []; for (const a of arts) sent.push(a);
 G.newLinesPost_([], lines, cfg); G.newLinesPost_(lines.slice(1), lines, cfg); props.FUT_POSTED = '{"x":1}'; G.futuresMovesPost_([{ email: "x", name: "iSo", pct: 30, odds: 1 }]); G.oddsBoardTick_(); assert.equal(old.length, 0); assert.equal(posts.length, 1, "the hourly odds posts are gone");
 

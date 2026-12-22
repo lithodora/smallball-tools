@@ -23,7 +23,7 @@ const zones = () => asks.at(-1).map((p) => [p.z, p.clubs.map((c) => c.rank).join
 G.post_(news + "\n\n" + G.standingsText_()); assert.deepEqual(zones(), [["ace", "0"], ["shot", "1"], ["near", "2,3,4,5,6"], ["climb", "7,8,9,10,11,12,13"]]);
 assert.equal(sent.length, 1); let E = sent[0].embeds; assert.equal(E.length, 5); assert.deepEqual(E.slice(1).map((x) => x.image.url), asks.at(-1).map((p, i) => `https://b.test/art/${p.z}${i}.png`));
 assert.match(E[0].description, /13 contenders\n🚪 #2 gets a title shot <t:\d+:R>/); assert.doesNotMatch(JSON.stringify(sent), /⟦|Contenders\*\*/); assert.deepEqual([...asks.at(-1)[0].tags], ["REIGN 53", "4 DEFENSES", "NEXT +160"]); assert.match(asks.at(-1)[2].clubs[2].tag, /Heavy/);
-to = 5; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5", "6,7,8,9,10", "11,12,13"]); to = 999; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5,6,7,8", "9,10,11,12,13"]); to = 1;
+to = 5; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5", "6,7,8,9,10", "11,12,13"]); to = 999; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5,6,7", "8,9,10,11,12,13"]); to = 1;
 const real = asks.at(-3); // the pictures themselves, from the bot
 const a = await draw({ pics: real }); assert.equal(a.ok, true, a.error); assert.equal(new Set(a.pics.map((x) => x.url)).size, 4); const n = pics.size; await draw({ pics: real }); assert.equal(pics.size, n, "the same ladder is drawn once");
 for (const v of pics.values()) assert.ok(Buffer.from(v).readUInt32BE(16) >= Buffer.from(v).readUInt32BE(20) * 1.3, "wide enough to stay readable in Discord");
