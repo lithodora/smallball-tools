@@ -1378,8 +1378,16 @@ async function cardsRoute(req, env) {
   const club = { t: P.club.t, n: P.club.n, st: P.club.st };
   const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  // ✨ holos are random (Slip, Dec 22: "Random Holos for now. That's how it makes it special"). For your own club the server
+  // draws your holo once and keeps it (B.hp), so a preview shows the same holo every rip and nobody re-rips for a favourite.
+  const myHolo = async () => { B.hp = B.hp || {}; let m = P.men.find((x) => x.id === B.hp[t]); if (!m) { m = P.men[Math.floor(rnd() * P.men.length)]; B.hp[t] = m.id; await save(); } return m; };
+  if (String(b.do) === 'holo') {
+    if (!mine.includes(t)) return out({ ok: true, holo: null });
+    return out({ ok: true, holo: (await myHolo()).id });
+  }
   if (String(b.do) === 'keep') {
-    const holo = P.men.find((m) => m.holo) || P.men[0], k = CARDS_SEASON + '|' + t;
+    if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
+    const holo = await myHolo(), k = CARDS_SEASON + '|' + t;
     if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });
     if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
@@ -1390,14 +1398,14 @@ async function cardsRoute(req, env) {
     const m = P.men.find((x) => String(x.id) === String(b.man)); if (!m) return out({ ok: false, error: 'That man isn\'t in ' + club.n + '\'s pack.' });
     if (!mine.includes(t)) return out({ ok: false, error: 'You can keep cards from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     B.keptm = B.keptm || {}; const k = CARDS_SEASON + '|' + m.id;
-    if (B.keptm[k] || (m.holo && B.kept[CARDS_SEASON + '|' + t])) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
-    const c = freeze(m, m.holo ? 'holo' : '', 'preview'); await mint([c]); B.cards.push(c); B.keptm[k] = 1; if (m.holo) B.kept[CARDS_SEASON + '|' + t] = m.id; await save(); return view();
+    if (B.keptm[k]) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
+    const c = freeze(m, '', 'preview'); await mint([c]); B.cards.push(c); B.keptm[k] = 1; await save(); return view();
   }
   if (String(b.do) === 'xmas') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
     if (!b.lg && !mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
-    const holo = P.men.find((m) => m.holo) || P.men[0];
+    const holo = P.men[Math.floor(rnd() * P.men.length)];   // ✨ a random holo
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
     const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.14 ? 'ref' : '', 'xmas'); });
     pulled.push(freeze(holo, 'holo', 'xmas'));
@@ -1407,7 +1415,7 @@ async function cardsRoute(req, env) {
     // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
     // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
     if (opened + 1 >= CARDS_XMAS_N && !B.star) {
-      let sm = holo, sc = club; const own = mine.find((c) => B.xmas[c] || c === t);
+      let sm = P.men.find((m) => m.holo) || P.men[0], sc = club; const own = mine.find((c) => B.xmas[c] || c === t);
       if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; } }
       const kS = 'cards:star:' + CARDS_SEASON, nS = (Number(await kv.get(kS)) || 0) + 1; await kv.put(kS, String(nS));
       const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;

@@ -21,10 +21,14 @@ const m0 = await go({ do: "me", email: "x", k: "good" });
 ok(m0.ok && m0.cards.length === 0 && m0.clubs[0] === "33472", "empty binder, my clubs listed");
 const o1 = await go({ do: "keep", email: "x", k: "good", club: other });
 ok(!o1.ok && o1.needClub, "can't keep another club's holo (" + o1.error + ")");
+
+const h1 = await go({ do: "holo", email: "x", k: "good", club: "33472" }), h2 = await go({ do: "holo", email: "x", k: "good", club: "33472" });
+ok(h1.ok && h1.holo && h1.holo === h2.holo, "my random holo for a club stays the same (" + h1.holo + ")");
+ok((await go({ do: "holo", email: "x", k: "good", club: other })).holo === null, "no locked holo for other clubs");
 const k1 = await go({ do: "keep", email: "x", k: "good", club: "33472" });
-ok(k1.ok && k1.cards.length === 1 && k1.cards[0].id === holo.id && k1.cards[0].par === "holo" && k1.cards[0].ed === "preview", "kept my club's holo: " + holo.n);
+ok(k1.ok && k1.cards.length === 1 && k1.cards[0].id === h1.holo && k1.cards[0].par === "holo" && k1.cards[0].ed === "preview", "kept my club's random holo: " + k1.cards[0].n);
 ok(!(await go({ do: "keep", email: "x", k: "good", club: "33472" })).ok, "can't keep the same holo twice");
-const reg = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")).men.find((m) => !m.holo);
+const reg = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")).men.find((m) => m.id !== h1.holo);
 const km = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id, par: "gold" });
 ok(km.ok && km.cards.at(-1).id === reg.id && km.cards.at(-1).par === "", "kept a regular, always the plain version (" + reg.n + ")");
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id })).ok, "can't keep the same regular twice");

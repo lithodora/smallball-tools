@@ -114,6 +114,8 @@ jobs:
       # club's season pack for 🃏 Rip your pack (scripts/cards-packs.mjs → docs/cards/packs/<season>/). No SmallBall calls.
       - name: Collector Cards sets
         continue-on-error: true
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}   # 🃏 cards-packs.mjs reads club rosters so men with no games yet get a card too
         run: |
           node scripts/classic-games.mjs
           node scripts/upsets.mjs

@@ -50,13 +50,45 @@ for (let f = 0; f < 128; f++) {
   }
 }
 const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true });
+
+// 🆕 every man on the roster gets a card, even before his first game (Slip, Dec 22: "Only 11 men in my pack for 8897 the
+// newest rookie Jerry didn't show up"). With the SmallBall log-in cookie (SB_COOKIE, the Player leaders robot has it) each
+// club's roster is read from /teams/<id>/profile, at most ROSTER_MAX clubs a run, oldest first, kept in the pack file for
+// ROSTER_HOURS. Men on the roster with no counted games yet get a card with blank numbers and a NEW tag.
+const COOKIE = (process.env.SB_COOKIE || '').trim().replace(/^cookie:\s*/i, '');
+const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6;
+const oldPack = (t) => J(`${dir}/${t}.json`, null);
+const rosters = {}; let rRead = 0, rFail = 0;
+if (COOKIE || process.env.ROSTER_FAKE) {
+  const due = Object.keys(by).map((t) => [t, (oldPack(t) || {}).rAt || 0]).filter(([, at]) => Date.now() - Date.parse(at || 0) > ROSTER_HOURS * 3600e3 || !at).sort((a, b) => String(a[1]).localeCompare(String(b[1]))).slice(0, ROSTER_MAX);
+  for (const [t] of due) {
+    try {
+      const r = await fetch('https://play.smallball.com/teams/' + t + '/profile', { headers: { Accept: 'application/json', 'User-Agent': 'SmallBall-Tools card packs (github.com/slipnsliders/smallball-tools)', Cookie: COOKIE } });
+      if (r.status === 401 || r.status === 403) { console.log('🃏 Rosters paused: SmallBall needs a fresh log-in cookie (SB_COOKIE).'); break; }
+      const pr = r.ok ? await r.json() : null;
+      if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), men: pr.roster.filter((x) => x && x.player_id).map((x) => ({ id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '' })) }; rRead++; } else rFail++;
+    } catch { rFail++; }
+    await new Promise((ok) => setTimeout(ok, 150));
+  }
+}
+const parkOf = (men) => { const c = {}; men.forEach((m) => { c[m.park] = (c[m.park] || 0) + 1; }); return +(Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [2])[0]; };
 let wrote = 0;
 const index = [];
 for (const [t, men] of Object.entries(by)) {
   men.sort((a, b) => b.v - a.v);
   men.forEach((m, i) => { m.holo = i === 0 ? 1 : 0; delete m.v; });
-  const c = clubs[t] || [];
+  const c = clubs[t] || [], op = oldPack(t) || {}, R = rosters[t] || (op.roster ? { at: op.rAt, men: op.roster } : null);
+  if (R) {
+    const have = new Set(men.map((m) => m.id)), pk = parkOf(men);
+    for (const x of R.men) if (!have.has(x.id)) {
+      const pit = x.pos === 'P';
+      men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: 0, g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: 1, nw: 1,
+        s: pit ? { k10: 0, w: 0, l: 0, ra9: null, ip: 0, k: 0 } : { hr10: 0, h10: 0, rbi10: 0, avg: null, ops: null, hr: 0 },
+        b: pit ? { ip: 0, h: 0, bb: 0, k: 0, hr: 0, whip: null } : { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, rbi: 0, bb: 0, k: 0, obp: null, slg: null }, best: null, holo: 0 });
+    }
+  }
   const out = { v: 1, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
+  if (R) { out.roster = R.men; out.rAt = R.at; }
   index.push([+t, c[0] || 'Club ' + t, c[2] || 0, men.length]);
   const file = `${dir}/${t}.json`, body = JSON.stringify(out);
   let old = ''; try { old = fs.readFileSync(P(file), 'utf8'); } catch { }
@@ -66,4 +98,5 @@ index.sort((a, b) => a[1].localeCompare(b[1]));
 const ib = JSON.stringify({ v: 1, season: +season, cols: ['t', 'n', 'st', 'men'], c: index });
 let io = ''; try { io = fs.readFileSync(P(dir + '/index.json'), 'utf8'); } catch { }
 if (io !== ib) fs.writeFileSync(P(dir + '/index.json'), ib);
+if (rRead || rFail) console.log(`🃏 Rosters read: ${rRead}${rFail ? ', failed: ' + rFail : ''}`);
 console.log(`🃏 Packs Season ${season}: ${index.length} clubs, ${Object.values(by).reduce((a, m) => a + m.length, 0)} men, ${wrote} files changed`);
