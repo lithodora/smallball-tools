@@ -30,8 +30,10 @@ const EPHEMERAL = 64;
 const ITEM_CHOICES = [
   ['🥊 Knockout Punch (Brass Knuckles, at the Ace)', 'knuckles'], ['🧽 Margin Eraser', 'eraser'], ['🪜 Ladder Jump', 'jump'],
   ['🪜 Ladder Jump+', 'jumpplus'], ['🔁 Mulligan', 'mulligan'], ['💰 Bounty Hunter', 'bounty'], ['🥇 Golden Knuckles (Farm promotion)', 'golden'],
+  ['🎲 Double or Nothing', 'double'], ['🎯 Called Shot', 'called'], ['🩹 Bench Insurance', 'bench'],
 ].map(([name, value]) => ({ name, value }));
-const SHOP_CHOICES = ITEM_CHOICES.filter((c) => c.value !== 'golden').map((c) => (c.value === 'knuckles' ? { name: '🥊 Brass Knuckles', value: 'knuckles' } : c)).concat([{ name: '🌧️ Rain Delay', value: 'rain' }]);
+const BAG_CHOICES = [['🛡️ Shield', 'shield'], ['🪤 Trap Card', 'trap'], ['🚶 Intentional Walk', 'walk'], ['🚶 Walk 4-Pack', 'walk4']].map(([name, value]) => ({ name, value }));
+const SHOP_CHOICES = ITEM_CHOICES.filter((c) => c.value !== 'golden').map((c) => (c.value === 'knuckles' ? { name: '🥊 Brass Knuckles', value: 'knuckles' } : c)).concat([{ name: '🌧️ Rain Delay', value: 'rain' }], BAG_CHOICES);
 
 // ⚾ Lockout League teams: [city (the key, and the broadcast-safe name), team name shown inside SmallBall, extra words to find it].
 const LEAGUE_CITIES = [['Baltimore', 'Baltimore Orioles', 'Orioles'], ['Boston', 'Boston Red Sox', 'Red Sox'], ['The Bronx', 'New York Yankees', 'Yankees'], ['Tampa Bay', 'Tampa Bay Rays', 'Rays'], ['Toronto', 'Toronto Blue Jays', 'Blue Jays'], ['Chicago South Side', 'Chicago White Sox', 'White Sox'], ['Cleveland', 'Cleveland Guardians', 'Guardians'], ['Detroit', 'Detroit Tigers', 'Tigers'], ['Kansas City', 'Kansas City Royals', 'Royals'], ['Twin Cities', 'Minnesota Twins', 'Twins Minnesota'], ['Anaheim', 'Los Angeles Angels', 'Angels'], ['Arlington', 'Texas Rangers', 'Rangers Texas'], ['Houston', 'Houston Astros', 'Astros'], ['Sacramento', 'Athletics', "Athletics A's Oakland"], ['Seattle', 'Seattle Mariners', 'Mariners'], ['Atlanta', 'Atlanta Braves', 'Braves'], ['Miami', 'Miami Marlins', 'Marlins'], ['Philadelphia', 'Philadelphia Phillies', 'Phillies'], ['Queens', 'New York Mets', 'Mets'], ['Washington', 'Washington Nationals', 'Nationals'], ['Chicago North Side', 'Chicago Cubs', 'Cubs'], ['Cincinnati', 'Cincinnati Reds', 'Reds'], ['Milwaukee', 'Milwaukee Brewers', 'Brewers'], ['Pittsburgh', 'Pittsburgh Pirates', 'Pirates'], ['St. Louis', 'St. Louis Cardinals', 'Cardinals'], ['Denver', 'Colorado Rockies', 'Rockies Colorado'], ['Los Angeles', 'Los Angeles Dodgers', 'Dodgers'], ['Phoenix', 'Arizona Diamondbacks', 'Diamondbacks Arizona'], ['San Diego', 'San Diego Padres', 'Padres'], ['San Francisco', 'San Francisco Giants', 'Giants']];
@@ -78,12 +80,17 @@ const COMMANDS = [
   { name: 'charge', description: '🥊 Charge the Hill (same rules as the Master Form)', options: [
     { type: STR, name: 'opponent', description: 'Who you\'re charging (start typing)', required: true, autocomplete: true },
     { type: STR, name: 'item', description: 'Use an item on this charge', required: false, choices: ITEM_CHOICES },
+    { type: INT, name: 'call', description: '🎯 Called Shot only: your margin, 1-8 runs', required: false, min_value: 1, max_value: 8 },
     { type: STR, name: 'club', description: 'Charging with: your club ID, only if you have 2+ clubs on that ladder', required: false, max_length: 12 }] },
   { name: 'item', description: '🛒 Buy an item with Club Bucks', options: [
     { type: STR, name: 'item', description: 'What to buy', required: true, choices: SHOP_CHOICES }] },
   { name: 'bet', description: '🎰 Place a sportsbook bet (play money)', options: [
     { type: STR, name: 'pick', description: 'Your bet (start typing)', required: true, autocomplete: true },
     { type: INT, name: 'stake', description: 'Club Bucks (0 = your daily free bet)', required: false, min_value: 0 }] },
+  { name: 'use', description: '🎒 Use an item from your bag: Shield, Trap Card or Intentional Walk', options: [
+    { type: STR, name: 'item', description: 'Which item', required: true, choices: BAG_CHOICES },
+    { type: STR, name: 'who', description: '🚶 Walks only: club IDs or owner names to walk (up to 4 with the 4-Pack, commas between)', required: false, max_length: 120 },
+    { type: STR, name: 'club', description: 'Your club ID, only if you have 2+ clubs on the ladders', required: false, max_length: 12 }] },
   { name: 'reach', description: '🔎 Who can I charge?' },
   { name: 'stars', description: '⭐ Re-check my clubs\' stars on the Hill and Farm now' },
   { name: 'hillname', description: '🏷️ The name the Hill and the Farm show for you. Blank shows it', options: [
@@ -103,7 +110,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
@@ -335,7 +342,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n🔁 **Slow Pitch every season, automatically?** `/autosignup` (off to start; `/autosignup on:Off` stops it).\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Club Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/hillname` change the name the Hill shows for you\n`/stars` re-check your clubs\' stars now\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/use` 🎒 put up a Shield, set a Trap Card or call an Intentional Walk\n`/hillname` change the name the Hill shows for you\n`/stars` re-check your clubs\' stars now\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
