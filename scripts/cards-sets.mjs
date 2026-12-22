@@ -45,6 +45,36 @@ const greatCards = [...great.values()].sort((a, b) => a.best - b.best || b.facts
   .map((g, i) => ({ no: 'GO-' + String(i + 1).padStart(2, '0'), name: g.owner, club: g.club, clubName: g.clubName,
     line: g.facts.slice(0, 3).join(' · '), rare: i < 5 ? 'gold' : 'base', tag: g.owner === 'Commish' ? 'The Commish' : '' }));
 
+// Tags on the Great Owners (Slip OK'd the legend lists, Dec 22)
+const GO_TAGS = { darkelf: ['PL Legend', 'Dynasty'], utvol1982: ['PL Legend', 'Dynasty'], duke: ['PL Legend', 'Dynasty'], gooser: ['PL Legend', 'Dynasty'], iso: ['PL Legend', 'Dynasty'], new_standard: ['PL Legend', 'Forum Legend'], commish: ['The Commish'] };
+greatCards.forEach((g) => { const t = GO_TAGS[g.name.toLowerCase()]; if (t) { g.tags = t; g.tag = g.tag || t.join(' · '); } });
+
+// 👑 Classic Legends (Slip, Dec 22: "Classic legends looks okay"): owners the Great Owners boards don't reach, from the
+// Record Book's PL1 titles and forum boards. Draft: https://claude.ai/artifact/4apwLTi1cKdHK6iK6xVdME
+const CLASSIC = [
+  ['dr_love', ['PL Legend', 'Dynasty', 'Forum Legend'], '31 PL1 titles (Seasons 253–476) · #1 on all three forum boards'],
+  ['hogziller', ['Community', 'Forum Legend'], 'Built the SmallBall Record Book these cards come from · #2 on every forum board'],
+  ['Catch22', ['PL Legend'], '16 PL1 titles with The Regulators, England and London Astros (Seasons 83–132)'],
+  ['PvT Clan', ['PL Legend'], '16 PL1 titles with the H.M.S. ships (Seasons 115–179)'],
+  ['trywheel', ['PL Legend', 'Dynasty'], '15 PL1 titles (Seasons 389–426)'],
+  ['Sphere of Influence', ['PL Legend', 'Dynasty'], '10 PL1 titles (Seasons 242–350)'],
+  ['DASTECH', ['PL Legend'], '10 PL1 titles with the DAS clubs (Seasons 87–217)'],
+  ['MarketWizard', ['PL Legend'], '10 PL1 titles with The Chicago Mob (Seasons 94–216)'],
+  ['Highlander', ['PL Legend', 'Dynasty'], 'Retry won 6 PL1 titles in a row (Seasons 52–57)'],
+  ['Ryes_Crew', ['PL Legend', 'Dynasty'], 'Four straight PL1 titles (Seasons 20–23): "impossible to match"'],
+  ['willybang', ['PL Legend'], '9 PL1 titles (Seasons 110–224)'],
+  ['Smith', ['PL Legend'], '8 PL1 titles with the XsT clubs (Seasons 106–321)'],
+  ['SpeeD', ['PL Legend', 'Dynasty'], '8 PL1 titles (Seasons 341–422)'],
+  ['2cool', ['PL Legend'], '5 PL1 titles with Mayberry Bijou Sluggers · a 2,800-point season, one of the best ever'],
+  ['Rowddogg', ['PL Legend'], '5 PL1 titles with the Minnesota Twins (Seasons 27–40)'],
+  ['Country', ['PL Legend'], '5 PL1 titles with The Country Bumpkins and Chaos (Seasons 26–44)'],
+  ['Xtreme', ['PL Legend'], '5 PL1 titles with the PvT clubs (Seasons 73–128)'],
+  ['kid-tony17271', ['PL Legend'], '5 PL1 titles (Seasons 164–188)'],
+  ['lostpatriot', ['PL Legend'], '5 PL1 titles (Seasons 338–432)'],
+  ['THE GAME', ['Forum Legend'], '#3 on Last User to Post (3,448 posts)'],
+  ['Pizzarony', ['Forum Legend'], '#3 on Word Association (308 posts)'],
+].map(([n, tags, line], i) => ({ no: 'CL-' + String(i + 1).padStart(2, '0'), name: n, clubName: 'Classic legend', line, tags, tag: tags.slice(0, 2).join(' · '), rare: 'gold' }));
+
 // 📜 SmallBall Lore: moments from the timeline (broadcast-kit/LORE.md).
 const lore = [
   ['1999', 'Play Ball', 'SmallBall Baseball launches on RealArcade.'],
@@ -120,7 +150,8 @@ if (st) for (const L of ['1', '2', '3']) ((st[L] || {}).rows || []).slice(0, 3).
 const COMMUNITY = { hogziller: 'built the SmallBall Record Book', darkelf: 'DarkElf Mode came from his asks', lithodora: 'builds SmallBall Radio', slip: 'runs SBTC, the Hill and SmallBall Tools', commish: 'brought SmallBall back' };
 OW.forEach((o) => { const c = COMMUNITY[String(o.n).toLowerCase()]; if (c) tagOf(o.k, 'Community', c); });
 // the old days: Great Owners + PL1 titles
-const oldFacts = new Map(); greatCards.forEach((g) => oldFacts.set(g.name.toLowerCase(), g.line));
+// A Great Owner with a known club only matches an active owner who still has that club (Slip, Dec 22: "Unsure on bob").
+const oldFacts = new Map(), oldClub = new Map(); greatCards.forEach((g) => { oldFacts.set(g.name.toLowerCase(), g.line); if (g.club) oldClub.set(g.name.toLowerCase(), String(g.club)); });
 const titleN = {}; champs.forEach((c) => { if (c.o) titleN[c.o.toLowerCase()] = (titleN[c.o.toLowerCase()] || 0) + 1; });
 Object.entries(titleN).forEach(([o, n]) => { if (!oldFacts.has(o) && n >= 2) oldFacts.set(o, `${n} PL1 titles`); });
 const bestTeam = (o) => (o.teams || []).slice().sort((a, b) => (b.g || 0) - (a.g || 0))[0] || {};
@@ -129,7 +160,8 @@ const ORDER = ['Community', 'PL Contender', 'Hill King', 'Tournament Champ', 'No
 const todayCards = OW.slice().sort((a, b) => (earned.get(b.k)?.tags.size || 0) - (earned.get(a.k)?.tags.size || 0) || b.sg - a.sg || String(a.n).localeCompare(String(b.n)))
   .map((o, i) => { const e = earned.get(o.k), t = bestTeam(o), tags = [...(e ? ORDER.filter((x) => e.tags.has(x)) : []), o.ret ? 'Returner' : 'New Blood'];
     return { no: 'TD-' + String(i + 1).padStart(3, '0'), name: owner(o.n), club: t.id || null, clubName: clean(t.n || ''), line: nowLine(o, e), tags, tag: tags.slice(0, 2).join(' · '), rare: 'gold' }; });   // Slip: legend cards are gold, signed autos /25
-const duoCards = OW.filter((o) => oldFacts.has(String(o.n).toLowerCase()) || oldFacts.has(owner(o.n).toLowerCase()))
+const duoOk = (o, k) => oldFacts.has(k) && (!oldClub.has(k) || (o.teams || []).some((t) => String(t.id) === oldClub.get(k)));
+const duoCards = OW.filter((o) => duoOk(o, String(o.n).toLowerCase()) || duoOk(o, owner(o.n).toLowerCase()))
   .map((o) => ({ o, then: oldFacts.get(String(o.n).toLowerCase()) || oldFacts.get(owner(o.n).toLowerCase()) }))
   .sort((a, b) => (earned.get(b.o.k)?.tags.size || 0) - (earned.get(a.o.k)?.tags.size || 0) || b.o.sg - a.o.sg)
   .map(({ o, then }, i) => { const e = earned.get(o.k), t = bestTeam(o);
@@ -148,6 +180,7 @@ const sets = [
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },
   { id: 'classics', name: 'Classic Games', icon: '🎞', note: 'The wildest Hold the Hill and PL1–3 games: walk-offs, extra innings, big comebacks, lead changes. Picked from the line score, facts only.', cards: classicCards },
+  { id: 'classic', name: 'Classic Legends', icon: '🎖', note: 'More legends from the old days (Seasons 13–483): PL1 title kings and forum legends, from hogziller\'s Record Book. Gold, with signed autos /25.', cards: CLASSIC },
   { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
   { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },
   { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },

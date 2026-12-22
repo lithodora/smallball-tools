@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎖 **Classic Legends** (Slip, Dec 22: "Classic legends looks okay"): 21 gold cards for old-days legends who aren't in the Great Owners set, like dr_love (31 PL1 titles and #1 on every forum board), hogziller, Catch22 and Highlander. Great Owners now carry tags too (PL Legend, Dynasty, Forum Legend, The Commish). Old School · New School cards now only go to someone who still owns the legend's old club, so the unsure Bob card is gone.
 - ✏️ **Request a change on owner cards** (Slip, Dec 22): every owner card on smallball.club/cards/ (Great Owners, Legends of Today, Old School · New School, Footy, PL1 Champions) has a ✏️ Request a change button. Players say what's wrong, what it should say and, if they like, their SmallBall name. Slip reviews the requests at smallball.club/cards/fixes/.
 - 🌟 **New Collector Cards sets** (Slip, Dec 22: "anyone playing right now is a legend!"):
   - **Legends of Today:** a gold card for every active owner (137 today), tagged with what they've done since the return: Hill King, Tournament Champ, No-Hit Club, PL Contender, Community, Returner or New Blood. New owners get a card the day they show up.
