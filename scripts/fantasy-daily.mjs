@@ -9,6 +9,7 @@
 import fs from "fs";
 import path from "path";
 import { C } from "../docs/realstats/stats.mjs";
+import { shown } from "./history.mjs";   // Slip's owner-name rule
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const RS = arg("rs", "docs/realstats"), LGD = arg("league", "docs/league"), OUT = arg("out", "docs/fantasy");
@@ -33,7 +34,7 @@ for (const s of Hst.series || []) for (const g of s.games || []) lgGame[Number(g
 
 // MLB team per city, and each rep club's name/owner/stars.
 const team = {}, clubs = {};
-for (const c of L.cities || []) { team[c.city] = c.team || c.city; for (const r of c.reps || []) clubs[r.id] = [r.club, r.name, r.stars]; }
+for (const c of L.cities || []) { team[c.city] = c.team || c.city; for (const r of c.reps || []) clubs[r.id] = [r.club, shown(r.name || ""), r.stars]; }
 
 // Series that are open or still to come: which clubs play for which MLB team on each Eastern day.
 const series = [], dayClubs = {};   // day -> { clubId: [city, ...] }

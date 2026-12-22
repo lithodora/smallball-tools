@@ -11,6 +11,7 @@
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
+import { shown } from "./history.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -34,12 +35,8 @@ async function sb(p, text) {
 }
 async function bot(p) { const r = await fetch(BOT + p, { headers: { Accept: "application/json", "User-Agent": UA } }); if (!r.ok) throw new Error("bot " + p + " said " + r.status); return r.json(); }
 
-// Slip's owner-name rule (same as On Air's ownerName()): a real first + last name shows the first name only.
-function ownerName(nick) {
-  const s = String(nick || "").trim(), w = s.split(/\s+/);
-  if (w.length >= 2 && w.length <= 4 && w.every((x) => /^[A-Za-z][A-Za-z'.-]*$/.test(x)) && !/^(the|big|lil|little|dr|mr|mrs|ms|sir|king|coach|captain|cap)\.?$/i.test(w[0])) return w[0];
-  return s.slice(0, 24);
-}
+// Slip's owner-name rule: a real first + last name shows the first name only.
+const ownerName = (nick) => shown(nick).slice(0, 24);
 
 // ── SmallBall's animation file and recolour (copied from the Club Kit's reelsLoad / kitPal / animFrames) ──
 let REELS = null;

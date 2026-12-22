@@ -24,8 +24,7 @@ const RELAUNCH = "2026-11-15";
 // ---------- names ----------
 // The old champions list was checked by hand for the Record Book: these handles look like real names but aren't.
 const HANDLE = /^(c ret|sure|bat|parnassus|the|old|big|patty|salvage|fearless|new|stan|lil|mr|tza|sphere|tim's|pvt|xst|country|tight|sonic|dan|ice|sb)\b/i;
-const REAL_LC = new Set(["nelson almodovar", "marc gorecki", "randy madril", "rob lew", "kurt j", "mikey herrada", "alex mcloud"]);
-export const champName = (s) => { const t = String(s || "").replace(/\s*\([^)]*\)\s*$/, "").trim(); return HANDLE.test(t) ? t : REAL_LC.has(t.toLowerCase()) ? t.split(" ")[0] : safeName(t); };
+export const champName = (s) => { const t = String(s || "").replace(/\s*\([^)]*\)\s*$/, "").trim(); return HANDLE.test(t) ? t : safeName(t); };
 // "-XsT-Slip", "~Pvt~Ross", "Slip -XsT-" are the same owner with a clan tag on.
 export const norm = (s) => { const t = String(s || "").normalize("NFKC").toLowerCase().trim(), u = t.replace(/^[-~*]+[^-~*\s]{1,6}[-~*]+(?=\S)/, "").replace(/\s*[-~*][^-~*\s]{1,6}[-~*]$/, ""); return (u || t).replace(/[\s_.\-~*]+/g, "") || t; };
 // Names we know are one person: Dr.Trywheel became trywheel (same account), and "New Standard is N*S" (Benton, Dec 22).
@@ -65,6 +64,16 @@ export function safeName(s) {
 }
 // Some owners typed an email address as their name: never show it.
 export const shown = (n) => (n === "Unnamed owner" || /\S@\S+\.\S/.test(String(n)) ? "Unnamed owner" : safeName(n));
+// Every file we publish goes through this: an owner's name as people may see it, plus a fingerprint of the full one when it
+// was cut (owner_h), so Team History and the Honor List can still tell two owners with the same first name apart.
+export function tidyOwners(o) {
+  if (Array.isArray(o)) o.forEach(tidyOwners);
+  else if (o && typeof o === "object") {
+    for (const v of Object.values(o)) if (v && typeof v === "object") tidyOwners(v);
+    if (typeof o.owner_nick === "string") { const raw = o.owner_nick, n = shown(raw); if (n && n !== raw) { o.owner_nick = n; if (!o.owner_h) o.owner_h = hash(raw); } }
+  }
+  return o;
+}
 
 // ---------- what we remember ----------
 export function see(M, id, o, at) {   // o = { k: account, nick, name, f: founded, titles, top, asleep }
@@ -85,8 +94,8 @@ export function build({ base, log, alias, seasons, champs }) {
   const keysOf = {}; for (const [k, hs] of Object.entries(alias)) for (const h of hs) (keysOf[h] = keysOf[h] || new Set()).add(k);
   const only = (h) => (keysOf[h] && keysOf[h].size === 1 ? [...keysOf[h]][0] : null);
   const seasonAt = (d) => { const t = Date.parse(d); let n = seasons[0].n; for (const s of seasons) if (t >= Date.parse(s.opened) - 864e5) n = s.n; return n; };
-  for (const c of champs) put(c.id, { s: c.s, ord: 0, h: hash(c.tr), n: champName(c.tr), name: c.name, title: 1, src: "champs", blank: !c.tr });
-  for (const S of seasons) for (const r of S.rows) if (r.owner_nick) put(r.team_id, { s: S.n, ord: 1, h: hash(r.owner_nick), h2: hash(ownerName(r.owner_nick)), n: shown(r.owner_nick), name: r.name, src: "season", key: only(hash(r.owner_nick)) });
+  for (const c of champs) put(c.id, { s: c.s, ord: 0, h: c.h || hash(c.tr), n: champName(c.tr), name: c.name, title: 1, src: "champs", blank: !c.tr });
+  for (const S of seasons) for (const r of S.rows) if (r.owner_nick) put(r.team_id, { s: S.n, ord: 1, h: r.owner_h || hash(r.owner_nick), h2: hash(ownerName(r.owner_nick)), n: shown(r.owner_nick), name: r.name, src: "season", key: only(r.owner_h || hash(r.owner_nick)) });
   for (const x of log) { const s = seasonAt(x.at); put(x.c, { s, ord: 2, key: x.from, h: x.fh, n: x.fn, name: x.was, src: "log" }); put(x.c, { s, ord: 3, key: x.to, h: x.th, n: x.tn, name: x.now, src: "log", at: x.at }); }
   const out = {};
   for (const id of new Set([...Object.keys(EV), ...log.map((x) => String(x.c))])) {
@@ -145,7 +154,7 @@ function seasonsOnDisk() {
 }
 function champions() {
   const m = fs.readFileSync(path.join(DOCS, "records/champions.js"), "utf8").match(/RB\.champs\s*=\s*String\.raw`([\s\S]*?)`/);
-  return m[1].split("\n").filter(Boolean).map((l) => l.split("\t")).filter((r) => /^\d+$/.test((r[2] || "").trim())).map((r) => ({ s: parseInt(r[0], 10), name: r[1], id: +r[2], tr: r[3] || "" }));
+  return m[1].split("\n").filter(Boolean).map((l) => l.split("\t")).filter((r) => /^\d+$/.test((r[2] || "").trim())).map((r) => ({ s: parseInt(r[0], 10), name: r[1], id: +r[2], tr: r[3] || "", h: r[4] || "" }));   // 5th column = fingerprint of a full name that was cut
 }
 const readSnap = (f) => { const m = new Map(); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const [id, k, nick, name, fd, z, h, cut] = l.split("\t"); if (id && k) m.set(id, { k, nick, name, f: fd, asleep: +z, h, cut }); } return m; };
 

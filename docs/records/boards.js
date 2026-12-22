@@ -4,21 +4,21 @@ window.RB = window.RB || {};
 RB.boards = [
 {g:'baseball', t:'All-time power rankings', n:'Points per finish, by league, seasons 21 to 484.', c:['#','ID','Club','Owner','Total'], r:String.raw`1	83934	DarkElf's Destroyers	DarkElf	106,129.5
 2	106785	***Cosby**Eagles*** ~XsT~	Utvol1982	96,600
-3	47994	Christmas Eve '01 (AcA)	Tim Etheredge (CE)	66,127
+3	47994	Christmas Eve '01 (AcA)	Tim	66,127
 4	2283	Dominican Suns		56,904
-5	171477	WRIGLEY FIELD BLEACHER BUMS	kurt j	54,102
+5	171477	WRIGLEY FIELD BLEACHER BUMS	kurt	54,102
 6	122667	No Soup for You!	Gooser	51,979.5
-7	122631	The Chicago Mob	Bob Hanley	49,662.5
+7	122631	The Chicago Mob	Bob	49,662.5
 8	586	Fiji Islanders	Duke	48,328
 9	152048	1.6180339887498 *XsT*		48,272
 10	19301	Neener Beaners (AcA)(SBD)		47,836`},
 {g:'baseball', t:'Adjusted all-time power', n:'Same points, multiplied by how many clubs were active that season.', c:['#','ID','Club','Owner','Total'], r:String.raw`1	83934	DarkElf's Destroyers	DarkElf	255,343.4
 2	2283	Dominican Suns		172,674.9
 3	106785	***Cosby**Eagles*** ~XsT~	Utvol1982	159,509.8
-4	47994	Christmas Eve '01 (AcA)	Tim Etheredge (CE)	156,031.5
-5	122631	The Chicago Mob	Bob Hanley	155,673.4
+4	47994	Christmas Eve '01 (AcA)	Tim	156,031.5
+5	122631	The Chicago Mob	Bob	155,673.4
 6	19301	Neener Beaners (AcA)(SBD)		133,028.8
-7	171477	WRIGLEY FIELD BLEACHER BUMS	kurt j	130,670.5
+7	171477	WRIGLEY FIELD BLEACHER BUMS	kurt	130,670.5
 8	122667	No Soup for You!	Gooser	128,895.1
 9	43498	THE BEATLES (DAS)		121,737.3
 10	152048	1.6180339887498 *XsT*		114,245.5`},
@@ -36,7 +36,7 @@ RB.boards = [
 137111	England		2975	86	PL1
 827	H.M.S. Surprise PVT F		2925	143	PL1
 29125	Mayberry Bijou Sluggers ~PvT~	2cool	2800	111	PL1
-122631	The Chicago Mob	Bob Hanley	2800	102	PL1
+122631	The Chicago Mob	Bob	2800	102	PL1
 827	H.M.S. Surprise PVT F		2800	139	PL1
 827	H.M.S. Surprise PVT F		2800	140	PL1
 17020	The Regulators		2800	83	PL1
@@ -48,7 +48,7 @@ RB.boards = [
 4	83934	DarkElf's Destroyers	DarkElf	18
 5	122667	No Soup for You!	Gooser	11
 6	14957	PHENOMENON	iSo	10
-7	122631	The Chicago Mob	Bob Hanley	10
+7	122631	The Chicago Mob	Bob	10
 8	575023	Team Fuzzey	C Ret	10
 9	616167	Jamaica Speed		10
 10	643394	Ajax Assassins	N*S	10`},
@@ -89,7 +89,7 @@ RB.boards = [
 101-200	137111	England		10.73
 101-200	60254	The Dragons (DAS)		13.76
 101-200	44876	London Astros		15.94
-201-300	122631	The Chicago Mob	Bob Hanley	13.54
+201-300	122631	The Chicago Mob	Bob	13.54
 201-300	43498	THE BEATLES (DAS)		15.20
 201-300	1391	Willys Allstars / Georgia (PvT)		17.35
 301-400	106785	***Cosby**Eagles*** ~XsT~	Utvol1982	3.73
@@ -101,16 +101,16 @@ RB.boards = [
 {g:'baseball', t:'Team / final rank coefficient', n:'hogziller’s blend of points and finish.', c:['#','ID','Club','Owner','Coeff'], r:String.raw`1	83934	DarkElf's Destroyers	DarkElf	2,823.04
 2	106785	***Cosby**Eagles*** ~XsT~	Utvol1982	2,615.23
 3	586	Fiji Islanders	Duke	1,584.53
-4	47994	Christmas Eve '01 (AcA)	Tim Etheredge (CE)	1,497.33
+4	47994	Christmas Eve '01 (AcA)	Tim	1,497.33
 5	695	The Cupcakes		1,321.35
 6	593411	Tigers		1,138.48
 7	757	Oprah Winfrey 2020		1,049.79
-8	122631	The Chicago Mob	Bob Hanley	942.61
+8	122631	The Chicago Mob	Bob	942.61
 9	403057	R.O.T.O.R.	jimmygfat	845.65
 10	541240	Rock'n Roll Heaven		836.73`},
 {g:'baseball', t:'Most wins, all time', n:'', c:['#','ID','Club','Owner','W','L','Win %','Games'], r:String.raw`1	83934	DarkElf's Destroyers	DarkElf	4526	3327	57.63%	7853
-2	47994	Christmas Eve '01 (AcA)	Tim Etheredge (CE)	4374	3657	54.46%	8031
-3	171477	WRIGLEY FIELD BLEACHER BUMS	kurt j	4201	3427	55.07%	7628
+2	47994	Christmas Eve '01 (AcA)	Tim	4374	3657	54.46%	8031
+3	171477	WRIGLEY FIELD BLEACHER BUMS	kurt	4201	3427	55.07%	7628
 4	452709	Turf Terror (RIP)	Ripper	3800	3216	54.16%	7016
 5	40950	. kiwi blues	royboy	3761	3071	55.05%	6832
 6	72835	Lost at sea; H.M.S	royboy	3619	2991	54.75%	6610
@@ -140,16 +140,16 @@ RB.boards = [
 10	564566	Vanderbilt Commodores	N*S	33	37	47.14%	70`},
 {g:'baseball', t:'Biggest climbs (vs 5 seasons ago)', n:'Places gained in the overall ranking.', c:['#','ID','Club','Owner','Places'], r:String.raw`1	531	Green Men From Mars	quill	+117
 2	26426	Black Sox (AcA)	quill	+114
-3	100454	Jax Sluggers	Todd Barrow	+96
+3	100454	Jax Sluggers	Todd	+96
 4	14957	PHENOMENON	iSo	+87
 5	626	Shameless	martin	+77
-6	61653	The Krawlers	Bruce Cleveland	+73
+6	61653	The Krawlers	Bruce	+73
 7	523670	Braves96 Team 3	hogziller	+61
-8	682	The Punch-Outs	Bruce Cleveland	+58
+8	682	The Punch-Outs	Bruce	+58
 9	40950	. kiwi blues	royboy	+53
 10	510358	Snake Bitten	Chris	+52`},
 {g:'baseball', t:'Biggest drops (vs 5 seasons ago)', n:'', c:['#','ID','Club','Owner','Places'], r:String.raw`1	643883	Kids Room	N/A	-320
-2	217932	Q. C. Dingos	Pete Walker	-231
+2	217932	Q. C. Dingos	Pete	-231
 3	507118	The Hamburglars	Bacon	-223
 4	643204	The Ogar	Uncidos	-222
 5	491279	Ruthless Riderz WNL	Ron	-216
@@ -224,7 +224,7 @@ RB.boards = [
 5	Martin	1650	3260	0	4910
 6	SuperBallz	0	1650	185	1835
 7	RDrichM	325	660	0	985
-8	Mike Lane Thompson	0	0	360	360
+8	Mike	0	0	360	360
 9	Con2tion	0	280	0	280`},
 {g:'footy', t:'Footy best average finish', n:'Lower is better.', c:['#','ID','Club','Avg finish'], r:String.raw`1	367103	Pink Panthers	3.92
 2	367070	Georgia Bulldogs	4.77
@@ -260,7 +260,7 @@ RB.boards = [
 2	hogziller	789
 3	Pizzarony	308
 4	Jonathan	205
-5	Findlay Rocks	149
+5	Findlay	149
 6	stubs	137
 7	Bailey	123
 8	yungcurtis	119

@@ -7,7 +7,7 @@ import { cardName } from './card-names.mjs';
 
 const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const raw = (src, start) => { const i = src.indexOf('`', src.indexOf(start)); return src.slice(i + 1, src.indexOf('`', i + 1)); };
-// Owner names: SmallBall nick as is; a real full name ("Tim Etheredge (CE)") shows first name only.
+// Owner names: SmallBall nick as is; a real full name ("Ann Lee (CE)") shows first name only (the Record Book files are already cut).
 const owner = s => { s = (s || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); return /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(s) ? s.split(' ')[0] : s; };
 const clean = s => s.replace(/\s+/g, ' ').trim();
 

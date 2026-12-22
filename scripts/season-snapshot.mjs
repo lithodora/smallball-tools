@@ -16,6 +16,7 @@
 //   node scripts/season-snapshot.mjs [--base https://play.smallball.com] [--out docs/seasons] [--pause 600] [--force]
 import fs from "fs";
 import path from "path";
+import { tidyOwners } from "./history.mjs";   // Slip's owner-name rule: a real full name is saved as the first name only
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -65,7 +66,7 @@ for (let s = 0; s <= 10; s++) {
 }
 // The season page carries the server's clock, which changes every read: leave it out so "no change" means no change.
 const season = JSON.parse(JSON.stringify(S)); if (season.season) delete season.season.server_time;
-const files = { "season.json": season, "standings.json": standings, "stars.json": stars };
+const files = tidyOwners({ "season.json": season, "standings.json": standings, "stars.json": stars });
 const L = readJSON(LEADERS);
 if (L && (String(L.season || "").includes(String(num)) || (z.season_id != null && L.season_id === z.season_id))) files["leaders.json"] = L;
 

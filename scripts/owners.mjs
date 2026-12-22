@@ -19,6 +19,7 @@
 //        [--docs docs] [--pages 400] [--raw file.json (also write a private raw copy, for checks; never commit it)]
 import fs from "fs";
 import path from "path";
+import { shown } from "./history.mjs";   // the stricter name rule: also cuts "First Last (CE)" and the like
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -281,7 +282,7 @@ function build(ex, GW, now, KIT) {
     const back = !oldClub && !oldAcct && nm ? (nm[0] === 1 && !nm[1].some((x) => O[x] && O[x].teams.some(awake)) ? 2 : 1) : 0;
     const legacy = oldClub || oldAcct || back === 2;
     const kit = KIT && (KIT.owners.has(oid) || o.teams.some((r) => KIT.clubs.has(+r.team_id) || hillOf[+r.team_id] || KIT.names.has(String(r.name || "").trim().toLowerCase())) || KIT.names.has(String(o.nick || "").trim().toLowerCase()));
-    const ow = { k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams };
+    const ow = { k: oid, n: shown(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams };
     if (back) ow.bk = back;   // 2 = same name as one old account (counted as an old-timer), 1 = name shared with several old accounts (maybe)
     if (oldAcct && !oldClub) ow.oa = 1;   // old account, only new clubs
     if (kit) ow.kit = 1;

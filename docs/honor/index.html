@@ -85,11 +85,11 @@ function own(o){var t=String(o||'').replace(/\s+/g,' ').trim(),w=t.split(' ');re
 var MED=['','🥉','🥈','🥇'],TN=['','Bronze','Silver','Hall of Honor'];
 var D=null,V='clubs',SORT='r',DESC=true;
 function rows(){
-  var C=D.clubs||{},L=Object.keys(C).map(function(id){var c=C[id];return{id:id,n:c.n,o:c.o,st:c.st,r:c.r,g:c.g,w:c.w,l:c.l,gm:c.gm,h:c.h,hw:c.hw,ls:c.ls,rk:c.rk,t:c.t||0}});
+  var C=D.clubs||{},L=Object.keys(C).map(function(id){var c=C[id];return{id:id,n:c.n,o:c.o,ok:c.ok,st:c.st,r:c.r,g:c.g,w:c.w,l:c.l,gm:c.gm,h:c.h,hw:c.hw,ls:c.ls,rk:c.rk,t:c.t||0}});
   var all=document.getElementById('all').checked,st=document.getElementById('stars').value,q=document.getElementById('q').value.trim().toLowerCase();
   if(!all)L=L.filter(function(x){return x.rk||(SORT==='h'&&x.hw>=10)});
   if(st)L=L.filter(function(x){return String(x.st)===st});
-  if(V==='owners'){var by={};L.forEach(function(x){if(!x.o)return;var k=x.o.toLowerCase(),b=by[k],hb=x.hw>=10?x.h:0;
+  if(V==='owners'){var by={};L.forEach(function(x){if(!x.o)return;var k=x.ok||x.o.toLowerCase(),b=by[k],hb=x.hw>=10?x.h:0;
       if(!b){by[k]=Object.assign({},x,{clubs:1,bh:hb});return}
       var n=b.clubs+1,bh=Math.max(b.bh||0,hb||0);if((x.r==null?-1:x.r)>(b.r==null?-1:b.r))by[k]=Object.assign({},x);by[k].clubs=n;by[k].bh=bh});
     L=Object.keys(by).map(function(k){return by[k]})}

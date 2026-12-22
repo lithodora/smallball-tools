@@ -18,6 +18,7 @@
 //        [--out docs/players/leaders.json] [--max 700] [--pause 350]
 import fs from "fs";
 import path from "path";
+import { shown } from "./history.mjs";   // Slip's owner-name rule: a real full name is published as the first name only
 import { simDays } from "./sim-watch.mjs";   // 📈 Sim Watch: league totals by day (docs/players/sim.json)
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -306,7 +307,7 @@ async function main() {
   }
   let H = null; try { H = JSON.parse(fs.readFileSync(HON, "utf8")); } catch (_) {}
   if (!H || !Array.isArray(H.nh)) H = { v: 1, nh: [], own: {} };
-  H.own = H.own || {};
+  H.own = H.own || {}; for (const t in H.own) H.own[t] = shown(H.own[t]);
   const had = new Set(H.nh.map((x) => x.id + ":" + x.t)); let newNh = 0, ownNew = 0;
   let added = 0, authFail = null;
   for (const r of todo) {
@@ -339,13 +340,14 @@ async function main() {
   let placesNew = 0;
   try {
     let PL = null; try { PL = JSON.parse(fs.readFileSync(PLACES, "utf8")); } catch (_) {}
+    for (const c of Object.values((PL && PL.c) || {})) if (c.o) c.o = shown(c.o);   // names saved before a rule got stricter
     const C = (PL && PL.c) || {}, AT = W.pat = W.pat || {}, now = Date.now(), seen = new Set([...Object.keys(W.L || {}), ...Object.keys(star)]);
-    for (const [id, r] of Object.entries(srow)) { const c = C[id] = C[id] || {}; if (r.name) c.n = r.name; if (r.owner_nick) c.o = r.owner_nick; if (r.country_a2) c.c2 = r.country_a2; if (r.country_name) c.cn = r.country_name; }
+    for (const [id, r] of Object.entries(srow)) { const c = C[id] = C[id] || {}; if (r.name) c.n = r.name; if (r.owner_nick) c.o = shown(r.owner_nick); if (r.country_a2) c.c2 = r.country_a2; if (r.country_name) c.cn = r.country_name; }
     const due = [...seen].filter((id) => !(now - (AT[id] || 0) < 86400000)).sort((a, b) => (C[a] ? 1 : 0) - (C[b] ? 1 : 0) || (AT[a] || 0) - (AT[b] || 0)).slice(0, PMAX);
     for (const id of due) {
       if (authFail) break;
       try { const pr = await getJSON("/teams/" + id + "/profile", true), c = C[id] = C[id] || {};
-        c.n = pr.name || c.n || ""; c.o = pr.owner_nick || c.o || ""; if (pr.country_a2 || pr.country_code) c.c2 = pr.country_a2 || pr.country_code; if (pr.country_name) c.cn = pr.country_name;
+        c.n = pr.name || c.n || ""; c.o = shown(pr.owner_nick || c.o || ""); if (pr.country_a2 || pr.country_code) c.c2 = pr.country_a2 || pr.country_code; if (pr.country_name) c.cn = pr.country_name;
         c.pk = +pr.home_park_id || 0; if (pr.home_park_name) c.pkn = pr.home_park_name; if (pr.star10) c.ps = +pr.star10; AT[id] = now; placesNew++; }
       catch (e) { if (e.auth) authFail = e; else AT[id] = now; }
       await sleep(PAUSE);
@@ -368,7 +370,7 @@ async function main() {
     const ns = simDays(W, ps); if (!ps || JSON.stringify(ps.days) !== JSON.stringify(ns.days)) fs.writeFileSync(SIMF, JSON.stringify(ns)); } catch (e) { console.log("sim.json: " + (e.message || e)); }
   // owners of any club in the no-hitter list we haven't looked up yet (a few at most per run)
   for (const x of H.nh) for (const t of [x.t, x.o]) if (t && H.own[t] == null && !authFail) {
-    try { const pr = await getJSON("/teams/" + t + "/profile", true); H.own[t] = pr.owner_nick || ""; ownNew++; } catch (e) { if (e.auth) authFail = e; else H.own[t] = ""; }
+    try { const pr = await getJSON("/teams/" + t + "/profile", true); H.own[t] = shown(pr.owner_nick || ""); ownNew++; } catch (e) { if (e.auth) authFail = e; else H.own[t] = ""; }
     await sleep(PAUSE);
   }
   if (newNh || ownNew || !fs.existsSync(HON)) {

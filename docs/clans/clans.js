@@ -196,17 +196,17 @@ async function allTime(c) {
   const all = (HERITAGE && HERITAGE.clans) || {}, key = Object.keys(all).find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === c.slug), rows = key ? all[key] : null;
   if (!rows || !rows.length) return null;
   // Owner names only: no owner numbers, no team names. v2 rows are [name, live]; v1 rows were [id, team, name, ownerId, stars, retiredYear].
-  const names = {}, live = {};
-  rows.forEach((r) => { const v1 = r.length > 2, n = String((v1 ? r[2] : r[0]) || ''), on = v1 ? !r[5] : !!r[1]; if (!n) return; names[n] = 1; if (on) live[n] = 1; });
-  const list = Object.keys(names).sort((a, b) => (live[b] ? 1 : 0) - (live[a] ? 1 : 0) || a.localeCompare(b));
+  const list = [];   // one entry per row: two owners can share a first name (full names are never kept here)
+  rows.forEach((r) => { const v1 = r.length > 2, n = String((v1 ? r[2] : r[0]) || ''), on = v1 ? !r[5] : !!r[1]; if (n) list.push({ n, on }); });
+  list.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.n.localeCompare(b.n));
   if (!list.length) return null;
   const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:400 20px/1.2 var(--slab);color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
   det.append(el('p', { class: 'note', style: 'margin:8px 0', text: 'Every SmallBall owner who has carried the ' + c.tag + ' tag' + (HERITAGE.at ? ', as of ' + HERITAGE.at : '') + '.' }));
   // Hand-added notes and roles (heritage.json: notes { TAG: text }, roles { TAG: { name: role } }).
   const note = ((HERITAGE.notes || {})[key]) || '', roles = ((HERITAGE.roles || {})[key]) || {};
   if (note) det.append(el('p', { class: 'note', style: 'margin:8px 0;padding:8px 10px;border-left:3px solid var(--c2,var(--gold));background:rgba(255,255,255,.04)', text: note }));
-  list.sort((a, b) => (roles[b] ? 1 : 0) - (roles[a] ? 1 : 0));
-  det.append(...list.map((n) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), roles[n] ? el('span', { class: 'rank Leader', text: roles[n] }) : null, live[n] ? el('span', { class: 'rank Member', style: 'margin-left:6px', text: 'Still playing' }) : null])));
+  list.sort((a, b) => (roles[b.n] ? 1 : 0) - (roles[a.n] ? 1 : 0));
+  det.append(...list.map(({ n, on }) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), roles[n] ? el('span', { class: 'rank Leader', text: roles[n] }) : null, on ? el('span', { class: 'rank Member', style: 'margin-left:6px', text: 'Still playing' }) : null])));
   return det;
 }
 

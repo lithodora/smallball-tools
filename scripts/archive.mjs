@@ -28,6 +28,7 @@ import { ranksOf, hotOf, inningsOf, winProb } from "./real-deep.mjs";
 import fs from "fs";
 import path from "path";
 import { context, line, TIERS, inTier, GL, C, MATCH, LEAGUE, modeOK } from "../docs/realstats/stats.mjs";
+import { shown } from "./history.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -56,19 +57,8 @@ function writeJ(f, o) {   // only when it changed, so the robot's commits stay s
   const s = JSON.stringify(o); let old = null; try { old = fs.readFileSync(f, "utf8"); } catch (_) {}
   if (old === s) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); wrote++;
 }
-// Slip's owner-name rule (same as ownerName() in scripts/owners.mjs and the kits): a real full name shows as the first name only.
-const ownerName1 = (t) => {
-  const w = t.split(" ");
-  return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
-};
-// A name with a note in brackets, e.g. "RDrichM (Ron Richmond)" or "Tim Etheredge (CR)": each part gets the rule, and a real
-// full name in the brackets is left out ("RDrichM", "Tim (CR)"). Running it again changes nothing.
-export function ownerName(s) {
-  const t = String(s || "").replace(/\s+/g, " ").trim(); if (!t) return "";
-  const m = t.match(/^(.+?) ?\(([^()]*)\)$/);
-  if (m) { const a = ownerName1(m[1].trim()), b = m[2].trim(); return !b ? a : ownerName1(b) !== b ? a : a + " (" + b + ")"; }
-  return ownerName1(t);
-}
+// Slip's owner-name rule (scripts/history.mjs): a real full name shows as the first name only, also with a note in brackets.
+export const ownerName = shown;
 const etDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });   // YYYY-MM-DD, Eastern
 const num = (v) => Number(v) || 0;
 

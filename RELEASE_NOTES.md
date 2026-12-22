@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.62 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 🎄 Rip party ready: when lots of people rip at once, every card serial, Santa Small, HAWT DOG, Christmas Star and 1 of 1 still gets its own number (handed out one at a time by Tournament Central 4.44). Santa redemptions can't write over each other. The Christmas Star shows your own club. The Rip page banner switches to "The rip party is on!" at 7 PM Eastern. The teaser video says "Rip your pack · Dec 24 – Jan 1" instead of "Coming January 1".
+- 👤 **First names only, in the raw data too** (Slip, Dec 22; website, robots and SmallBallTournament.gs 4.45): the data files behind the Record Book, season standings, Honor List, no-hitters, tournament brackets, Lockout League, futures and old clan rosters now hold an owner's first name instead of a full real name. Handles stay as typed.
 - 🛡️ **Clan tags on the Hill only where there's room** (Slip, Dec 22; website and Discord bot): on the Hill page and on Discord club cards, a clan tag steps aside when it would shrink, cut or wrap a name. The name always stays full.
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
 - 🏅 **Club cards show tournament medals** (Discord bot): a club that has played SBTC tournaments gets its record and medals on its card, in Hill and Farm posts and in `/card`. Gold for a title, silver for a runner-up finish and for match wins, bronze for tournaments played. Medals are won, never sold.

@@ -108,9 +108,8 @@ const nm=c=>[...c.names][0];
 const clubLink=(id,name,sp='b')=>`<a class="club" href="#${sp==='f'?'footy':'club'}-${esc(id)}">${esc(name)}</a>`;
 // Slip's owner-name rule: a real first + last name shows the first name only; handles show as typed.
 const HANDLE=/^(c ret|sure|bat|parnassus|the|old|big|patty|salvage|fearless|new|stan|lil|mr|tza|sphere|tim's|pvt|xst|country|tight|sonic|dan|ice|sb)\b/i;
-const REAL_LC=new Set(['nelson almodovar','marc gorecki','randy madril','rob lew','kurt j','mikey herrada','alex mcloud']);
 const ownerName=o=>{o=String(o||'').replace(/\s*\([^)]*\)\s*$/,'').trim();const w=o.split(/\s+/);
-if(w.length>=2&&w.length<=3&&!HANDLE.test(o)&&(REAL_LC.has(o.toLowerCase())||w.every(x=>/^[A-Z][a-z]+\.?$|^[A-Z]\.?$/.test(x))))return w[0];return o};
+if(w.length>=2&&w.length<=3&&!HANDLE.test(o)&&w.every(x=>/^[A-Z][a-z]+\.?$|^[A-Z]\.?$/.test(x)))return w[0];return o};
 const ownSpan=o=>o?` <span class="own">${esc(ownerName(o))}</span>`:'';
 const view=document.getElementById('view');
 const card=(h,note,body)=>`<section class="card"><h2>${esc(h)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${body}</section>`;

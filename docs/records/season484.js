@@ -31,7 +31,7 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 19	680482	Method to the Madness	N*S	8	16	PL2	29
 20	579786	Smexy Pepe	Radison	7	4	PL2	30
 21	700024	California Golden Seals	Duke	6	3	PL2	31
-22	122631	The Chicago Mob	Bob Hanley	6	3	PL2	32
+22	122631	The Chicago Mob	Bob	6	3	PL2	32
 23	491990	Colorado Buffaloes	N*S	6	16	PL2	33
 24	510358	Snake Bitten	Chris	5	6	PL2	34
 25	40950	. kiwi blues	royboy	3	7	PL2	35
@@ -60,8 +60,8 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 23	403057	R.O.T.O.R.	jimmygfat	2	1	PL3	58
 24	503856	THE SHAW CLAN	lil joe	2	2	PL3	59
 25	591422	LAKER LEGENDS/MIAMI	Yonckman	2	2	PL3	60
-26	48728	MARINERS TOO	RDrichM (Ron Richmond)	2	2	PL3	61
-27	61653	The Krawlers	Bruce Cleveland	2	2	PL3	62
+26	48728	MARINERS TOO	RDrichM	2	2	PL3	61
+27	61653	The Krawlers	Bruce	2	2	PL3	62
 28	72835	Lost at sea; H.M.S	royboy	2	2	PL3	63
 29	716475	Washington \ GMO	SnowBeast65	2	3	PL3	64
 30	2646	Guardians of the Galaxy	martin	2	4	PL3	65
@@ -69,12 +69,12 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 32	8498	Landman	martin	2	13	PL3	67
 33	523670	Braves96 Team 3	hogziller	2	17	PL3	68
 34	523726	Sabre-Tooth Tigers	Chris	1	0	PL3	69
-35	682	The Punch-Outs	Bruce Cleveland	1	0	PL3	70
+35	682	The Punch-Outs	Bruce	1	0	PL3	70
 36	1813	Oblivion	Radison	1	0	PL3	71
 37	709196	House Lannister - Hear Me Roar	SnowBeast	1	1	PL3	72
 38	739	Autobots Roll Out -XsT-	BD	1	1	PL3	73
-39	100454	Jax Sluggers	Todd Barrow	1	1	PL3	74
-40	787	Dreamliners	RDrichM (Ron Richmond)	1	2	PL3	75
+39	100454	Jax Sluggers	Todd	1	1	PL3	74
+40	787	Dreamliners	RDrichM	1	2	PL3	75
 41	117489	Girl Scout Cookies	Radison	1	2	PL3	76
 42	608519	Texas Tech...**M*A*S*H**4077**	larryluman	1	2	PL3	77
 43	572	House Baratheon Ours is the Fury	SnowBeast65	1	3	PL3	78
@@ -113,7 +113,7 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 26	575023	Team Fuzzey	C Ret	4	2	PL4	111
 27	617452	Grimson Family	Radison	4	4	PL4	112
 28	2858	Abracadabra	quill	4	9	PL4	113
-29	208780	doggs	rob lew	3	0	PL4	114
+29	208780	doggs	rob	3	0	PL4	114
 30	228227	Militant United	Chris	3	0	PL4	115
 31	720	Wiley's Marvels	Wiley	3	0	PL4	116
 32	27809	Minnesota / UNCHAINED - SOVS	SnowBeast65	3	2	PL4	117
@@ -128,7 +128,7 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 41	45353	HOLICS Senators	Wiley	2	0	PL4	126
 42	150221	Dancing With Wolves	Chris	2	1	PL4	127
 43	587109	Beast Kids	Chris	2	1	PL4	128
-44	139838	The Zodiacs	Todd Barrow	2	1	PL4	129
+44	139838	The Zodiacs	Todd	2	1	PL4	129
 45	654321	soi + iso = nuts	William	2	2	PL4	130
 46	602377	Quicksilver Commando Squad	Chris	2	2	PL4	131
 47	151333	Closet Maham	Radison	2	2	PL4	132
@@ -137,8 +137,8 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 50	178297	That's Nice!!	The Game	2	2	PL4	135
 51	547846	Medikua Motelvania	C Ret	2	3	PL4	136
 52	705705	Brooklyn Nine-Nine (SBD)	martin	2	3	PL4	137
-53	716088	White House Down	kurt j	2	11	PL4	138
-54	171477	WRIGLEY FIELD BLEACHER BUMS	kurt j	2	12	PL4	139
+53	716088	White House Down	kurt	2	11	PL4	138
+54	171477	WRIGLEY FIELD BLEACHER BUMS	kurt	2	12	PL4	139
 55	402484	Pupple Haze / Tennessee	lil joe	1	0	PL4	140
 56	716746	Hacker's Jackers	Stan of Stantown	1	0	PL4	141
 57	450453	BC Hockey(AcA/SBD)	HF	1	0	PL4	142
@@ -164,27 +164,27 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 77	710	HOLICS Legacy (Part Deux)	Wiley	1	5	PL4	162
 78	106944	Holics Lovely Warriors	Wiley	1	5	PL4	163
 79	680769	Heaven And Earth	Commish	1	9	PL4	164
-80	606	Birmingham-Southern Panthers	Russell Rhodes	0	1	PL4	165
+80	606	Birmingham-Southern Panthers	Russell	0	1	PL4	165
 81	772	Holics	Wiley	0	1	PL4	166
 82	657	ALL BALL	Jim	0	1	PL4	167
-83	664	Silvertips	RDrichM (Ron Richmond)	0	1	PL4	168
+83	664	Silvertips	RDrichM	0	1	PL4	168
 84	716803	FiRE_SQUAD	ZiggY	0	1	PL4	169
 85	461921	Dat Babbies	Radison	0	2	PL4	170
 86	701911	Small Minions	Radison	0	2	PL4	171
 87	452452	Banana Nut Waffles	Chris	0	2	PL4	172
-88	192830	midnite riders AKA.Brewers	rob lew	0	2	PL4	173
+88	192830	midnite riders AKA.Brewers	rob	0	2	PL4	173
 89	412814	US Marine Corps	Fearless One	0	2	PL4	174
-90	716604	Miami StingRays	Ricky Banger	0	2	PL4	175
+90	716604	Miami StingRays	Ricky	0	2	PL4	175
 91	67870	Red Hot Oompa-Loompas	Chris	0	3	PL4	176
 92	599995	Short is a Giant	jimmygfat	0	3	PL4	177
 93	604510	510	B	0	3	PL4	178
-94	47994	Christmas Eve '01 (AcA)	Tim Etheredge (CE)	0	3	PL4	179
+94	47994	Christmas Eve '01 (AcA)	Tim	0	3	PL4	179
 95	645661	Rugzo	Rugzo	0	3	PL4	180
 96	67741	Guitar Heroes	jimmygfat	0	3	PL4	181
 97	709050	NeckBones	Stanky	0	3	PL4	182
 98	599999	Cyborg Slayers	Chris	0	4	PL4	183
 99	11295	Pimping Spongebob	Chris	0	4	PL4	184
-100	9908	Quakes	Joe Girard	0	5	PL4	185
+100	9908	Quakes	Joe	0	5	PL4	185
 1	7724	Larks Tongue in Aspic (SYR)	pack1998	15	6	PL5	186
 2	189501	The Sandlot Bully	RGB	14	7	PL5	187
 3	716378	Philosophers	WaterSage256	11	1	PL5	188
@@ -214,10 +214,10 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 27	138800	Fresno State Bulldogs	martin	1	1	PL5	212
 28	716800	Bart3nd3r	Radison	1	1	PL5	213
 29	716599	Sun Dragons	The Game	1	2	PL5	214
-30	415768	New York Yankeez	Gavin Browne	1	2	PL5	215
-31	17050	Alpha Bats	Erik Harbers	1	2	PL5	216
+30	415768	New York Yankeez	Gavin	1	2	PL5	215
+31	17050	Alpha Bats	Erik	1	2	PL5	216
 32	36327	The Billy Mays Experience	Danny	1	2	PL5	217
-33	168719	Bosco Incantato	Alex McLoud	1	2	PL5	218
+33	168719	Bosco Incantato	Alex	1	2	PL5	218
 34	400821	1955 Brooklyn Dodgers	larryluman	1	3	PL5	219
 35	7314	WAR MACHINE	Mr.Crowley	1	5	PL5	220
 36	28960	UNCLE SAMS MISGUIDED CHILDREN	Mr.Crowley	1	5	PL5	221
@@ -251,20 +251,20 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 64	580219	The Geranimals	Demons	0	0	PL5	249
 65	581588	Powermetal-BLB	bluesmusic	0	0	PL5	250
 66	594888	Demons VT	Demons	0	0	PL5	251
-67	600686	DRuNKeN MiLKMeN	Tim P	0	0	PL5	252
+67	600686	DRuNKeN MiLKMeN	Tim	0	0	PL5	252
 68	603043	Knights	Marc	0	0	PL5	253
 69	603050	Demons	Matt	0	0	PL5	254
-70	612370	Gamemakers	Jerome Markota	0	0	PL5	255
+70	612370	Gamemakers	Jerome	0	0	PL5	255
 71	618107	Boston Red Sox	Jeter	0	0	PL5	256
 72	618959	Hasta la Vistas	Chris	0	0	PL5	257
 73	702902	JIM'S DIAMONDS	Jim	0	0	PL5	258
 74	709095	Dem Beyls	Jerry	0	0	PL5	259
 75	715181	Fishead is BACk	HammerHands	0	0	PL5	260
 76	716219	Resting	quill	0	0	PL5	261
-77	716232	Rainy Cats and Dogs	randy madril	0	0	PL5	262
+77	716232	Rainy Cats and Dogs	randy	0	0	PL5	262
 78	716251	KVCC TRIO	Anthony	0	0	PL5	263
 79	716252	Kennebec Valley College	Anthony	0	0	PL5	264
-80	716255	Deep Space Niners	Caleb Bieber	0	0	PL5	265
+80	716255	Deep Space Niners	Caleb	0	0	PL5	265
 81	716284	Texas Rangers	XxGdUpxX	0	0	PL5	266
 82	716296	Forever Alone Masters	Dybala	0	0	PL5	267
 83	716300	Goldminers	Big Pimpin	0	0	PL5	268
@@ -274,18 +274,18 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 87	716701	Bassnectarians	BassInYourFace	0	1	PL5	272
 88	716707	Puppers	Sam	0	1	PL5	273
 89	716808	Green Greenies	McQuiggan	0	1	PL5	274
-90	84473	Trumps deplorables	Chris Van Sickle	0	1	PL5	275
-91	455827	You Play Ball Like A Girl	Jerome Markota	0	1	PL5	276
+90	84473	Trumps deplorables	Chris	0	1	PL5	275
+91	455827	You Play Ball Like A Girl	Jerome	0	1	PL5	276
 92	551096	Grissom Tigers	adaml83	0	1	PL5	277
-93	642048	Ericstown Executioners	Eric Morris	0	1	PL5	278
-94	643512	The Magnificant 12	Tim P	0	1	PL5	279
+93	642048	Ericstown Executioners	Eric	0	1	PL5	278
+94	643512	The Magnificant 12	Tim	0	1	PL5	279
 95	643633	Twin Suns	adaml83	0	1	PL5	280
 96	716420	ShowTime Madness	hubbz	0	1	PL5	281
 97	716371	Ypsilanti Feral Cats	Dan	0	1	PL5	282
 98	716723	LilDoyers	Belts	0	1	PL5	283
 99	716550	12 Rounds	quill	0	1	PL5	284
 100	1394	HOLICS Pains in the Butt	Wiley	0	1	PL5	285
-101	2061	The Mauve Avengers	Bruce Cleveland	0	1	PL5	286
+101	2061	The Mauve Avengers	Bruce	0	1	PL5	286
 102	2035	~SPEED~	TacticalPops	0	1	PL5	287
 103	642921	The Trailer Park Boys	Zach	0	1	PL5	288
 104	716543	Texas Beer Peppers	GLK5150	0	1	PL5	289
@@ -298,11 +298,11 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 111	646426	Bud's Braves	"96 Braves	0	2	PL5	296
 112	4355	Lansing Lugnuts/USM	~PvT~Ross	0	2	PL5	297
 113	4366	HOLICS Wishes	Wiley	0	2	PL5	298
-114	644863	Tunnel Snakes	Tanner Ready	0	2	PL5	299
+114	644863	Tunnel Snakes	Tanner	0	2	PL5	299
 115	782	*-SPARKS-*	Sparks	0	2	PL5	300
 116	406097	Lower East Side	Anthony	0	3	PL5	301
 117	190930	Lopes	amg	0	3	PL5	302
-118	419027	Eilflyers 53	Michael Eileb	0	3	PL5	303
+118	419027	Eilflyers 53	Michael	0	3	PL5	303
 119	442444	MONKY_boyz!	johnny	0	3	PL5	304
 120	55396	SmallBall Community College	amg	0	3	PL5	305
 1	189514	The Usual Suspects TUS	RGB	15	5	PL6	306
@@ -330,7 +330,7 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 23	638	The Force	Barstool	1	0	PL6	328
 24	709199	Acacia Thorns	Bill	1	0	PL6	329
 25	593	Chippewa River Barrelers	Ben	1	0	PL6	330
-26	709194	Lngplays TEAM	Tim P	1	0	PL6	331
+26	709194	Lngplays TEAM	Tim	1	0	PL6	331
 27	716395	Fox River Hooks	Ben	1	0	PL6	332
 28	141301	GP500 Champions	Old timer	1	0	PL6	333
 29	716481	Betty Bloopers	hubbz	1	0	PL6	334
@@ -350,10 +350,10 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 43	608126	House Martell - Unbowed, Unbent	SnowBeast65	0	0	PL6	348
 44	615403	cuckoos	hiphio	0	0	PL6	349
 45	616110	HILL	TAD	0	0	PL6	350
-46	618595	Nintendo Stars	Daniel Boone	0	0	PL6	351
+46	618595	Nintendo Stars	Daniel	0	0	PL6	351
 47	643204	The Ogar	Uncidos	0	0	PL6	352
 48	643612	Antietam Eagles	adaml83	0	0	PL6	353
-49	643719	The DingyThingyJinglies	Tim P	0	0	PL6	354
+49	643719	The DingyThingyJinglies	Tim	0	0	PL6	354
 50	643883	Kids Room	N/A	0	0	PL6	355
 51	644525	Wu-Gambinos	TZA TEE	0	0	PL6	356
 52	646136	Salvage Masters	Salvage Master	0	0	PL6	357
@@ -364,9 +364,9 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 57	705613	CONTENDERS	Frederick	0	0	PL6	362
 58	707888	SLUGGERS	SMOOTH	0	0	PL6	363
 59	708010	Moose Jaw Breakers	Duke	0	0	PL6	364
-60	709008	Guided By Voices	Tim P	0	0	PL6	365
-61	709018	Gimme Indie Rock!!!	Tim P	0	0	PL6	366
-62	709051	Big Green Horseflies	Larry Hart	0	0	PL6	367
+60	709008	Guided By Voices	Tim	0	0	PL6	365
+61	709018	Gimme Indie Rock!!!	Tim	0	0	PL6	366
+62	709051	Big Green Horseflies	Larry	0	0	PL6	367
 63	709097	Phoenix Giants	KINGSUTT	0	0	PL6	368
 64	716089	Blarg Honks	adaml83	0	0	PL6	369
 65	716244	Southern Miss	New Orleans	0	0	PL6	370
@@ -390,23 +390,23 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 83	491279	Ruthless Riderz WNL	Ron	0	1	PL6	388
 84	709170	Guns and Hoses	Guns332	0	1	PL6	389
 85	558716	Highway Star - BLB	alablues	0	1	PL6	390
-86	560853	UK-Coop AAR	Adam Lyons	0	1	PL6	391
+86	560853	UK-Coop AAR	Adam	0	1	PL6	391
 87	507118	The Hamburglars	Bacon	0	1	PL6	392
-88	588550	Fantasy Knights	David Ray Reynolds	0	1	PL6	393
-89	420172	Little Green Hearts	Michael Eileb	0	2	PL6	394
-90	420115	Mila Kangaroos	Michael Eileb	0	2	PL6	395
-91	776	Hand And Glove	Michael Eileb	0	2	PL6	396
+88	588550	Fantasy Knights	David	0	1	PL6	393
+89	420172	Little Green Hearts	Michael	0	2	PL6	394
+90	420115	Mila Kangaroos	Michael	0	2	PL6	395
+91	776	Hand And Glove	Michael	0	2	PL6	396
 92	760	Devil Brats	HammerHands	0	2	PL6	397
-93	446553	Fresh Fish with Bats	Pete Walker	0	2	PL6	398
+93	446553	Fresh Fish with Bats	Pete	0	2	PL6	398
 94	450122	Carolina Fear	diamonddawgs	0	2	PL6	399
-95	188267	Lousiana GatorBaiters	Brad Bird	0	2	PL6	400
+95	188267	Lousiana GatorBaiters	Brad	0	2	PL6	400
 96	716815	Individual Ones	RoyalSemaphore	0	2	PL6	401
-97	446127	Frankford Peanuts	Pete Walker	0	2	PL6	402
+97	446127	Frankford Peanuts	Pete	0	2	PL6	402
 98	153005	Union Forces	Bodlyones	0	2	PL6	403
 99	91087	MITCHY MAGOOOOO	-	0	3	PL6	404
 100	136231	ROXIE'S ROCKIN RAYS	LiL T	0	3	PL6	405
-101	217932	Q. C. Dingos	Pete Walker	0	3	PL6	406
-102	125455	Rock Stars	Larry Hart	0	5	PL6	407
+101	217932	Q. C. Dingos	Pete	0	3	PL6	406
+102	125455	Rock Stars	Larry	0	5	PL6	407
 1	535	Salt of the Earth	Barstool	0	0	PL7	408
 2	22229	Terrapins	amg	0	0	PL7	409
 3	43671	Hunters of Hillpoint	Brundermut	0	0	PL7	410
@@ -423,14 +423,14 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 15	698	Guardians	Phantom			PLQ	423
 17	528655	Second Edition	~TsT~stubs			PLQ	424
 18	1041	Cen-Cal Gophers	Klutzleo			PLQ	425
-20	1276	The McBabys	Donnie Pockethands			PLQ	426
+20	1276	The McBabys	Donnie			PLQ	426
 21	561150	Grove City Wiffleballers	Seth			PLQ	427
 22	1050	Blue Rockets	Dan			PLQ	428
 23	1028	The Web Heads	Seth			PLQ	429
 24	1022	Pure Sadness	Ecky			PLQ	430
 25	705700	Logic	TThomp			PLQ	431
 26	1097	Blue Beetles	Parnassus Payday			PLQ	432
-29	1046	Maple Heights Mustangs	Michael Kaman			PLQ	433
+29	1046	Maple Heights Mustangs	Michael			PLQ	433
 32	654	Random Absolute	Mo			PLQ	434
 35	640928	AZ Diamondbacks (SBMLB)	Afterhours			PLQ	435
 37	144572	Three Kingdoms	WaterSage256			PLQ	436
@@ -458,13 +458,13 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 79	563372	TBA-XsT-	ArchHen			PLQ	458
 80	34992	LSU Fighting Tigers - SBD	Supr_65			PLQ	459
 81	1048	Kentucky Wildcats	ukce1861			PLQ	460
-85	542974	Lincoln Avenues	Anthony Reynolds			PLQ	461
+85	542974	Lincoln Avenues	Anthony			PLQ	461
 86	1251	Mariage Sorcière	Yasu			PLQ	462
-87	181111	Ionath Krakens	Jon Bever			PLQ	463
+87	181111	Ionath Krakens	Jon			PLQ	463
 89	716881	Rat Pack	ketch0486			PLQ	464
-90	7837	Hamburg Suds	herlock holmes			PLQ	465
+90	7837	Hamburg Suds	herlock			PLQ	465
 91	707281	Stranger Things	N*S			PLQ	466
-94	473463	JD's Pals	John Langley			PLQ	467
+94	473463	JD's Pals	John			PLQ	467
 95	111885	Duece's Wild	Rizzo			PLQ	468
 98	1130	GLO GANG	bogi			PLQ	469
 102	459261	Dudley Lightning	Dib			PLQ	470
@@ -492,12 +492,12 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 153	26374	Cushnoc Heights	Arby31			PLQ	492
 161	585736	I dont like cricket I love it	bbg			PLQ	493
 162	1986	1986 New York Giants(SBD)	LCD.			PLQ	494
-163	591219	The Pink Sluggers	Jon Bever			PLQ	495
+163	591219	The Pink Sluggers	Jon			PLQ	495
 164	1119	Nine Iron	mick			PLQ	496
 165	790	The Warning	LCD.			PLQ	497
-180	113604	Calgary Fire -CBL-	marc gorecki			PLQ	498
+180	113604	Calgary Fire -CBL-	marc			PLQ	498
 181	15752	Pengies	Dr.Trywheel			PLQ	499
-182	452268	Boston Brews	Jon Bever			PLQ	500
+182	452268	Boston Brews	Jon			PLQ	500
 183	554471	van greens	bbg			PLQ	501
 184	11588	Skull of Death	suA			PLQ	502
 185	14600	Chicks dig the long ball! - SBD	Supr_65			PLQ	503
@@ -505,9 +505,9 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 193	3339	Angry Birds	Rusty			PLQ	505
 194	523309	Downey Dragons	Wookie8662			PLQ	506
 195	1264	Fleas	Morfed			PLQ	507
-196	192659	2008 Boston Celtics	Jon Bever			PLQ	508
-197	114176	Silicon Vally Pied Pipers	Jon Bever			PLQ	509
-211	134628	Finding Nelmo	nelson almodovar			PLQ	510
+196	192659	2008 Boston Celtics	Jon			PLQ	508
+197	114176	Silicon Vally Pied Pipers	Jon			PLQ	509
+211	134628	Finding Nelmo	nelson			PLQ	510
 215	1268	Nagols Cavalry	NagolKnight			PLQ	511
 216	78863	Florida Gators (XsT)	LCD.			PLQ	512
 217	142558	Gonzaga Bulldogs(XsT)	LCD.			PLQ	513
@@ -521,9 +521,9 @@ RB.s484 = String.raw`1	645405	UC Santa Cruz Banana Slugs	N*S	13	2	PL1	1
 244	535162	Hogwarts Foxes	Prashi			PLQ	521
 246	587420	Dead End Kids	dekid			PLQ	522
 247	531343	New York Cavalier Spaniels	Prashi			PLQ	523
-262	544804	Ottawa Cornhuskers -CBL-	marc gorecki			PLQ	524
+262	544804	Ottawa Cornhuskers -CBL-	marc			PLQ	524
 265	140560	Dead End Crew	dekid			PLQ	525
-268	646219	The Garbage Men	Dave Linhorst			PLQ	526
+268	646219	The Garbage Men	Dave			PLQ	526
 269	100487	UNLV Runnin' Rebels (XsT)	LCD.			PLQ	527
 270	4616	Northern Illinois Huskies(XsT)	LCD.			PLQ	528
 281	460045	X-MEN III	JAY			PLQ	529

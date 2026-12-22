@@ -318,8 +318,8 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
     var forgot = ''; try { forgot = localStorage.getItem('sblg_forgot'); } catch (e) { }
     if ((!ME || !teamOf(D, ME)) && !forgot) { var known = ''; try { known = [localStorage.getItem('sblg_rep'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { }
       var hit = known.split(/\s+/).filter(function (id) { return id && teamOf(D, id); })[0]; if (hit) { ME = hit; keep(ME); } }
-    var owners = {}, onames = []; all.forEach(function (x) { var k = String(x.r.name || '').trim().toLowerCase(); if (!owners[k]) { owners[k] = []; onames.push(k); } owners[k].push(x); });
-    onames.sort(); var meK = (teamOf(D, ME) || { r: {} }).r.name; meK = String(meK || '').trim().toLowerCase();
+    var owners = {}, onames = []; all.forEach(function (x) { var k = String(x.r.k || x.r.name || '').trim().toLowerCase(); if (!owners[k]) { owners[k] = []; onames.push(k); } owners[k].push(x); });
+    onames.sort(function (a, b) { var x = String(owners[a][0].r.name || '').toLowerCase(), y = String(owners[b][0].r.name || '').toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; }); var meR = (teamOf(D, ME) || { r: {} }).r, meK = meR.k || meR.name; meK = String(meK || '').trim().toLowerCase();
     var sel = $('pick'); sel.innerHTML = '<option value="">' + (all.length ? 'Tap to find your name…' : 'No reps yet') + '</option>' + onames.map(function (k) { var L = owners[k];
       return '<option value="' + esc(L[0].r.id) + '"' + (k === meK ? ' selected' : '') + '>' + esc(L[0].r.name) + ' · ' + (L.length > 1 ? L.length + ' teams: ' + L.map(function (x) { return nick(x.c.team); }).join(', ') : nick(L[0].c.team) + ' · club ' + L[0].r.id) + '</option>'; }).join('');
     var pickIt = function (id) { ME = id; keep(ME, $('rem').checked); try { localStorage.removeItem('sblg_forgot'); } catch (e) { } $('pick-err').textContent = ''; paint(D); var t = $('start'); if (t) t.scrollIntoView({ block: 'start' }); };
@@ -367,9 +367,9 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
       }).join('') + links(s);
   }
   // 🔀 Switch teams (Slip, Dec 21: "Switch between multiple MLB teams easily"): an owner can rep up to 3 MLB teams, a
-  // different club on each. Their clubs = every rep with the same owner name; one big tab each, with today's games left.
-  function myClubs(D, m) { var nmL = String(m.r.name || '').trim().toLowerCase(), out = [];
-    (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.name || '').trim().toLowerCase() === nmL) out.push({ c: c, r: r }); }); });
+  // different club on each. Their clubs = every rep with the same owner (k, a fingerprint where the name was cut to a first name, or else the name); one big tab each, with today's games left.
+  function myClubs(D, m) { var nmL = String(m.r.k || m.r.name || '').trim().toLowerCase(), out = [];
+    (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.k || r.name || '').trim().toLowerCase() === nmL) out.push({ c: c, r: r }); }); });
     return out; }
   function clubToday(D, x) { var id = String(x.r.id), s = (D.series || []).filter(function (y) { return (y.status === 'open' || y.status === 'drawn') && (y.home === x.c.city || y.away === x.c.city); })[0];
     if (!s) return { t: 'sits out this series' };

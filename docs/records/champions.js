@@ -142,7 +142,7 @@ RB.champs = String.raw`13	Los Poetas	2361
 152	Ipswich Fighters PvT	791	PvT Clan
 153	11 Great Trainers and Beaner	803	AcA
 154	WRIGLEY FIELD BLEACHER BUMS	171477	Kurt
-155	Steelers/Devil 4 Life/SBD	10737	mikey herrada
+155	Steelers/Devil 4 Life/SBD	10737	mikey	806fa91bac
 156	No Soup For You!	122667	Gooser
 157	Beauty and the 11 Beasts (AcA)	9667	AcA
 158	No Soup For You!	122667	Gooser
@@ -497,7 +497,7 @@ RB.tpl = [
 10	R	545087	Husker Power	2	16	36	74	-38	Ketch`],
 ['League 3', String.raw`1	P	592	Native American	16	2	152	17	135	Quill
 2	P	9293	The Daddylonians )TUS(	15	3	174	25	149	RGB
-3	P	118196	RaGe's Falcons (SaM)	13	5	135	47	88	Tyler P
+3	P	118196	RaGe's Falcons (SaM)	13	5	135	47	88	Tyler
 4		716974	Devils in the Infield	12	6	93	24	69	ToddCaster
 5		716931	Knightmare Games Knights	10	8	46	31	15	EckyYakov
 6		604208	Ballwin Blazers	9	9	71	56	15	Trigg
@@ -531,7 +531,7 @@ RB.tpl = [
 5		705145	Kansas Jayhawks	8	10	64	59	5	Trigg
 6		716700	Man in the High Castle	7	11	39	21	18	Martin
 7		221216	Alabama Taters (SBD)	6	12	63	27	36	Martin
-8	R	118196	RaGe's Falcons (SaM)	6	12	74	77	-3	Tyler P
+8	R	118196	RaGe's Falcons (SaM)	6	12	74	77	-3	Tyler
 9	R	541511	Dad's Sad Daughters	4	14	24	68	-44	EckyYakov
 10	R	716930	Dark Warriors	3	15	4	266	-262	Zazenjoe`],
 ['League 3', String.raw`1	P	707111	Toronto Raptors	17	1	156	25	131	New_Standard
@@ -567,7 +567,7 @@ RB.tpl = [
 4		541511	Dad's Sad Daughters	10	6	30	31	-1	EckyYakov
 5		716700	Man in the High Castle	7	9	29	28	1	Martin
 6		716930	Dark Warriors	6	10	40	61	-21	Zazenjoe
-7		118196	RaGe's Falcons (SaM)	5	11	18	52	-34	Tyler P
+7		118196	RaGe's Falcons (SaM)	5	11	18	52	-34	Tyler
 8		604208	Ballwin Blazers	3	13	14	56	-42	Trigg
 9		685	Birdbrains	2	14	10	48	-38	GCool`],
 ['League 3', String.raw`1	P	14957	Joker's Wild	16	2	96	12	84	Quill
@@ -590,7 +590,7 @@ RB.tpl = [
 7		43940	My First Team	7	11	47	44	3	hogziller
 8	R	716930	Dark Warriors	6	12	28	47	-19	Zazenjoe
 9	R	541511	Dad's Sad Children	4	14	28	162	-134	EckyYakov
-10	R	118196	RaGe's Falcons (SaM)	0	18	3	50	-47	Tyler P`],
+10	R	118196	RaGe's Falcons (SaM)	0	18	3	50	-47	Tyler`],
 ['League 2', String.raw`1	P	645405	UC Santa Cruz Banana Slugs	16	0	121	6	115	New_Standard
 2	P	432150	PULUTAN	13	3	88	37	51	BAKJSORF
 3	P	39913	Green Sox (AcA)	11	5	53	27	26	Quill

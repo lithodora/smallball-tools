@@ -22,6 +22,7 @@
 //        [--out docs/players/honor.json] [--seasons docs/seasons] [--pages 250]
 import fs from "fs";
 import path from "path";
+import { shown, hash } from "./history.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -52,8 +53,8 @@ export function pastSeasons(dir) {
     let s = null, st = null, sd = null;
     try { s = JSON.parse(fs.readFileSync(path.join(dir, n, "season.json"), "utf8")); } catch (_) { continue; }
     const sid = s && s.season && s.season.season_id; if (!sid) continue;
-    const S = out[sid] = { name: s.season.name || "Season " + n, star: {}, own: {}, nm: {} };
-    const take = (r) => { if (!r || !r.team_id) return; if (r.star10) S.star[r.team_id] = +r.star10; if (r.owner_nick) S.own[r.team_id] = String(r.owner_nick); if (r.name) S.nm[r.team_id] = String(r.name); };
+    const S = out[sid] = { name: s.season.name || "Season " + n, star: {}, own: {}, oh: {}, nm: {} };
+    const take = (r) => { if (!r || !r.team_id) return; if (r.star10) S.star[r.team_id] = +r.star10; if (r.owner_nick) { S.own[r.team_id] = String(r.owner_nick); S.oh[r.team_id] = r.owner_h || ""; } if (r.name) S.nm[r.team_id] = String(r.name); };
     try { st = JSON.parse(fs.readFileSync(path.join(dir, n, "stars.json"), "utf8")); } catch (_) {}
     try { sd = JSON.parse(fs.readFileSync(path.join(dir, n, "standings.json"), "utf8")); } catch (_) {}
     for (const L of Object.values(sd || {})) for (const r of (L && L.rows) || []) take(r);
@@ -118,20 +119,25 @@ export function compute(G, curSid, own, starNow) {
   return { clubs: out, qualified: q.length, prevSid };
 }
 
+// The owner as people may see it (Slip's rule: a real full name shows the first name only). ok = a fingerprint of the full
+// name, only when it was cut, so the Honor List's owner view doesn't mix up two owners with the same first name.
+export function pubOwner(nick, oh) { const raw = String(nick || ""), o = shown(raw), k = o !== raw ? hash(raw) : oh; return k ? { o, ok: k } : { o }; }
+
 async function main() {
   const meta = await getJSON("/season", true), season = meta.season, curSid = season.season_id;
   let HW = null; try { HW = JSON.parse(fs.readFileSync(WORK, "utf8")); } catch (_) {}
   if (!HW || HW.v !== 1) HW = { v: 1, g: {}, top: 0, cursor: null, back_done: false, own: {}, nm: {}, star: {} };
+  HW.oh = HW.oh || {};   // fingerprints that came with an already cut name (past seasons)
   // this season's stars, owners and names (the 10 star lists)
   const starNow = {}; let authFail = null;
   for (let st = 1; st <= 10 && !authFail; st++) {
-    try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) { starNow[r.team_id] = +r.star10 || st; if (r.owner_nick) HW.own[r.team_id] = String(r.owner_nick); if (r.name) HW.nm[r.team_id] = String(r.name); } }
+    try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) { starNow[r.team_id] = +r.star10 || st; if (r.owner_nick) { HW.own[r.team_id] = String(r.owner_nick); delete HW.oh[r.team_id]; } if (r.name) HW.nm[r.team_id] = String(r.name); } }
     catch (e) { if (e.auth) authFail = e; }
     await sleep(150);
   }
   Object.assign(HW.star, starNow);
   const past = pastSeasons(SDIR);
-  for (const S of Object.values(past)) { for (const [t, o] of Object.entries(S.own)) if (HW.own[t] == null) HW.own[t] = o; for (const [t, n] of Object.entries(S.nm)) if (HW.nm[t] == null) HW.nm[t] = n; }
+  for (const S of Object.values(past)) { for (const [t, o] of Object.entries(S.own)) if (HW.own[t] == null) { HW.own[t] = o; if (S.oh[t]) HW.oh[t] = S.oh[t]; } for (const [t, n] of Object.entries(S.nm)) if (HW.nm[t] == null) HW.nm[t] = n; }
   const starOf = (sid, t) => sid === curSid ? (starNow[t] || HW.star[t] || 0) : ((past[sid] && past[sid].star[t]) || 0);
   let added = 0;
   const take = (r) => { if (HW.g[r.game_id]) return; const x = rowOf(r, starOf); if (x) { HW.g[r.game_id] = x; added++; } };
@@ -159,7 +165,7 @@ async function main() {
   const sids = [...new Set(Object.values(HW.g).map((g) => g[1]))].filter(Boolean).sort((a, b) => a - b);
   const sname = (sid) => sid === curSid ? season.name : (past[sid] && past[sid].name) || "";
   const clubs = {};
-  for (const [t, o] of Object.entries(R.clubs)) clubs[t] = Object.assign({ n: (HW.nm[t] || "").replace(/\s*-XsT-\s*$/, ""), o: HW.own[t] || "", st: HW.star[t] || 0 }, o);
+  for (const [t, o] of Object.entries(R.clubs)) clubs[t] = Object.assign({ n: (HW.nm[t] || "").replace(/\s*-XsT-\s*$/, ""), ...pubOwner(HW.own[t], HW.oh[t]), st: HW.star[t] || 0 }, o);
   const out = { v: 1, season_id: curSid, season: season.name, last_season: R.prevSid ? sname(R.prevSid) : "", since: sids.length ? sname(sids[0]) || "an earlier season" : season.name,
     complete: HW.back_done, updated_at: new Date().toISOString(), rules: RULES, qualified: R.qualified, clubs };
   if (authFail) out.note = "Paused: SmallBall needs a fresh log-in cookie (repo secret SB_COOKIE).";

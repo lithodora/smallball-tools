@@ -9,6 +9,7 @@
 //   node scripts/season-futures.mjs [--out docs/fantasy] [--seasons docs/seasons] [--offline]
 import fs from "fs";
 import path from "path";
+import { shown } from "./history.mjs";   // Slip's owner-name rule
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg("out", "docs/fantasy"), SNAP = arg("seasons", "docs/seasons"), OFFLINE = process.argv.includes("--offline");
@@ -87,7 +88,7 @@ function buildLines(T, num) {
     sims[id] = { lg: lgOf(id), res: simLeague(rows, lgOf(id), frac, rand) };
   }
   const nm = (id) => (LNAME[id] || (sims[id] && sims[id].lg.name) || ("League " + id)) + " League";
-  const club = (x) => ({ team: x.team_id, club: x.name, owner: x.owner_nick || "", stars: x.star10, w: x.wins, l: x.losses });
+  const club = (x) => ({ team: x.team_id, club: x.name, owner: shown(x.owner_nick || ""), stars: x.star10, w: x.wins, l: x.losses });
   for (const id of F.winner) {
     const S = sims[id]; if (!S) continue;
     const top = S.res.filter((c) => c.top >= F.minP).sort((a, b) => b.top - a.top).slice(0, 10);
