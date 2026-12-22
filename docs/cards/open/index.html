@@ -121,6 +121,15 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .cc.par-star{background:radial-gradient(circle at 20% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#ffe066,#0b1a4a 25%,#1d3c8f 50%,#0b1a4a 75%,#ffe066);background-size:60px 60px,80px 80px,70px 70px,100% 100%;box-shadow:0 0 30px rgba(255,224,102,.65),0 14px 34px rgba(0,0,0,.55)}
 .cc.par-star .cc-par{background:linear-gradient(90deg,#ffe066,#fff6c2);color:#1a1030}
 .cc-topper{position:absolute;left:50%;top:-22px;margin-left:-22px;width:44px;height:44px;z-index:7;font-size:38px;line-height:44px;text-align:center;filter:drop-shadow(0 0 10px #ffe066);animation:tw 2.4s ease-in-out infinite;pointer-events:none}
+.cc.leg{background:linear-gradient(135deg,#5a2ca0,#1d3c8f 50%,#5a2ca0)}.cc.leg.rare-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10)}
+.lg-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;font-family:Inter,sans-serif;background:repeating-conic-gradient(from 0deg at 50% 38%,#24145a 0 10deg,#2e1b6e 10deg 20deg);display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;text-align:center}
+.lg-set{background:#ffe066;color:#1a1030;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 3px 0 #a24fff}
+.lg-em{width:130px;height:130px;margin:18px 0 10px;border-radius:50%;background:#fff center/80% no-repeat;display:grid;place-items:center;font:900 46px Archivo,sans-serif;color:#2b1f5c;box-shadow:0 0 0 5px #ffe066,0 0 30px rgba(255,224,102,.55)}
+.lg-em.mono{background:var(--f2);color:#fff}.lg-em.emo{background:#fff6dc;font-size:64px}
+.lg-when{font:900 15px Archivo,sans-serif;color:#ffe066;letter-spacing:1px;text-transform:uppercase}
+.lg-nm{font:900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;margin:4px 0 6px;text-shadow:0 3px 0 #000;word-break:break-word}
+.lg-line{font-size:13px;color:#e4dcff;line-height:1.35}.lg-tag{margin-top:8px;background:#e63946;border-radius:6px;padding:2px 9px;font:800 11px Inter,sans-serif;text-transform:uppercase}
+.lg-ft{margin-top:auto;font-size:8.5px;color:#cfc4ff;line-height:1.35}
 .cc.par-one{background:linear-gradient(135deg,#1a1a1a,#3a3a3a 40%,#c9a227 50%,#1a1a1a 60%,#2a2a2a)}
 .cc-logo{position:absolute;right:10px;top:170px;width:46px;height:46px;border-radius:50%;background:#fff center/84% no-repeat;box-shadow:0 2px 0 var(--f2),0 4px 10px rgba(0,0,0,.4);z-index:2}
 .cc-logo.mono{display:grid;place-items:center;background:var(--f2);color:#fff;font:900 15px Archivo,sans-serif;border:2px solid var(--f1)}
@@ -253,13 +262,18 @@ const initials = (n) => String(n || "?").replace(/[^A-Za-z0-9 ]/g, " ").trim().s
 function tint(root) {
   root.querySelectorAll("[data-ct]").forEach((el) => clubCol(el.dataset.ct).then((c) => { if (!c || !el.isConnected) return;
     if (c.f1 && !/par-/.test(el.className)) { el.style.setProperty("--f1", c.f1); el.style.setProperty("--f2", c.f2); }
-    const lg = el.querySelector(".cc-logo"); if (lg) { lg.classList.remove("mono"); lg.textContent = ""; lg.style.backgroundImage = `url(${c.logo})`; } }));
+    const lg = el.querySelector(".cc-logo, .lg-em.mono"); if (lg) { lg.classList.remove("mono"); lg.textContent = ""; lg.style.backgroundImage = `url(${c.logo})`; }
+  }));
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack" };
 const per10 = (v, g) => g ? (Math.round(100 * v / g) / 10).toFixed(1) : "—";
 function backHtml(m, club) {
+  if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
+    <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
+      <div class="cb-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}<br>Club history from hogziller's SmallBall Record Book. Thanks, hogziller!</div></div></div></div>`;
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
     ? `<tr><th></th><th>G</th><th>IP</th><th>W-L</th><th>K</th><th>BB</th><th>H</th><th>HR</th><th>RA/9</th></tr>` +
@@ -278,7 +292,18 @@ function backHtml(m, club) {
       <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
       <div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
 }
+const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜" };
+function legHtml(m) {
+  const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
+  return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in">
+    <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
+    <div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>
+    <div class="lg-when">${esc(m.when || "")}${m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
+    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>From hogziller's SmallBall Record Book</div>
+    <div class="cc-shine"></div></div></div>`;
+}
 function cardHtml(m, club) {
+  if (m.kind === "leg") return legHtml(m);
   const F = FRAME(club.st);
   const X = m.ed === "xmas";
   return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
@@ -332,7 +357,7 @@ function showPack(given) {
 }
 function deal(given) {
   const cards = given || build(CUR); let i = 0;
-  cards.forEach((m) => smooth(`../../realstats/img/s/${m.pose}.png`));
+  cards.forEach((m) => m.pose && smooth(`../../realstats/img/s/${m.pose}.png`));
   $("#spot").innerHTML = '<div class="deck" id="deck" role="button" tabindex="0" aria-label="Flip the next card"></div>';
   const deck = $("#deck");
   const next = () => {
@@ -347,7 +372,7 @@ function deal(given) {
     $("#sub2").textContent = last ? "" : "Tap to flip";
     const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
       if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
-      else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.n + " · the man who did the most for " + CUR.club.n; }
+      else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · the man who did the most for " + CUR.club.n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : "🌈 Refractor!"; }
       PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
     if (last) { fl.classList.add("shake"); setTimeout(flip, 1500); } else requestAnimationFrame(() => requestAnimationFrame(flip));
@@ -442,14 +467,16 @@ function drawMine() {
   const done = Object.keys(X).length, ownLeft = clubs.filter((t) => !X[t]).length, lgLeft = Math.max(0, N - done - ownLeft), lgDone = Object.values(X).filter((v) => v < 0).length;
   const btn = (attr, label) => open ? `<button class="btn" type="button" ${attr}>🎁 ${label}</button>` : `<span class="btn alt">🎁 ${label}</span>`;
   const xm = clubs.map((t) => X[t] ? `<span class="btn alt" style="opacity:.6">✓ ${esc(clubName(t))}</span>` : btn(`data-x="${t}"`, esc(clubName(t)))).join("") +
+    (open ? (MINE.legends ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends: ${esc(MINE.legends.n)}</span>` : '<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 Legends pack</button>') : '<span class="btn alt">🏆 Legends pack</span>') +
     Array.from({ length: lgDone }, () => '<span class="btn alt" style="opacity:.6">✓ League pack</span>').join("") + Array.from({ length: lgLeft }, () => btn(ownLeft ? "disabled" : "data-lg", "League pack")).join("");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
-  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${open ? "they're here!" : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}
+  const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history.";
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${open ? "they're here!" : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
     <div class="xm">${xm}</div>${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
-  box.querySelectorAll("button[data-x],button[data-lg]").forEach((b) => b.onclick = async () => {
-    b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : { do: "xmas", league: 1 });
+  box.querySelectorAll("button[data-x],button[data-lg],button[data-leg]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : { do: "xmas", league: 1 });
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
-    MINE = o; CUR = { club: o.pack[0].club, men: o.pack }; drawMine();
+    MINE = o; CUR = { club: o.team ? { t: o.team.t, n: "Legends · " + o.team.n, st: 9 } : o.pack[0].club, men: o.pack }; drawMine();
     showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
   });
   $("#mineS").hidden = !MINE.cards.length;

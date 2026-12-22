@@ -1326,7 +1326,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0 });
+  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); return out(Object.assign({ ok: true }, pub(await read(id), id)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1338,8 +1338,31 @@ async function cardsRoute(req, env) {
   const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
   const mine = (me.clubs || []).map(String).slice(0, CARDS_MAX_CLUBS);
   const B = await read(id), now = Date.now();
+  const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
+  // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
+  const mint = async (cards) => { const k = 'cards:mint:' + CARDS_SEASON, n = Number(await kv.get(k)) || 0; cards.forEach((c, i) => { c.mint = n + i + 1; }); await kv.put(k, String(n + cards.length)); };
   const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   if (String(b.do) === 'me') return view();
+  if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
+    // A legendary club (3+ PL1 titles in hogziller's Record Book, docs/cards/sets.json) picked by the server: up to 4 of its title
+    // seasons, its Great Owner card if it has one, and a SmallBall Lore card. The last card is its Legends holo (its best title).
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Legends pack opens at the Christmas Eve rip party (7 PM Eastern).' });
+    if (B.legends) return out({ ok: false, error: 'You already ripped your Legends pack.' });
+    const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
+    const champs = set('champs'), owners = set('owners'), lore = set('lore'), by = {};
+    champs.forEach((c) => { (by[c.club] = by[c.club] || []).push(c); });
+    const teams = Object.values(by).filter((l) => l.length >= 3); if (!teams.length) return out({ ok: false, error: 'Couldn\'t read the Legends sets. Try again in a minute.' });
+    const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const T = teams[Math.floor(rnd() * teams.length)], ct = T[0].club, cn = T[0].name;
+    const best = T.slice().sort((a, b) => (b.tag === 'Dynasty') - (a.tag === 'Dynasty') || (b.rare === 'gold') - (a.rare === 'gold') || b.season - a.season)[0];
+    const at = new Date(now).toISOString(), L = (c, setName, par) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par, ed: 'legends', club: { t: c.club || 0, n: c.clubName || (c.club ? cn : 'SmallBall'), st: 0 }, at });
+    const pack = shuf(T.filter((c) => c !== best)).slice(0, 4).map((c) => L(c, 'PL1 Champions', ''));
+    const own = owners.find((o) => String(o.club) === String(ct)); if (own) pack.push(L(own, 'All-time Great Owners', own.rare === 'gold' ? 'gold' : ''));
+    if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));
+    pack.push(L(best, 'PL1 Champions', 'holo'));
+    await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save();
+    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+  }
   let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
   const opened = Object.keys(B.xmas || {}).length, ownLeft = mine.filter((c) => !B.xmas[c]).length;
   if (String(b.do) === 'xmas' && b.league) {   // a 🎁 league pack: a club picked by the server, only to fill you up to 5 packs
@@ -1355,9 +1378,6 @@ async function cardsRoute(req, env) {
   const club = { t: P.club.t, n: P.club.n, st: P.club.st };
   const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
-  const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
-  // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
-  const mint = async (cards) => { const k = 'cards:mint:' + CARDS_SEASON, n = Number(await kv.get(k)) || 0; cards.forEach((c, i) => { c.mint = n + i + 1; }); await kv.put(k, String(n + cards.length)); };
   if (String(b.do) === 'keep') {
     const holo = P.men.find((m) => m.holo) || P.men[0], k = CARDS_SEASON + '|' + t;
     if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });

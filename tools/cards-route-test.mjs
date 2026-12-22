@@ -31,7 +31,7 @@ ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id })).ok, "can't keep from another club");
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
 const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z");
-if (!xmasOpen) ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
+if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
   ok(x1.ok && x1.pack.length === 12 && x1.pack[11].par === "holo", "Christmas pack: 12 cards saved, holo last");
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
@@ -41,6 +41,9 @@ else {
   ok(!(await go({ do: "xmas", email: "x", k: "good", league: 1 })).ok, "no 6th pack");
   ok(lg[2].pack.every((c) => c.par !== "star"), "no star before the 5th");
   const x5 = lg[3];
+  const L1 = await go({ do: "legends", email: "x", k: "good" });
+  ok(L1.ok && L1.pack.length >= 5 && L1.pack.every((c) => c.kind === "leg" && c.mint) && L1.pack.at(-1).par === "holo" && L1.pack.filter((c) => c.set === "PL1 Champions").every((c) => c.club.t === L1.team.t), "🏆 Legends pack: " + L1.team.n + " (" + L1.team.titles + " titles), " + L1.pack.length + " cards, holo last");
+  ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "one Legends pack each");
   const mints = x5.cards.map((c) => c.mint); ok(mints.every(Boolean) && new Set(mints).size === mints.length, "every saved card has its own serial (" + mints.join(",") + ")");
   ok(x1.pack.filter((c) => c.par === "one").length <= 1, "at most one 1 of 1 in a pack");
 }
