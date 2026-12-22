@@ -91,7 +91,10 @@ const lore = [
   ['Summer 2019', 'Lights Out', 'Season 483 ends and the lights go out.'],
   ['Nov 20, 2026', 'The Lights Come Back On', 'Season 484 opens. 2,906,292 men come back.'],
   ['Club #1', 'The New York 9', 'The Commish still owns club #1. "There are no slumps in SmallBall."'],
-].map(([when, name, line], i) => ({ no: 'LR-' + String(i + 1).padStart(2, '0'), name, when, line, rare: i === 12 ? 'gold' : 'base' }));
+  // 🚶 Moment card (Benton, Dec 22: "a moment card for all the walks"; his rioting-fans picture, signs re-lettered);
+  // numbers from docs/realstats/watch.json, Season 485
+  ['Season 485', 'The Walk Season', '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.'],
+].map(([when, name, line], i) => ({ no: 'LR-' + String(i + 1).padStart(2, '0'), name, when, line, tag: i === 14 ? 'Moment' : undefined, img: i === 14 ? '/cards/img/walk-season.jpg' : undefined, rare: i === 12 || i === 14 ? 'gold' : 'base' }));
 
 // ⚾ Season Highlights: every no-hitter and perfect game since Season 484 came back.
 let hl = [];
@@ -121,6 +124,18 @@ const classicCards = cg.map((g, i) => ({
   season: g.season, line: `${g.w.n} ${g.w.r}, ${g.l.n} ${g.l.r} · ${g.ctx}`, tags: g.tags,
   tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 25 ? 'gold' : 'base'
 }));
+
+// 🚶 Centennial walk-fest box scores (Benton, Dec 22: "include a few from the Centennial walk season"), hand-picked from
+// Season 485 at Centennial Field: the most walks ever, the most in a good match, and two one-run good matches.
+const WALK_GAMES = [[18946, 'The Most Walks Ever'], [13063, 'Most Walks, Good Match'], [14447, 'Walk-fest Thriller'], [13671, 'Walk-fest Nail-biter']];
+try {
+  const want = new Map(WALK_GAMES), found = {};
+  for (const f of fs.readdirSync(new URL('../docs/realstats/485/days/', import.meta.url)).sort()) for (const g of JSON.parse(rd('docs/realstats/485/days/' + f)).games || []) if (want.has(g.id)) found[g.id] = g;
+  WALK_GAMES.forEach(([id, name], i) => { const g = found[id]; if (!g) return;
+    const bb = [g.a, g.h].reduce((n, s) => n + s.b.reduce((m, x) => m + (+x[9] || 0), 0), 0), [w, l] = g.a.r > g.h.r ? [g.a, g.h] : [g.h, g.a];
+    classicCards.push({ no: 'CG-W' + (i + 1), name, club: w.t, clubName: w.n, when: g.at.slice(0, 10), game: g.id, season: 485,
+      line: `${w.n} ${w.r}, ${l.n} ${l.r} · ${bb} walks at Centennial Field${g.gm ? ' · good match' : ''}`, tags: [], tag: 'Walk Season', rare: i === 0 ? 'gold' : 'base' }); });
+} catch (e) { console.log('Walk-fest games:', e.message); }
 
 // 🌟 Legends of Today (Slip, Dec 22: "include all active owners cause anyone playing right now is a legend!"): one card for
 // every owner on the Active Owners list (docs/owners/owners.json = started a game this season), with tags they earned since

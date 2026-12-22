@@ -1415,7 +1415,7 @@ async function cardsRoute(req, env) {
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     const T = teams[Math.floor(rnd() * teams.length)], ct = T[0].club, cn = T[0].name;
     const best = T.slice().sort((a, b) => (b.tag === 'Dynasty') - (a.tag === 'Dynasty') || (b.rare === 'gold') - (a.rare === 'gold') || b.season - a.season)[0];
-    const at = new Date(now).toISOString(), L = (c, setName, par) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par, ed: 'legends', club: { t: c.club || 0, n: c.clubName || (c.club ? cn : 'SmallBall'), st: 0 }, at });
+    const at = new Date(now).toISOString(), L = (c, setName, par) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par, ed: 'legends', club: { t: c.club || 0, n: c.clubName || (c.club ? cn : 'SmallBall'), st: 0 }, at });
     const pack = shuf(T.filter((c) => c !== best)).slice(0, 4).map((c) => L(c, 'PL1 Champions', ''));
     const own = owners.find((o) => String(o.club) === String(ct)); if (own) pack.push(L(own, 'All-time Great Owners', own.rare === 'gold' ? 'gold' : ''));
     if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));

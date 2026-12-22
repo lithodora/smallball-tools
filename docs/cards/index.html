@@ -35,6 +35,7 @@ input[type=search]{background:#1c1240;border:1.5px solid #4a3a8a;border-radius:1
 .cc .in{position:relative;height:100%;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 28%,#3a2a7a,#140c30 75%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px}
 .cc.champs .in{background:radial-gradient(circle at 50% 28%,#4a3a14,#120c04 75%)}
 .cc.lore .in{background:radial-gradient(circle at 50% 30%,#3a3220,#120e06);color:#f3e2b8}
+.cc .in.art{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(10,6,2,.94) 74%),var(--img) center/cover;justify-content:flex-end}
 .cc.highlights .in{background:radial-gradient(circle at 50% 28%,#14405a,#06121c 75%)}
 .cc.classics .in{background:radial-gradient(circle at 50% 28%,#5a1a1a,#14060a 75%)}
 .cc.classics .lo{font-size:11px}
@@ -98,6 +99,7 @@ let D=null, cur='champs', shown=60, logos=new Set();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ini=s=>(String(s||'?').replace(/[^A-Za-z0-9 ]/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'SB').toUpperCase();
 function em(c,set){
+ if(c.img) return '';
  if(set==='lore') return `<div class="em">${esc(c.when)}</div>`;
  if(c.club&&logos.has(String(c.club))) return `<div class="em"><img src="${BOT}/logos/${c.club}.png" alt="" loading="lazy"></div>`;
  return `<div class="em">${esc(ini(set==='owners'||set==='today'||set==='duo'||set==='footy'||set==='classic'?c.name:(c.clubName||c.name)))}</div>`;
@@ -105,7 +107,7 @@ function em(c,set){
 function card(c,set){const x=cardIn(c,set);return c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x;}
 function cardIn(c,set){
  const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : '';
- return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in"><span class="no">${esc(c.no)}</span>${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
+ return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in${c.img?' art':''}"${c.img?` style="--img:url('${esc(c.img)}')"`:''}><span class="no">${esc(c.no)}</span>${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
  ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':'NOT PRINTED YET'}</div></div>${FIXABLE.has(set)?`<button class="cfx-btn" data-fx="${esc(set)}|${esc(c.no)}" title="Something wrong or missing on this card? Tell us.">✏️ Request a change</button>`:''}</div>`;
 }
 // ✏️ request a change or correction on an owner card (Slip, Dec 22). Goes to the bot; Slip reviews at /cards/fixes/.

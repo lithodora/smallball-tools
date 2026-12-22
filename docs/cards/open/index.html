@@ -158,6 +158,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .lg-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;font-family:Inter,sans-serif;background:repeating-conic-gradient(from 0deg at 50% 38%,#24145a 0 10deg,#2e1b6e 10deg 20deg);display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;text-align:center}
 .lg-set{background:#ffe066;color:#1a1030;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 3px 0 #a24fff}
 .lg-em{width:130px;height:130px;margin:18px 0 10px;border-radius:50%;background:#fff center/80% no-repeat;display:grid;place-items:center;font:900 46px Archivo,sans-serif;color:#2b1f5c;box-shadow:0 0 0 5px #ffe066,0 0 30px rgba(255,224,102,.55)}
+.lg-in.art{background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(10,6,2,.94) 72%),var(--img) center/cover}.lg-sp{flex:1}
 .lg-em.mono{background:var(--f2);color:#fff}.lg-em.emo{background:#fff6dc;font-size:64px}
 .lg-when{font:900 15px Archivo,sans-serif;color:#ffe066;letter-spacing:1px;text-transform:uppercase}
 .lg-nm{font:900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;margin:4px 0 6px;text-shadow:0 3px 0 #000;word-break:break-word}
@@ -357,11 +358,11 @@ function backHtml(m, club) {
 const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜" };
 function legHtml(m) {
   const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
-  return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in">
+  return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
     <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
-    <div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>
+    ${m.img ? '<div class="lg-sp"></div>' : `<div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>`}
     <div class="lg-when">${esc(m.when || "")}${m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
-    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>From hogziller's SmallBall Record Book</div>
+    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : "From hogziller's SmallBall Record Book"}</div>
     <div class="cc-shine"></div></div></div>`;
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)

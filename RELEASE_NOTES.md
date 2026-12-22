@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🚶 Collector Cards: "The Walk Season" Moment card in SmallBall Lore (Season 485 at Centennial Field: 122,876 walks in 1,414 games, art of the fans rioting), and 4 walk-fest box scores added to Classic Games (313 walks in one game, the most in a good match, two one-run good matches).
+
 - 🃏 Collector Cards fronts are all design now, like a real baseball card; every number is on the back. The back uses Good matches+ games once a man has 5, else his Pro League games once he has 5, else all his games, and says which. Real season totals.
 - 🃏 Collector Cards event sets trimmed so they stay special: Season Highlights only count no-hitters in Pro League games or good matches (no exhibitions), and Classic Games need 20+ drama points (was 15).
 
