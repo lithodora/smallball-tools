@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -84,6 +84,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.325.1: 📱 training on an iPad held upright)
+- 📱 **Training on an iPad held upright** (Club Kit 1.325.1, Slip, Dec 22): with the iPad upright (or a small window), the Standard Trainer's field was squashed to the left and the buttons under it broke into pieces. The field now fills the page, the buttons are full size, and your club list and the Trainer's Assistant sit side by side under them. Sideways is unchanged, and turning the iPad switches between the two.
 
 ## December 22, 2026 (Club Kit 1.324.0: 👕 home and away uniforms)
 - 👕 **Home and away uniforms** (Club Kit 1.324.0, computer; Slip, Dec 22: "Can we create home and away uniforms in SB? Just flip the colors?"): in games, the home club wears its own colours and the away club wears them flipped, so a red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes; the clubs' saved colours and the game itself aren't touched. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms.

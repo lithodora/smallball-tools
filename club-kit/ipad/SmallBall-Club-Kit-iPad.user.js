@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.325.0
+// @version      1.325.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.325.0";   // filled in by the build
+  const KIT_VERSION = "1.325.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4392,6 +4392,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.325.1", d: "Dec 22", k: "fix", items: ["📱 <b>Training on an iPad held upright (or in a small window):</b> the field was squashed to the left and the buttons broke into pieces. The field now fills the page, the buttons are full size under it, and your club list and the Trainer’s Assistant sit side by side below. Turn the iPad sideways and they go back beside the field."] },
     { v: "1.325.0", d: "Dec 22", k: "small", mob: [], items: ["🏆 <b>Station bests in the Deluxe Trainer:</b> the bottom-right panel lists each station's best reading this session by anyone on the club and who did it, plus your club's best ever (kept on this computer). 🏆 club best ever! lights up when one falls. The picked man's own best shows under each row."] },
     { v: "1.324.0", d: "Dec 22", k: "big", mob: [], t: "👕 HOME AND AWAY UNIFORMS", items: ["👕 <b>Home and away uniforms:</b> in games, the home club wears its own colours and the away club wears them flipped. A red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes: your club's saved colours stay as you set them. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms."] },
     { v: "1.323.1", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Club numbers on every club button:</b> they were hidden when you had 7 or more clubs in the row. The blue line under the header no longer touches the ⏳ Season chip."] },
@@ -12431,7 +12432,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (sb) { const q = sb.getBoundingClientRect(); if (q.height > 20 && q.bottom > r.top && q.bottom < r.top + r.height * 0.45) h = Math.max(h, q.bottom - r.top + r.height * 0.008); }
     return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: Math.round(Math.max(150, h)), H: r.height };
   }
+  // ST++ normal view on a narrow screen (an iPad held upright, a small window): wings beside the field would leave it a sliver,
+  // so the field takes the page's width and the two side columns sit side by side under the buttons (Slip, Dec 22).
+  const stppLow = () => { const room = innerWidth - 484; return innerWidth <= 900 || room < (innerWidth > innerHeight ? 500 : 640); };   // 484 = two 200 px wings and the page's edges
+  function stppLowBox(want) {
+    const H = document.documentElement; let box = document.getElementById("sbx-stpplow");
+    if (H.classList.contains("sbx-stpp-low") !== want) H.classList.toggle("sbx-stpp-low", want);
+    const rails = ["sbx-tbl", "sbx-tbr"].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!want) { if (box) { rails.forEach((e) => { if (e.parentElement === box) { document.body.appendChild(e); delete e.dataset.pos; } }); box.remove(); } return; }
+    const row = document.getElementById("sbx-stpprow"); if (!row) return;
+    if (!box) { box = document.createElement("div"); box.id = "sbx-stpplow"; }
+    const after = document.getElementById("sbx-stppblk") || row; if (after.nextElementSibling !== box) after.insertAdjacentElement("afterend", box);
+    rails.forEach((e) => { if (e.parentElement !== box) box.appendChild(e); });
+  }
   function placeTB() {
+    const lowH = document.documentElement.classList, low = lowH.contains("sbx-stpp") && !lowH.contains("sbx-stpp-fs") && stppLow();
+    stppLowBox(low);
     const el = document.getElementById("sbx-tb"), tab = document.getElementById("sbx-tb-tab"), dk = document.getElementById("sbx-dock"), b = tbBox();
     const sl = document.getElementById("sbx-tbl"), sr = document.getElementById("sbx-tbr");
     if (!b) { [el, tab, sl, sr].forEach((x) => x && (x.style.display = "none")); return; }
@@ -12439,13 +12455,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // ST++ normal view (Slip, Dec 21: "normal view should get changes too"): like the DT, the side columns are wings beside
     // the field at a readable size (the page makes room for them), and the band runs the field's full width.
     const H0 = document.documentElement, wide = H0.classList.contains("sbx-stpp") && !H0.classList.contains("sbx-stpp-fs");
-    const WW = Math.max(200, Math.min(300, Math.round(innerWidth * 0.15))), wv = wide ? WW + 12 + "px" : "";
+    const WW = Math.max(200, Math.min(300, Math.round(innerWidth * 0.15))), wv = wide && !low ? WW + 12 + "px" : "";
     if (H0.style.getPropertyValue("--sbx-stw") !== wv) { if (wv) H0.style.setProperty("--sbx-stw", wv); else H0.style.removeProperty("--sbx-stw"); }
     const fs = Math.max(8, Math.min(14, 11 * (b.w / 1330))), fsw = H0.classList.contains("sbx-stpp") && H0.classList.contains("sbx-stpp-fs"), bar = wide || fsw ? 0 : Math.round(b.w * RAIL_BAR), inner = b.w - bar * 2;
     const set = (e, x, y, w, h, extra) => { if (!e) return; const st = "display:;left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;font-size:" + fs.toFixed(1) + "px"; if (e.dataset.pos !== st) { e.dataset.pos = st; e.style.cssText = st; if (extra) extra(e); } };
     set(el, b.x + bar, b.y, inner, b.h, (e) => e.classList.toggle("thin", inner < 800));
     const big = (e) => e && (e.style.fontSize = Math.max(10, Math.min(18, fs * 1.4)).toFixed(1) + "px");
-    if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
+    if (low) { for (const e of [sl, sr]) if (e && (e.dataset.pos !== "low" || e.style.display === "none")) { e.dataset.pos = "low"; e.style.cssText = "font-size:13px"; } }
+    else if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
     else if (!fsw) { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }   // Full width: the wings hold them, the board spans the field (Slip, Dec 21)
     tbMarquee();
     if (tab) tab.style.cssText = "display:;left:" + Math.round(b.x + 12) + "px;top:" + Math.round(b.y) + "px";
@@ -25797,6 +25814,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp:not(.sbx-stpp-fs) .main { grid-template-columns: minmax(0, 1fr) !important; }
       html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col { padding-left: var(--sbx-stw, 0px) !important; padding-right: var(--sbx-stw, 0px) !important; box-sizing: border-box !important; }
       html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col .st-crop { max-width: 100% !important; }
+      /* narrow screens (iPad held upright): the field full width, the side columns under the buttons; SmallBall's own narrow layout pulls the field out of its column, so set it back */
+      html.sbx-stpp-low:not(.sbx-stpp-fs) .main > .stage-col { display: block !important; padding-left: 0 !important; padding-right: 0 !important; }
+      html.sbx-stpp-low:not(.sbx-stpp-fs) .main > .stage-col > .st-crop { width: min(100%, max(440px, calc((100dvh - 160px) * var(--aw, 1160) / var(--ah, 730)))) !important; height: auto !important; margin: 0 auto !important; }
+      html.sbx-stpp-low:not(.sbx-stpp-fs) .main > .stage-col > .st-squad { width: auto !important; }
+      #sbx-stpplow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 8px 0; align-items: stretch; }
+      #sbx-stpplow:empty, html.sbx-stpp-fs #sbx-stpplow { display: none !important; }
+      #sbx-stpplow > .sbx-tbs { position: static !important; width: auto !important; height: auto !important; max-height: 440px !important; border-radius: 12px; }
       html.sbx-stpp .sbx-stl-set { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 0 0 .5em; padding: .6em; border-radius: .7em; background: #ffe07a; color: #1b1300; border: 1px solid #f0b429; font: 900 1.05em/1 system-ui, sans-serif; }
       html.sbx-stpp-fs .sbx-stl-set, html:not(.sbx-stpp) .sbx-stl-set { display: none !important; }
     `;
@@ -25964,7 +25988,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       (stppFsOn() ? "" : btn("data-stppmore", H.classList.contains("sbx-stpp-more"), "⋯", "More", "Every other trainer button (SmallBall's and the kit's)")) +
       (stppFsOn() ? btn("data-stpptrue", !!document.fullscreenElement, "⛶", document.fullscreenElement ? "Leave full screen" : "Full screen", document.fullscreenElement ? "Back to full width in the browser window (Esc does this too)" : "True full screen: hide the browser's own tabs and bars too") +
         btn("data-stppfs", null, "↩", "Exit wide", "Back to the normal page") :
-        btn("data-stppfs", false, "↔", "Full width", "Full width: the field in the middle, your lineup on the left, every option and switch on the right (then ⛶ for true full screen)")) +
+        H.classList.contains("sbx-stpp-low") ? "" : btn("data-stppfs", false, "↔", "Full width", "Full width: the field in the middle, your lineup on the left, every option and switch on the right (then ⛶ for true full screen)")) +
       (on("builder") ? btn("data-stppfin", null, "✅", "Finish", "Done training: see what this session did, then sort out your lineup", "sbx-stpp-fin") : "");
     if (row.dataset.h !== html && !kitPressed()) { row.dataset.h = html; row.innerHTML = html; }
     { const n = row.querySelectorAll("button").length, tight = !!n && row.clientWidth / n < 92; if (row.classList.contains("sbx-stpp-tight") !== tight) row.classList.toggle("sbx-stpp-tight", tight); }
