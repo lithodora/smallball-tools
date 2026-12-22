@@ -57,7 +57,7 @@ await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
 const toss = (p) => p.evaluate(() => { const e = document.getElementById("sbx-tnpromo"); if (!e || e.querySelector("video")) return null; const a = e.querySelector("[data-art]"); return { txt: e.textContent, art: a && a.style.backgroundImage, r: e.getBoundingClientRect().toJSON() }; });
 await p.evaluate(() => localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 25 * 36e5))); await p.reload(); await p.waitForTimeout(6800);
 let tc = await toss(p);
-ok(tc && /SmallBall Tonight/.test(tc.txt) && /Watch the open/.test(tc.txt) && /toss-(rex|doc|hoss)\.png/.test(tc.art), "a day later: the ball-toss card", tc);
+ok(tc && /SmallBall Tonight/.test(tc.txt) && /Watch the open/.test(tc.txt) && /toss-(rex|dez|nico|hoss)\.png/.test(tc.art), "a day later: the ball-toss card", tc);
 ok(tc && tc.r.bottom <= 900 && tc.r.left >= 0, "toss card on screen", tc && tc.r);
 await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-vid]").click()); await p.waitForTimeout(400);
 let cv = await card(p); ok(cv && cv.vid && !cv.muted, "▶ Watch the open: the video card, with sound", cv && [cv.vid, cv.muted]);

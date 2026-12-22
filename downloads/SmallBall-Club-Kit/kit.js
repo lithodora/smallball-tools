@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.325.1";   // filled in by the build
+  const KIT_VERSION = "1.325.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -132,7 +132,7 @@
   const FEATURES = [
     ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work, and the 🎄 lights stay up: we're grumpy, not the Grinch. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
-    ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
+    ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Dez, Nico and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
     ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages)"],
     ["sbsnch", "📺 Community Channel: an always-on watch-together page inside SmallBall (SmallBall.club ▾ → 📺 Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
@@ -3908,6 +3908,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.325.2", d: "Dec 22", k: "small", items: ["🌙 <b>New faces on SmallBall Tonight:</b> Dez Whitlow, an old base stealer who is all about speed, and Nico Barrientos, an electric old shortstop, join Rex and Hoss. The show's open video and the ball-toss card have the new crew."] },
     { v: "1.325.1", d: "Dec 22", k: "fix", items: ["📱 <b>Training on an iPad held upright (or in a small window):</b> the field was squashed to the left and the buttons broke into pieces. The field now fills the page, the buttons are full size under it, and your club list and the Trainer’s Assistant sit side by side below. Turn the iPad sideways and they go back beside the field."] },
     { v: "1.325.0", d: "Dec 22", k: "small", mob: [], items: ["🏆 <b>Station bests in the Deluxe Trainer:</b> the bottom-right panel lists each station's best reading this session by anyone on the club and who did it, plus your club's best ever (kept on this computer). 🏆 club best ever! lights up when one falls. The picked man's own best shows under each row."] },
     { v: "1.324.0", d: "Dec 22", k: "big", mob: [], t: "👕 HOME AND AWAY UNIFORMS", items: ["👕 <b>Home and away uniforms:</b> in games, the home club wears its own colours and the away club wears them flipped. A red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes: your club's saved colours stay as you set them. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms."] },
@@ -17732,16 +17733,16 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (seen !== TNP_ID || now - at > TNP_VDAYS * 864e5) return "video";
     return now - Math.max(at, ta) > TNP_THRS * 36e5 ? "toss" : "";
   }
-  const TNP_TOSS = { rex: [8, 218], doc: [8, 214], hoss: [8, 225] };
+  const TNP_TOSS = { rex: [8, 218], dez: [8, 218], nico: [8, 229], hoss: [8, 225] };
   function tnpToss() {
     const ks = Object.keys(TNP_TOSS); let n0 = 0; try { n0 = (Number(localStorage.getItem("sbx-tnpromo-tk")) || 0) + 1; localStorage.setItem("sbx-tnpromo-tk", String(n0)); localStorage.setItem(TNP_TA, String(Date.now())); } catch (_) {}
-    const k = ks[n0 % 3], [n, fw] = TNP_TOSS[k], h = MOBILE ? 96 : 120, w = Math.round(h * fw / 240);
+    const k = ks[n0 % ks.length], [n, fw] = TNP_TOSS[k], h = MOBILE ? 96 : 120, w = Math.round(h * fw / 240);
     const el = document.createElement("div"); el.id = "sbx-tnpromo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "SmallBall Tonight on SBSN");
     el.style.cssText = "position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));" + (MOBILE ? "left:50%;transform:translateX(-50%) translateY(140%);" : "left:16px;transform:translateY(140%);") + "z-index:2147483400;box-sizing:border-box;width:" + (MOBILE ? "min(340px,calc(100vw - 24px))" : "380px") + ";display:flex;gap:10px;align-items:flex-end;padding:10px 12px 10px 8px;border-radius:14px;background:linear-gradient(160deg,#1a2449,#111a2e 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 14px 40px rgba(0,0,0,.55);font:13px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;transition:transform .5s cubic-bezier(.2,1.3,.4,1)";
     const pill = "border:0;border-radius:999px;font-weight:800;cursor:pointer;text-decoration:none;padding:6px 11px;font-size:12.5px;font-family:system-ui,-apple-system,sans-serif;";
     el.innerHTML = '<div data-art style="flex:none;width:' + w + 'px;height:' + h + 'px;background:url(' + TNP_BASE + 'toss-' + k + '.png) 0 0/' + (n * 100) + '% 100% no-repeat"></div>' +
       '<div style="flex:1;min-width:0"><div style="color:#E3A83B;font-weight:800;font-size:11px;letter-spacing:.1em">🌙 SBSN PRESENTS</div><div style="font-weight:900;font-size:18px;color:#fff;line-height:1.15">SmallBall Tonight</div>' +
-      '<div style="font-size:12px;margin:2px 0 7px">' + ({ rex: "Rex, Doc and Hoss", doc: "Doc, Rex and Hoss", hoss: "Hoss, Rex and Doc" })[k] + ' count down the day\'s best clips. Full show nightly at midnight ET (10 PM MT) on SBSN.</div>' +
+      '<div style="font-size:12px;margin:2px 0 7px">' + ({ rex: "Rex, Dez, Nico and Hoss", dez: "Dez, Rex, Nico and Hoss", nico: "Nico, Rex, Dez and Hoss", hoss: "Hoss, Rex, Dez and Nico" })[k] + ' count down the day\'s best clips. Full show nightly at midnight ET (10 PM MT) on SBSN.</div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-vid style="' + pill + 'background:#E3A83B;color:#111">▶ Watch the open</button><a data-sub target="_blank" rel="noopener" href="https://smallball.club/tonight/submit/" style="' + pill + 'background:rgba(255,255,255,.15);color:#fff">📼 Send a clip</a></div></div>' +
       '<button type="button" data-x title="Close" aria-label="Close" style="position:absolute;right:4px;top:2px;background:none;border:0;color:#F3E6C8;font:700 16px/1 system-ui;cursor:pointer;padding:4px 6px;opacity:.8">✕</button>';
     const art = el.querySelector("[data-art]"), SEQ = [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7]; let i = 0, hold = false;
@@ -17841,7 +17842,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       '<li><b>📼 Clip</b> sits under every game. Drag the two gold handles to the start and end of the play, say what happened, and send. Clips of the same play from other clubs count as votes.</li>' +
       '<li><b>Clip that?</b> After a big moment (a walk-off, a grand slam, a late lead change…) a little card offers to clip it in one tap.</li>' +
       '<li><b>🎥 Make a video</b> in the clip trimmer records the play for you, or send your own screen recording at smallball.club/tonight/submit. The crew checks every video before it airs.</li>' +
-      '<li><b>The show:</b> quick SmallBall Tonight editions run on SBSN through the day, and the full show every night at midnight ET (10 PM MT) counts down the day\'s clips to the <b>Viewers\' pick</b>, the most-voted play, with Rex, Doc and Hoss.</li>' +
+      '<li><b>The show:</b> quick SmallBall Tonight editions run on SBSN through the day, and the full show every night at midnight ET (10 PM MT) counts down the day\'s clips to the <b>Viewers\' pick</b>, the most-voted play, with Rex, Dez, Nico and Hoss.</li>' +
       '<li>It\'s brand new, so we\'re working out the kinks over the next few days. Thanks for clipping!</li></ul>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><a data-sub target="_blank" rel="noopener" href="' + esc(sub) + '" style="background:#E3A83B;color:#111;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">📼 Send a clip</a>' +
       '<a data-tw target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '" style="background:#c8352b;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">▶ Watch on Twitch</a>' +
