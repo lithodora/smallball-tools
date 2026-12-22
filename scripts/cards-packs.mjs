@@ -80,6 +80,12 @@ if (COOKIE || process.env.ROSTER_FAKE) {
     await new Promise((ok) => setTimeout(ok, 150));
   }
 }
+// 🎨 club colours without a SmallBall call: the newest season snapshot's standings and the Player leaders file carry hat/uni
+const COL = {};
+for (const sn of fs.readdirSync(P('docs/seasons')).filter((x) => /^\d+$/.test(x)).sort((a, b) => a - b)) {
+  for (const L of Object.values(J(`docs/seasons/${sn}/standings.json`, {}) || {})) for (const r of (L && L.rows) || []) if (r.hat != null && r.uni != null) COL[r.team_id] = [+r.hat, +r.uni];
+}
+for (const [t, v] of Object.entries((J('docs/players/leaders.json', {}) || {}).teams || {})) if (v && v.hat != null && v.uni != null) COL[t] = [+v.hat, +v.uni];
 const parkOf = (men) => { const c = {}; men.forEach((m) => { c[m.park] = (c[m.park] || 0) + 1; }); return +(Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [2])[0]; };
 let wrote = 0;
 const index = [];
@@ -107,6 +113,7 @@ for (const [t, men] of Object.entries(by)) {
   }
   const out = { v: 1, rv: RV, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
   if (R && Number.isFinite(+R.hat) && Number.isFinite(+R.uni) && R.hat !== null && R.uni !== null) { out.club.hat = +R.hat; out.club.uni = +R.uni; }
+  else if (COL[t]) { out.club.hat = COL[t][0]; out.club.uni = COL[t][1]; }
   if (R) { out.roster = R.men; out.rAt = R.at; }
   if (R && !(R.men[0] && 'c' in R.men[0])) out.rv = 1;
   else if (R && out.club.hat == null) out.rv = 2; // no colours yet: read the roster again next run // roster from before career sizes: read it again next run
