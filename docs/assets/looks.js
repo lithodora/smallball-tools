@@ -88,7 +88,21 @@
     var name = node.nodeType === 3 ? node.nodeValue : node.textContent, box = document.createElement('span'); box.className = 'lk-w'; box.setAttribute('data-lk-done', '1');
     box.innerHTML = (e.c && kind !== 't' ? tag(e.c) : '') + (T ? open(kind, T, lg) + esc(name.trim()) + '</span></span>' : esc(name.trim()));
     if (node.nodeType === 3) { node.parentNode.replaceChild(box, node); if (/\s$/.test(name)) box.parentNode.insertBefore(document.createTextNode(' '), box.nextSibling); } else { node.textContent = ''; node.appendChild(box); }
+    room(box);
   }
+  // ⛰️ On the Hill a clan tag shows only where there's room (Slip, Dec 22: "Clan tag not needed on hill except when there's room"):
+  // it goes when it would cut the name, run past its box or push the row onto another line. Checked again when a box changes width or its tab opens.
+  var ROOM = window.ResizeObserver && /\/hill\//.test(location.pathname) ? new ResizeObserver(function (es) { es.forEach(function (e) { if (Math.abs(e.target.clientWidth - (e.target.lkW || 0)) > 1) fit(e.target); }); }) : null;
+  function fit(box) {
+    if (!box.clientWidth) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.lk-w>.lk-tag'), function (t) {
+      var n = t.parentNode.querySelector('.lk-name'), off = function (v) { t.style.setProperty('display', v, 'important'); };
+      off('none'); var h = box.offsetHeight, w = box.scrollWidth; off('inline-block');
+      if (box.offsetHeight > h + 6 || box.scrollWidth > Math.max(w, box.clientWidth) || (n && n.scrollWidth > n.clientWidth + 1)) off('none');
+    });
+    box.lkW = box.clientWidth;
+  }
+  function room(w) { if (!ROOM || !w.querySelector('.lk-tag')) return; var b = w.parentNode; while (b.parentNode !== document.body && /^inline|^contents/.test(getComputedStyle(b).display)) b = b.parentNode; ROOM.observe(b); fit(b); }
   function dress(root) {
     if (!MAP) return;
     Array.prototype.forEach.call((root || document).querySelectorAll('[data-lk]:not([data-lk-on])'), function (el) {
@@ -101,6 +115,7 @@
   }
   function start() {
     var c = read(KEEP); if (c && c.clubs) MAP = c; dress();
+    if (ROOM && document.fonts) document.fonts.ready.then(function () { Array.prototype.forEach.call(document.querySelectorAll('.lk-w'), room); });
     var t = 0; new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; dress(); }, 30); }).observe(document.body, { childList: true, subtree: true });
     if (!c || Date.now() - (c.got || 0) > 60000) fetch(API).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.clubs) return; var first = !MAP; MAP = d; d.got = Date.now(); try { localStorage.setItem(KEEP, JSON.stringify(d)); } catch (e) { }
