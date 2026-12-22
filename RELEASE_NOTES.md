@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.330.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.330.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.330.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.330.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.331.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.331.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.331.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.331.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
@@ -124,6 +124,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.331.0: 🤫 quieter for regulars)
+
+- 🤫 **Quieter for regulars** (Club Kit 1.331.0): once you use something, the Club Kit stops nudging you about it.
+  - 📺 Watch the Community Channel and its invites and Games page banner go away. When someone is driving the bus you get one small line.
+  - 🛡️ Already in a clan, already shared a club logo, or already use Club Bucks items: no more cards about them.
+  - 🔴 Open an SBSN show and the LIVE slide-out stays away for the rest of that show.
+  - Stop using something for 45 days and its nudge can come back.
+- 🌙 **SmallBall Tonight, short and light:** the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself after 8 seconds.
 
 ## December 22, 2026 (Club Kit 1.330.1: 🛠 broadcast card fits phones)
 

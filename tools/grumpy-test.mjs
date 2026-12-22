@@ -25,7 +25,7 @@ const tnp = (p) => p.$("#sbx-tnpromo");
 let p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 await p.goto("https://play.smallball.com/");
 // toured, What's new seen, Tonight promo seen today, store invite + Christmas note done: only our card is due
-await p.evaluate(() => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-seen-version", "9.9.9"); localStorage.setItem("sbx-tnpromo", "open-2026-12b"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-tnpromo-toss", String(Date.now())); localStorage.setItem("sbx-store-move", JSON.stringify({ never: true })); localStorage.setItem("sbx-xmas-2026", "1"); });
+await p.evaluate(() => { localStorage.setItem("sbx-starvote", "simple"); localStorage.setItem("sbx-cards-tease", "1"); localStorage.setItem("sbx-cards-party", "1"); localStorage.setItem("sbx-store-move", JSON.stringify({ never: true })); localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-seen-version", "9.9.9"); localStorage.setItem("sbx-tnpromo", "open-2026-12b"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-tnpromo-toss", String(Date.now())); localStorage.setItem("sbx-store-move", JSON.stringify({ never: true })); localStorage.setItem("sbx-xmas-2026", "1"); });
 await p.goto("https://play.smallball.com/training"); await p.waitForTimeout(15000);
 ok(!(await card(p)), "not on /training");
 await p.goto("https://play.smallball.com/"); await p.waitForTimeout(6000);
