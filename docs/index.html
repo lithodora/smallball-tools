@@ -153,7 +153,6 @@
 <footer><div class="wrap"><div class="cols"><a href="club-kit/">Club Kit</a><a href="hill/">Live Hold the Hill Leaderboard</a><a href="tournaments/">SBTC: SBTC: Tournament Central</a><a href="clans/">Clan HQ</a><a href="live/">SBSN</a><a href="forums/">Forums</a><a href="guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="lore/">Lore</a><a href="vault/">Prize Vault</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="https://github.com/slipnsliders/smallball-tools">GitHub</a><a href="https://play.smallball.com/">play.smallball.com</a></div>
 SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBall community. Not affiliated with or endorsed by SmallBall. The Club Kit never plays, buys or saves anything for you.</div></footer>
 <script>/* Home: the rotating band, the Live now board's extra rows, the doors' live lines (Slip's mockup, Dec 18) */
-window.SBLeaguePromo = 1;   // the home page shows the league in its own rotating band
 (function () {
   function get(p) { return fetch(p + (p.indexOf('?') < 0 ? '?t=' : '&t=') + Math.floor(Date.now() / 120000), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -162,7 +161,7 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   function tick() { try { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; } catch (e) { } }
   tick(); setInterval(tick, 30000);
   // The band: SBSN when it's live, the Lockout League while its banner switch is on, the SmallMice always
-  var slides = [{ h: '🐭 <b>The SmallMice keep SBSN on the air.</b> <span>Their wheel powers the stream, the bot and this site.</span>', go: ['support/', '🧀 Feed the SmallMice'] }];
+  var slides = [{ h: '🐭 <b>The SmallMice keep SBSN on the air.</b> <span>Their wheel powers the stream, the bot and this site.</span>', go: ['support/', innerWidth < 640 ? '🧀 Chip in' : '🧀 Feed the SmallMice'] }];
   var rot = document.getElementById('rot'), box = document.getElementById('rot-s'), dots = document.getElementById('rot-d'), at = 0, t = 0, hid = false;
   try { hid = Date.now() - Number(localStorage.getItem('sb-rot-x') || 0) < 3 * 864e5; } catch (e) { }
   function show(i) {
@@ -183,8 +182,6 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   get('league/league.json').then(function (d) {
     var open = (d.series || []).filter(function (x) { return x.status === 'open'; }); n.lg = open.length ? 1 : 0;
     if (open.length) { txt('sb-lg', '.now', open.length + (open.length === 1 ? ' series' : ' series') + ' going'); var s = open[0]; txt('sb-lg', '.nx', s.away + ' at ' + s.home + (open.length > 1 ? ' and more' : '')); document.getElementById('sb-lg').classList.add('hot'); }
-    var isRep = function (d) { var ids = ''; try { ids = [localStorage.getItem('sblg_rep'), localStorage.getItem('sblg_club'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { } ids = ' ' + ids.replace(/[^0-9]+/g, ' ') + ' '; return ids.trim() !== '' && (d.cities || []).some(function (c) { return (c.reps || []).some(function (r) { return ids.indexOf(' ' + r.id + ' ') >= 0; }); }); };   // ⚾ Slip, Dec 21: no join nudge for owners already signed up
-    if (d.promo && !isRep(d)) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', innerWidth < 640 ? "🤝 Join" : "🤝 Join your team's squad"] }); at = 0; go(); }
     doors();
   }).catch(function () { });
   get('tournaments/index.json').then(function (t) { var now = Date.now(); n.tour = ((t && t.list) || []).filter(function (x) { return x.status === 'live' || (x.status === 'signups' && (!x.signupClose || x.signupClose > now)); }).length; doors(); }).catch(function () { });
@@ -202,5 +199,5 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
 })();</script>
-<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=3" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
+<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
 </body></html>
