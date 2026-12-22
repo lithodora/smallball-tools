@@ -170,12 +170,15 @@ const nth = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd
 export function drama(g) {
   const a = g.a, h = g.h; if (!a || !h || !a.ln || !h.ln) return null;
   const inn = Math.max(a.ln.length, h.ln.length, g.inn || 0);
-  let as = 0, hs = 0, lead = 0, changes = 0, maxDown = 0, lastLeadInn = 0;
+  let as = 0, hs = 0, lead = 0, changes = 0, maxDown = 0, lastLeadInn = 0, lDown = 0, rally = 0, tiedLate = 0;   // Dec 21 (Slip: "that's stingy"): the loser's rally and late ties count too (same as the Hill's dramaOf_)
   const win = h.r > a.r ? "h" : "a";
   for (let i = 0; i < inn; i++) for (const side of ["a", "h"]) {
     const v = (side === "a" ? a : h).ln[i]; if (v == null) continue;
     if (side === "a") as += v; else hs += v;
-    const now = Math.sign(hs - as);
+    const now = Math.sign(hs - as), up = win === "h" ? hs - as : as - hs;
+    if (up > lDown) lDown = up;
+    if (up <= 0 && lDown > rally) rally = lDown;
+    if (!now && lead && i + 1 >= 7 && !tiedLate) tiedLate = i + 1;
     if (now && now !== lead) { if (lead) changes++; lead = now; if ((now > 0 ? "h" : "a") === win) lastLeadInn = i + 1; }
     if (!now) lead = 0;
     const down = win === "h" ? as - hs : hs - as; if (down > maxDown) maxDown = down;
@@ -189,7 +192,9 @@ export function drama(g) {
   if (margin === 1) { pts += 3; tags.push("One-run game"); } else if (margin === 2) pts += 1;
   if (changes >= 2) { pts += Math.min(changes, 4); tags.push(changes + " lead changes"); }
   if (lastLeadInn >= 8 && !walkoff) { pts += 2; tags.push("Go-ahead in the " + nth(lastLeadInn)); }
-  if (total >= 30 && margin <= 3) { pts += 2; tags.push(`Slugfest, ${total} runs`); }
+  if (total >= 30 && margin <= 3) { pts += total >= 50 ? 4 : 2; tags.push(`Slugfest, ${total} runs`); }
+  if (tiedLate) { pts += 3; tags.push("Tied in the " + nth(tiedLate)); }
+  if (rally >= 4) { pts += Math.min(Math.floor(rally / 2), 4); tags.push((win === "h" ? "Road" : "Home") + ` team rallied from ${rally} down`); }
   if (total <= 3 && Math.min(a.s || 0, h.s || 0) >= 8) { pts += 2; tags.push("Pitchers' duel"); }
   if (Math.min(a.s || 0, h.s || 0) >= 9) pts += 2;
   return { pts, tags, inn, win, walkoff };
