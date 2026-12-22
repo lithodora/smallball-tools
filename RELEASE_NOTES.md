@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 22, 2026 (Club Kit 1.332.1: 🎄 rip party ready)
+
 - 🃏 Club Kit 1.332.1: if SmallBall is already open when the rip party starts, the "rip party is ON!" card still pops up at 7 PM Eastern without a reload.
 
 - 🎄 Rip party ready: when lots of people rip at once, every card serial, Santa Small, HAWT DOG, Christmas Star and 1 of 1 still gets its own number (handed out one at a time by Tournament Central 4.44). Santa redemptions can't write over each other. The Christmas Star shows your own club. The Rip page banner switches to "The rip party is on!" at 7 PM Eastern. The teaser video says "Rip your pack · Dec 24 – Jan 1" instead of "Coming January 1".
