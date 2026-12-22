@@ -5,7 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="SmallBall Team History"><meta property="og:description" content="Who owned your SmallBall club before you? See the record, confirm it, fix it, or add a story.">
 <!-- 🧬 Team History (Slip, Dec 22). Data: clubs.json from scripts/history.mjs; owners' notes: bot GET/POST /history, shown only
-     after Slip approves them at review/. Pages: #club-<number>, #owner-<key>. -->
+     after Slip approves them at review/. Pages: #club-<number>, #owner-<key>, #mine
+     (Check my teams: the list stays in this browser until the owner presses Send; the bot's GET /history?id= looks up any club). -->
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0E1512);--ink:light-dark(#15201A,#E7EEE9);--mute:light-dark(#55625A,#A3B2A9);--line:light-dark(#D5DDD7,#2B3932);--tint:light-dark(#EEF4EF,#1B2A22);--field:#14432F;--deep:#0F3424;--chalk:#F5F1E6;--gold:#F2B84B;--link:light-dark(#14432F,#9FD3B4)}
@@ -22,10 +23,21 @@ a{color:var(--link)}
 .find input{background:var(--chalk);color:#15201A;border:0}
 #hits{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;z-index:5;max-height:60vh;overflow:auto}
 #hits a{display:block;padding:10px 14px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}#hits a:hover,#hits a:focus{background:var(--tint)}#hits small{color:var(--mute);display:block}
-.bar{position:relative;height:46px;background:var(--deep);border-radius:6px;margin-top:22px}
-.bar i{position:absolute;top:0;bottom:0;border-radius:4px;min-width:6px}
-.bar b{position:absolute;top:12px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--gold);border:2px solid var(--deep)}
-.ax{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFE0D4;margin-top:6px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;align-items:start;margin-top:20px}.hero .find{margin-top:0}
+.wiz{background:var(--deep);border-radius:8px;padding:16px 18px 18px}.wiz h2{margin:0}.wiz p{margin:6px 0 0}.wiz .cta{margin-top:12px}
+.lg{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:8px}.wl .lg{width:64px;height:64px;margin-right:14px}
+.chain{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0}
+.chain li{position:relative;background:var(--c);color:#15201A;border-radius:6px;padding:2px 10px;font-size:14px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
+.chain li:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:14px;height:2px;background:var(--mute)}
+.chain .q{background:transparent;color:inherit;outline:1px dashed var(--mute);outline-offset:-1px}
+.chain b{font-weight:600}.chain small{display:block;color:inherit;font-size:14px}
+.chain.big{gap:12px 18px;margin-top:22px}.chain.big li{padding:8px 14px;min-width:92px}.chain.big b{font:700 20px/1.15 "Barlow Condensed",sans-serif}.chain.big li:not(:last-child)::after{width:18px;height:3px;background:var(--chalk)}.chain.big .q{outline-color:#CFE0D4;color:#CFE0D4}
+.won{display:flex;gap:3px;align-items:center;margin-top:4px}.won i{width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--deep)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px 48px}.split aside .card{margin-top:0}@media(max-width:820px){.split{grid-template-columns:1fr}}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0}.steps button{color:var(--chalk);border-color:#CFE0D4}.steps [aria-current]{background:var(--chalk);color:#15201A}
+.mine h3 small{color:var(--mute);font:400 14px Barlow,sans-serif}.mine .bare{background:none;padding:0}.mine .card{margin-top:14px}h3.sp{margin-top:24px}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:2px 20px}.tick{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;overflow-wrap:anywhere}.tick input{flex:none;width:20px;min-height:20px;height:20px;margin:0}.tick small{color:var(--mute);display:block}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;padding:0}.chips li{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding-left:12px;gap:6px;overflow-wrap:anywhere}.chips button{border:0}
 main.in{padding:30px 16px 60px}
 h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}h2:not(:first-child){margin-top:36px}
 .sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
@@ -43,12 +55,16 @@ button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--l
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 form{margin-top:12px;background:var(--tint);padding:14px;border-radius:8px;display:grid;gap:10px;max-width:620px}
 form label{font-weight:600;font-size:15px}form small{font-weight:400;color:var(--mute)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hp{position:absolute;left:-9999px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}.hp{position:absolute;left:-9999px}
 textarea,input{display:block;width:100%;min-height:44px;margin-top:4px;font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .go{background:var(--field);color:var(--chalk);border-color:var(--field)}
 .mem{background:var(--tint);padding:10px 14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.mem b{display:block;font-size:14px}
 .rows>li{padding:10px 0;border-bottom:1px solid var(--line)}.rows small{color:var(--mute);display:block}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.cols h2{margin-top:0}.cols section{margin-bottom:32px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.cols h2{margin-top:0}.cols ol+h2{margin-top:36px}.cols section{margin-bottom:32px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin-top:18px;text-decoration:none}.top .cta{color:#1b1400}
+.mine form{max-width:none}.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px;max-width:760px}.card h3 small{font:400 14px Barlow,sans-serif;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:8px 20px;margin:10px 0;border:0;padding:0}.pick label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.pick input{width:20px;min-height:20px;height:20px;margin:0}
+.more{display:grid;gap:10px}.more label{font-weight:600;font-size:15px}.more small{font-weight:400;color:var(--mute)}.dt summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding:10px 0}
 .msg{font-weight:600;margin-top:10px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding:16px 0 40px}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
@@ -66,6 +82,7 @@ const day=d=>{const p=String(d).split('-');return new Date(+p[0],p[1]-1,+p[2]).t
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let D=null,N=[],open=null,sent='',cur='';
+let LG={};const logo=id=>LG[id]?`<img class="lg" src="${API.replace('/history','/logos/')}${id}.png?v=${LG[id]}" alt="" width="34" height="34" loading="lazy">`:'';
 const club=(id,n)=>`<a href="#club-${esc(id)}">${esc(n)}</a>`,titles=c=>c.ch.flatMap(x=>x.t||[]).sort((a,b)=>a-b),owners=c=>c.ch.filter(x=>x.w);
 const notes=(id,ch)=>N.filter(n=>n.club===String(id)&&(ch==null||n.ch===ch));
 const noteName=n=>n.kind==='gap'?`${esc(n.name)}${n.from?`, Season${n.to&&n.to!==n.from?'s '+n.from+' to '+n.to:' '+n.from}`:''}`:'';
@@ -93,38 +110,155 @@ function row(x,c,id,col){const g=!!x.g,cid=g?gapId(x):x.id,ns=notes(id,cid),me=n
  const tag=me?'<span class="tag ok">Owner confirmed</span>':fx?'<span class="tag ok">Corrected</span>':`<span class="tag">${g?(ns.length?'Owner told us':x.likely?'Likely':'Unknown'):'On record'}</span>`;
  return `<li class="${g?'gap':''}"><span class="dot"${g?'':` style="background:${col}"`}></span><div><h3>${head}${tag}</h3><p>${g?gapSaid(x,c):said(x)}</p>${g?'':`<p class="src">Source: ${[...new Set(x.src)].map(s=>SRC[s]).join('; ')}</p>`}${ns.map(noteHtml).join('')}
 ${sent===cid?'<p class="msg" role="status">Thanks! It will show here once it has been checked.</p>':''}${isOpen?form(open.k,x):`<div class="act">${g?b('gap','I know who had it'):b('me','That was me')+b('fix','Fix this')+b('mem','Add a memory')}</div>`}</div></li>`}
-function clubView(id){const c=D.clubs[id];if(!c)return none(id);const os=owners(c),t=titles(c),cols={};let k=0;os.slice().reverse().forEach(o=>{if(!cols[o.o])cols[o.o]=C[k++%C.length]});
- const lo=13,hi=D.season,x=s=>Math.max(0,(s-lo)/(hi-lo)*100);
- document.title=c.n+' · Team History';
- $('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${esc(c.n)}</h1><p>Club ${esc(id)}${c.f?' · founded '+day(c.f):''}${t.length?' · '+plural(t.length,'Pro League 1 title'):''}${c.z?' · asleep':''} · <a href="https://play.smallball.com/#/team/${esc(id)}">Open in SmallBall</a></p>${t.length||os.length>1?`<div class="bar" role="img" aria-label="${esc(os.map(o=>o.w+', Season '+o.a+(o.b!==o.a?' to '+o.b:'')).join('; '))}">${os.slice().reverse().map(o=>`<i style="left:min(${x(o.a)}%,calc(100% - 6px));width:${x(o.b)-x(o.a)}%;background:${cols[o.o]}"></i>`).join('')}${t.map(s=>`<b style="left:${x(s)}%"></b>`).join('')}</div><div class="ax"><span>Season ${lo}</span>${t.length?'<span>Gold = title</span>':''}<span>Season ${hi}</span></div>`:''}`;
- const ids=new Set(c.ch.map(r=>r.g?gapId(r):r.id)),more=notes(id).filter(n=>!ids.has(n.ch));
- $('view').innerHTML=`<h2>Who has owned this club</h2><p class="sub">Newest first. Were you one of them? Confirm it, fix it, or tell the story.</p><ol class="tl">${c.ch.map(r=>row(r,c,id,cols[r.o])).join('')}</ol>${more.length?`<h2>More from owners</h2>${more.map(noteHtml).join('')}`:''}${c.old?`<h2>Before this club, the number ${esc(id)}</h2><p class="sub">SmallBall gives old numbers to new clubs. An earlier club with this number won Pro League 1: ${c.old.map(o=>`Season ${o[0]}, ${esc(o[1])}${o[2]?' ('+esc(o[2])+')':''}`).join('; ')}.</p>`:''}`;
+// The owner chain: one link per owner, oldest first, dashed links where nobody knows yet, gold balls for titles.
+const tint=c=>{const m={};let k=0;owners(c).slice().reverse().forEach(o=>{if(!m[o.o])m[o.o]=C[k++%C.length]});return m};
+const span=x=>x.a===x.b?'Season '+x.a:`Seasons ${x.a} to ${x.b}`;
+function chain(c,cols,big){return `<ol class="chain${big?' big':''}">${c.ch.slice().reverse().map(x=>x.g?`<li class="q"><b>?</b>${big?`<small>${gapHead(x,c)}</small>`:''}</li>`:`<li style="--c:${cols[x.o]}"><b>${esc(x.w)}</b>${big?`<small>${x.now?'Now':span(x)}</small>`:''}${x.t&&big?`<span class="won" aria-label="${plural(x.t.length,'title')}">${'<i></i>'.repeat(Math.min(x.t.length,8))}${x.t.length>8?'+'+(x.t.length-8):''}</span>`:''}</li>`).join('')}</ol>`}
+function clubView(id){const c=D.clubs[id];if(!c)return none(id);const t=titles(c),cols=tint(c);
+  document.title=c.n+' · Team History';
+ $('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1 class="wl">${logo(id)}${esc(c.n)}</h1><p>Club ${esc(id)}${c.f?' · founded '+day(c.f):''}${t.length?' · '+plural(t.length,'Pro League 1 title'):''}${c.z?' · asleep':''} · <a href="https://play.smallball.com/#/team/${esc(id)}">Open in SmallBall</a></p>${chain(c,cols,1)}`;
+ const ids=new Set(c.ch.map(r=>r.g?gapId(r):r.id)),more=notes(id).filter(n=>n.ch!=='mine'&&!ids.has(n.ch));
+ $('view').innerHTML=`<div class="split"><div><h2>Who has owned this club</h2><p class="sub">Newest first. Were you one of them? Confirm it, fix it, or tell the story.</p><ol class="tl">${c.ch.map(r=>row(r,c,id,cols[r.o])).join('')}</ol></div><aside>${owned(id)}${told(id)}${more.length?`<h2>More from owners</h2>${more.map(noteHtml).join('')}`:''}${c.old?`<h2>Before this club, the number ${esc(id)}</h2><p class="sub">SmallBall gives old numbers to new clubs. An earlier club with this number won Pro League 1: ${c.old.map(o=>`Season ${o[0]}, ${esc(o[1])}${o[2]?' ('+esc(o[2])+')':''}`).join('; ')}.</p>`:''}</aside></div>`;
  if(open){const e=$('nm')||$('tx');e&&e.focus()}}
-function none(id){document.title='Team History';$('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>Club ${esc(id)}</h1>`;$('view').innerHTML='<p>We don\'t have this club yet. The page covers past Pro League 1 champions, clubs in the standings since Season 484, and clubs that changed owners.</p>'}
+// ---------- any club in SmallBall (looked up live) ----------
+const INFO={},ACC={},asked={};
+let MOVED=null;
+async function look(id,acct){id=String(id);if(acct?ACC[id]:INFO[id])return acct?ACC[id]:INFO[id];const key=(acct?'a':'c')+id;if(asked[key])return asked[key];
+ return asked[key]=(async()=>{const get=async n=>{let r;try{r=await(await fetch(API+'?id='+n)).json()}catch(_){r={}}if(r.ok&&!r.none){ACC[r.k]=r;for(const c of r.clubs)INFO[c.id]={...c,o:r.n,k:r.k}}return r};
+  const r=await get(id);
+  if(r.ok&&!r.none){if(acct||INFO[id])return acct?ACC[id]:INFO[id];
+   MOVED=MOVED||fetch('find/moved.json').then(x=>x.ok?x.json():{}).catch(()=>({}));const k=(await MOVED)[id];if(k)await get(k);   // the number is also somebody else's account
+   return INFO[id]||{acc:r.k}}
+  delete asked[key];return r.none?{none:1}:{bad:1,why:r.error}})()}
+const told=id=>{const L=notes(id,'mine');return L.length?`<h2>Told by owners</h2><p class="sub">Years and names come from the owners themselves.</p>${L.sort((a,b)=>(b.y2||b.y1||0)-(a.y2||a.y1||0)).map(n=>`<div class="mem"><b>${esc(n.name||n.who)} ${n.kind==='now'?'has it now'+(n.y1?', since '+n.y1:''):(n.kind==='maybe'?'thinks they had it':'had it')+(n.y1&&n.y2&&n.y1!==n.y2?` from ${n.y1} to ${n.y2}`:n.y1||n.y2?' in '+(n.y1||n.y2):' in the past')}${n.as?', as '+esc(n.as):''}${n.name&&n.name!==n.who?' · from '+esc(n.who):''}</b>${esc(n.text)}</div>`).join('')}`:''};
+const NEW='2026-11-15',owned=id=>`<div class="card"><h3>Was this your club?</h3><p>Add the years you had it, its name back then and what you remember.</p><button data-own="${esc(id)}">I owned this club</button></div>`;
+async function none(id){document.title='Team History';const at=cur;$('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${id?'Club '+esc(id):'Not found'}</h1>`;if(!id||!/^\d+$/.test(id)){$('view').innerHTML='<p>We don\'t have this one.</p>';return}
+ $('view').innerHTML='<p>Looking it up…</p>';const c=await look(id);if(cur!==at)return;
+ if(!c.n){$('view').innerHTML=(c.none?'<p>SmallBall has no club with this number now. If you had it, you can still tell us about it.</p>':'<p>We couldn\'t look this club up right now. You can still tell us about it.</p>')+told(id)+owned(id);return}
+ document.title=c.n+' · Team History';$('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${esc(c.n)}</h1><p>Club ${esc(id)}${c.f?' · founded '+day(c.f):''}${c.z?' · asleep':''} · <a href="https://play.smallball.com/#/team/${esc(id)}">Open in SmallBall</a></p>`;
+ $('view').innerHTML=`<h2>Who has owned this club</h2><p>${esc(c.o)} has it now. We have no earlier owners on record.</p><p class="src">Source: ${SRC.now}</p>${told(id)}${owned(id)}`}
+// ---------- Check my teams: the Team History Wizard (Slip, Dec 22) ----------
+// 1 your names  2 clubs that might be yours  3 add numbers, sure or not  4 fill in and send.
+// Name search: find/<first two letters of the fingerprint>.json from scripts/history.mjs (fingerprints only, so a full name typed
+// here never leaves the browser). norm() and SAME must match that script.
+const MAX=60,EMPTY={who:'',forum:'',aka:'',cn:'',step:1,clubs:[]};let ME={...EMPTY},say='',offer=null,busy=false,SUG=null;
+try{const m=JSON.parse(localStorage.getItem('sbth-mine')||'null');if(m&&Array.isArray(m.clubs))ME={...EMPTY,...m}}catch(_){}
+const keep=()=>{try{localStorage.setItem('sbth-mine',JSON.stringify(ME))}catch(_){}};
+const SAME={drtrywheel:'trywheel',newstandard:'ns'};
+const nrm=s=>{const t=String(s||'').normalize('NFKC').toLowerCase().trim(),u=t.replace(/^[-~*]+[^-~*\s]{1,6}[-~*]+(?=\S)/,'').replace(/\s*[-~*][^-~*\s]{1,6}[-~*]$/,'');return(u||t).replace(/[\s_.\-~*]+/g,'')||t};
+const same=s=>SAME[nrm(s)]||nrm(s);
+const split=s=>String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+const names=()=>{const L=[],seen=new Set();for(const[n,from]of[[ME.who,'your owner name'],...split(ME.forum).map(x=>[x,'your forum name']),...split(ME.aka).map(x=>[x,'your other name'])])if(n&&n.trim()&&!seen.has(same(n))){seen.add(same(n));L.push({n:n.trim(),from})}return L.slice(0,8)};
+const isMe=w=>!!w&&names().some(x=>same(x.n)===same(w)||/^\S+\s+\S/.test(x.n)&&/^\p{L}+$/u.test(w)&&same(x.n.split(/\s+/)[0])===same(w));
+const isNow=w=>!!ME.who.trim()&&same(w)===same(ME.who);
+const hidden=id=>N.some(n=>n.club===String(id)&&n.hide);
+const mineOf=id=>ME.clubs.find(c=>c.id===String(id));
+function put(id,st){id=String(id);if(mineOf(id))return false;if(ME.clubs.length>=MAX){say=`That's the most this list holds (${MAX}). Send these first, then remove some.`;return false}ME.clubs.push({id,st:st||''});return true}
+// ---- name search
+const shard={};const hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,10);
+const load=x=>shard[x]=shard[x]||fetch('find/'+x+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+async function hit(kind,name){const h=await hex((kind==='o'?'owner|':'club|')+(kind==='o'?same(name):nrm(name))),f=await load(h.slice(0,2));return(f[kind]||{})[h]||[0]}
+async function suggest(){const key=JSON.stringify([ME.who,ME.forum,ME.aka,ME.cn]);if(SUG&&SUG.key===key)return;
+ const S={key,acc:[],past:[],club:[],many:[]},NM=names(),A=new Map(),C=new Map();
+ for(const x of NM){const[n,...L]=await hit('o',x.n);if(n>L.length)S.many.push([x.n,n]);else for(const k of L)if(!A.has(k))A.set(k,x)}
+ for(const x of split(ME.cn).slice(0,8)){const[n,...L]=await hit('c',x);if(n>L.length)S.many.push([x,n,1]);for(const id of L)if(!C.has(id))C.set(id,x);
+  if(nrm(x).length>3)for(const[id,c]of Object.entries(D.clubs))if(!C.has(+id)&&[c.n,...owners(c).flatMap(o=>o.nm||[])].some(n=>nrm(n).includes(nrm(x)))&&C.size<30)C.set(+id,x)}
+ const ks=[...A.keys()].slice(0,20),cs=[...C.keys()].slice(0,20);
+ await Promise.all([0,1,2,3].map(async()=>{while(ks.length)await look(ks.shift(),1);while(cs.length)await look(cs.shift())}));
+ const got=new Set();
+ for(const[k,x]of A){const a=ACC[k];if(a&&a.clubs.length){S.acc.push({k,x,a});a.clubs.forEach(c=>got.add(String(c.id)))}}
+ S.acc.sort((p,q)=>q.a.clubs.filter(c=>!c.z).length-p.a.clubs.filter(c=>!c.z).length||q.a.clubs.length-p.a.clubs.length);
+ for(const[id,c]of Object.entries(D.clubs))if(!hidden(id)&&!got.has(id)){const m=owners(c).filter(o=>!o.now&&NM.some(x=>same(x.n)===same(o.w)));if(m.length){S.past.push({id,m});got.add(id)}}
+ for(const[id,x]of C)if(!got.has(String(id))&&(INFO[id]||D.clubs[id]))S.club.push({id:String(id),x});
+ SUG=S}
+const tick=(id,st,html)=>{const m=mineOf(id);return `<label class="tick"><input type="checkbox" data-pick="${esc(id)}" data-st="${st}" ${m?'checked':''}><span>${html}</span></label>`};
+const nameOf=id=>esc((INFO[id]||D.clubs[id]||{}).n||'Club '+id);
+function sugView(){if(!SUG)return '<p role="status">Looking through every club in SmallBall…</p>';const S=SUG,out=[];
+ for(const{k,x,a}of S.acc){const now=isNow(a.n)&&a.clubs.some(c=>!c.z),L=a.clubs.filter(c=>!hidden(c.id));if(!L.length)continue;const li=L.map(c=>tick(c.id,now?'now':'had',`${logo(c.id)}${esc(c.n)} <small>Club ${c.id}${c.f?' · '+c.f.slice(0,4):''}${c.z?' · asleep':''}</small>`));
+  out.push(`<section class="card"><h3>${esc(a.n)} <small>account ${k}</small></h3><p class="sub">Same name as ${esc(x.from)}, ${esc(x.n)}. ${plural(L.length,'club')}.</p>${L.length>1?`<p><button type="button" data-tickall="1">Tick all ${L.length}</button></p>`:''}<div class="ticks">${li.slice(0,60).join('')}</div></section>`)}
+ if(S.past.length)out.push(`<section class="card"><h3>In the old records</h3><p class="sub">An owner with one of your names had these before.</p><div class="ticks">${S.past.map(({id,m})=>tick(id,'had',`${logo(id)}${nameOf(id)} <small>${list(m.map(o=>esc(o.w)+', '+(o.a===o.b?'Season '+o.a:`Seasons ${o.a} to ${o.b}`)))}</small>`)).join('')}</div></section>`);
+ if(S.club.length)out.push(`<section class="card"><h3>Clubs with a name you remember</h3><p class="sub">Tick one if it rings a bell. You can say you're not sure.</p><div class="ticks">${S.club.map(({id})=>tick(id,'maybe',`${logo(id)}${nameOf(id)} <small>Club ${id}${INFO[id]&&!hidden(id)?' · '+esc(INFO[id].o)+' has it now':''}</small>`)).join('')}</div></section>`);
+ for(const[n,c,k]of S.many)out.push(`<p>${c.toLocaleString('en-US')} ${k?'clubs are called':'accounts use the name'} ${esc(n)}, ${k?'so only the oldest are listed':'too many to list'}. ${k?'':'A club name you remember, or a number on the next step, will narrow it down.'}</p>`);
+ return out.join('')||'<p>No matches yet. That happens a lot with old accounts. Go back and try another name, or go on and add a club number, even one you\'re not sure of.</p>'}
+// ---- one club in the last step
+function found(c){const i=INFO[c.id],r=D.clubs[c.id],L=[],nowW=r&&(owners(r).find(x=>x.now)||{}).w||(i&&i.o),hid=hidden(c.id);
+ if(!r&&!i)return c.bad?'<p>We couldn\'t look this one up right now. You can still tell us about it.</p>':c.gone?'<p>SmallBall has no club with this number now. You can still tell us about it.</p>':'<p>Looking it up…</p>';
+ if(!hid){if(nowW)L.push(`On record: ${esc(nowW)} has it now.${isMe(nowW)?' That matches your name.':''}`);
+  if(r){const past=owners(r).filter(x=>!x.now),me=past.filter(x=>isMe(x.w)),oth=[...new Set(past.filter(x=>!isMe(x.w)).map(x=>x.w))].reverse();if(me.length)L.push(`You're on record here for ${list(me.map(x=>x.a===x.b?'Season '+x.a:`Seasons ${x.a} to ${x.b}`))}.`);if(oth.length)L.push(`Earlier: ${list(oth.map(esc))}.`)}}
+ const t=r?titles(r).length:0;if(t)L.push(plural(t,'Pro League 1 title')+'.');
+ const f=(r&&r.f)||(i&&i.f);if(f&&f>=NEW)L.push('This is a new club using an old number. If yours was the older one, pick “I used to have it” and tell us its name.');
+ return `<p>${L.join(' ')}</p>`}
+const ready=c=>!c.sent&&(c.st==='had'||c.st==='maybe'||c.st==='now'&&[c.y1,c.nm,c.as,c.tx].some(v=>String(v||'').trim()));
+function card(c){const i=INFO[c.id],r=D.clubs[c.id],nm=(i&&i.n)||(r&&r.n),f=(r&&r.f)||(i&&i.f),live=c.sent&&N.some(n=>n.id===c.sent),e=esc(c.id),now=c.st==='now',v=(k,t,x='')=>`<label>${t}<input data-f="${k}" value="${esc(c[k]||'')}" ${x}></label>`,yr='inputmode="numeric" maxlength="4" ';
+ const rad=(k,t)=>`<label><input type="radio" name="st${e}" value="${k}" ${c.st===k?'checked':''}>${t}</label>`;
+ return `<div class="card" data-id="${e}"><h3>${logo(c.id)}${club(c.id,nm||'Club '+c.id)} <small>Club ${e}${f?' · founded '+day(f):''}</small></h3>${found(c)}
+${c.sent?`<p class="msg">${live?'✓ Your history is on this club\'s page.':'Sent. It will show on the club\'s page once it has been checked.'}</p><div class="act"><button type="button" data-again="${e}">Add something else</button>`:`<fieldset class="pick">${rad('now','I have it now')+rad('had','I used to have it')+rad('maybe','I think it was mine')}</fieldset>
+${c.st?`<details class="dt" ${now&&!ready(c)?'':'open'}><summary>${now?'Add what you know about its past':'What you remember'}</summary><div class="more"><div class="two">${now?v('y1','Yours since <small>(year)</small>',yr+'placeholder="2003"'):v('y1','From <small>(year, a guess is fine)</small>',yr+'placeholder="2003"')+v('y2','To <small>(year)</small>',yr+'placeholder="2006"')}</div>
+<div class="two">${v('as',now?'Older names of this club':'Club name back then','maxlength="60"')}${v('nm','Your owner name back then <small>(if different)</small>','maxlength="40"')}</div>
+<label>${now?'What do you know about its past?':'What do you remember?'} <small>(who you got it from, who took it next, big seasons)</small><textarea data-f="tx" rows="3" maxlength="1500">${esc(c.tx||'')}</textarea></label></div></details>`:''}<div class="act">`}<button type="button" data-rm="${e}">Remove from my list</button></div></div>`}
+const count=()=>{const b=$('sendm');if(!b)return;const n=ME.clubs.filter(ready).length;b.disabled=busy||!n;b.textContent=n?`Send ${plural(n,'club')}`:'Nothing to send yet'};
+// ---- the four steps
+const STEPS=['Your names','Might be yours','Add numbers','Tell the story'];
+const nav=(back,next,id='')=>`<div class="act">${back?`<button type="button" data-step="${back}">Back</button>`:''}<button class="go" ${id}${busy?' disabled':''}>${next}</button></div>`;
+function mineView(){document.title='Check my teams · Team History';const s=ME.step;
+ $('top').innerHTML=`<p><a href="#">← Team History</a></p><h1>Check my teams</h1><p>Tell us the names you've gone by and we'll look for clubs that were yours, back to 2000.</p><ol class="steps">${STEPS.map((t,i)=>`<li><button type="button" data-step="${i+1}" ${i+1===s?'aria-current="step"':''}><b>${i+1}</b> ${t}</button></li>`).join('')}</ol>`;
+ const A=offer&&ACC[offer],rest=A?A.clubs.filter(c=>!mineOf(c.id)):[],inp=(id,k,t,h,ph)=>`<label>${t} <small>${h}</small><input id="${id}" data-me="${k}" maxlength="160" value="${esc(ME[k])}" autocomplete="off" placeholder="${ph}"></label>`;
+ const msg=`<p class="msg" role="status" ${say?'':'hidden'}>${esc(say)}</p>`;
+ $('view').innerHTML='<div class="mine">'+(s===1?`<form id="w1"><h2>What names have you gone by?</h2>${inp('mw','who','Owner name now','','Slip')+inp('mf','forum','Old forum name','(if it was different)','')+inp('mo','aka','Any other names','(old accounts, clan tags, nicknames; put a comma between them)','')+inp('mc','cn','Club names you remember','(optional, comma between them)','')}<p class="src">The search runs in your browser.</p>${msg}${nav(0,'Find my clubs')}</form>`
+ :s===2?`<h2>These might be yours</h2><p class="sub">Tick the ones that are or were yours. A matching name isn't proof, so leave out any you don't know.</p>${sugView()}<form id="w2" class="bare">${nav(1,'Next')}</form>`
+ :s===3?`<h2>Any others?</h2><p class="sub">Add clubs from any era by number. A guess is welcome: use “I think it's this one”.</p><form id="add"><label>Club number <small>(or several; an old account number works too)</small><input id="mi" autocomplete="off" placeholder="8897, 405950"></label><div class="act"><button class="go" ${busy?'disabled':''}>${busy?'Looking…':'It was mine'}</button><button value="maybe" ${busy?'disabled':''}>I think it's this one</button></div>${msg}</form>
+${rest.length?`<div class="card"><p>The account ${esc(A.n)} also has ${plural(rest.length,'club')} on record: ${rest.slice(0,8).map(c=>esc(c.n)+' ('+c.id+')').join(', ')}${rest.length>8?' and '+(rest.length-8)+' more':''}.</p><div class="act"><button type="button" data-all="1">These are mine too, add them</button><button type="button" data-all="0">No thanks</button></div></div>`:''}
+${ME.clubs.length?`<h3 class="sp">On your list: ${ME.clubs.length}</h3><ul class="chips">${ME.clubs.map(c=>`<li>${logo(c.id)}${nameOf(c.id)}${c.st==='maybe'?' <small>not sure</small>':''} <button type="button" data-rm="${esc(c.id)}" aria-label="Remove ${nameOf(c.id)}">✕</button></li>`).join('')}</ul>`:''}<form id="w3" class="bare">${nav(2,'Next')}</form>`
+ :`${ME.clubs.length?`<h2>Tell the story</h2><p class="sub">Fill in what you remember; everything is optional. Your list stays in this browser until you press Send, and nothing shows on Team History until it has been checked.</p>${msg}${ME.clubs.map(card).join('')}<form id="mine"><label>Email or Discord <small>(optional, only the SmallBall.Club team sees it, along with the other names you typed)</small><input id="ct" maxlength="120"></label><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="msg" id="er" role="alert" hidden></p>${nav(3,'Send','id="sendm"')}</form>`:`<h2>Your list is empty</h2><p>Go back and tick a club, or add one by number.</p><div class="act"><button type="button" data-step="3">Add a club</button></div>`}`)+'</div>';count();
+ if(s===2&&!SUG&&!busy)go(2);else if(s>2)fill()}
+async function go(n){say='';offer=null;ME.step=n;keep();if(n===2){const k=JSON.stringify([ME.who,ME.forum,ME.aka,ME.cn]);if(!names().length&&!split(ME.cn).length){ME.step=1;say='Type at least one name first, or skip to step 3 if you know a number.';return mineView()}if(!SUG||SUG.key!==k){SUG=null;busy=true;mineView();window.scrollTo(0,0);await suggest();busy=false;if(cur!=='mine'||ME.step!==2)return}}mineView();window.scrollTo(0,0)}
+async function fill(){const L=ME.clubs.filter(c=>!INFO[c.id]&&!c.bad&&!c.gone);if(!L.length||busy)return;for(const c of L){if(INFO[c.id])continue;const r=await look(c.id);if(r.none)c.gone=1;else if(!r.n)c.bad=1}keep();if(cur!=='mine'||ME.step<3)return;if(!typing())mineView();else ME.clubs.forEach(c=>{const p=$('view').querySelector(`.card[data-id="${c.id}"] h3+p`);if(p)p.outerHTML=found(c)})}
+const typing=()=>{const a=document.activeElement;return a&&$('view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)};
+async function addIds(maybe){const ids=[...new Set($('mi').value.match(/\d{1,9}/g)||[])].map(x=>String(+x)).filter(x=>x!=='0');say='';offer=null;if(!ids.length){say='Type a club number first.';return mineView()}
+ busy=true;mineView();const dup=[];let n=0;for(const id of ids){if(mineOf(id)){dup.push(id);continue}const r=await look(id),st=maybe?'maybe':r.n&&isNow(r.o)?'now':'had';
+  if(r.acc){offer=r.acc;if(!D.clubs[id]){say+=`${id} is an account number: its clubs are below. `;continue}}
+  if(put(id,st)){n++;const c=mineOf(id);if(r.none)c.gone=1;else if(!r.n)c.bad=1}
+  if(r.n&&!hidden(id)&&(st==='now'||String(r.k)===id))offer=r.k}
+ busy=false;say=[say.trim(),n?`Added ${plural(n,'club')}.`:'',dup.length?`Already on your list: ${dup.join(', ')}.`:''].filter(Boolean).join(' ');keep();if(cur==='mine')mineView()}
+async function sendMine(){const er=$('er'),L=ME.clubs.filter(ready),bad=t=>{er.textContent=t;er.hidden=false};er.hidden=true;const who=(ME.who.trim()||(names()[0]||{}).n||'').slice(0,40);if(who.length<2){bad('Add your owner name on step 1 first.');return}
+ busy=true;count();let r;try{r=await(await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({do:'mine',who,aka:names().map(x=>x.n).filter(x=>x!==who).join(', '),contact:$('ct').value,hp:$('hp').value,clubs:L.slice(0,40).map(c=>({club:c.id,now:c.st==='now',maybe:c.st==='maybe',y1:c.y1,y2:c.y2,name:c.nm,as:c.as,text:c.tx}))})})).json()}catch(_){r={error:'Could not send. Check your connection and try again.'}}
+ busy=false;if(!r.ok){count();bad(r.error||'Could not send. Try again.');return}
+ for(const[id,n]of Object.entries(r.ids||{})){const c=mineOf(id);if(c)c.sent=n}say=`Thanks! Sent ${plural(Object.keys(r.ids||{}).length,'club')}.`;keep();if(cur==='mine'){mineView();window.scrollTo(0,0)}}
+$('view').addEventListener('input',e=>{const f=e.target.dataset.f,k=e.target.closest('.card'),m=e.target.dataset.me;if(m){ME[m]=e.target.value;keep()}else if(f&&k){mineOf(k.dataset.id)[f]=e.target.value;keep();count()}});
+const pick=b=>{const id=b.dataset.pick,m=mineOf(id);if(b.checked){if(!m&&!put(id,b.dataset.st))b.checked=false}else if(m&&!m.sent)ME.clubs=ME.clubs.filter(c=>c!==m)};
+$('view').addEventListener('change',e=>{if(e.target.dataset.pick){pick(e.target);keep();return}if(e.target.type!=='radio')return;const k=e.target.closest('.card'),c=mineOf(k.dataset.id);c.st=e.target.value;keep();k.outerHTML=card(c);count();const n=$('view').querySelector(`.card[data-id="${c.id}"] input:checked`);n&&n.focus()});
+$('top').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b&&!busy)go(+b.dataset.step)});
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.step)go(+d.step);
+ else if(d.tickall){b.closest('.card').querySelectorAll('[data-pick]').forEach(x=>{if(!x.checked){x.checked=true;pick(x)}});keep()}
+ else if(d.own){put(d.own,'had');ME.step=4;keep();if(cur==='mine')mineView();else location.hash='mine'}
+ else if(d.rm){ME.clubs=ME.clubs.filter(c=>c.id!==d.rm);say='';keep();mineView()}
+ else if(d.again){const c=mineOf(d.again);delete c.sent;c.tx='';keep();mineView()}
+ else if(d.all){if(d.all==='1'){const A=ACC[offer];let n=0;say='';for(const c of A.clubs)if(put(c.id,isNow(A.n)?'now':'had'))n++;say=`Added ${plural(n,'club')}. ${say}`.trim()}offer=null;keep();mineView()}});
 function ownerView(k){const L=[];for(const[id,c]of Object.entries(D.clubs))for(const x of owners(c))if(x.o===k)L.push([id,c,x]);if(!L.length)return none('');const w=(L.find(l=>l[2].now)||L[0])[2].w;document.title=w+' · Team History';
  const hid=l=>N.some(n=>n.hide&&n.club===l[0]&&n.ch===l[2].id);const S=L.filter(l=>!hid(l));
  $('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${S.length?esc(w):'Owner'}</h1><p>${plural(S.length,'club')} on record</p>`;
  $('view').innerHTML=`<h2>Clubs</h2>${k[0]==='h'?'<p class="sub">Matched by name only. Two people could have used the same name.</p>':''}<ol class="rows">${S.sort((a,b)=>(b[2].now||0)-(a[2].now||0)||b[2].b-a[2].b).map(([id,c,x])=>`<li>${club(id,(x.nm||[]).at(-1)||c.n)}<small>${x.now?'Now':`Season${x.a===x.b?' '+x.a:'s '+x.a+' to '+x.b}`}${x.t?' · '+plural(x.t.length,'title'):''}</small></li>`).join('')}</ol>`}
 function home(){document.title='SmallBall Team History';const E=Object.entries(D.clubs);
- $('top').innerHTML=`<h1>Team History</h1><p>Who had your club before you? ${E.length.toLocaleString('en-US')} clubs so far.</p><div class="find"><label for="q">Find a club or owner</label><input id="q" type="search" autocomplete="off" placeholder="Club name, club number or owner"><div id="hits" hidden></div></div>`;
+ $('top').innerHTML=`<h1>Every club has a past</h1><p>See who had your club before you, and add the part only you remember.</p><div class="hero"><div class="find"><label for="q">Find a club or owner</label><input id="q" type="search" autocomplete="off" placeholder="Club name, club number or owner"><div id="hits" hidden></div></div><div class="wiz"><h2>Played back in the day?</h2><p>Type your old names and we'll look for clubs that were yours.</p><a class="cta one-main" href="#mine">Check my teams</a></div></div>`;
  const most=E.filter(([,c])=>new Set(owners(c).map(o=>o.o)).size>2).sort((a,b)=>new Set(owners(b[1]).map(o=>o.o)).size-new Set(owners(a[1]).map(o=>o.o)).size||titles(b[1]).length-titles(a[1]).length).slice(0,10);
- const gaps=E.filter(([,c])=>titles(c).length>2&&c.ch.some(x=>x.g)).sort((a,b)=>titles(b[1]).length-titles(a[1]).length).slice(0,10);
+ const gaps=E.filter(([,c])=>titles(c).length>2&&c.ch.some(x=>x.g)).sort((a,b)=>titles(b[1]).length-titles(a[1]).length).slice(0,6);
  const G=[];for(const l of D.log){const p=G.at(-1);if(p&&p.l[1]===l[1]&&p.l[3]===l[3]&&p.l[5]===l[5])p.n++;else G.push({l,n:1})}
- $('view').innerHTML=`<div class="cols"><section><h2>Most owners on record</h2><p class="sub">Clubs that have been around the block.</p><ol class="rows">${most.map(([id,c])=>`<li>${club(id,c.n)}<small>${list(owners(c).slice().reverse().map(o=>esc(o.w)).filter((w,i,a)=>a.indexOf(w)===i))}</small></li>`).join('')}</ol></section>
-<section><h2>Latest changes</h2><p class="sub">Clubs that just moved to another account.</p><ol class="rows">${G.slice(0,10).map(({l,n})=>`<li>${club(l[0],l[6]||'Club '+l[0])}${n>1?' and '+(n-1)+' more':''}<small>${esc(l[2])} to ${l[7]?'another account named '+esc(l[4]):esc(l[4])} · ${day(l[1])}</small></li>`).join('')}</ol></section>
-<section><h2>Champions with gaps</h2><p class="sub">Do you know who ran these in the missing years?</p><ol class="rows">${gaps.map(([id,c])=>`<li>${club(id,c.n)}<small>${plural(titles(c).length,'title')} · ${list(owners(c).slice().reverse().map(o=>esc(o.w)).filter((w,i,a)=>a.indexOf(w)===i))}</small></li>`).join('')}</ol></section></div>`;
+ $('view').innerHTML=`<div class="cols"><section><h2>Most owners on record</h2><p class="sub">Clubs that have been around the block.</p><ol class="rows">${most.map(([id,c])=>`<li>${logo(id)}${club(id,c.n)}${chain(c,tint(c))}</li>`).join('')}</ol></section>
+<section><h2>Latest changes</h2><p class="sub">Clubs that just moved to another account.</p><ol class="rows">${G.slice(0,6).map(({l,n})=>`<li>${logo(l[0])}${club(l[0],l[6]||'Club '+l[0])}${n>1?' and '+(n-1)+' more':''}<small>${esc(l[2])} to ${l[7]?'another account named '+esc(l[4]):esc(l[4])} · ${day(l[1])}</small></li>`).join('')}</ol><h2>Champions with gaps</h2><p class="sub">Do you know who ran these in the missing years?</p><ol class="rows">${gaps.map(([id,c])=>`<li>${logo(id)}${club(id,c.n)}<small>${plural(titles(c).length,'title')}</small>${chain(c,tint(c))}</li>`).join('')}</ol></section></div>`;
  const q=$('q');q.oninput=()=>{const v=q.value.trim().toLowerCase(),H=$('hits');if(!v){H.hidden=true;return}const R=[],seen=new Set();
   for(const[id,c]of E){const all=[c.n,...owners(c).flatMap(o=>o.nm||[])];if(id===v||all.some(n=>String(n).toLowerCase().includes(v)))R.push([id===v?0:1,'club-'+id,c.n,'Club '+id])}
   for(const[,c]of E)for(const o of owners(c))if(o.w.toLowerCase().includes(v)&&!seen.has(o.o)){seen.add(o.o);R.push([o.w.toLowerCase()===v?0:2,'owner-'+o.o,o.w,'Owner'])}
-  R.sort((a,b)=>a[0]-b[0]);H.innerHTML=R.slice(0,12).map(r=>`<a href="#${esc(r[1])}">${esc(r[2])}<small>${esc(r[3])}</small></a>`).join('')||'<a>Nothing found<small>Try the club number.</small></a>';H.hidden=false};
+  R.sort((a,b)=>a[0]-b[0]);H.innerHTML=R.slice(0,12).map(r=>`<a href="#${esc(r[1])}">${esc(r[2])}<small>${esc(r[3])}</small></a>`).join('')||(/^\d{1,9}$/.test(v)?`<a href="#club-${+v}">Club ${+v}<small>Look it up in SmallBall</small></a>`:'<a>Nothing found<small>Try the club number.</small></a>');H.hidden=false};
 }
-function draw(){if(!D)return;const h=location.hash.slice(1),m=h.match(/^(club|owner)-([a-z0-9]+)$/i);if(h!==cur){cur=h;open=null;sent='';window.scrollTo(0,0)}if(!m)home();else if(m[1]==='club')clubView(m[2]);else ownerView(m[2])}
+function draw(){if(!D)return;const h=location.hash.slice(1),m=h.match(/^(club|owner)-([a-z0-9]+)$/i);if(h!==cur){cur=h;open=null;sent='';window.scrollTo(0,0);say='';offer=null}if(h==='mine')mineView();else if(!m)home();else if(m[1]==='club')clubView(m[2]);else ownerView(m[2])}
 addEventListener('hashchange',draw);
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){open={k:b.dataset.k,ch:b.dataset.ch};sent='';draw()}else if(b.dataset.x){open=null;draw()}});
-$('view').addEventListener('submit',async e=>{e.preventDefault();const v=i=>$(i)?$(i).value:'',b=e.target.querySelector('.go'),er=$('er'),o=open;b.disabled=true;er.hidden=true;let r;
+$('view').addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='w1')return go(2);if(e.target.id==='w2')return go(3);if(e.target.id==='w3')return go(4);if(e.target.id==='add')return addIds(e.submitter&&e.submitter.value==='maybe');if(e.target.id==='mine')return sendMine();const v=i=>$(i)?$(i).value:'',b=e.target.querySelector('.go'),er=$('er'),o=open;b.disabled=true;er.hidden=true;let r;
  try{r=await(await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({do:'send',club:cur.replace('club-',''),ch:o.ch,kind:o.k,text:v('tx'),name:v('nm'),from:v('s1'),to:v('s2'),who:v('wh'),contact:v('ct'),hp:v('hp')})})).json()}catch(_){r={error:'Could not send. Check your connection and try again.'}}
  if(r.ok){sent=o.ch;open=null;draw()}else{b.disabled=false;er.textContent=r.error||'Could not send. Try again.';er.hidden=false}});
 fetch('clubs.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{$('top').innerHTML='<h1>Team History</h1><p>Could not load the list. Refresh to try again.</p>'});
-fetch(API).then(r=>r.json()).then(d=>{N=d.notes||[];if(!open)draw()}).catch(()=>{});
+fetch(API.replace('/history','/logos/index.json')).then(r=>r.json()).then(d=>{LG=d||{};if(!open&&!busy&&!typing())draw()}).catch(()=>{});
+fetch(API).then(r=>r.json()).then(d=>{N=d.notes||[];if(!open&&!busy&&!typing())draw()}).catch(()=>{});
 }
 </script></body></html>

@@ -42,7 +42,7 @@ jobs:
           git pull -q --ff-only origin main
           PREV=""; if [ -s .owners-prev.tsv ]; then PREV="--prev .owners-prev.tsv"; fi
           node scripts/history.mjs --lookup 100 --snap .owners-snap.tsv $PREV
-          git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json
+          git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json docs/history/find
           if ! git diff --cached --quiet; then
             git commit -q -m "Team History update"
             # The half-hourly robot may have pushed meanwhile: start again from its files, so neither one's changes are lost.
@@ -50,7 +50,7 @@ jobs:
               if git push -q origin HEAD:main; then ok=1; break; fi
               sleep 5; git fetch -q origin main; git reset -q --hard FETCH_HEAD
               node scripts/history.mjs --lookup 0 --snap .owners-snap.tsv $PREV
-              git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json
+              git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json docs/history/find
               if git diff --cached --quiet; then ok=1; break; fi; git commit -q -m "Team History update"
             done
             if [ -z "$ok" ]; then echo "Could not save the changes; keeping last week's list so next week catches them."; exit 1; fi
