@@ -20114,7 +20114,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       const go = () => {
         const w = img.offsetWidth, h = img.offsetHeight; if (!w || !h) return;
         reelsLoad().then((R) => {
-          const A = R && animFrames(R, R0[0], R0[1], q.get("hat") || 0, q.get("uni") || 0, q.get("skin") || 0); if (!A || !img.isConnected) return;
+          const A = R && animFrames(R, R0[0], R0[1], q.get("hat") || 0, q.get("uni") || 0, q.get("skin") || 0); if (!A || !img.isConnected || img.getAttribute("src") !== src || img.nextElementSibling?.classList.contains("sbx-mvcv")) return;   // uniform changed meanwhile, or already moving
           const cv = document.createElement("canvas"); cv.width = A.W; cv.height = A.H; cv.className = "sbx-mvcv"; cv.style.width = w + "px"; cv.style.height = h + "px";
           img.style.display = "none"; img.after(cv);
           const a = { cv, A, off: Math.random() * A.frames.length, i: -1, vis: true }; RL.set.add(a);
