@@ -53,8 +53,8 @@ const COMMANDS = [
   // 🎟️ get in: save every club once (tournaments), and step onto the Hill
   { name: 'join', description: '🎟️ Save your clubs once, and join Hold the Hill if you want', options: [
     { type: STR, name: 'clubs', description: 'All your club IDs, separated by spaces (like 8897 3247)', required: true, max_length: 120 },
-    { type: STR, name: 'hill_club', description: 'Join Hold the Hill with this club (its club ID)', required: false, max_length: 12 },
-    { type: INT, name: 'stars', description: 'That Hill club\'s stars (0-10). 6★ and under play the 🌱 Farm', required: false, min_value: 0, max_value: 10 }] },
+    { type: STR, name: 'hill_club', description: 'Join the Hill with this club ID (7.77★ and under go to the 🌱 Farm)', required: false, max_length: 12 },
+    { type: INT, name: 'stars', description: 'That club\'s stars (0-10). 7.77★ and under play the 🌱 Farm', required: false, min_value: 0, max_value: 10 }] },
   { name: 'fan', description: '🏈 Declare the school you root for (SmallBall College Football Playoff). Locked once saved', options: [
     { type: STR, name: 'school', description: 'Your school (start typing). Leave blank to see yours', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'since', description: 'Fan since? (optional, like 1998 or birth)', required: false, max_length: 24 }] },
