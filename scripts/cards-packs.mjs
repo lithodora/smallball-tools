@@ -37,7 +37,7 @@ for (let f = 0; f < 128; f++) {
   }
   // 📅 last season's numbers on the back (Benton, Dec 22: "Christmas packs should be stats from season 485 right?")
   if (statOf) for (const [id, v] of Object.entries(J(`docs/realstats/${STAT_SEASON}/players/${f}.json`, {}).p || {})) {
-    const all = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t)), rows = all.filter(r => +r[C.pk] !== CENT);
+    const all = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t)), rows = all;   // Centennial Field's walk games stay in (Benton, Dec 22: "Leave cent in")
     if (rows.length < 3) continue;
     const m = mkMan(id, v, rows, sClubs, null); m.ss = STAT_SEASON; m.st = +v.t; m.stn = (sClubs[v.t] || [])[0] || 'Club ' + v.t;
     if (rows.length < all.length) m.cx = all.length - rows.length;
@@ -77,7 +77,7 @@ function mkMan(id, v, rows, clubs, old) {
   }
 }
 // swap in last season's numbers: same man, same card front (today's club, pose, park, RC/NEW tags), the back + front
-// tiles from STAT_SEASON when he played 3+ counted games in it (Centennial Field's walk games left out)
+// tiles from STAT_SEASON when he played 3+ counted games in it (Centennial Field's walk games included)
 let nStat = 0;
 const useStat = (m) => { const o = statOf && statOf[m.id]; if (!o) return m; nStat++;
   for (const k of ['g', 'gm', 'ga', 's', 'b', 'best', 'ss', 'st', 'stn', 'cx']) if (o[k] != null) m[k] = o[k]; else delete m[k];
