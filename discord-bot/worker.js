@@ -154,6 +154,7 @@ export default {
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
+    if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
@@ -1714,6 +1715,36 @@ async function grownRoute(req, env) {
   r.on = o.do === 'on'; r.last = now; if (r.on) r.ons++; else r.offs++;
   all.sort((a, b) => a.last - b.last);
   await kv.put('grownup', JSON.stringify(all.slice(-1000)));
+  return out({ ok: true });
+}
+// ✏️ Collector Cards change requests (Slip, Dec 22: "Add an option to request changes and correction for owner cards").
+// Anyone can ask from smallball.club/cards/ (✏️ under an owner card): what's wrong, what it should say, and a name or
+// handle so Slip can follow up (optional). Newest 300 in KV 'cardfix'. Slip reviews at smallball.club/cards/fixes/.
+//   POST /cards/fix { do: 'send', set, no, name, what, fix, who }   (5 an hour per address)
+//   POST /cards/fix { key, do: 'all' | 'done' | 'drop', id, note? }  admin key = SHARED_SECRET
+async function cardsFixRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const o = await req.json().catch(() => ({}));
+  const read = async () => { try { return JSON.parse((await kv.get('cardfix')) || '[]'); } catch (e) { return []; } };
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (o.do === 'all' || o.do === 'done' || o.do === 'drop') {
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const all = await read();
+    if (o.do === 'all') return out({ ok: true, all });
+    const i = all.findIndex((r) => r.id === String(o.id)); if (i < 0) return out({ error: 'Not found.' }, 404);
+    if (o.do === 'drop') all.splice(i, 1); else { all[i].done = Date.now(); all[i].note = clean(o.note, 300); }
+    await kv.put('cardfix', JSON.stringify(all)); return out({ ok: true });
+  }
+  if (o.do !== 'send') return out({ error: 'Unknown action.' }, 400);
+  const what = clean(o.what, 600); if (what.length < 3) return out({ error: 'Tell us what should change.' }, 400);
+  if (!(await clanLimit(env, req, 'cardfix', 5))) return out({ error: 'That\'s a lot of requests in one hour. Try again later.' }, 429);
+  const all = await read(), now = Date.now();
+  all.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), at: now, set: clean(o.set, 20), no: clean(o.no, 20), name: clean(o.name, 80), what, fix: clean(o.fix, 300), who: clean(o.who, 60) });
+  await kv.put('cardfix', JSON.stringify(all.slice(-300)));
   return out({ ok: true });
 }
 async function rsMissRoute(req, env) {

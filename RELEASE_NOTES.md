@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ✏️ **Request a change on owner cards** (Slip, Dec 22): every owner card on smallball.club/cards/ (Great Owners, Legends of Today, Old School · New School, Footy, PL1 Champions) has a ✏️ Request a change button. Players say what's wrong, what it should say and, if they like, their SmallBall name. Slip reviews the requests at smallball.club/cards/fixes/.
 - 🌟 **New Collector Cards sets** (Slip, Dec 22: "anyone playing right now is a legend!"):
   - **Legends of Today:** a gold card for every active owner (137 today), tagged with what they've done since the return: Hill King, Tournament Champ, No-Hit Club, PL Contender, Community, Returner or New Blood. New owners get a card the day they show up.
   - **🤝 Old School · New School:** a then-and-now card for 14 old legends who are playing again.

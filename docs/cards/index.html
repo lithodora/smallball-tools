@@ -57,6 +57,14 @@ a.ccl{color:inherit;text-decoration:none;display:block}a.ccl:hover .cc{transform
 .how b{font-family:Bungee;color:#ffe066;font-weight:400}
 footer{color:#a99de0;font-size:13px;padding:10px 0 40px}
 footer a{color:#ffe066}
+.cfx-btn{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:3;border:1.5px solid #ffe066;background:#24184a;color:#ffe066;border-radius:999px;padding:2px 10px;font:700 11px "Space Grotesk";cursor:pointer;white-space:nowrap;opacity:.85}
+.cfx-btn:hover,.cfx-btn:focus{opacity:1}.grid{row-gap:24px}
+#cfx{background:#1c1240;color:#efeaff;border:2px solid #ffe066;border-radius:16px;padding:18px 20px;width:min(440px,92vw)}#cfx::backdrop{background:rgba(5,2,15,.7)}
+#cfx h3{font:20px Bungee;color:#ffe066;margin:0 0 4px}#cfx label{display:block;margin:10px 0 3px;font-weight:700;font-size:14px}
+#cfx textarea,#cfx input{width:100%;background:#120b26;border:1.5px solid #4a3a8a;border-radius:10px;color:#fff;padding:8px 10px;font:inherit}
+#cfx .cfx-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#cfx .cfx-row button{border:0;border-radius:999px;padding:8px 16px;font:700 14px "Space Grotesk";cursor:pointer}
+#cfx .cfx-go{background:#ffe066;color:#1a1030}#cfx .cfx-no{background:transparent;color:#cfc4ff;border:1.5px solid #4a3a8a!important}
+#cfx small{color:#b9adf0}#cfx-msg{min-height:20px;margin-top:6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -98,8 +106,27 @@ function card(c,set){const x=cardIn(c,set);return c.game?`<a class="ccl" href=".
 function cardIn(c,set){
  const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy') ? esc(c.clubName) : '';
  return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in"><span class="no">${esc(c.no)}</span>${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
- ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':'NOT PRINTED YET'}</div></div></div>`;
+ ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':'NOT PRINTED YET'}</div></div>${FIXABLE.has(set)?`<button class="cfx-btn" data-fx="${esc(set)}|${esc(c.no)}" title="Something wrong or missing on this card? Tell us.">✏️ Request a change</button>`:''}</div>`;
 }
+// ✏️ request a change or correction on an owner card (Slip, Dec 22). Goes to the bot; Slip reviews at /cards/fixes/.
+const FIXABLE = new Set(['owners','today','duo','footy','champs']);
+function fixOpen(set,no){
+ const c=(D.sets.find(s=>s.id===set)||{cards:[]}).cards.find(x=>x.no===no)||{};
+ const d=document.getElementById('cfx'); d.dataset.set=set; d.dataset.no=no;
+ document.getElementById('cfx-card').textContent=`${no} · ${c.name||''}${c.clubName?' · '+c.clubName:''}`;
+ ['cfx-what','cfx-fix','cfx-who'].forEach(i=>document.getElementById(i).value=''); document.getElementById('cfx-msg').textContent='';
+ d.showModal?d.showModal():d.setAttribute('open','');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;e.preventDefault();e.stopPropagation();const [s,n]=b.dataset.fx.split('|');fixOpen(s,n);},true);
+function fixSend(){
+ const d=document.getElementById('cfx'),m=document.getElementById('cfx-msg'),c=(D.sets.find(s=>s.id===d.dataset.set)||{cards:[]}).cards.find(x=>x.no===d.dataset.no)||{};
+ const what=document.getElementById('cfx-what').value.trim(); if(what.length<3){m.textContent='Tell us what should change.';return;}
+ m.textContent='Sending…';
+ fetch(BOT+'/cards/fix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({do:'send',set:d.dataset.set,no:d.dataset.no,name:c.name||'',what,fix:document.getElementById('cfx-fix').value,who:document.getElementById('cfx-who').value})})
+  .then(r=>r.json()).then(o=>{ if(o.ok){m.textContent='✅ Sent. Thanks! Slip reads every one.';setTimeout(()=>d.close?d.close():d.removeAttribute('open'),1600);} else m.textContent=o.error||'Could not send.'; })
+  .catch(()=>{m.textContent='Could not reach the server. Try again in a minute.';});
+}
+document.addEventListener('click',e=>{if(e.target.id==='cfx-send')fixSend();});
 function draw(){
  const set=D.sets.find(s=>s.id===cur), q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('tabs').innerHTML=D.sets.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===cur}">${s.icon} ${esc(s.name)}<small>${s.count}</small></button>`).join('');
@@ -117,5 +144,10 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 });
 </script>
 <script src="../assets/sitebar.js?v=20261222b" defer></script>
+<dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
+<label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
+<label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
+<label for="cfx-who">Your SmallBall name, so we can follow up <small>(optional)</small></label><input id="cfx-who" maxlength="60">
+<div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
 </body>
 </html>
