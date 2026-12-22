@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.326.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.326.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.326.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.326.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -86,6 +86,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.326.0: 👕 Home / Away / White on team pages)
+- 👕 **Home / Away / White on every club's page** (Club Kit 1.326.0, Slip, Dec 22: "It just needs to be a toggle for wearing away jerseys and nonclashing uniforms"): a small switch in the team page header, beside the club number. Tap it to see the men on the page in their home uniforms, their away uniforms (cap and uniform colours swapped) or in white, which a club wears when two look alike. Clubs that already have a white uniform just get Home and Away. Computer, phone and iPad. Only what you see changes, never the club's saved colours. Switch: ⚙ → 🏠 Club page.
 
 ## December 22, 2026 (Club Kit 1.325.3: 🎄 Christmas Edition through New Year's Day)
 - 🎄 **Christmas Edition runs Christmas Eve to New Year's Day** (Club Kit 1.325.3, Slip, Dec 22: "Christmas Edition runs from Christmas eve to NY day"): the free Christmas packs and the Legends pack open at the Dec 24 rip party and stay open through Jan 1 (Eastern). The kit's rip-party pop-up and menu line say so.
