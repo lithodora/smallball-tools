@@ -77,6 +77,7 @@ footer a{color:#ffe066}
 .cc.classics .in:not(.art){background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) 3px 0/5px 100% no-repeat,repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) calc(100% - 3px) 0/5px 100% no-repeat,var(--dots),radial-gradient(circle at 50% 28%,#5a1a1a,#14060a 75%)}
 .nm{text-shadow:-1px -1px 0 #0b0718,1px -1px 0 #0b0718,-1px 1px 0 #0b0718,1px 1px 0 #0b0718,0 3px 0 rgba(0,0,0,.6);letter-spacing:.3px}
 .sb{font-size:11px;color:#e8e0ff}.lo{color:#fff}.st{font-size:10px;color:#fff}.no{font-size:11px}
+.cc .in.art .nm{margin-top:auto}.cc .in.art .lo{margin-top:0}
 </style>
 </head>
 <body>
@@ -117,7 +118,7 @@ function em(c,set){
 }
 function card(c,set){const x=cardIn(c,set);return c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x;}
 function cardIn(c,set){
- const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : '';
+ const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
  return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in${c.img?' art':''}"${c.img?` style="--img:url('${esc(c.img)}')"`:''}><span class="no">${esc(c.no)}</span>${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
  ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':'NOT PRINTED YET'}</div></div>${FIXABLE.has(set)?`<button class="cfx-btn" data-fx="${esc(set)}|${esc(c.no)}" title="Something wrong or missing on this card? Tell us.">✏️ Request a change</button>`:''}</div>`;
 }

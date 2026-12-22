@@ -361,7 +361,7 @@ function backHtml(m, club) {
   if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
-      <div class="cb-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}<br>Club history from hogziller's SmallBall Record Book. Thanks, hogziller!</div></div></div></div>`;
+      <div class="cb-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}<br>${m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
     ? `<tr><th></th><th>G</th><th>IP</th><th>W-L</th><th>K</th><th>BB</th><th>H</th><th>HR</th><th>RA/9</th></tr>` +
@@ -379,14 +379,14 @@ function backHtml(m, club) {
       <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
       <div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
 }
-const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜" };
+const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
 function legHtml(m) {
   const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
   return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
     <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
     ${m.img ? '<div class="lg-sp"></div>' : `<div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>`}
     <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
-    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : "From hogziller's SmallBall Record Book"}</div>
+    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
     <div class="cc-shine"></div></div></div>`;
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
@@ -591,7 +591,7 @@ function drawMine() {
     (open ? (MINE.legends ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends: ${esc(MINE.legends.n)}</span>` : '<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 Legends pack</button>') : '<span class="btn alt">🏆 Legends pack</span>') +
     Array.from({ length: lgDone }, () => '<span class="btn alt" style="opacity:.6">✓ League pack</span>').join("") + Array.from({ length: lgLeft }, () => btn(ownLeft ? "disabled" : "data-lg", "League pack")).join("");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
-  const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history.";
+  const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card.";
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
     <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };

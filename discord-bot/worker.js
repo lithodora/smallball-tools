@@ -1430,6 +1430,7 @@ async function cardsRoute(req, env) {
     const pack = shuf(T.filter((c) => c !== best)).slice(0, 4).map((c) => L(c, 'PL1 Champions', ''));
     const own = owners.find((o) => String(o.club) === String(ct)); if (own) pack.push(L(own, 'All-time Great Owners', own.rare === 'gold' ? 'gold' : ''));
     if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));
+    const booth = set('booth'); if (booth.length) { const c = booth[Math.floor(rnd() * booth.length)]; pack.push(L(c, 'SBSN Booth', c.rare === 'gold' ? 'gold' : '')); }   // 🎙 one SBSN Booth card (Slip, Dec 22)
     pack.push(L(best, 'PL1 Champions', 'holo'));
     await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save();
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));

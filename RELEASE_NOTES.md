@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎙 Collector Cards: new SBSN Booth set, 22 cards of the SBSN cast (SmallBall Tonight crew and Stats Booth in gold, Radio, Dinger Desk, The Hot Corner, Sunday Scramble). Every Legends pack now has one. Full-art cards on the checklist keep their name down by the text.
+
 - ⛰️ Hold the Hill 4.49: no more Snoozer alerts. A quiet title shot or revenge game (Drama under 5) no longer gets a #trash-talk post, and a Drama score that low isn't shown on any Hill post. The result itself still posts, and a new Ace is still announced.
 
 - 🃏 Collector Cards: a card back is always the same size as its front; backs with lots of extras squeeze their small print to fit.

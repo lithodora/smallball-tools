@@ -188,6 +188,31 @@ const duoCards = OW.filter((o) => duoOk(o, String(o.n).toLowerCase()) || duoOk(o
 // ⚽ Footy (Slip, Dec 22: "a few rare footy cards including footy coming back (and give it to Jwizz)"): from the Record Book's Footy boards.
 const footyRows = (t) => rows(t).filter((r) => r.length > 1);
 const d1 = footyRows('Most Division 1 titles'), fo = footyRows('Footy owner power, last 10 seasons');
+// 🎙 SBSN Booth: the network's own made-up cast (Slip, Dec 22). Art = each one's signature move from their booth-cam sheet.
+const BOOTH = [
+  ['rex', 'Rex Calloway', 'SmallBall Tonight', 'Host of the nightly recap show. Every big night ends at his desk.'],
+  ['hoss', 'Hoss Mulligan', 'SmallBall Tonight', 'Home runs or bust. The Stats Booth checks his hunches against the numbers.'],
+  ['dez', 'Dez Whitlow', 'SmallBall Tonight', 'Old base stealer. "Ninety feet at a time."'],
+  ['nico', 'Nico Barrientos', 'SmallBall Tonight', 'Old bullpen catcher, happiest man in any ballpark. "Nobody picked them."'],
+  ['sam', 'Sam Pell', 'Stats Booth', 'The stats kid with the clipboard. "Sample size!"'],
+  ['val', 'Val Vasquez', 'Stats Booth', 'Number one SmallBall stats podcast, according to her own spreadsheet.'],
+  ['mack', 'Mack Ramsey', 'SmallBall Radio', 'Play-by-play.'],
+  ['dewey', 'Dewey Seeds', 'SmallBall Radio', 'Colour analyst. Argues with Val.'],
+  ['synthia', 'Synthia Small', 'SmallBall Radio', 'The original voice of SmallBall Radio, since 2002.'],
+  ['tess', 'Tess Rivers', 'SmallBall Radio', 'Field reporter: quick hits from down on the field.'],
+  ['chet', 'Chet Lambert', 'Radio guest', 'Quiz-show host who treats the broadcast as a quiz. Also hosts 🧠 Trivia.'],
+  ['brock', 'Brock Callahan', 'Radio guest', 'Quarterback with more championship rings than fingers.'],
+  ['gary', 'Gary Plainfield', 'Radio guest', 'The analyst\'s analyst. States the obvious with complete authority.'],
+  ['dottie', 'Dottie Mae Pruitt', 'Radio guest', 'Retired barnstorming catcher. Three thousand innings, never left a cup of coffee unfinished.'],
+  ['ann', 'The SBSN Announcer', 'SBSN', 'The network voice: openers, station IDs, ad reads.'],
+  ['penny', 'Penny Ante', 'Dinger Desk', 'Reads the lines. Doesn\'t bet; she audits.'],
+  ['bigdog', 'Big Dog Dugan', 'Dinger Desk', 'Runs the Hawt dog stand. Always wrong about the first inning.'],
+  ['rusty', 'Rusty Brickhouse', 'The Hot Corner', 'Takes hotter than the hot dogs.'],
+  ['sadie', 'Sadie Sloane', 'The Hot Corner', 'The woman with the spreadsheets.'],
+  ['earl', 'Big Earl Bunting', 'The Hot Corner', 'Fifty years of grit.'],
+  ['whitney', 'Whitney Fairway', 'Sunday Scramble', 'Host of the Sunday golf show.'],
+  ['divot', 'Angus "Divot" McBride', 'Sunday Scramble', 'Course reporter, down in the grass.'],
+].map(([k, name, when, line], i) => ({ no: 'SB-' + String(i + 1).padStart(2, '0'), name, when, line, img: '/cards/img/booth/' + k + '.jpg', rare: i < 6 ? 'gold' : 'base' }));
 const footyCards = [
   { no: 'FT-01', name: 'Footy Is Coming Back', clubName: 'Starring Jwizz', owner: 'Jwizz', line: 'SmallBall Footy is on its way back, and Jwizz has the ball.', tag: 'Coming back', rare: 'gold' },
   ...d1.slice(0, 3).map(([r, id, n, t], i) => ({ no: 'FT-0' + (i + 2), name: clean(n), club: null, clubName: 'Footy club #' + id, line: `${t} Division 1 titles · #${r} all time`, tag: i ? 'Footy' : 'Footy GOAT', rare: 'gold' })),
@@ -201,6 +226,7 @@ const sets = [
   { id: 'classic', name: 'Classic Legends', icon: '🎖', note: 'More legends from the old days (Seasons 13–483): PL1 title kings and forum legends, from hogziller\'s Record Book. Gold, with signed autos /25.', cards: CLASSIC },
   { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
   { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },
+  { id: 'booth', name: 'SBSN Booth', icon: '🎙', note: 'The made-up cast of SBSN: SmallBall Tonight, the Stats Booth, SmallBall Radio, the Dinger Desk, The Hot Corner and Sunday Scramble. Gold for the Tonight crew and the Stats Booth.', cards: BOOTH },
   { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },
   { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games in Pro League games and good matches since the lights came back on. Each one is printed the day it happens.', cards: hl },
 ];
