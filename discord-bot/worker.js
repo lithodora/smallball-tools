@@ -3594,9 +3594,19 @@ async function tourneyPic(env, p, idx) {
   return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };
 }
 // 🎰 One Sportsbook picture: the day's odds board, a ticket or a receipt.
-async function bookPic(env, kind, v) {
-  const B = await import('./art/book.mjs');
-  return artSave(env, { t: 'book-' + kind, v }, (k) => (kind === 'odds' ? B.oddsSvg(v) : kind === 'receipt' ? B.receiptSvg(v) : B.ticketSvg(Object.assign({}, v, { man: k.men[B.manFor(v.kind)] }))));
+// The Ace at midnight picks come with their club ({ id, club, owner, did }): it is drawn as a mini owner card, in the look its owner picked.
+async function bookPic(env, kind, v0, idx) {
+  const B = await import('./art/book.mjs'), kit = await artKit(env), isClub = (c) => !!(c && typeof c === 'object' && c.id);
+  const swap = async (v, f) => {   // runs f on every club in the picture
+    const o = Object.assign({}, v); if (isClub(o.card)) o.card = await f(o.card); else delete o.card;
+    if (kind === 'odds' && Array.isArray(o.ace)) o.ace = await Promise.all(o.ace.slice(0, 6).filter(Array.isArray).map(async (r) => (isClub(r[3]) ? Object.assign(r.slice(), { 3: await f(r[3]) }) : r)));
+    return o;
+  };
+  const v = await swap(v0, async (c) => { const { spec } = await clubSpec(env, kit, c, idx, true); delete spec.seed; delete spec.st; return spec; });
+  return artSave(env, { t: 'book-' + kind, v }, async (k) => {
+    const p = await swap(v, async (c) => Object.assign({}, c, { logo: await clubLogo(env, c) }));
+    return kind === 'odds' ? B.oddsSvg(p) : kind === 'receipt' ? B.receiptSvg(p) : B.ticketSvg(Object.assign(p, { man: k.men[B.manFor(p.kind)] }));
+  });
 }
 const ART_TEST = { ticket: { kind: 'long', no: 'Ticket 0', who: 'Home Nine', pick: 'This is a test picture', odds: '+1000', stake: '₵100', win: '₵1,000' },
    match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
@@ -3618,9 +3628,9 @@ async function artRoute(req, env, ctx, url) {
   if (!env.LOGOS) return out({ ok: false, error: 'no storage' }, 503);
   const t0 = Date.now();
   try {
-    const book = test ? 'ticket' : ['odds', 'ticket', 'receipt'].find((k) => o[k] && typeof o[k] === 'object'), bookUrl = book ? await bookPic(env, book, o[book]) : undefined;
+    const book = test ? 'ticket' : ['odds', 'ticket', 'receipt'].find((k) => o[k] && typeof o[k] === 'object'), idx = (await ccGet(env, 'index')) || {}, bookUrl = book ? await bookPic(env, book, o[book], idx) : undefined;
     if (book && !test) return out({ ok: true, ms: Date.now() - t0, url: bookUrl });
-    const idx = (await ccGet(env, 'index')) || {}, clubs = [];
+    const clubs = [];
     if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 4)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
     for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));
     const M = o.match && typeof o.match === 'object' ? o.match : null;

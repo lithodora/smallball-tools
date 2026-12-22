@@ -164,6 +164,11 @@ function bar(u, c, x, y, w, h, dark) {
   return { L, defs: tex + `<linearGradient id="g${u}"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d${u}"><stop offset="${dark || 0.86}" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient>`,
     art: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r + 3}" fill="${L.edge}"/>` + [`g${u}`, `t${u}`, `d${u}`].map((g) => `<rect x="${x + e}" y="${y + e}" width="${w - 2 * e}" height="${h - 2 * e}" rx="${r}" fill="url(#${g})"/>`).join('') };
 }
+// A mini owner card, for inside another picture (the Sportsbook): `c` is a club with its look and logo; o = { sub: the small line, else the club, dark: where the board fades, right: room kept free at the right end }.
+export function miniSvg(u, c, x, y, w, h, o = {}) {
+  const B = bar(u, c, x, y, w, h, o.dark || 0.6), z = h - 24, tx = x + z + 26, max = w - z - 40 - (o.right || 0), k = h / 104;
+  return { defs: B.defs, art: B.art + badge(c, B.L, x + 13, y + 12, z) + txt(nameOf(c), { x: tx, y: y + 49 * k, z: 40 * k, min: 25, max, f: 'slab', c: B.L.lit }) + (o.sub ? txt(o.sub, { x: tx, y: y + 86 * k, z: 33 * k, min: 26, max }) : clubLine(c, { x: tx, y: y + 86 * k, z: 33 * k, min: 28, max })) };
+}
 const nameOf = (c) => (clean(c.owner, 'slab') ? c.owner : c.club || c.id);
 const CHIP = { OPEN: '#248046', LIVE: '#c8102e', IN: '#1f5fbf', DONE: INK };
 
