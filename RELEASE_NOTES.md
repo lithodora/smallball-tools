@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **Rip your pack (preview)** (Slip, Dec 21: "better cards"): smallball.club/cards/open/ — pick any club and rip its Season 486 pack: its own men as Collector Cards, cards flip one by one, the club's top man is the holo pull, with a chance at a Refractor or a numbered Gold /50. 📸 share your best pull. A preview: nothing is saved until packs go live January 1.
 - 🏈 **SmallBall Fantasy is ready for its Season 487 premiere** (Slip, Dec 21: "loose ends"): the game moved to smallball.club/fantasy/ (the old /fantasy/test/ link forwards there). From Season 487 the page drops its test tag, opens on 📝 My team and leaves out the pretend league. On opening night every man on a Pro League club is in the pool, priced from last season (or the one before if he played too little), and for the first two days any club that played in the last couple of days counts as active, so picks open the moment the season does.
 
 - ⛰️ Hold the Hill 4.47: 🏷️ Change my Hill name is on the Master Form too, and the Hill feed says when someone changes their name.
