@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.328.0";   // filled in by the build
+  const KIT_VERSION = "1.328.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2568,17 +2568,16 @@
       #sbx-lc .pl-r.me { background: rgba(250,204,21,.15) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef9c3 !important; }
       #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
       canvas.sbx-mvcv { object-fit: contain; image-rendering: pixelated; vertical-align: middle; display: inline-block; }
-      #sbx-uniw { display: inline-flex !important; align-items: center; gap: 7px; margin: 0; text-transform: none !important; letter-spacing: normal !important; cursor: pointer; color: inherit; }
-      #sbx-uniw i { font-style: normal; }
-      #sbx-uniw u { position: relative; width: 32px; height: 18px; flex: none; border-radius: 999px; background: #64748b; text-decoration: none; }
-      #sbx-uniw u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+      #sbx-uniw { display: inline-flex !important; position: relative; align-items: center; gap: 4px; margin: 0; padding: 2px 6px !important; min-height: 0 !important; line-height: 1 !important; cursor: pointer; color: inherit; }
+      #sbx-uniw i { font-style: normal; font-size: 12px; }
+      #sbx-uniw u { position: relative; width: 22px; height: 12px; flex: none; border-radius: 999px; background: #64748b; text-decoration: none; }
+      #sbx-uniw u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
       #sbx-uniw[aria-checked="true"] u { background: #16a34a; }
-      #sbx-uniw[aria-checked="true"] u::after { left: 16px; }
-      #sbx-uniw b { min-width: 1.7em; text-align: left; }
+      #sbx-uniw[aria-checked="true"] u::after { left: 12px; }
       #sbx-unip { display: flex; align-items: flex-end; }
       #sbx-unip :is(img, canvas) { width: 54px; height: 54px; image-rendering: pixelated; margin-left: -10px; }
-      html.sbx-vin .teamhead .facts #sbx-uniw { background: #fff !important; border: 1px solid #8f94c8 !important; border-radius: 999px !important; padding: 4px 10px !important; }
-      html:is(.sbx-m, .sbx-t) .teamhead .facts #sbx-uniw { min-height: 40px !important; }
+      html.sbx-vin .teamhead .facts #sbx-uniw { background: #fff !important; border: 1px solid #8f94c8 !important; border-radius: 999px !important; padding: 2px 6px !important; }
+      html:is(.sbx-m, .sbx-t) #sbx-uniw::before { content: ""; position: absolute; inset: -10px -8px; }   /* small to look at, still easy to tap */
       #sbx-lc .pl-cv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
       #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
       #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
@@ -3920,6 +3919,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.328.1", d: "Dec 22", k: "fix", items: ["👕 <b>Smaller uniforms switch:</b> the home and away uniforms switch in a club\u2019s page header is now just the 👕 and a small slider (green = on)."] },
     { v: "1.328.0", d: "Dec 22", k: "big", t: "🏏 BATTING PRACTICE IN ST++", items: ["🕳 <b>In the hole:</b> pick a man and press 🕳 In the hole under the Standard Trainer field. The next time the on-deck circle opens he walks over to it, once, so the next batter is always ready. Nothing else moves by itself.", "🧑‍🏫 <b>BP Coach:</b> one switch and your pitcher and catcher just throw and catch batting practice. They send no reps, so they spend no TP and gain nothing, and the batter trains as normal."] },
     { v: "1.327.0", d: "Dec 22", k: "small", items: ["👕 <b>Two uniforms, on or off:</b> the switch in every club\u2019s page header now turns that club\u2019s home and away uniforms on or off (it replaces Home / Away / White). The players in the header show both: home, away, home, away. Turn it off and the club always wears its own colours in the games you watch (computer). Only on your screen."] },
     { v: "1.326.0", d: "Dec 22", k: "small", items: ["👕 <b>Home / Away / White on every club\u2019s page:</b> a small switch in the team page header, beside the club number. Tap it to see the men in their home uniforms, their away uniforms (colours swapped) or in white, which a club wears when two look alike. Only what you see changes, never the club\u2019s saved colours."] },
@@ -19681,13 +19681,12 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     const S = unwOff(), nums = cur.hat + "/" + cur.uni, two = !S[id];
     if (!two && S[id] !== nums) { S[id] = nums; unwSave(S); }   // the owner picked new colours
     if (!el) {
-      el = document.createElement("button"); el.type = "button"; el.id = "sbx-uniw"; el.className = "fact"; el.setAttribute("role", "switch");
-      el.title = "On: this club has a home and an away uniform in the games you watch. Off: it always wears its own colours. Only on your screen.";
-      el.innerHTML = '<i aria-hidden="true">👕</i>Home &amp; away uniforms<u aria-hidden="true"></u><b></b>';
+      el = document.createElement("button"); el.type = "button"; el.id = "sbx-uniw"; el.className = "fact"; el.setAttribute("role", "switch"); el.setAttribute("aria-label", "Home and away uniforms");
+      el.innerHTML = '<i aria-hidden="true">👕</i><u aria-hidden="true"></u>';
       el.addEventListener("click", () => { const T = unwOff(); if (T[UNW.id]) delete T[UNW.id]; else T[UNW.id] = UNW.home.hat + "/" + UNW.home.uni; unwSave(T); mountUniw(); moveSprites(); });
     }
     if (!el.isConnected) { const at = num.closest(".fact"); if (at && at.parentNode === facts) at.after(el); else facts.appendChild(el); }
-    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); el.querySelector("b").textContent = two ? "On" : "Off"; }
+    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); el.title = "Home & away uniforms: " + (two ? "ON. This club has a home and an away uniform in the games you watch. Click to turn off." : "OFF. This club always wears its own colours. Click to turn on.") + " Only on your screen."; }
     // SmallBall shows five men in other clubs' headers; your own club's header gets the same row
     let art = document.querySelector("main .teamhead .squadart"); const side = document.querySelector("main .teamhead .th-side");
     if (!art && side) {
