@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.56 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.57 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -131,6 +131,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🤏 **No more big windows out of nowhere:** What's new, alerts sign-up, star and page votes, the rip party, holiday notes, the logo card and the Diamond in the Sky ask start as one small line. Press its button for the full window, or let it slide away after 20 seconds.
 - ⚾ **Off the field:** during a game they go under the field, beside it, or in the stands along its top edge. If there's no room, they wait.
 - 🌐 The website's pop-ups come in at the bottom-left corner too, one at a time.
+
+## December 22, 2026 (Hold the Hill 4.57: 🪜 the ladder in pictures)
+
+- 🪜 **Hold the Hill 4.57:** the ladder in Discord posts is now a set of pictures, split into zones: On the Mound (the Ace), Title Shot (who can charge the Ace), Striking Distance (one win from a title shot) and The Climb. Every club shows its logo, its own `/card` look and its record. The Farm Hill has its own: Top Dog, At the Barn Door, On the Fence and Out in the Pasture.
 
 ## December 22, 2026 (Club Kit 1.331.0: 🤫 quieter for regulars)
 
