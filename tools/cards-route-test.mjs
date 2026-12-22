@@ -24,13 +24,24 @@ ok(!o1.ok && o1.needClub, "can't keep another club's holo (" + o1.error + ")");
 const k1 = await go({ do: "keep", email: "x", k: "good", club: "33472" });
 ok(k1.ok && k1.cards.length === 1 && k1.cards[0].id === holo.id && k1.cards[0].par === "holo" && k1.cards[0].ed === "preview", "kept my club's holo: " + holo.n);
 ok(!(await go({ do: "keep", email: "x", k: "good", club: "33472" })).ok, "can't keep the same holo twice");
+const reg = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")).men.find((m) => !m.holo);
+const km = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id, par: "gold" });
+ok(km.ok && km.cards.at(-1).id === reg.id && km.cards.at(-1).par === "", "kept a regular, always the plain version (" + reg.n + ")");
+ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id })).ok, "can't keep the same regular twice");
+ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id })).ok, "can't keep from another club");
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
 const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z");
 if (!xmasOpen) ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
-  ok(x1.ok && x1.pack.length === 12 && x1.pack[11].par === "holo" && x1.cards.length === 13, "Christmas pack: 12 cards saved, holo last");
+  ok(x1.ok && x1.pack.length === 12 && x1.pack[11].par === "holo", "Christmas pack: 12 cards saved, holo last");
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
-  const mints = x1.cards.map((c) => c.mint); ok(mints.every(Boolean) && new Set(mints).size === mints.length, "every saved card has its own serial (" + mints.join(",") + ")");
+  const lg = []; for (let i = 0; i < 4; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", league: 1 }));
+  ok(lg.slice(0, 4).every((o) => o.ok && o.pack.length >= 9), "4 league packs fill up to 5 (" + lg.map((o) => o.pack && o.pack[0].club.n).join(" · ") + ")");
+  ok(lg[3].pack.some((c) => c.par === "star") && lg[3].star === 1 && lg[3].pack.find((c) => c.par === "star").club.t === 33472, "5th pack ends with the 🌟 Christmas Star, from my own club");
+  ok(!(await go({ do: "xmas", email: "x", k: "good", league: 1 })).ok, "no 6th pack");
+  ok(lg[2].pack.every((c) => c.par !== "star"), "no star before the 5th");
+  const x5 = lg[3];
+  const mints = x5.cards.map((c) => c.mint); ok(mints.every(Boolean) && new Set(mints).size === mints.length, "every saved card has its own serial (" + mints.join(",") + ")");
   ok(x1.pack.filter((c) => c.par === "one").length <= 1, "at most one 1 of 1 in a pack");
 }
 const id = k1.id, g = await go(null, "?id=" + id);

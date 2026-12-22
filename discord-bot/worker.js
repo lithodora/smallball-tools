@@ -1319,14 +1319,14 @@ const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
 const CARDS_XMAS = Date.parse('2026-12-25T00:00:00Z');   // 🎄 the Christmas Eve rip party: Dec 24, 7 PM Eastern (Slip, Dec 22)
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
-const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10;
+const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 async function cardsRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, xmas: B.xmas });
+  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0 });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); return out(Object.assign({ ok: true }, pub(await read(id), id)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1338,9 +1338,18 @@ async function cardsRoute(req, env) {
   const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
   const mine = (me.clubs || []).map(String).slice(0, CARDS_MAX_CLUBS);
   const B = await read(id), now = Date.now();
-  const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, now }, pub(B, id)));
+  const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   if (String(b.do) === 'me') return view();
-  const t = String(b.club || '').replace(/\D/g, '').slice(0, 9); if (!t) return out({ ok: false, error: 'Which club?' }, 400);
+  let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
+  const opened = Object.keys(B.xmas || {}).length, ownLeft = mine.filter((c) => !B.xmas[c]).length;
+  if (String(b.do) === 'xmas' && b.league) {   // a 🎁 league pack: a club picked by the server, only to fill you up to 5 packs
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (opened + ownLeft >= CARDS_XMAS_N) return out({ ok: false, error: ownLeft ? 'Rip your own clubs\' packs first.' : 'You\'ve had all your league packs.' });
+    const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), pool = ((I && I.c) || []).filter((c) => c[3] >= 9 && !B.xmas[c[0]] && !mine.includes(String(c[0])));
+    if (!pool.length) return out({ ok: false, error: 'Couldn\'t find a league pack. Try again in a minute.' });
+    t = String(pool[Math.floor(Math.random() * pool.length)][0]); b.lg = 1;
+  }
+  if (!t) return out({ ok: false, error: 'Which club?' }, 400);
   const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json');
   if (!P || !P.men || !P.men.length) return out({ ok: false, error: 'That club has no Season ' + CARDS_SEASON + ' pack.' });
   const club = { t: P.club.t, n: P.club.n, st: P.club.st };
@@ -1356,9 +1365,17 @@ async function cardsRoute(req, env) {
     if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
     const c = freeze(holo, 'holo', 'preview'); await mint([c]); B.cards.push(c); B.kept[k] = holo.id; await save(); return view();
   }
+  if (String(b.do) === 'keepman') {   // ⭐ keep a regular from your own club's preview pack (Slip: "Let them keep any regulars they want too").
+    // Always the plain version: the preview's Refractors and Golds are rolled in the page, so re-ripping can't farm shiny cards.
+    const m = P.men.find((x) => String(x.id) === String(b.man)); if (!m) return out({ ok: false, error: 'That man isn\'t in ' + club.n + '\'s pack.' });
+    if (!mine.includes(t)) return out({ ok: false, error: 'You can keep cards from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
+    B.keptm = B.keptm || {}; const k = CARDS_SEASON + '|' + m.id;
+    if (B.keptm[k] || (m.holo && B.kept[CARDS_SEASON + '|' + t])) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
+    const c = freeze(m, m.holo ? 'holo' : '', 'preview'); await mint([c]); B.cards.push(c); B.keptm[k] = 1; if (m.holo) B.kept[CARDS_SEASON + '|' + t] = m.id; await save(); return view();
+  }
   if (String(b.do) === 'xmas') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
-    if (!mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
+    if (!b.lg && !mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men.find((m) => m.holo) || P.men[0];
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
@@ -1366,10 +1383,18 @@ async function cardsRoute(req, env) {
     pulled.push(freeze(holo, 'holo', 'xmas'));
     pulled.forEach((c) => { if (rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
     const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
-    if (!(await kv.get(ok1)) && rnd() < CARDS_ONE_P) { const c = pulled[Math.floor(rnd() * pulled.length)]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id); }
+    if (!(await kv.get(ok1)) && rnd() < CARDS_ONE_P) { const c = pulled[Math.floor(rnd() * (pulled.length - 1))]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id); }
+    // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
+    // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
+    if (opened + 1 >= CARDS_XMAS_N && !B.star) {
+      let sm = holo, sc = club; const own = mine.find((c) => B.xmas[c] || c === t);
+      if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; } }
+      const kS = 'cards:star:' + CARDS_SEASON, nS = (Number(await kv.get(kS)) || 0) + 1; await kv.put(kS, String(nS));
+      const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;
+    }
     await mint(pulled);
-    B.cards.push(...pulled); B.xmas[t] = now; await save();
-    return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, now }, pub(B, id)));
+    B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save();
+    return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
 }
