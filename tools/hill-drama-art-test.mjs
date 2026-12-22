@@ -4,8 +4,8 @@ const root = new URL("../", import.meta.url), ctx = vm.createContext({ console }
 vm.runInContext(fs.readFileSync(new URL("hold-the-hill/HoldTheHill.gs", root), "utf8"), ctx);
 const card = (n) => ctx.cardOf_(ctx.dramaHead_(n) + "\n**Ann** 19, **Bob** 16\n▶ <https://play.smallball.com/games/1>").embed;
 for (let n = 5; n <= 60; n++) {
-  const c = card(n); assert.equal(c.image.url, "https://smallball.club/assets/drama/" + Math.min(40, n) + ".png");
-  assert.ok(fs.existsSync(new URL("docs/assets/drama/" + Math.min(40, n) + ".png", root)), "picture for " + n);
+  const c = card(n); assert.equal(c.image.url, "https://smallball.club/assets/drama2/" + Math.min(40, n) + ".png");
+  assert.ok(fs.existsSync(new URL("docs/assets/drama2/" + Math.min(40, n) + ".png", root)), "picture for " + n);
   assert.match(c.title, new RegExp("DRAMA SCALE: " + n + " ")); assert.doesNotMatch(c.description, /🟥|⬜|💀 20\+/); assert.match(c.description, /^\*\*Ann/);
 }
 assert.equal(card(4).image, undefined);                                            // a Snoozer never gets one
@@ -23,6 +23,6 @@ const posts = {
   "": ["🔔 **The Bell rings at <t:1:t>.** For 60 minutes", "🥊 **New charge** · #4 charges #3\nx", "🔥 **THE ACE'S REVENGE!** Ann beats Bob 5–1", "🌙 **HECKLER'S WRAP**\nx", "🎰 New Ace odds: NEW ACE tonight?"] };
 for (const farm of [false, true]) { ctx.isFarm_ = () => farm;
   for (const k of Object.keys(posts)) for (const t of posts[k]) { const im = ctx.cardOf_(ctx.ladPost_(t, "")).embed.image, want = !k ? undefined : farm ? "farm-" + (k === "ace" ? "dog" : k) : k;
-    assert.equal(im && im.url, want && "https://smallball.club/assets/drama/" + want + ".png", (farm ? "farm: " : "") + t); if (want) assert.ok(fs.existsSync(new URL("docs/assets/drama/" + want + ".png", root)), want); } }
-for (let n = 5; n <= 40; n++) assert.ok(fs.existsSync(new URL("docs/assets/drama/farm-" + n + ".png", root)), "farm " + n);
+    assert.equal(im && im.url, want && "https://smallball.club/assets/drama2/" + want + ".png", (farm ? "farm: " : "") + t); if (want) assert.ok(fs.existsSync(new URL("docs/assets/drama2/" + want + ".png", root)), want); } }
+for (let n = 5; n <= 40; n++) assert.ok(fs.existsSync(new URL("docs/assets/drama2/farm-" + n + ".png", root)), "farm " + n);
 console.log("Hill drama art test: all good");
