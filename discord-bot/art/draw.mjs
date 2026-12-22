@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 2;
+export const ART_V = 3;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -72,7 +72,7 @@ const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export function txt(s, o) {
   const f = o.f || 'cond'; let t = clean(s, f), z = o.z; if (!t) return '';
   const w = wide(t, f); if (w * z > o.max) z = Math.max(o.min || z * 0.6, o.max / w);
-  if (wide(t, f) * z > o.max) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
+  if (wide(t, f) * z > o.max + 0.01) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
   return `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" fill="${o.c || '#fff'}" text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${xml(t)}</text>`;
 }
 // "Club name · ID": a long club name loses its end, the ID never does.
@@ -125,11 +125,11 @@ ${right}</g></svg>`;
 export function matchSvg(m) {
   const GOLD = '#ffd23f', TAN = '#d9c79a', props = (m.props || []).slice(0, 6), line = m.line && m.line[0] && m.line[1];
   let y = 280, body = '';
-  const tile = (x, ty, h) => `<rect x="${x}" y="${ty}" width="551" height="${h}" rx="16" fill="#0d0a07" stroke="#5b4a2a" stroke-width="3"/>`;
-  const head = (t) => { body += (m.farm ? `<rect x="35" y="${y + 14}" width="170" height="50" rx="10" fill="#0d0a07"/>` : '') + txt(t, { x: m.farm ? 50 : 35, y: y + 52, z: 36, max: 700, c: GOLD, ls: 3 }); y += 68; };
-  if (line) { head('THE LINE'); [m.ch, m.df].forEach((n, i) => { const x = 35 + i * 579; body += tile(x, y, 82) + txt(n, { x: x + 24, y: y + 57, z: 46, min: 32, max: 330 }) + txt(m.line[i], { x: x + 527, y: y + 57, z: 46, max: 180, f: 'slab', c: GOLD, a: 'end' }); }); y += 82; }
-  if (props.length) { head('PROPS'); props.forEach((p, i) => { const x = 35 + (i % 2) * 579, py = y + Math.floor(i / 2) * 126; body += tile(x, py, 114) + txt(p.n, { x: x + 22, y: py + 52, z: 44, min: 32, max: 340 }) + txt(p.k, { x: x + 22, y: py + 93, z: 35, max: 340, c: TAN }) + txt(p.o, { x: x + 529, y: py + 73, z: 46, max: 180, f: 'slab', c: GOLD, a: 'end' }); }); y += Math.ceil(props.length / 2) * 126 - 12; }
-  const H = y + 36, need = Number(m.need) || 1, stars = m.sch != null && m.sdf != null;
+  const tile = (ty, h) => `<rect x="35" y="${ty}" width="1130" height="${h}" rx="12" fill="#0d0a07" stroke="#5b4a2a" stroke-width="3"/>`;
+  const head = (t) => { body += (m.farm ? `<rect x="35" y="${y + 6}" width="170" height="44" rx="10" fill="#0d0a07"/>` : '') + txt(t, { x: m.farm ? 50 : 35, y: y + 41, z: 36, max: 700, c: GOLD, ls: 3 }); y += 54; };
+  if (line) { head('THE LINE'); [m.ch, m.df].forEach((n, i) => { body += tile(y, 60) + txt(n, { x: 59, y: y + 45, z: 44, min: 32, max: 760 }) + txt(m.line[i], { x: 1141, y: y + 46, z: 44, max: 260, f: 'slab', c: GOLD, a: 'end' }); y += 66; }); y -= 6; }
+  if (props.length) { head('PROPS'); props.forEach((p) => { body += tile(y, 60) + txt(p.n, { x: 59, y: y + 45, z: 44, min: 30, max: 440 }) + txt(p.k, { x: 520, y: y + 44, z: 40, min: 28, max: 420, c: TAN }) + txt(p.o, { x: 1141, y: y + 46, z: 44, max: 180, f: 'slab', c: GOLD, a: 'end' }); y += 66; }); y -= 6; }
+  const H = y + 32, need = Number(m.need) || 1, stars = m.sch != null && m.sdf != null;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${BARN}${WOOD}<pattern id="p" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M1 0V26" stroke="#fff" stroke-opacity=".06" stroke-width="2"/></pattern>
 <linearGradient id="g" x2="1" y2=".6"><stop offset="0" stop-color="#2a1206"/><stop offset=".6" stop-color="#6b2a0c"/><stop offset="1" stop-color="#3a1807"/></linearGradient></defs>
 <rect width="1200" height="${H}" rx="26" fill="${m.farm ? 'url(#wood)' : '#c9962e'}"/><rect x="7" y="7" width="1186" height="${H - 14}" rx="20" fill="${m.farm ? 'url(#barn)' : 'url(#g)'}"/>${m.farm ? '' : `<rect x="7" y="7" width="1186" height="${H - 14}" rx="20" fill="url(#p)"/>`}
@@ -225,11 +225,12 @@ export function zoneSvg(o) {
     s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: B.L.lit }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
       + (tags.length ? box(956, 139, 194, 144, 12, GOLD, 3) + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? '#fff' : GOLD, a: 'middle' })).join('') : '');
   } else {
-    const one = rows.length === 1, n = one ? 1 : Math.ceil(rows.length / 2); H = 123 + n * 113 - 10 + 31; s = head + sub;
+    // One column, top to bottom (Slip, Dec 22: "Make them all one column. Less confusing"). A long list gets slimmer rows, so the picture stays wide.
+    const step = rows.length > 7 ? 84 : 104, h = step - 9, mid = h / 2; H = 123 + rows.length * step - 9 + 31; s = head + sub;
     rows.forEach((c, i) => {
-      const x = i < n ? 33 : 607, w = one ? 1134 : 560, y = 123 + (i % n) * 113, B = bar(i, c, x, y, w, 103, 0.9), L = B.L, r = x + w - 20, wl = String(c.wl || ''), ww = wl ? wid(wl, 36) + 16 : 0; defs += B.defs;
-      s += B.art + txt('#' + c.rank, { x: x + 48, y: y + 66, z: 42, max: 76, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 92, y + 12, 79) + txt(nameOf(c), { x: x + 184, y: y + 48, z: 39, min: 25, max: r - x - 184 - ww, f: 'slab', c: L.lit })
-        + (wl ? txt(wl, { x: r, y: y + 48, z: 36, max: 100, a: 'end' }) : '') + (c.tag ? txt(c.tag, { x: x + 185, y: y + 86, z: 32, min: 26, max: r - x - 185, c: GOLD }) : clubLine(c, { x: x + 185, y: y + 86, z: 32, min: 27, max: r - x - 185 }));
+      const y = 123 + i * step, B = bar(i, c, 33, y, 1134, h, 0.9), L = B.L, wl = String(c.wl || ''), max = 1142 - 622 - (wl ? wid(wl, 42) + 24 : 0), at = { x: 622, y: y + mid + 14, z: 39, min: 28, max }; defs += B.defs;
+      s += B.art + txt('#' + c.rank, { x: 88, y: y + mid + 17, z: 46, max: 92, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, 142, y + 8, h - 16) + txt(nameOf(c), { x: 240, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', c: L.lit })
+        + (c.tag ? txt(c.tag, Object.assign(at, { c: GOLD })) : clubLine(c, at)) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, a: 'end' }) : '');
     });
   }
   const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';

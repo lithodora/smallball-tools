@@ -13,31 +13,29 @@ function twoLines(s, f, z, max) {
   return [a, w.join(' ')].filter(Boolean);
 }
 
-// The day's board: { sub: [line, line], ace: [[name, odds, holds, club?, bets on them]], aceNote, props: [[text, yes, no, hit]], fut: [[name, odds]], foot, closed }
+// One part of the day's board, in one column (title = which part), or the whole board (no title): { sub: [line, line], ace: [[name, odds, holds, club?, bets on them]], aceNote, props: [[text, yes, no, hit]], fut: [[name, odds]], foot, closed }
 export function oddsSvg(b) {
   const CREAM = '#f6efdc', GOLD = '#ffd23f', DIM = '#b9d3c2'; let y = 146, body = '';
   const plate = (x, w, t, c) => `<rect x="${x}" y="${y + 6}" width="${w}" height="64" rx="6" fill="#0a1711" stroke="#547a63" stroke-width="3"/>` + txt(t, { x: x + w / 2, y: y + 53, z: 43, max: w - 16, f: 'slab', c, a: 'middle' });
   const rule = (x, w) => `<path d="M${x} ${y + 77}H${x + w}" stroke="#fff" stroke-opacity=".15" stroke-width="2"/>`;
-  const head = (t) => { y += 26; body += txt(t, { x: 46, y: y + 34, z: 36, max: 700, c: GOLD, ls: 3 }); y += 48; };
-  const grid = (rows, cols) => { const gap = 36, w = (1112 - gap * (cols - 1)) / cols, pw = cols > 2 ? 160 : 178;
-    for (let i = 0; i < rows.length; i += cols) { rows.slice(i, i + cols).forEach((r, k) => { const x = 44 + k * (w + gap), room = w - pw - 14, hold = r[2] ? 124 : 0;
-      const nz = Math.max(30, Math.min(46, (room - hold) / Math.max(0.1, wide(clean(r[0], 'cond'), 'cond'))));
-      body += txt(r[0], { x, y: y + 54, z: nz, min: 30, max: room - hold }) + (r[2] ? txt('holds it', { x: x + Math.min(room - hold, wide(clean(r[0], 'cond'), 'cond') * nz) + 12, y: y + 54, z: 32, max: 112, c: DIM }) : '') + plate(x + w - pw, pw, r[1], GOLD) + rule(x, w); }); y += 78; } };
+  const head = (t) => { if (b.title) { y += 8; return; } y += 26; body += txt(t, { x: 46, y: y + 34, z: 36, max: 700, c: GOLD, ls: 3 }); y += 48; };
+  const grid = (rows) => rows.forEach((r) => { const pw = 190, room = 1112 - pw - 14, hold = r[2] ? 124 : 0, nz = Math.max(30, Math.min(46, (room - hold) / Math.max(0.1, wide(clean(r[0], 'cond'), 'cond'))));
+    body += txt(r[0], { x: 46, y: y + 54, z: nz, min: 30, max: room - hold }) + (r[2] ? txt('holds it', { x: 46 + Math.min(room - hold, wide(clean(r[0], 'cond'), 'cond') * nz) + 12, y: y + 54, z: 32, max: 112, c: DIM }) : '') + plate(966, pw, r[1], GOLD) + rule(44, 1112); y += 78; });
   // 🌙 Each man who could be the Ace at midnight, on his own mini owner card. "Anyone else" is a chalk outline.
   let defs = '';
-  const cards = (rows) => { const w = 548, h = 104; rows.forEach((r, i) => { const x = 40 + (i % 2) * (w + 24), y0 = y; y += 8; const n = Number(r[4]) || 0, sub = [r[2] ? 'Holds it' : '', n ? n + (n === 1 ? ' bet' : ' bets') : ''].filter(Boolean).join(' · ');
-    if (r[3]) { const M = miniSvg('a' + i, r[3], x, y, w, h, { sub, right: 180 }); defs += M.defs; body += M.art; } else body += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="12" fill="#0a1f15" fill-opacity=".5" stroke="${DIM}" stroke-width="4" stroke-dasharray="16 11"/>` + txt('?', { x: x + 53, y: y + 74, z: 62, max: 60, f: 'slab', c: DIM, a: 'middle' }) + txt(r[0], { x: x + 106, y: y + 49, z: 40, min: 25, max: 264, f: 'slab', c: CREAM }) + txt(sub || 'The rest of the Hill', { x: x + 106, y: y + 86, z: 33, min: 26, max: 264, c: DIM });
-    y += 14; body += plate(x + w - 174, 158, r[1], GOLD); y = i % 2 || i === rows.length - 1 ? y0 + h + 14 : y0; }); };
+  const cards = (rows) => { const x = 40, w = 1120, h = 104; rows.forEach((r, i) => { const y0 = y; y += 8; const n = Number(r[4]) || 0, sub = [r[2] ? 'Holds it' : '', n ? n + (n === 1 ? ' bet' : ' bets') : ''].filter(Boolean).join(' · ');
+    if (r[3]) { const M = miniSvg('a' + i, r[3], x, y, w, h, { right: 200 + (sub ? wide(clean(sub, 'cond'), 'cond') * 38 + 30 : 0), dark: 0.8 }); defs += M.defs; body += M.art + txt(sub, { x: x + w - 214, y: y + 65, z: 38, max: 420, c: CREAM, a: 'end' }); } else body += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="12" fill="#0a1f15" fill-opacity=".5" stroke="${DIM}" stroke-width="4" stroke-dasharray="16 11"/>` + txt('?', { x: x + 53, y: y + 74, z: 62, max: 60, f: 'slab', c: DIM, a: 'middle' }) + txt(r[0], { x: x + 106, y: y + 49, z: 40, min: 25, max: 760, f: 'slab', c: CREAM }) + txt(['The rest of the Hill', sub].filter(Boolean).join(' · '), { x: x + 106, y: y + 86, z: 33, min: 26, max: 760, c: DIM });
+    y += 14; body += plate(x + w - 194, 178, r[1], GOLD); y = y0 + h + 14; }); };
   const ace = list(b.ace, 6), props = list(b.props, 7), fut = list(b.fut, 4);
-  if (ace.length || b.aceNote) { head('ACE AT MIDNIGHT'); if (b.aceNote) { body += txt(b.aceNote, { x: 46, y: y + 50, z: 42, min: 30, max: 1100, c: CREAM }); y += 70; } else if (ace.some((r) => r && r[3])) cards(ace.filter(Boolean)); else { const n = Math.ceil(ace.length / 2), o = []; for (let i = 0; i < n; i++) { o.push(ace[i]); if (ace[i + n]) o.push(ace[i + n]); } grid(o, 2); } }
-  if (props.length) { head('TODAY ON THE HILL'); body += txt('YES', { x: 859, y: y - 14, z: 36, max: 180, c: DIM, a: 'middle' }) + txt('NO', { x: 1061, y: y - 14, z: 36, max: 180, c: DIM, a: 'middle' });
+  if (ace.length || b.aceNote) { head('ACE AT MIDNIGHT'); if (b.aceNote) { body += txt(b.aceNote, { x: 46, y: y + 50, z: 42, min: 30, max: 1100, c: CREAM }); y += 70; } else if (ace.some((r) => r && r[3])) cards(ace.filter(Boolean)); else grid(ace.filter(Boolean)); }
+  if (props.length) { head('TODAY ON THE HILL'); if (b.title) y += 42; body += txt('YES', { x: 859, y: y - 14, z: 36, max: 180, c: DIM, a: 'middle' }) + txt('NO', { x: 1061, y: y - 14, z: 36, max: 180, c: DIM, a: 'middle' });
     props.forEach((p) => { body += txt(p[0], { x: 46, y: y + 54, z: 46, min: 32, max: 690 }) + (p[3] ? `<rect x="766" y="${y + 7}" width="388" height="62" rx="6" fill="#0a1711" stroke="#7dffb0" stroke-width="4"/>` + txt(p[3], { x: 960, y: y + 53, z: 42, max: 360, f: 'slab', c: '#7dffb0', a: 'middle' }) : plate(764, 190, p[1], CREAM) + plate(966, 190, p[2], CREAM)) + rule(44, 1112); y += 78; }); }
-  if (fut.length) { head('ACE WHEN THE SEASON ENDS'); grid(fut, 2); }
+  if (fut.length) { head('ACE WHEN THE SEASON ENDS'); grid(fut); }
   if (b.foot) { body += txt(b.foot, { x: 46, y: y + 56, z: 38, min: 28, max: 1108, c: CREAM }); y += 62; }
   const H = y + 34, sub = list(b.sub, 2);
   return SVG(H, pat('v', 13, 13, '<path d="M1 0V13" stroke="#fff" stroke-opacity=".035" stroke-width="2"/>') + pat('h', 92, 92, '<path d="M0 90H92" stroke="#000" stroke-opacity=".24" stroke-width="3"/>') + defs,
     `<rect width="1200" height="${H}" rx="12" fill="#0a1f15"/><rect x="12" y="12" width="1176" height="${H - 24}" rx="4" fill="#17402c"/><rect x="12" y="12" width="1176" height="${H - 24}" fill="url(#v)"/><rect x="12" y="12" width="1176" height="${H - 24}" fill="url(#h)"/>`
-    + txt(b.title || 'TODAY’S BOARD', { x: 44, y: 108, z: 78, min: 50, max: 760, f: 'slab', c: CREAM }) + sub.map((s, i) => txt(s, { x: 1156, y: 68 + i * 42, z: 38, min: 26, max: 330, c: DIM, a: 'end' })).join('') + `<path d="M44 137H1156" stroke="${CREAM}" stroke-width="6"/>` + body);
+    + txt(b.title || 'TODAY’S BOARD', { x: 44, y: 108, z: 78, min: 50, max: sub.length > 1 ? 760 : 900, f: 'slab', c: CREAM }) + sub.map((s, i) => txt(s, { x: 1156, y: 68 + i * 42, z: 38, min: 26, max: 330, c: DIM, a: 'end' })).join('') + `<path d="M44 137H1156" stroke="${CREAM}" stroke-width="6"/>` + body);
 }
 
 // Ticket stock: [dark, main, shine], light words, ink on the cream panel, texture, the man on it

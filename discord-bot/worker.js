@@ -3642,7 +3642,7 @@ async function artRoute(req, env, ctx, url) {
     if (book && !test) return out({ ok: true, ms: Date.now() - t0, url: bookUrl });
     if (o.news && typeof o.news === 'object') return out({ ok: true, ms: Date.now() - t0, url: await newsPic(env, o.news) });
     const clubs = [];
-    if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 4)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
+    if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 6)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
     for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));
     const M = o.match && typeof o.match === 'object' ? o.match : null;
     const match = M ? await artSave(env, { t: 'match', m: M }, (k) => k.D.matchSvg(Object.assign({}, M, { man: k.men.swing }))) : '';
