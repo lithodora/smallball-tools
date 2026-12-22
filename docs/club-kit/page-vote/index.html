@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>🗳 Leagues and Games vote · admin</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<!-- 🗳 Results of the Club Kit's new Leagues and Games page trial (Dec 26 to Jan 1): counts for anyone (bot GET /pagevote), and the
+     players' comments with the admin key (POST do:'all', the bot's shared secret, same as Clan HQ; kept only in this tab). -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif}
+a{color:#ffd166}button{font:inherit;cursor:pointer}
+header{background:#C8102E;padding:14px 18px}h1{margin:0;font:400 32px/1.05 Anton,Impact,sans-serif;color:#fff}
+main{max-width:1000px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 6px;font:400 22px/1.1 Anton,sans-serif;color:#fff}
+input{font:15px Barlow,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;width:min(360px,100%)}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#ffd166;color:#1b1300;font-weight:600;margin:6px 6px 0 0}
+.muted{color:#9fb0d0;font-size:13px}.err{color:#f87171}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.b{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;font-size:14px;margin:5px 0}
+.bar{grid-column:1/-1;height:7px;border-radius:4px;background:#2a3d66;margin-top:-3px}.bar i{display:block;height:100%;background:#ffd166;border-radius:4px}
+.bar.r i{background:#f87171}
+.ans{border-top:1px solid #2a3d66;padding:10px 0}.ans:first-of-type{border-top:0}
+.ans .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#ffd166}
+.ans p{margin:4px 0;white-space:pre-wrap}.ans p b{color:#fff}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header><a href="../" style="color:#fff;font-size:14px">← Club Kit</a><h1>🗳 Leagues and Games vote</h1></header>
+<main>
+  <div class="box" id="tally"><p class="muted">Loading the votes…</p></div>
+  <div class="box"><h2>✍️ Comments</h2><label>Admin key <span class="muted">(the bot's shared secret, same as Clan HQ admin)</span><br><input type="password" id="k" autocomplete="off"></label><br>
+    <button class="btn" id="go">Show comments</button> <span id="msg" class="muted" role="status"></span><div id="out"></div></div>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/pagevote', P = [['leagues', '🗂 Leagues'], ['games', '⚔️ Games']];
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  try { $('k').value = sessionStorage.getItem('sbclan-admin') || ''; } catch (x) { }
+  fetch(API).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.t) throw 0;
+    $('tally').innerHTML = '<h2>' + d.n + ' player' + (d.n === 1 ? '' : 's') + ' voted</h2>' + P.map(function (p) {
+      var a = d.t[p[0]].new, b = d.t[p[0]].old, n = a + b, pc = n ? Math.round(a / n * 100) : 0;
+      return '<div class="b"><span>' + p[1] + ': <b>' + a + '</b> for the new page, <b>' + b + '</b> for the old page</span><b style="text-align:right">' + pc + '%</b><div class="bar"><i style="width:' + pc + '%"></i></div></div>' +
+        '<p class="muted">' + (n < 20 ? 20 - n + ' more vote' + (n === 19 ? '' : 's') + ' to reach the 20 the plan asks for.' : a > b ? 'More than half want the new page.' : 'The new page does not have more than half.') + '</p>';
+    }).join('') + '<p class="muted">Voting ' + (Date.now() < d.starts ? 'opens Dec 26 at 11 AM Eastern.' : Date.now() > d.ends ? 'is over.' : 'ends Jan 1 at 2 PM Eastern.') + '</p>';
+  }).catch(function () { $('tally').innerHTML = '<p class="err">Couldn\'t load the votes. Try again in a minute.</p>'; });
+  $('go').onclick = function () {
+    var k = $('k').value.trim(); if (!k) { $('msg').textContent = 'Type the admin key first.'; return; } $('msg').textContent = 'Loading…';
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'all', key: k }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { $('msg').textContent = d.error || 'That didn\'t work.'; return; }
+      try { sessionStorage.setItem('sbclan-admin', k); } catch (x) { }
+      var A = d.all.filter(function (r) { return r.note; }).sort(function (a, b) { return b.at - a.at; }); $('msg').textContent = A.length + ' comment' + (A.length === 1 ? '' : 's');
+      $('out').innerHTML = A.map(function (r) { return '<div class="ans"><div class="hd"><span>Leagues: ' + (r.leagues || 'not yet') + ' · Games: ' + (r.games || 'not yet') + '</span><span>' + esc(new Date(r.at).toLocaleString()) + '</span></div><p>' + esc(r.note) + '</p></div>'; }).join('');
+    }).catch(function () { $('msg').textContent = 'Couldn\'t reach the bot.'; });
+  };
+})();
+</script></body></html>

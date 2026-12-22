@@ -150,6 +150,7 @@ export default {
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
+    if (url.pathname === '/pagevote') return pageVoteRoute(req, env);
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
@@ -1448,6 +1449,12 @@ const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useles
 //   POST /starvote { do: 'try'|'vote', id, v }   one row per kit (random id the kit keeps); 'vote' = final vote (can change until the end)
 //   GET  /starvote                                 { n, t: final votes per style, tc: per color (🎨 Star colors, c in the POST), trying, ends }
 const STARVOTE_STYLES = ['simple', 'pmt', 'pmc', 'art', 'arc', 'dec', 'dcc'], STARVOTE_COLORS = ['tier', 'gold', 'heat', 'level', 'mono'], STARVOTE_END = Date.parse('2026-12-24T17:00:00Z');
+// 🗳 Leagues and Games page trial (Dec 26, 2026 – Jan 1, 2027 noon Mountain): Club Kit players vote New or Old on each page.
+// One KV entry per kit ('pagevote:<id>', votes in its metadata), so two votes in the same minute can't overwrite each other.
+//   POST /pagevote { id, leagues, games, note }   'new' | 'old' (or empty for a page not voted on yet); sending again replaces it
+//   GET  /pagevote                                { n, t: { leagues: {new, old}, games: {new, old} }, starts, ends }: counts only
+//   POST /pagevote { key, do: 'all' }             every row with its comment (admin key = SHARED_SECRET)
+const PAGEVOTE_START = Date.parse('2026-12-26T16:00:00Z'), PAGEVOTE_END = Date.parse('2027-01-01T19:00:00Z');
 // 🏆 SmallBall Fantasy (Slip, Dec 21 2026): managers save a season roster from smallball.club/fantasy/test/ after the alerts
 // sign-in (Tournament Central do:'me', same as the Bet Board). Checked against the robot's own board.json + rules.json:
 // level slots, pitchers, cap, men per club, active clubs. A man picked today scores from the NEXT Eastern day, so a pick can
@@ -1601,6 +1608,33 @@ async function starVoteRoute(req, env) {
   const keys = Object.keys(all); if (keys.length > 5000) keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 5000).forEach((k) => delete all[k]);
   await kv.put('starvote', JSON.stringify(all));
   return out({ ok: true, v: row.v, f: row.f || null, fc: row.fc || null });
+}
+async function pageVoteRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const rows = async () => { let L = [], cursor; do { const r = await kv.list({ prefix: 'pagevote:', cursor }); L = L.concat(r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor); return L; };
+  if (req.method === 'GET') {
+    const t = { leagues: { new: 0, old: 0 }, games: { new: 0, old: 0 } }, L = await rows();
+    L.forEach((k) => { const m = k.metadata || {}; for (const p of ['leagues', 'games']) if (m[p] === 'new' || m[p] === 'old') t[p][m[p]]++; });
+    return out({ n: L.length, t, starts: PAGEVOTE_START, ends: PAGEVOTE_END }, 200, { 'cache-control': 'public, max-age=30' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null) || {};
+  if (o.do === 'all') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'pagevoteadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const all = []; for (const k of await rows()) all.push(Object.assign({}, k.metadata, { note: (await kv.get(k.name)) || '' }));
+    return out({ ok: true, all });
+  }
+  if (Date.now() < PAGEVOTE_START) return out({ error: 'Voting opens Dec 26.' }, 403);
+  if (Date.now() > PAGEVOTE_END) return out({ error: 'Voting is over. Thanks for trying the new pages!' }, 410);
+  const id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40), pick = (v) => (v === 'new' || v === 'old' ? v : '');
+  const m = { leagues: pick(o.leagues), games: pick(o.games), at: Date.now() };
+  if (!id || (!m.leagues && !m.games)) return out({ error: 'Pick New or Old first.' }, 400);
+  if (!(await clanLimit(env, req, 'pagevote', 30))) return out({ error: 'That\'s a lot of voting for one hour. Try again later.' }, 429);
+  await kv.put('pagevote:' + id, String(o.note == null ? '' : o.note).replace(/[<>]/g, '').trim().slice(0, 500), { metadata: m });
+  return out({ ok: true, leagues: m.leagues, games: m.games });
 }
 async function hillFbRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
