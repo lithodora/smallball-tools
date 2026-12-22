@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.50 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.51 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛰️ Hold the Hill 4.51: New Ace, title shot and Bell posts in Discord get their own picture. The Farm Hill has its own look on all of them, Drama scores included: a barn, a picket fence, corn and the Farm Dog.
 
 - ⛰️ Hold the Hill 4.50: the Drama posts in Discord get a SmallBall bar instead of red squares. A man runs the bases to the game's Drama score: first is a Ballgame, second is High Drama, third is a Classic, home is an Instant Legend. Each level has its own color, texture and shine: ballpark grass, fire red, gold foil, rainbow foil. Farm Drama titles no longer show a stray # sign.
 
