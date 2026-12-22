@@ -18,9 +18,14 @@ const clubs = (J(`docs/realstats/${season}/clubs.json`, {}).c) || {};
 const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => v == null ? null : Math.round(v * 1000) / 1000;
 
 const by = {};
+// 🔰 how much each man played this season, every game on record (any club, any kind), to tell a real rookie from a veteran
+// (his SmallBall career is no bigger than this season) once the roster's career line is known
+const seasonSize = {}, oldName = {};
 for (let f = 0; f < 128; f++) {
   const cur = J(`docs/realstats/${season}/players/${f}.json`, {}).p || {};
   const old = prev ? (J(`docs/realstats/${prev}/players/${f}.json`, {}).p || {}) : null;
+  for (const [id, v] of Object.entries(cur)) seasonSize[id] = (v.gl || []).reduce((a, r) => a + (+r[C.ab] || 0) + 3 * (+r[C.ip] || 0), 0);
+  if (old) for (const [id, v] of Object.entries(old)) oldName[id] = String(v.n || '');
   for (const [id, v] of Object.entries(cur)) {
     const rows = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t));
     if (rows.length < 3) continue;
@@ -31,7 +36,7 @@ for (let f = 0; f < 128; f++) {
       id: +id, n: cardName(v.n || '#' + id), raw: v.n || '', pos, pit: pit ? 1 : 0, L: v.L ? 1 : 0, g,
       pose: pit ? 'windup' : POS_SPR[pos] || 'stance',
       park: +Object.entries(pk).sort((a, b) => b[1] - a[1])[0][0],
-      rc: old && !old[id] ? 1 : 0,
+      rc: old && (!old[id] || String(old[id].n || '') !== String(v.n || '')) ? 1 : 0,
       s: pit ? { k10: r1(10 * m.ka / g), w: m.pw, l: m.pl, ra9: m.ra9 != null ? Math.round(m.ra9 * 100) / 100 : null, ip: Math.round(m.ip), k: m.ka }
              : { hr10: r1(10 * m.hr / g), h10: r1(10 * m.h / g), rbi10: r1(10 * m.rbi / g), avg: r3(m.avg), ops: r3(m.ops), hr: m.hr }
     };
@@ -56,17 +61,21 @@ const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true
 // club's roster is read from /teams/<id>/profile, at most ROSTER_MAX clubs a run, oldest first, kept in the pack file for
 // ROSTER_HOURS. Men on the roster with no counted games yet get a card with blank numbers and a NEW tag.
 const COOKIE = (process.env.SB_COOKIE || '').trim().replace(/^cookie:\s*/i, '');
-const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6;
+const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 2; // RV 2: roster keeps each man's career size
 const oldPack = (t) => J(`${dir}/${t}.json`, null);
 const rosters = {}; let rRead = 0, rFail = 0;
 if (COOKIE || process.env.ROSTER_FAKE) {
-  const due = Object.keys(by).map((t) => [t, (oldPack(t) || {}).rAt || 0]).filter(([, at]) => Date.now() - Date.parse(at || 0) > ROSTER_HOURS * 3600e3 || !at).sort((a, b) => String(a[1]).localeCompare(String(b[1]))).slice(0, ROSTER_MAX);
+  const due = Object.keys(by).map((t) => [t, (oldPack(t) || {}).rAt || 0]).filter(([t, at]) => ((oldPack(t) || {}).rv || 0) < RV || Date.now() - Date.parse(at || 0) > ROSTER_HOURS * 3600e3 || !at).sort((a, b) => String(a[1]).localeCompare(String(b[1]))).slice(0, ROSTER_MAX);
   for (const [t] of due) {
     try {
       const r = await fetch('https://play.smallball.com/teams/' + t + '/profile', { headers: { Accept: 'application/json', 'User-Agent': 'SmallBall-Tools card packs (github.com/slipnsliders/smallball-tools)', Cookie: COOKIE } });
       if (r.status === 401 || r.status === 403) { console.log('🃏 Rosters paused: SmallBall needs a fresh log-in cookie (SB_COOKIE).'); break; }
       const pr = r.ok ? await r.json() : null;
-      if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), men: pr.roster.filter((x) => x && x.player_id).map((x) => ({ id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '' })) }; rRead++; } else rFail++;
+      if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), men: pr.roster.filter((x) => x && x.player_id).map((x) => {
+        // career size (at bats + 3 × innings); null when SmallBall sent no career line
+        const c = x.career && typeof x.career === 'object' && ('at_bats' in x.career || 'innings_pitched' in x.career) ? Math.round((+x.career.at_bats || 0) + 3 * (+x.career.innings_pitched || 0)) : null;
+        return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c };
+      }) }; rRead++; } else rFail++;
     } catch { rFail++; }
     await new Promise((ok) => setTimeout(ok, 150));
   }
@@ -78,17 +87,27 @@ for (const [t, men] of Object.entries(by)) {
   men.sort((a, b) => b.v - a.v);
   men.forEach((m, i) => { m.holo = i === 0 ? 1 : 0; delete m.v; });
   const c = clubs[t] || [], op = oldPack(t) || {}, R = rosters[t] || (op.roster ? { at: op.rAt, men: op.roster } : null);
+  // 🔰 Rookie cards only for real first-season men (Slip, Dec 22: "Should new be a rookie card"): with the roster's career
+  // line, a man is a rookie when his whole SmallBall career is no bigger than this season. A rookie keeps his mark all season.
+  const isRookie = (id, fallback) => {
+    const x = R && R.men.find((r) => r.id === id), pm = (op.rv >= RV && op.men || []).find((o) => o.id === id);
+    if (pm && pm.rc && pm.raw === ((x && x.n) || pm.raw)) return 1;
+    if (x && x.c != null) return x.c <= (seasonSize[id] || 0) * 1.1 + 20 ? 1 : 0;
+    return fallback;
+  };
+  men.forEach((m) => { m.rc = isRookie(m.id, m.rc); });
   if (R) {
     const have = new Set(men.map((m) => m.id)), pk = parkOf(men);
     for (const x of R.men) if (!have.has(x.id)) {
       const pit = x.pos === 'P';
-      men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: 0, g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: 1, nw: 1,
+      men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: 0, g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: isRookie(x.id, prev && (oldName[x.id] === undefined || oldName[x.id] !== x.n) ? 1 : 0), nw: 1,
         s: pit ? { k10: 0, w: 0, l: 0, ra9: null, ip: 0, k: 0 } : { hr10: 0, h10: 0, rbi10: 0, avg: null, ops: null, hr: 0 },
         b: pit ? { ip: 0, h: 0, bb: 0, k: 0, hr: 0, whip: null } : { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, rbi: 0, bb: 0, k: 0, obp: null, slg: null }, best: null, holo: 0 });
     }
   }
-  const out = { v: 1, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
+  const out = { v: 1, rv: RV, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
   if (R) { out.roster = R.men; out.rAt = R.at; }
+  if (R && !(R.men[0] && 'c' in R.men[0])) out.rv = 1; // roster from before career sizes: read it again next run
   index.push([+t, c[0] || 'Club ' + t, c[2] || 0, men.length]);
   const file = `${dir}/${t}.json`, body = JSON.stringify(out);
   let old = ''; try { old = fs.readFileSync(P(file), 'utf8'); } catch { }
