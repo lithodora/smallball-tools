@@ -13,16 +13,23 @@ ok(m.isWhite(a) && a.cap.s === 1 && !h.flipped, "red uniform + white cap travels
 [a, h] = m.choose(kk, kk); ok(m.isWhite(a) !== m.isWhite(h), "the same colours on both sides: one wears white");
 let alike = 0, noWhite = 0; for (const x of clubs) for (const y of clubs) { const [p, q] = m.choose(x, y); if (m.alike(p, q)) alike++; if (q.flipped && !m.isWhite(p) && !m.isWhite(q)) noWhite++; }
 ok(!alike, clubs.length ** 2 + " pairings, none alike (" + alike + ")"); ok(!noWhite, "the home club only changes when that puts one side in white (" + noWhite + ")");
-// the team page's Home / Away / White switch (kit.js) keeps its own copy of the colour rules: it must agree with the games
-const kit = fs.readFileSync(path.join(root, "club-kit/extension/kit.js"), "utf8"), cut = /const UNW_MATH = (\(\(\) => \{[\s\S]*?\n  \}\)\(\));/.exec(kit);
-if (!cut) ok(false, "UNW_MATH found in kit.js");
+// one-uniform clubs (the switch on the club's page) keep their own colours, and the other club makes way
+let moved = 0, clash = 0; const same = (w, k) => !w.flipped && JSON.stringify([w.cap, w.uni]) === JSON.stringify([m.read(k).cap, m.read(k).uni]);
+for (const x of clubs) for (const y of clubs) {
+  const p = m.choose(x, y, [true, false]), q = m.choose(x, y, [false, true]), b = m.choose(x, y, [true, true]);
+  if (!same(p[0], x) || !same(q[1], y) || !same(b[0], x) || !same(b[1], y)) moved++;
+  if (m.alike(...p) || m.alike(...q)) clash++;
+}
+ok(!moved, "a club with one uniform always wears its own colours (" + moved + ")"); ok(!clash, "the other club makes way for it, none alike (" + clash + ")");
+// the club page's switch (kit.js) keeps its own copy of the away colours: it must agree with the games
+const kit = fs.readFileSync(path.join(root, "club-kit/extension/kit.js"), "utf8"), cut = /const UNW_AWAY = (\(\(\) => \{[\s\S]*?\n  \}\)\(\));/.exec(kit);
+if (!cut) ok(false, "UNW_AWAY found in kit.js");
 else {
-  const looks = new Function("return " + cut[1])(); let off = 0, seen = 0, notWhite = 0, noW = 0;
-  for (const x of clubs) {
-    const L = looks(x), away = m.choose(x, clubs.find((y) => m.choose(x, y)[0].flipped && !m.choose(x, y)[1].flipped && m.choose(x, y)[0].cap.h === m.read(x).uni.h && m.choose(x, y)[0].cap.s === m.read(x).uni.s) || x)[0], k = m.asKit(away);
-    if (away.flipped && !m.isWhite(away)) seen++; if (away.flipped && !m.isWhite(away) && (k.hat !== L.a.hat || k.uni !== L.a.uni)) off++;
-    if (!L.w) noW++; else if (!m.isWhite(m.read(L.w))) notWhite++;
+  const awayOf = new Function("return " + cut[1])(); let off = 0, seen = 0;
+  for (const x of clubs) {   // against a home club it doesn't clash with, the away club simply flips
+    const y = clubs.find((c) => { const [a, h] = m.choose(x, c); return a.flipped && !h.flipped && JSON.stringify(a.cap) === JSON.stringify(m.read(x).uni) && (!m.isWhite(a) || m.read(x).cap.s <= 0.2); }); if (!y) continue;
+    seen++; const k = m.asKit(m.choose(x, y)[0]), l = awayOf(x); if (k.hat !== l.hat || k.uni !== l.uni) off++;
   }
-  ok(!off && seen > 20, "team page away colours match the games (" + seen + " clubs, " + off + " off)"); ok(!notWhite, "team page White is white (" + notWhite + " not; " + noW + " clubs already have a white uniform)");
+  ok(!off && seen > 60, "club page away colours match the games (" + seen + " clubs, " + off + " off)");
 }
 process.exit(fail ? 1 : 0);
