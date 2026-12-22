@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.327.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.48 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 📲 **iPhone alerts that could go missing** (SB Alerts + bot): some alerts, like "Your match is open", carried a small label Apple can refuse, and the alert was lost. iPhone alerts no longer carry it. 🔔 Send a test now says if the test didn't go through, and Recent alerts marks one that didn't reach your phone.
+- 📲 **Failed phone alerts are counted** (SmallBallTournament.gs 4.41): a refused alert is written to the Log with its reason, and Slip's health report shows how many failed in the last 24 hours.
 
 - 🃏 Collector Cards: a 1 of 1 holographic "The Walk Season" goes straight to Mo's binder the first time Mo signs in on the Rip page; new SmallBall Lore card OSBC (THE Official SmallBall Chat, 2003–2006).
 
