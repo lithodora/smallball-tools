@@ -89,6 +89,14 @@ const rev = "🔥 **THE ACE'S REVENGE!** " + G.who_(P[0]) + " wants the hill bac
 let n = calls.length; assert.equal(embeds("📣 **News**\nhello" + BR).length, 1); assert.equal(calls.length, n, "other posts don't ask the bot");
 cfg.CLUB_CARDS = "FALSE"; assert.equal(embeds(result).length, 1); cfg.CLUB_CARDS = "TRUE";
 for (const b of [() => [500, "no"], () => { throw new Error("down"); }, () => [200, "<html>"], () => [200, '{"ok":true,"clubs":[]}']]) { delete cache.ART_DOWN; bot = b; for (const t of [charge, result]) assert.deepEqual(JSON.parse(JSON.stringify(embeds(t))), [JSON.parse(JSON.stringify(G.cardOf_(t).embed))], "bot trouble = the plain post, nothing missing"); assert.ok(cache.ART_DOWN); }
+// 📺 every way to watch, and Twitch is only called live when it really is
+for (const [x, re] of [[() => [200, '{"live":true,"tw":true}'], /LIVE on Twitch\]/], [() => [200, '{"live":true,"tw":false}'], /SBSN on Twitch\]\([^)]*\) \(off air\)$/], [() => [200, "oops"], /SBSN on Twitch\]\([^)]*\)$/], [() => { throw new Error("down"); }, /SBSN on Twitch\]\([^)]*\)$/]]) {
+  delete cache.SBSN_TW; G.UrlFetchApp.fetch = () => { const y = x(); return { getResponseCode: () => y[0], getContentText: () => y[1] }; }; const t = G.watchWays_(25562); assert.match(t, re); assert.match(t, /watch=25562/); assert.match(t, /#\/sbsn/); }
+// 🔔 Bell callouts: short, everyone pinged once above the card, nobody listed twice
+{ const said = []; const keep = G.post_; G.post_ = (t) => said.push(t); Object.assign(G, { challenges_: () => ({ rows: [] }), restUntil_: () => null, openFor_: () => null });
+  const C = { TALK_WEBHOOK_URL: "x", BELL_MARGIN: 3, FORM_LINK: "https://f.test/x" }, many = [...P, { Discord: "iSo", DiscordID: "", Rank: 12, Status: "Active" }];
+  G.bellCallouts_(C, { rows: many }, { Discord: "N*S", DiscordID: "" }, new Date()); G.post_ = keep;
+  const c = G.cardOf_(said[0] + BR); assert.equal(c.content.split(" ").length, 2); assert.equal(c.embed.title, "📣 BELL CALLOUTS"); assert.doesNotMatch(c.embed.description, /<@|📢/); assert.match(c.embed.description, /Also up: \*\*iSo\*\*/); assert.ok(c.embed.description.split("\n").length <= 6); assert.match(c.embed.image.url, /bell\.png/); if (save) console.log(c.embed.description); }
 // buying
 const buy = (k) => G.cardBuy_("a@x.com", A, { key: k, name: "Crown" });
 assert.match(buy("stk:crown").content, /Yours for good/); assert.deepEqual(led, [-400]); assert.match(buy("stk:crown").content, /already own/); assert.match(buy("look:gold").content, /costs ₵1,500 and you have ₵600/); assert.deepEqual(led, [-400]); assert.throws(() => buy("look:navy"));

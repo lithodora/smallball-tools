@@ -9,14 +9,12 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.52 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.53 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-
-- 🃏 **Hold the Hill 4.52: club cards and matchup graphics.** Charge and result posts on the Hill and the Farm now show a card for each club with its logo and owner. Charges get an easy-to-read graphic with the runs needed, the line and the props. Type **/card** in Discord to pick your card's look and write your battle cry (clean and friendly; the mods check it before it shows). 🛒 Upgrades for Club Bucks, yours for good: extra lines for a charge, a defense, a win or a loss, six stickers, and the Gold foil, Night game and Holo looks.
 
 - 🧬 **Check my teams** (Team History wizard, smallball.club/history/#mine): type your owner name now, your old forum name, other names and club names you remember, and it searches every SmallBall club for ones that might be yours. Tick them, add club numbers from any era ("I think it's this one" is fine), then add years, old names and stories and send them all together. Any club number now opens a page, and Team History has a new look with an owner chain on every club.
 
@@ -118,6 +116,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.53: 🃏 club cards in Discord)
+
+- 📺 **Hold the Hill 4.53:** Game found posts link every way to watch: the game itself, the Community Channel (with the Club Kit) and SBSN on Twitch, marked 🔴 LIVE when it is. 🔔 The Bell posts are down to a few short lines.
+- 🃏 **Hold the Hill 4.52: club cards and matchup graphics.** Charge and result posts on the Hill and the Farm now show a card for each club with its logo and owner. Charges get an easy-to-read graphic with the runs needed, the line and the props. Type **/card** in Discord to pick your card's look and write your battle cry (clean and friendly; the mods check it before it shows). 🛒 Upgrades for Club Bucks, yours for good: extra lines for a charge, a defense, a win or a loss, six stickers, and the Gold foil, Night game and Holo looks.
 
 ## December 22, 2026 (Hold the Hill 4.51: 🎭 the Hill's new look in Discord)
 
