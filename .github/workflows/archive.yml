@@ -32,6 +32,8 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
           node scripts/archive.mjs --max 1500 --pause 350
+      - name: Pick the Stats Booth's numbers
+        run: node scripts/booth.mjs || echo "The Stats Booth numbers failed; Real Stats still commits."
       - name: Score SmallBall Fantasy (test board)
         run: node scripts/fantasy.mjs || echo "Fantasy scoring failed; Real Stats still commits."
       - name: Score MLB Daily Dugout (test)
