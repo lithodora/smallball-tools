@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.329.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.329.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.329.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.329.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.329.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.329.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.329.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.329.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
@@ -112,6 +112,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.329.2: 👆 clicks that land in the Deluxe Trainer)
+
+- 👆 **Clicks that land in the Deluxe Trainer:** on a computer, 🤖 Auto him and the other buttons on the man card could miss a click while men were training. Every click counts now, and the buttons stay in one place instead of sliding down as men start.
+- 🔘 The round 📋 🤖 😴 🧢 icons at the top of the Deluxe Trainer press their button (they used to just let go of your man). If 🤖 Auto him can’t start a man, the reason shows right under his name.
 
 ## December 22, 2026 (Club Kit 1.329.1: 👕 a ? on the uniforms switch)
 - 👕 **A ? on the uniforms switch** (Club Kit 1.329.1, Slip, Dec 22: "Give a ? and hover explanation"): point at the 👕 slider on a club's page, or tap its ? on a phone or iPad, to read what it does.

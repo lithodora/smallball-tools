@@ -521,6 +521,13 @@
       `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div><span>${DSB_SKM[j]}</span><b style="color:${dsbCol(v)}">${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
       `<div class="sbx-dsb-cg" title="His last 10 at each cage, this DT session">${lines.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`;
   }
+  // 👆 Clicks that land (Dec 22): while the mouse is down on one of the helper's boxes (and until its click arrives) that box
+  // isn't redrawn; a redraw between press and release made the browser drop the click.
+  const KPH = { t: null, down: 0, up: 0 };
+  addEventListener("pointerdown", (e) => { KPH.t = e.target; KPH.down = Date.now(); KPH.up = 0; }, true);
+  for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (KPH.down) { KPH.down = 0; KPH.up = Date.now(); } }, true);
+  addEventListener("click", () => { KPH.down = KPH.up = 0; }, true);
+  const kpHeld = (el) => !!(el && KPH.t && el.contains(KPH.t) && ((KPH.down && Date.now() - KPH.down < 2000) || Date.now() - KPH.up < 350));
   function dsbTick() { try {
     const t = dtNow(), cv = t && (t.cv || (t.root && t.root.querySelector("canvas")) || document.querySelector("#dt-cv"));
     if (!t || !cv || !dsbOn() || document.documentElement.dataset.sbxDtdesk !== "1" || window.matchMedia("(max-width: 700px)").matches || !cv.offsetParent) { if (DSB.el) { DSB.el.remove(); DSB.el = null; DSB.sig = ""; } return; }
@@ -544,7 +551,7 @@
     const say = act ? (act.mode === "rest" ? (t.srv.fitLeft(act.pid) <= 0 ? "Out of TP, resting" : "Resting") : t.auto ? "AutoTrain on" : "") : "";
     const body = DSB.tab === "man" ? dsbMan(t, R) : dsbTable(t, R, DSB.tab);
     const html = `<div class="sbx-dsb-tb">${DSB_TABS.map(([k2, l]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}">${l}</span>`).join("")}<span class="sbx-dsb-say">${dsbEsc(act ? String(act.name || "").replace(/^\d+\s+/, "") + (say ? " · " + say : "") : "")}</span></div>${body}`;
-    if (html !== DSB.sig) { DSB.sig = html; el.innerHTML = html; }
+    if (html !== DSB.sig && !kpHeld(el)) { DSB.sig = html; el.innerHTML = html; }
   } catch (_) {} }
   setInterval(dsbTick, 250);
   // 🔘 Icons on DT's header buttons (Slip, Dec 21: "add icons to clipboard auto train rest all positions"): a small icon in a
@@ -552,6 +559,16 @@
   // 🧢 Positions. Drawn after DT's frame, display only (the buttons work as before). Switch: sbx-dt-icons ("0" = off).
   const DT_ICONS = [["📋", 198, 60], ["🤖", 198, 96], ["😴", 832, 60], ["🧢", 834, 98]];
   const dtIconsOn = () => { try { return localStorage.getItem("sbx-dt-icons") !== "0"; } catch (_) { return true; } };
+  // The round icons press the button they sit beside (Dec 22). Before, a click on one counted as a click on the grass: it did
+  // nothing but let go of the picked man.
+  const DT_ICON_ID = ["clip", "auto", "rest", "pos"];
+  function dtIconAt(e) {
+    const t = dtNow(), cv = t && t.cv || document.getElementById("dt-cv"); if (!t || !cv || e.target !== cv || !dtIconsOn() || typeof t.header !== "function") return null;
+    const r = cv.getBoundingClientRect(), k = 1024 / (r.width || 1), x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    const i = DT_ICONS.findIndex(([, a, b]) => Math.hypot(a - x, b - y) <= 16); return i < 0 ? null : { t, cv, id: DT_ICON_ID[i] };
+  }
+  document.addEventListener("pointerdown", (e) => { try { if (e.button) return; const h = dtIconAt(e); if (!h) return; e.stopPropagation(); e.preventDefault(); h.t.header(h.id); } catch (_) {} }, true);
+  document.addEventListener("pointermove", (e) => { try { if (e.buttons) return; const h = dtIconAt(e); if (h) h.cv.style.cursor = "pointer"; } catch (_) {} });
   function dtCmdIcons(t) {
     const g = t.g; if (!g) return; g.save();
     try { g.textAlign = "center"; g.textBaseline = "middle"; g.font = '17px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
@@ -1339,7 +1356,7 @@
         // DT's own startAuto(), for one man: his TP in reps, split over his baseballs (DT's own rounding), then e.auto on.
         if (d.on) { const cf = t.srv.config || {}, per = Math.max(1e-6, (+cf.fit_per_rep || 1) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)), reps = Math.floor(Math.max(0, +t.srv.fitLeft(m.pid) || 0) / per), S = m.sched || {};
           const ids = ["power", "skill", "contY", "pen", "lane", "gun", "track"], e = ids.reduce((a, id) => a + (+S[id] || 0), 0);
-          if (e <= 0) out.msg = "Give him some baseballs first."; else if (reps <= 0) out.msg = "He's out of TP.";
+          if (e <= 0) out.msg = "Add baseballs first"; else if (reps <= 0) out.msg = "He's out of TP.";
           else { const L = {}, it = ids.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
             const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
             m.left = L; m.auto = true; if (!t.auto) { t.auto = true; t.autoNext = 0; } try { t.syncAuto(); } catch (_) {} out = { ok: true }; } }
@@ -1868,7 +1885,7 @@
         const spot = sel.dataset.ds, st = drlGet(), sk = new Set(st.skip[st.mode] || []);
         if (sel.value === "skip") sk.add(spot);
         else { sk.delete(spot); st.pick[spot] = sel.value; const D2 = trainer(), man = D2 && D2.field.men.find((m) => String(m.pid) === sel.value); if (man && man.spot !== spot) { try { place(D2, man, spot); } catch (_) {} } }
-        st.skip[st.mode] = [...sk]; drlSet(st); el.dataset.sig = "";
+        st.skip[st.mode] = [...sk]; drlSet(st); el.dataset.sig = ""; sel.blur();
       });
       document.body.appendChild(el);
     }
@@ -1876,7 +1893,7 @@
     if (fr && !DRL.mob) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", T = fr.top + 8 + "px"; if (el.style.right !== R) el.style.right = R; if (el.style.top !== T) el.style.top = T; }
     const st = drlGet(), men = D.field.men.filter((m) => !m.gone);
     const sig = JSON.stringify(st) + "|" + men.map((m) => m.pid + ":" + m.spot + ":" + Math.floor(drlTp(D, m) / 5)).join(",") + "|" + (DRL.why || "") + "|" + (DRL.rotAt || 0);
-    if (el.dataset.sig === sig) return;
+    if (el.dataset.sig === sig || kpHeld(el) || (document.activeElement && document.activeElement.tagName === "SELECT" && el.contains(document.activeElement))) return;   // never redraw under a press or an open man picker
     el.dataset.sig = sig;
     const tab = (k, t) => '<button type="button" data-dm="' + k + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 6px;border-radius:999px;cursor:pointer;border:1.5px solid #34d399;' + (st.mode === k ? "background:#34d399;color:#04201a" : "background:transparent;color:#a7f3d0") + '">' + t + "</button>";
     let h = '<div style="display:flex;align-items:center;margin-bottom:6px"><b class="hd" style="color:#6ee7b7;letter-spacing:.1em;font-size:10px">⚾ AROUND THE HORN</b><span data-dx title="Close" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div><div style="display:flex;gap:4px">' + tab("", "Off") + tab("horn", "On") + "</div>";
@@ -2370,7 +2387,7 @@
     else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HARD</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
       rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hard || ""}</td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
     html += `<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New</button><button type="button" data-d="rec" style="${btn}" title="Club records kept on this device, and the club brag card">📜 Records</button></div>`;
-    if (el.innerHTML !== html) el.innerHTML = html;
+    if (el.innerHTML !== html && !kpHeld(el)) el.innerHTML = html;
   }
   function cageCard(D) {
     const C = cageRecs().clubs[String(D.teamId || "")] || {};
