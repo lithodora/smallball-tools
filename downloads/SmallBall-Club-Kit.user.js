@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.321.0
+// @version      1.322.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.321.0";   // filled in by the build
+  const KIT_VERSION = "1.322.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -630,6 +630,7 @@ const SBX_MOBILE = true;
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
     ["sprfx", "✨ Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
+    ["fanmode", "🏆 Fantasy mode: SmallBall Fantasy on SmallBall's own pages. Pick your fantasy team once and its men get a gold ⭐ tag on team pages; everyone else in the fantasy pool shows his price and points a game. Box scores get a FAN column, and team pages a small bar with your score and rank (off to start; turn it on to play)"],
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
     ["dlgclub", "🎮 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
@@ -659,8 +660,8 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
+  const MOBILE_KEEP = ["fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -1723,6 +1724,13 @@ const SBX_MOBILE = true;
       #sbx-box .sbx-gc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } #sbx-box .sbx-gc-b { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 14px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #e5e7eb; font: 700 14px/1.2 system-ui, sans-serif; white-space: nowrap; } #sbx-box .sbx-gc-b:hover { filter: brightness(1.25); } #sbx-box .sbx-gc-b.sbx-gc-go { background: #facc15; color: #111; border-color: #a16207; }
       span.sbx-pog { display: inline-flex; align-items: center; margin-left: .35em; padding: 0 .4em; height: 1.45em; border-radius: .45em; border: 1px solid #eab308; background: #422006; color: #fde68a; font: 800 .8em/1 system-ui, sans-serif; cursor: help; vertical-align: middle; }
       html.sbx-lt span.sbx-pog { background: #fef9c3; color: #713f12; border-color: #ca8a04; }
+      span.sbx-fan { display: inline-flex; align-items: center; margin-left: .35em; padding: 0 .4em; height: 1.45em; border-radius: .45em; border: 1px solid rgba(127,127,127,.45); background: rgba(127,127,127,.12); color: inherit; font: 800 .8em/1 system-ui, sans-serif; cursor: help; vertical-align: middle; white-space: nowrap; }
+      span.sbx-fan.sbx-fan-me { border-color: #eab308; background: #422006; color: #fde68a; }
+      html.sbx-lt span.sbx-fan.sbx-fan-me { background: #fef9c3; color: #713f12; border-color: #ca8a04; }
+      #sbx-fanbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 7px 12px; border-radius: 12px; border: 1px solid rgba(234,179,8,.45); background: rgba(234,179,8,.08); font: 600 13px/1.3 system-ui, sans-serif; }
+      #sbx-fanbar b { font-weight: 900; } #sbx-fanbar i { font-style: normal; font-weight: 900; color: #ca8a04; } #sbx-fanbar a { color: inherit; font-weight: 800; } #sbx-fanbar select { font: inherit; max-width: 100%; }
+      #sbx-fanbar em { margin-left: auto; font-style: normal; font-size: 12px; opacity: .6; }
+      #sbx-box .sbx-fanc { color: #fde68a; font-weight: 900; }
       #sbx-strend { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(127,127,127,.08); border: 1px solid rgba(127,127,127,.2); }
       #sbx-strend .st-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; } #sbx-strend .st-h b { font: 800 16px system-ui, sans-serif; } #sbx-strend .st-h span { font-size: 12px; opacity: .7; }
       #sbx-strend .st-rec { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; margin-bottom: 10px; } #sbx-strend .st-rec b { font-weight: 800; }
@@ -4351,6 +4359,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.322.0", d: "Dec 22", k: "big", t: "🏆 FANTASY MODE", items: ["🏆 <b>Fantasy mode</b> (⚙ → 🏆 Fantasy mode, off to start): pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today. Everyone else in the fantasy pool shows his price and points a game, so you can scout while you browse. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. The game itself lives at <a href=\"https://smallball.club/fantasy/\" target=\"_blank\" rel=\"noopener\">smallball.club/fantasy</a>."] },
     { v: "1.321.0", d: "Dec 22", k: "big", t: "🃏 COLLECTOR CARDS: CHRISTMAS EVE RIP PARTY", items: ["🎄 <b>Free card packs for Christmas:</b> on <b>Christmas Eve at 7 PM Eastern</b> everyone gets <b>5 free Christmas packs</b>: your own clubs first, then league packs. Your men in your club's colours and logo, a holo in every pack, rare holiday visitors, one 1 of 1 per club, and rip all 5 for a 🌟 <b>Christmas Star</b>. Find it under 🧰 Club Kit → 🃏 <b>Collector Cards</b>, and share your snags in the chat!"] },
     { v: "1.320.2", d: "Dec 22", k: "fix", items: ["👓 <b>Easier to read in 2005 day:</b> the ⭐ Star Style vote instructions, the 💬 chat page title and the Prize Vault link on 🎟 Tickets.", "💬 The 🧰 Club Kit button and the store bar no longer cover the chat page typing box."] },
     { v: "1.320.1", d: "Dec 21", k: "fix", items: ["🎯 <b>ST++ Full width:</b> the top board now spans the whole width of the field, and the batting stats card always shows at the bottom of the left wing, even on short screens (the club list above it scrolls instead)."] },
@@ -5773,6 +5782,53 @@ const SBX_MOBILE = true;
     if (!html) { bar?.remove(); return; }
     if (!bar) { bar = document.createElement("div"); bar.id = "sbx-pogs"; }
     if (bar.nextElementSibling !== t) t.parentNode.insertBefore(bar, t);
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+  }
+  // 🏆 Fantasy mode (Slip, Dec 21: "Looks good" to the one-home + kit Fantasy mode mockup). Off to start. Read-only: reads
+  // SmallBall Fantasy's public board (docs/fantasy/<season>/board.json, robot every 30 min) and rules.json, and marks the men
+  // on SmallBall team pages (gold ⭐ on your fantasy team's men, price + points a game on everyone else in the pool), adds a FAN
+  // column to kit box scores, and a small bar with your score. "Your team" is picked once from the standings (sbx-fan-team).
+  const FAN = { at: 0, busy: false, b: null, r: null }, FAN_TEAM = "sbx-fan-team";
+  const fanF = (x) => String(Math.round((+x || 0) * 100) / 100), fanSg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fanF(Math.abs(x));
+  function fanData() {
+    if (!on("fanmode")) return null;
+    if (!FAN.busy && Date.now() - FAN.at > 1800000) { FAN.busy = true; (async () => {
+      try { const ix = await liveGet("docs/fantasy/index.json"), s = ix && ix.current;
+        if (s) { const [b, r] = await Promise.all([liveGet("docs/fantasy/" + s + "/board.json"), liveGet("docs/fantasy/rules.json")]);
+          if (b && Array.isArray(b.men) && Array.isArray(b.cols)) { const C = {}; b.cols.forEach((k, i) => (C[k] = i)); const men = {};
+            for (const m of b.men) men[m[C.id]] = { n: m[C.n], role: m[C.role], G: m[C.G], pts: m[C.pts], ppg: m[C.ppg], day: m[C.day], $: m[C.$] };
+            FAN.b = { season: s, name: b.name || "", live: !!b.live, men, teams: (b.league && b.league.teams) || [] }; }
+          if (r && r.hit) FAN.r = r; }
+        FAN.at = Date.now(); } catch (_) { FAN.at = Date.now() - 1500000; } finally { FAN.busy = false; setTimeout(tick, 0); } })(); }
+    return FAN.b;
+  }
+  const fanMine = () => { let id = ""; try { id = localStorage.getItem(FAN_TEAM) || ""; } catch (_) {} return id && FAN.b ? FAN.b.teams.find((t) => String(t.id) === id) || null : null; };
+  const fanHitPts = (L, H) => { const h = +L.h || 0, b2 = +L.b2 || 0, b3 = +L.b3 || 0, hr = +L.hr || 0; return (h - b2 - b3 - hr) * H.single + b2 * H.double + b3 * H.triple + hr * H.hr + (+L.rbi || 0) * H.rbi + (+L.bb || 0) * H.bb + (+L.k || 0) * H.k; };
+  const fanPitPts = (p, won, P) => (!(+p.ip > 0) ? 0 : +p.ip * P.inning + (+p.k || 0) * P.k + (+p.r || 0) * P.run + (+p.h || 0) * P.hit + (+p.bb || 0) * P.walk + (+p.hr || 0) * P.hrAllowed + (won ? P.win : 0) + (won && !(+p.r) ? P.shutout : 0));
+  function fanTags(t) {
+    const B = fanData();
+    if (!B) { t.querySelectorAll(".sbx-fan").forEach((x) => x.remove()); document.getElementById("sbx-fanbar")?.remove(); return; }
+    const T = fanMine(), mine = new Map(T ? (T.men || []).map((x) => [String(x[1]), +x[3] || 0]) : []);
+    for (const tr of t.querySelectorAll("tr.man")) {
+      const td = tr.children[3]; if (!td) continue;
+      const pid = String(tr.dataset.pid || ""), m = B.men[pid], my = mine.has(pid);
+      const want = !m ? "" : my ? "⭐ yours" + (m.day ? " · " + fanSg(m.day) + " today" : "") : "$" + m.$ + " · " + fanF(m.ppg) + "/g";
+      const cur = td.querySelector(".sbx-fan"); if (cur && cur.textContent === want) continue;
+      if (cur) cur.remove(); if (!want) continue;
+      const sp = document.createElement("span"); sp.className = "sbx-fan" + (my ? " sbx-fan-me" : ""); sp.textContent = want;
+      sp.title = my ? "🏆 On your fantasy team, " + T.name + ": " + fanF(mine.get(pid)) + " points for you so far" : "🏆 SmallBall Fantasy: price $" + m.$ + ", " + fanF(m.pts) + " points in " + m.G + " counted game" + (m.G === 1 ? "" : "s") + " (" + fanF(m.ppg) + " a game)";
+      td.appendChild(sp);
+    }
+    // the bar: your score and rank, or pick which team is yours
+    const L = B.teams, rk = T ? L.indexOf(T) + 1 : 0, url = "https://smallball.club/fantasy/";
+    const html = T ? '<b>🏆 ' + esc(T.name) + '</b> <i>' + fanF(T.total) + ' pts</i><span>#' + rk + ' of ' + L.length + (T.day ? ' · ' + fanSg(T.day) + ' today' : '') + '</span><a href="' + url + '" target="_blank" rel="noopener">Open Fantasy ↗</a><em><a href="#" data-fanset="">change team</a></em>'
+      : L.length ? '<b>🏆 Fantasy mode:</b> which team is yours? <select data-fanpick=""><option value="">pick your team…</option>' + L.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map((x) => '<option value="' + esc(String(x.id)) + '">' + esc(x.name) + '</option>').join("") + '</select><em><a href="' + url + '" target="_blank" rel="noopener">No team yet? Make one ↗</a></em>'
+      : '<b>🏆 Fantasy mode is on.</b> No fantasy teams yet. <a href="' + url + '" target="_blank" rel="noopener">Make yours ↗</a>';
+    const at = document.getElementById("sbx-pogs") || t; let bar = document.getElementById("sbx-fanbar");
+    if (!bar) { bar = document.createElement("div"); bar.id = "sbx-fanbar";
+      bar.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("select[data-fanpick]"); if (!s || !s.value) return; try { localStorage.setItem(FAN_TEAM, s.value); } catch (_) {} setTimeout(tick, 0); });
+      bar.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[data-fanset]"); if (!a) return; e.preventDefault(); try { localStorage.removeItem(FAN_TEAM); } catch (_) {} setTimeout(tick, 0); }); }
+    if (bar.nextElementSibling !== at) at.parentNode.insertBefore(bar, at);
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
   }
   function hotTags(t, team) {
@@ -13056,7 +13112,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   function bs_boxHTML(d) {
     const { A, H, inn } = d, cols = Array.from({ length: inn }, (_, i) => i + 1);
     const ln = (x) => `<tr><td class="l t">${esc(x.name)}</td>${cols.map((i) => `<td>${x.line[i - 1] != null ? x.line[i - 1] : x === H && i === inn && H.runs > A.runs && x.line.length < inn ? "x" : ""}</td>`).join("")}<td class="rhe">${x.runs}</td><td class="rhe">${x.tot.h}</td><td class="rhe">${x.err}</td></tr>`;
-    const bat = (x) => `<h4>${esc(x.name)}</h4><div class="wrap"><table><tr><th>#</th><th class="l">Player</th><th>Pos</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>PO</th><th>A</th><th>E</th></tr>${x.bat.map((b) => `<tr><td>${b.n}</td><td class="l">${esc(b.name)}</td><td>${esc(b.pos)}</td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td>${Number(b.L[k]) || 0}</td>`).join("")}</tr>`).join("")}<tr><td></td><td class="l"><b>Totals</b></td><td></td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td><b>${x.tot[k]}</b></td>`).join("")}</tr></table></div>`;
+    const fzB = fanData(), fzT = fzB && FAN.r && fanMine();
+    const fz = fzB && FAN.r ? { mine: new Set(fzT ? (fzT.men || []).map((m) => String(m[1])) : []), pts: (x, b) => (b.pos === "P" && x.pitch ? fanPitPts(x.pitch, x.runs > (x === A ? H : A).runs, FAN.r.pitch) : fanHitPts(b.L, FAN.r.hit)) } : null;
+    const bat = (x) => `<h4>${esc(x.name)}</h4><div class="wrap"><table><tr><th>#</th><th class="l">Player</th><th>Pos</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>PO</th><th>A</th><th>E</th>${fz ? `<th class="sbx-fanc" title="SmallBall Fantasy points for this line. They count only in Good matches+ games.">FAN</th>` : ""}</tr>${x.bat.map((b) => `<tr><td>${b.n}</td><td class="l">${fz && fz.mine.has(String(b.pid)) ? "⭐ " : ""}${esc(b.name)}</td><td>${esc(b.pos)}</td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td>${Number(b.L[k]) || 0}</td>`).join("")}${fz ? `<td class="sbx-fanc">${fanF(fz.pts(x, b))}</td>` : ""}</tr>`).join("")}<tr><td></td><td class="l"><b>Totals</b></td><td></td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td><b>${x.tot[k]}</b></td>`).join("")}${fz ? "<td></td>" : ""}</tr></table></div>`;
     const pit = [A, H].filter((x) => x.pitch).map((x) => `<tr><td class="l">${esc(x.pitch.name)} <span style="opacity:.6">(${esc(x.name)})</span></td><td>${x.pitch.ip}</td><td>${x.pitch.h}</td><td>${x.pitch.r}</td><td>${x.pitch.bb}</td><td>${x.pitch.k}</td><td>${x.pitch.hr}</td><td>${x.pitch.pc != null ? x.pitch.pc : "–"}</td></tr>`).join("");
     const dp = A.tot.dp + H.tot.dp;
     return (d.potg ? `<p class="sub" style="font-size:14px;opacity:1">⭐ <b>Player of the game:</b> ${esc(d.potg.n || "#" + d.potg.p)} (${esc(d.potg.club)}), ${d.potg.h} hit${d.potg.h === 1 ? "" : "s"}${d.potg.hr ? `, ${d.potg.hr} HR` : ""}${d.potg.rbi ? `, ${d.potg.rbi} RBI` : ""}</p>` : "") + `<div class="wrap"><table class="ls"><tr><th class="l"></th>${cols.map((i) => `<th>${i}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${ln(A)}${ln(H)}</table></div>
@@ -15321,6 +15379,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     }
     const byId = {};
     if (c && c.data && Array.isArray(c.data.roster)) for (const p of c.data.roster) byId[String(p.player_id)] = p;
+    try { fanTags(t); } catch (_) {}   // 🏆 Fantasy mode first, so nothing below can stop it
     if (on("grades")) gradeSquad(t, c ? byId : null);
     if (on("squadtp") && c) squadTp(t, c, byId);
     if (on("mood")) moodFaces(t);

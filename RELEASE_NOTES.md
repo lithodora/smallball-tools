@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.321.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.321.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.321.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.321.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.322.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.322.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.322.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.322.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.39 |
@@ -16,8 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚡ **Snappier tournament results** (SmallBallTournament.gs 4.39, Slip, Dec 22: a player found tournament results laggy): a Slow Pitch game is found within about a minute or two of first pitch (it used to take about 20), so the watch link comes while it's still on. Its score posts as soon as the game is over on SmallBall instead of a flat 25 minutes. A game started just before the deadline now counts, and a bracket update GitHub turns away is tried again.
-- 🏆 **Club Kit Fantasy mode** (1.322.0, Slip OK'd the mockup Dec 21): ⚙ → 🏆 Fantasy mode (off to start). Pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today; everyone else in the fantasy pool shows his price and points a game. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. Computers, phones and iPads.
-- 🏠 **SmallBall Fantasy has a Today home** (website, Slip, Dec 21: "Looks good. More visual definition"): smallball.club/fantasy/ opens on one screen with your season team (points, rank, each man's points, swaps left), tonight's MLB Daily Dugout lineup, More or Less, the top of the standings, today's hot men and the Season Futures favourite. Fantasy now has its own look: a night-game turf background, a scoreboard header, and each game in its own colour. On phones there's an app-style bar at the bottom (Today, My team, Players, Standings, Bet).
 - 🏆 **One Legends pack each at the rip party** (Slip, Dec 22: "One legends team pack rip"): a bonus pack on top of the 5 Christmas packs. You get one legendary club from SmallBall history (3+ PL1 titles in hogziller's Record Book): up to 4 of its title seasons, its Great Owner card if it has one, a SmallBall Lore card, and its best title as the Legends holo.
 - 🎁 **5 Christmas packs for everyone + the 🌟 Christmas Star** (Slip, Dec 22: "Each person needs 1 super mega hit if they rip all 5 packs"; "Let them keep any regulars they want too"): everyone gets 5 Christmas packs: your own clubs first, then league packs from around SmallBall fill you up to 5 (owners with more clubs rip them all). Rip all 5 and the last pack ends with your 🌟 Christmas Star, your best man in a starry gold frame, numbered, one per person. From your own clubs' preview packs you can now ⭐ keep any regular card too (always the regular version).
 - 🛡 **SmallBall Fantasy fair-play fixes** (Slip, Dec 21: "poke holes in the concept"): games between two clubs of the same owner no longer score (7.7% of Season 486's counted games were owners playing themselves); a man you swap out keeps the points he scored for your team; 2 swaps a week (Monday to Sunday), free when a club went inactive or the man hadn't started yet; one prize-eligible team per SmallBall owner.
@@ -73,6 +71,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.322.0: 🏆 Fantasy mode)
+- 🏆 **Club Kit Fantasy mode** (1.322.0, Slip OK'd the mockup Dec 21): ⚙ → 🏆 Fantasy mode (off to start). Pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today; everyone else in the fantasy pool shows his price and points a game. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. Computers, phones and iPads.
+- 🏠 **SmallBall Fantasy has a Today home** (website, Slip, Dec 21: "Looks good. More visual definition"): smallball.club/fantasy/ opens on one screen with your season team (points, rank, each man's points, swaps left), tonight's MLB Daily Dugout lineup, More or Less, the top of the standings, today's hot men and the Season Futures favourite. Fantasy now has its own look: a night-game turf background, a scoreboard header, and each game in its own colour. On phones there's an app-style bar at the bottom (Today, My team, Players, Standings, Bet).
 
 ## December 22, 2026 (Club Kit 1.321.0: 🃏 Collector Cards rip party)
 - 🃏 **Collector Cards in the Club Kit** (Slip, Dec 22: "Club Kit gets cards"): 🧰 Club Kit → 🃏 **Collector Cards** opens your packs and binder. A one-time heads-up card tells everyone about the Christmas Eve rip party (Dec 24, 7 PM Eastern), and a "The rip party is ON!" card shows when it starts (until Dec 28). Both respect 😤 Grumpy Mode and 🔕.
