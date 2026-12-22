@@ -116,6 +116,6 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script src="../assets/sitebar.js?v=20261219q" defer></script>
+<script src="../assets/sitebar.js?v=20261222a" defer></script>
 </body>
 </html>
