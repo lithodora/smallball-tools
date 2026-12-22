@@ -159,6 +159,7 @@ export default {
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
+    if (url.pathname === '/voices') return voicesRoute(req, env);   // 🎙 SmallBall Tonight's saved recordings and names library (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
     if (url.pathname === '/pm/note') return pmNoteRoute(req, env, ctx);   // ✉️ owner messages: the sbsn-live relay asks for a phone/email alert (service binding only)
     if (url.pathname.indexOf('/homers') === 0) return homerRoute(req, env, url);   // 🏆 Longest homers: Club Kits report the homers they watch
@@ -1116,6 +1117,49 @@ async function twitchLive() {
   }
   TWL = { at: Date.now(), v };
   return v;
+}
+// 🎙 The voice library (Dec 21, 2026; Slip: "A shared player name database and memory"). The private kit records each piece
+// of a SmallBall Tonight line once (ElevenLabs, paid by the character) and keeps it here, so every one of Slip's computers
+// plays the same recording instead of paying again. Also the names library: every club, owner and event name the crew has
+// said, with how often. Private: every call needs the admin key, and nothing here has a public address.
+//   POST /voices { key, do: 'get', k }          k = SHA-256 (hex) of voice + model + words → { ok, b64 | null }
+//   POST /voices { key, do: 'put', k, b64 }     an MP3 up to 1 MB (R2 CLIPVIDS, voices/<k>.mp3)
+//   POST /voices { key, do: 'names', names }    { name: times } merged in (KV voicenames, the 2,000 most used) → { ok, names }
+const VOICE_MAX = 1024 * 1024, VOICE_NAMES = 2000;
+async function voicesRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  if (Number(req.headers.get('content-length') || 0) > VOICE_MAX * 1.5) return out({ error: 'Too big.' }, 413);
+  const o = (await req.json().catch(() => null)) || {};
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'voices', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  if (o.do === 'names') {
+    const kv = clanKV(env); if (!kv) return out({ error: 'No storage.' }, 503);
+    const had = (await kv.get('voicenames', 'json').catch(() => null)) || {}, all = new Map(Object.entries(had)); let ch = false;
+    for (const [n0, c0] of Object.entries(o.names && typeof o.names === 'object' ? o.names : {}).slice(0, VOICE_NAMES)) {
+      const n = String(n0).replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60), c = Math.max(1, Math.min(1e6, Math.round(Number(c0)) || 1));
+      if (n.length > 1 && c > (all.get(n) || 0)) { all.set(n, c); ch = true; }
+    }
+    const names = Object.fromEntries([...all].sort((a, b) => b[1] - a[1]).slice(0, VOICE_NAMES));
+    if (ch) await kv.put('voicenames', JSON.stringify(names));
+    return out({ ok: true, names });
+  }
+  const R2 = env.CLIPVIDS, k = String(o.k || ''); if (!R2) return out({ error: 'No storage.' }, 503);
+  if (!/^[0-9a-f]{64}$/.test(k)) return out({ error: 'Bad key.' }, 400);
+  if (o.do === 'get') {
+    const f = await R2.get('voices/' + k + '.mp3'); if (!f) return out({ ok: true, b64: null });
+    const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return out({ ok: true, b64: btoa(s) });
+  }
+  if (o.do === 'put') {
+    let b; try { b = Uint8Array.from(atob(String(o.b64 || '')), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'Bad sound.' }, 400); }
+    const mp3 = (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+    if (!mp3 || b.length < 200 || b.length > VOICE_MAX) return out({ error: 'Send an MP3 under 1 MB.' }, 415);
+    await R2.put('voices/' + k + '.mp3', b, { httpMetadata: { contentType: 'audio/mpeg' } });
+    return out({ ok: true });
+  }
+  return out({ error: 'Nothing to do.' }, 400);
 }
 // ✨ SmallBall Tonight line writer (Dec 11, 2026; Slip picked Claude Opus 5.5). The private kit's On Air tab sends a card's
 // facts (or the whole show) with the admin key; Claude writes the crew's lines in their voices. The Claude key is a Worker
