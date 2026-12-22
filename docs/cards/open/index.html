@@ -73,7 +73,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .cc-par{position:absolute;top:44px;right:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 7px;font:800 10px Inter,sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .cc-spr{position:absolute;left:50%;top:38px;width:170px;height:180px;margin-left:-85px;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
 .cc-low{position:absolute;left:0;right:0;bottom:0;padding:10px 13px 11px;display:flex;flex-direction:column;gap:3px}
-.cc-chips{display:flex;gap:5px}.cc-chips span{font-size:10.5px;font-weight:800;border-radius:4px;padding:2px 6px}.c1{background:#a24fff;color:#fff}.c2{background:#4fc8ff;color:#07051a}.c3{background:#e63946;color:#fff}
+.cc-chips{display:flex;gap:5px;white-space:nowrap}.cc-chips span{font-size:10.5px;font-weight:800;border-radius:4px;padding:2px 6px}.c1{background:#a24fff;color:#fff}.c2{background:#4fc8ff;color:#07051a}.c3{background:#e63946;color:#fff}
 .cc-nm{font:900 24px/1.02 Archivo,sans-serif;font-stretch:112%;color:#fff;text-shadow:0 3px 0 var(--f2);text-transform:uppercase;word-break:break-word}
 .cc-cl{font-size:12px;font-weight:500;color:#d8ceff}
 .cc-top{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}.cc-top div{background:rgba(255,255,255,.1);border-radius:6px;padding:4px 2px;text-align:center;font-size:8.5px;font-weight:700;color:#d8ceff;letter-spacing:.3px}
@@ -117,6 +117,22 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .mine h2{font:22px Bungee;color:#ffe066;margin:0 0 4px}.mine .sm{color:#cfc4ff;font-size:13.5px}
 .xm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xm .btn{font-size:13px}
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
+.cc.par-one{background:linear-gradient(135deg,#1a1a1a,#3a3a3a 40%,#c9a227 50%,#1a1a1a 60%,#2a2a2a)}
+.cc-logo{position:absolute;right:10px;top:170px;width:46px;height:46px;border-radius:50%;background:#fff center/84% no-repeat;box-shadow:0 2px 0 var(--f2),0 4px 10px rgba(0,0,0,.4);z-index:2}
+.cc-logo.mono{display:grid;place-items:center;background:var(--f2);color:#fff;font:900 15px Archivo,sans-serif;border:2px solid var(--f1)}
+.cc-mint{position:absolute;left:10px;top:44px;background:rgba(0,0,0,.55);color:#ffe066;border:1px solid rgba(255,224,102,.6);border-radius:5px;padding:1px 6px;font:800 10px Archivo,sans-serif;letter-spacing:.4px;z-index:2}
+.cc-vis{position:absolute;left:8px;top:96px;width:74px;height:96px;image-rendering:pixelated;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));pointer-events:none}
+.cc-xl{position:absolute;left:0;top:0;width:100%;height:46px;z-index:6;pointer-events:none;overflow:visible}
+.cc-xl .bl{animation:tw 1.8s ease-in-out infinite}.cc-xl .b1{animation-delay:.6s}.cc-xl .b2{animation-delay:1.2s}
+@keyframes tw{50%{opacity:.3}}
+.cc-snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff,transparent),radial-gradient(2.5px 2.5px at 38% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 30%,#fff,transparent),radial-gradient(2px 2px at 85% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 25% 85%,#fff,transparent),radial-gradient(2px 2px at 72% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 50% 45%,#fff,transparent),radial-gradient(2px 2px at 92% 40%,#fff,transparent);background-size:100% 220px;animation:snow 7s linear infinite;opacity:.9}
+@keyframes snow{from{background-position:0 0}to{background-position:12px 220px}}
+.cc-drift{position:absolute;left:-6px;right:-6px;top:200px;height:40px;background:radial-gradient(ellipse 30% 60% at 15% 100%,#f4fbff 60%,transparent 62%),radial-gradient(ellipse 34% 70% at 55% 100%,#eaf6ff 60%,transparent 62%),radial-gradient(ellipse 30% 55% at 92% 100%,#f4fbff 60%,transparent 62%);opacity:.9;pointer-events:none}
+.ed-xmas .cc-fade{background:linear-gradient(180deg,rgba(10,30,40,0) 0%,rgba(10,30,40,0) 40%,rgba(12,36,30,.97) 66%)}
+.ed-xmas .cc-star,.ed-xmas .cc-rc{top:40px}.ed-xmas .cc-par,.ed-xmas .cc-mint{top:74px}
+.c4{background:linear-gradient(90deg,#c1121f,#2d6a4f);color:#fff}
+.cc-shine{z-index:4}.cc-low{z-index:2}.cc-star,.cc-rc,.cc-par{z-index:5}
+@media (prefers-reduced-motion: reduce){.cc-snow,.cc-xl .bl{animation:none}}
 .how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
 .how b{color:#ffe066}
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
@@ -127,17 +143,17 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 <div class="top"><div class="wrap">
   <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
   <h1>Rip your pack</h1>
-  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>On Christmas morning everyone gets a free pack for each of their clubs.</b></div>
+  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern: everyone gets a free pack for each of their clubs.</b></div>
   <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
   <div class="hint" id="hint">Loading clubs…</div>
 </div></div>
 <div class="wrap">
   <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div></div>
-  <div class="btns" id="btns" hidden><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
+  <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="binder" id="mineB"></div></section>
-  <div class="how"><b>How packs work:</b> 🎄 on Christmas morning everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b> (the man who did the most for the club). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a man's first season on record. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
+  <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b> (the man who did the most for the club). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a man's first season on record. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
@@ -172,12 +188,71 @@ function smooth(src) {
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
   SM.set(src, pr); return pr;
 }
-const smoothIn = (root) => root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s).then((u) => { if (im.isConnected) im.src = u; }); });
+const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s).then((u) => { if (im.isConnected) im.src = u; }); });
 
 const tiles = (m) => m.pit ? [[m.s.k10, "K / 10 G"], [m.s.w + "-" + m.s.l, "W-L"], [m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2), "RA / 9"]] : [[m.s.hr10, "HR / 10 G"], [m.s.h10, "H / 10 G"], [m.s.rbi10, "RBI / 10 G"]];
 const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
 const lineOf = (m) => m.pit ? [[m.g, "G"], [m.s.ip, "IP"], [m.s.k, "K"]] : [[m.g, "G"], [f3(m.s.avg), "AVG"], [f3(m.s.ops), "OPS"], [m.s.hr, "HR"]];
-const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo" };
+const VIS_SVG = {
+santa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><path d="M27 6 L37 2 L35 14" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="2.5" rx="2.6" ry="2" fill="#c8954f"/>
+<rect x="9" y="27" width="22" height="18" rx="5" fill="#d62828"/><rect x="9" y="35" width="22" height="3.5" fill="#222"/><rect x="18" y="34.5" width="4" height="4.5" fill="#f2c14e"/>
+<rect x="11" y="44" width="7" height="7" rx="2" fill="#222"/><rect x="22" y="44" width="7" height="7" rx="2" fill="#222"/>
+<rect x="5" y="28" width="6" height="12" rx="3" fill="#d62828"/><rect x="29" y="22" width="6" height="11" rx="3" fill="#d62828" transform="rotate(-30 32 27)"/>
+<circle cx="20" cy="17" r="8" fill="#f5c9a4"/><path d="M11 18 Q20 34 29 18 Q20 23 11 18Z" fill="#fff"/><circle cx="20" cy="19" r="1.6" fill="#e88"/>
+<circle cx="17" cy="15" r="1" fill="#222"/><circle cx="23" cy="15" r="1" fill="#222"/>
+<path d="M11 12 Q20 1 29 12 Z" fill="#d62828"/><rect x="10" y="11" width="20" height="3.5" rx="1.7" fill="#fff"/><path d="M28 12 L31 6" stroke="#d62828" stroke-width="3"/><circle cx="31.5" cy="5.5" r="2.4" fill="#fff"/></svg>`,
+snow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><circle cx="20" cy="41" r="10.5" fill="#f4fbff" stroke="#bcd7ea"/><circle cx="20" cy="25" r="8" fill="#f4fbff" stroke="#bcd7ea"/><circle cx="20" cy="13" r="6.5" fill="#f4fbff" stroke="#bcd7ea"/>
+<path d="M12 24 L3 18 M28 24 L35 19" stroke="#6b4226" stroke-width="1.8"/><path d="M33 13 a5 5 0 1 1 0 10 h-3 v-10z" fill="#8b5a2b"/>
+<path d="M13 19 h14 v3.5 h-14z M23 22 h3.5 v8 h-3.5z" fill="#d62828"/><circle cx="20" cy="27" r="1.1" fill="#222"/><circle cx="20" cy="31" r="1.1" fill="#222"/>
+<circle cx="17.5" cy="12" r="1" fill="#222"/><circle cx="22.5" cy="12" r="1" fill="#222"/><path d="M20 14 L27 15 L20 16Z" fill="#f28c28"/>
+<path d="M13 9 Q20 1 27 9 Z" fill="#1d4e89"/><rect x="20" y="7.5" width="10" height="2.4" rx="1.2" fill="#1d4e89"/></svg>`,
+comet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><path d="M14 10 L9 2 M11 6 L6 5 M26 10 L31 2 M29 6 L34 5" stroke="#7a5230" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="11" y="30" width="20" height="13" rx="6" fill="#9b6a3f"/><rect x="12" y="41" width="4" height="10" fill="#7a5230"/><rect x="26" y="41" width="4" height="10" fill="#7a5230"/>
+<path d="M16 30 Q14 20 20 18 Q26 20 24 30Z" fill="#9b6a3f"/><ellipse cx="20" cy="16" rx="7" ry="6.5" fill="#a8744a"/><ellipse cx="20" cy="20" rx="4.5" ry="3" fill="#d9b48c"/><circle cx="20" cy="18.6" r="1.6" fill="#3b2516"/>
+<circle cx="17" cy="14.5" r="1" fill="#222"/><circle cx="23" cy="14.5" r="1" fill="#222"/>
+<path d="M13 11 Q20 4 27 11 Z" fill="#2d6a4f"/><rect x="20" y="9.5" width="9" height="2.4" rx="1.2" fill="#2d6a4f"/>
+<circle cx="34" cy="31" r="5" fill="#fffbe6"/><circle cx="34" cy="31" r="7.5" fill="#fff3a0" opacity=".35"/><path d="M31 28 q3 3 0 6 M37 28 q-3 3 0 6" stroke="#d62828" stroke-width=".9" fill="none"/></svg>`,
+cookies: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><rect x="26" y="22" width="10" height="20" rx="2" fill="#e8f4ff" stroke="#9cc3e0"/><rect x="27" y="26" width="8" height="15" fill="#fff"/><ellipse cx="31" cy="22.5" rx="5" ry="1.5" fill="#fff" stroke="#9cc3e0"/>
+<ellipse cx="17" cy="44" rx="15" ry="4.5" fill="#fff" stroke="#4a7fb0" stroke-width="1.5"/><ellipse cx="17" cy="43" rx="11" ry="3" fill="#e9f2fa"/>
+<circle cx="11" cy="38" r="5.5" fill="#c98a4b" stroke="#9a6430"/><circle cx="22" cy="38.5" r="5.5" fill="#d4975a" stroke="#9a6430"/><circle cx="16.5" cy="33" r="5.5" fill="#c98a4b" stroke="#9a6430"/>
+<circle cx="9.5" cy="37" r="1" fill="#3b2516"/><circle cx="12.5" cy="39.5" r="1" fill="#3b2516"/><circle cx="21" cy="37" r="1" fill="#3b2516"/><circle cx="24" cy="40" r="1" fill="#3b2516"/><circle cx="15" cy="32" r="1" fill="#3b2516"/><circle cx="18" cy="34.5" r="1" fill="#3b2516"/></svg>`};
+const VIS_NAME = { santa: "Santa Small", snow: "Snowball Sam", comet: "Comet", cookies: "Cookies & Milk" };
+const VIS_ICON = { santa: "🎅", snow: "⛄", comet: "🦌", cookies: "🍪" };
+const VIS = {};   // our own holiday visitors, drawn small and blown up like SmallBall's own sprites
+const visReady = Promise.all(Object.entries(VIS_SVG).map(([k, svg]) => new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 30; c.height = 39; c.getContext("2d").drawImage(im, 0, 0, 30, 39); VIS[k] = c.toDataURL(); ok(); }; im.onerror = ok; im.src = "data:image/svg+xml," + encodeURIComponent(svg); })));
+const LIGHTS = (() => {   // 🎄 a string of big glowing bulbs across the top of the card (Slip: "Christmas lights")
+  const C = ["#ff3b3b", "#ffd60a", "#2bff88", "#3fb8ff", "#ff5ad5", "#ff8c1a"];
+  let d = '<svg class="cc-xl" viewBox="0 0 280 46" preserveAspectRatio="none"><path d="M2 8 Q36 30 70 12 T140 12 T210 12 T278 8" stroke="#14301f" stroke-width="2.4" fill="none"/>';
+  for (let i = 0; i < 10; i++) { const x = 16 + i * 27.5, y = 14 + 7 * Math.abs(Math.sin((x / 70) * Math.PI)) * 0.9, c = C[i % C.length];
+    d += `<g class="bl b${i % 3}"><rect x="${x - 3}" y="${y - 6}" width="6" height="5" rx="1" fill="#2b2b2b"/><circle cx="${x}" cy="${y + 7}" r="13" fill="${c}" opacity=".3"/><ellipse cx="${x}" cy="${y + 6}" rx="5.5" ry="7.5" fill="${c}"/><ellipse cx="${x - 1.8}" cy="${y + 3.5}" rx="1.7" ry="2.5" fill="#fff" opacity=".8"/></g>`; }
+  return d + "</svg>"; })();
+// 🎨 each club's own colours, read from its logo (SmallBall.club's shared logos), so two clubs' cards never look alike
+const BOTL = "https://smallball-bot.bamafan425.workers.dev/logos/";
+const LOGOS = J(BOTL + "index.json").then((o) => o || {});
+const COL = new Map();
+function clubCol(t) {
+  if (COL.has(t)) return COL.get(t);
+  const pr = LOGOS.then((L) => !L[t] ? null : new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { try {
+    const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, bins = {};
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 40 || mx < 50 || mn > 225) continue;
+      const k = (r >> 5) + "," + (g >> 5) + "," + (b >> 5); (bins[k] = bins[k] || [0, 0, 0, 0]); bins[k][0]++; bins[k][1] += r; bins[k][2] += g; bins[k][3] += b; }
+    const top = Object.values(bins).sort((a, b) => b[0] - a[0]).map((v) => [v[1] / v[0], v[2] / v[0], v[3] / v[0]]);
+    if (!top.length) return ok({ logo: im.src });
+    const far = top.find((c2) => Math.abs(c2[0] - top[0][0]) + Math.abs(c2[1] - top[0][1]) + Math.abs(c2[2] - top[0][2]) > 120) || top[0].map((v) => v * 0.45);
+    const hex = (c2) => "#" + c2.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+    const lum = (c2) => c2[0] * 0.3 + c2[1] * 0.59 + c2[2] * 0.11, [a, b2] = lum(top[0]) >= lum(far) ? [top[0], far] : [far, top[0]];
+    ok({ f1: hex(a), f2: hex(b2.map((v) => v * 0.75)), logo: im.src });
+  } catch (_) { ok(null); } }; im.onerror = () => ok(null); im.src = BOTL + t + ".png?v=" + L[t]; }));
+  COL.set(t, pr); return pr;
+}
+const initials = (n) => String(n || "?").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "SB";
+function tint(root) {
+  root.querySelectorAll("[data-ct]").forEach((el) => clubCol(el.dataset.ct).then((c) => { if (!c || !el.isConnected) return;
+    if (c.f1 && !/par-/.test(el.className)) { el.style.setProperty("--f1", c.f1); el.style.setProperty("--f2", c.f2); }
+    const lg = el.querySelector(".cc-logo"); if (lg) { lg.classList.remove("mono"); lg.textContent = ""; lg.style.backgroundImage = `url(${c.logo})`; } }));
+  visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
+}
+const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept preview holo" };
 const per10 = (v, g) => g ? (Math.round(100 * v / g) / 10).toFixed(1) : "—";
 function backHtml(m, club) {
@@ -191,7 +266,7 @@ function backHtml(m, club) {
       row("Per 10 G", ["10", per10(b.ab, g), per10(b.h, g), per10(b.b2, g), per10(b.b3, g), per10(b.hr, g), per10(b.rbi, g), per10(b.bb, g), per10(b.k, g)]);
   const rates = m.pit ? `WHIP <b>${b.whip == null ? "—" : b.whip.toFixed(2)}</b> · ${m.s.k10} K every 10 games`
     : `AVG <b>${f3(m.s.avg)}</b> · OBP <b>${f3(b.obp)}</b> · SLG <b>${f3(b.slg)}</b> · OPS <b>${f3(m.s.ops)}</b>`;
-  const facts = [m.holo ? `The man who did the most for ${esc(club.n)} this season.` : "", m.rc ? "Rookie card: his first season on record." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
+  const facts = [m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.holo ? `The man who did the most for ${esc(club.n)} this season.` : "", m.rc ? "Rookie card: his first season on record." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
   const best = m.best ? `<div class="cb-best"><span class="cb-k">Best game</span><br><b>${esc(m.best.t)}</b> ${m.best.home ? "vs" : "at"} ${esc(m.best.vs)} · <a href="https://play.smallball.com/#/games/${m.best.g}" target="_blank" rel="noopener" onclick="event.stopPropagation()">watch it</a></div>` : "";
   return `<div class="cb" style="--f1:${F[0]};--f2:${F[1]}"><div class="cb-in">
     <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
@@ -201,16 +276,17 @@ function backHtml(m, club) {
 }
 function cardHtml(m, club) {
   const F = FRAME(club.st);
-  return `<div class="cc${m.par ? " par-" + m.par : ""}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
-    <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div><div class="cc-fade"></div><div class="cc-gnd"></div>
-    <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}${m.par === "gold" ? "" : ""}</div>` : ""}
-    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png" alt="" draggable="false">
-    <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : ""}</div>
+  const X = m.ed === "xmas";
+  return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
+    <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
+    <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
+    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png" alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
+    <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
       <div class="cc-line">${lineOf(m).map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
       <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}</div></div>
-    <div class="cc-shine"></div></div></div>`;
+    <div class="cc-shine"></div>${X ? LIGHTS : ""}</div></div>`;
 }
 
 // ---------- picking a club ----------
@@ -285,7 +361,7 @@ function addBinder(m, where) {
 const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
 addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
 function finish() {
-  $("#btns").hidden = false; keepBox();
+  $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length;
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards · 1 holo` + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
 }
@@ -353,7 +429,7 @@ function drawMine() {
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
   const open = MINE.now >= MINE.xmasAt, clubs = MINE.clubs || [];
   const xm = clubs.length ? clubs.map((t) => MINE.xmas && MINE.xmas[t] ? `<span class="btn alt" style="opacity:.6">✓ ${esc(clubName(t))}</span>` : open ? `<button class="btn" type="button" data-x="${t}">🎁 ${esc(clubName(t))}</button>` : `<span class="btn alt">🎁 ${esc(clubName(t))}</span>`).join("") : "";
-  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs:</b> ${open ? "they're here! One free pack for each of your clubs, every card saved to this binder." : "one free pack for each of your clubs, every card saved to this binder. They open <b>Christmas morning</b> (midnight Eastern)."}
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs:</b> ${open ? "they're here! One free pack for each of your clubs, every card saved to this binder." : "one free pack for each of your clubs, every card saved to this binder. They open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>."}
     ${clubs.length ? `<div class="xm">${xm}</div>` : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
   box.querySelectorAll("button[data-x]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post({ do: "xmas", club: b.dataset.x });
@@ -361,7 +437,27 @@ function drawMine() {
     MINE = o; CUR = { club: o.pack[0].club, men: o.pack }; drawMine();
     showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
   });
+  $("#mineS").hidden = !MINE.cards.length;
   MINE.cards.slice().reverse().forEach((m) => addBinder(m, grid));
+}
+// 💬 share your snags (Slip: "encourage folks to share their snags in chat"): copy a line with a link to your binder and
+// open SmallBall's chat to paste it (we never post for anyone)
+const PRETTY = (m) => `${m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
+const RANK = (m) => (m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : 0) + (m.vis ? 15 : 0);
+async function shareChat(cards) {
+  const best = cards.slice().sort((a, b) => RANK(b) - RANK(a)).slice(0, 3).filter((m, i) => i === 0 || RANK(m) > 0);
+  const link = MINE && MINE.id ? `https://smallball.club/cards/open/#b${MINE.id}` : "https://smallball.club/cards/open/";
+  const txt = `🎄 Ripped my Christmas pack! Snagged ${best.map(PRETTY).join(", ")} 🃏 ${link}`;
+  try { await navigator.clipboard.writeText(txt); } catch (_) {}
+  const k = $("#keep"); k.hidden = false; k.innerHTML = `<div class="ok">📋 Copied! Paste it in the chat:</div><div style="font-size:13px;margin:6px 0;color:#efeaff">${esc(txt)}</div><a class="btn" href="https://play.smallball.com/#/chat" target="_blank" rel="noopener">💬 Open SmallBall chat</a>`;
+}
+$("#chat").addEventListener("click", () => shareChat(PULLS));
+$("#chat2").addEventListener("click", () => shareChat(MINE ? MINE.cards : []));
+// 👀 someone else's binder: smallball.club/cards/open/#b<id> (from a shared link)
+async function showBinder(id) {
+  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return;
+  $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
+  $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }
 const alertLine = (t) => { $("#mineSm").textContent = t; };
 function keepBox() {
@@ -377,11 +473,12 @@ function keepBox() {
     MINE = o; drawMine(); k.innerHTML = `<span class="ok">✓ Kept! ${esc(holo.n)}'s holo is in your binder below.</span>`; };
 }
 
+window.SBC = { cardHtml, backHtml, smoothIn };   // for the mockup/test scripts
 // ---------- start ----------
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
 $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SEASON} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
-const route = () => { const t = location.hash.replace(/\D/g, ""); if (t) openClub(t); };
+const route = () => { const h = location.hash; if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route(); loadMine();
 </script>
 </body>

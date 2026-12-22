@@ -25,11 +25,13 @@ const k1 = await go({ do: "keep", email: "x", k: "good", club: "33472" });
 ok(k1.ok && k1.cards.length === 1 && k1.cards[0].id === holo.id && k1.cards[0].par === "holo" && k1.cards[0].ed === "preview", "kept my club's holo: " + holo.n);
 ok(!(await go({ do: "keep", email: "x", k: "good", club: "33472" })).ok, "can't keep the same holo twice");
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
-const xmasOpen = Date.now() >= Date.parse("2026-12-25T05:00:00Z");
-if (!xmasOpen) ok(!x1.ok && /Christmas morning/.test(x1.error), "Christmas pack waits for Christmas morning");
+const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z");
+if (!xmasOpen) ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
   ok(x1.ok && x1.pack.length === 12 && x1.pack[11].par === "holo" && x1.cards.length === 13, "Christmas pack: 12 cards saved, holo last");
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
+  const mints = x1.cards.map((c) => c.mint); ok(mints.every(Boolean) && new Set(mints).size === mints.length, "every saved card has its own serial (" + mints.join(",") + ")");
+  ok(x1.pack.filter((c) => c.par === "one").length <= 1, "at most one 1 of 1 in a pack");
 }
 const id = k1.id, g = await go(null, "?id=" + id);
 ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && !JSON.stringify(store).includes("example.com"), "public binder by id, no email anywhere");

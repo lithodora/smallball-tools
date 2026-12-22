@@ -1317,7 +1317,8 @@ async function ownersGoalsRoute(req, env) {
 // man's card that day. KV clanKV key cards:<id> (id = sha256 of the email, first 6 bytes). GET /cards?id=<id> = that binder, no email.
 const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
-const CARDS_XMAS = Date.parse('2026-12-25T05:00:00Z');   // 🎄 Christmas morning, midnight Eastern
+const CARDS_XMAS = Date.parse('2026-12-25T00:00:00Z');   // 🎄 the Christmas Eve rip party: Dec 24, 7 PM Eastern (Slip, Dec 22)
+const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10;
 async function cardsRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -1346,21 +1347,27 @@ async function cardsRoute(req, env) {
   const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
+  // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
+  const mint = async (cards) => { const k = 'cards:mint:' + CARDS_SEASON, n = Number(await kv.get(k)) || 0; cards.forEach((c, i) => { c.mint = n + i + 1; }); await kv.put(k, String(n + cards.length)); };
   if (String(b.do) === 'keep') {
     const holo = P.men.find((m) => m.holo) || P.men[0], k = CARDS_SEASON + '|' + t;
     if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });
     if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
-    B.cards.push(freeze(holo, 'holo', 'preview')); B.kept[k] = holo.id; await save(); return view();
+    const c = freeze(holo, 'holo', 'preview'); await mint([c]); B.cards.push(c); B.kept[k] = holo.id; await save(); return view();
   }
   if (String(b.do) === 'xmas') {
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open on Christmas morning.' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
     if (!mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men.find((m) => m.holo) || P.men[0];
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
     const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.14 ? 'ref' : '', 'xmas'); });
     pulled.push(freeze(holo, 'holo', 'xmas'));
+    pulled.forEach((c) => { if (rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
+    const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
+    if (!(await kv.get(ok1)) && rnd() < CARDS_ONE_P) { const c = pulled[Math.floor(rnd() * pulled.length)]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id); }
+    await mint(pulled);
     B.cards.push(...pulled); B.xmas[t] = now; await save();
     return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, now }, pub(B, id)));
   }
