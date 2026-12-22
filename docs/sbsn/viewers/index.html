@@ -4,14 +4,14 @@
 <meta name="description" content="How many people watch SBSN on the Community Channel and on Twitch, our goals, and how to help us get there.">
 <meta property="og:title" content="SBSN viewers: help us hit our goals">
 <meta property="og:description" content="Watch SmallBall together on the SBSN Community Channel and on Twitch. See the crowd grow.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 📈 SBSN viewers (Slip, Dec 21, 2026: "Need a viewer ship history graph for SBSN Community channel and twitch. Help
      charge the chat to reach goals and share"). Reads the sbsn-live relay's GET /views (sampled every 2 minutes by its cron:
      Community Channel = Club Kits watching together, Twitch = live viewers + followers). Times read Eastern first (sbx-tz).
      Colours checked with the dataviz validator on #12213d: Channel #1aa898, Twitch #9b72e6. -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:#ffd166}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
@@ -27,7 +27,7 @@ main{max-width:980px;margin:0 auto;padding:18px;display:flex;flex-direction:colu
 .tile{background:#12213d;border:1px solid #2a3d66;border-radius:14px;padding:12px 14px}
 .tile .k{font-size:13px;color:#c9d4ea;display:flex;align-items:center;gap:6px}
 .tile .v{font:400 40px/1.05 Anton,sans-serif;color:#fff;margin:4px 0 2px}
-.tile .v small{font:500 14px Oswald,sans-serif;color:#9fb0d0;margin-left:6px}
+.tile .v small{font:500 14px Barlow,sans-serif;color:#9fb0d0;margin-left:6px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
 .c1{background:#1aa898}.c2{background:#9b72e6}
 .goal{margin:10px 0 0}
@@ -58,7 +58,8 @@ th{color:#9fb0d0;font-weight:500}
 .line button{background:#2a3d66;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;flex:none}
 .ok{color:#7bd88f}
 details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top">
   <h1>📈 SBSN viewers</h1>
   <p class="lede">How many of us watch SmallBall together, on the <b>SBSN Community Channel</b> and on <b>Twitch</b>. Every new face moves the line. Help us hit the goals, then share it around.</p>
@@ -87,8 +88,8 @@ details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
   <section class="q" id="share"><h2>📣 Help SBSN hit its goals</h2>
     <p style="margin:0">The fastest way up: bring one friend. Share the channel, then hype the chat with a line below.</p>
     <div class="btns">
-      <button class="btn" id="sh-native" hidden>📤 Share</button>
-      <button class="btn" id="sh-copy">📋 Copy an invite</button>
+      <button class="btn one-main" id="sh-native" hidden>📤 Share</button>
+      <button class="btn one-main" id="sh-copy">📋 Copy an invite</button>
       <a class="btn alt" id="sh-x" target="_blank" rel="noopener">𝕏 Post</a>
       <a class="btn alt" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
       <a class="btn alt" id="sh-rd" target="_blank" rel="noopener">Reddit</a>
@@ -116,7 +117,7 @@ details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function niceMax(v) { if (v <= 5) return 5; var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
-  function svgEl(w, h) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" font-family="Oswald,Arial Narrow,sans-serif">'; }
+  function svgEl(w, h) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" font-family="Barlow,sans-serif">'; }
   function yAxis(W, Hh, L, T, B, max, unit) {
     var s = '', n = 5; for (var i = 0; i <= n; i++) { var v = max * i / n, y = Hh - B - (Hh - B - T) * i / n;
       s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + GRID + '" stroke-width="1"/>' +

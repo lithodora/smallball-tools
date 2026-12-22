@@ -44,7 +44,7 @@
     var bar = document.getElementById('sbk-bar'); if (bar && bar.parentNode) bar.parentNode.insertBefore(host, bar.nextSibling); else document.body.insertBefore(host, document.body.firstChild);
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     sh.innerHTML = '<style>'
-      + '.w{background:#0e1b33;border:1px solid #1e3a5f;border-left:4px solid #c8102e;border-radius:10px;color:#F4EBD9;font:500 14px/1.35 Oswald,"Arial Narrow",system-ui,sans-serif}'
+      + '.w{background:#0e1b33;border:1px solid #1e3a5f;border-left:4px solid #c8102e;border-radius:10px;color:#F4EBD9;font:500 14px/1.35 Barlow,"Arial Narrow",system-ui,sans-serif}'
       + '.h{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;user-select:none;min-width:0}.h .tag{flex:none;background:#c8102e;color:#fff;font-weight:600;font-size:12px;letter-spacing:.04em;border-radius:5px;padding:2px 6px}'
       + '.h .hl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h .ag{flex:none;opacity:.6;font-size:12px}'
       + '.h button{flex:none;background:none;border:0;color:#F4EBD9;opacity:.75;font:inherit;font-size:14px;cursor:pointer;padding:2px 4px}.h button:hover{opacity:1}'

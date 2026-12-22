@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-root=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<html class="one-own-h1" lang="en" data-root=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <meta property="og:title" content="SmallBall.Club"><meta property="og:description" content="Come for the kit, stay for the rest: the free, fan-made Club Kit for SmallBall Baseball, Hold the Hill, tournaments, clans and SBSN.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <title>SmallBall.Club: home base for SmallBall Baseball</title><meta name="description" content="The free, fan-made Club Kit for SmallBall Baseball, and everything it opens: Hold the Hill, tournaments, clans, the community and SBSN.">
@@ -40,9 +40,10 @@
 .ln .now{display:inline;background:none!important;border:0!important;padding:0!important;margin:0!important;font:inherit!important;color:inherit;animation:none!important;box-shadow:none!important}.ln .hot .now{color:#f2b705}.ln .nx{grid-column:auto}#bd-lamp{display:none!important}
 .dr .go{border:0;padding:0;border-radius:0;justify-self:auto;grid-column:auto;grid-row:auto;white-space:normal}.dr:hover .go{background:none;color:#f2b705}.dr-g{width:100%}
 @media(max-width:980px){.dr-g{grid-template-columns:repeat(2,minmax(0,1fr))}.dr:first-child{grid-column:1/-1}}
-@media(max-width:640px){.rot{padding-right:40px}.rot-s a.go{margin-left:0}.ln-r b{font-size:17px}}
+@media(max-width:640px){.rot{padding:6px 36px 6px 12px;min-height:0;font-size:14px;gap:8px}.rot-s{flex-wrap:nowrap}.rot-s>span,.rot-d{display:none}.rot-s>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rot-s a.go{margin-left:0;padding:5px 11px;font-size:13px}.ln-r b{font-size:17px}}
 </style>
-<script src="assets/sbsn-live.js?v=3" defer></script></head>
+<script src="assets/sbsn-live.js?v=3" defer></script><link rel="stylesheet" href="assets/one-style.css?v=1">
+</head>
 <body><div class="seam"></div>
 <div class="wrap"><header class="top"><a class="brand" href="./" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
 <nav class="menu" aria-label="Main"><a href="play/">Play</a><a href="live/">Watch</a><a href="stats/">Stats</a><a href="forums/">Community</a><a class="kit" href="club-kit/">Club Kit</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
@@ -183,7 +184,7 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
     var open = (d.series || []).filter(function (x) { return x.status === 'open'; }); n.lg = open.length ? 1 : 0;
     if (open.length) { txt('sb-lg', '.now', open.length + (open.length === 1 ? ' series' : ' series') + ' going'); var s = open[0]; txt('sb-lg', '.nx', s.away + ' at ' + s.home + (open.length > 1 ? ' and more' : '')); document.getElementById('sb-lg').classList.add('hot'); }
     var isRep = function (d) { var ids = ''; try { ids = [localStorage.getItem('sblg_rep'), localStorage.getItem('sblg_club'), localStorage.getItem('sbtc_club')].join(' '); } catch (e) { } ids = ' ' + ids.replace(/[^0-9]+/g, ' ') + ' '; return ids.trim() !== '' && (d.cities || []).some(function (c) { return (c.reps || []).some(function (r) { return ids.indexOf(' ' + r.id + ' ') >= 0; }); }); };   // ⚾ Slip, Dec 21: no join nudge for owners already signed up
-    if (d.promo && !isRep(d)) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', "🤝 Join your team's squad"] }); at = 0; go(); }
+    if (d.promo && !isRep(d)) { slides.unshift({ h: '⚾ <b>Lockout League:</b> <span>rep your MLB team with other owners' + (d.trial !== false ? ' · 🧪 trial run' : '') + '</span>', go: ['league/', innerWidth < 640 ? "🤝 Join" : "🤝 Join your team's squad"] }); at = 0; go(); }
     doors();
   }).catch(function () { });
   get('tournaments/index.json').then(function (t) { var now = Date.now(); n.tour = ((t && t.list) || []).filter(function (x) { return x.status === 'live' || (x.status === 'signups' && (!x.signupClose || x.signupClose > now)); }).length; doors(); }).catch(function () { });
@@ -201,5 +202,5 @@ window.SBLeaguePromo = 1;   // the home page shows the league in its own rotatin
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
 })();</script>
-<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=2" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
+<script src="assets/front.js?v=20261219a"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=3" defer></script><script src="assets/cfb-promo.js?v=3" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
 </body></html>

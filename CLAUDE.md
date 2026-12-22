@@ -30,6 +30,11 @@ SmallBall styles plain class names everywhere on its page (`.nm`, `.card`, `.chi
 - Run `node tools/css-clash-check.mjs` before every kit PR; it must say "No new clashes". It compares the kit against `tools/smallball-classes.json`, which the SmallBall styles robot (`.github/workflows/sb-classes.yml`, `scripts/sb-classes.mjs`) refreshes weekly (commit `SmallBall styles update`; don't hand-edit). `--list --rules` shows what SmallBall does to each name. Known clashes live in `tools/css-clash-baseline.json`. The risky ones are marked "GUARD": `SB_GUARD_CSS` in kit.js (built by `node tools/css-guard.mjs` from SmallBall's own rules) undoes SmallBall's box look for them inside the kit's own boxes. After a `SmallBall styles update` commit, run `node tools/css-guard.mjs --check`; if it says out of date, rebuild it and ship a kit release. To guard a new name, mark it "GUARD" in the baseline and rebuild.
 - Kit tests on stand-in pages should carry SmallBall-like page styles (see `tools/my-smallball-test.mjs`).
 
+## One style (Slip OK'd it Dec 21, after the full style audit)
+- Titles are Alfa Slab One, reading text is Barlow (Barlow Condensed for small labels). Gold is the main button, one per spot. Green = Play or on, red = LIVE, Watch or a warning, blue = links, grey = off.
+- Every website page links `docs/assets/one-style.css` last in its `<head>`. Give a main button the class `one-main` (`.go`, `.send`, `.btn.main` already count), a second choice `one-alt`, Play `one-play`, Watch `one-watch`. A page with its own big title keeps its size with `<html class="one-own-h1">`. CFB Playoff, Collector Cards, the brackets and the two Lore chat pages keep their own look.
+- Run `node tools/style-check.mjs` before every kit or website PR; it must say "No new one-offs". It fails on a new kit text size, corner or color, or a new website font (known ones: `tools/style-baseline.json`). Use one that's already there; only run it with `--baseline` when Slip wants a new look.
+
 ## The private kit (smallball-private)
 - Slip's private kit updates itself from `dist/SmallBall-Private-Club-Kit/` (its `updater.js` reads `files.json` there). A broken file there, or a merge-conflict marker, stops his updates, so check that folder loads in Chrome before every push.
 - Same rule as here: pull first, patch on top of what's there, never copy an older build over it.

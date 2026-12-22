@@ -15,7 +15,7 @@
   // The same top menu as menus.js (TOP there); menus.js swaps these for the drop-downs and marks the page's section.
   var items = [['Play', 'play/'], ['Watch', 'live/'], ['Stats', 'stats/'], ['Community', 'forums/'], ['Club Kit', 'club-kit/'], ['🐭 Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
-  var also = { 'play/': ['hill/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'signup/', 'forum/', 'featured/'],
+  var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'signup/', 'forum/', 'featured/'],
     'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'honor/', 'owners/', 'sky/'],
     'forums/': ['clans/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'pocket/', 'guides/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
@@ -64,7 +64,7 @@
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
-  var lp = document.createElement('script'); lp.src = root + 'assets/league-promo.js?v=2'; lp.defer = true; document.head.appendChild(lp);
+  var lp = document.createElement('script'); lp.src = root + 'assets/league-promo.js?v=3'; lp.defer = true; document.head.appendChild(lp);
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=3'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=2'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)

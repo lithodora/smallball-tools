@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:#22A35A}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
 a{color:var(--blue)}button{font:inherit;cursor:pointer}
 header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}
 main{max-width:1000px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -21,7 +21,8 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
 .notes{grid-column:1/-1;margin:0;padding-left:18px}.notes li{margin:2px 0}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.acts input{width:min(320px,100%);padding:5px 10px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good);color:#fff;margin-left:6px}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><a href="../">← SmallBall Real Stats</a><h1>🔎 Searches with no answer</h1></header>
 <main>
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Hill Feedback results)</span><br><input type="password" id="k" autocomplete="off"></label><br>

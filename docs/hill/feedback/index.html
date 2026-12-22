@@ -2,7 +2,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <title>Hill Feedback · Hold the Hill · SmallBall</title>
 <meta name="description" content="Tell us how Hold the Hill should work: season length, rules, items and new item ideas.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 📋 Hold the Hill player feedback (Slip, Dec 15, 2026: "a Hill user feedback form touching on season length, rules they
      like, rules they like less (and why), favorite items, useless items, and ideas for new items (some pre-suggested ones to
      vote on)"). No sign-in: answers go to the bot (POST /hill/feedback do:'send'), one sheet per browser (localStorage
@@ -10,7 +10,7 @@
      vote counts (GET /hill/feedback, no names or written answers) show. Slip reads everything on results/ with the admin key. -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:#ffd166}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
@@ -40,7 +40,7 @@ main{max-width:860px;margin:0 auto;padding:18px;display:flex;flex-direction:colu
 .seg button.on.g{background:#4ade80;border-color:#4ade80;color:#06260f}
 .seg button.on.m{background:#9fb0d0;border-color:#9fb0d0;color:#0E1B33}
 .seg button.on.b{background:#f87171;border-color:#f87171;color:#2a0606}
-textarea,input[type=text]{width:100%;font:15px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:10px}
+textarea,input[type=text]{width:100%;font:15px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:10px}
 textarea{min-height:76px;resize:vertical}
 label.lb{display:block;margin-top:12px;font-size:14px;color:#fff}
 label.lb+textarea,label.lb+input{margin-top:4px}
@@ -56,7 +56,8 @@ label.lb+textarea,label.lb+input{margin-top:4px}
 .bars h3{margin:14px 0 4px;font:400 18px/1.1 Anton,sans-serif;color:#fff}
 .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:560px){.seg button{padding:0 10px;font-size:13px}h1{font-size:30px}}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top">
   <a class="back" href="../">← Live Hold the Hill Leaderboard</a><a class="back" href="../shop/">🛒 Shop</a><a class="back" href="../bets/">🎰 Bet Board</a>
   <h1>📋 Hill Feedback</h1>

@@ -7,12 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
 <title>SmallBall Fantasy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* SmallBall Fantasy (Slip, Dec 20 2026; real game from Season 487 = rules.json launch, board.json live). Was /fantasy/test/ (now a redirect here). Reads <season>/board.json + rules.json. */
 :root{--navy:#13203f;--navy2:#0a1330;--chalk:#f4ecd8;--red:#c8102e;--gold:#f2b807;--green:#1c5a34;--line:#2a3c6b;--mute:#9fb0d6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Barlow,system-ui,sans-serif}
 .stitch{height:14px;background:var(--chalk) repeating-linear-gradient(135deg,transparent 0 10px,var(--red) 10px 16px,transparent 16px 26px)}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
 h1{font-family:'Alfa Slab One',serif;font-weight:400;font-size:clamp(30px,5vw,48px);margin:6px 0 0;line-height:1}
@@ -48,9 +48,10 @@ tr.off td{opacity:.45}
 .tot b{font-family:'Alfa Slab One',serif;font-weight:400;color:var(--red)}
 .empty{padding:18px;text-align:center;color:#4a5675}
 </style>
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+<script src="../assets/sitebar.js?v=20261219q" defer></script>
 </head>
 <body>
-<div class="stitch"></div>
 <div class="wrap">
   <div style="color:var(--mute);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:3px">SMALLBALL.CLUB</div>
   <h1>SmallBall <span>Fantasy</span><span class="test" id="testtag">TEST BOARD</span></h1>
