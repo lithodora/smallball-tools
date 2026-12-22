@@ -1,0 +1,221 @@
+{
+ "updated": 1797916380505,
+ "source": "https://scl.smallball.fans/",
+ "clubs": [
+  {
+   "id": "3249",
+   "school": "Alabama",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "14957",
+   "school": "Arizona",
+   "conf": "Big 12"
+  },
+  {
+   "id": "100378",
+   "school": "Auburn",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "1121",
+   "school": "Baylor",
+   "conf": "Big 12"
+  },
+  {
+   "id": "114176",
+   "school": "Boston College",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "1478",
+   "school": "BYU",
+   "conf": "Big 12"
+  },
+  {
+   "id": "189501",
+   "school": "California",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "85523",
+   "school": "Clemson",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "1253",
+   "school": "Colorado",
+   "conf": "Big 12"
+  },
+  {
+   "id": "3247",
+   "school": "Duke",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "35490",
+   "school": "Florida",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "1449",
+   "school": "Florida State",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "399913",
+   "school": "Georgia",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "716490",
+   "school": "Georgia Tech",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "66348",
+   "school": "Houston",
+   "conf": "Big 12"
+  },
+  {
+   "id": "1844",
+   "school": "Indiana",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "1064",
+   "school": "Kansas",
+   "conf": "Big 12"
+  },
+  {
+   "id": "15752",
+   "school": "Kansas State",
+   "conf": "Big 12"
+  },
+  {
+   "id": "1048",
+   "school": "Kentucky",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "34992",
+   "school": "LSU",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "11588",
+   "school": "Miami (FL)",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "846",
+   "school": "Michigan",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "410628",
+   "school": "Nebraska",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "1381",
+   "school": "North Carolina",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "1443",
+   "school": "Northwestern",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "131351",
+   "school": "Ohio State",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "582",
+   "school": "Oklahoma State",
+   "conf": "Big 12"
+  },
+  {
+   "id": "32361",
+   "school": "Ole Miss",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "5097",
+   "school": "Oregon",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "645386",
+   "school": "Purdue",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "1409",
+   "school": "SMU",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "192659",
+   "school": "South Carolina",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "632",
+   "school": "Stanford",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "114372",
+   "school": "Tennessee",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "747",
+   "school": "Texas",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "103253",
+   "school": "Texas Tech",
+   "conf": "Big 12"
+  },
+  {
+   "id": "39965",
+   "school": "UCLA",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "189514",
+   "school": "USC",
+   "conf": "Big Ten"
+  },
+  {
+   "id": "564566",
+   "school": "Vanderbilt",
+   "conf": "Southeastern (SEC)"
+  },
+  {
+   "id": "77879",
+   "school": "Virginia",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "1395",
+   "school": "Virginia Tech",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "68551",
+   "school": "Wake Forest",
+   "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "8897",
+   "school": "West Virginia",
+   "conf": "Big 12"
+  }
+ ]
+}
