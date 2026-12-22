@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏈 **SmallBall Fantasy is ready for its Season 487 premiere** (Slip, Dec 21: "loose ends"): the game moved to smallball.club/fantasy/ (the old /fantasy/test/ link forwards there). From Season 487 the page drops its test tag, opens on 📝 My team and leaves out the pretend league. On opening night every man on a Pro League club is in the pool, priced from last season (or the one before if he played too little), and for the first two days any club that played in the last couple of days counts as active, so picks open the moment the season does.
 
 - ⛰️ Hold the Hill 4.47: 🏷️ Change my Hill name is on the Master Form too, and the Hill feed says when someone changes their name.
 - ⛰️ Hold the Hill 4.46: a club added to the 🌱 Farm with /join now shows the owner's Hill name, not their Discord username. New `/hillname` Discord command: see or change the name the Hill and the Farm show for you (or `reset` to your Discord username).- 🎁 **Farm starter sets** (HoldTheHill.gs 4.44, Slip, Dec 21: "New farm teams should come with a set of every item to use"): every club that joins the Farm Hill gets one of every item to use on the Farm (once per club each season). The clubs already on the Farm got theirs too.

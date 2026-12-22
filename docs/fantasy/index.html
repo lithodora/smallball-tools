@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped */</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<title>SmallBall Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* SmallBall Fantasy (Slip, Dec 20 2026; real game from Season 487 = rules.json launch, board.json live). Was /fantasy/test/ (now a redirect here). Reads <season>/board.json + rules.json. */
+:root{--navy:#13203f;--navy2:#0a1330;--chalk:#f4ecd8;--red:#c8102e;--gold:#f2b807;--green:#1c5a34;--line:#2a3c6b;--mute:#9fb0d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Inter,system-ui,sans-serif}
+.stitch{height:14px;background:var(--chalk) repeating-linear-gradient(135deg,transparent 0 10px,var(--red) 10px 16px,transparent 16px 26px)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
+h1{font-family:'Alfa Slab One',serif;font-weight:400;font-size:clamp(30px,5vw,48px);margin:6px 0 0;line-height:1}
+h1 span{color:var(--gold)}
+.test{display:inline-block;background:var(--red);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:6px;vertical-align:middle;margin-left:8px;transform:rotate(-2deg)}
+.sub{color:var(--mute);margin:8px 0 14px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{background:var(--green);border:1px solid #2f8a53;border-radius:9px;padding:5px 12px;font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.3px}
+.pill b{color:var(--gold)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--gold);margin-bottom:12px}
+.tabs button{background:var(--navy2);color:var(--chalk);border:0;border-radius:10px 10px 0 0;padding:9px 14px;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.5px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input,.bar select{background:var(--chalk);color:var(--navy);border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:16px}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--chalk);cursor:pointer}
+.card{background:var(--chalk);color:var(--navy);border-radius:14px;padding:6px 10px;overflow-x:auto;box-shadow:0 6px 0 var(--navy2)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.4px;text-align:left;padding:8px 6px;border-bottom:3px solid var(--navy);white-space:nowrap;cursor:pointer}
+th.n,td.n{text-align:right}
+td{padding:6px;border-bottom:1px dashed #cfc3a5;white-space:nowrap}
+tr.off td{opacity:.45}
+.rk{color:#7a6f55;width:34px}
+.nm{font-weight:700}
+.cl{color:#4a5675;font-size:13px}
+.pts{font-weight:700;color:var(--green)}
+.neg{color:var(--red)}
+.price{font:700 16px 'Barlow Condensed',sans-serif;color:var(--green)}
+.pos{display:inline-block;width:38px;text-align:center;border-radius:6px;font:700 13px 'Barlow Condensed',sans-serif;padding:1px 0;background:var(--navy);color:var(--gold)}
+.pos.p{background:var(--red);color:#fff}
+.lg{display:inline-block;border:1px solid #b9ad8f;border-radius:5px;padding:0 5px;font-size:12px;color:#4a5675;margin-left:4px}
+.note{color:var(--mute);font-size:14px;margin:12px 2px}
+.tot{display:flex;justify-content:space-between;font:700 20px 'Barlow Condensed',sans-serif;padding:10px 6px 4px}
+.tot b{font-family:'Alfa Slab One',serif;font-weight:400;color:var(--red)}
+.empty{padding:18px;text-align:center;color:#4a5675}
+</style>
+</head>
+<body>
+<div class="stitch"></div>
+<div class="wrap">
+  <div style="color:var(--mute);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:3px">SMALLBALL.CLUB</div>
+  <h1>SmallBall <span>Fantasy</span><span class="test" id="testtag">TEST BOARD</span></h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="pills" id="pills"></div>
+  <p class="sub" style="margin-top:-6px">⚾ Daily game: <a href="daily/" style="color:var(--gold)">MLB Daily Dugout</a> on the MLB Lockout League. 📈 Bet the season: <a href="futures/" style="color:var(--gold)">Season Futures</a>.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="view"></div>
+  <p class="note" id="testnote">This is a test board for tuning the points, on Season 486 before the real game starts with Season 487. Points come from each man's box-score line in Good matches+ games only. A pitcher scores his pitching line and everyone else scores his batting line. "Test $" is a draft price, based on last season's points per game (or this season's for new men). Clubs that are greyed out aren't active, so their men couldn't be picked.</p>
+</div>
+<div class="stitch"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (x) => (Math.round(x * 100) / 100).toLocaleString("en-US");
+const ptsCell = (x) => `<span class="pts${x < 0 ? " neg" : ""}">${fmt(x)}</span>`;
+const LG_SHORT = { First: "PL1", Second: "PL2", Third: "PL3", Fourth: "PL4", Fifth: "PL5", Sixth: "PL6", Seventh: "PL7", Eighth: "PL8", Junior: "Junior" };
+const idx = await fetch("index.json", { cache: "no-store" }).then((r) => r.json());
+const season = new URLSearchParams(location.search).get("s") || idx.current;
+const [B, R] = await Promise.all([fetch(`${season}/board.json`, { cache: "no-store" }).then((r) => r.json()), fetch("rules.json", { cache: "no-store" }).then((r) => r.json())]);
+const CI = Object.fromEntries(B.ccols.map((k, i) => [k, i])), club = (t) => B.clubs[t] || ["?", 0, 0, 0, 0, ""];
+// 🎉 The real game (Season 487 on): no test tag or note, prices are just "$", the pretend league is gone, My team first.
+const LIVE = !!B.live;
+if (LIVE) { $("#testtag").remove(); $("#testnote").innerHTML = `Points come from each man's box-score line in ${esc(R.gamesLabel || "Good matches+")} games only: a pitcher scores his pitching line, everyone else his batting line. Prices come from last season's points per game. Greyed-out clubs aren't active, so their men can't be picked.${B.grace ? " For the first days of the season, any club that played a game in the last couple of days counts as active." : ""}`; document.title = "SmallBall Fantasy · " + B.name; }
+const lgName = (lg) => LG_SHORT[B.leagues[lg]] || B.leagues[lg] || "PL";
+const men = B.men.map((m) => Object.fromEntries(B.cols.map((k, i) => [k, m[i]])));
+const byId = Object.fromEntries(men.map((m) => [m.id, m]));
+const et = new Date(B.updated).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
+const mine = new Date(B.updated).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+const active = Object.values(B.clubs).filter((c) => c[CI.active]).length;
+$("#sub").textContent = `${B.name} · updated ${et} ET (${mine} your time)${LIVE ? "" : " · scoring is being tuned"}`;
+$("#pills").innerHTML = `<span class="pill">⚾ <b>Good matches+</b> games only</span>${R.perDay ? `<span class="pill">🗓 First <b>${R.perDay.games}</b> games a day count</span>` : ""}<span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · 9 slots: one per level + 3 Flex</span>`;
+const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["mine", "📝 My team"], ["league", "🏁 Standings"], ["test", "🧪 Test league"], ["best", "💰 Best roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]].filter(([k]) => !(LIVE && k === "test"));
+if (LIVE) TABS.unshift(TABS.splice(TABS.findIndex(([k]) => k === "mine"), 1)[0]);
+let tab = localStorage.getItem(LIVE ? "sbc-fan-tab2" : "sbc-fan-tab") || (LIVE ? "mine" : "test"); if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0]; let sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
+function tabs() { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); }
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem(LIVE ? "sbc-fan-tab2" : "sbc-fan-tab", tab); tabs(); draw(); };
+const manRow = (m, i) => { const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n">${ptsCell(m.day)}</td><td class="n">${fmt(m.hi)}</td><td class="n price">$${m.$}</td></tr>`; };
+function list(role) {
+  const lgs = [...new Set(Object.values(B.clubs).map((c) => c[CI.lg]))].sort((a, b) => a - b);
+  let rows = men.filter((m) => m.role === role && (!onlyOn || club(m.t)[CI.active]) && (!lgF || String(club(m.t)[CI.lg]) === lgF) && (!q || (m.n + " " + club(m.t)[CI.n]).toLowerCase().includes(q)));
+  rows.sort((a, b) => b[sort] - a[sort] || b.pts - a.pts);
+  const H = [["#", ""], ["Man", ""], ["Club", ""], ["G", "G"], ["Points", "pts"], ["Pts/G", "ppg"], ["Today", "day"], ["Best game", "hi"], [LIVE ? "$" : "Test $", "$"]];
+  return `<div class="bar"><input id="q" placeholder="Search a man or club" value="${esc(q)}"><select id="lg"><option value="">All Pro Leagues</option>${lgs.map((l) => `<option value="${l}"${String(l) === lgF ? " selected" : ""}>${lgName(l)}</option>`).join("")}</select><label><input type="checkbox" id="on"${onlyOn ? " checked" : ""}> Active clubs only</label></div>
+  <div class="card"><table><thead><tr>${H.map(([t, k]) => `<th class="${k ? "n" : ""}" data-k="${k}">${t}${k && k === sort ? " ▼" : ""}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 200).map(manRow).join("") || `<tr><td colspan="9" class="empty">No men match.</td></tr>`}</tbody></table></div>
+  <p class="note">Showing ${Math.min(200, rows.length)} of ${rows.length}. "Today" is ${esc(B.today)} (Eastern). Tap a column to sort.</p>`;
+}
+const SLOTS = R.roster.slots || [];
+const slotRows = (list, extra) => list.map(([si, id], i) => { const m = byId[id]; if (!m) return ""; const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td><span class="lg" style="margin:0;font-weight:700">${esc((SLOTS[si] || {}).k || "")}</span></td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td>${extra(m)}</tr>`; }).join("");
+function draw() {
+  const v = $("#view");
+  if (tab === "H" || tab === "P") {
+    v.innerHTML = list(tab);
+    $("#q").oninput = (e) => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; draw(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
+    $("#lg").onchange = (e) => { lgF = e.target.value; draw(); };
+    $("#on").onchange = (e) => { onlyOn = e.target.checked; localStorage.setItem("sbc-fan-on", onlyOn ? "1" : "0"); draw(); };
+    v.querySelector("thead").onclick = (e) => { const th = e.target.closest("th"); if (th && th.dataset.k) { sort = th.dataset.k; draw(); } };
+  } else if (tab === "best") {
+    const b = B.best;
+    if (!b) { v.innerHTML = `<div class="card"><div class="empty">Not enough games yet.</div></div>`; return; }
+    v.innerHTML = `<div class="card"><table><thead><tr><th>Slot</th><th>Man</th><th>Club</th><th class="n">G</th><th class="n">Points</th><th class="n">Pts/G</th><th class="n">${LIVE ? "$" : "Test $"}</th></tr></thead><tbody>${slotRows(b.men, (m) => `<td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n price">$${m.$}</td>`)}</tbody></table>
+    <div class="tot"><span>$${b.spent} of $${R.price.cap} spent</span><b>${fmt(b.pts)} points</b></div></div>
+    <p class="note">The best roster anyone could have picked so far, knowing what we know now: one man from each level slot (PL1, PL2, PL3, PL4–6, PL7–8, Junior) plus 3 Flex from any level, ${R.roster.pitchers} of them pitchers, from active clubs, at most ${R.roster.perClub} from one club, inside the $${R.price.cap} cap.</p>`;
+  } else if (tab === "mine") { mineView(v);
+  } else if (tab === "league") {
+    const L = B.league;
+    if (!L || !L.teams.length) { v.innerHTML = `<div class="card"><div class="empty">No rosters yet. Be the first: open 📝 My team.</div></div>`; return; }
+    v.innerHTML = `<div class="card"><table><thead><tr><th>#</th><th>Team</th><th class="n">Points</th><th class="n">Today</th><th class="n">Swaps</th></tr></thead><tbody>${L.teams.map((t, r) => `<tr data-tm="${r}" style="cursor:pointer"><td class="rk">${r + 1}</td><td class="nm">${esc(t.name)}</td><td class="n">${ptsCell(t.total)}</td><td class="n">${ptsCell(t.day)}</td><td class="n">${t.swaps}</td></tr><tr data-r="${r}" hidden><td colspan="5" style="padding:4px 0 12px"><table><tbody>${slotRows(t.men.map((x) => [x[0], x[1]]), (m) => { const x = t.men.find((y) => y[1] === m.id); return `<td class="cl">from ${esc(x[2])}</td><td class="n">${ptsCell(x[3])}</td>`; })}</tbody></table></td></tr>`).join("")}</tbody></table></div>
+    <p class="note">${LIVE ? "Everyone's team, by total points for the season." : `Real rosters saved on 📝 My team, while we test on ${esc(B.name)}.`} A man scores from the day after he's picked (Eastern). Updates with the board every half hour.</p>`;
+    v.querySelectorAll("tr[data-tm]").forEach((tr) => (tr.onclick = () => { const r = v.querySelector(`tr[data-r="${tr.dataset.tm}"]`); r.hidden = !r.hidden; }));
+  } else if (tab === "test") {
+    const T = B.test;
+    if (!T) { v.innerHTML = `<div class="card"><div class="empty">No test teams yet.</div></div>`; return; }
+    const st = T.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.total - a.total);
+    const started = B.days.some((d) => d >= T.start);
+    const sc = (x) => (x == null ? "–" : fmt(x));
+    const nice = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    v.innerHTML = `<p class="note" style="margin-top:0">Eight pretend managers drafted on Dec 21 under the real rules, each with its own style. From ${nice(T.start)} (Eastern days) they play the season game: <b>the standings go by total points for the whole season</b>, since Pro League games are spread out. ${started ? "" : "<b>Scoring starts " + nice(T.start) + ".</b>"} Tap a team to see its roster.</p>
+    <div class="card"><table><thead><tr><th>#</th><th>Team</th><th>Style</th><th class="n">Points</th><th class="n">Today</th><th class="n">Spent</th></tr></thead><tbody>${st.map((t, r) => `<tr data-tm="${t.i}" style="cursor:pointer"><td class="rk">${r + 1}</td><td class="nm">${esc(t.name)}</td><td class="cl">${esc(t.style)}</td><td class="n">${ptsCell(t.total)}</td><td class="n">${sc(t.byDay[B.today])}</td><td class="n price">$${t.spent}</td></tr><tr class="tm-r" data-r="${t.i}" hidden><td colspan="6" style="padding:4px 0 12px"><table><tbody>${slotRows(t.men, (m) => `<td class="n price">$${m.$}</td><td class="n">${fmt(m.ppg)}/g</td>`)}</tbody></table></td></tr>`).join("")}</tbody></table></div>`;
+    v.querySelectorAll("tr[data-tm]").forEach((tr) => (tr.onclick = () => { const r = v.querySelector(`tr[data-r="${tr.dataset.tm}"]`); r.hidden = !r.hidden; }));
+  } else if (tab === "games") {
+    v.innerHTML = `<div class="card"><table><thead><tr><th>#</th><th>Man</th><th>Club</th><th>Against</th><th>Day</th><th class="n">Points</th></tr></thead><tbody>${B.single.map(([id, g, d, o, p], i) => { const m = byId[id] || { n: "?", t: 0, role: "H" }, c = club(m.t); return `<tr><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="cl">${esc((B.clubs[o] || [])[0] || "club " + o)}</td><td class="cl">${esc(d)}</td><td class="n">${ptsCell(p)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  } else if (tab === "clubs") {
+    const A = R.active || {};
+    const cs = Object.entries(B.clubs).sort((a, b) => b[1][CI.active] - a[1][CI.active] || a[1][CI.lg] - b[1][CI.lg] || b[1][CI.played] - a[1][CI.played]);
+    v.innerHTML = `<p class="note" style="margin-top:0">A club is active when it has played at least ${A.minPlayed} Pro League game${A.minPlayed === 1 ? "" : "s"}, at least ${Math.round(A.share * 100)}% as many as the busiest club in its league, and any game in the last ${A.recentDays} days. Only men on active clubs can be picked.</p>
+    <div class="card"><table><thead><tr><th>Club</th><th>League</th><th class="n">PL played</th><th class="n">League's most</th><th>Last game</th><th>Active</th></tr></thead><tbody>${cs.map(([, c]) => `<tr class="${c[CI.active] ? "" : "off"}"><td class="nm">${esc(c[CI.n])}</td><td class="cl">${lgName(c[CI.lg])}</td><td class="n">${c[CI.played]}</td><td class="n">${B.lgMax[c[CI.lg]] ?? ""}</td><td class="cl">${esc(c[CI.last] || "none yet")}</td><td>${c[CI.active] ? "✅" : "—"}</td></tr>`).join("")}</tbody></table></div>`;
+  } else {
+    const L = { single: "Single", double: "Double", triple: "Triple", hr: "Home run", rbi: "RBI", bb: "Walk", k: "Strikeout", inning: "Inning pitched", run: "Run allowed", hit: "Hit allowed", walk: "Walk allowed", hrAllowed: "Home run allowed", win: "Win", shutout: "Shutout (win, no runs)" };
+    const t = (o) => Object.entries(o).map(([k, x]) => `<tr><td>${L[k] || k}</td><td class="n">${ptsCell(x)}</td></tr>`).join("");
+    v.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px"><div class="card"><table><thead><tr><th>🏏 Hitters</th><th class="n">Points</th></tr></thead><tbody>${t(R.hit)}</tbody></table></div><div class="card"><table><thead><tr><th>⚾ Pitchers</th><th class="n">Points</th></tr></thead><tbody>${t(R.pitch)}</tbody></table></div></div>
+    <p class="note">Games that count: ${esc(R.gamesLabel)}${R.perDay ? `, the first ${R.perDay.games} of each man's day (Eastern)` : ""}. Who can be picked: ${esc(R.pool)}, on active clubs. These numbers live in one file (docs/fantasy/rules.json), so changing them re-scores the whole season on the next update.</p>`;
+  }
+}
+
+// 📝 My team: sign in with the SmallBall alerts email (same sign-in as the Bet Board), pick a man for every slot, save.
+const API = "https://smallball-bot.bamafan425.workers.dev";
+let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
+let MINE = null, DRAFT = null, TEAM = "", pendMail = "", msg = "";
+const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
+const post = (path, body) => fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
+const eligible = (si) => { const sl = SLOTS[si]; return men.filter((m) => club(m.t)[CI.active] && (!sl.lg.length || sl.lg.includes(club(m.t)[CI.lg]))).sort((a, b) => b.pts - a.pts); };
+async function loadMine() { if (!ME) return; const o = await post("/fantasy", { do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { MINE = o.roster; if (MINE) { TEAM = MINE.name; DRAFT = SLOTS.map((_, si) => (MINE.men.find((x) => x[0] === si) || [0, 0])[1]); } } if (tab === "mine") draw(); }
+function mineView(v) {
+  if (!ME) {
+    v.innerHTML = `<div class="card" style="max-width:520px;padding:16px 18px"><h3 style="font:700 22px 'Barlow Condensed',sans-serif">Sign in to pick your team</h3><p class="cl">Use the email from the <a href="../alerts/">SmallBall alerts app</a>. No alerts account yet? <a href="../alerts/">Set one up</a> (a minute), then come back.</p>
+      ${pendMail ? "" : `<div id="f1" class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="pill" style="cursor:pointer;color:#fff">Email me a code</button></div>`}
+      ${!pendMail ? "" : `<div id="f2" class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="pill" style="cursor:pointer;color:#fff">Sign in</button></div>`}
+      <div class="cl" style="color:var(--red)">${esc(msg)}</div></div>`;
+    if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await post("/league/web", { do: "login", email: em, city: "alerts:" }); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
+    if ($("#b2")) $("#b2").onclick = async () => { const o = await post("/league/web", { do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
+    return;
+  }
+  if (!DRAFT) DRAFT = SLOTS.map(() => 0);
+  const pickd = DRAFT.map((id) => byId[id]).filter(Boolean), spent = pickd.reduce((s, m) => s + m.$, 0), pit = pickd.filter((m) => m.role === "P").length;
+  const opt = (si) => { const list = eligible(si), cur = byId[DRAFT[si]]; const top = list.slice(0, 160); if (cur && !top.includes(cur)) top.unshift(cur);
+    return `<option value="0">— pick ${esc(SLOTS[si].k === "Flex" ? "any level" : SLOTS[si].k)} —</option>` + top.map((m) => `<option value="${m.id}"${m.id === DRAFT[si] ? " selected" : ""}>${m.role === "P" ? "ARM" : "BAT"} · ${esc(m.n)} · ${esc(club(m.t)[CI.n])} · $${m.$} · ${fmt(m.ppg)}/g</option>`).join(""); };
+  v.innerHTML = `<div class="card" style="padding:14px 16px">
+    <div class="bar"><input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:200px"><span class="cl">Signed in as ${esc(ME.e)} · <a href="#" id="so">sign out</a></span></div>
+    <table><tbody>${SLOTS.map((sl, si) => `<tr><td style="width:70px"><span class="lg" style="margin:0;font-weight:700">${esc(sl.k)}</span></td><td><select data-si="${si}" style="width:100%;max-width:640px;font:inherit;padding:6px;border-radius:8px">${opt(si)}</select></td></tr>`).join("")}</tbody></table>
+    <div class="tot"><span class="${spent > R.price.cap ? "neg" : ""}">$${spent} of $${R.price.cap} · ${pit} of ${R.roster.pitchers} pitchers</span><button id="sv" class="pill" style="cursor:pointer;color:#fff;font-size:20px">${MINE ? "Save changes" : "Save my team"}</button></div>
+    <div class="cl" style="color:${/^✅/.test(msg) ? "var(--green)" : "var(--red)"};padding:0 6px 6px">${esc(msg)}</div></div>
+    <p class="note">One man per level slot plus 3 Flex from any level, ${R.roster.pitchers} pitchers, at most ${R.roster.perClub} from one club, $${R.price.cap} cap, active clubs only. A man you add scores from tomorrow (Eastern), so picks never grab points already on the board. This is a test run on ${esc(B.name)}; the real game starts with Season 487.</p>`;
+  v.querySelectorAll("select[data-si]").forEach((el) => (el.onchange = () => { DRAFT[+el.dataset.si] = +el.value; TEAM = $("#tn").value; msg = ""; draw(); }));
+  $("#tn").oninput = (e) => (TEAM = e.target.value);
+  $("#so").onclick = (e) => { e.preventDefault(); ME = null; MINE = null; DRAFT = null; forget(); draw(); };
+  $("#sv").onclick = async () => { TEAM = $("#tn").value.trim(); if (DRAFT.some((x) => !x)) { msg = "Fill every slot first."; draw(); return; }
+    const o = await post("/fantasy", { do: "save", email: ME.e, k: ME.k, name: TEAM, men: DRAFT.map((id, si) => [si, id]) });
+    if (!o.ok) { msg = o.error || "That didn't save."; } else { MINE = o.roster; msg = "✅ Saved. It shows on 🏁 Standings at the next update (about half an hour)."; } draw(); };
+}
+tabs(); draw(); loadMine();
+</script>
+</body>
+</html>
