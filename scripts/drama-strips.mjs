@@ -14,25 +14,47 @@ const font = (n, w, f) => `@font-face{font-family:"${n}";font-weight:${w};src:ur
 const man = (n) => "data:image/png;base64," + b64(path.join(root, `docs/realstats/img/s/${n}.png`));
 export const MIN = 5, MAX = 40;   // under 5 is never shown (Hill 4.49); 40 stands for 40 and up
 const X0 = 330, X1 = 1085, at = (n) => X0 + (X1 - X0) * Math.min(20, n) / 20;
+// One look per level: plain grass, then fire, gold foil and a midnight rainbow foil. The bigger the game, the shinier the strip.
+// bg = field, pn = number panel, num = number color, bar = the run so far, lane = dirt still ahead, edge = frame, lit = reached labels, shine 0-3, tex = its texture
+export const LOOKS = {
+  ballgame: { bg: "repeating-linear-gradient(90deg,#2f7a3a 0 75px,#287033 75px 150px)", pn: "#0e1b33", num: "#f4ebd9", bar: "#f4ebd9", lane: "#a4683a", edge: "#f4ebd9", lit: "#fff", shine: 0, tex: "repeating-linear-gradient(78deg,rgba(255,255,255,.10) 0 2px,transparent 2px 9px),repeating-linear-gradient(102deg,rgba(0,0,0,.14) 0 2px,transparent 2px 11px)" },
+  fire: { bg: "linear-gradient(100deg,#5c0a12,#c8102e 45%,#ff7a1a)", pn: "linear-gradient(160deg,#3a060c,#7d0d1a)", num: "linear-gradient(180deg,#fff0a8,#ffb01f 45%,#ff5a1a)", bar: "linear-gradient(90deg,#ff9a1f,#ffe14d)", lane: "#5a1a12", edge: "linear-gradient(135deg,#ff8a2a,#ffe08a 45%,#d9361c)", lit: "#ffe680", shine: 1, tex: "repeating-linear-gradient(135deg,rgba(0,0,0,.20) 0 9px,transparent 9px 22px),radial-gradient(rgba(255,225,130,.5) 2px,transparent 3px) 0 0/34px 27px" },
+  gold: { bg: "linear-gradient(110deg,#8a5a08,#e2a91c 22%,#fff0ae 38%,#d3940f 54%,#a66d06 74%,#f3cd55)", pn: "linear-gradient(160deg,#1c1404,#4a3305)", num: "linear-gradient(180deg,#fffbe0,#ffd84a 45%,#b87a08)", bar: "linear-gradient(180deg,#fffdf0,#ffe98c)", lane: "#5b3b07", edge: "linear-gradient(135deg,#fff6c4,#c98a0c 35%,#fff0a0 60%,#9a6504)", lit: "#fff", shine: 2, tex: "repeating-linear-gradient(90deg,rgba(90,55,0,.26) 0 2px,transparent 2px 12px),repeating-linear-gradient(90deg,rgba(255,255,255,.24) 0 1px,transparent 1px 7px)" },
+  holo: { bg: "linear-gradient(112deg,#2a0f66,#7a2bd6 18%,#e0399b 34%,#ff9d5c 46%,#4fd6c0 60%,#2f7bea 76%,#5a1fb0)", pn: "linear-gradient(160deg,#07040f,#24104d)", num: "linear-gradient(100deg,#8ff3ff,#fff 35%,#ffa8ec 65%,#ffe27a)", bar: "linear-gradient(90deg,#ff7ad1,#ffe27a 35%,#8dffc9 65%,#8fe3ff)", lane: "#1c0d40", edge: "linear-gradient(120deg,#8ff3ff,#ff9be8 30%,#ffe88a 55%,#8dffc9 75%,#b9a0ff)", lit: "#fff", shine: 3, tex: "repeating-linear-gradient(60deg,rgba(255,255,255,.22) 0 2px,transparent 2px 24px),repeating-linear-gradient(120deg,rgba(20,0,60,.24) 0 2px,transparent 2px 24px)" },
+  ace: { bg: "linear-gradient(110deg,#0b0b0f,#2b2b36 30%,#50505f 43%,#1c1c25 58%,#08080b)", pn: "linear-gradient(160deg,#000,#26262f)", num: "#fff", bar: "#ffd84a", lane: "#7a5208", edge: "linear-gradient(135deg,#fff0a0,#b87a08 40%,#ffe98c 60%,#8a5a08)", lit: "#fff", shine: 2, tex: "repeating-linear-gradient(90deg,rgba(255,210,80,.42) 0 2px,transparent 2px 26px)" },
+  steel: { bg: "linear-gradient(110deg,#0c1f4a,#2456b8 30%,#a9cbff 44%,#2a5fc4 56%,#0f2a66)", pn: "linear-gradient(160deg,#081230,#17337a)", num: "#fff", bar: "#cfe2ff", lane: "#0b1a3d", edge: "linear-gradient(135deg,#e8f1ff,#6d93d8 45%,#fff 60%,#3b63ad)", lit: "#fff", shine: 2, tex: "repeating-linear-gradient(0deg,rgba(255,255,255,.15) 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px)" },
+  brass: { bg: "linear-gradient(110deg,#3d1604,#a8480c 26%,#ffb66b 42%,#c25a12 56%,#5e2306)", pn: "linear-gradient(160deg,#1f0b02,#5b2407)", num: "#fff", bar: "#ffd0a0", lane: "#2e1003", edge: "linear-gradient(135deg,#ffe0bd,#b85c1c 45%,#ffd3a1 60%,#7a3208)", lit: "#fff", shine: 2, tex: "repeating-radial-gradient(circle at 78% 40%,rgba(255,235,210,.26) 0 3px,transparent 3px 24px)" },
+  emerald: { bg: "linear-gradient(110deg,#03301f,#0c8a56 28%,#9dffd2 43%,#12a567 56%,#054a30)", pn: "linear-gradient(160deg,#02180f,#0a4a30)", num: "#fff", bar: "#c8ffe5", lane: "#032417", edge: "linear-gradient(135deg,#f4fff9,#8fb8a6 40%,#fff 58%,#5d8a77)", lit: "#fff", shine: 3, tex: "conic-gradient(from 135deg at 50% 50%,rgba(255,255,255,.15) 0 90deg,transparent 0) 0 0/44px 44px" },
+};
+// the shine on top: slanted glints, and sparkles on the biggest ones
+export function shine(k) {
+  if (!k) return "";
+  const glint = (x, w, o) => `<div style="position:absolute;top:-20px;bottom:-20px;left:${x}px;width:${w}px;transform:skewX(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,${o}),transparent)"></div>`;
+  const star = (x, y, z) => `<svg style="position:absolute;left:${x}px;top:${y}px;width:${z}px;height:${z}px" viewBox="-10 -10 20 20"><path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z" fill="#fff"/></svg>`;
+  return `<div style="position:absolute;inset:0;z-index:1;overflow:hidden">` + glint(300, 70, .3) + (k > 1 ? glint(395, 22, .5) + glint(700, 110, .28) + glint(960, 40, .35) : "") + (k > 1 ? star(284, 6, 30) + star(740, 12, 26) : "") +
+    (k > 2 ? star(400, 44, 40) + star(800, 40, 36) + star(870, 10, 22) + star(560, 8, 20) + star(1150, 12, 30) : "") + "</div>";
+}
+export const frame = (L, inner) => `<div class="st" style="background:${L.edge}"><div class="in" style="background:${L.bg}"><div style="position:absolute;inset:0;background:${L.tex}"></div>${shine(L.shine)}${inner}</div></div>`;
 export const css = () => font("Slab", 400, "alfa-slab-one-latin-400-normal.woff2") + font("Cond", 700, "barlow-condensed-latin-700-normal.woff2") + font("Cond", 800, "barlow-condensed-latin-800-normal.woff2") + `
 *{box-sizing:border-box;margin:0}body{background:transparent}
-.st{position:relative;width:1200px;height:216px;overflow:hidden;border-radius:22px;border:6px solid #f4ebd9;background:repeating-linear-gradient(90deg,#2f7a3a 0 75px,#287033 75px 150px)}
-.pn{position:absolute;left:0;top:0;bottom:0;width:250px;background:#0e1b33;border-right:6px solid #f4ebd9;text-align:center;color:#f4ebd9;z-index:3}
+.st{position:relative;width:1200px;height:216px;overflow:hidden;border-radius:22px;padding:7px}.in{position:relative;width:100%;height:100%;overflow:hidden;border-radius:16px}
+.pn{position:absolute;left:0;top:0;bottom:0;width:250px;border-right:5px solid rgba(255,255,255,.75);text-align:center;color:#f4ebd9;z-index:3;overflow:hidden}
 .pn i{display:block;font:800 44px/1 Cond;letter-spacing:5px;margin-top:12px}.pn b{display:block;font:400 132px/1 Slab;margin-top:0}
-.lane{position:absolute;left:250px;right:0;top:88px;height:58px;background:#a4683a;border:solid #f4ebd9;border-width:4px 0}
-.fill{position:absolute;left:250px;top:92px;height:50px;background:#ffd23f}
+.lane{position:absolute;left:250px;right:0;top:88px;height:58px;border:solid rgba(255,255,255,.85);border-width:4px 0}
+.fill{position:absolute;left:250px;top:92px;height:50px}
 .bs{position:absolute;width:40px;height:40px;top:97px;background:#fff;border:4px solid #0e1b33;transform:translateX(-50%) rotate(45deg)}
 .hp{position:absolute;width:52px;height:50px;top:92px;transform:translateX(-50%)}
-.lb{position:absolute;top:155px;transform:translateX(-50%);font:800 42px/1 Cond;color:#fff;white-space:nowrap;text-shadow:0 0 6px #0b2a1d,0 2px 0 #0b2a1d,0 0 3px #0b2a1d;opacity:.8}
-.lb.on{color:#ffd23f;opacity:1}
+.lb{position:absolute;top:155px;transform:translateX(-50%);font:800 42px/1 Cond;color:#fff;white-space:nowrap;text-shadow:0 0 7px #000,0 2px 0 #000,0 0 3px #000;opacity:.72;z-index:2}
+.lb.on{opacity:1}.num{-webkit-background-clip:text;background-clip:text;color:transparent}
 .mn{position:absolute;image-rendering:pixelated;z-index:2}`;
 export function strip(n) {
   const pose = n >= 20 ? "flyball" : n >= 15 ? "slide" : "sprint", x = at(n), h = 142;
   const bases = [[5, "BALLGAME"], [10, "HIGH DRAMA"], [15, "CLASSIC"], [20, "LEGEND"]];
-  return `<div class="st"><div class="pn"><i>DRAMA</i><b style="color:${n >= 10 ? "#ffd23f" : "#f4ebd9"};${n >= MAX ? "font-size:96px;margin-top:18px" : ""}">${n}${n >= MAX ? "+" : ""}</b></div><div class="lane"></div><div class="fill" style="width:${x - 250}px"></div>` +
+  const L = n >= 20 ? LOOKS.holo : n >= 15 ? LOOKS.gold : n >= 10 ? LOOKS.fire : LOOKS.ballgame, num = /gradient/.test(L.num) ? L.num : `linear-gradient(${L.num},${L.num})`;
+  return frame(L, `<div class="pn" style="background:${L.pn}"><i>DRAMA</i><b class="num" style="background-image:${num};${n >= MAX ? "font-size:96px;margin-top:18px" : ""}">${n}${n >= MAX ? "+" : ""}</b></div><div class="lane" style="background:${L.lane}"></div><div class="fill" style="background:${L.bar};width:${x - 250}px"></div>` +
     bases.map(([v, l]) => (v < 20 ? `<div class="bs" style="left:${at(v)}px"></div>` : `<svg class="hp" style="left:${at(v)}px" viewBox="0 0 52 50"><path d="M4 4H48V28L26 46L4 28Z" fill="#fff" stroke="#0e1b33" stroke-width="4"/></svg>`) +
-      `<div class="lb${n >= v ? " on" : ""}" style="left:${at(v)}px">${l}</div>`).join("") +
-    `<img class="mn" src="${man(pose)}" style="height:${h}px;left:${x - (pose === "slide" ? 110 : 66)}px;top:${pose === "slide" ? 8 : 2}px"></div>`;
+      `<div class="lb${n >= v ? " on" : ""}" style="left:${at(v)}px${n >= v ? ";color:" + L.lit : ""}">${l}</div>`).join("") +
+    `<img class="mn" src="${man(pose)}" style="height:${h}px;left:${x - (pose === "slide" ? 110 : 66)}px;top:${pose === "slide" ? 8 : 2}px">`);
 }
 export async function shoot(list, dir) {
   fs.mkdirSync(dir, { recursive: true });
