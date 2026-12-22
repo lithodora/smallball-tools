@@ -159,13 +159,13 @@ const load=x=>shard[x]=shard[x]||fetch('find/'+x+'.json').then(r=>r.ok?r.json():
 async function hit(kind,name){const h=await hex((kind==='o'?'owner|':'club|')+(kind==='o'?same(name):nrm(name))),f=await load(h.slice(0,2));return(f[kind]||{})[h]||[0]}
 async function suggest(){const key=JSON.stringify([ME.who,ME.forum,ME.aka,ME.cn]);if(SUG&&SUG.key===key)return;
  const S={key,acc:[],past:[],club:[],many:[]},NM=names(),A=new Map(),C=new Map();
- for(const x of NM){const[n,...L]=await hit('o',x.n);if(n>L.length)S.many.push([x.n,n]);else for(const k of L)if(!A.has(k))A.set(k,x)}
+ for(const x of NM){const[n,...L]=await hit('o',x.n);if(n>L.length)S.many.push([x.n,n]);for(const k of n>L.length?L.slice(0,4):L)if(!A.has(k))A.set(k,{...x,many:n>L.length})}
  for(const x of split(ME.cn).slice(0,8)){const[n,...L]=await hit('c',x);if(n>L.length)S.many.push([x,n,1]);for(const id of L)if(!C.has(id))C.set(id,x);
   if(nrm(x).length>3)for(const[id,c]of Object.entries(D.clubs))if(!C.has(+id)&&[c.n,...owners(c).flatMap(o=>o.nm||[])].some(n=>nrm(n).includes(nrm(x)))&&C.size<30)C.set(+id,x)}
  const ks=[...A.keys()].slice(0,20),cs=[...C.keys()].slice(0,20);
  await Promise.all([0,1,2,3].map(async()=>{while(ks.length)await look(ks.shift(),1);while(cs.length)await look(cs.shift())}));
  const got=new Set();
- for(const[k,x]of A){const a=ACC[k];if(a&&a.clubs.length){S.acc.push({k,x,a});a.clubs.forEach(c=>got.add(String(c.id)))}}
+ for(const[k,x]of A){const a=ACC[k];if(a&&a.clubs.length&&(!x.many||a.clubs.some(c=>!c.z))){S.acc.push({k,x,a});a.clubs.forEach(c=>got.add(String(c.id)))}}
  S.acc.sort((p,q)=>q.a.clubs.filter(c=>!c.z).length-p.a.clubs.filter(c=>!c.z).length||q.a.clubs.length-p.a.clubs.length);
  for(const[id,c]of Object.entries(D.clubs))if(!hidden(id)&&!got.has(id)){const m=owners(c).filter(o=>!o.now&&NM.some(x=>same(x.n)===same(o.w)));if(m.length){S.past.push({id,m});got.add(id)}}
  for(const[id,x]of C)if(!got.has(String(id))&&(INFO[id]||D.clubs[id]))S.club.push({id:String(id),x});
@@ -177,7 +177,7 @@ function sugView(){if(!SUG)return '<p role="status">Looking through every club i
   out.push(`<section class="card"><h3>${esc(a.n)} <small>account ${k}</small></h3><p class="sub">Same name as ${esc(x.from)}, ${esc(x.n)}. ${plural(L.length,'club')}.</p>${L.length>1?`<p><button type="button" data-tickall="1">Tick all ${L.length}</button></p>`:''}<div class="ticks">${li.slice(0,60).join('')}</div></section>`)}
  if(S.past.length)out.push(`<section class="card"><h3>In the old records</h3><p class="sub">An owner with one of your names had these before.</p><div class="ticks">${S.past.map(({id,m})=>tick(id,'had',`${logo(id)}${nameOf(id)} <small>${list(m.map(o=>esc(o.w)+', '+(o.a===o.b?'Season '+o.a:`Seasons ${o.a} to ${o.b}`)))}</small>`)).join('')}</div></section>`);
  if(S.club.length)out.push(`<section class="card"><h3>Clubs with a name you remember</h3><p class="sub">Tick one if it rings a bell. You can say you're not sure.</p><div class="ticks">${S.club.map(({id})=>tick(id,'maybe',`${logo(id)}${nameOf(id)} <small>Club ${id}${INFO[id]&&!hidden(id)?' · '+esc(INFO[id].o)+' has it now':''}</small>`)).join('')}</div></section>`);
- for(const[n,c,k]of S.many)out.push(`<p>${c.toLocaleString('en-US')} ${k?'clubs are called':'accounts use the name'} ${esc(n)}, ${k?'so only the oldest are listed':'too many to list'}. ${k?'':'A club name you remember, or a number on the next step, will narrow it down.'}</p>`);
+ for(const[n,c,k]of S.many)out.push(`<p>${c.toLocaleString('en-US')} ${k?'clubs are called':'accounts use the name'} ${esc(n)}, ${k?'so only the oldest are listed':'so only ones playing now are listed'}. ${k?'':'A club name you remember, or a number on the next step, will narrow it down.'}</p>`);
  return out.join('')||'<p>No matches yet. That happens a lot with old accounts. Go back and try another name, or go on and add a club number, even one you\'re not sure of.</p>'}
 // ---- one club in the last step
 function found(c){const i=INFO[c.id],r=D.clubs[c.id],L=[],nowW=r&&(owners(r).find(x=>x.now)||{}).w||(i&&i.o),hid=hidden(c.id);
