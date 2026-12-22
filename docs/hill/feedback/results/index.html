@@ -1,17 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <title>📋 Hill Feedback results · admin</title><meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 📋 Hill Feedback results for the commish: every answer sheet from ../ (bot POST /hill/feedback do:'all' with the admin
      key = the bot's shared secret, same key as Clan HQ / Health goals admin; kept only in this tab's sessionStorage). -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif}
 a{color:#ffd166}button{font:inherit;cursor:pointer}
 header{background:#C8102E;padding:14px 18px}h1{margin:0;font:400 32px/1.05 Anton,Impact,sans-serif;color:#fff}
 main{max-width:1000px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
 .box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:14px 16px}
 .box h2{margin:0 0 6px;font:400 22px/1.1 Anton,sans-serif;color:#fff}
-input{font:15px Oswald,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;width:min(360px,100%)}
+input{font:15px Barlow,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;width:min(360px,100%)}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#ffd166;color:#1b1300;font-weight:600;margin:6px 6px 0 0}
 .muted{color:#9fb0d0;font-size:13px}.err{color:#f87171}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -21,7 +21,8 @@ input{font:15px Oswald,sans-serif;padding:9px 12px;border-radius:10px;border:1px
 .ans{border-top:1px solid #2a3d66;padding:10px 0}.ans:first-of-type{border-top:0}
 .ans .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#ffd166}
 .ans p{margin:4px 0;white-space:pre-wrap}.ans p b{color:#fff}
-</style></head><body>
+</style><link rel="stylesheet" href="../../../assets/one-style.css?v=1">
+</head><body>
 <header><a href="../" style="color:#fff;font-size:14px">← Hill Feedback form</a><h1>📋 Hill Feedback results</h1></header>
 <main>
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Clan HQ admin)</span><br><input type="password" id="k" autocomplete="off"></label><br>

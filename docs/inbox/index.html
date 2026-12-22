@@ -2,7 +2,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%89%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>Your SmallBall inbox · SmallBall.club</title>
 <meta name="description" content="Messages from other SmallBall owners: read and answer on any phone or computer.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- ✉️ Web inbox (Slip, Dec 15, 2026: "a web inbox that holds messages for owners until they claim them or get the kit").
      Same chats as the Club Kit's 💬 Chat → ✉️ Messages tab, kept by the sbsn-live relay (/pm). Sign-in = the SB Alerts sign-in
      (localStorage sbx-alerts-me, shared with /alerts/); here your clubs are the ones in your SB Alerts list. A club the Club Kit
@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
 a{color:#ffd166}button{font:inherit;cursor:pointer}button:disabled{opacity:.6}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 header{background:#C8102E;padding:12px 16px;flex:none}
@@ -51,7 +51,8 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
 .as{padding:2px 14px 0;font-size:12px;color:#9fb0d0}.as select{background:#16284d;color:#F4EBD9;border:1px solid #2a3d66;border-radius:6px;font-size:12px}
 .newf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #2a3d66}
 @media (max-width:700px){main{padding:0}.app{border-radius:0;border:0;grid-template-columns:1fr}.app.in .col.l{display:none}.app:not(.in) .col.c{display:none}.col.l{border-right:0}}
-</style><script src="../assets/sitebar.js?v=20261219q" defer></script></head><body>
+</style><script src="../assets/sitebar.js?v=20261219q" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top"><h1>✉️ Your SmallBall inbox</h1><div class="r"><span id="who"></span><a href="../">SmallBall.club</a></div></div></header>
 <main id="main"><div class="box"><p>Loading…</p></div></main>
 <script>
@@ -76,7 +77,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
   function signedOut() {
     $('main').innerHTML = '<div class="box"><h2>Messages from other owners</h2><p>SmallBall owners can send each other a 🤝 GG after a game, a question, or a rematch call. Messages for your clubs wait here until you sign in.</p>' +
       '<p>Sign in with your <b>SB Alerts</b> email (free; you get a code by email, and you can turn the game alerts on or off there). Put in your club IDs when it asks: that\'s how messages for your clubs find you.</p>' +
-      '<p><a class="btn" href="../alerts/#inbox=1">Sign in with SB Alerts</a></p>' +
+      '<p><a class="btn one-main" href="../alerts/#inbox=1">Sign in with SB Alerts</a></p>' +
       '<p class="muted">Have the Club Kit? Your messages are also in SmallBall: 💬 Chat → ✉️ Messages. <a href="../club-kit/">Get the Club Kit</a></p></div>';
   }
   // ✉️ Message buttons elsewhere (Active Owners page, links) open #to=<club ID>: kept through the SB Alerts sign-in
@@ -166,7 +167,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
     var pr = S.pair && T && S.pair.k === oc.join(',') ? S.pair : { from: String(me), to: String(oth) };
     var as = T && (mc.length > 1 || oc.length > 1) ? '<div class="as">as <select data-as="from">' + mc.map(function (c) { return '<option value="' + esc(c) + '"' + (c === pr.from ? ' selected' : '') + '>' + esc(NM[c] || '#' + c) + '</option>'; }).join('') + '</select> to <select data-as="to">' + oc.map(function (c) { return '<option value="' + esc(c) + '"' + (c === pr.to ? ' selected' : '') + '>' + esc(NM[c] || ((OX || []).filter(function (y) { return y.id === c; })[0] || {}).n || '#' + c) + '</option>'; }).join('') + '</select></div>' : '';
     h += '<div class="q">' + QUICK.map(function (q) { return '<button data-q="' + esc(q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>' + as +
-      '<form class="f" id="sf"><textarea id="tx" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn">Send</button></form><div class="err">' + esc(S.err || '') + '</div>';
+      '<form class="f" id="sf"><textarea id="tx" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn one-main">Send</button></form><div class="err">' + esc(S.err || '') + '</div>';
     return h;
   }
   function setHtml() {

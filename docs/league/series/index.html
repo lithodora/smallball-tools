@@ -59,7 +59,8 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
 .lob a{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none}.lob a:hover{border-color:var(--gold)}
 .lob .r{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:3px 0}.lob .r span{display:flex;gap:8px;align-items:center}
 .lob small{color:var(--muted)}
-</style><script src="../../assets/sitebar.js?v=20261219q" defer></script></head>
+</style><script src="../../assets/sitebar.js?v=20261219q" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head>
 <body>
 <div class="wrap">
 <script src="../easy.js?v=1"></script>
@@ -126,7 +127,7 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
     var d = open ? (s.days || [])[di] || {} : {}, per = (D && D.perDay) || 3;
     var live = (d.live || []);
     $('live-card').hidden = !live.length;
-    $('live').innerHTML = live.map(function (g) { var by = g.s === 'h' ? s.home : s.away, vs = g.s === 'h' ? s.away : s.home; return '<div class="opp"><span><span class="dot"></span>' + badge(by) + ' ' + esc(who(g.by)) + ' <small class="muted">vs</small> ' + badge(vs) + ' ' + esc(who(g.vs)) + '</span><a class="go" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
+    $('live').innerHTML = live.map(function (g) { var by = g.s === 'h' ? s.home : s.away, vs = g.s === 'h' ? s.away : s.home; return '<div class="opp"><span><span class="dot"></span>' + badge(by) + ' ' + esc(who(g.by)) + ' <small class="muted">vs</small> ' + badge(vs) + ' ' + esc(who(g.vs)) + '</span><a class="go one-watch" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
     var sq = function (c, k) { var ids = (s.rost && s.rost[k]) || rec(c).reps.map(function (r) { return String(r.id); });
       return '<h3>' + badge(c) + esc(T(c)[0]) + '</h3>' + (ids.length ? ids.map(function (id) { var r = rec(c).reps.filter(function (x) { return String(x.id) === String(id); })[0] || {};
         return '<div class="rep"><span>' + (r.cap ? '🧢 ' : '') + esc(who(id)) + (r.stars != null ? '<span class="stars">' + esc(r.stars) + '★</span>' : '') + '</span>' + (open ? '<span class="used">started today: <b>' + ((d.used || {})[id] || 0) + ' of ' + per + '</b></span>' : '') + '</div>'; }).join('') : '<p class="muted">No reps.</p>'); };

@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <meta name="robots" content="noindex">
 <title>Hot Takes · producer's pile · SmallBall</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 🔥 Hot Takes approval page (Slip's). Admin key = the bot's shared secret (same as Clan HQ admin, Hill Feedback results),
      kept only in this tab's sessionStorage (sbclan-admin). Nothing airs on SBSN until a take is ✅ Air it (st 'ok'); On Air
      reads GET /hottakes (approved only) and marks takes aired. 💬 Pull the debate reads the take's Discord thread back
      (needs the bot's Message Content Intent); 📋 Copy puts the take + debate on the clipboard for Lore / booth lines. -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif}
 a{color:#ffd166}
 button{font:inherit;cursor:pointer}
 header{background:#C8102E;padding:14px 18px}
@@ -17,7 +17,7 @@ h1{margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff}
 .back{color:#fff;font-size:14px;margin-right:12px}
 main{padding:16px;display:flex;flex-direction:column;gap:12px}
 .box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:13px}
-input,textarea{width:100%;font:15px Oswald,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:6px}
+input,textarea{width:100%;font:15px Barlow,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin-top:6px}
 textarea{min-height:64px}
 .muted{color:#9fb0d0;font-size:13px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -34,7 +34,8 @@ label.lb{display:block;margin-top:9px;font-size:13px;color:#ffd166}
 .tr{margin-top:9px;background:#0E1B33;border-radius:10px;padding:8px 10px;font-size:14px;max-height:320px;overflow:auto}
 .tr div{margin:3px 0}.tr b{color:#ffd166}
 #msg{min-height:1em;color:#ffd166}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top"><a class="back" href="../">← Hot Takes form</a><h1>🔥 Hot Takes · producer's pile</h1></div></header>
 <main>
   <div class="box" id="login"><label>Admin key <span class="muted">(the bot's shared secret, same as Clan HQ admin)</span><input type="password" id="k" autocomplete="off"></label><button class="go" id="load">Open the pile</button></div>

@@ -2,14 +2,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <title>Hill Shop · Hold the Hill · SmallBall</title>
 <meta name="description" content="Buy Hold the Hill items with your Club Bucks in one tap.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 🛒 Hill Shop (Slip, Dec 15, 2026: "make buying items more like a real shop interface"). Items and prices come from
      ../board.json; your wallet, bag and Ace prices from the bot (do:'hshop'), and Buy sends do:'hbuy'. Both check the
      SmallBall alerts sign-in (localStorage sbx-alerts-me, shared with /alerts/ on SmallBall.club), then the Hill runs its
      normal shop step (Hold the Hill 3.91): balance, Ace price, Golden Knuckles never sold, the 🛒 shop channel post. -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:#ffd166}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
@@ -34,7 +34,7 @@ aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px
 .card .hd{display:flex;justify-content:space-between;align-items:flex-start}
 .card .ic{font-size:38px;line-height:1}
 .card .pr{font:400 24px/1 Anton,sans-serif;color:#C8102E;text-align:right}
-.card .pr s{display:block;font:500 12px Oswald,sans-serif;color:#3b4a66}
+.card .pr s{display:block;font:500 12px Barlow,sans-serif;color:#3b4a66}
 .card h3{margin:0;font-size:19px}
 .card .kd{font-size:12px;color:#3b4a66}.card .kd::first-letter{text-transform:uppercase}
 .card p{margin:0;font-size:14px;flex:1}
@@ -42,7 +42,7 @@ aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px
 .buy{min-height:46px;border:0;background:#0E1B33;color:#ffd166;border-radius:999px;font-size:16px;font-weight:600}
 .lock{min-height:46px;border:2px dashed #b08a1e;color:#6b5310;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:0 10px}
 .need{font-size:13px;color:#C8102E;text-align:center}
-input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
+input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
 .go{min-height:44px;width:100%;border:0;border-radius:999px;background:#ffd166;color:#1b1300;font-weight:600;font-size:15px}
 .err{color:#f87171;font-size:13px;min-height:1em}
 .bag div{display:flex;justify-content:space-between;padding:2px 0}.bag span:last-child{color:#ffd166}
@@ -65,7 +65,8 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
 #toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#4ade80;color:#06260f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:10;font-weight:600;white-space:pre-line}
 #toast.bad{background:#fde68a;color:#3b2a00}#toast[hidden]{display:none}
 #toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top">
   <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a> <a class="back" href="../bets/" style="margin-left:12px">🎰 Bet Board</a><h1>🛒 Hill Shop</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
@@ -87,7 +88,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
       <div class="bag" id="bag" style="margin-top:8px"></div>
       <div class="muted" style="margin-top:8px">Pick an item when you charge (alerts app, Discord or the Master Form). 🥊 Brass Knuckles go on by themselves when someone charges you; 🌧️ Rain Delay kicks in on a day you miss.</div>
       <div class="err" id="e-me"></div>
-      <button class="go" id="b-out" style="background:transparent;color:#9fb0d0;border:1px solid #2a3d66;margin-top:8px">Sign out</button>
+      <button class="go-out one-alt" id="b-out" style="min-height:44px;width:100%;font-weight:600;font-size:15px;color:#9fb0d0!important;margin-top:8px">Sign out</button>
     </div>
     <div class="box muted" id="rules">Loading the shop…</div>
   </aside>

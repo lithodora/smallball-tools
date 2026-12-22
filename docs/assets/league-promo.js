@@ -18,10 +18,12 @@
       '.b{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:10px 44px 10px 14px;position:relative;' +
       'background:linear-gradient(90deg,#0c2340,#c8102e 55%,#0c2340);color:#fff;font:600 15px/1.3 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}' +
       '.h{font-weight:800}.s{opacity:.9}a.go{color:#0c2340;background:#f4ebd9;border-radius:999px;padding:6px 14px;font-weight:800;text-decoration:none;white-space:nowrap}a.go:hover{background:#fff}' +
-      'button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font:700 20px/1 system-ui;cursor:pointer;padding:6px;opacity:.8}button:hover{opacity:1}</style>' +
-      '<div class="b"><span class="h">⚾ SmallBall survived its lockout. Now it\'s MLB\'s turn.</span>' +
+      'button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font:700 20px/1 system-ui;cursor:pointer;padding:6px;opacity:.8}button:hover{opacity:1}.m{display:none}' +
+      // Phones get one line: short words, small button (Slip's style audit, Dec 21)
+      '@media(max-width:700px){.b{flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding:6px 36px 6px 12px;font-size:14px}.h,.s,.l{display:none}.m{display:inline}.t{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}a.go{padding:5px 12px}}</style>' +
+      '<div class="b"><span class="m t">⚾ SBMLB Lockout League</span><span class="h">⚾ SmallBall survived its lockout. Now it\'s MLB\'s turn.</span>' +
       '<span class="s">Rep your favorite team with fellow SmallBall owners' + (open ? ' · Opening Day Thu Dec 17' : '') + (d.trial !== false ? ' · 🧪 trial run: play when you can' : '') + '</span>' +
-      '<a class="go" href="' + root + 'league/">🤝 Join your team\'s squad</a><button aria-label="Close">×</button></div>';
+      '<a class="go" href="' + root + 'league/">🤝 Join<span class="l"> your team\'s squad</span></a><button aria-label="Close">×</button></div>';
     sh.querySelector('button').onclick = function () { host.remove(); try { localStorage.setItem('sblg_promo_x', String(Date.now())); } catch (e) { } };
     var bar = document.getElementById('sbk-bar'), top = document.querySelector('header.top');
     if (bar) bar.parentNode.insertBefore(host, bar.nextSibling);

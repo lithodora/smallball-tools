@@ -25,7 +25,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .stat{background:#15264a;border-radius:10px;padding:8px 12px;min-width:92px}
 .stat b{display:block;font:800 22px/1 Barlow,system-ui,sans-serif}
 .stat span{font-size:13px;color:var(--muted)}
-.btn{display:inline-block;margin-top:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px}
+.btn{display:inline-block;margin-top:12px;background:#f2b705;color:#1b1400;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px}
 .circ{margin:18px 0 0}
 .circ>h3{font:800 18px/1.2 Barlow,system-ui,sans-serif;margin:0 0 8px;color:var(--gold)}
 .divs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -47,7 +47,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .city.on{border-color:#3d5a99}
 .ser a.hq{display:block;margin-top:10px;text-align:center;font-weight:800;font-size:14px;text-decoration:none;background:#15264a;border:1px solid #3d5a99;border-radius:999px;padding:6px 10px;color:var(--ink)}.ser a.hq:hover{border-color:var(--gold)}
 .claim.club{background:#15264a;border:1px solid #3d5a99;color:var(--ink)}.unr{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:2px}
-.claim{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:#fff;background:#c8102e;border-radius:999px;padding:5px 12px;text-decoration:none}.claim.full{background:#15264a;color:#aab5cd}
+.claim{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:#f2b705;background:none;border:1px solid #f2b705;border-radius:999px;padding:5px 12px;text-decoration:none}.claim.full{background:#15264a;color:#aab5cd}
 .city .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .city .nm{font:800 17px/1.2 Barlow,system-ui,sans-serif;display:flex;align-items:center;gap:8px;min-width:0}
 .bdg{flex:none;display:inline-grid;place-items:center;width:38px;height:26px;border-radius:7px;border:2px solid;font:900 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.02em}
@@ -127,7 +127,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 .srow .sc{font:900 22px/1 Barlow,system-ui,sans-serif;margin:0 4px}.srow .at{color:var(--muted);font-weight:700}
 @media (max-width:700px){#chips{display:none}}
 .srow .sw{grid-column:1/-1;color:#c3cce0;font-size:15px}.srow .sw b{color:#fff}.srow .sw .lvb{color:#ffb3b3;font-weight:700}
-</style><script src="../assets/sitebar.js?v=20261219q" defer></script></head>
+</style><script src="../assets/sitebar.js?v=20261219q" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head>
 <body>
 <div class="wrap">
 <script src="easy.js?v=1"></script>
@@ -140,10 +141,10 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     <ol class="steps3"><li><span class="n">1</span><span><b>Pick the MLB team you root for.</b><small>You join its squad: a crew of SmallBall owners who play for that team.</small></span></li>
       <li><span class="n">2</span><span><b>Play up to <span class="pd">3</span> games a day</b> against the other team's clubs.<small>Even 1 helps. Skipping a day is fine.</small></span></li>
       <li><span class="n">3</span><span><b>Your team wins the day if it wins more games.</b><small>We count everything for you. Nothing to report.</small></span></li></ol>
-    <div class="bigbtns"><a href="join/">🤝 Join a team</a><a class="alt" href="#rules">❓ How it works</a></div></div>
+    <div class="bigbtns"><a class="one-main" href="join/">🤝 Join a team</a><a class="alt" href="#rules">❓ How it works</a></div></div>
   <div id="mine-wrap" hidden><div id="mine"></div></div>
   <div class="pick" id="pick-l"><label for="pick" id="pick-t">Already on a team? Find your name:</label> <select id="pick"></select>
-    <span class="pick-id"><label for="pick-id">or type your club ID</label> <input id="pick-id" inputmode="numeric" autocomplete="off" placeholder="like 8897"> <button type="button" id="pick-go">Go</button></span>
+    <span class="pick-id"><label for="pick-id">or type your club ID</label> <input id="pick-id" inputmode="numeric" autocomplete="off" placeholder="like 8897"> <button type="button" class="one-main" id="pick-go">Go</button></span>
     <div id="pick-err" class="msub" role="status"></div>
     <label class="rem"><input type="checkbox" id="rem" checked> 📌 Remember me on this device (locks in your team)</label></div>
   <p class="locked" id="locked" hidden>📌 Remembered on this device as <b id="locked-who"></b>. <button type="button" id="forget">Not you? Forget me</button></p>
@@ -155,7 +156,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <p class="sub" id="live-sub"></p>
   <div class="onair" id="onair" hidden></div>
   <div class="stats" id="stats"></div>
-  <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play in the series that's on now.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
+  <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play in the series that's on now.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66;color:#f4ebd9" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
 </section>
 
 <section id="scoreboard"><div id="series-wrap" hidden><h2 id="series-h">This series</h2>
@@ -340,7 +341,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       opp.reps.filter(function (r) { return !lockedOpp || lockedOpp.indexOf(String(r.id)) >= 0; }).map(function (r) {
         var times = pairs.filter(function (x) { return x === ME + '-' + r.id; }).length, played = times >= perPair;
         var lv = (d.live || []).filter(function (g) { return String(g.by) === String(ME) && String(g.vs) === String(r.id); })[0];
-        var act = lv ? '<span class="lv"><span class="dot"></span>playing now<a href="' + WATCH + encodeURIComponent(lv.g) + '" target="_blank" rel="noopener">📺 Watch</a></span>' : played ? '<span class="done">✅ played today' + (perPair > 1 ? ' ×' + times : '') + '</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">done today</span>';
+        var act = lv ? '<span class="lv"><span class="dot"></span>playing now<a href="' + WATCH + encodeURIComponent(lv.g) + '" target="_blank" rel="noopener">📺 Watch</a></span>' : played ? '<span class="done">✅ played today' + (perPair > 1 ? ' ×' + times : '') + '</span>' : left ? '<a class="go one-play" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">done today</span>';
         return '<div class="opp"><span>' + esc(r.name) + ' <small style="color:var(--muted)">· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</span>' + act + '</div>';
       }).join('') + links(s);
   }

@@ -7,12 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <title>MLB Daily Dugout · SmallBall Fantasy test</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* ⚾ MLB Daily Dugout test page (Slip, Dec 21 2026): unlisted, not indexed. Reads ../daily.json (scripts/fantasy-daily.mjs) + ../rules.json. */
 :root{--navy:#13203f;--navy2:#0a1330;--chalk:#f4ecd8;--red:#c8102e;--gold:#f2b807;--green:#1c5a34;--line:#2a3c6b;--mute:#9fb0d6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--navy);color:var(--chalk);font:15px/1.45 Barlow,system-ui,sans-serif}
 .stitch{height:14px;background:var(--chalk) repeating-linear-gradient(135deg,transparent 0 10px,var(--red) 10px 16px,transparent 16px 26px)}
 .wrap{max-width:1100px;margin:0 auto;padding:18px 18px 40px}
 h1{font-family:'Alfa Slab One',serif;font-weight:400;font-size:clamp(30px,5vw,46px);margin:6px 0 0;line-height:1}
@@ -93,7 +93,7 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
 .dd-tile em{position:absolute;right:6px;bottom:4px;font-style:normal;background:var(--gold);color:var(--navy);border-radius:50%;width:22px;height:22px;text-align:center;font-weight:700}
 @media (max-width:520px){.dd-pills{flex-wrap:nowrap;overflow-x:auto;gap:6px}.dd-pill{flex:none;font-size:14px;padding:4px 9px}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none;font-size:15px;padding:7px 10px}h1{font-size:30px}.wrap>div:first-child{font-size:12px;letter-spacing:2px}.wrap{padding:12px 10px 30px}.dd-snm{font-size:12.5px}.dd-slot{min-height:70px}}
 /* SmallBall Cards look (shared with the cards thread's mockup): MLB team colours replace the frame colour */
-.sbc-card{padding:8px;border:0;background:linear-gradient(135deg,var(--ta),var(--tb) 40%,var(--tb) 60%,var(--ta));box-shadow:0 18px 40px #000b;font-family:'Space Grotesk',Inter,sans-serif}
+.sbc-card{padding:8px;border:0;background:linear-gradient(135deg,var(--ta),var(--tb) 40%,var(--tb) 60%,var(--ta));box-shadow:0 18px 40px #000b;font-family:'Space Grotesk',Barlow,sans-serif}
 .sbc-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#120c2a;color:#f4f0ff}
 .sbc-park{position:absolute;inset:0;background:center 60%/cover}
 .sbc-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,42,.05) 0%,rgba(18,12,42,0) 35%,rgba(18,12,42,.94) 70%)}
@@ -131,9 +131,10 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
 .dd-mbtn button.win{box-shadow:0 0 0 3px #7ee2a0}.dd-mbtn button.lose{box-shadow:0 0 0 3px #ff8a8a;opacity:.8}
 .dd-mbtn button:disabled{cursor:default}
 </style>
+<link rel="stylesheet" href="../../assets/one-style.css?v=1">
+<script src="../../assets/sitebar.js?v=20261219q" defer></script>
 </head>
 <body>
-<div class="stitch"></div>
 <div class="wrap">
   <div style="color:var(--mute);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:3px">SMALLBALL.CLUB · MLB LOCKOUT LEAGUE</div>
   <h1>MLB Daily <span>Dugout</span><span class="tag">TEST</span></h1>
@@ -178,7 +179,7 @@ async function loadMine() { if (!ME) return; const o = await post({ do: "me", em
 
 function signIn(v) {
   v.innerHTML = `<div class="dd-card" style="max-width:520px;padding:16px 18px"><h3 style="margin-top:4px">Sign in to pick your lineup</h3><p class="dd-cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a> (same sign-in as the season game and the Bet Board).</p>
-    ${pendMail ? `<div class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="dd-pill">Sign in</button></div>` : `<div class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="dd-pill">Email me a code</button></div>`}
+    ${pendMail ? `<div class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="dd-pill one-main">Sign in</button></div>` : `<div class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="dd-pill one-main">Email me a code</button></div>`}
     <div class="dd-cl" style="color:var(--red)">${esc(msg)}</div></div>`;
   if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "login", email: em, city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
   if ($("#b2")) $("#b2").onclick = async () => { const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };

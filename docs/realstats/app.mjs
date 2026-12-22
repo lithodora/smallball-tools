@@ -398,16 +398,16 @@ async function ccCanvas(d) {   // the 📸 picture: same card, drawn at 2× for 
   const fd = x.createLinearGradient(0, 0, 0, H); fd.addColorStop(0, "rgba(18,12,42,.05)"); fd.addColorStop(0.35, "rgba(18,12,42,0)"); fd.addColorStop(0.68, "rgba(18,12,42,.95)"); x.fillStyle = fd; x.fillRect(0, 0, W, H);
   const sp = await ccImg(await ccSmooth("img/s/" + d.pose + ".png")); if (sp) { const s = Math.min(360 / sp.width, 380 / sp.height); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 10; x.shadowOffsetY = 10; x.drawImage(sp, (W - sp.width * s) / 2, 90, sp.width * s, sp.height * s); x.shadowColor = "transparent"; }
   x.textBaseline = "alphabetic"; x.font = "900 32px Archivo, sans-serif";
-  const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Inter, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
+  const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Barlow, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
   rr(36, 36, 92, 46, 23); x.fillStyle = "#ffe066"; x.fill(); x.fillStyle = "#2b1f5c"; x.font = "900 30px Archivo, sans-serif"; x.textAlign = "center"; x.fillText("★" + (d.st || "?"), 82, 70); x.textAlign = "left";
   if (d.rookie) { rr(W - 110, 36, 74, 46, 10); x.fillStyle = "#e63946"; x.fill(); x.fillStyle = "#fff"; x.font = "900 30px Archivo, sans-serif"; x.fillText("RC", W - 96, 70); }
   let cx = 40; cx = chip(cx, 500, d.pos || "—", "#a24fff", "#fff"); cx = chip(cx, 500, d.pit ? "ARM" : "BAT", "#4fc8ff", "#07051a"); if (d.rookie) chip(cx, 500, "ROOKIE", "#e63946", "#fff");
   let fs = 54; x.font = `900 ${fs}px Archivo, sans-serif`; const nm = d.name.toUpperCase(); while (x.measureText(nm).width > W - 80 && fs > 26) { fs -= 2; x.font = `900 ${fs}px Archivo, sans-serif`; }
   x.fillStyle = F[1]; x.fillText(nm, 40, 586); x.fillStyle = "#fff"; x.fillText(nm, 40, 580);
-  x.font = "500 22px Inter, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(d.club + " · #" + d.t, 40, 616);
-  d.top.forEach(([v, l], i) => { const X = 40 + i * 178; rr(X, 636, 164, 84, 10); x.fillStyle = "rgba(255,255,255,.1)"; x.fill(); x.textAlign = "center"; x.fillStyle = "#ffe066"; x.font = "900 38px Archivo, sans-serif"; x.fillText(String(v), X + 82, 682); x.fillStyle = "#d8ceff"; x.font = "700 15px Inter, sans-serif"; x.fillText(l, X + 82, 708); x.textAlign = "left"; });
-  x.font = "600 20px Inter, sans-serif"; x.fillStyle = "#fff"; x.fillText(d.line.map(([v, l]) => v + " " + l).join("   "), 40, 760);
-  x.font = "500 15px Inter, sans-serif"; x.fillStyle = "#b9aee6"; x.fillText("SmallBall.club Collector Cards · " + d.season + " · No. " + d.pid, 40, 800); x.fillText(d.mode, 40, 822);
+  x.font = "500 22px Barlow, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(d.club + " · #" + d.t, 40, 616);
+  d.top.forEach(([v, l], i) => { const X = 40 + i * 178; rr(X, 636, 164, 84, 10); x.fillStyle = "rgba(255,255,255,.1)"; x.fill(); x.textAlign = "center"; x.fillStyle = "#ffe066"; x.font = "900 38px Archivo, sans-serif"; x.fillText(String(v), X + 82, 682); x.fillStyle = "#d8ceff"; x.font = "700 15px Barlow, sans-serif"; x.fillText(l, X + 82, 708); x.textAlign = "left"; });
+  x.font = "600 20px Barlow, sans-serif"; x.fillStyle = "#fff"; x.fillText(d.line.map(([v, l]) => v + " " + l).join("   "), 40, 760);
+  x.font = "500 15px Barlow, sans-serif"; x.fillStyle = "#b9aee6"; x.fillText("SmallBall.club Collector Cards · " + d.season + " · No. " + d.pid, 40, 800); x.fillText(d.mode, 40, 822);
   x.restore(); return cv;
 }
 async function playerPage(id) {
@@ -642,47 +642,47 @@ async function gamePage(id) {
 const ownerOf = (t) => (OWN[t] && OWN[t].o) || (CLUBS[t] && CLUBS[t][1]) || "";
 const clubLabel = (t) => { const n = clubName(t), o = ownerOf(t); return (n || "Club") + (o ? " · " + o : "") + " · #" + t; };
 async function drawCard(c) {
-  try { await Promise.all(["900 64px Archivo", "700 28px Inter", "400 24px Inter"].map((f) => document.fonts.load(f))); } catch (_) {}
+  try { await Promise.all(["900 64px Archivo", "700 28px Barlow", "400 24px Barlow"].map((f) => document.fonts.load(f))); } catch (_) {}
   const W = 1200, H = 675, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0E2A5C"); g.addColorStop(1, "#0A1F46"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = "#C8281F"; x.fillRect(0, 0, W, 10);
   const fit = (t, font, max) => { let sz = Math.round(parseFloat(font.match(/([\d.]+)px/)[1])); for (; sz > 12; sz -= 1) { x.font = font.replace(/[\d.]+px/, sz + "px"); if (x.measureText(t).width <= max) break; } return t; };
   x.textBaseline = "alphabetic";
-  x.fillStyle = "#9FB3D6"; x.font = "700 24px Inter, sans-serif"; x.fillText(c.kicker.toUpperCase(), 60, 72);
+  x.fillStyle = "#9FB3D6"; x.font = "700 24px Barlow, sans-serif"; x.fillText(c.kicker.toUpperCase(), 60, 72);
   x.fillStyle = "#F6F3EA"; fit(c.title, "900 72px Archivo, sans-serif", W - 120); x.fillText(c.title, 60, 158);
-  if (c.sub) { x.fillStyle = "#C5D3EC"; fit(c.sub, "400 28px Inter, sans-serif", W - 120); x.fillText(c.sub, 60, 204); }
+  if (c.sub) { x.fillStyle = "#C5D3EC"; fit(c.sub, "400 28px Barlow, sans-serif", W - 120); x.fillText(c.sub, 60, 204); }
   if (c.bars || c.rows) c.stats = [];
   const st = c.stats || [], bw = (W - 120) / Math.max(1, st.length);
   st.forEach(([v, l], i) => { const X0 = 60 + i * bw;
     x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); (x.roundRect ? x.roundRect(X0, 240, bw - 16, 150, 16) : x.rect(X0, 240, bw - 16, 150)); x.fill();
     x.fillStyle = i === 1 ? "#FF7A6E" : "#F6F3EA"; fit(String(v), "900 60px Archivo, sans-serif", bw - 40); x.fillText(String(v), X0 + 20, 330);
-    x.fillStyle = "#9FB3D6"; x.font = "700 20px Inter, sans-serif"; x.fillText(String(l).toUpperCase(), X0 + 20, 368); });
-  x.font = "400 26px Inter, sans-serif"; (c.lines || []).slice(0, 4).forEach((t, i) => { x.fillStyle = i ? "#DCE5F5" : "#F2B84B"; fit(t, "600 26px Inter, sans-serif", W - 120); x.fillText(t, 60, 448 + i * 40); });
+    x.fillStyle = "#9FB3D6"; x.font = "700 20px Barlow, sans-serif"; x.fillText(String(l).toUpperCase(), X0 + 20, 368); });
+  x.font = "400 26px Barlow, sans-serif"; (c.lines || []).slice(0, 4).forEach((t, i) => { x.fillStyle = i ? "#DCE5F5" : "#F2B84B"; fit(t, "600 26px Barlow, sans-serif", W - 120); x.fillText(t, 60, 448 + i * 40); });
   // a chart (search answers) or a table (leaders, parks, clubs …): fills the space under the title
   const top = c.sub ? 236 : 196, room = H - 150 - top;
   let small = false;
   if (c.bars && c.bars.length) {
     const B = c.bars.slice(0, 12), rh = Math.min(48, room / B.length), fs = Math.round(Math.max(16, Math.min(26, rh * 0.6))), lw = 300, vw = 230, bwid = W - 120 - lw - vw - 20;
     B.forEach(([l, v, f, me], i) => { const y = top + i * rh + rh / 2;
-      x.fillStyle = "#DCE5F5"; x.textBaseline = "middle"; fit(l, "600 " + fs + "px Inter, sans-serif", lw - 16); x.fillText(l, 60, y);
+      x.fillStyle = "#DCE5F5"; x.textBaseline = "middle"; fit(l, "600 " + fs + "px Barlow, sans-serif", lw - 16); x.fillText(l, 60, y);
       x.fillStyle = me ? "#E04A3C" : "#4F7FD0"; x.beginPath(); const bw2 = Math.max(6, bwid * Math.max(0, Math.min(1, f))), bh = Math.max(8, rh * 0.38); (x.roundRect ? x.roundRect(60 + lw, y - bh / 2, bw2, bh, bh / 2) : x.rect(60 + lw, y - bh / 2, bw2, bh)); x.fill();
       x.fillStyle = "#F6F3EA"; x.font = "900 " + fs + "px Archivo, sans-serif"; x.fillText(v, W - 60 - vw + 16, y);
-      if (B[i][4]) { const vwid = x.measureText(v).width, nn = parseInt(String(B[i][4]).replace(/,/g, "")) || 0, thin = /PA/.test(B[i][4]) ? nn < 500 : nn < 30; if (thin) { B[i][4] = "⚠ " + B[i][4]; small = true; } x.fillStyle = thin ? "#F2B84B" : "#9FB3D6"; x.font = "600 " + Math.round(fs * 0.62) + "px Inter, sans-serif"; x.fillText(B[i][4], W - 60 - vw + 26 + vwid, y); } });
+      if (B[i][4]) { const vwid = x.measureText(v).width, nn = parseInt(String(B[i][4]).replace(/,/g, "")) || 0, thin = /PA/.test(B[i][4]) ? nn < 500 : nn < 30; if (thin) { B[i][4] = "⚠ " + B[i][4]; small = true; } x.fillStyle = thin ? "#F2B84B" : "#9FB3D6"; x.font = "600 " + Math.round(fs * 0.62) + "px Barlow, sans-serif"; x.fillText(B[i][4], W - 60 - vw + 26 + vwid, y); } });
     x.textBaseline = "alphabetic";
   } else if (c.rows && c.rows.length) {
     const hd = c.head || [], R2 = c.rows.slice(0, 10), nc = Math.min(6, Math.max(hd.length, ...R2.map((r) => r.length))), rh = Math.min(44, room / (R2.length + (hd.length ? 1 : 0))), fs = Math.round(Math.max(15, Math.min(24, rh * 0.58)));
     const lw = nc > 1 ? Math.min(520, (W - 120) * 0.46) : W - 120, cw = nc > 1 ? (W - 120 - lw) / (nc - 1) : 0; let y = top + rh / 2; x.textBaseline = "middle";
     const cell = (t, j, font, col) => { x.fillStyle = col; t = String(t || ""); if (!j) { fit(t, font, lw - 12); x.fillText(t, 60, y); } else { fit(t, font, cw - 8); x.fillText(t, 60 + lw + j * cw - x.measureText(t).width, y); } };
-    if (hd.length) { hd.slice(0, nc).forEach((t, j) => cell(t.toUpperCase(), j, "700 " + Math.round(fs * 0.7) + "px Inter, sans-serif", "#9FB3D6")); y += rh; }
-    R2.forEach((r, i) => { if (i % 2 === 0) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(52, y - rh / 2, W - 104, rh); } r.slice(0, nc).forEach((t, j) => cell(t, j, (j === nc - 1 ? "900 " : j ? "600 " : "600 ") + fs + "px " + (j === nc - 1 ? "Archivo" : "Inter") + ", sans-serif", j === nc - 1 ? "#FF7A6E" : j ? "#DCE5F5" : "#F6F3EA")); y += rh; });
+    if (hd.length) { hd.slice(0, nc).forEach((t, j) => cell(t.toUpperCase(), j, "700 " + Math.round(fs * 0.7) + "px Barlow, sans-serif", "#9FB3D6")); y += rh; }
+    R2.forEach((r, i) => { if (i % 2 === 0) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(52, y - rh / 2, W - 104, rh); } r.slice(0, nc).forEach((t, j) => cell(t, j, (j === nc - 1 ? "900 " : j ? "600 " : "600 ") + fs + "px " + (j === nc - 1 ? "Archivo" : "Barlow") + ", sans-serif", j === nc - 1 ? "#FF7A6E" : j ? "#DCE5F5" : "#F6F3EA")); y += rh; });
     x.textBaseline = "alphabetic";
   }
   x.textBaseline = "alphabetic";
-  if (c.note) { x.fillStyle = "#F2B84B"; fit(c.note, "600 18px Inter, sans-serif", W - 120); x.fillText(c.note, 60, H - 100); }
-  if (small) { x.fillStyle = "#F2B84B"; x.font = "600 18px Inter, sans-serif"; x.fillText("⚠ = small sample (under 500 PA or 30 games): read with care", 60, H - 126); }
+  if (c.note) { x.fillStyle = "#F2B84B"; fit(c.note, "600 18px Barlow, sans-serif", W - 120); x.fillText(c.note, 60, H - 100); }
+  if (small) { x.fillStyle = "#F2B84B"; x.font = "600 18px Barlow, sans-serif"; x.fillText("⚠ = small sample (under 500 PA or 30 games): read with care", 60, H - 126); }
   x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(60, H - 86, W - 120, 2);
   x.fillStyle = "#F6F3EA"; x.font = "900 30px Archivo, sans-serif"; x.fillText("SmallBall Real Stats", 60, H - 40);
-  x.fillStyle = "#9FB3D6"; x.font = "400 22px Inter, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/realstats"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
+  x.fillStyle = "#9FB3D6"; x.font = "400 22px Barlow, sans-serif"; const tag = "Good on good. No stat padding. · smallball.club/realstats"; x.fillText(tag, W - 60 - x.measureText(tag).width, H - 42);
   return cv;
 }
 // Slip, Dec 16: "Need to give sample size for everything when we share. And any other relevant info."

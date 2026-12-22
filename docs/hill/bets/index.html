@@ -2,7 +2,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E">
 <title>Bet Board · Hold the Hill · SmallBall</title>
 <meta name="description" content="Bet your Club Bucks on the Hill in one tap.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- 🎰 Bet Board (Slip, Dec 15, 2026: "For brawl bucks (now Club Bucks) betting, could we have a board like the new shop? One touch betting").
      Every line comes from ../board.json betOpts (the same list the Master Form and /bet use). Your wallet, biggest bet, free
      bet and open bets come from the bot (do:'hbetme'); a bet sends do:'hbet' with the exact line shown. Both check the
@@ -11,7 +11,7 @@
      If the odds moved since the page loaded, the Hill bets nothing and sends the new line back to take or leave. -->
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Oswald,'Arial Narrow',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:#ffd166}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
@@ -41,7 +41,7 @@ aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px
 #stake .hint{flex-basis:100%;font-size:12.5px;color:#9fb0d0}
 .sec{display:flex;flex-direction:column;gap:10px}
 .sec>h3{margin:8px 0 0;font:400 22px/1.1 Anton,sans-serif;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.sec>h3 small{font:500 12.5px Oswald,sans-serif;color:#9fb0d0}
+.sec>h3 small{font:500 12.5px Barlow,sans-serif;color:#9fb0d0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .card{background:#F4EBD9;color:#0E1B33;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .card.hot{background:linear-gradient(135deg,#ffe8a3,#F4EBD9 60%);border:2px solid #ffd166}
@@ -62,7 +62,7 @@ aside{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px
 .odd.mine{box-shadow:inset 0 0 0 2px #4ade80}
 .card .ft{font-size:12px;color:#3b4a66}
 .empty{background:#16264a;border:1px dashed #2a3d66;border-radius:14px;padding:16px;color:#9fb0d0}
-input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
+input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:6px 0}
 .go{min-height:44px;width:100%;border:0;border-radius:999px;background:#ffd166;color:#1b1300;font-weight:600;font-size:15px}
 .err{color:#f87171;font-size:13px;min-height:1em}
 .ob{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -79,7 +79,8 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
 #toast .bt{display:flex;gap:6px;flex:none}
 #toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
 #toast.wait button,#toast.bad button{background:#1b1300}
-</style></head><body>
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
 <header><div class="top">
   <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><a class="back" href="../shop/">🛒 Hill Shop</a><h1>🎰 Bet Board</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
@@ -102,7 +103,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
       <div style="margin-top:10px;font-weight:600;color:#fff">🎟️ Your open bets</div>
       <div class="ob" id="ob"></div>
       <div class="err" id="e-me"></div>
-      <button class="go" id="b-out" style="background:transparent;color:#9fb0d0;border:1px solid #2a3d66;margin-top:8px">Sign out</button>
+      <button class="go-out one-alt" id="b-out" style="min-height:44px;width:100%;font-weight:600;font-size:15px;color:#9fb0d0!important;margin-top:8px">Sign out</button>
     </div>
     <div class="box muted" id="rules">Loading the board…</div>
   </aside>

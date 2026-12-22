@@ -1,0 +1,22 @@
+/* One style for the whole site (Slip, Dec 21: style audit, "Quick fixes, then one style").
+   Loaded last in each page's <head>, so it settles three things whatever the page's own CSS says:
+     1. titles use the logo font (Alfa Slab One) at one size; 2. reading text is Barlow; 3. the main button is a gold pill.
+   Color meanings: gold = the main thing to press, green = Play or on, red = LIVE or a warning, blue = links, grey = off.
+   Pages with their own art don't load it: playoff/, cards/, t/ and brawl/ (bracket.css), and the two Lore story pages.
+   Rules are checked by tools/style-check.mjs. */
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700;800&display=swap");
+html body, html :is(button, input, select, textarea) { font-family: Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
+html :is(h1, h2) { font-family: "Alfa Slab One", Rockwell, Georgia, serif !important; font-weight: 400 !important; font-stretch: normal !important; letter-spacing: .005em !important; text-transform: none !important; }
+html:not(.one-own-h1) h1 { font-size: clamp(30px, 5vw, 50px) !important; line-height: 1.06 !important; }
+html h2 { line-height: 1.15; }
+/* The main button */
+html :is(a, button, label, input):is(.go, .send, .btn.main, .btn.gold, .one-main):not(.one-play, .one-watch) {
+  background: #f2b705 !important; color: #1b1400 !important; border-color: #f2b705 !important; border-radius: 999px !important;
+  font-family: Barlow, system-ui, sans-serif !important; font-weight: 700 !important; letter-spacing: normal !important; text-transform: none !important; text-shadow: none !important; box-shadow: none !important; }
+html :is(a, button, label, input):is(.go, .send, .btn.main, .btn.gold, .one-main):hover { background: #ffc92e !important; border-color: #ffc92e !important; }
+html :is(button, input):is(.go, .send, .btn.main, .btn.gold, .one-main):disabled { opacity: .55; }
+/* Play is green, Watch is red (small buttons in a list of games) */
+html :is(a, button).one-play { background: #15803d !important; color: #fff !important; }
+html :is(a, button).one-watch { background: #c8102e !important; color: #fff !important; }
+/* A second choice next to it */
+html :is(a, button).one-alt { background: transparent !important; color: inherit !important; border: 2px solid currentColor !important; border-radius: 999px !important; box-shadow: none !important; }
