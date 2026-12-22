@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>SmallBall Team History</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="SmallBall Team History"><meta property="og:description" content="Who owned your SmallBall club before you? See the record, confirm it, fix it, or add a story.">
+<!-- 🧬 Team History (Slip, Dec 22). Data: clubs.json from scripts/history.mjs; owners' notes: bot GET/POST /history, shown only
+     after Slip approves them at review/. Pages: #club-<number>, #owner-<key>. -->
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0E1512);--ink:light-dark(#15201A,#E7EEE9);--mute:light-dark(#55625A,#A3B2A9);--line:light-dark(#D5DDD7,#2B3932);--tint:light-dark(#EEF4EF,#1B2A22);--field:#14432F;--deep:#0F3424;--chalk:#F5F1E6;--gold:#F2B84B;--link:light-dark(#14432F,#9FD3B4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+.in{max-width:1000px;margin:auto;padding:0 16px}
+.top{background:var(--field);color:var(--chalk);padding:24px 0 28px}.top a{color:var(--chalk)}
+.top h1{font:400 clamp(32px,6vw,50px)/1.05 "Alfa Slab One",Rockwell,serif;margin:0;overflow-wrap:anywhere}
+.top p{margin:8px 0 0;color:#CFE0D4}
+.find{position:relative;margin-top:20px;max-width:560px}
+.find label{display:block;font-weight:600;margin-bottom:4px}
+.find input{background:var(--chalk);color:#15201A;border:0}
+#hits{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;z-index:5;max-height:60vh;overflow:auto}
+#hits a{display:block;padding:10px 14px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}#hits a:hover,#hits a:focus{background:var(--tint)}#hits small{color:var(--mute);display:block}
+.bar{position:relative;height:46px;background:var(--deep);border-radius:6px;margin-top:22px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:4px;min-width:6px}
+.bar b{position:absolute;top:12px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--gold);border:2px solid var(--deep)}
+.ax{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFE0D4;margin-top:6px}
+main.in{padding:30px 16px 60px}
+h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}h2:not(:first-child){margin-top:36px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+ol{list-style:none;margin:0;padding:0}
+.tl>li{display:grid;grid-template-columns:22px 1fr;gap:16px;padding-bottom:26px;position:relative}
+.tl>li::before{content:"";position:absolute;left:10px;top:28px;bottom:-4px;width:2px;background:var(--line)}.tl>li:last-child::before{display:none}
+.dot{width:22px;height:22px;border-radius:50%;margin-top:4px}
+.gap .dot{border:2px dashed var(--mute)}
+h3{font:700 24px/1.15 "Barlow Condensed",sans-serif;margin:0;overflow-wrap:anywhere}h3 a{color:inherit}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:1px 9px;border-radius:6px;background:var(--tint);margin-left:8px;vertical-align:3px}
+.tag.ok{background:var(--field);color:var(--chalk)}
+li p{margin:4px 0;max-width:70ch}.src{color:var(--mute);font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:600 15px Barlow,sans-serif;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form{margin-top:12px;background:var(--tint);padding:14px;border-radius:8px;display:grid;gap:10px;max-width:620px}
+form label{font-weight:600;font-size:15px}form small{font-weight:400;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hp{position:absolute;left:-9999px}
+textarea,input{display:block;width:100%;min-height:44px;margin-top:4px;font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.go{background:var(--field);color:var(--chalk);border-color:var(--field)}
+.mem{background:var(--tint);padding:10px 14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.mem b{display:block;font-size:14px}
+.rows>li{padding:10px 0;border-bottom:1px solid var(--line)}.rows small{color:var(--mute);display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.cols h2{margin-top:0}.cols section{margin-bottom:32px}
+.msg{font-weight:600;margin-top:10px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding:16px 0 40px}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<script src="../assets/sitebar.js?v=20261222c" defer></script>
+<div class="top"><div class="in" id="top"><h1>Team History</h1><p>Loading…</p></div></div>
+<main class="in" id="view"></main>
+<footer><div class="in">Pro League 1 title history is by hogziller, from SB Game Stats. Changes of owner are recorded from December 12, 2026 on. SmallBall doesn't list a club's past owners, so older gaps are filled by records and by the people who were there. Want your name taken off? Use Fix this on your line.</div></footer>
+<script>
+{
+const API='https://smallball-bot.bamafan425.workers.dev/history',C=['#7FB8D6','#E58F6B','#B9A3E0','#8CC79A','#E3C56A','#D98BA8','#76C1B5'];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>{const p=String(d).split('-');return new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let D=null,N=[],open=null,sent='',cur='';
+const club=(id,n)=>`<a href="#club-${esc(id)}">${esc(n)}</a>`,titles=c=>c.ch.flatMap(x=>x.t||[]).sort((a,b)=>a-b),owners=c=>c.ch.filter(x=>x.w);
+const notes=(id,ch)=>N.filter(n=>n.club===String(id)&&(ch==null||n.ch===ch));
+const noteName=n=>n.kind==='gap'?`${esc(n.name)}${n.from?`, Season${n.to&&n.to!==n.from?'s '+n.from+' to '+n.to:' '+n.from}`:''}`:'';
+function noteHtml(n){if(n.kind==='me')return n.text?`<div class="mem"><b>From ${esc(n.who)}</b>${esc(n.text)}</div>`:'';
+ const h={mem:'A memory from '+esc(n.who),fix:'Correction from '+esc(n.who),gap:noteName(n)+' · from '+esc(n.who)}[n.kind];return `<div class="mem"><b>${h}</b>${esc(n.text)}</div>`}
+function said(x){const s=[],nm=x.nm||[];
+ if(x.t)s.push(`Won Pro League 1 in Season${x.t.length>1?'s':''} ${list(x.t)}${nm.length?' as '+list(nm.map(esc)):''}.`);
+ else if(nm.length)s.push(`The club ${x.now?'is':'was'} called ${list(nm.map(esc))}.`);
+ if(x.got)s.push(`${x.alt?'Moved to this account':'Took over'} around ${day(x.got)}.`);
+ if(x.alt)s.push('This is the same owner name on another account.');
+ if(x.now)s.push(x.own?'Current owner, and this was their first club: it has the same number as their account.':'Current owner.');
+ return s.join(' ')}
+const SRC={champs:'Pro League 1 champions list, SB Game Stats',season:'Season standings',log:'Our own record of owner changes',now:'SmallBall owner page'};
+function gapSaid(g,c){if(g.g==='start')return g.likely?`Founded ${day(c.f)}, but this owner's account began ${day(g.since)}. There was likely an earlier owner, or the same person on an older account.`:`Founded ${day(c.f)}. We don't have an owner on record before Season ${g.b}.`;
+ return g.g==='name'?`The owner's name was different by Season ${g.b}. It could be a new owner or a new name.`:'The club changed hands, or its owner changed names, somewhere in here.'}
+const gapHead=(g,c)=>g.g==='start'?'Before Season '+g.b:g.g==='name'?'New owner or new name?':g.a===g.b?'Season '+g.a:`Seasons ${g.a} to ${g.b}`;
+const gapId=g=>'gap:'+g.g+(g.a||'')+'-'+g.b;
+function form(k,x){const T={me:['Anything to add? (optional)','Send'],fix:['What should it say?','Send'],mem:['Your story about this club','Send'],gap:['How do you know, or what do you remember? (optional)','Send']}[k];
+ return `<form id="f">${k==='gap'?`<label>Who had the club?<input id="nm" maxlength="40" required></label><div class="two"><label>From season<input id="s1" inputmode="numeric" maxlength="3"></label><label>To season<input id="s2" inputmode="numeric" maxlength="3"></label></div>`:''}${k==='fix'?`<label>Right owner name <small>(only if the name is wrong)</small><input id="nm" maxlength="40"></label>`:''}
+<label>${T[0]}<textarea id="tx" rows="4" maxlength="1500" ${k==='fix'||k==='mem'?'required':''}></textarea></label><label>Your owner name<input id="wh" maxlength="40" required></label><label>Email or Discord <small>(optional, only the SmallBall.Club team sees it)</small><input id="ct" maxlength="120"></label><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="act"><button class="go">${T[1]}</button><button type="button" data-x="1">Cancel</button></div><p class="msg" id="er" role="alert" hidden></p></form>`}
+function row(x,c,id,col){const g=!!x.g,cid=g?gapId(x):x.id,ns=notes(id,cid),me=ns.some(n=>n.kind==='me'),fx=ns.filter(n=>n.kind==='fix'&&n.name).at(-1),isOpen=open&&open.ch===cid;
+ const b=(k,t)=>`<button data-k="${k}" data-ch="${esc(cid)}">${t}</button>`;
+ const head=g?gapHead(x,c):fx?esc(fx.name)+(fx.hide?'':` <small>(record says ${esc(x.w)})</small>`):`<a href="#owner-${esc(x.o)}">${esc(x.w)}</a>`;
+ const tag=me?'<span class="tag ok">Owner confirmed</span>':fx?'<span class="tag ok">Corrected</span>':`<span class="tag">${g?(ns.length?'Owner told us':x.likely?'Likely':'Unknown'):'On record'}</span>`;
+ return `<li class="${g?'gap':''}"><span class="dot"${g?'':` style="background:${col}"`}></span><div><h3>${head}${tag}</h3><p>${g?gapSaid(x,c):said(x)}</p>${g?'':`<p class="src">Source: ${[...new Set(x.src)].map(s=>SRC[s]).join('; ')}</p>`}${ns.map(noteHtml).join('')}
+${sent===cid?'<p class="msg" role="status">Thanks! It will show here once it has been checked.</p>':''}${isOpen?form(open.k,x):`<div class="act">${g?b('gap','I know who had it'):b('me','That was me')+b('fix','Fix this')+b('mem','Add a memory')}</div>`}</div></li>`}
+function clubView(id){const c=D.clubs[id];if(!c)return none(id);const os=owners(c),t=titles(c),cols={};let k=0;os.slice().reverse().forEach(o=>{if(!cols[o.o])cols[o.o]=C[k++%C.length]});
+ const lo=13,hi=D.season,x=s=>Math.max(0,(s-lo)/(hi-lo)*100);
+ document.title=c.n+' · Team History';
+ $('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${esc(c.n)}</h1><p>Club ${esc(id)}${c.f?' · founded '+day(c.f):''}${t.length?' · '+plural(t.length,'Pro League 1 title'):''}${c.z?' · asleep':''} · <a href="https://play.smallball.com/#/team/${esc(id)}">Open in SmallBall</a></p>${t.length||os.length>1?`<div class="bar" role="img" aria-label="${esc(os.map(o=>o.w+', Season '+o.a+(o.b!==o.a?' to '+o.b:'')).join('; '))}">${os.slice().reverse().map(o=>`<i style="left:min(${x(o.a)}%,calc(100% - 6px));width:${x(o.b)-x(o.a)}%;background:${cols[o.o]}"></i>`).join('')}${t.map(s=>`<b style="left:${x(s)}%"></b>`).join('')}</div><div class="ax"><span>Season ${lo}</span>${t.length?'<span>Gold = title</span>':''}<span>Season ${hi}</span></div>`:''}`;
+ const ids=new Set(c.ch.map(r=>r.g?gapId(r):r.id)),more=notes(id).filter(n=>!ids.has(n.ch));
+ $('view').innerHTML=`<h2>Who has owned this club</h2><p class="sub">Newest first. Were you one of them? Confirm it, fix it, or tell the story.</p><ol class="tl">${c.ch.map(r=>row(r,c,id,cols[r.o])).join('')}</ol>${more.length?`<h2>More from owners</h2>${more.map(noteHtml).join('')}`:''}${c.old?`<h2>Before this club, the number ${esc(id)}</h2><p class="sub">SmallBall gives old numbers to new clubs. An earlier club with this number won Pro League 1: ${c.old.map(o=>`Season ${o[0]}, ${esc(o[1])}${o[2]?' ('+esc(o[2])+')':''}`).join('; ')}.</p>`:''}`;
+ if(open){const e=$('nm')||$('tx');e&&e.focus()}}
+function none(id){document.title='Team History';$('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>Club ${esc(id)}</h1>`;$('view').innerHTML='<p>We don\'t have this club yet. The page covers past Pro League 1 champions, clubs in the standings since Season 484, and clubs that changed owners.</p>'}
+function ownerView(k){const L=[];for(const[id,c]of Object.entries(D.clubs))for(const x of owners(c))if(x.o===k)L.push([id,c,x]);if(!L.length)return none('');const w=(L.find(l=>l[2].now)||L[0])[2].w;document.title=w+' · Team History';
+ const hid=l=>N.some(n=>n.hide&&n.club===l[0]&&n.ch===l[2].id);const S=L.filter(l=>!hid(l));
+ $('top').innerHTML=`<p><a href="#">← All clubs</a></p><h1>${S.length?esc(w):'Owner'}</h1><p>${plural(S.length,'club')} on record</p>`;
+ $('view').innerHTML=`<h2>Clubs</h2>${k[0]==='h'?'<p class="sub">Matched by name only. Two people could have used the same name.</p>':''}<ol class="rows">${S.sort((a,b)=>(b[2].now||0)-(a[2].now||0)||b[2].b-a[2].b).map(([id,c,x])=>`<li>${club(id,(x.nm||[]).at(-1)||c.n)}<small>${x.now?'Now':`Season${x.a===x.b?' '+x.a:'s '+x.a+' to '+x.b}`}${x.t?' · '+plural(x.t.length,'title'):''}</small></li>`).join('')}</ol>`}
+function home(){document.title='SmallBall Team History';const E=Object.entries(D.clubs);
+ $('top').innerHTML=`<h1>Team History</h1><p>Who had your club before you? ${E.length.toLocaleString('en-US')} clubs so far.</p><div class="find"><label for="q">Find a club or owner</label><input id="q" type="search" autocomplete="off" placeholder="Club name, club number or owner"><div id="hits" hidden></div></div>`;
+ const most=E.filter(([,c])=>new Set(owners(c).map(o=>o.o)).size>2).sort((a,b)=>new Set(owners(b[1]).map(o=>o.o)).size-new Set(owners(a[1]).map(o=>o.o)).size||titles(b[1]).length-titles(a[1]).length).slice(0,10);
+ const gaps=E.filter(([,c])=>titles(c).length>2&&c.ch.some(x=>x.g)).sort((a,b)=>titles(b[1]).length-titles(a[1]).length).slice(0,10);
+ const G=[];for(const l of D.log){const p=G.at(-1);if(p&&p.l[1]===l[1]&&p.l[3]===l[3]&&p.l[5]===l[5])p.n++;else G.push({l,n:1})}
+ $('view').innerHTML=`<div class="cols"><section><h2>Most owners on record</h2><p class="sub">Clubs that have been around the block.</p><ol class="rows">${most.map(([id,c])=>`<li>${club(id,c.n)}<small>${list(owners(c).slice().reverse().map(o=>esc(o.w)).filter((w,i,a)=>a.indexOf(w)===i))}</small></li>`).join('')}</ol></section>
+<section><h2>Latest changes</h2><p class="sub">Clubs that just moved to another account.</p><ol class="rows">${G.slice(0,10).map(({l,n})=>`<li>${club(l[0],l[6]||'Club '+l[0])}${n>1?' and '+(n-1)+' more':''}<small>${esc(l[2])} to ${l[7]?'another account named '+esc(l[4]):esc(l[4])} · ${day(l[1])}</small></li>`).join('')}</ol></section>
+<section><h2>Champions with gaps</h2><p class="sub">Do you know who ran these in the missing years?</p><ol class="rows">${gaps.map(([id,c])=>`<li>${club(id,c.n)}<small>${plural(titles(c).length,'title')} · ${list(owners(c).slice().reverse().map(o=>esc(o.w)).filter((w,i,a)=>a.indexOf(w)===i))}</small></li>`).join('')}</ol></section></div>`;
+ const q=$('q');q.oninput=()=>{const v=q.value.trim().toLowerCase(),H=$('hits');if(!v){H.hidden=true;return}const R=[],seen=new Set();
+  for(const[id,c]of E){const all=[c.n,...owners(c).flatMap(o=>o.nm||[])];if(id===v||all.some(n=>String(n).toLowerCase().includes(v)))R.push([id===v?0:1,'club-'+id,c.n,'Club '+id])}
+  for(const[,c]of E)for(const o of owners(c))if(o.w.toLowerCase().includes(v)&&!seen.has(o.o)){seen.add(o.o);R.push([o.w.toLowerCase()===v?0:2,'owner-'+o.o,o.w,'Owner'])}
+  R.sort((a,b)=>a[0]-b[0]);H.innerHTML=R.slice(0,12).map(r=>`<a href="#${esc(r[1])}">${esc(r[2])}<small>${esc(r[3])}</small></a>`).join('')||'<a>Nothing found<small>Try the club number.</small></a>';H.hidden=false};
+}
+function draw(){if(!D)return;const h=location.hash.slice(1),m=h.match(/^(club|owner)-([a-z0-9]+)$/i);if(h!==cur){cur=h;open=null;sent='';window.scrollTo(0,0)}if(!m)home();else if(m[1]==='club')clubView(m[2]);else ownerView(m[2])}
+addEventListener('hashchange',draw);
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){open={k:b.dataset.k,ch:b.dataset.ch};sent='';draw()}else if(b.dataset.x){open=null;draw()}});
+$('view').addEventListener('submit',async e=>{e.preventDefault();const v=i=>$(i)?$(i).value:'',b=e.target.querySelector('.go'),er=$('er'),o=open;b.disabled=true;er.hidden=true;let r;
+ try{r=await(await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({do:'send',club:cur.replace('club-',''),ch:o.ch,kind:o.k,text:v('tx'),name:v('nm'),from:v('s1'),to:v('s2'),who:v('wh'),contact:v('ct'),hp:v('hp')})})).json()}catch(_){r={error:'Could not send. Check your connection and try again.'}}
+ if(r.ok){sent=o.ch;open=null;draw()}else{b.disabled=false;er.textContent=r.error||'Could not send. Try again.';er.hidden=false}});
+fetch('clubs.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{$('top').innerHTML='<h1>Team History</h1><p>Could not load the list. Refresh to try again.</p>'});
+fetch(API).then(r=>r.json()).then(d=>{N=d.notes||[];if(!open)draw()}).catch(()=>{});
+}
+</script></body></html>

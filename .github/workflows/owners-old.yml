@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # the Team History steps save the week's list and any changes of owner
 
 jobs:
   old:
@@ -26,8 +26,38 @@ jobs:
           SB_COOKIE: ${{ secrets.SB_COOKIE }}
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE"; exit 1; fi
-          node scripts/owners-old.mjs
+          node scripts/owners-old.mjs --snap .owners-snap.tsv
       - uses: actions/cache/save@v4
         with:
           path: .owners-old.json
           key: owners-old-${{ github.run_id }}
+      # 🧬 Team History (smallball.club/history/): compare this week's owners with last week's and log every change.
+      # The full list lives on its own branch, "owner-snapshots", which only ever holds one commit (replaced each week),
+      # so it can't run out like the cache and never grows the repo.
+      - name: Team History
+        run: |
+          if [ ! -s .owners-snap.tsv ]; then echo "No full list this week."; exit 0; fi
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          if git fetch -q --depth 1 origin owner-snapshots; then git show FETCH_HEAD:owners.tsv.gz | gunzip > .owners-prev.tsv; else echo "First list: nothing to compare with yet."; fi
+          git pull -q --ff-only origin main
+          PREV=""; if [ -s .owners-prev.tsv ]; then PREV="--prev .owners-prev.tsv"; fi
+          node scripts/history.mjs --lookup 100 --snap .owners-snap.tsv $PREV
+          git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Team History update"
+            # The half-hourly robot may have pushed meanwhile: start again from its files, so neither one's changes are lost.
+            ok=""; for i in 1 2 3; do
+              if git push -q origin HEAD:main; then ok=1; break; fi
+              sleep 5; git fetch -q origin main; git reset -q --hard FETCH_HEAD
+              node scripts/history.mjs --lookup 0 --snap .owners-snap.tsv $PREV
+              git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json
+              if git diff --cached --quiet; then ok=1; break; fi; git commit -q -m "Team History update"
+            done
+            if [ -z "$ok" ]; then echo "Could not save the changes; keeping last week's list so next week catches them."; exit 1; fi
+          fi
+          # Only now replace last week's list: if anything above failed, next week still compares with the old one.
+          gzip -9 -n -c .owners-snap.tsv > /tmp/owners.tsv.gz
+          BLOB=$(git hash-object -w /tmp/owners.tsv.gz)
+          TREE=$(printf '100644 blob %s\towners.tsv.gz\n' "$BLOB" | git mktree)
+          COMMIT=$(git commit-tree "$TREE" -m "Every club's owner, $(date -u +%F)")
+          git push -q --force origin "$COMMIT:refs/heads/owner-snapshots"

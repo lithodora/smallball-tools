@@ -16,7 +16,7 @@
   var OWN = {
     'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
-    'stats/': ['realstats/', 'records/', 'honor/', 'owners/', 'sky/', 'archive/'],
+    'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'privacy/']
   };
@@ -74,6 +74,7 @@
     'stats/': { label: 'Stats', groups: [[null, [
       ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
+      ['🧬', 'Team History', 'Who owned your club before you', 'history/'],
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
