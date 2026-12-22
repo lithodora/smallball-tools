@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.322.2";   // filled in by the build
+  const KIT_VERSION = "1.322.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1063,26 +1063,35 @@
       #sbx-skins .sksets label { display: flex; gap: 6px; align-items: center; font-weight: 700; cursor: pointer; background: #111a2e; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; }
       #sbx-skins .sksets .m { font-size: 12.5px; opacity: .8; }
       html:not(.sbx-m) #sbx-dash { display: none; }
-      #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(var(--sbx-tcols, 3), minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
+      #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(var(--sbx-tcols, 3), minmax(0, 1fr)); gap: 8px 10px; align-items: start; position: relative; padding-right: 50px;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
-      #sbx-tabs.sbx-full .gear { grid-column: -2 / -1; grid-row: 1; align-self: start; }
+      #sbx-tabs.sbx-full .gear { position: absolute; top: 0; right: 0; }   /* out of the grid, so a club on row 2+ never lands in its column */
       #sbx-tabs.sbx-full .sbx-tabc > button { justify-content: center; }
       #sbx-tabs.sbx-full.many { gap: 6px 8px; } #sbx-tabs.sbx-full.many .sbx-tabc { min-width: 0; } #sbx-tabs.sbx-full.many .sbx-tabc > button { font-size: 12px; gap: 4px; padding-left: 8px; padding-right: 8px; overflow: hidden; white-space: nowrap; min-width: 0; max-width: 100%; } #sbx-tabs.sbx-full.many .sbx-tabc > button .mk { font-size: 11px; margin-left: 2px; } #sbx-tabs.sbx-full.many .sbx-tabc > button .id { display: none; }
-      @media (max-width: 760px) { #sbx-tabs.sbx-full { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } #sbx-tabs.sbx-full .gear { grid-column: -2 / -1; } }
+      @media (max-width: 760px) { #sbx-tabs.sbx-full { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       #sbx-tabs .sbx-tabc { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-      /* A club button always holds its parts: a name too long for it gets a "…"; the number, star chip and marks keep their size.
-         A narrow button (many clubs, small window) puts them on a second line under the name. */
+      /* A club button always holds its parts: the whole name always shows (SmallBall allows 32 characters), wrapping if it must.
+         A button too narrow for one line puts the number, star chip and marks under the name. With a long name among your clubs
+         (.sbx-longnm) that starts sooner, and for every button, so the row stays even. */
       #sbx-tabs .sbx-tabc > button { width: 100%; box-sizing: border-box; display: flex; align-items: center; padding-left: 12px; padding-right: 12px; container: sbxtab / inline-size; }
       #sbx-tabs .sbx-tabc > button::after { flex: none; }
       #sbx-tabs .sbx-tabc .sbx-tabin { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
       #sbx-tabs .sbx-tabc .sbx-tabnm { flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; align-items: center; }
       #sbx-tabs .sbx-tabc .sbx-tabnm > img { flex: none; margin-left: 0; }
-      #sbx-tabs .sbx-tabc .sbx-tabtx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-tabs .sbx-tabc .sbx-tabtx { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+      #sbx-tabs.sbx-full:not(:has(.sbx-tabc.open)) { align-items: stretch; } #sbx-tabs.sbx-full:not(:has(.sbx-tabc.open)) .sbx-tabc > button { flex: 1 0 auto; }
+      #sbx-tabs.sbx-full .sbx-tabc:not(.open) > button { border-radius: 22px; } #sbx-tabs.sbx-full .sbx-tabc.open > button { border-radius: 22px 22px 0 0; }
+      @media (max-width: 1150px) { #sbx-tabs.sbx-full.many { --sbx-tcols: 4 !important; } }
       #sbx-tabs .sbx-tabc .sbx-tabst { flex: none; display: flex; align-items: center; }
-      @container sbxtab (max-width: 300px) {
+      @container sbxtab (max-width: 350px) {
         #sbx-tabs .sbx-tabc .sbx-tabin { flex-direction: column; gap: 4px; }
         #sbx-tabs .sbx-tabc .sbx-tabst { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; justify-content: center; }
         #sbx-tabs .sbx-tabc .sbx-tabst > :first-child { margin-left: 0; }
+      }
+      @container sbxtab (max-width: 500px) {
+        #sbx-tabs.sbx-longnm .sbx-tabc .sbx-tabin { flex-direction: column; gap: 4px; }
+        #sbx-tabs.sbx-longnm .sbx-tabc .sbx-tabst { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; justify-content: center; }
+        #sbx-tabs.sbx-longnm .sbx-tabc .sbx-tabst > :first-child { margin-left: 0; }
       }
       #sbx-tabs .sbx-tabc.open > button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-color: #60a5fa; box-shadow: none; }
       #sbx-tabs .sbx-tabc.open > button::after { content: "▴"; }
@@ -2694,7 +2703,7 @@
     }).join("");
     bar.insertAdjacentHTML("beforeend", `<button type="button" class="gear" title="Your club tabs, and the settings for this page">⚙</button>`);
     // any number of clubs: 3 to a row for six or fewer, then 4, 5 or 6 to a row, and more rows past 12
-    bar.style.setProperty("--sbx-tcols", String(want.length <= 6 ? 3 : want.length <= 8 ? 4 : want.length <= 10 ? 5 : 6)); bar.classList.toggle("many", want.length > 6);
+    bar.style.setProperty("--sbx-tcols", String(want.length <= 6 ? 3 : want.length <= 8 ? 4 : want.length <= 10 ? 5 : 6)); bar.classList.toggle("many", want.length > 6); bar.classList.toggle("sbx-longnm", want.some((id) => (opts.get(id) || "").length > 18));
     // 📱 Phone: the club tabs fold away behind one "🧢 Clubs" button (remembered in this browser)
     if (MOBILE && on("tabs") && !document.getElementById("sbx-mdock")) {
       let tmin = false; try { tmin = localStorage.getItem("sbx-tabs-min") === "1"; } catch (_) {}
@@ -3890,6 +3899,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.322.3", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Full club names on your club buttons:</b> the whole name always shows, up to SmallBall\u2019s 32 characters. With long names, the club number, star chip and countdown sit under the name.", "⚙ With more than 12 clubs, no club gets squeezed into the ⚙ column any more."] },
     { v: "1.322.2", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Tidy club buttons:</b> the star chip on your club buttons no longer covers the club number or sticks out of the button. With many clubs or a small window, the number, chip and marks sit on a second line so the name still fits."] },
     { v: "1.322.1", d: "Dec 22", k: "fix", items: ["🎯 <b>ProLeague rule fixed:</b> a BigLeague club goes up with a winning good-match record at 4★ or better. The kit said 5★."] },
     { v: "1.322.0", d: "Dec 22", k: "big", t: "🏆 FANTASY MODE", items: ["🏆 <b>Fantasy mode</b> (⚙ → 🏆 Fantasy mode, off to start): pick your SmallBall Fantasy team once and its men get a gold ⭐ tag on SmallBall team pages, with what they scored today. Everyone else in the fantasy pool shows his price and points a game, so you can scout while you browse. Kit box scores get a gold FAN column, and team pages a small bar with your score and rank. The game itself lives at <a href=\"https://smallball.club/fantasy/\" target=\"_blank\" rel=\"noopener\">smallball.club/fantasy</a>."] },
