@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.42 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.54 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.55 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -124,6 +124,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.55: 📣 ask for a live broadcast)
+
+- 📣 **Hold the Hill 4.55:** when SBSN isn't live on Twitch, Game found posts on the Hill and the Farm have a link to say you could use a live broadcast right now.
 
 ## December 22, 2026 (Hold the Hill 4.54: 🎰 the Sportsbook's new look)
 
