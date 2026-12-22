@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.325.3
+// @version      1.326.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.325.3";   // filled in by the build
+  const KIT_VERSION = "1.326.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -635,6 +635,7 @@ const SBX_MOBILE = true;
     ["sprfx", "✨ Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
     ["unis", "👕 Home and away uniforms in games: the home club wears its own colours, the away club wears them flipped (cap colour on the uniform, uniform colour on the cap), and when two clubs look alike one of them wears white. Only what you see changes (computer; takes effect on the next game you open)"],
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
+    ["uniw", "👕 Home / Away / White switch in the header of every club's page: see the men on the page in the club's home, away or white uniforms (only what you see changes, never the club's colours)"],
     ["fanmode", "🏆 Fantasy mode: SmallBall Fantasy on SmallBall's own pages. Pick your fantasy team once and its men get a gold ⭐ tag on team pages; everyone else in the fantasy pool shows his price and points a game. Box scores get a FAN column, and team pages a small bar with your score and rank (off to start; turn it on to play)"],
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
@@ -667,7 +668,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["newlg", "newgm", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["newlg", "newgm", "uniw", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3050,6 +3051,13 @@ const SBX_MOBILE = true;
       #sbx-lc .pl-r.me { background: rgba(250,204,21,.15) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef9c3 !important; }
       #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
       canvas.sbx-mvcv { object-fit: contain; image-rendering: pixelated; vertical-align: middle; display: inline-block; }
+      #sbx-uniw { display: inline-flex !important; align-items: center; gap: 2px; }
+      #sbx-uniw i { font-style: normal; margin-right: 4px; }
+      html.sbx-vin .teamhead .facts #sbx-uniw { background: #fff !important; border: 1px solid #8f94c8 !important; border-radius: 999px !important; padding: 2px 3px 2px 9px !important; }
+      #sbx-uniw button { font: inherit !important; font-weight: 700 !important; line-height: 1.2 !important; min-height: 0; margin: 0 !important; padding: 3px 10px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; text-transform: none !important; letter-spacing: normal !important; cursor: pointer; }
+      #sbx-uniw button:hover { background: rgba(127,127,127,.2) !important; }
+      #sbx-uniw button[aria-pressed="true"] { background: #2563eb !important; color: #fff !important; }
+      html:is(.sbx-m, .sbx-t) #sbx-uniw button { min-height: 36px; padding: 6px 14px !important; }
       #sbx-lc .pl-cv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
       #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
       #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
@@ -4132,7 +4140,7 @@ const SBX_MOBILE = true;
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
-    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
+    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "uniw", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
@@ -4391,6 +4399,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.326.0", d: "Dec 22", k: "small", items: ["👕 <b>Home / Away / White on every club\u2019s page:</b> a small switch in the team page header, beside the club number. Tap it to see the men in their home uniforms, their away uniforms (colours swapped) or in white, which a club wears when two look alike. Only what you see changes, never the club\u2019s saved colours."] },
     { v: "1.325.3", d: "Dec 22", k: "small", items: ["🎄 <b>Christmas Edition cards run from Christmas Eve to New Year\u2019s Day:</b> your Christmas packs stay open (and the 🃏 Collector Cards menu line says so) through Jan 1."] },
     { v: "1.325.2", d: "Dec 22", k: "small", items: ["🌙 <b>New faces on SmallBall Tonight:</b> Dez Whitlow, an old base stealer who is all about speed, and Nico Barrientos, an electric old shortstop, join Rex and Hoss. The show's open video and the ball-toss card have the new crew."] },
     { v: "1.325.1", d: "Dec 22", k: "fix", items: ["📱 <b>Training on an iPad held upright (or in a small window):</b> the field was squashed to the left and the buttons broke into pieces. The field now fills the page, the buttons are full size under it, and your club list and the Trainer’s Assistant sit side by side below. Turn the iPad sideways and they go back beside the field."] },
@@ -20104,7 +20113,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       const go = () => {
         const w = img.offsetWidth, h = img.offsetHeight; if (!w || !h) return;
         reelsLoad().then((R) => {
-          const A = R && animFrames(R, R0[0], R0[1], q.get("hat") || 0, q.get("uni") || 0, q.get("skin") || 0); if (!A || !img.isConnected) return;
+          const A = R && animFrames(R, R0[0], R0[1], q.get("hat") || 0, q.get("uni") || 0, q.get("skin") || 0); if (!A || !img.isConnected || img.getAttribute("src") !== src || img.nextElementSibling?.classList.contains("sbx-mvcv")) return;   // uniform changed meanwhile, or already moving
           const cv = document.createElement("canvas"); cv.width = A.W; cv.height = A.H; cv.className = "sbx-mvcv"; cv.style.width = w + "px"; cv.style.height = h + "px";
           img.style.display = "none"; img.after(cv);
           const a = { cv, A, off: Math.random() * A.frames.length, i: -1, vis: true }; RL.set.add(a);
@@ -20113,6 +20122,62 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
         });
       };
       if (img.complete) go(); else img.addEventListener("load", go, { once: true });
+    });
+  }
+  // 👕 Home / Away / White on a club's page: a small switch in the header that shows the men on the page in the club's
+  // own colours, flipped (away) or in white (what a club wears when two look alike). Same colour rules as the games
+  // (uniforms.js; tools/uniforms-test.mjs checks that the two agree). Only the pictures change, never the club's colours.
+  const UNW_MATH = (() => {
+    const read = (k) => ({ cap: { h: (k.hat & 15) / 15, s: (k.hat >> 4 & 15) / 15, v: 0.514 }, uni: { h: (k.uni & 7) / 7, s: (k.uni >> 6 & 3) / 3, v: 0.625 * ((k.uni >> 3 & 7) / 7 * 0.7 + 0.5) } });
+    const lab = (c) => {
+      const v = Math.min(1, c.v * 1.25), f1 = (n) => { const k = (n + c.h * 6) % 6; return Math.round((v - v * c.s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); };
+      const [r, g, b] = [f1(5), f1(3), f1(1)].map((x) => { x /= 255; return x > 0.04045 ? ((x + 0.055) / 1.055) ** 2.4 : x / 12.92; }), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const X = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), Y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), Z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+    };
+    const far = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+    const near = (get, want) => { let best = 0, bd = 1e9; for (let i = 0; i < 256; i++) { const d = far(get(i), want); if (d < bd) { bd = d; best = i; } } return best; };
+    const asKit = (w) => ({ hat: near((i) => read({ hat: i, uni: 0 }).cap, w.cap), uni: near((i) => read({ hat: 0, uni: i }).uni, w.uni) });
+    // a club's three looks as SmallBall's own cap and uniform numbers; no white when its home or away uniform is white already
+    return (k) => {
+      const w = read(k), a = { cap: w.uni, uni: w.cap.s <= 0.2 ? { h: w.cap.h, s: w.cap.s * 0.4, v: 0.75 } : w.cap }, wh = { cap: w.uni.s > w.cap.s ? w.uni : w.cap, uni: { h: 0, s: 0, v: 0.75 } };
+      const out = { h: { hat: k.hat, uni: k.uni }, a: asKit(a) }; if (far(wh.uni, w.uni) >= 34 && far(wh.uni, a.uni) >= 34) out.w = asKit(wh);
+      return out;
+    };
+  })();
+  const UNW = { id: "", looks: null }, UNW_KEY = "sbx-uniw";
+  const unwSaved = () => { try { return JSON.parse(localStorage.getItem(UNW_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const unwNums = (img) => { const m = /\/sprite\/[a-z]+\.png\?(.*)$/.exec(img.getAttribute("src") || ""); if (!m) return null; const q = new URLSearchParams(m[1]); return { hat: +q.get("hat") || 0, uni: +q.get("uni") || 0 }; };
+  const unwSame = (a, b) => a && b && a.hat === b.hat && a.uni === b.uni;
+  function mountUniw() {
+    const id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], facts = document.querySelector("main .teamhead .facts"), num = document.querySelector("main .teamhead .tnum b");
+    let el = document.getElementById("sbx-uniw");
+    const first = document.querySelector("main .squadart img.spr, main table.squad img.spr"), cur = first && unwNums(first);
+    if (!on("uniw") || !id || !facts || !cur || !num || num.textContent.replace(/\D/g, "") !== id) { el?.remove(); return; }
+    // SmallBall draws the page in the club's real colours: read them once per club, and again if the owner changes them
+    if (UNW.id !== id || !Object.values(UNW.looks).some((k) => unwSame(k, cur))) { UNW.id = id; UNW.looks = UNW_MATH(cur); }
+    const L = UNW.looks, saved = unwSaved()[id], look = L[saved] ? saved : "h";
+    if (!el) {
+      el = document.createElement("span"); el.id = "sbx-uniw"; el.className = "fact"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Uniforms shown on this page");
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-uw]"); if (!b) return;
+        const S = unwSaved(); if (b.dataset.uw === "h") delete S[UNW.id]; else S[UNW.id] = b.dataset.uw;
+        try { localStorage.setItem(UNW_KEY, JSON.stringify(S)); } catch (_) {}
+        mountUniw(); moveSprites();
+      });
+    }
+    const at = num.closest(".fact"); if (at && at.parentNode === facts ? at.nextElementSibling !== el && !el.isConnected : !el.isConnected) { if (at && at.parentNode === facts) at.after(el); else facts.appendChild(el); }
+    const key = Object.keys(L).join("");
+    if (el.dataset.k !== key) {
+      el.dataset.k = key;
+      el.innerHTML = '<i aria-hidden="true">👕</i>' + [["h", "Home", "Home: the club's own colours"], ["a", "Away", "Away: cap and uniform colours swapped"], ["w", "White", "White: worn when two clubs look alike"]].filter(([k]) => L[k]).map(([k, t, tip]) => '<button type="button" data-uw="' + k + '" title="' + tip + '">' + t + "</button>").join("");
+    }
+    el.querySelectorAll("button").forEach((b) => { const p = String(b.dataset.uw === look); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); });
+    const want = L[look], all = Object.values(L);
+    document.querySelectorAll("img.spr, img.pc-spr").forEach((img) => {
+      const n = unwNums(img); if (!n || unwSame(n, want) || !all.some((k) => unwSame(k, n))) return;
+      img.setAttribute("src", img.getAttribute("src").replace(/([?&]hat=)\d+/, "$1" + want.hat).replace(/([?&]uni=)\d+/, "$1" + want.uni));
+      const cv = img.nextElementSibling; if (cv && cv.classList.contains("sbx-mvcv")) { cv.remove(); img.style.display = ""; }   // the moving man is redrawn in the new colours
+      delete img.dataset.sbxmv;
     });
   }
   function sprHydrate(root) {
@@ -26571,7 +26636,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["unis", "sbx-unis"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
-      safe(mountStarLvl); safe(sstyPop); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
+      safe(mountUniw); safe(mountStarLvl); safe(sstyPop); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
