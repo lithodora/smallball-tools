@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards feel more like real packs: Gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (were 4/6/10/8%) and holiday visitors on about 1 card in 25 (was 1 in 12). A Christmas pack is now its holo plus one or two surprises. HAWT DOG, Santa Small, the Christmas Star and 1 of 1s are unchanged, and cards already kept stay as they are.
+
 ## December 22, 2026 (Club Kit 1.332.1: 🎄 rip party ready)
 
 - 🃏 Club Kit 1.332.1: if SmallBall is already open when the rip party starts, the "rip party is ON!" card still pops up at 7 PM Eastern without a reload.

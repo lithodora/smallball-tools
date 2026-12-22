@@ -1389,7 +1389,7 @@ const CARDS_BAT_P = 1 / 4;
 const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   // Mo's clubs (docs/owners/owners.json)
   card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-15', id: 'LR-15-HOLO', n: 'The Walk Season', when: 'Season 485', tag: 'Moment', rare: 'gold', par: 'holo', one: 1, owner: 'Mo', ed: 'gift',
     line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
-const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
+const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 async function cardsRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -1515,7 +1515,7 @@ async function cardsRoute(req, env) {
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men[Math.floor(rnd() * P.men.length)];   // ✨ a random holo
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
-    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.10 ? 'dog' : r < 0.20 ? 'ref' : r < 0.28 ? 'sweater' : '', 'xmas'); });   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
+    const pulled = rest.map((m) => { const r = rnd(); return r < 0.02 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : r < 0.15 ? 'sweater' : '', 'xmas'); });   // Benton, Dec 22: "a little more realistic": gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (was 4/6/10/8), so a pack is the holo plus one or two surprises   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     pulled.push(freeze(holo, 'holo', 'xmas'));
     if (rnd() < CARDS_HAWT_P) {
       const nH = await take('hawt:' + CARDS_SEASON, 1, CARDS_HAWT_MAX);

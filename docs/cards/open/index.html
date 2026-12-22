@@ -447,7 +447,7 @@ function build(data) {
   const r = rnd((Date.now() ^ (data.club.t * 2654435761)) >>> 0);
   const holo = data.men.find((m) => m.id === data.hp) || data.men[Math.floor(r() * data.men.length)];   // ✨ random holo (your own club's is drawn once by the bot and kept)
   const rest = data.men.filter((m) => m !== holo).map((m) => [r(), m]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, PACK - 1);
-  const cards = rest.map((m) => { const x = r(); return Object.assign({}, m, x < 0.04 ? { par: "gold", serial: 1 + Math.floor(r() * 50) } : x < 0.10 ? { par: "dog" } : x < 0.20 ? { par: "ref" } : {}); });
+  const cards = rest.map((m) => { const x = r(); return Object.assign({}, m, x < 0.02 ? { par: "gold", serial: 1 + Math.floor(r() * 50) } : x < 0.05 ? { par: "dog" } : x < 0.10 ? { par: "ref" } : {}); });
   cards.push(Object.assign({}, holo, { par: "holo" }));
   return cards;
 }
