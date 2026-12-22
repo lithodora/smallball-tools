@@ -1,7 +1,7 @@
 // 🧬 Team History tests: the robot's rules (scripts/history.mjs), the bot's /history route with a fake KV, and the page
 // itself in Chrome when playwright is around. Run from the repo root: node tools/history-test.mjs
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
-import { see, build, hash, champName, finder, moved, clubHash } from "../scripts/history.mjs";
+import { see, build, hash, champName, finder, clubHash } from "../scripts/history.mjs";
 let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
 // ---------- robot ----------
 const S = [484, 485, 486].map((n, i) => ({ n, opened: new Date(Date.UTC(2026, 10, 21) + i * 14 * 864e5).toISOString(), rows: [] }));
@@ -22,13 +22,14 @@ const D = JSON.parse(fs.readFileSync("docs/history/clubs.json")); ok(!/[\w.]+@\w
 const SN = new Map([["9", { k: "9", nick: "Ben", name: "Slip'n'Sliders", h: hash("Ben Hodges") }], ["12", { k: "9", nick: "Ben", name: "no name", h: hash("Ben Hodges") }], ["13", { k: "13", nick: "Al", name: "Slipn Sliders" }], ["14", { k: "13", nick: "Al", name: "X" }], ["15", { k: "9", nick: "Ben", name: "Y" }], ["16", { k: "15", nick: "Z", name: "Z" }]]);
 const FI = finder(SN, { 13: [hash("Older Al")] }), at = (m, h) => FI[parseInt(h.slice(0, 2), 16)][m][h];
 ok(at("o", hash("ben hodges"))[1] === 9 && at("o", hash("Older Al"))[1] === 13 && !at("c", clubHash("no name")) && !JSON.stringify(FI).includes("Ben"), "name search: full names and past names match, no names stored");
-ok(moved(SN)[15] === 9 && !moved(SN)[9], "a club number that is also someone else's account is pointed at the right owner");
+ok(FI[15].x[15] === 9 && !FI[9].x[9], "a club number that is also someone else's account is pointed at the right owner");
 // ---------- bot ----------
 const OWN = { 3249: { account_id: 3249, nick: "Slip", clubs: [{ team_id: 3249, name: "Alabama Tide Pride", founded_on: "2001-06-07T00", retired: false }, { team_id: 8897, name: "Terrapin Station", founded_on: "2001-06-09T00", retired: false }] }, 405950: { account_id: 405950, nick: "Ben Hodges", clubs: [{ team_id: 405950, name: "The Slip'n'Sliders", founded_on: "2003-08-04T00", retired: true }, { team_id: 405949, name: "no name", founded_on: "2003-08-04T00", retired: true }] } }; OWN[8897] = OWN[3249]; OWN[405949] = OWN[405950];
 const realFetch = globalThis.fetch; globalThis.fetch = async (u, o) => { const m = String(u).match(/play\.smallball\.com\/owners\/(\d+)/); return m ? new Response(JSON.stringify(OWN[m[1]] || { error: "no such owner" }), { status: OWN[m[1]] ? 200 : 404 }) : realFetch(u, o); };
 const { default: W } = await import("../discord-bot/worker.js"); const st = {};
 const KV = { get: async (k) => st[k] ?? null, put: async (k, v) => { st[k] = v; }, delete: async (k) => { delete st[k]; }, list: async ({ prefix }) => ({ keys: Object.keys(st).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const call = async (b, ip = "1") => (await W.fetch(new Request("https://b.test/history", b ? { method: "POST", body: JSON.stringify(b), headers: { "cf-connecting-ip": ip } } : {}), { CLANS: KV, SHARED_SECRET: "s" }, { waitUntil() {} })).json();
+OWN[1008] = { account_id: 1008, nick: "", clubs: [] }; OWN[3249].clubs.push({ team_id: 1008, name: "Teton Powder Pigs", founded_on: "2026-12-01T00", retired: false });
 const lookup = async (id) => (await W.fetch(new Request("https://b.test/history?id=" + id, { headers: { "cf-connecting-ip": "7" } }), { CLANS: KV, SHARED_SECRET: "s" }, { waitUntil() {} })).json();
 { const a = await lookup(405949), b = await lookup(5); ok(a.n === "Ben" && a.clubs.length === 2 && b.none === 1, "any club can be looked up, first name only");
   const r = await call({ do: "mine", who: "Slip", aka: "slippay", contact: "me@x.com", clubs: [{ club: 3249, now: true }, { club: "8897", now: true, text: "Bought from a friend" }, { club: "405950", y1: "2006", y2: "2003", as: "Sliders", name: "Ben Hodges" }, { club: 77, maybe: true, y1: 1900 }] }, "8");
@@ -62,16 +63,18 @@ else {
   await pg.setViewportSize({ width: 360, height: 800 }); if (shots) await pg.screenshot({ path: shots + "/phone.png" }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 360, "fits a phone");
   await pg.click(".tl h3 a"); await pg.waitForSelector(".rows"); ok(/clubs? on record/.test(await pg.locator("#top").textContent()), "owner page opens");
   // Check my teams: names -> matches -> numbers -> story -> sent
-  const real = [["Slip", 3249], ["Ben Hodges", 405950]]; await pg.route("**/find/*.json", (r) => { const x = r.request().url().match(/find\/(\w+)\.json/)[1], o = {}; for (const [n, k] of real) if (hash(n).startsWith(x)) o[hash(n)] = [1, k]; return r.fulfill({ json: { o, c: {} } }); });
+  const real = [["Slip", 3249], ["Ben Hodges", 405950]]; await pg.route("**/find/*.json", (r) => { const x = r.request().url().match(/find\/(\w+)\.json/)[1], o = {}; for (const [n, k] of real) if (hash(n).startsWith(x)) o[hash(n)] = [1, k]; return r.fulfill({ json: { o, c: {}, x: x === "f0" ? { 1008: 3249 } : {} } }); });
   await pg.setViewportSize({ width: 1000, height: 1200 }); await pg.goto(U + "#mine"); await pg.fill("#mw", "Slip"); await pg.fill("#mo", "Nobody99, ben hodges"); if (shots) await pg.screenshot({ path: shots + "/w1.png", fullPage: true }); await pg.click("#w1 .go");
   await pg.waitForSelector("[data-pick]"); ok(await pg.locator("[data-pick='3249']").count() === 1 && await pg.locator("[data-pick='405950']").count() === 1, "suggests clubs from the current name and an old full name"); await pg.locator("[data-tickall]").first().click(); await pg.check("[data-pick='405950']"); if (shots) await pg.screenshot({ path: shots + "/w2.png", fullPage: true });
-  await pg.click("#w2 .go"); await pg.fill("#mi", "8645"); await pg.click("#add [value=maybe]"); await pg.waitForSelector(".chips li:nth-child(4)"); if (shots) await pg.screenshot({ path: shots + "/w3.png", fullPage: true }); await pg.click("#w3 .go");
-  await pg.waitForSelector(".card[data-id='405950']"); ok(await pg.locator("input[value=now]:checked").count() === 2 && await pg.locator("input[value=had]:checked").count() === 1 && await pg.locator("input[value=maybe]:checked").count() === 1, "now, used to and not sure are set for you");
+  await pg.click("#w2 .go"); await pg.fill("#mi", "8645"); await pg.click("#add [value=maybe]"); await pg.waitForSelector(".chips li:nth-child(5)"); if (shots) await pg.screenshot({ path: shots + "/w3.png", fullPage: true }); await pg.click("#w3 .go");
+  await pg.waitForSelector(".card[data-id='405950']"); ok(await pg.locator("input[value=now]:checked").count() === 3 && await pg.locator("input[value=had]:checked").count() === 1 && await pg.locator("input[value=maybe]:checked").count() === 1, "now, used to and not sure are set for you");
   await pg.fill(".card[data-id='405950'] [data-f=y1]", "2003"); await pg.fill(".card[data-id='405950'] [data-f=tx]", "My first club"); ok(/Send 2 clubs/.test(await pg.locator("#sendm").textContent()), "counts what will be sent"); if (shots) await pg.screenshot({ path: shots + "/w4.png", fullPage: true });
   await pg.setViewportSize({ width: 360, height: 800 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 360, "the wizard fits a phone"); if (shots) await pg.screenshot({ path: shots + "/w4p.png" });
   await pg.click("#sendm"); await pg.waitForSelector("text=Thanks! Sent 2 clubs"); await pg.reload(); await pg.waitForSelector("text=It will show on the club"); ok(true, "sent, and remembered after a reload");
   await pg.goto(U + "review/"); await pg.fill("#k", "s"); await pg.click("#go"); await pg.click("text=Approve all 2 from Slip"); await pg.waitForSelector("text=Nothing waiting");
   await pg.goto(U + "#club-405950"); await pg.waitForSelector("text=Told by owners"); ok(/Slip had it in 2003/.test(await pg.locator(".mem").first().textContent()), "shows on a club that isn't in our list"); if (shots) { await pg.setViewportSize({ width: 1000, height: 900 }); await pg.screenshot({ path: shots + "/anyclub.png" }); }
+  await pg.route("**/history/clubs.json", async (r) => { const d = JSON.parse(fs.readFileSync("docs/history/clubs.json")); delete d.clubs[1008]; await r.fulfill({ json: d }); });
+  await pg.goto(U + "#club-1008"); await pg.reload(); await pg.waitForSelector("text=Slip has it now"); ok(/Teton Powder Pigs/.test(await pg.locator("#top").textContent()), "a club number that is also an empty old account still finds the club");
   ok(!errs.length, "no page errors " + errs.join("; ")); await br.close(); srv.close();
 }
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);
