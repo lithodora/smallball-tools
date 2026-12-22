@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.327.0";   // filled in by the build
+  const KIT_VERSION = "1.328.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3920,6 +3920,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.328.0", d: "Dec 22", k: "big", t: "🏏 BATTING PRACTICE IN ST++", items: ["🕳 <b>In the hole:</b> pick a man and press 🕳 In the hole under the Standard Trainer field. The next time the on-deck circle opens he walks over to it, once, so the next batter is always ready. Nothing else moves by itself.", "🧑‍🏫 <b>BP Coach:</b> one switch and your pitcher and catcher just throw and catch batting practice. They send no reps, so they spend no TP and gain nothing, and the batter trains as normal."] },
     { v: "1.327.0", d: "Dec 22", k: "small", items: ["👕 <b>Two uniforms, on or off:</b> the switch in every club\u2019s page header now turns that club\u2019s home and away uniforms on or off (it replaces Home / Away / White). The players in the header show both: home, away, home, away. Turn it off and the club always wears its own colours in the games you watch (computer). Only on your screen."] },
     { v: "1.326.0", d: "Dec 22", k: "small", items: ["👕 <b>Home / Away / White on every club\u2019s page:</b> a small switch in the team page header, beside the club number. Tap it to see the men in their home uniforms, their away uniforms (colours swapped) or in white, which a club wears when two look alike. Only what you see changes, never the club\u2019s saved colours."] },
     { v: "1.325.3", d: "Dec 22", k: "small", items: ["🎄 <b>Christmas Edition cards run from Christmas Eve to New Year\u2019s Day:</b> your Christmas packs stay open (and the 🃏 Collector Cards menu line says so) through Jan 1."] },
@@ -25353,7 +25354,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // into a ⋯ More panel; one row of big icons sits right under the field (each presses the kit's own button, so they work
   // exactly as before, and lights up with it); 😴 Rest all turns into 🏃 Send all to field once everyone is resting;
   // ⛔ Not training shows as one chip per skill; resting men spread out (the bridge's 🛋 spread rest, html data-sbx-strest="W").
-  const STPP_P = [["sbx-glovearm", "👟", "Cleats"], ["sbx-drill", "📯", "Horn"], ["sbx-drillreps", "", ""], ["sbx-speed", "", ""]];
+  const STPP_P = [["sbx-glovearm", "👟", "Cleats"], ["sbx-drill", "📯", "Horn"], ["sbx-drillreps", "", ""], ["sbx-bpcoach", "🧑‍🏫", "BP coach"], ["sbx-inhole", "", ""], ["sbx-speed", "", ""]];
   function stppMore(open) {
     const H = document.documentElement; H.classList.toggle("sbx-stpp-more", !!open);
     let bk = document.getElementById("sbx-stppback");
@@ -25531,7 +25532,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // 📍 where each man is (names and TP are already in the club list above, so just the posts, two to a line)
     const cell = (id, pos) => '<div class="sbx-lu-c' + (String(id) === fo ? " sbx-lu-fo" : "") + '" data-lupid="' + esc(id) + '" title="Pick him"><b class="sbx-lu-p">' + esc(pos) + "</b><span>" + esc(String(nm[id] || "#" + id).trim().split(/\s+/).pop()) + "</span></div>";
     const grid = (list) => (list.length ? '<div class="sbx-lu-g">' + list.join("") + "</div>" : "");
-    const lh = "<h4>📍 Where they are</h4>" + grid(STPP_POS.flatMap((p) => by(p).map((id) => cell(id, p))).concat(by("BOX").map((id) => cell(id, "🏏")), by("DECK").map((id) => cell(id, "🟡")))) +
+    const lh = "<h4>📍 Where they are</h4>" + grid(STPP_POS.flatMap((p) => by(p).map((id) => cell(id, p))).concat(by("BOX").map((id) => cell(id, "🏏")), by("DECK").map((id) => cell(id, "🟡")), (H.dataset.sbxInhole && sp[H.dataset.sbxInhole] && sp[H.dataset.sbxInhole] !== "DECK" ? [cell(H.dataset.sbxInhole, "🕳")] : []))) +
       (by("REST").length ? "<h4>😴 Resting</h4>" + grid(by("REST").map((id) => cell(id, "😴"))) : "") + (by("BENCH").length ? "<h4>Bench</h4>" + grid(by("BENCH").map((id) => cell(id, "BN"))) : "");
     if (lu.dataset.h !== lh) { lu.dataset.h = lh; lu.querySelector(".sbx-stpp-in").innerHTML = lh; }
   }
