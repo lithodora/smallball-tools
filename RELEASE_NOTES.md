@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏏 **Batting practice in ST++** (Club Kit 1.328.0, Slip, Dec 22): 🕳 **In the hole** ("just gets 1 extra guy ready to go to the On Deck circle when it opens"): pick a man, press 🕳, and he steps into the on-deck circle the next time it opens, once. 🧑‍🏫 **BP Coach** ("send a pitcher and catcher out there to just throw BP with no reps sent") is now for everyone, not just the phone Lab. ⏭ Auto on deck stays private.
 
 - 🃏 Collector Cards: a 1 of 1 holographic "The Walk Season" goes straight to Mo's binder the first time Mo signs in on the Rip page; new SmallBall Lore card OSBC (THE Official SmallBall Chat, 2003–2006).
 

@@ -758,7 +758,7 @@
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-bpcoach", "sbx-bpdeck", "sbx-drill", "sbx-drillreps"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-bpcoach", "sbx-bpdeck", "sbx-inhole", "sbx-drill", "sbx-drillreps"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
   // ⚙️ Trainer Options (Slip, Dec 2): set-and-forget switches as toggle rows with a one-line note, in two groups.
   const KIT_SUB = { "sbx-keepp": "A no-TP pitcher keeps throwing batting practice", "sbx-keepall": "Nobody walks off when TP runs out", "sbx-bumprest": "The man you swap out goes to rest", "sbx-bgtrain": "Keeps training when you switch tabs", "sbx-nochase": "Batted balls go back to the pitcher" };
   function kitBar() {
@@ -1528,7 +1528,7 @@
     const st = document.createElement("style"); st.id = "sbx-blk-css";
     st.textContent = "#sbx-blk{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;font:800 11.5px/1.25 system-ui,sans-serif;white-space:normal}" +
       "#sbx-blk.sbx-blk-flash{animation:sbxBlkFlash .5s ease-in-out 6 alternate}@keyframes sbxBlkFlash{from{box-shadow:0 0 0 rgba(251,146,60,0)}to{box-shadow:0 0 14px 4px rgba(251,146,60,.95)}}" +
-      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-bpdeck[aria-pressed=true],#sbx-batreps[aria-pressed=true],#sbx-drillreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
+      "#sbx-glovearm[aria-pressed=true],#sbx-bpcoach[aria-pressed=true],#sbx-bpdeck[aria-pressed=true],#sbx-inhole[aria-pressed=true],#sbx-batreps[aria-pressed=true],#sbx-drillreps[aria-pressed=true]{box-shadow:0 0 0 2px #fb923c!important}" +
       "#sbx-blk-note{position:fixed;z-index:2147483600;max-width:440px;padding:9px 13px;border-radius:12px;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 13px/1.35 system-ui,sans-serif;pointer-events:none;transition:opacity .4s}" +
       "#sbx-blk-note[hidden]{display:none!important}";
     document.head.appendChild(st);
@@ -1698,7 +1698,8 @@
   // localStorage sbx-bpcoach: "1" on (the old pc/p/c choices count as on).
   const BPC = { key: "sbx-bpcoach", held: 0, skills: { pitch_skill: 1, catch_skill: 1, pass_power: 1, run_speed: 1, contact_odds: 1, swing_power: 1, swing_skill: 1 } };
   const bpLab = () => document.documentElement.dataset.sbxBpLab === "1";   // public kit: 🧪 phone Lab only (the kit sets it)
-  const bpcOn = () => { if (!bpLab()) return false; try { const v = localStorage.getItem(BPC.key) || ""; return v !== "" && v !== "0"; } catch (_) { return false; } };
+  const bpcOn = () => { try {   // public for everyone since Dec 22 (Slip: "include the BP Coach mode"); ⏭ Auto on deck stays Lab only
+     const v = localStorage.getItem(BPC.key) || ""; return v !== "" && v !== "0"; } catch (_) { return false; } };
   function bpcKeeps(m) { return !!(m && !m.gone && !m.sat && (m.spot === "P" || m.spot === "C") && bpcOn() && trainer()); }
   function bpcDrop(pid, skill) {
     if (!BPC.skills[skill] || !bpcOn()) return false;
@@ -1709,7 +1710,7 @@
   }
   function bpcButton() {
     let b = document.getElementById("sbx-bpcoach");
-    if (!document.getElementById("pr-fb") || !bpLab()) { if (b) b.remove(); return; }
+    if (!document.getElementById("pr-fb")) { if (b) b.remove(); return; }
     if (!b) {
       b = document.createElement("button"); b.id = "sbx-bpcoach"; b.type = "button"; b.textContent = "🧑‍🏫 BP Coach";
       b.addEventListener("click", () => { try { localStorage.setItem(BPC.key, bpcOn() ? "0" : "1"); } catch (_) {} bpcButton(); });
@@ -1766,6 +1767,48 @@
     if (b.title !== t) b.title = t;
   }
   setInterval(() => { try { bpdButton(); } catch (_) {} }, 500);
+  // 🕳 In the hole (Slip, Dec 22: the public take on ⏭ Auto on deck, "just gets 1 extra guy ready to go to the On Deck
+  // circle when it opens, so you basically get a +1 in the batting part of ST++ without getting automated batting"):
+  // pick a man, press 🕳 In the hole, and the next time the on-deck circle is empty he walks there, the same as dragging
+  // him. Once: then the hole is empty until the owner picks someone again. Nothing picks a man or refills it by itself.
+  // Standard Trainer only; kept for this page only. html data-sbx-inhole = his id (the kit's lineup shows 🕳).
+  const IH = { pid: "", at: 0, hint: 0 };
+  const ihMan = (D) => (IH.pid && D ? D.field.men.find((m) => String(m.pid) === IH.pid && !m.gone) || null : null);
+  function ihTick() {
+    const r = document.documentElement;
+    if (IH.pid && document.getElementById("pr-fb")) {
+      const D = trainer(), m = ihMan(D);
+      if (D && (!m || m.spot === "DECK" || m.spot === "BOX")) IH.pid = "";
+      else if (D && m && !D.field.held && !manAt(D.field, "DECK") && Date.now() - IH.at > 1200 && !(m.doing && (m.doing.kind === "held" || m.doing.kind === "magnet"))) {
+        IH.at = Date.now(); try { place(D, m, "DECK"); } catch (_) {} IH.pid = "";
+      }
+    }
+    if ((r.dataset.sbxInhole || "") !== IH.pid) { if (IH.pid) r.dataset.sbxInhole = IH.pid; else delete r.dataset.sbxInhole; }
+  }
+  setInterval(() => { try { ihTick(); } catch (_) {} }, 600);
+  function ihButton() {
+    let b = document.getElementById("sbx-inhole");
+    if (!document.getElementById("pr-fb")) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-inhole"; b.type = "button"; b.textContent = "🕳 In the hole";
+      b.addEventListener("click", () => {
+        const D = trainer(), f = D && D.field.focus;
+        if (IH.pid) IH.pid = "";
+        else if (f && !f.gone && f.spot !== "DECK" && f.spot !== "BOX") { IH.pid = String(f.pid); IH.at = 0; }
+        else IH.hint = Date.now();
+        try { ihTick(); } catch (_) {} ihButton();
+      });
+    }
+    kitPlace(b);
+    const D = trainer(), m = ihMan(D), last = m ? String(m.name || "").trim().split(/\s+/).pop() : "";
+    const tx = m ? "🕳 " + last : Date.now() - IH.hint < 2500 ? "🕳 Pick a man" : "🕳 In the hole";
+    const t = m ? "🕳 " + (m.name || last) + " is in the hole: he walks to the on-deck circle the next time it opens (once). Click to take him out."
+      : "🕳 In the hole: pick a man, then click this. The next time the on-deck circle opens he walks over to it, once, ready to bat.";
+    if (b.textContent !== tx) b.textContent = tx;
+    const v = String(!!m); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    if (b.title !== t) b.title = t;
+  }
+  setInterval(() => { try { ihButton(); } catch (_) {} }, 500);
   // Slip: "Spell out which skills aren't being trained. Ie pitch and catch. Not p and c": one line per skill BP Coach has held
   // back so far (Pitching and Catching until the first rep comes in); the kit shows each as its own chip.
   const BPC_NM = [["pitch_skill", "⚾ Pitching"], ["catch_skill", "🧤 Catching"], ["pass_power", "💪 Throwing"], ["run_speed", "🏃 Running"], ["contact_odds", "🎯 Contact"], ["swing_power", "💥 Power"], ["swing_skill", "🤝 Swing skill"]];
