@@ -4,8 +4,7 @@
 //
 // A club has two colours, picked by its owner: cap and uniform. The home club wears them as they are; the away club
 // wears them flipped (a red uniform with a white cap travels as a white uniform with a red cap). When the two
-// uniforms would look alike, one club wears white: whichever pairing of the clubs' own colours gives a white side,
-// or else plain road whites with the club's colour on the cap.
+// uniforms would look alike, the home club wears white, with its own colour on the cap.
 //
 // How: SmallBall colours the men from a small texture, one row of 256 colours per man (nine away, then nine home).
 // The kit repaints the cap and uniform colours in those rows on their way to the graphics card, and answers the
@@ -13,7 +12,7 @@
 // and portraits match. Nothing is saved or sent; the clubs' real colours, the game and the result are untouched.
 // Rows that don't add up to SmallBall's own colour maths are left alone, so a SmallBall change switches this off.
 // Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms (kit.js mirrors it to sbx-unis here).
-// One club at a time: the switch in the header of the club's page (kit.js mountUniw, sbx-uni1).
+// The same switch is the 👕 in the header of every club's page (kit.js mountUniw): one switch for every club.
 (() => {
   const math = (() => {
     const hsv = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), l = n - m, s = n ? l / n : 0; if (!s) return [0, 0, n / 255]; const h = r === n ? (g - b) / l : g === n ? 2 + (b - r) / l : 4 + (r - g) / l; return [((h / 6) + 1) % 1, s, n / 255]; };
@@ -34,17 +33,12 @@
     };
     const alike = (a, b) => { const p = lab(a.uni), q = lab(b.uni); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 34; };
     const isWhite = (w) => { const p = lab(w.uni); return p[0] > 62 && Math.hypot(p[1], p[2]) < 14; };
-    // [away, home] as numbers → what each side wears. solo = clubs with one uniform (the switch on the club's page):
-    // they always wear their own colours, and the other club makes way when the two look alike.
-    const choose = (away, home, solo = [false, false]) => {
-      const A = read(away), H = read(home), Af = flip(A), Hf = flip(H);
-      if (solo[0]) {
-        if (solo[1] || !alike(A, H)) return [A, H];
-        return [A, [Hf, whites(H)].find((h) => !alike(A, h) && (isWhite(A) || isWhite(h))) || [road(H, 0.62), road(H, 0.3)].find((h) => !alike(A, h)) || Hf];
-      }
-      if (!alike(Af, H)) return [Af, H];
-      for (const [a, h] of solo[1] ? [[A, H]] : [[A, H], [Af, Hf], [A, Hf]]) if (!alike(a, h) && (isWhite(a) || isWhite(h))) return [a, h];
-      return [[whites(A), road(A, 0.62), road(A, 0.3)].find((a) => !alike(a, H)) || Af, H];
+    // [away, home] as numbers → what each side wears: home in its own colours, away flipped. When they clash, the home
+    // club wears white (Slip, Dec 22). If it is in white already, the away club wears its own colours instead.
+    const choose = (away, home) => {
+      const A = read(away), H = read(home), Af = flip(A), Hw = isWhite(H) ? H : whites(H);
+      for (const [a, h] of [[Af, H], [Af, Hw], [A, Hw]]) if (!alike(a, h)) return [a, h];
+      return [[road(A, 0.62), road(A, 0.3)].find((a) => !alike(a, Hw)) || Af, Hw];
     };
     const near = (n, get, want) => { let best = 0, bd = 1e9; const w = lab(want); for (let i = 0; i < n; i++) { const p = lab(get(i)), d = Math.hypot(p[0] - w[0], p[1] - w[1], p[2] - w[2]); if (d < bd) { bd = d; best = i; } } return best; };
     const asKit = (w) => ({ hat: near(256, (i) => read({ hat: i, uni: 0 }).cap, w.cap), uni: near(256, (i) => read({ hat: 0, uni: i }).uni, w.uni) });
@@ -56,14 +50,13 @@
   const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   if (get("sbx-unis") === "0" || !window.WebGL2RenderingContext) return;
   if (!/[?&](watch|stream)\b/.test(location.search)) return;
-  let one = []; try { one = Object.values(JSON.parse(get("sbx-uni1") || "{}") || {}); } catch (_) {}   // clubs with one uniform, as "hat/uni"
   const S = { key: "", wear: null, kits: null };
   // the clubs' real numbers, straight from the game (under the kit's own answers), and what each side wears
   const plan = (sm) => {
     const base = Object.getPrototypeOf(sm); if (!base || typeof base.kitOf !== "function" || typeof base.kitFor !== "function") return null;
     const real = [0, 1].map((t) => base.kitOf.call(sm, t)); if (!real.every((k) => k && Number.isInteger(k.hat) && Number.isInteger(k.uni))) return null;
     const key = real.map((k) => k.hat + "/" + k.uni).join("|");
-    if (key !== S.key) { S.key = key; S.wear = math.choose(real[0], real[1], real.map((k) => one.includes(k.hat + "/" + k.uni))); S.kits = S.wear.map((w, i) => w.flipped ? math.asKit(w) : { hat: real[i].hat, uni: real[i].uni }); }
+    if (key !== S.key) { S.key = key; S.wear = math.choose(real[0], real[1]); S.kits = S.wear.map((w, i) => w.flipped ? math.asKit(w) : { hat: real[i].hat, uni: real[i].uni }); }
     if (!Object.prototype.hasOwnProperty.call(sm, "kitOf")) {
       sm.kitOf = (t) => { const k = base.kitOf.call(sm, t); return (t === 0 || t === 1) && plan(sm) ? { ...k, ...S.kits[t] } : k; };
       sm.kitFor = (t, e) => { const k = base.kitFor.call(sm, t, e); return (t === 0 || t === 1) && plan(sm) ? { ...k, ...S.kits[t] } : k; };

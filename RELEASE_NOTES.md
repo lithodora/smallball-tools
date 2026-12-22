@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.328.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.328.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.328.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.328.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.329.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.329.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.329.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.329.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -93,6 +93,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.329.0: 👕 one uniforms switch for every club)
+- 👕 **One uniforms switch for every club** (Club Kit 1.329.0, Slip, Dec 22: "a toggle for every team in the game, so its like saying yes, display everyone as home away"): the little 👕 slider on any club's page now turns home and away uniforms on or off for every club in the game at once (it was club by club for a moment). On: home clubs wear their own colours, away clubs wear them flipped. When the colours clash, the home club wears white. If it is already in white, the away club keeps its own colours. Games on computers; only on your screen.
 
 ## December 22, 2026 (Club Kit 1.328.1: 👕 smaller uniforms switch)
 - 👕 **Smaller uniforms switch** (Club Kit 1.328.1, Slip, Dec 22: "Make it smaller footprint for toggle"): the home and away uniforms switch in a club's page header is now just the 👕 and a small slider, green when on. Point at it to see what it does.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.328.1
+// @version      1.329.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.328.1";   // filled in by the build
+  const KIT_VERSION = "1.329.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -634,9 +634,9 @@ const SBX_TABLET = true;
     ["bigp", "🧍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
     ["sprfx", "✨ Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
-    ["unis", "👕 Home and away uniforms in games: the home club wears its own colours, the away club wears them flipped (cap colour on the uniform, uniform colour on the cap), and when two clubs look alike one of them wears white. Only what you see changes (computer; takes effect on the next game you open)"],
+    ["unis", "👕 Home and away uniforms in games: the home club wears its own colours, the away club wears them flipped (cap colour on the uniform, uniform colour on the cap), and when the two clash the home club wears white. One switch for every club, also the 👕 in every club page's header. Only what you see changes (computer; takes effect on the next game you open)"],
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
-    ["uniw", "👕 Home & away uniforms on/off in the header of every club's page: on, the club has a home and an away uniform (the men in the header show both); off, it always wears its own colours. The games you watch on a computer follow it. Only on your screen, never the club's colours"],
+    ["uniw", "👕 Show the home and away uniforms switch in the header of every club's page, with men in both uniforms beside it. The switch turns home and away uniforms on or off for every club at once"],
     ["fanmode", "🏆 Fantasy mode: SmallBall Fantasy on SmallBall's own pages. Pick your fantasy team once and its men get a gold ⭐ tag on team pages; everyone else in the fantasy pool shows his price and points a game. Box scores get a FAN column, and team pages a small bar with your score and rank (off to start; turn it on to play)"],
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
@@ -4403,6 +4403,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.329.0", d: "Dec 22", k: "small", items: ["👕 <b>One uniforms switch for every club:</b> the little 👕 slider on any club\u2019s page now turns home and away uniforms on or off for every club in the game at once. When the two clubs\u2019 colours clash, the home club wears white."] },
     { v: "1.328.1", d: "Dec 22", k: "fix", items: ["👕 <b>Smaller uniforms switch:</b> the home and away uniforms switch in a club\u2019s page header is now just the 👕 and a small slider (green = on)."] },
     { v: "1.328.0", d: "Dec 22", k: "big", t: "🏏 BATTING PRACTICE IN ST++", items: ["🕳 <b>In the hole:</b> pick a man and press 🕳 In the hole under the Standard Trainer field. The next time the on-deck circle opens he walks over to it, once, so the next batter is always ready. Nothing else moves by itself.", "🧑‍🏫 <b>BP Coach:</b> one switch and your pitcher and catcher just throw and catch batting practice. They send no reps, so they spend no TP and gain nothing, and the batter trains as normal."] },
     { v: "1.327.0", d: "Dec 22", k: "small", items: ["👕 <b>Two uniforms, on or off:</b> the switch in every club\u2019s page header now turns that club\u2019s home and away uniforms on or off (it replaces Home / Away / White). The players in the header show both: home, away, home, away. Turn it off and the club always wears its own colours in the games you watch (computer). Only on your screen."] },
@@ -20131,10 +20132,10 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       if (img.complete) go(); else img.addEventListener("load", go, { once: true });
     });
   }
-  // 👕 Two uniforms on/off, in the header of every club's page: on, the club has a home and an away uniform; off, it wears
-  // its own colours everywhere. The men in the header show it: home, away, home, away. The game player (uniforms.js,
-  // computer) reads the clubs that are off from sbx-uni1. Same colour rules as there (tools/uniforms-test.mjs checks that
-  // the two agree). Only what you see changes, never the club's colours.
+  // 👕 Home and away uniforms on/off, in the header of every club's page: one switch for every club in the game, the same
+  // setting as ⚙ → 📺 Game player → 👕 (feature "unis"; uniforms.js reads it on game pages, computer). The men in the header
+  // show it: on, they go home, away, home, away; off, everyone wears the club's own colours. Same away colours as there
+  // (tools/uniforms-test.mjs checks that the two agree). Only what you see changes, never the clubs' colours.
   const UNW_AWAY = (() => {
     const read = (k) => ({ cap: { h: (k.hat & 15) / 15, s: (k.hat >> 4 & 15) / 15, v: 0.514 }, uni: { h: (k.uni & 7) / 7, s: (k.uni >> 6 & 3) / 3, v: 0.625 * ((k.uni >> 3 & 7) / 7 * 0.7 + 0.5) } });
     const lab = (c) => {
@@ -20146,9 +20147,10 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     // a club's away uniform as SmallBall's own cap and uniform numbers
     return (k) => { const w = read(k), u = w.cap.s <= 0.2 ? { h: w.cap.h, s: w.cap.s * 0.4, v: 0.75 } : w.cap; return { hat: near((i) => read({ hat: i, uni: 0 }).cap, w.uni), uni: near((i) => read({ hat: 0, uni: i }).uni, u) }; };
   })();
-  const UNW = { id: "", home: null, away: null }, UNW_KEY = "sbx-uni1";   // { club id: "hat/uni" } of the clubs with one uniform
-  const unwOff = () => { try { return JSON.parse(localStorage.getItem(UNW_KEY) || "{}") || {}; } catch (_) { return {}; } };
-  const unwSave = (S) => { try { localStorage.setItem(UNW_KEY, JSON.stringify(S)); } catch (_) {} };
+  const UNW = { id: "", home: null, away: null };
+  try { localStorage.removeItem("sbx-uni1"); } catch (_) {}   // the club-by-club switch of 1.327
+  // flipped in another tab: this tab follows, so it doesn't put the old choice back
+  addEventListener("storage", (e) => { if (e.key !== "sbx-features") return; try { const v = (JSON.parse(e.newValue || "{}") || {}).unis; if (v === undefined) delete FEAT.unis; else FEAT.unis = v; } catch (_) {} });
   const unwNums = (img) => { const m = /\/sprite\/[a-z]+\.png\?(.*)$/.exec(img.getAttribute("src") || ""); if (!m) return null; const q = new URLSearchParams(m[1]); return { hat: +q.get("hat") || 0, uni: +q.get("uni") || 0 }; };
   function unwWear(img, k) {
     const n = unwNums(img); if (!n || (n.hat === k.hat && n.uni === k.uni)) return;
@@ -20160,17 +20162,16 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     const id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], facts = document.querySelector("main .teamhead .facts"), num = document.querySelector("main .teamhead .tnum b");
     let el = document.getElementById("sbx-uniw"), row = document.getElementById("sbx-unip");
     const men = Array.from(document.querySelectorAll("main table.squad img.spr")), cur = men[0] && unwNums(men[0]);   // the squad list always wears the club's own colours
-    if (!on("uniw") || (!MOBILE && !TABLET && !on("unis")) || !id || !facts || !cur || !num || num.textContent.replace(/\D/g, "") !== id) { el?.remove(); row?.remove(); return; }
+    if (!on("uniw") || !id || !facts || !cur || !num || num.textContent.replace(/\D/g, "") !== id) { el?.remove(); row?.remove(); return; }
     if (UNW.id !== id || UNW.home.hat !== cur.hat || UNW.home.uni !== cur.uni) { UNW.id = id; UNW.home = cur; UNW.away = UNW_AWAY(cur); row?.remove(); row = null; }
-    const S = unwOff(), nums = cur.hat + "/" + cur.uni, two = !S[id];
-    if (!two && S[id] !== nums) { S[id] = nums; unwSave(S); }   // the owner picked new colours
+    const two = FEAT.unis !== false;
     if (!el) {
       el = document.createElement("button"); el.type = "button"; el.id = "sbx-uniw"; el.className = "fact"; el.setAttribute("role", "switch"); el.setAttribute("aria-label", "Home and away uniforms");
       el.innerHTML = '<i aria-hidden="true">👕</i><u aria-hidden="true"></u>';
-      el.addEventListener("click", () => { const T = unwOff(); if (T[UNW.id]) delete T[UNW.id]; else T[UNW.id] = UNW.home.hat + "/" + UNW.home.uni; unwSave(T); mountUniw(); moveSprites(); });
+      el.addEventListener("click", () => { const v = FEAT.unis === false; mysSet("unis", v); if (!MOBILE && !TABLET) try { localStorage.setItem("sbx-unis", v ? "1" : "0"); } catch (_) {} mountUniw(); moveSprites(); });
     }
     if (!el.isConnected) { const at = num.closest(".fact"); if (at && at.parentNode === facts) at.after(el); else facts.appendChild(el); }
-    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); el.title = "Home & away uniforms: " + (two ? "ON. This club has a home and an away uniform in the games you watch. Click to turn off." : "OFF. This club always wears its own colours. Click to turn on.") + " Only on your screen."; }
+    if (el.getAttribute("aria-checked") !== String(two)) { el.setAttribute("aria-checked", String(two)); el.title = "Home & away uniforms for every club: " + (two ? "ON. In the games you watch, home clubs wear their own colours and away clubs wear them flipped. If they clash, the home club wears white. Click to turn off." : "OFF. Every club wears its own colours. Click to turn on."); }
     // SmallBall shows five men in other clubs' headers; your own club's header gets the same row
     let art = document.querySelector("main .teamhead .squadart"); const side = document.querySelector("main .teamhead .th-side");
     if (!art && side) {
