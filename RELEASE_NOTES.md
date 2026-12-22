@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.320.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.320.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.320.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.320.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.321.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.321.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.321.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.321.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.38 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🃏 **Club Kit 1.321.0: Collector Cards in the kit** (Slip, Dec 22: "Club Kit gets cards"): 🧰 Club Kit → 🃏 **Collector Cards** opens your packs and binder. A one-time heads-up card tells everyone about the Christmas Eve rip party (Dec 24, 7 PM Eastern), and a "The rip party is ON!" card shows when it starts (until Dec 28). Both respect 😤 Grumpy Mode and 🔕.
 - 🎁 **5 Christmas packs for everyone + the 🌟 Christmas Star** (Slip, Dec 22: "Each person needs 1 super mega hit if they rip all 5 packs"; "Let them keep any regulars they want too"): everyone gets 5 Christmas packs: your own clubs first, then league packs from around SmallBall fill you up to 5 (owners with more clubs rip them all). Rip all 5 and the last pack ends with your 🌟 Christmas Star, your best man in a starry gold frame, numbered, one per person. From your own clubs' preview packs you can now ⭐ keep any regular card too (always the regular version).
 - 🛡 **SmallBall Fantasy fair-play fixes** (Slip, Dec 21: "poke holes in the concept"): games between two clubs of the same owner no longer score (7.7% of Season 486's counted games were owners playing themselves); a man you swap out keeps the points he scored for your team; 2 swaps a week (Monday to Sunday), free when a club went inactive or the man hadn't started yet; one prize-eligible team per SmallBall owner.
 - 🎨 **One look across smallball.club** (website, Slip, Dec 21: "full style audit"): every page now has the same title lettering as the logo, the same reading font and one gold main button. The Lockout League banner is a single line on phones, and the SmallBall Fantasy pages have the site menu.
@@ -69,6 +68,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.321.0: 🃏 Collector Cards rip party)
+- 🃏 **Collector Cards in the Club Kit** (Slip, Dec 22: "Club Kit gets cards"): 🧰 Club Kit → 🃏 **Collector Cards** opens your packs and binder. A one-time heads-up card tells everyone about the Christmas Eve rip party (Dec 24, 7 PM Eastern), and a "The rip party is ON!" card shows when it starts (until Dec 28). Both respect 😤 Grumpy Mode and 🔕.
 
 ## December 21, 2026 (Club Kit 1.320.2: 👓 easier to read)
 - 👓 **Easier to read in 2005 day** (Club Kit 1.320.2, Slip, Dec 21: "Full style audit"): the ⭐ Star Style vote instructions were dark grey on navy, the 💬 chat page title sat on a white box, and the Prize Vault link on 🎟 Tickets nearly vanished. All three read clearly now. The green Play and blue Send buttons are a shade deeper too.
