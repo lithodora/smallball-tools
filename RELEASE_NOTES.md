@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.56 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.57 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -124,6 +124,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.57: 🪜 the ladder in pictures)
+
+- 🪜 **Hold the Hill 4.57:** the ladder in Discord posts is now a set of pictures, split into zones: On the Mound (the Ace), Title Shot (who can charge the Ace), Striking Distance (one win from a title shot) and The Climb. Every club shows its logo, its own `/card` look and its record. The Farm Hill has its own: Top Dog, At the Barn Door, On the Fence and Out in the Pasture.
 
 ## December 22, 2026 (Club Kit 1.331.0: 🤫 quieter for regulars)
 
