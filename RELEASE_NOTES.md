@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards backs: the stats row just says "Season"; which games count (Good matches+, Pro League or all) is a small note under the table.
+
 - 🃏 Collector Cards: New_Standard now shows as N*S on his Great Owner card and his 29 PL1 Champions cards.
 
 - 🃏 Collector Cards set checklists: team, owner, lore, game and highlight cards get their own textures (sunburst, crosshatch, old paper, film strip, diamond grid) and outlined names.
