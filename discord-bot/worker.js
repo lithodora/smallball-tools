@@ -95,7 +95,7 @@ const COMMANDS = [
   { name: 'stars', description: '⭐ Re-check my clubs\' stars on the Hill and Farm now' },
   { name: 'hillname', description: '🏷️ The name the Hill and the Farm show for you. Blank shows it', options: [
     { type: STR, name: 'name', description: 'Your new Hill name (2-24 characters), or "reset" for your Discord username', required: false, max_length: 24 }] },
-  { name: 'card', description: '🃏 Your club card in Hill and Farm posts: look, battle cry, stickers' },
+  { name: 'card', description: '🃏 Your club cards: look, battle cry, stickers' },
   { name: 'gang', description: '🗡️ The Ajax Assassins Rule: join the gang going after the Ace', options: [
     { type: STR, name: 'do', description: 'Join (default), leave, or see the gang', required: false, choices: [
       { name: '🗡️ Join the gang', value: 'join' }, { name: '🔫 Go: pull the trigger (#1 only)', value: 'go' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }, { name: '📨 Invite someone (pick who)', value: 'invite' }] },
@@ -124,8 +124,8 @@ export default {
     // The scripts' webhook posts come through here when Discord's Cloudflare turns Google's servers away (error 1015).
     if (req.method === 'POST' && url.pathname === '/hook') {
       const o = await req.json().catch(() => ({}));
-      if (!o.secret || o.secret !== env.SHARED_SECRET || !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+(\?[\w=&]*)?$/.test(String(o.url || ''))) return new Response('not allowed', { status: 403 });
-      const r = await fetch(o.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o.body || {}) });
+      if (!o.secret || o.secret !== env.SHARED_SECRET || !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+(\/messages\/\d+)?(\?[\w=&]*)?$/.test(String(o.url || ''))) return new Response('not allowed', { status: 403 });
+      const r = await fetch(o.url, { method: o.method === 'PATCH' ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status });
     }
     if (req.method === 'GET' && url.pathname === '/panels') {
@@ -3473,6 +3473,8 @@ async function featFindLogo(l) {
 // say" / "matchup details … easy to read graphics". The Hill asks for the pictures just before it posts; if anything
 // here fails the Hill posts plain text, as it always did.
 //   POST /art { secret, match?, clubs: [{ id, club, owner, did, farm, pose, when }] } → { ok, ms, match, clubs: [{ url, color, say }] }
+// Tournaments ask with { secret, slug?, pics: [{ k: 'club' | 'board' | 'field' | 'teams' | 'champ' | 'strip', …, clubs }] } → { ok, ms, pics: [{ url, color, clubs: [{ color, say }] }] }
+// (the shapes are in draw.mjs; a club there is { id, club, owner, did, seed, st, when }).
 //   GET  /art/<key>.png       a drawn picture (R2 under art/, else KV). Same card = same address, so it's drawn once.
 // Kept in LOGOS: cc:<club> { by, look, stk, w? } (how that club's card looks, and its own words if it has any), cc:u:<Discord ID> { w: { cry, charge, … } } (the
 // owner's approved words, on all their clubs), cc:pend:<Discord ID> (words waiting), cc:block:<Discord ID>,
@@ -3498,6 +3500,44 @@ async function artKit(env) {
   return ART_KIT;
 }
 function pngUri(u8) { let s = ''; for (let k = 0; k < u8.length; k += 8192) s += String.fromCharCode.apply(null, u8.subarray(k, k + 8192)); return 'data:image/png;base64,' + btoa(s); }
+// 🏅 Every club's tournament record, from the bracket pages' own files: { <slug>: { <club ID>: [match wins, losses, champion, runner-up] } }.
+// A finished bracket never changes, so it's read once; a running one is read again every 10 minutes. Byes don't count.
+// A Scramble win counts for both clubs on the team. Kept in LOGOS as cc:trec. If GitHub doesn't answer, the last copy is used.
+const TREC_MS = 10 * 60000;
+let TREC = null;   // { at, p }: this copy of the bot reads the records once a minute at most, also when GitHub is down
+function tourneyRecs(env) {
+  if (!TREC || Date.now() - TREC.at > 60000) TREC = { at: Date.now(), p: readRecs(env) };
+  return TREC.p;
+}
+async function readRecs(env) {
+  const old = (await ccGet(env, 'cc:trec')) || { at: 0, by: {}, fin: {} }; if (Date.now() - old.at < TREC_MS) return old.by;
+  try {
+    const get = async (p) => { const r = await fetch(RAW + p, { cf: { cacheTtl: 300 } }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
+    const list = ((await get('tournaments/index.json')).list || []).filter((t) => t.slug && /^[\w-]+$/.test(t.slug)), by = {}, fin = {};
+    await Promise.all(list.map(async (t) => {
+      const done = t.status === 'done' && Number(t.finished) || 0;
+      if (done && old.fin[t.slug] === done && old.by[t.slug]) { by[t.slug] = old.by[t.slug]; fin[t.slug] = done; return; }
+      try { by[t.slug] = bracketRec(await get('t/' + t.slug + '/bracket.json')); if (done) fin[t.slug] = done; } catch (e) { if (old.by[t.slug]) by[t.slug] = old.by[t.slug]; }
+    }));
+    Object.keys(old.fin).forEach((k) => { if (!by[k]) { by[k] = old.by[k]; fin[k] = old.fin[k]; } });   // a finished one that left the list still counts
+    await env.LOGOS.put('cc:trec', JSON.stringify({ at: Date.now(), by, fin })); return by;
+  } catch (e) { console.log('tournament records', String(e)); return old.by; }
+}
+function bracketRec(b) {
+  const R = {}, ids = (x) => (!x ? [] : x.clubs ? x.clubs.map((c) => c.id) : [x.id]).filter((n) => n > 0), add = (x, i) => ids(x).forEach((n) => { (R[n] = R[n] || [0, 0, 0, 0])[i]++; });
+  if (!Array.isArray(b.matches) || !b.matches.length) return R;
+  (b.seeds || []).forEach((x) => ids(x).forEach((n) => { R[n] = R[n] || [0, 0, 0, 0]; }));
+  b.matches.forEach((m) => { if (m.bye || m.v || !m.w || !m.a || !m.z) return; add(m.w === m.a.id ? m.a : m.z, 0); add(m.w === m.a.id ? m.z : m.a, 1); });
+  if (b.done) { add(b.champ, 2); add(b.runner, 3); }
+  return R;
+}
+// One club's totals. `now` = { slug, w, l, c, r }: a result so new that its page isn't saved yet.
+function clubRec(by, id, now) {
+  const o = { w: 0, l: 0, c: 0, r: 0, t: 0 }, put = (x) => { o.w += x[0]; o.l += x[1]; o.c += x[2]; o.r += x[3]; o.t++; };
+  Object.keys(by || {}).forEach((k) => { if (by[k][id] && !(now && now.slug === k)) put(by[k][id]); });
+  if (now && now.slug) put([now.w | 0, now.l | 0, now.c | 0, now.r | 0]);
+  return o.t ? o : null;
+}
 const ccGet = async (env, k) => { try { return JSON.parse((await env.LOGOS.get(k)) || 'null'); } catch (e) { return null; } };
 const artUrl = (key) => 'https://smallball-bot.bamafan425.workers.dev/art/' + key + '.png';
 // Draw it unless that exact picture is already saved. Returns its address.
@@ -3510,15 +3550,46 @@ async function artSave(env, spec, svg) {
 }
 // One club's card: { url, color, say }. `c.look` wins over the saved one (the /card preview).
 async function clubCard(env, c, idx) {
-  const kit = await artKit(env), id = String(c.id || '').replace(/\D/g, '').slice(0, 12), rec = await ccGet(env, 'cc:' + id), uid = String(c.did || '').replace(/\D/g, '');
+  const kit = await artKit(env), p = await clubSpec(env, kit, c, idx), spec = Object.assign({ t: 'club' }, p.spec, { farm: c.farm ? 1 : 0, pose: c.pose === 'windup' ? 'windup' : 'swing' });
+  const url = await artSave(env, spec, async (k) => k.D.clubSvg(Object.assign({}, spec, { logo: await clubLogo(env, spec), man: k.men[spec.pose] })));
+  return { url, color: p.color, say: p.say, look: spec.look, stk: spec.stk };
+}
+const clubLogo = async (env, spec) => { const buf = spec.lg ? await env.LOGOS.get('img:' + spec.id, 'arrayBuffer') : null; return buf ? pngUri(new Uint8Array(buf)) : ''; };
+// What a club looks like and says right now. Its record and medals come from the brackets.
+async function clubSpec(env, kit, c, idx, small) {
+  const id = String(c.id || '').replace(/\D/g, '').slice(0, 12), rec = await ccGet(env, 'cc:' + id), uid = String(c.did || '').replace(/\D/g, '');
   const mine = rec && rec.by && rec.by === uid ? rec : null, look = kit.D.lookOf(mine && mine.look, id || 0);
-  const spec = { t: 'club', id, club: String(c.club || '').slice(0, 60), owner: String(c.owner || '').slice(0, 40), farm: c.farm ? 1 : 0, look, stk: mine && kit.D.STICKERS[mine.stk] ? mine.stk : '', pose: c.pose === 'windup' ? 'windup' : 'swing', lg: (idx && idx[id]) || 0 };
-  const url = await artSave(env, spec, async (k) => {
-    const buf = spec.lg ? await env.LOGOS.get('img:' + id, 'arrayBuffer') : null;
-    return k.D.clubSvg(Object.assign({}, spec, { logo: buf ? pngUri(new Uint8Array(buf)) : '', man: k.men[spec.pose] }));
-  });
+  const spec = { id, club: String(c.club || '').slice(0, 60), owner: String(c.owner || '').slice(0, 40), look, lg: (idx && idx[id]) || 0 };
+  if (small) { spec.seed = Number(c.seed) || 0; spec.st = c.st === '' || c.st == null ? '' : String(c.st).slice(0, 4); }
+  else { spec.stk = mine && kit.D.STICKERS[mine.stk] ? mine.stk : ''; const rec = clubRec(await tourneyRecs(env), id, c.now); if (rec) spec.rec = rec; if (c.tour) spec.tour = 1; }
   const u = uid && !(await env.LOGOS.get('cc:block:' + uid)) ? await ccGet(env, 'cc:u:' + uid) : null, w = Object.assign({}, u && u.w, u && mine && mine.w);   // a club's own words (tournament team cards) go ahead of its owner's
-  return { url, color: parseInt(kit.D.LOOKS[look].edge.slice(1), 16), say: w[c.when] || w.cry || '', look, stk: spec.stk };
+  return { spec, color: parseInt(kit.D.LOOKS[look].edge.slice(1), 16), say: w[c.when] || w.cry || '', own: !!w[c.when] };
+}
+// 🏆 One tournament picture. Clubs keep their own look and logo in every one of them.
+async function tourneyPic(env, p, idx) {
+  const kit = await artKit(env), str = (x, n) => String(x == null ? '' : x).slice(0, n || 80), k = p.k;
+  if (k === 'club') { const c = await clubCard(env, (p.clubs || [])[0] || {}, idx); return { url: c.url, color: c.color, clubs: [{ color: c.color, say: c.say }] }; }
+  const pack = async (list, n, small) => { const out = []; for (const c of (Array.isArray(list) ? list : []).slice(0, n)) out.push(await clubSpec(env, kit, c, idx, small)); return out; };
+  const withLogos = (specs) => Promise.all(specs.map(async (x) => Object.assign({}, x, { logo: await clubLogo(env, x) })));
+  let spec, got = [], svg;
+  if (k === 'board') {
+    got = await pack(p.clubs, 2, true); if (got.length !== 2) throw new Error('a board needs two clubs');
+    const rows = got.map((g, i) => Object.assign({}, g.spec, { cells: (Array.isArray(p.clubs[i].cells) ? p.clubs[i].cells : []).slice(0, 3).map((v) => (v === '' || v == null ? '' : str(v, 3))) }));
+    spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), win: p.win === 0 || p.win === 1 ? p.win : -1 };
+    svg = async () => kit.D.boardSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
+  } else if (k === 'field') {
+    got = await pack(p.clubs, 64, true); spec = { title: str(p.title, 24), sub: str(p.sub), clubs: got.map((g) => g.spec) };
+    svg = async () => kit.D.fieldSvg(Object.assign({}, spec, { clubs: await withLogos(spec.clubs) }));
+  } else if (k === 'teams') {
+    const teams = []; for (const t of (p.teams || []).slice(0, 24)) teams.push({ seed: Number(t.seed) || 0, clubs: (await pack(t.clubs, 2, true)).map((g) => g.spec) });
+    spec = { title: str(p.title, 24), sub: str(p.sub), teams };
+    svg = async () => kit.D.teamsSvg(Object.assign({}, spec, { teams: await Promise.all(teams.map(async (t) => Object.assign({}, t, { clubs: await withLogos(t.clubs) }))) }));
+  } else if (k === 'champ') {
+    got = await pack(p.clubs, 2); if (!got.length) throw new Error('no champion'); spec = { name: str(p.name), foot: str(p.foot, 120), clubs: got.map((g) => g.spec) };
+    svg = async () => kit.D.champSvg(Object.assign({}, spec, { clubs: (await withLogos(spec.clubs)).map((c) => Object.assign(c, { man: kit.men.swing })) }));
+  } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }
+  else throw new Error('no such picture');
+  return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };
 }
 const ART_TEST = { match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
   clubs: [{ id: '0', club: 'Test Club', owner: 'Home Nine', pose: 'swing', when: 'charge' }, { id: '0', club: 'Farm Test', owner: 'Road Nine', farm: true, pose: 'windup', when: 'defend' }] };
@@ -3540,6 +3611,7 @@ async function artRoute(req, env, ctx, url) {
   const t0 = Date.now();
   try {
     const idx = (await ccGet(env, 'index')) || {}, clubs = [];
+    if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 4)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
     for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));
     const M = o.match && typeof o.match === 'object' ? o.match : null;
     const match = M ? await artSave(env, { t: 'match', m: M }, (k) => k.D.matchSvg(Object.assign({}, M, { man: k.men.swing }))) : '';
@@ -3547,19 +3619,25 @@ async function artRoute(req, env, ctx, url) {
   } catch (e) { console.log('art failed', String((e && e.stack) || e)); return out({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, 500); }
 }
 
-// /card: the private editor. Shows one of your Hill or Farm clubs, menus for its look and sticker, your words and the upgrades.
+// /card: the private editor. Shows one of your Hill, Farm or tournament clubs, menus for its look and sticker, your words and the upgrades.
 async function cardPatch(base, data) {
   await fetch(`${API}/webhooks/${base.app_id}/${base.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ content: '', embeds: [], components: [], allowed_mentions: { parse: [] } }, data)) });
 }
-async function ccAsk(env, base, extra) {   // the Hill's answer: { cards: [{ id, club, owner, farm }], own: [keys], bank, price: { line, sticker, look }, shop }
-  const r = await call(env, 'hill', Object.assign({}, base, { action: 'cardclubs', no_reply: true }, extra || {})), me = r && r.data && r.data.cards ? r.data : null;
+// Your cards: tournament teams (Tournament Central's list: whoever first signed the team up) and Hill or Farm clubs. The Hill is
+// told the tournament teams, so it can leave out one that's another Hill player's club, and so an owner who isn't on the
+// Hill can spend the tournament winnings it's holding for them. Answers { cards: [{ id, club, owner, farm, tour }], own: [keys], bank, price: { line, sticker, look }, shop }
+async function ccAsk(env, base, extra) {
+  const t = await call(env, 'tourney', Object.assign({}, base, { action: 'cardclubs', no_reply: true })), tc = (t && t.data && t.data.cards) || [];
+  const r = await call(env, 'hill', Object.assign({}, base, { action: 'cardclubs', no_reply: true, tc: tc.map((x) => String(x.id)) }, extra || {})), hill = r && r.data && r.data.cards ? r.data : null;
+  const me = hill || (tc.length && !(r && r.content) ? { cards: [], own: [], shop: false } : null);   // the Hill is down: looks and words still work
+  if (me) { const skip = new Set(me.cards.map((x) => String(x.id)).concat((me.taken || []).map(String))); me.cards = me.cards.concat(tc.filter((x) => !skip.has(String(x.id))).map((x) => Object.assign({}, x, { tour: 1 }))).slice(0, 25); }
   if (me && me.cards.length) await env.LOGOS.put('cc:own:' + base.user.id, JSON.stringify(me), { expirationTtl: 3600 });
   return { me, content: r && r.content };
 }
 async function cardCommand(env, base) {
   if (!env.LOGOS) return cardPatch(base, { content: 'Club cards aren\'t set up on the bot yet.' });
   const { me, content } = await ccAsk(env, base);
-  if (!me || !me.cards.length) return cardPatch(base, { content: content || '❌ The Hill didn\'t answer. Try `/card` again in a minute.' });
+  if (!me || !me.cards.length) return cardPatch(base, { content: me ? '🃏 You don\'t have a card yet. Sign a team up for a tournament, or join the Hill, and it gets one.' : content || '❌ The Hill didn\'t answer. Try `/card` again in a minute.' });
   return cardShow(env, base, me, me.cards[0].id);
 }
 // Everything for sale: key → { name, price kind }. look:<k> and stk:<k> come from the drawing kit, line:<k> from CC_WHEN.
@@ -3582,7 +3660,7 @@ async function cardShow(env, base, me, club, note) {
     const lines = Object.keys(CC_WHEN).filter((q) => q === 'cry' || ccHas(me, 'line:' + q)).map((q) => '**' + CC_WHEN[q] + ':** ' + (w[q] ? '“' + w[q] + '”' : '*nothing yet*'));
     const state = blocked ? '\n\n🚫 The mods turned off your own words. Your look still works.' : pend ? '\n\n⏳ Your new words are waiting for a mod to approve them.' : '';
     const comps = [];
-    if (me.cards.length > 1) comps.push(ccMenu('cc_club', 'Another club…', me.cards.map((x) => ({ label: cut40((x.farm ? '🌱 ' : '⛰️ ') + x.club + ' · ' + x.id), value: String(x.id), default: x === c }))));
+    if (me.cards.length > 1) comps.push(ccMenu('cc_club', 'Another club…', me.cards.map((x) => ({ label: cut40((x.tour ? '🏆 ' : x.farm ? '🌱 ' : '⛰️ ') + x.club + ' · ' + x.id), value: String(x.id), default: x === c }))));
     comps.push(ccMenu('cc_pick:' + c.id, '🎨 Pick a look…', Object.keys(D.LOOKS).filter((q) => !D.LOOKS[q].buy || ccHas(me, 'look:' + q)).map((q) => ({ label: D.LOOKS[q].name, value: q, default: q === k.look }))));
     const stk = Object.keys(D.STICKERS).filter((q) => ccHas(me, 'stk:' + q));
     if (stk.length) comps.push(ccMenu('cc_stk:' + c.id, '🏷️ Sticker…', [{ label: 'No sticker', value: '-', default: !k.stk }].concat(stk.map((q) => ({ label: D.STICKERS[q], value: q, default: q === k.stk })))));
@@ -3590,7 +3668,7 @@ async function cardShow(env, base, me, club, note) {
     if (me.shop) btns.push({ type: 2, style: 3, label: 'Upgrades', emoji: { name: '🛒' }, custom_id: 'cc_shop:' + c.id });
     if (btns.length) comps.push({ type: 1, components: btns });
     await cardPatch(base, { content: note || '', embeds: [{ title: '🃏 Your club card', color: k.color, image: { url: k.url },
-      description: lines.join('\n') + state + (idx[c.id] ? '' : '\n\n🖼 No logo yet: set one in the Club Kit and tap **Share with everyone**.'), footer: { text: 'It shows in Hill and Farm posts about this club. Your words go with all your clubs.' } }], components: comps });
+      description: lines.join('\n') + state + (idx[c.id] ? '' : '\n\n🖼 No logo yet: set one in the Club Kit and tap **Share with everyone**.'), footer: { text: 'It shows in posts about this club. Your words go with all your clubs. Medals are won in tournaments.' } }], components: comps });
   } catch (e) { console.log('card failed', String((e && e.stack) || e)); await cardPatch(base, { content: '❌ Couldn\'t draw your card just now. Try `/card` again in a minute.' }); }
 }
 async function cardShop(env, base, me, club, pick) {

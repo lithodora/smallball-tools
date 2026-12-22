@@ -4,4 +4,5 @@ import slab from './AlfaSlabOne-Regular.ttf';
 import cond from './BarlowCondensed-ExtraBold.ttf';
 import swing from './swing.png';
 import windup from './windup.png';
-export default { wasm, slab, cond, swing, windup };
+import sprint from './sprint.png';
+export default { wasm, slab, cond, swing, windup, sprint };

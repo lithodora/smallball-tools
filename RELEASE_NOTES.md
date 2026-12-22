@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏅 **Club cards show tournament medals** (Discord bot): a club that has played SBTC tournaments gets its record and medals on its card, in Hill and Farm posts and in `/card`. Gold for a title, silver for a runner-up finish and for match wins, bronze for tournaments played. Medals are won, never sold.
+
 - 🖼 **League Central easier to read** (Slip, Dec 22: "more readable on the website, can break up the text monotony?"; website): your day is a scoreboard (both badges, big numbers, a dot per game day), every series shows its game-day dots and becomes a tile on phones, standings get win bars, and SmallBall men head each section and the 3 How it works steps.
 
 - 📣 **Ask for a live broadcast** (smallball.club/sbsn/want/, Watch menu): SBSN, SmallBall's live broadcast on Twitch, not on right now? Press the button and Slip knows you'd watch, then tell him what you want to see. The page shows how many people are asking and when people ask most.

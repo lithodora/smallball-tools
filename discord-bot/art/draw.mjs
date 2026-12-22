@@ -1,9 +1,10 @@
-// 🎨 Draws the Hill's Discord pictures at post time: one card per club, and the matchup graphic on a charge.
+// 🎨 Draws the Hill's and the tournaments' Discord pictures at post time: one card per club, the matchup graphic on a charge,
+// and for tournaments the scoreboard, the field, the Scramble teams, the champion and the 4-hours-left strip.
 // worker.js loads this only when a picture is asked for, so a problem here can never stop the rest of the bot.
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
-// Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Test: node tools/hill-cards-test.mjs
+// Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 1;
+export const ART_V = 2;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -65,6 +66,7 @@ let F = null;   // { slab, cond } widths
 export function setFonts(slab, cond) { F = { slab: fontInfo(slab), cond: fontInfo(cond) }; }
 const clean = (s, f) => Array.from(String(s == null ? '' : s).normalize('NFC')).filter((c) => F[f][c.codePointAt(0)]).join('').replace(/\s+/g, ' ').trim();
 const wide = (s, f) => Array.from(s).reduce((n, c) => n + F[f][c.codePointAt(0)], 0);
+const wid = (s, z, f) => wide(clean(s, f || 'cond'), f || 'cond') * z;
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Text that never runs past `max`: it shrinks to `min` first, then loses its end.
 function txt(s, o) {
@@ -73,25 +75,50 @@ function txt(s, o) {
   if (wide(t, f) * z > o.max) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
   return `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" fill="${o.c || '#fff'}" text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${xml(t)}</text>`;
 }
+// "Club name · ID": a long club name loses its end, the ID never does.
+function clubLine(c, o) {
+  const id = String(c.id || ''), z = o.min || o.z, fits = (n) => wid(n + ' · ' + id, z) <= o.max; let n = clean(c.club, 'cond');
+  if (n && !fits(n)) { while (n.length > 1 && !fits(n + '...')) n = n.slice(0, -1).trimEnd(); n += '...'; }
+  return txt([n, id].filter(Boolean).join(' · '), o);
+}
 const star = (x, y, r, c) => `<path fill="${c}" d="M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.42 : r; return (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); }).join('L')}Z"/>`;
 const initials = (club) => { const w = clean(club, 'slab').replace(/^The /i, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase(); };
 
-// One club: { id, club, owner, look, farm, pose, logo (data URI or ''), man (data URI), stk (a sticker key or '') } → 1200×216
+// 🏅 Medals: metal, and only ever won in tournaments (stickers are paper, and bought). `rec` is a club's tournament record:
+// { w, l (match wins and losses), c (titles), r (runner-up finishes), t (tournaments played) }.
+const METAL = { gold: ['#fff3b0', '#e2a91c', '#5e3d00'], silver: ['#ffffff', '#aeb9c9', '#333d4b'], bronze: ['#ffd9b0', '#c07232', '#4a230a'] };
+const CUP = '<path d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-13 -12H-20Q-20 0 -11 1M13 -12H20Q20 0 11 1" fill="none" stroke-width="4.5" stroke-linejoin="round"/><path d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-3 8H3V15H9V20H-9V15H-3Z"/>';
+let mid = 0;
+function medal(x, y, r, kind, inner) {
+  const [a, c, d] = METAL[kind], g = 'md' + (++mid);
+  return `<linearGradient id="${g}" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${c}"/><stop offset=".62" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient><g transform="translate(${x} ${y}) scale(${(r / 37).toFixed(3)})"><circle r="37" fill="${d}"/><circle r="33" fill="url(#${g})"/><circle r="28" fill="none" stroke="${d}" stroke-width="2" stroke-dasharray="3 3"/><circle r="25" fill="#fff" fill-opacity=".35"/><g fill="${d}" stroke="${d}">${inner}</g></g>`;
+}
+const mtxt = (t) => txt(t, { x: 0, y: 10, z: 30, min: 14, max: 44, f: 'slab', a: 'middle', c: 'inherit' }).replace(' fill="inherit"', ' stroke="none"');
+export function medalsOf(rec) {
+  const R = rec || {}, out = [];
+  if (R.c) out.push(['gold', CUP]); else if (R.r) out.push(['silver', mtxt('2nd')]);
+  if (R.w) out.push(['silver', mtxt(R.w + 'W')]);
+  if (R.t > 1) out.push(['bronze', mtxt(R.t + 'x')]);
+  return out;
+}
+const recLine = (rec, tour) => (rec && rec.w + rec.l ? rec.w + '-' + rec.l + ' IN TOURNAMENTS' + (rec.c > 1 ? ' · ' + rec.c + ' TITLES' : rec.c ? ' · CHAMPION' : '') : tour ? 'FIRST TOURNAMENT' : '');
+// One club: { id, club, owner, look, farm, pose, logo (data URI or ''), man (data URI), stk (a sticker key or ''), rec, tour (a tournament post) } → 1200×216
 export function clubSvg(c) {
   const L = LOOKS[lookOf(c.look, c.id)], name = clean(c.owner, 'slab') ? c.owner : c.club || c.id;
   const rings = L.tex === 'ring' ? Array.from({ length: 13 }, (_, i) => `<circle cx="936" cy="86" r="${14 + i * 27}" fill="none" stroke="#ffebd2" stroke-opacity=".24" stroke-width="3"/>`).join('') : '<rect x="7" y="7" width="1186" height="202" fill="url(#t)"/>';
   const lamps = L.tex === 'lights' ? [900, 1010, 1120].map((x) => `<path d="M${x} 40L${x - 90} 220H${x + 90}Z" fill="#fff6cf" fill-opacity=".1"/>` + [0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${x - 20 + (k % 3) * 20}" cy="${24 + Math.floor(k / 3) * 17}" r="7" fill="#fffbe0"/>`).join('')).join('') : '';
   const glint = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#fff" fill-opacity=".9"/>`;
   const shine = L.shine ? '<path d="M1010 7H1062L1000 209H948Z" fill="#fff" fill-opacity=".3"/><path d="M1080 7H1096L1034 209H1018Z" fill="#fff" fill-opacity=".3"/>' + glint(968, 48, 15) + glint(1172, 40, 11) : '';
-  const S = STK[c.stk], max = S ? 560 : 660;
+  const S = STK[c.stk], line = recLine(c.rec, c.tour), won = medalsOf(c.rec).slice(0, S ? 2 : 3), n = won.length + (S ? 1 : 0), left = 1176 - n * 108, max = won.length ? left - 300 : S ? 560 : 660;
+  const right = won.length ? won.map((m, i) => medal(left + 54 + (i + (S ? 1 : 0)) * 108, 108, 49, m[0], m[1])).join('') : c.man ? `<image x="1000" y="38" width="170" height="146" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${c.man}"/>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 216" width="1200" height="216"><defs>${TEX[L.tex]}${L.rainbow ? '<linearGradient id="rb" x2="1" y2=".5"><stop offset="0" stop-color="#ff8ad4"/><stop offset=".25" stop-color="#ffd36b"/><stop offset=".5" stop-color="#7dffb0"/><stop offset=".75" stop-color="#6bd3ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient>' : ''}${c.farm ? BARN + WOOD : ''}
 <linearGradient id="g"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d"><stop offset=".74" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient><clipPath id="c"><rect x="7" y="7" width="1186" height="202" rx="20"/></clipPath></defs>
 <rect width="1200" height="216" rx="26" fill="${c.farm ? 'url(#wood)' : L.rainbow ? 'url(#rb)' : L.edge}"/><g clip-path="url(#c)"><rect x="7" y="7" width="1186" height="202" fill="url(#g)"/>${L.rainbow ? '<rect x="800" y="7" width="393" height="202" fill="url(#rb)"/>' : ''}${L.tex === 'lights' ? lamps : rings}${shine}
 <rect x="254" y="7" width="760" height="202" fill="url(#d)"/><rect x="7" y="7" width="243" height="202" fill="${c.farm ? 'url(#barn)' : L.pn}"/><rect x="250" y="7" width="4" height="202" fill="#fff" fill-opacity=".8"/>
 ${c.logo ? `<image x="41" y="20" width="176" height="176" xlink:href="${c.logo}"/>` : `<circle cx="129" cy="108" r="74" fill="${c.farm ? L.pn : 'none'}" stroke="${L.edge}" stroke-width="7"/>` + txt(initials(c.club), { x: 129, y: 135, z: 76, max: 118, f: 'slab', c: L.lit, a: 'middle' })}
-${txt(name, { x: 290, y: 104, z: 68, min: 36, max, f: 'slab', c: L.lit })}${txt([clean(c.club, 'cond'), c.id].filter(Boolean).join(' · '), { x: 292, y: 166, z: 44, min: 32, max })}
-${S ? `<g transform="translate(926 108) rotate(-8)"><circle r="64" fill="#fff"/><circle r="57" fill="${S[1]}"/><g transform="scale(1.08)">${S[2]}</g></g>` : ''}
-${c.man ? `<image x="1000" y="38" width="170" height="146" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${c.man}"/>` : ''}</g></svg>`;
+${txt(name, { x: 290, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max, f: 'slab', c: L.lit })}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max, c: L.lit }) : ''}
+${S ? `<g transform="translate(${won.length ? left + 54 : 926} 108) rotate(-8)${won.length ? ' scale(.86)' : ''}"><circle r="64" fill="#fff"/><circle r="57" fill="${S[1]}"/><g transform="scale(1.08)">${S[2]}</g></g>` : ''}
+${right}</g></svg>`;
 }
 
 // The charge: { ch, df (names), rch, rdf (rank labels), sch, sdf (stars or null), need, why, farm, line: [away, home] odds, props: [{ n, k, o }], man } → 1200 wide
@@ -110,4 +137,88 @@ export function matchSvg(m) {
 ${txt(String(m.ch).toUpperCase() + (need > 1 ? ' MUST' : ' NEEDS'), { x: 64, y: 96, z: 44, min: 30, max: 620, c: '#ffd9a0' })}${txt(need > 1 ? 'WIN BY ' + need + '+' : 'ANY WIN', { x: 62, y: 196, z: 104, max: 680, f: 'slab', c: GOLD })}${txt(m.why, { x: 64, y: 252, z: 38, min: 30, max: 660 })}
 ${txt(m.rch + ' vs ' + m.rdf, { x: 1136, y: 106, z: 58, min: 32, max: 400, f: 'slab', a: 'end' })}${stars ? txt(m.sch, { x: 960, y: 166, z: 48, max: 80, c: TAN, a: 'end' }) + star(984, 149, 19, TAN) + txt('vs', { x: 1034, y: 166, z: 44, max: 60, c: TAN, a: 'middle' }) + txt(m.sdf, { x: 1090, y: 166, z: 48, max: 60, c: TAN, a: 'end' }) + star(1114, 149, 19, TAN) : ''}
 ${m.man ? `<image x="780" y="150" width="130" height="118" image-rendering="optimizeSpeed" xlink:href="${m.man}"/>` : ''}${body}</svg>`;
+}
+
+// ── 🏆 Tournaments ──────────────────────────────────────────────────────────────────────────────────────────────
+// A club in these pictures: { id, club, owner, look, logo, seed, st (stars) }. Everything sits on one big frame per bracket:
+// winners = green grass, losers = red stripes, a final = gold foil, champion = emerald, 4 hours left = fire.
+const FRAME = {
+  W: { a: '#0c3a22', b: '#1f7a3a', c: '#0f4a2d', edge: '#7fd6a2', lit: '#b9f5cf', tex: '<pattern id="ft" width="120" height="9" patternUnits="userSpaceOnUse"><rect width="60" height="9" fill="#fff" fill-opacity=".07"/><path d="M0 1H120" stroke="#fff" stroke-opacity=".06" stroke-width="2"/></pattern>' },
+  L: { a: '#4a0a10', b: '#a51226', c: '#5c0a12', edge: '#ff8a7a', lit: '#ffd9a0', tex: '<pattern id="ft" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M6 0V30" stroke="#000" stroke-opacity=".2" stroke-width="12"/></pattern>' },
+  F: { a: '#6d4606', b: '#e9bd45', c: '#8a5c0c', edge: '#ffe694', lit: '#ffe694', shine: 1, tex: '<pattern id="ft" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M1 0V24" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></pattern>' },
+  C: { a: '#03301f', b: '#12a567', c: '#054a30', edge: '#c8ffe5', lit: '#a8ffd8', pn: '#02180f', shine: 1, tex: '<pattern id="ft" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 44L22 22L44 44Z" fill="#fff" fill-opacity=".15"/></pattern>' },
+  H: { a: '#5c0a12', b: '#c8102e', c: '#ff7a1a', edge: '#ffb01f', lit: '#ffd23f', pn: '#2a0408', shine: 1, tex: '<pattern id="ft" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M6 0V30" stroke="#000" stroke-opacity=".2" stroke-width="12"/></pattern>' },
+};
+const GOLD = '#ffd23f', INK = '#0d0a07';
+function frame(kind, H, defs, body) {
+  const f = FRAME[kind] || FRAME.W;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${f.tex}<linearGradient id="fg" x2="1" y2=".4"><stop offset="0" stop-color="${f.a}"/><stop offset=".55" stop-color="${f.b}"/><stop offset="1" stop-color="${f.c}"/></linearGradient><clipPath id="fc"><rect x="7" y="7" width="1186" height="${H - 14}" rx="20"/></clipPath>${defs}</defs>
+<rect width="1200" height="${H}" rx="26" fill="${f.edge}"/><g clip-path="url(#fc)"><rect x="7" y="7" width="1186" height="${H - 14}" fill="url(#fg)"/><rect x="7" y="7" width="1186" height="${H - 14}" fill="url(#ft)"/>${f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : ''}${body}</g></svg>`;
+}
+const box = (x, y, w, h, r, stroke, sw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${INK}"${stroke ? ` stroke="${stroke}" stroke-width="${sw || 4}"` : ''}/>`;
+const badge = (c, L, x, y, z) => (c.logo ? `<image x="${x}" y="${y}" width="${z}" height="${z}" xlink:href="${c.logo}"/>` : `<circle cx="${x + z / 2}" cy="${y + z / 2}" r="${z * 0.42}" fill="none" stroke="${L.edge}" stroke-width="${z * 0.045}"/>` + txt(initials(c.club), { x: x + z / 2, y: y + z * 0.65, z: z * 0.42, max: z * 0.66, f: 'slab', c: L.lit, a: 'middle' }));
+// A bar in the club's own look (its colors and texture show at the right end; words stay on the dark board).
+function bar(u, c, x, y, w, h, dark) {
+  const L = LOOKS[lookOf(c.look, c.id)], e = h > 120 ? 5 : 4, r = h > 120 ? 14 : 10;
+  const tex = (TEX[L.tex] || TEX.pin).replace('id="t"', `id="t${u}"`);
+  return { L, defs: tex + `<linearGradient id="g${u}"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d${u}"><stop offset="${dark || 0.86}" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient>`,
+    art: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r + 3}" fill="${L.edge}"/>` + [`g${u}`, `t${u}`, `d${u}`].map((g) => `<rect x="${x + e}" y="${y + e}" width="${w - 2 * e}" height="${h - 2 * e}" rx="${r}" fill="url(#${g})"/>`).join('') };
+}
+const nameOf = (c) => (clean(c.owner, 'slab') ? c.owner : c.club || c.id);
+const CHIP = { OPEN: '#248046', LIVE: '#c8102e', IN: '#1f5fbf', DONE: INK };
+
+// The scoreboard for one match: { br: 'W' | 'L' | 'F', title, chip, tone (a CHIP key), cols: [column heads], rows: [{ …club, cells: [] }, { … }], foot, win: 0 | 1 | -1 } → 1200×590
+export function boardSvg(b) {
+  const f = FRAME[b.br] || FRAME.W, cols = (b.cols || []).slice(0, 3), n = cols.length, wds = n === 1 ? [190] : cols.map((_, i) => (i === n - 1 ? 150 : 128)), W = 1134 - wds.reduce((s, x) => s + x + 12, 0);
+  const cw = Math.min(520, wid(b.chip, 38) + 44), xs = []; let x = 33 + W + 12; wds.forEach((w) => { xs.push(x); x += w + 12; });
+  let defs = '', s = box(33, 29, 1134, 84, 14) + txt(b.title, { x: 58, y: 88, z: 48, min: 28, max: 1060 - cw, f: 'slab', c: f.lit }) +
+    `<rect x="${1150 - cw}" y="42" width="${cw}" height="58" rx="10" fill="${CHIP[b.tone] || CHIP.OPEN}"${b.tone === 'DONE' ? ` stroke="${GOLD}" stroke-width="3"` : ''}/>` + txt(b.chip, { x: 1150 - cw / 2, y: 85, z: 38, max: cw - 20, a: 'middle' });
+  s += box(xs[0], 121, 1167 - xs[0], 62, 10);
+  cols.forEach((c, i) => { const l = String(c).split('\n'), cx = xs[i] + wds[i] / 2; l.forEach((t, k) => { s += txt(t.toUpperCase(), { x: cx, y: l.length > 1 ? 147 + k * 27 : 162, z: l.length > 1 ? 27 : 36, min: 15, max: wds[i] - 8, a: 'middle', c: f.lit }); }); });
+  (b.rows || []).slice(0, 2).forEach((c, i) => {
+    const y = 191 + i * 162, B = bar(i, c, 33, y, W, 150, 0.88), L = B.L, right = 33 + W - 22, seed = c.seed ? '#' + c.seed : '', st = c.st !== '' && c.st != null ? String(c.st) : ''; defs += B.defs;
+    let rx = right; let tag = ''; if (st) { tag += star(rx - 14, y + 42, 15, L.lit) + txt(st, { x: rx - 34, y: y + 55, z: 36, max: 60, a: 'end', c: L.lit }); rx -= 40 + wid(st, 36); } if (seed) { tag += txt(seed, { x: rx - (st ? 16 : 0), y: y + 55, z: 36, max: 70, a: 'end', c: L.lit }); rx -= 20 + wid(seed, 36); }
+    s += B.art + badge(c, L, 47, y + 15, 120) + txt(nameOf(c), { x: 188, y: y + 68, z: 54, min: 30, max: rx - 188 - 16, f: 'slab', c: L.lit }) + tag + clubLine(c, { x: 189, y: y + 119, z: 38, min: 30, max: right - 205 }) + (b.win === 1 - i ? `<rect x="33" y="${y}" width="${W}" height="150" rx="17" fill="#000" fill-opacity=".5"/>` : '');
+    cols.forEach((_, k) => { const v = (c.cells || [])[k], none = v === '' || v == null, last = k === n - 1; s += box(xs[k], y + 2, wds[k], 146, 14, last ? GOLD : '#5b4a2a') + (none ? `<rect x="${xs[k] + wds[k] / 2 - 15}" y="${y + 71}" width="30" height="8" fill="#5b4a2a"/>` : txt(String(v), { x: xs[k] + wds[k] / 2, y: y + (last ? 105 : 100), z: last ? 86 : 70, max: wds[k] - 20, f: 'slab', a: 'middle', c: last ? GOLD : '#fff' })); });
+  });
+  s += box(33, 510, 1134, 52, 12) + txt(b.foot, { x: 56, y: 549, z: 38, min: 26, max: 1090, c: b.win >= 0 ? GOLD : '#fff' });
+  return frame(b.br, 590, defs, s);
+}
+// Everyone in the bracket, in seed order: { title, sub, clubs: [] }
+export function fieldSvg(o) {
+  const cl = (o.clubs || []).slice(0, 64), rows = Math.ceil(cl.length / 2), H = 7 + 24 + 86 + 14 + rows * 113 - 10 + 31; let defs = '';
+  let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE FIELD', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
+  cl.forEach((c, i) => {
+    const x = i < rows ? 33 : 607, y = 131 + (i % rows) * 113, B = bar(i, c, x, y, 560, 103, 0.9), L = B.L; defs += B.defs;
+    s += B.art + txt(String(c.seed || i + 1), { x: x + 42, y: y + 67, z: 44, max: 62, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 80, y + 12, 79) + txt(nameOf(c), { x: x + 176, y: y + 47, z: 38, min: 24, max: 366, f: 'slab', c: L.lit });
+    const st = c.st !== '' && c.st != null ? String(c.st) : '', sw = st ? wid(st, 32) + 44 : 0;
+    s += clubLine(c, { x: x + 177, y: y + 85, z: 31, min: 26, max: 362 - sw }) + (st ? txt(st, { x: x + 508, y: y + 85, z: 32, max: 40, a: 'end', c: L.lit }) + star(x + 526, y + 74, 13, L.lit) : '');
+  });
+  return frame('W', H, defs, s);
+}
+// ⛳ The Scramble's two-man teams, in seed order: { title, sub, teams: [{ seed, clubs: [a, b] }] }
+export function teamsSvg(o) {
+  const tm = (o.teams || []).slice(0, 24), H = 7 + 24 + 86 + 14 + tm.length * 137 - 10 + 31; let defs = '';
+  let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE TEAMS', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
+  tm.forEach((t, i) => {
+    const y = 131 + i * 137; s += box(33, y, 80, 127, 12) + txt(String(t.seed || i + 1), { x: 73, y: y + 80, z: 50, max: 66, f: 'slab', c: GOLD, a: 'middle' });
+    (t.clubs || []).slice(0, 2).forEach((c, k) => { const x = 125 + k * 527, B = bar(i + 'x' + k, c, x, y, 515, 127, 0.9), L = B.L; defs += B.defs;
+      s += B.art + badge(c, L, x + 14, y + 16, 95) + txt(nameOf(c), { x: x + 124, y: y + 60, z: 46, min: 26, max: 374, f: 'slab', c: L.lit }) + clubLine(c, { x: x + 125, y: y + 102, z: 32, min: 26, max: 368 }); });
+    s += `<circle cx="646" cy="${y + 63}" r="22" fill="${INK}" stroke="${GOLD}" stroke-width="3"/><path d="M636 ${y + 63}H656M646 ${y + 53}V${y + 73}" stroke="${GOLD}" stroke-width="5"/>`;
+  });
+  return frame('W', H, defs, s);
+}
+// A club card inside a bigger picture: its own gradient names, so two cards never share one.
+const nest = (svg, u, x, y, w) => svg.replace(/id="(\w+)"/g, `id="$1_${u}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${u})`).replace(/width="1200" height="216">/, `x="${x}" y="${y}" width="${w}" height="${w * 0.18}">`);
+// 👑 The champion: { name (the tournament), clubs: [one, or a Scramble's two], foot }
+export function champSvg(o) {
+  const f = FRAME.C, cl = (o.clubs || []).slice(0, 2), H = 338 + cl.length * 216;
+  const s = `<rect x="36" y="34" width="1128" height="196" rx="16" fill="${f.pn}"/>` + txt(String(o.name || '').toUpperCase(), { x: 66, y: 92, z: 40, min: 26, max: 880, ls: 1 }) + txt(cl.length > 1 ? 'CHAMPIONS' : 'CHAMPION', { x: 64, y: 194, z: 96, max: 880, f: 'slab', c: f.lit }) + medal(1072, 132, 78, 'gold', CUP) +
+    cl.map((c, i) => nest(clubSvg(c), 'c' + i, 36, 246 + i * 216, 1128)).join('') + `<rect x="36" y="${H - 92}" width="1128" height="64" rx="12" fill="${f.pn}"/>` + txt(o.foot, { x: 62, y: H - 46, z: 40, min: 26, max: 1076 });
+  return frame('C', H, '', s);
+}
+// ⏰ { big, small, man }
+export function stripSvg(o) {
+  const f = FRAME.H;
+  return frame('H', 216, '', `<rect x="29" y="25" width="850" height="166" rx="12" fill="${f.pn}"/>` + txt(o.big, { x: 57, y: 107, z: 76, max: 800, f: 'slab', c: f.lit }) + txt(o.small, { x: 59, y: 165, z: 46, min: 30, max: 800 }) + (o.man ? `<image x="950" y="28" width="150" height="160" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : ''));
 }
