@@ -201,6 +201,41 @@ export function fieldSvg(o) {
   });
   return frame('W', H, defs, s);
 }
+// 🪜 One zone of the Hill's (or the Farm's) ladder: { z: ace | shot | near | climb, title, sub, farm, tags: [words for the Ace's plates], rows: [{ …club, rank, wl, tag }], man }.
+// Each zone is its own wide picture, because Discord shrinks a tall one until nobody can read it.
+const ZONE = {
+  ace: { a: '#6d4606', b: '#e9bd45', c: '#8a5c0c', edge: '#ffe694', lit: '#ffe694', shine: 1, tex: TEX.pin },
+  shot: { a: '#4a0a10', b: '#b8142a', c: '#5c0a12', edge: '#ff8a7a', lit: '#ffd9a0', shine: 1, tex: TEX.diag },
+  near: { a: '#2a0e52', b: '#6b2fb8', c: '#391470', edge: '#b68bf0', lit: '#e3ccff', tex: TEX.net },
+  climb: { a: '#0b1c3d', b: '#1d4488', c: '#10264f', edge: '#8fb0ea', lit: '#cfe0ff', tex: TEX.tri },
+};
+const PLANK = (id, a, b, c) => `<pattern id="${id}" width="180" height="58" patternUnits="userSpaceOnUse"><rect width="180" height="58" fill="${a}"/><path d="M0 18H180M0 37H180" stroke="${b}" stroke-width="5"/><path d="M0 56H180M90 0V56" stroke="${c}" stroke-width="4"/></pattern>`;
+// 🌱 The Farm: the same four zones, built out of the farm (straw, the barn, a wood fence, the pasture), all in a wood frame.
+const FARM_ZONE = {
+  ace: { lit: '#ffe694', tex: '<pattern id="ft" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#d29a2c"/><path d="M2 30L20 4M14 33L34 9M30 32L45 12M5 8L26 20M24 2L44 26" stroke="#f0c95c" stroke-width="4"/><path d="M8 33L25 12M36 33L40 6" stroke="#9c6a14" stroke-width="3"/></pattern>' },
+  shot: { lit: '#ffd9a0', tex: BARN.replace('"barn"', '"ft"') },
+  near: { lit: '#ffd3a1', tex: PLANK('ft', '#7d5226', '#8e6132', '#4d3013') },
+  climb: { lit: '#d6f5b0', tex: '<pattern id="ft" width="120" height="40" patternUnits="userSpaceOnUse"><rect width="120" height="40" fill="#3f7a2a"/><rect width="60" height="40" fill="#4b8c33"/><path d="M14 30L18 18L22 30M74 14L78 3L82 14M96 36L100 25L104 36" fill="none" stroke="#a5d66a" stroke-width="3"/></pattern>' },
+};
+export function zoneSvg(o) {
+  const farm = !!o.farm, k = ZONE[o.z] ? o.z : 'climb', f = (farm ? FARM_ZONE : ZONE)[k], rows = (o.rows || []).slice(0, 16); let defs = '', s, H;
+  const head = box(33, 31, 1134, 78, 14) + txt(o.title, { x: 58, y: 88, z: 50, min: 34, max: 610, f: 'slab', c: f.lit }), sub = txt(o.sub, { x: 1142, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), a: 'end' });
+  if (k === 'ace') {   // whoever is on the mound gets the whole width
+    const c = rows[0] || {}, B = bar(0, c, 33, 123, 1134, 176, 0.62), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
+    s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: B.L.lit }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
+      + (tags.length ? box(956, 139, 194, 144, 12, GOLD, 3) + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? '#fff' : GOLD, a: 'middle' })).join('') : '');
+  } else {
+    const one = rows.length === 1, n = one ? 1 : Math.ceil(rows.length / 2); H = 123 + n * 113 - 10 + 31; s = head + sub;
+    rows.forEach((c, i) => {
+      const x = i < n ? 33 : 607, w = one ? 1134 : 560, y = 123 + (i % n) * 113, B = bar(i, c, x, y, w, 103, 0.9), L = B.L, r = x + w - 20, wl = String(c.wl || ''), ww = wl ? wid(wl, 36) + 16 : 0; defs += B.defs;
+      s += B.art + txt('#' + c.rank, { x: x + 48, y: y + 66, z: 42, max: 76, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 92, y + 12, 79) + txt(nameOf(c), { x: x + 184, y: y + 48, z: 39, min: 25, max: r - x - 184 - ww, f: 'slab', c: L.lit })
+        + (wl ? txt(wl, { x: r, y: y + 48, z: 36, max: 100, a: 'end' }) : '') + (c.tag ? txt(c.tag, { x: x + 185, y: y + 86, z: 32, min: 26, max: r - x - 185, c: GOLD }) : clubLine(c, { x: x + 185, y: y + 86, z: 32, min: 27, max: r - x - 185 }));
+    });
+  }
+  const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${f.tex.replace('id="t"', 'id="ft"')}${farm ? WOOD : `<linearGradient id="fg" x2="1" y2=".4"><stop offset="0" stop-color="${f.a}"/><stop offset=".55" stop-color="${f.b}"/><stop offset="1" stop-color="${f.c}"/></linearGradient>`}<clipPath id="fc"><rect x="9" y="9" width="1182" height="${H - 18}" rx="19"/></clipPath>${defs}</defs>
+<rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : f.edge}"/><g clip-path="url(#fc)">${farm ? '' : `<rect width="1200" height="${H}" fill="url(#fg)"/>`}<rect width="1200" height="${H}" fill="url(#ft)"/>${farm ? '' : shine}${s}</g></svg>`;
+}
 // ⛳ The Scramble's two-man teams, in seed order: { title, sub, teams: [{ seed, clubs: [a, b] }] }
 export function teamsSvg(o) {
   const tm = (o.teams || []).slice(0, 24), H = 7 + 24 + 86 + 14 + tm.length * 137 - 10 + 31; let defs = '';

@@ -3589,6 +3589,11 @@ async function tourneyPic(env, p, idx) {
   } else if (k === 'champ') {
     got = await pack(p.clubs, 2); if (!got.length) throw new Error('no champion'); spec = { name: str(p.name), foot: str(p.foot, 120), clubs: got.map((g) => g.spec) };
     svg = async () => kit.D.champSvg(Object.assign({}, spec, { clubs: (await withLogos(spec.clubs)).map((c) => Object.assign(c, { man: kit.men.swing })) }));
+  } else if (k === 'zone') {   // 🪜 one zone of the Hill's ladder
+    got = await pack(p.clubs, 16, true);
+    const rows = got.map((g, i) => { const c = p.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 3), wl: str(c.wl, 9), tag: str(c.tag, 40) }); delete r.seed; delete r.st; return r; });
+    spec = { z: str(p.z, 6), title: str(p.title, 30), sub: str(p.sub, 60), farm: p.farm ? 1 : 0, tags: (Array.isArray(p.tags) ? p.tags : []).slice(0, 3).map((x) => str(x, 24)), rows };
+    svg = async () => kit.D.zoneSvg(Object.assign({}, spec, { rows: await withLogos(rows), man: kit.men.windup }));
   } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }
   else throw new Error('no such picture');
   return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };
