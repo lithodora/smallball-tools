@@ -3613,6 +3613,11 @@ async function bookPic(env, kind, v0, idx) {
     return kind === 'odds' ? B.oddsSvg(p) : kind === 'receipt' ? B.receiptSvg(p) : B.ticketSvg(Object.assign(p, { man: k.men[B.manFor(p.kind)] }));
   });
 }
+// 📰 One picture of Hill news: a result, the Prop of the Hour, the day's twist, the nightly wrap, the awards.
+async function newsPic(env, v) {
+  const N = await import('./art/news.mjs');
+  return artSave(env, { t: 'news', v }, (k) => N.newsSvg(Object.assign({}, v, { man: k.men[N.newsMan(v.kind)] })));
+}
 const ART_TEST = { ticket: { kind: 'long', no: 'Ticket 0', who: 'Home Nine', pick: 'This is a test picture', odds: '+1000', stake: '₵100', win: '₵1,000' },
    match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
   clubs: [{ id: '0', club: 'Test Club', owner: 'Home Nine', pose: 'swing', when: 'charge' }, { id: '0', club: 'Farm Test', owner: 'Road Nine', farm: true, pose: 'windup', when: 'defend' }] };
@@ -3635,6 +3640,7 @@ async function artRoute(req, env, ctx, url) {
   try {
     const book = test ? 'ticket' : ['odds', 'ticket', 'receipt'].find((k) => o[k] && typeof o[k] === 'object'), idx = (await ccGet(env, 'index')) || {}, bookUrl = book ? await bookPic(env, book, o[book], idx) : undefined;
     if (book && !test) return out({ ok: true, ms: Date.now() - t0, url: bookUrl });
+    if (o.news && typeof o.news === 'object') return out({ ok: true, ms: Date.now() - t0, url: await newsPic(env, o.news) });
     const clubs = [];
     if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 4)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
     for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));
