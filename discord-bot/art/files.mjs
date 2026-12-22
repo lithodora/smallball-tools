@@ -5,4 +5,7 @@ import cond from './BarlowCondensed-ExtraBold.ttf';
 import swing from './swing.png';
 import windup from './windup.png';
 import sprint from './sprint.png';
-export default { wasm, slab, cond, swing, windup, sprint };
+import gun from './gun.png';
+import slide from './slide.png';
+import stance from './stance.png';
+export default { wasm, slab, cond, swing, windup, sprint, gun, slide, stance };

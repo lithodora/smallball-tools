@@ -64,12 +64,12 @@ export function fontInfo(u8) {
 }
 let F = null;   // { slab, cond } widths
 export function setFonts(slab, cond) { F = { slab: fontInfo(slab), cond: fontInfo(cond) }; }
-const clean = (s, f) => Array.from(String(s == null ? '' : s).normalize('NFC')).filter((c) => F[f][c.codePointAt(0)]).join('').replace(/\s+/g, ' ').trim();
-const wide = (s, f) => Array.from(s).reduce((n, c) => n + F[f][c.codePointAt(0)], 0);
+export const clean = (s, f) => Array.from(String(s == null ? '' : s).normalize('NFC')).filter((c) => F[f][c.codePointAt(0)]).join('').replace(/\s+/g, ' ').trim();
+export const wide = (s, f) => Array.from(s).reduce((n, c) => n + F[f][c.codePointAt(0)], 0);
 const wid = (s, z, f) => wide(clean(s, f || 'cond'), f || 'cond') * z;
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Text that never runs past `max`: it shrinks to `min` first, then loses its end.
-function txt(s, o) {
+export function txt(s, o) {
   const f = o.f || 'cond'; let t = clean(s, f), z = o.z; if (!t) return '';
   const w = wide(t, f); if (w * z > o.max) z = Math.max(o.min || z * 0.6, o.max / w);
   if (wide(t, f) * z > o.max) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
