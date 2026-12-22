@@ -204,6 +204,9 @@ const sets = [
   { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },
   { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games in Pro League games and good matches since the lights came back on. Each one is printed the day it happens.', cards: hl },
 ];
+// Names owners go by now (Slip's calls). Record Book spellings stay in the source data.
+const SHOW_AS = { New_Standard: 'N*S' };
+for (const st of sets) for (const c of st.cards) for (const k of ['name', 'owner', 'then', 'now']) if (SHOW_AS[c[k]]) c[k] = SHOW_AS[c[k]];
 const file = new URL('../docs/cards/sets.json', import.meta.url);
 const body = sets.map(s => ({ ...s, count: s.cards.length }));
 let old = null; try { old = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}

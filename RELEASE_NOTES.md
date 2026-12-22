@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards: New_Standard now shows as N*S on his Great Owner card and his 29 PL1 Champions cards.
+
 - 🃏 Collector Cards set checklists: team, owner, lore, game and highlight cards get their own textures (sunburst, crosshatch, old paper, film strip, diamond grid) and outlined names.
 
 - 🃏 Collector Cards get texture and easier reading: pinstriped frames, a club-colour nameplate with a stitched edge, a paper-grain back, outlined names and bigger small print.
