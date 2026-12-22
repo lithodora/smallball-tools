@@ -32,7 +32,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 .rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
 .trial{background:#10301d;border:1px solid #22c55e;border-left:5px solid #22c55e;border-radius:14px;padding:12px 16px;margin:0 0 16px;color:#e6ffe9}.trial b{color:#fff}.trial a{color:#f2b705}
 .cid{margin:-4px 0 12px;font-size:15px}.cid summary{cursor:pointer;color:#f2b705;font-weight:700}.cid p{margin:6px 0 0;color:#c3cce0}
-</style><script src="../../assets/sitebar.js?v=20261222a" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</style><script src="../../assets/sitebar.js?v=20261222b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -157,7 +157,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep, o.reps, o.max); }
   function paintMe(r, all, max) {
     all = all || [r]; max = max || 3;
-    try { localStorage.setItem('sblg_rep', all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // ⚾ hides the site's join nudge (league-promo.js)
+    try { localStorage.setItem('sblg_rep', all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // clubs this browser signed up
     // 📌 League Central opens on your team from now on (unless you already locked in one of your own clubs there)
     try { var ids = all.map(function (x) { return String(x.id); }), cur = localStorage.getItem('sblg_club') || ''; if (ids[0] && ids.indexOf(cur) < 0 && localStorage.getItem('sblg_lock') !== '1') { localStorage.setItem('sblg_club', ids[0]); localStorage.removeItem('sblg_forgot'); document.cookie = 'sblg_club=' + ids[0] + ';path=/;max-age=31536000;SameSite=Lax'; } } catch (e) { }
     show(['v-me']); $('title').textContent = all.length > 1 ? 'Your teams' : 'Your team';
