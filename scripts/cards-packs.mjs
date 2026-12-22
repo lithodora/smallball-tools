@@ -18,6 +18,9 @@ const clubs = (J(`docs/realstats/${season}/clubs.json`, {}).c) || {};
 const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => v == null ? null : Math.round(v * 1000) / 1000;
 
 const by = {}, GM_MIN = 5;
+// 📅 which season's numbers the cards carry: a season still being played shows the last finished one, like real cards
+const STAT_FROM = { 486: 485 }, STAT_SEASON = STAT_FROM[season] || null, CENT = 13;   // 13 = Centennial Field (Season 485's walk games)
+const statOf = STAT_SEASON ? {} : null, sClubs = STAT_SEASON ? ((J(`docs/realstats/${STAT_SEASON}/clubs.json`, {}).c) || {}) : {};
 // 🔰 how much each man played this season, every game on record (any club, any kind), to tell a real rookie from a veteran
 // (his SmallBall career is no bigger than this season) once the roster's career line is known
 const seasonSize = {}, oldName = {};
@@ -29,6 +32,20 @@ for (let f = 0; f < 128; f++) {
   for (const [id, v] of Object.entries(cur)) {
     const rows = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t));
     if (rows.length < 3) continue;
+    const man = mkMan(id, v, rows, clubs, old);
+    (by[v.t] = by[v.t] || []).push(man);
+  }
+  // 📅 last season's numbers on the back (Benton, Dec 22: "Christmas packs should be stats from season 485 right?")
+  if (statOf) for (const [id, v] of Object.entries(J(`docs/realstats/${STAT_SEASON}/players/${f}.json`, {}).p || {})) {
+    const all = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t)), rows = all.filter(r => +r[C.pk] !== CENT);
+    if (rows.length < 3) continue;
+    const m = mkMan(id, v, rows, sClubs, null); m.ss = STAT_SEASON; m.st = +v.t; m.stn = (sClubs[v.t] || [])[0] || 'Club ' + v.t;
+    if (rows.length < all.length) m.cx = all.length - rows.length;
+    statOf[id] = m;
+  }
+}
+function mkMan(id, v, rows, clubs, old) {
+  {
     // 🤝 Which games a card's numbers come from (Benton, Dec 22: "Good matches+ and then PL performance should be default"):
     // Good matches+ only (same star rating or within 1★) once he has GM_MIN of them (gm 1), else his Pro League games once
     // he has GM_MIN of those (gm 2), else every game (gm 0). One pool per card, never mixed. ga = all his games.
@@ -56,9 +73,16 @@ for (let f = 0; f < 128; f++) {
              : `${bg[C.h]}-for-${bg[C.ab]}` + (bg[C.hr] ? `, ${bg[C.hr]} HR` : '') + (bg[C.rbi] ? `, ${bg[C.rbi]} RBI` : '') + (bg[C.bb] ? `, ${bg[C.bb]} BB` : '') };
     // pack order + holo: the man who did the most for the club (pitchers by K and runs kept down, hitters by OPS × games)
     man.v = pit ? mAll.g * (mAll.ka / Math.max(1, mAll.ip)) * 9 / Math.max(1, mAll.ra9 || 9) : mAll.g * (mAll.ops || 0);
-    (by[v.t] = by[v.t] || []).push(man);
+    return man;
   }
 }
+// swap in last season's numbers: same man, same card front (today's club, pose, park, RC/NEW tags), the back + front
+// tiles from STAT_SEASON when he played 3+ counted games in it (Centennial Field's walk games left out)
+let nStat = 0;
+const useStat = (m) => { const o = statOf && statOf[m.id]; if (!o) return m; nStat++;
+  for (const k of ['g', 'gm', 'ga', 's', 'b', 'best', 'ss', 'st', 'stn', 'cx']) if (o[k] != null) m[k] = o[k]; else delete m[k];
+  if (m.pit !== o.pit && m.g) { m.pit = o.pit; m.pos = o.pos; m.pose = o.pose; }
+  return m; };
 const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true });
 
 // 🆕 every man on the roster gets a card, even before his first game (Slip, Dec 22: "Only 11 men in my pack for 8897 the
@@ -95,6 +119,7 @@ const parkOf = (men) => { const c = {}; men.forEach((m) => { c[m.park] = (c[m.pa
 let wrote = 0;
 const index = [];
 for (const [t, men] of Object.entries(by)) {
+  men.forEach((m) => { if (statOf && statOf[m.id]) m.v = statOf[m.id].v; useStat(m); });
   men.sort((a, b) => b.v - a.v);
   men.forEach((m, i) => { m.holo = i === 0 ? 1 : 0; delete m.v; });
   const c = clubs[t] || [], op = oldPack(t) || {}, R = rosters[t] || (op.roster ? { at: op.rAt, men: op.roster, hat: op.club && op.club.hat, uni: op.club && op.club.uni } : null);
@@ -114,9 +139,10 @@ for (const [t, men] of Object.entries(by)) {
       men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: 0, g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: isRookie(x.id, prev && (oldName[x.id] === undefined || oldName[x.id] !== x.n) ? 1 : 0), nw: 1,
         s: pit ? { k10: 0, w: 0, l: 0, ra9: null, ip: 0, k: 0 } : { hr10: 0, h10: 0, rbi10: 0, avg: null, ops: null, hr: 0 },
         b: pit ? { ip: 0, h: 0, bb: 0, k: 0, hr: 0, whip: null } : { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, rbi: 0, bb: 0, k: 0, obp: null, slg: null }, best: null, holo: 0 });
+      useStat(men[men.length - 1]);
     }
   }
-  const out = { v: 1, rv: RV, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
+  const out = { v: 1, rv: RV, season: +season, ...(STAT_SEASON ? { ss: STAT_SEASON } : {}), club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
   if (R && Number.isFinite(+R.hat) && Number.isFinite(+R.uni) && R.hat !== null && R.uni !== null) { out.club.hat = +R.hat; out.club.uni = +R.uni; }
   else if (COL[t]) { out.club.hat = COL[t][0]; out.club.uni = COL[t][1]; }
   if (R) { out.roster = R.men; out.rAt = R.at; }
@@ -132,4 +158,5 @@ const ib = JSON.stringify({ v: 1, season: +season, cols: ['t', 'n', 'st', 'men']
 let io = ''; try { io = fs.readFileSync(P(dir + '/index.json'), 'utf8'); } catch { }
 if (io !== ib) fs.writeFileSync(P(dir + '/index.json'), ib);
 if (rRead || rFail) console.log(`🃏 Rosters read: ${rRead}${rFail ? ', failed: ' + rFail : ''}`);
+if (STAT_SEASON) console.log(`📅 ${nStat} cards carry Season ${STAT_SEASON} numbers`);
 console.log(`🃏 Packs Season ${season}: ${index.length} clubs, ${Object.values(by).reduce((a, m) => a + m.length, 0)} men, ${wrote} files changed`);
