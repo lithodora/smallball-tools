@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.330.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.330.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.330.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.330.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.330.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.330.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.330.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.330.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
@@ -124,6 +124,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.330.1: 🛠 broadcast card fits phones)
+
+- 🛠 **Would you watch this on Twitch?** (Club Kit 1.330.1): after you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach.
 
 ## December 22, 2026 (Club Kit 1.330.0: 📣 Would you watch this on Twitch right now?)
 

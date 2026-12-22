@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.330.0";   // filled in by the build
+  const KIT_VERSION = "1.330.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3929,6 +3929,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.330.1", d: "Dec 22", k: "fix", items: ["📣 <b>Would you watch this on Twitch?</b> After you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach."] },
     { v: "1.330.0", d: "Dec 22", items: ["📣 <b>Want a live SBSN broadcast? Say so from the game.</b> When SmallBall's live broadcast on Twitch is off the air, the bar under the game has a button to say you'd watch. It counts for 2 hours, points you to the Community Channel and asks what you'd like to see.", "📺 <b>Would you watch this on Twitch right now?</b> A small card asks when a ProLeague or Hill game starts while the broadcast is off, at most once each morning, afternoon and night. Turn it off with its 🔕 link, 😤 Grumpy Mode, or ⚙ settings → Every page (that switch hides the button too)."] },
     { v: "1.329.2", d: "Dec 22", k: "fix", mob: [], items: ["👆 <b>Clicks that land in the Deluxe Trainer:</b> on a computer, 🤖 Auto him and the other buttons on the man card could miss a click while men were training. Every click counts now, and the buttons stay in one place instead of sliding down as men start.", "🔘 The round 📋 🤖 😴 🧢 icons at the top of the Deluxe Trainer press their button (they used to just let go of your man). If 🤖 Auto him can’t start a man, the reason shows right under his name."] },
     { v: "1.329.1", d: "Dec 22", k: "fix", items: ["👕 <b>A ? on the uniforms switch:</b> point at the 👕 slider on a club\u2019s page (or tap its ? on a phone) to read what it does."] },
@@ -15826,8 +15827,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const st = document.createElement("style"); st.id = "sbx-want-css";
     st.textContent = "#sbx-wbar .sbx-wantb{background:#6d28d9;box-shadow:inset 0 0 0 2px #a78bfa}#sbx-wbar .sbx-wantb.sbx-want-ok{background:#1e293b;box-shadow:inset 0 0 0 1px #334155}" +
       "#sbx-wbar>.sbx-wantin{order:99;flex:1 1 100%;box-sizing:border-box;min-width:0;position:relative;border-top:1px solid #334155;padding:12px 4px 6px;color:#e2e8f0;font:14px/1.35 system-ui,sans-serif;text-align:left}" +
-      "#sbx-wantpop{position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:2147483400;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#111a2e;color:#e2e8f0;border:1px solid #a78bfa;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:14px/1.35 system-ui,sans-serif;text-align:left;animation:sbxSbsnSlide .45s cubic-bezier(.2,.9,.3,1.1)}" +
-      "html.sbx-appbar #sbx-wantpop{left:10px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 20px))}html.sbx-focus #sbx-wantpop{display:none!important}" +
+      "#sbx-wantpop{position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:2147483400;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px - env(safe-area-inset-bottom,0px));overflow:auto;color-scheme:dark;box-sizing:border-box;background:#111a2e;color:#e2e8f0;border:1px solid #a78bfa;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:14px/1.35 system-ui,sans-serif;text-align:left;animation:sbxSbsnSlide .45s cubic-bezier(.2,.9,.3,1.1)}" +
+      "html.sbx-appbar #sbx-wantpop{left:10px;max-height:calc(100vh - 138px);max-height:calc(100dvh - 138px - env(safe-area-inset-bottom,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 20px))}html.sbx-focus #sbx-wantpop{display:none!important}" +
       "@media (prefers-reduced-motion:reduce){#sbx-wantpop{animation:none}}" +
       ".sbx-want *{box-sizing:border-box;letter-spacing:normal;text-transform:none}.sbx-want button:not(.sbx-pmute),.sbx-want a.sbx-want-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;border-radius:999px;padding:9px 14px;font:800 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}" +
       ".sbx-want button:focus-visible,.sbx-want a:focus-visible{outline:2px solid #facc15;outline-offset:2px}.sbx-want button[disabled]{opacity:.6;cursor:default}" +
@@ -15921,7 +15922,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       if (e.target.closest("[data-wx]")) { shut(); return; }
       if (e.target.closest("[data-wn]")) { shut(); wantSend({ do: "no", from }).catch(() => {}); return; }
       const y = e.target.closest("[data-wy]"); if (!y || y.disabled) return; y.disabled = true; hold = true;
-      try { const d = await wantAsk(from); if (d.live === true) shut(); else wantThanks(box, shut); }
+      try { const d = await wantAsk(from); if (d.live === true) shut(); else { wantThanks(box, shut); box.scrollTop = 0; } }
       catch (err) { y.disabled = false; box.querySelector(".sbx-want-e").textContent = err.message; }
     };
   }
