@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";})(document.querySelector('meta[name=viewport]'));</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<title>🃏 Rip your pack · SmallBall.club Collector Cards</title>
+<meta property="og:title" content="🃏 Rip your pack · SmallBall.club Collector Cards"><meta property="og:description" content="Pick your club and rip its Season pack: your own men as collector cards, one holo in every pack.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview until packs go live January 1).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+a{color:#ffe066}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:20px 0 18px;border-bottom:3px solid #ffe066}
+.kick{font:14px Bungee;letter-spacing:3px;color:#ffe066}.kick a{text-decoration:none}
+h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
+.pv{display:inline-block;background:#2a1d5a;border:1.5px solid #6a50d0;border-radius:10px;padding:6px 10px;color:#d9d0ff;font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;position:relative}
+.pick input{background:#1c1240;border:1.5px solid #4a3a8a;border-radius:12px;color:#fff;padding:11px 14px;font:inherit;font-size:16px;width:360px;max-width:100%}
+.sugg{position:absolute;top:100%;left:0;z-index:5;background:#1c1240;border:1.5px solid #4a3a8a;border-radius:12px;width:360px;max-width:100%;max-height:300px;overflow:auto;margin-top:4px}
+.sugg button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;color:#efeaff;font:inherit;padding:9px 12px;text-align:left;cursor:pointer}
+.sugg button:hover,.sugg button:focus{background:#2c1f5e;outline:none}.sugg small{color:#a99de0}
+.hint{color:#b8acec;font-size:14px;margin:4px 0}
+.stage{position:relative;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 10px}
+.msg{font:20px Bungee;color:#ffe066;text-align:center;min-height:32px;margin:6px 0;letter-spacing:1px}
+.sub2{color:#c9bff5;font-size:14px;text-align:center;min-height:21px}
+/* the pack */
+.pk{position:relative;width:260px;height:390px;cursor:pointer;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6));transition:transform .2s}
+.pk:hover{transform:translateY(-4px) rotate(-1deg)}
+.pk-body,.pk-flap{position:absolute;left:0;right:0;border-radius:14px;background:linear-gradient(135deg,var(--f1),var(--f2) 35%,#2b1d63 50%,var(--f2) 65%,var(--f1));overflow:hidden}
+.pk-body{top:46px;bottom:0;border-top-left-radius:4px;border-top-right-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.pk-flap{top:0;height:50px;border-bottom-left-radius:2px;border-bottom-right-radius:2px;background-size:200% 100%;transition:transform .7s cubic-bezier(.3,1.4,.6,1),opacity .7s}
+.pk-flap::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#120b26 8px 12px)}
+.pk.rip .pk-flap{transform:translate(120px,-140px) rotate(38deg);opacity:0}
+.pk.gone{transform:translateY(420px) scale(.9);opacity:0;transition:transform .6s ease-in,opacity .6s}
+.pk-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;animation:sweep 2.6s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+.pk-logo{font:19px/1.05 Bungee;color:#fff;text-shadow:0 3px 0 #a24fff}
+.pk-club{font:800 23px/1.05 Archivo,sans-serif;font-stretch:112%;color:#fff;margin:14px 0 4px;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.pk-se{font:700 13px "Space Grotesk";letter-spacing:2px;color:#ffe066;text-transform:uppercase}
+.pk-tap{margin-top:18px;background:#ffe066;color:#1a1030;font:14px Bungee;padding:7px 12px;border-radius:999px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes sweep{from{background-position:150% 0}to{background-position:-50% 0}}
+/* cards */
+.deck{position:relative;width:280px;height:402px;cursor:pointer;perspective:1400px}
+.fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.25,.5,1)}
+.fl.up{transform:rotateY(180deg)}
+.fl.out{transition:transform .45s ease-in,opacity .45s;opacity:0}
+.fl .bk,.fl .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fl .fr{transform:rotateY(180deg)}
+.bk{border-radius:14px;padding:8px;background:linear-gradient(135deg,#ffe066,#a24fff 50%,#ffe066);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.bk div{height:100%;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 50%,#241552 0 10deg,#1a0f3c 10deg 20deg);display:flex;align-items:center;justify-content:center;text-align:center;font:22px/1.1 Bungee;color:#ffe066;text-shadow:0 3px 0 #a24fff}
+.shake{animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translate(-3px,1px) rotate(-1.5deg)}75%{transform:translate(3px,-1px) rotate(1.5deg)}}
+.rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.28) 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:spin 9s linear infinite;pointer-events:none;opacity:0;transition:opacity .6s;mask:radial-gradient(circle,#000 30%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.rays.on{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cc{width:100%;height:100%;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--f1),var(--f2) 45%,var(--f2) 55%,var(--f1));box-shadow:0 14px 34px rgba(0,0,0,.55);position:relative}
+.cc.par-ref{background:linear-gradient(135deg,#ff6ad5,#c774e8 20%,#ad8cff 35%,#8795e8 50%,#94d0ff 65%,#7cffcb 80%,#fff36a)}
+.cc.par-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10)}
+.cc.par-holo{background:linear-gradient(135deg,#ff6ad5,#ffe066,#7cffcb,#94d0ff,#c774e8,#ff6ad5,#ffe066);background-size:300% 300%;animation:holo 4s linear infinite}
+@keyframes holo{from{background-position:0 0}to{background-position:100% 100%}}
+.cc-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#120c2a;color:#f4f0ff;font-family:Inter,sans-serif}
+.cc-park{position:absolute;inset:0;background:center 60%/cover}.cc-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,42,.05) 0%,rgba(18,12,42,0) 35%,rgba(18,12,42,.95) 68%)}
+.cc-star{position:absolute;top:10px;left:10px;background:#ffe066;color:#2b1f5c;border-radius:999px;padding:2px 10px;font:900 16px Archivo,sans-serif;box-shadow:0 3px 0 #b8860b}
+.cc-rc{position:absolute;top:10px;right:10px;background:#e63946;color:#fff;border-radius:6px;padding:2px 8px;font:900 16px Archivo,sans-serif;box-shadow:0 3px 0 #8d1b24}
+.cc-par{position:absolute;top:44px;right:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 7px;font:800 10px Inter,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.cc-spr{position:absolute;left:50%;top:38px;width:170px;height:180px;margin-left:-85px;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
+.cc-low{position:absolute;left:0;right:0;bottom:0;padding:10px 13px 11px;display:flex;flex-direction:column;gap:3px}
+.cc-chips{display:flex;gap:5px}.cc-chips span{font-size:10.5px;font-weight:800;border-radius:4px;padding:2px 6px}.c1{background:#a24fff;color:#fff}.c2{background:#4fc8ff;color:#07051a}.c3{background:#e63946;color:#fff}
+.cc-nm{font:900 24px/1.02 Archivo,sans-serif;font-stretch:112%;color:#fff;text-shadow:0 3px 0 var(--f2);text-transform:uppercase;word-break:break-word}
+.cc-cl{font-size:12px;font-weight:500;color:#d8ceff}
+.cc-top{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}.cc-top div{background:rgba(255,255,255,.1);border-radius:6px;padding:4px 2px;text-align:center;font-size:8.5px;font-weight:700;color:#d8ceff;letter-spacing:.3px}
+.cc-top b{display:block;font:900 18px Archivo,sans-serif;color:#ffe066}
+.cc-line{display:flex;justify-content:space-between;font-size:10.5px;color:#d8ceff;margin-top:2px}.cc-line b{color:#fff;font-size:12px}
+.cc-foot{font-size:8.5px;color:#b9aee6;margin-top:1px}
+.cc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 45%,transparent 60%);background-size:250% 100%;animation:sweep 3.6s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+.par-ref .cc-shine,.par-holo .cc-shine{background:linear-gradient(115deg,transparent 20%,rgba(255,106,213,.35) 35%,rgba(124,255,203,.35) 50%,rgba(148,208,255,.35) 60%,transparent 75%);background-size:250% 100%;mix-blend-mode:color-dodge}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none}
+.btn.alt{background:#24184a;color:#efeaff;font:700 15px "Space Grotesk"}
+.binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 30px}
+.binder .slot{aspect-ratio:280/402;position:relative;cursor:zoom-in;overflow:hidden;min-height:0;height:auto}
+.binder .slot .cc{padding:5px;border-radius:9px}
+.binder .cc-in{border-radius:6px}
+.binder .slot>div{transform-origin:0 0;width:280px;height:402px}
+.big{position:fixed;inset:0;z-index:20;background:rgba(10,6,24,.86);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.big>div{width:300px;height:431px}
+.how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
+.how b{color:#ffe066}
+@media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
+@media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
+  <h1>Rip your pack</h1>
+  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Nothing is saved yet: real packs go live <b>January 1 with Season 487</b>.</div>
+  <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
+  <div class="hint" id="hint">Loading clubs…</div>
+</div></div>
+<div class="wrap">
+  <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div></div>
+  <div class="btns" id="btns" hidden><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
+  <div class="binder" id="binder"></div>
+  <div class="how"><b>How packs will work (Jan 1):</b> every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b> (the man who did the most for the club). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a man's first season on record. Big numbers on the front are per 10 games; the line under them is his season.</div>
+</div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
+const SEASON = 486, PACK = 12;
+let IDX = [], CUR = null, PULLS = [];
+
+// smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
+const SM = new Map();
+function smooth(src) {
+  if (SM.has(src)) return SM.get(src);
+  const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
+    const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    let a = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer.slice(0)), w = W, h = H;
+    for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
+      for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
+      if (same) { w = W / f; h = H / f; const d = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = a[j * f * W + i * f]; a = d; break; } }
+    for (let k = 0; k < a.length; k++) { const al = a[k] >>> 24; if (al > 0 && al < 200 && (a[k] & 0xffffff) === 0) a[k] = 0; }
+    for (let pass = 0; pass < 2; pass++) {
+      const o = new Uint32Array(w * h * 4), at = (i, j) => a[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), L = at(i - 1, j), D = at(i, j + 1); let p1 = P, p2 = P, p3 = P, p4 = P;
+        if (L === A && L !== D && A !== B) p1 = A; if (A === B && A !== L && B !== D) p2 = B; if (D === L && D !== B && L !== A) p3 = L; if (B === D && B !== A && D !== L) p4 = D;
+        const k = j * 4 * w + i * 2; o[k] = p1; o[k + 1] = p2; o[k + w * 2] = p3; o[k + w * 2 + 1] = p4;
+      }
+      a = o; w *= 2; h *= 2;
+    }
+    const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
+    ok(c2.toDataURL("image/png"));
+  } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
+  SM.set(src, pr); return pr;
+}
+const smoothIn = (root) => root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s).then((u) => { if (im.isConnected) im.src = u; }); });
+
+const tiles = (m) => m.pit ? [[m.s.k10, "K / 10 G"], [m.s.w + "-" + m.s.l, "W-L"], [m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2), "RA / 9"]] : [[m.s.hr10, "HR / 10 G"], [m.s.h10, "H / 10 G"], [m.s.rbi10, "RBI / 10 G"]];
+const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
+const lineOf = (m) => m.pit ? [[m.g, "G"], [m.s.ip, "IP"], [m.s.k, "K"]] : [[m.g, "G"], [f3(m.s.avg), "AVG"], [f3(m.s.ops), "OPS"], [m.s.hr, "HR"]];
+const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo" };
+function cardHtml(m, club) {
+  const F = FRAME(club.st);
+  return `<div class="cc${m.par ? " par-" + m.par : ""}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
+    <div class="cc-park" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-fade"></div>
+    <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}${m.par === "gold" ? "" : ""}</div>` : ""}
+    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png" alt="" draggable="false">
+    <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : ""}</div>
+      <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
+      <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
+      <div class="cc-line">${lineOf(m).map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}</div></div>
+    <div class="cc-shine"></div></div></div>`;
+}
+
+// ---------- picking a club ----------
+function suggest() {
+  const q = $("#q").value.trim().toLowerCase().replace(/^#/, ""), box = $("#sugg");
+  if (!q) { box.hidden = true; return; }
+  const hits = IDX.filter((c) => String(c[0]) === q || c[1].toLowerCase().includes(q)).slice(0, 30);
+  box.innerHTML = hits.length ? hits.map((c) => `<button type="button" data-t="${c[0]}"><span>${esc(c[1])} <small>#${c[0]}</small></span><small>★${c[2] || "?"} · ${c[3]} men</small></button>`).join("") : '<div class="hint" style="padding:9px 12px">No club with that name played this season.</div>';
+  box.hidden = false;
+}
+$("#q").addEventListener("input", suggest);
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const b = $("#sugg button"); if (b) b.click(); } });
+$("#sugg").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; $("#sugg").hidden = true; $("#q").value = ""; location.hash = b.dataset.t; });
+document.addEventListener("click", (e) => { if (!e.target.closest(".pick")) $("#sugg").hidden = true; });
+
+// ---------- the pack ----------
+const rnd = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+function build(data) {
+  const r = rnd((Date.now() ^ (data.club.t * 2654435761)) >>> 0);
+  const holo = data.men.find((m) => m.holo) || data.men[0];
+  const rest = data.men.filter((m) => m !== holo).map((m) => [r(), m]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, PACK - 1);
+  const cards = rest.map((m) => Object.assign({}, m, r() < 0.04 ? { par: "gold", serial: 1 + Math.floor(r() * 50) } : r() < 0.14 ? { par: "ref" } : {}));
+  cards.push(Object.assign({}, holo, { par: "holo" }));
+  return cards;
+}
+async function openClub(t) {
+  const data = await J(`../packs/${SEASON}/${t}.json`);
+  if (!data || !data.men || !data.men.length) { $("#msg").textContent = "No pack for that club"; $("#sub2").textContent = "Only clubs that played this season have one."; return; }
+  CUR = data; showPack();
+}
+function showPack() {
+  const c = CUR.club, F = FRAME(c.st);
+  PULLS = []; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on");
+  $("#msg").textContent = "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards · 1 holo guaranteed`;
+  $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
+    <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SEASON} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
+  const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(deal, 550); }, 650); };
+  pk.addEventListener("click", go); pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+}
+function deal() {
+  const cards = build(CUR); let i = 0;
+  cards.forEach((m) => smooth(`../../realstats/img/s/${m.pose}.png`));
+  $("#spot").innerHTML = '<div class="deck" id="deck" role="button" tabindex="0" aria-label="Flip the next card"></div>';
+  const deck = $("#deck");
+  const next = () => {
+    if (deck.dataset.busy) return;
+    const m = cards[i]; if (!m) return finish();
+    const last = i === cards.length - 1;
+    deck.dataset.busy = 1;
+    const prev = deck.querySelector(".fl.up"); if (prev) { prev.classList.add("out"); prev.style.transform = "rotateY(180deg) translate(-340px,40px) rotate(-8deg)"; setTimeout(() => prev.remove(), 450); }
+    const fl = document.createElement("div"); fl.className = "fl"; fl.innerHTML = `<div class="bk"><div>SmallBall.club<br>Collector<br>Cards</div></div><div class="fr">${cardHtml(m, CUR.club)}</div>`;
+    deck.appendChild(fl); smoothIn(fl);
+    $("#msg").textContent = last ? "Something shiny…" : `Card ${i + 1} of ${cards.length}`;
+    $("#sub2").textContent = last ? "" : "Tap to flip";
+    const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
+      if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.n + " · the man who did the most for " + CUR.club.n; }
+      else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : "🌈 Refractor!"; }
+      PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
+    if (last) { fl.classList.add("shake"); setTimeout(flip, 1500); } else requestAnimationFrame(() => requestAnimationFrame(flip));
+  };
+  deck.addEventListener("click", next); deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
+  next();
+}
+function addBinder(m) {
+  const s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
+  s.innerHTML = `<div>${cardHtml(m, CUR.club)}</div>`; $("#binder").appendChild(s); smoothIn(s); fit(s);
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div>${cardHtml(m, CUR.club)}</div>`; document.body.appendChild(b); smoothIn(b); b.addEventListener("click", () => b.remove()); });
+}
+const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
+addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
+function finish() {
+  $("#btns").hidden = false;
+  const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length;
+  $("#sub2").textContent = `Your pulls: ${PULLS.length} cards · 1 holo` + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
+}
+$("#again").addEventListener("click", () => { if (CUR) { showPack(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" }); } });
+
+// ---------- 📸 share the best pull ----------
+const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+async function cardCanvas(m, club) {
+  const W = 600, H = 860, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d"), F = FRAME(club.st);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const gr = x.createLinearGradient(0, 0, W, H);
+  (m.par === "holo" || m.par === "ref" ? ["#ff6ad5", "#c774e8", "#94d0ff", "#7cffcb", "#fff36a"] : m.par === "gold" ? ["#fff3b0", "#c8901c", "#fff3b0", "#b07a10"] : [F[0], F[1], F[1], F[0]]).forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c));
+  rr(0, 0, W, H, 28); x.fillStyle = gr; x.fill();
+  x.save(); rr(16, 16, W - 32, H - 32, 20); x.clip(); x.fillStyle = "#120c2a"; x.fillRect(0, 0, W, H);
+  const pk = await img(`../../realstats/img/p/${m.park}.jpg`); if (pk) { const s = Math.max((W - 32) / pk.width, (H - 32) / pk.height); x.drawImage(pk, 16 + (W - 32 - pk.width * s) / 2, 16 + (H - 32 - pk.height * s) * 0.6, pk.width * s, pk.height * s); }
+  const fd = x.createLinearGradient(0, 0, 0, H); fd.addColorStop(0, "rgba(18,12,42,.05)"); fd.addColorStop(0.35, "rgba(18,12,42,0)"); fd.addColorStop(0.68, "rgba(18,12,42,.95)"); x.fillStyle = fd; x.fillRect(0, 0, W, H);
+  const sp = await img(await smooth(`../../realstats/img/s/${m.pose}.png`)); if (sp) { const s = Math.min(360 / sp.width, 380 / sp.height); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 10; x.shadowOffsetY = 10; x.drawImage(sp, (W - sp.width * s) / 2, 86, sp.width * s, sp.height * s); x.shadowColor = "transparent"; }
+  const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Inter, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
+  rr(36, 36, 92, 46, 23); x.fillStyle = "#ffe066"; x.fill(); x.fillStyle = "#2b1f5c"; x.font = "900 30px Archivo, sans-serif"; x.textAlign = "center"; x.fillText("★" + (club.st || "?"), 82, 70); x.textAlign = "left";
+  if (m.par) { x.font = "800 20px Inter, sans-serif"; const t = PAR[m.par].toUpperCase(), w = x.measureText(t).width + 20; rr(W - 36 - w, 36, w, 34, 7); x.fillStyle = "rgba(0,0,0,.6)"; x.fill(); x.fillStyle = "#fff"; x.fillText(t, W - 26 - w, 60); }
+  let cx = 40; cx = chip(cx, 500, m.pos, "#a24fff", "#fff"); cx = chip(cx, 500, m.pit ? "ARM" : "BAT", "#4fc8ff", "#07051a"); if (m.rc) chip(cx, 500, "ROOKIE", "#e63946", "#fff");
+  let fs = 54; const nm = m.n.toUpperCase(); x.font = `900 ${fs}px Archivo, sans-serif`; while (x.measureText(nm).width > W - 80 && fs > 26) { fs -= 2; x.font = `900 ${fs}px Archivo, sans-serif`; }
+  x.fillStyle = F[1]; x.fillText(nm, 40, 586); x.fillStyle = "#fff"; x.fillText(nm, 40, 580);
+  x.font = "500 22px Inter, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(club.n + " · #" + club.t, 40, 616);
+  tiles(m).forEach(([v, l], i) => { const X = 40 + i * 178; rr(X, 636, 164, 84, 10); x.fillStyle = "rgba(255,255,255,.1)"; x.fill(); x.textAlign = "center"; x.fillStyle = "#ffe066"; x.font = "900 38px Archivo, sans-serif"; x.fillText(String(v), X + 82, 682); x.fillStyle = "#d8ceff"; x.font = "700 15px Inter, sans-serif"; x.fillText(l, X + 82, 708); x.textAlign = "left"; });
+  x.font = "600 20px Inter, sans-serif"; x.fillStyle = "#fff"; x.fillText(lineOf(m).map(([v, l]) => v + " " + l).join("   "), 40, 760);
+  x.font = "500 15px Inter, sans-serif"; x.fillStyle = "#b9aee6"; x.fillText("SmallBall.club Collector Cards · Season " + SEASON + " · No. " + m.id + (m.par === "gold" ? " · " + m.serial + "/50" : ""), 40, 800); x.fillText("Pulled from a preview pack · smallball.club/cards/open/", 40, 822);
+  x.restore(); return cv;
+}
+$("#share").addEventListener("click", async () => {
+  const best = PULLS.find((m) => m.par === "holo") || PULLS[0]; if (!best) return;
+  const cv = await cardCanvas(best, CUR.club), blob = await new Promise((r) => cv.toBlob(r, "image/png")), name = "smallball-card-" + best.id + ".png", file = new File([blob], name, { type: "image/png" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: best.n + " · SmallBall.club Collector Cards" }); } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+// ---------- start ----------
+const idx = await J(`../packs/${SEASON}/index.json`);
+IDX = (idx && idx.c) || [];
+$("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SEASON} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
+const route = () => { const t = location.hash.replace(/\D/g, ""); if (t) openClub(t); };
+addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>

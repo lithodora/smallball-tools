@@ -9,14 +9,17 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.38 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.47 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.48 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **Rip your pack (preview)** (Slip, Dec 21: "better cards"): smallball.club/cards/open/ — pick any club and rip its Season 486 pack: its own men as Collector Cards, cards flip one by one, the club's top man is the holo pull, with a chance at a Refractor or a numbered Gold /50. 📸 share your best pull. A preview: nothing is saved until packs go live January 1.
+- 🏈 **SmallBall Fantasy is ready for its Season 487 premiere** (Slip, Dec 21: "loose ends"): the game moved to smallball.club/fantasy/ (the old /fantasy/test/ link forwards there). From Season 487 the page drops its test tag, opens on 📝 My team and leaves out the pretend league. On opening night every man on a Pro League club is in the pool, priced from last season (or the one before if he played too little), and for the first two days any club that played in the last couple of days counts as active, so picks open the moment the season does.
 
 - 🔎 **Deeper Real Stats** (website, Slip, Dec 21: "deeper real stats"): player pages show Wins added, Runs added, where he ranks against everyone, hitting streaks and a form chart. Game pages get a win chance chart with the turning point and ⭐ Stars of the game. Club pages get head to head, runs by inning, streaks, and records by park, opponent stars and after 6 innings. New 🔥 Hot page and ⚖️ Compare page. The Pythagorean record is now fitted to SmallBall's own clubs.
+- ⛰️ Hold the Hill 4.48: 🛒 six new items go on sale when Season 2 opens (Jan 1): 🛡️ Shield (₵2,000), 🩹 Bench Insurance (₵1,750), 🎲 Double or Nothing (₵1,500), 🎯 Called Shot (₵1,500), 🪤 Trap Card (₵2,000), 🚶 Intentional Walk (₵1,750) and the 🚶 Walk 4-Pack (₵6,500). Shields, traps and walks are used from your bag: `/use` in Discord or 🎒 on the Master Form. The leaderboard shows 🛡️ SHIELD and 🪤 TRAP SET.
 - ⛰️ Hold the Hill 4.47: 🏷️ Change my Hill name is on the Master Form too, and the Hill feed says when someone changes their name.
 - ⛰️ Hold the Hill 4.46: a club added to the 🌱 Farm with /join now shows the owner's Hill name, not their Discord username. New `/hillname` Discord command: see or change the name the Hill and the Farm show for you (or `reset` to your Discord username).- 🎁 **Farm starter sets** (HoldTheHill.gs 4.44, Slip, Dec 21: "New farm teams should come with a set of every item to use"): every club that joins the Farm Hill gets one of every item to use on the Farm (once per club each season). The clubs already on the Farm got theirs too.
 - 🌱 **Joining the Farm works again for Hill owners** (HoldTheHill.gs 4.43, Slip, Dec 21: "I cant seem to join farm hill and my stars are out of date in list too"): `/join` with a club at or under 7.77★ puts it on the Farm again; only a 🌱 homegrown club (one that came up from the Farm) swaps onto the Hill. Your saved clubs (`/myclubs`, My SBTC Account, the club pickers) now show their current SmallBall stars (SmallBallTournament.gs 4.38).

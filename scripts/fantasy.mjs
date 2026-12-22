@@ -52,12 +52,12 @@ function seasonMen(season) {
   return { men, days };
 }
 
-// Test prices: last season's points per game (or this season's when he's new), placed by percentile within his role.
-function prices(cur, prev) {
+// Prices: last season's points per game (the season before if he played too little, or this season's when he's new), placed by percentile within his role.
+function prices(cur, prev, prev2 = {}) {
   const PR = R.price, out = {};
   for (const role of ["H", "P"]) {
     const ppg = (m) => m && m.role === role && m.games.length >= PR.minGames ? m.games.reduce((s, g) => s + g.pts, 0) / m.games.length : null;
-    const base = Object.entries(cur).filter(([, m]) => m.role === role).map(([id, m]) => [id, ppg(prev[id]) ?? ppg(m)]);
+    const base = Object.entries(cur).filter(([, m]) => m.role === role).map(([id, m]) => [id, ppg(prev[id]) ?? ppg(prev2[id]) ?? ppg(m)]);
     const known = base.filter(([, v]) => v != null).sort((a, b) => a[1] - b[1]);
     known.forEach(([id], i) => { const pct = known.length > 1 ? i / (known.length - 1) : 0.5; out[id] = Math.round(PR.low + (PR.high - PR.low) * pct * pct); });
     for (const [id, v] of base) if (v == null) out[id] = PR.unknown;
@@ -108,25 +108,37 @@ function testLeague(T, dayPts, allDays) {
 }
 
 const index = readJ(path.join(RS, "index.json"), { seasons: [] });
-const seasons = (index.seasons || []).map((s) => s.n).sort((a, b) => b - a);
-const season = Number(arg("season", seasons[0]));
+// The newest season that has SmallBall's table saved (docs/seasons/<n>/standings.json). On opening night of a new
+// season Real Stats may not have read a single game yet, so its list alone isn't enough (Season 487 premiere, Jan 1).
+const snapSeasons = fs.existsSync(SEAS) ? fs.readdirSync(SEAS).filter((d) => /^\d+$/.test(d) && fs.existsSync(path.join(SEAS, d, "standings.json"))).map(Number) : [];
+const seasons = [...new Set((index.seasons || []).map((s) => Number(s.n)).concat(snapSeasons))].sort((a, b) => b - a);
+const season = Number(arg("season", seasons.find((n) => snapSeasons.includes(n)) || seasons[0]));
 const st = readJ(path.join(SEAS, String(season), "standings.json"), {}), sn = readJ(path.join(SEAS, String(season), "season.json"), {});
 const LG = Object.fromEntries((sn.leagues || []).map((l) => [l.league_id, l.name]));
 const clubs = {};   // Pro League clubs only (league 0 is the BigLeague)
 for (const t of Object.values(st)) if (t && t.league > 0) for (const row of t.rows || []) clubs[row.team_id] = { n: row.name, lg: t.league, s10: row.star10, pl: row.played || 0 };
 const { men, days } = seasonMen(season), prev = seasonMen(season - 1).men;
+// Opening night: nobody has played yet, so every man who played for a Pro League club last season and whose club is in
+// a Pro League now is in the pool with no games (priced from last season), until he plays this season.
+for (const [id, m] of Object.entries(prev)) if (!men[id] && clubs[m.t]) men[id] = { n: m.n, t: m.t, role: m.role, games: [] };
 // Active clubs (Slip, Dec 20: "picking players from active teams who play all games"): a club must keep pace with its
 // Pro League (played at least active.share of the most any club in its league has played, and active.minPlayed) and have
 // played any game in the last active.recentDays Eastern days (Real Stats club files).
 const A = R.active || { share: 0, minPlayed: 0, recentDays: 99 }, lgMax = {};
 for (const c of Object.values(clubs)) lgMax[c.lg] = Math.max(lgMax[c.lg] || 0, c.pl);
+const etDay = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 const lastDay = {}, recent = new Set(days.slice(-A.recentDays));
-const cdir = path.join(RS, String(season), "clubs");
-if (fs.existsSync(cdir)) for (const f of fs.readdirSync(cdir)) { const d = readJ(path.join(cdir, f), null); if (d && d.c) for (const [id, c] of Object.entries(d.c)) for (const g of c.g || []) { const day = (d.days || [])[g[1]]; if (day && (!lastDay[id] || day > lastDay[id])) lastDay[id] = day; } }
-for (const [id, c] of Object.entries(clubs)) { c.last = lastDay[id] || ""; c.on = c.pl >= A.minPlayed && c.pl >= A.share * (lgMax[c.lg] || 0) && recent.has(c.last); }
+for (let i = 0; i < A.recentDays; i++) recent.add(etDay(Date.now() - i * 864e5));   // the last few Eastern days, read or not
+for (const sn0 of [season - 1, season]) {
+  const cdir = path.join(RS, String(sn0), "clubs");
+  if (fs.existsSync(cdir)) for (const f of fs.readdirSync(cdir)) { const d = readJ(path.join(cdir, f), null); if (d && d.c) for (const [id, c] of Object.entries(d.c)) for (const g of c.g || []) { const day = (d.days || [])[g[1]]; if (day && (!lastDay[id] || day > lastDay[id])) lastDay[id] = day; } }
+}
+// The first active.graceDays of a season, nobody has kept pace yet: a club only needs a game in the last few days.
+const opened = Date.parse((sn.season || {}).opened_at || "") || 0, grace = opened && Date.now() - opened < (A.graceDays || 0) * 864e5;
+for (const [id, c] of Object.entries(clubs)) { c.last = lastDay[id] || ""; c.on = (grace || (c.pl >= A.minPlayed && c.pl >= A.share * (lgMax[c.lg] || 0))) && recent.has(c.last); }
 const inPool = Object.fromEntries(Object.entries(men).filter(([, m]) => clubs[m.t]));
-const $ = prices(inPool, prev);
-const today = days[days.length - 1] || "", B_TODAY = today;
+const $ = prices(inPool, prev, seasonMen(season - 2).men);   // two seasons back for men with too few games last season
+const today = days[days.length - 1] || etDay(Date.now()), B_TODAY = today;
 const pool = Object.entries(inPool).map(([id, m]) => {
   const pts = r2(m.games.reduce((s, g) => s + g.pts, 0)), G = m.games.length;
   const day = r2(m.games.filter((g) => g.d === today).reduce((s, g) => s + g.pts, 0));
@@ -139,7 +151,8 @@ singles.sort((a, b) => b[4] - a[4]);
 const roster = bestRoster(pool.filter((m) => m.G > 0 && clubs[m.t].on), (t) => clubs[t].lg);
 const dayPts = {};
 for (const [id, m] of Object.entries(inPool)) for (const g of m.games) { const x = dayPts[id] = dayPts[id] || {}; x[g.d] = r2((x[g.d] || 0) + g.pts); }
-const test = testLeague(readJ(path.join(OUT, "test-teams.json"), null), dayPts, days);
+const TT = readJ(path.join(OUT, "test-teams.json"), null);
+const test = TT && (!TT.season || TT.season === season) ? testLeague(TT, dayPts, days) : null;
 // Real rosters saved on the pick page (bot /fantasy). Each man scores from his start day (the day after he was picked).
 const BOT = arg("bot", "https://smallball-bot.bamafan425.workers.dev");
 let league = (readJ(path.join(OUT, String(season), "board.json"), {}) || {}).league || null;
@@ -153,7 +166,7 @@ try {
 } catch (e) { console.log("Rosters: couldn't reach the bot (" + e.message + "); keeping the last copy."); }
 const board = {
   v: 1, season, name: sn.season ? sn.season.name : "Season " + season, closes_at: sn.season ? sn.season.closes_at : null, updated: new Date().toISOString(), today, days,
-  games: R.games, leagues: LG,
+  games: R.games, leagues: LG, live: season >= (R.launch || 487) ? 1 : 0, grace: grace ? 1 : 0,
   clubs: Object.fromEntries(Object.entries(clubs).map(([id, c]) => [id, [c.n, c.lg, c.s10, c.pl, c.on ? 1 : 0, c.last]])),
   ccols: ["n", "lg", "s10", "played", "active", "last"], lgMax,
   cols: ["id", "n", "t", "role", "G", "pts", "ppg", "day", "hi", "$"],

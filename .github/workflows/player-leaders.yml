@@ -110,7 +110,8 @@ jobs:
       # best Hill and PL1–3 games become Classic Games cards (scripts/classic-games.mjs → docs/cards/classics.json),
       # plus each season's Drama scores for Real Stats' 🎞 Classics page (docs/realstats/<season>/classics.json)
       # and the Morning Round-Up's 🎞 Rewatch picks (docs/realstats/rewatch.json), and 😱 Big upsets (scripts/upsets.mjs →
-      # docs/realstats/upsets.json), and 🔭 Phenomena on the Watch (scripts/phenomena.mjs → docs/realstats/watch.json). No SmallBall calls.
+      # docs/realstats/upsets.json), and 🔭 Phenomena on the Watch (scripts/phenomena.mjs → docs/realstats/watch.json), and each
+      # club's season pack for 🃏 Rip your pack (scripts/cards-packs.mjs → docs/cards/packs/<season>/). No SmallBall calls.
       - name: Collector Cards sets
         continue-on-error: true
         run: |
@@ -118,6 +119,7 @@ jobs:
           node scripts/upsets.mjs
           node scripts/phenomena.mjs
           node scripts/cards-sets.mjs
+          node scripts/cards-packs.mjs
       - name: Commit the leaderboard
         run: |
           git add docs/players/ docs/owners/owners.json docs/owners/kit-seen.json docs/sky/sky.json docs/sky/anim/ docs/cards/ docs/realstats/*/classics.json docs/realstats/rewatch.json docs/realstats/upsets.json docs/realstats/watch.json 2>/dev/null || true

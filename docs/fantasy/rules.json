@@ -1,5 +1,6 @@
 {
   "note": "SmallBall Fantasy scoring. Tune the numbers here: the robot (scripts/fantasy.mjs) and the page both read this file.",
+  "launch": 487,
   "games": "near",
   "gamesLabel": "Good matches+ (good matches plus clubs within 1 star)",
   "pool": "Men on Pro League clubs (First through Junior), by the latest season snapshot",
@@ -27,7 +28,8 @@
     "shutout": 2
   },
   "active": {
-    "note": "Only men on clubs that keep up with their Pro League games can be picked",
+    "note": "Only men on clubs that keep up with their Pro League games can be picked. For the first graceDays of a season a club only needs a game in the last recentDays days.",
+    "graceDays": 2,
     "share": 0.4,
     "minPlayed": 1,
     "recentDays": 2
