@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.51 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.52 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🃏 **Hold the Hill 4.52: club cards and matchup graphics.** Charge and result posts on the Hill and the Farm now show a card for each club with its logo and owner. Charges get an easy-to-read graphic with the runs needed, the line and the props. Type **/card** in Discord to pick your card's look and write your battle cry (clean and friendly; the mods check it before it shows). 🛒 Upgrades for Club Bucks, yours for good: extra lines for a charge, a defense, a win or a loss, six stickers, and the Gold foil, Night game and Holo looks.
 
 - 🧬 **Check my teams** (Team History wizard, smallball.club/history/#mine): type your owner name now, your old forum name, other names and club names you remember, and it searches every SmallBall club for ones that might be yours. Tick them, add club numbers from any era ("I think it's this one" is fine), then add years, old names and stories and send them all together. Any club number now opens a page, and Team History has a new look with an owner chain on every club.
 

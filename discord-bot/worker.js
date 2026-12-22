@@ -3456,7 +3456,7 @@ async function featFindLogo(l) {
 // here fails the Hill posts plain text, as it always did.
 //   POST /art { secret, match?, clubs: [{ id, club, owner, did, farm, pose, when }] } → { ok, ms, match, clubs: [{ url, color, say }] }
 //   GET  /art/<key>.png       a drawn picture (R2 under art/, else KV). Same card = same address, so it's drawn once.
-// Kept in LOGOS: cc:<club> { by, look, stk } (how that club's card looks), cc:u:<Discord ID> { w: { cry, charge, … } } (the
+// Kept in LOGOS: cc:<club> { by, look, stk, w? } (how that club's card looks, and its own words if it has any), cc:u:<Discord ID> { w: { cry, charge, … } } (the
 // owner's approved words, on all their clubs), cc:pend:<Discord ID> (words waiting), cc:block:<Discord ID>,
 // cc:own:<Discord ID> (what the Hill said is theirs: clubs, bought upgrades, Club Bucks; for an hour).
 // Who owns a club: the Hill's own list, by the Discord account linked to that Hill spot (the same link /charge uses).
@@ -3499,7 +3499,7 @@ async function clubCard(env, c, idx) {
     const buf = spec.lg ? await env.LOGOS.get('img:' + id, 'arrayBuffer') : null;
     return k.D.clubSvg(Object.assign({}, spec, { logo: buf ? pngUri(new Uint8Array(buf)) : '', man: k.men[spec.pose] }));
   });
-  const u = uid && !(await env.LOGOS.get('cc:block:' + uid)) ? await ccGet(env, 'cc:u:' + uid) : null, w = (u && u.w) || {};
+  const u = uid && !(await env.LOGOS.get('cc:block:' + uid)) ? await ccGet(env, 'cc:u:' + uid) : null, w = Object.assign({}, u && u.w, u && mine && mine.w);   // a club's own words (tournament team cards) go ahead of its owner's
   return { url, color: parseInt(kit.D.LOOKS[look].edge.slice(1), 16), say: w[c.when] || w.cry || '', look, stk: spec.stk };
 }
 const ART_TEST = { match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
