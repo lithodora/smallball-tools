@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.38 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.43 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.44 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **Farm starter sets** (HoldTheHill.gs 4.44, Slip, Dec 21: "New farm teams should come with a set of every item to use"): every club that joins the Farm Hill gets one of every item to use on the Farm (once per club each season). The clubs already on the Farm got theirs too.
 - 🌱 **Joining the Farm works again for Hill owners** (HoldTheHill.gs 4.43, Slip, Dec 21: "I cant seem to join farm hill and my stars are out of date in list too"): `/join` with a club at or under 7.77★ puts it on the Farm again; only a 🌱 homegrown club (one that came up from the Farm) swaps onto the Hill. Your saved clubs (`/myclubs`, My SBTC Account, the club pickers) now show their current SmallBall stars (SmallBallTournament.gs 4.38).
 - 🎞 **Real Stats drama matches the Hill's** (Slip, Dec 21: "that's stingy. That game is dramatic … Learn and get better on that"): Real Stats' Drama score (Classics page, Rewatch, box scores) now counts late ties, the losing team's big rally and 50+ run slugfests, the same as Hill 4.42. Checked against 12,563 archived games: High Drama 11% → 13.5% of games, Classic 3.2% → 6.1%, Instant Legend 0.5% → 1.5%.
 - 🎭 **Drama posts don't go missing** (HoldTheHill.gs 4.42, Slip, Dec 21: "Had a really dramatic game but didn't see annoucment"): when the Hill can't read a game right away, its drama score comes from the Real Stats archive and the #trash-talk post goes out a little later (usually within 30 minutes).
