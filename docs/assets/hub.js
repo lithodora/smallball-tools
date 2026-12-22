@@ -14,6 +14,6 @@
     }).join('');
   }
   if (window.SBMenus) draw(); else {
-    var s = document.createElement('script'); s.src = root + 'assets/menus.js?v=20261222th'; s.onload = draw; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = root + 'assets/menus.js?v=20261222sw'; s.onload = draw; document.head.appendChild(s);
   }
 })();

@@ -1,0 +1,136 @@
+<!doctype html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A3%3C/text%3E%3C/svg%3E">
+<title>Ask for a live SBSN broadcast</title>
+<meta name="description" content="SBSN is SmallBall's live broadcast on Twitch. Not on right now? Press the button and tell Slip you'd watch.">
+<meta property="og:title" content="Aww man. I could use a live SBSN broadcast right now…">
+<meta property="og:description" content="SBSN is SmallBall's live broadcast on Twitch. Not on right now? Press the button and tell Slip you'd watch.">
+<!-- 📣 "Request a SBSN broadcast" (Slip, Dec 22, 2026: "folks can tell me when they want twitch to be live and it isn't. Gauge when
+     folks wanna watch… 'Aww man. I could use some SBSN right now...' sentiment"). Linked from the Discord posts with ?from=hill,
+     farm or tourney. The sbsn-live relay counts the asks (GET/POST /want): one per person every 2 hours, only while Twitch is
+     off. Nothing is counted until the button is pressed, so Discord's link previews don't count. The chart is Eastern time. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:#ffd166}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:26px 18px;display:flex;flex-direction:column;gap:14px}
+.ask{background:linear-gradient(150deg,#4b2f86,#2b1a56);border:1px solid #6d4fb0;border-radius:18px;padding:30px 20px;text-align:center}
+h1{margin:0;font-size:clamp(27px,6.4vw,42px);line-height:1.12;color:#fff}
+.sub{margin:10px auto 0;max-width:460px;color:#e6ddf7;font-size:16px}
+.big{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 28px;margin-top:20px;border:0;font-size:20px;text-decoration:none;border-radius:999px;font-weight:700}
+.big:disabled{cursor:default}
+.n{margin-top:16px;font-size:16px;color:#fff;min-height:1.45em}
+.err{color:#ffc2c2;margin-top:8px;font-size:14px}
+.eb{display:inline-block;margin-bottom:12px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.13);color:#fff;font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 12px}
+.chips button{min-height:40px;border:1px solid #2a3d66;background:transparent;color:#F4EBD9;border-radius:999px;padding:0 13px;font-size:14px}
+.chips button[aria-pressed=true]{background:#c9b0ff;color:#1b1300;border-color:#c9b0ff}
+textarea,input{display:block;width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:4px 0 12px}
+textarea{min-height:80px;resize:vertical}
+.snd{border:0;border-radius:999px;min-height:46px;padding:0 24px}
+.q{background:#12213d;border:1px solid #2a3d66;border-radius:14px;padding:15px}
+.q h2{margin:0 0 4px;font-size:20px;color:#fff}
+.muted{color:#9fb0d0;font-size:13px}
+.lnk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lnk a{text-decoration:none;padding:9px 15px;font-weight:600;font-size:14px}
+table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;margin-top:10px;font-size:13px}
+th{color:#9fb0d0;font-weight:500;padding:2px 0;font-size:12px}
+tbody th{text-align:left}
+td{height:32px;text-align:center;border-radius:4px;background:#1a2b4d;color:#fff}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<main>
+  <section class="ask">
+    <div class="eb">📺 SBSN · SmallBall's live broadcast</div>
+    <h1 id="h">Aww man. I could use a live SBSN broadcast right now…</h1>
+    <p class="sub" id="sub">Real SmallBall games, called live on Twitch with announcers, a scoreboard and chat. We're off the air right now.</p>
+    <button type="button" class="big one-main" id="go">📣 Go live! I'd watch now</button>
+    <a class="big one-watch" id="tw" href="https://www.twitch.tv/smallballsportsnetwork" hidden>🔴 Watch live on Twitch</a>
+    <div class="n" id="n" role="status"></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section class="q" id="else"><h2 id="eh">Meanwhile, watch together</h2>
+    <div class="muted">The SBSN Community Channel always has a SmallBall game on, with chat. It needs the free <a href="../../club-kit/">Club Kit</a>.</div>
+    <div class="lnk"><a class="one-watch" style="border-radius:999px" href="https://play.smallball.com/#/sbsn">📺 Watch the Community Channel</a><a class="one-alt" href="https://www.twitch.tv/smallballsportsnetwork">Follow on Twitch</a></div>
+    <div class="muted" style="margin-top:9px">A Twitch follow is free, and Twitch can tell you when SBSN goes live.</div>
+  </section>
+  <section class="q" id="fb" hidden><h2>What would you want to see?</h2>
+    <div id="ff"><div class="muted">On the broadcast, or from SBSN in general. Only Slip reads it.</div>
+    <div class="chips" id="pk" role="group" aria-label="What would you want to see?"></div>
+    <label class="muted" for="x">Anything else?</label><textarea id="x" maxlength="300" placeholder="More of this, less of that, a time that works for you…"></textarea>
+    <label class="muted" for="nm">Your name (optional)</label><input type="text" id="nm" maxlength="40" autocomplete="nickname">
+    <button type="button" class="one-main snd" id="snd">Send to Slip</button><div class="err" id="fe" role="alert"></div></div>
+    <div id="fd" role="status" hidden>✅ Thanks, Slip will read it.</div>
+  </section>
+  <section class="q"><h2>When people want a broadcast</h2>
+    <div class="muted" id="cap">Loading…</div><div id="heat"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://sbsn-live.bamafan425.workers.dev/want', MS = 2 * 3600e3, busy = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var from = (/[?&]from=([a-z]+)/.exec(location.search) || [])[1] || 'site';
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // a random id this browser makes up, so one person counts once
+  var vid = get('sbc-want-id'); if (!/^[a-z0-9]{6,20}$/.test(vid)) { vid = ''; var b = crypto.getRandomValues(new Uint8Array(16)); for (var i = 0; i < 16; i++) vid += (b[i] % 36).toString(36); put('sbc-want-id', vid); }
+  var mine = Number(get('sbc-want-at')) || 0;
+  function why(e) { return e && e.message && !/fetch|network|load|JSON/i.test(e.message) ? e.message : 'That didn\'t go through. Try again in a minute.'; }
+  function people(n) { return n === 1 ? '1 person' : n + ' people'; }
+  function paint(d) {
+    var asked = Date.now() - mine < MS, live = d.live === true;
+    $('go').hidden = live; $('tw').hidden = !live; $('else').hidden = live;
+    $('h').textContent = live ? 'SBSN is live right now!' : 'Aww man. I could use a live SBSN broadcast right now…';
+    $('sub').textContent = live ? 'Your wish came true. Come watch.' : asked ? 'Got it. Slip can see you\'d watch. No promises, but it counts.' : 'Real SmallBall games, called live on Twitch with announcers, a scoreboard and chat. We\'re off the air right now.';
+    $('go').disabled = asked; $('go').textContent = asked ? '✓ You\'re on the list' : '📣 Go live! I\'d watch now';
+    var o = d.now - (asked ? 1 : 0);
+    $('n').textContent = live ? '' : asked ? (o > 0 ? 'You and ' + people(o) + ' want a broadcast right now.' : 'You\'re the first one asking. Send a friend over.') : d.now ? people(d.now) + (d.now === 1 ? ' wants' : ' want') + ' a broadcast right now.' : '';
+    $('fb').hidden = !asked && !live; if (live) $('fb').parentNode.insertBefore($('fb'), $('else').nextSibling);
+    $('eh').textContent = asked ? 'Until then, watch together' : 'Meanwhile, watch together';
+    heat(d);
+  }
+  // 💬 what they want from SBSN; goes to Slip's health report. The ids match WANT_PICKS in the sbsn-live relay.
+  var WP_ = { mine: '⚾ My own games on air', hill: '⛰️ Hold the Hill games', tourney: '🏆 Tournament games', pro: '🌐 ProLeague games', tonight: '🌙 SmallBall Tonight highlights', dingers: '🎰 Dinger bets', chat: '💬 Hanging out in chat', sched: '🗓 A set schedule' };
+  $('pk').innerHTML = Object.keys(WP_).map(function (k) { return '<button type="button" data-p="' + k + '" aria-pressed="false">' + WP_[k] + '</button>'; }).join('');
+  $('pk').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); };
+  $('snd').onclick = function () {
+    var p = [].map.call($('pk').querySelectorAll('[aria-pressed=true]'), function (b) { return b.dataset.p; }), x = $('x').value.trim(), S = this; $('fe').textContent = '';
+    if (!p.length && !x) { $('fe').textContent = 'Pick something or write a line first.'; return; }
+    S.disabled = true;
+    fetch(API, { method: 'POST', body: JSON.stringify({ do: 'note', v: vid, p: p, x: x, n: $('nm').value.trim() }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) { $('ff').hidden = true; $('fd').hidden = false; } else throw new Error((d && d.error) || '');
+    }).catch(function (e) { $('fe').textContent = why(e); }).then(function () { S.disabled = false; });
+  };
+  // days down, 3-hour blocks across; one hue, brighter = more asks, with the count in the cell
+  function heat(d) {
+    if (!d.asks) { $('cap').textContent = 'Nobody has asked yet. The chart fills in as people press the button.'; $('heat').innerHTML = ''; return; }
+    var D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], H = ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'], full = ['midnight', '3 AM', '6 AM', '9 AM', 'noon', '3 PM', '6 PM', '9 PM', 'midnight'];
+    var B = d.heat.map(function (r) { return H.map(function (_, i) { return r[i * 3] + r[i * 3 + 1] + r[i * 3 + 2]; }); }), mx = Math.max.apply(null, [].concat.apply([], B));
+    $('cap').textContent = 'Asks by day and time (Eastern) over the last ' + Math.round(d.days / 7) + ' weeks. ' + d.asks + (d.asks === 1 ? ' ask' : ' asks') + ' from ' + people(d.people) + '. Brighter means more.';
+    $('heat').innerHTML = '<table><thead><tr><th></th>' + H.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + B.map(function (r, w) {
+      return '<tr><th scope="row">' + D[w] + '</th>' + r.map(function (n, i) { var f = n / mx;
+        return '<td title="' + D[w] + ', ' + full[i] + ' to ' + full[i + 1] + ' ET: ' + n + (n === 1 ? ' ask' : ' asks') + '"' + (n ? ' style="background:rgb(' + [74, 47, 134].map(function (a, j) { return Math.round(a + ([201, 176, 255][j] - a) * f); }).join(',') + ');color:' + (f > .5 ? '#1b1300' : '#fff') + '"' : '') + '>' + (n || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  function load() {
+    if (busy) return;
+    fetch(API).then(function (r) { return r.json(); }).then(function (d) { if (!busy && d && d.ok) { if (Date.now() - mine < MS && !d.now) d.now = 1; paint(d); } else if (!busy) throw 0; })   // GET can be 20 s old
+      .catch(function () { if ($('cap').textContent === 'Loading…') $('cap').textContent = 'Couldn\'t load the chart just now. Try again in a minute.'; });
+  }
+  $('go').onclick = function () {
+    if (busy) return; busy = true; $('err').textContent = ''; $('go').disabled = true;
+    fetch(API, { method: 'POST', body: JSON.stringify({ v: vid, from: from }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || '');
+      if (d.live !== true) { mine = Date.now(); put('sbc-want-at', String(mine)); }
+      paint(d);
+    }).catch(function (e) { $('go').disabled = false; $('err').textContent = why(e); })
+      .then(function () { busy = false; });
+  };
+  load(); setInterval(function () { if (!document.hidden) load(); }, 60000);
+})();
+</script>
+<script src="../../assets/sitebar.js?v=20261222c" defer></script>
+</body></html>

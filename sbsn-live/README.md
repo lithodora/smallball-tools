@@ -43,3 +43,13 @@ Updating later: the button made a copy of this folder in Slip's GitHub; change `
   records and goals. Cached 60 s. The page is **smallball.club/sbsn/viewers/**.
 - `POST /views { do:'goals', k, goals:{ ch, tw, twPeak, fol, by } }`: change the goals (Slip's mod key).
 - New records and reached goals post a line from 📈 SBSN in the Community Channel chat (each kind at most every 6 hours).
+
+## 📣 "I could use some SBSN right now" (Dec 22, 2026)
+- The button at **smallball.club/sbsn/want/** (linked from the Discord posts with `?from=hill`, `farm` or `tourney`).
+- `POST /want { v, from }`: one ask per person every 2 hours, only while Twitch is off (`counted` says if it went in). At most
+  4 people per internet address in 2 hours.
+- `GET /want`: `live`, `now` (people asking in the last 2 hours), `today`, `people`, and `heat[day][hour]` (Eastern, 0 = Sunday)
+  for the last 8 weeks, and `daily` (people per day, 15 days; Tournament Central's ecosystem report reads it). Cached 20 s. Kept in the `want` object's storage for 400 days.
+- `POST /want { do:'note', v, p, x, n }`: what they'd like from SBSN (picks, up to 300 characters, optional name). Not public:
+  `POST /want { do:'notes', key }` with SBSN_KEY reads them, for Slip's ecosystem report.
+- When 3 people are asking at once, the bot posts a heads-up for Slip (`/sbsn/want` over the BOT binding), at most every 6 hours.

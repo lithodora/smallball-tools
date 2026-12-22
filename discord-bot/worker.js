@@ -164,6 +164,7 @@ export default {
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/voices') return voicesRoute(req, env);   // 🎙 SmallBall Tonight's saved recordings and names library (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname === '/sbsn/want') return sbsnWantRoute(req, env);   // 📣 people asking for SBSN on Twitch: the sbsn-live relay says when to tell Slip (service binding only)
     if (url.pathname === '/pm/note') return pmNoteRoute(req, env, ctx);   // ✉️ owner messages: the sbsn-live relay asks for a phone/email alert (service binding only)
     if (url.pathname.indexOf('/homers') === 0) return homerRoute(req, env, url);   // 🏆 Longest homers: Club Kits report the homers they watch
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
@@ -2475,6 +2476,23 @@ async function pmNoteRoute(req, env, ctx) {
   const run = call(env, 'tourney', job);
   if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run;   // Tournament Central takes a few seconds: answer the relay now
   return out({ ok: true });
+}
+
+// 📣 "I could use some SBSN right now" (Slip, Dec 22: "folks can tell me when they want twitch to be live and it isn't").
+// smallball.club/sbsn/want/ counts asks in the sbsn-live relay; when 3 people are asking at once (at most every 6 hours) the
+// relay calls this over its BOT service binding (host 'smallball-bot', which nothing from the internet can have) and the bot
+// posts one heads-up to SBSN_CHANNEL, else the mods' LOGO_CHANNEL. Numbers only: nobody is named.
+//   POST /sbsn/want { now, today } → { ok }
+async function sbsnWantRoute(req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+  if (req.method !== 'POST' || new URL(req.url).hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
+  const o = await req.json().catch(() => ({})), n = Math.floor(Number(o.now)) || 0, today = Math.max(n, Math.floor(Number(o.today)) || 0), ch = env.SBSN_CHANNEL || env.LOGO_CHANNEL;
+  if (n < 2 || n > 9999) return out({ ok: false, error: 'bad count' }, 400);
+  if (!ch || !env.BOT_TOKEN) return out({ ok: false, error: 'no channel' }, 503);
+  const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+    embeds: [{ title: '📣 ' + n + ' people want a live SBSN broadcast right now', url: 'https://smallball.club/sbsn/want/', color: 0x9146ff,
+      description: 'They pressed the button in the last 2 hours, and Twitch is off. ' + today + ' asked today.\n[See when people ask](https://smallball.club/sbsn/want/)' }], allowed_mentions: { parse: [] } }) }).catch(() => null);
+  return out({ ok: !!(r && r.ok) }, r && r.ok ? 200 : 502);
 }
 
 async function homerRoute(req, env, url) {
