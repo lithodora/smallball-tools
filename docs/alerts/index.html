@@ -1081,7 +1081,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function logPaint(L) {
     $('c-log').hidden = !L.length;
     $('log-list').innerHTML = L.map(function (x) { var u = safeUrl(x.u);
-      return '<div class="log">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + '<b>' + esc(x.t) + '</b>' + (u ? '</a>' : '') + '<span>' + esc(x.b) + '\n' + esc(when(x.at)) + (x.p ? ' · 📲' : '') + '</span></div>'; }).join('');
+      return '<div class="log">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + '<b>' + esc(x.t) + '</b>' + (u ? '</a>' : '') + '<span>' + esc(x.b) + '\n' + esc(when(x.at)) + (x.p ? ' · 📲' : '') + (x.f ? ' · ⚠️ ' + (x.p ? 'one device didn\'t get it' : 'didn\'t reach your phone') : '') + '</span></div>'; }).join('');
   }
   function pushMe() { var c = cget('pme'); if (c && c.e === ME.e && !ME.pmeDrawn) { ME.devices = c.o.devices; logPaint(c.o.log || []); } pcall('me', {}, null).then(function (o) { if (!o) return; ME.pmeDrawn = 1; cput('pme', { e: ME.e, o: o }); ME.devices = o.devices; if (o.devices > 0) $('c-install').hidden = true; logPaint(o.log || []); phState(); }); }
   function phState() {
@@ -1119,7 +1119,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       });
     }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
   };
-  $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
+  // The test says what really happened on this phone (Dec 22: it said ✓ Sent even when the alert was refused).
+  $('b-ptest').onclick = function () { var b = this; $('ok-ph').textContent = ''; busy(b, true); (SW ? SW.pushManager.getSubscription().catch(function () { return null; }) : Promise.resolve(null)).then(function (sub) { return pcall('test', { ep: sub ? sub.endpoint : '' }, $('e-ph')); }).then(function (o) { busy(b, false); if (!o) return;
+    var h = o.here || (o.sent ? 'ok' : 'fail');
+    if (h === 'ok') $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.';
+    else if (h === 'fail') $('e-ph').textContent = 'The test didn\'t go through' + (o.why ? ' (' + o.why + ')' : '') + '. Try again in a minute. If it keeps happening, tell Slip what it says here.';
+    else $('e-ph').textContent = 'This phone\'s sign-up ran out. Tap Turn off on this phone, then turn alerts on again.';
+    setTimeout(pushMe, 4000); }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,

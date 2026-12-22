@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📲 **iPhone alerts that could go missing** (SB Alerts + bot): some alerts, like "Your match is open", carried a small label Apple can refuse, and the alert was lost. iPhone alerts no longer carry it. 🔔 Send a test now says if the test didn't go through, and Recent alerts marks one that didn't reach your phone.
+
 - 🃏 Collector Cards: a 1 of 1 holographic "The Walk Season" goes straight to Mo's binder the first time Mo signs in on the Rip page; new SmallBall Lore card OSBC (THE Official SmallBall Chat, 2003–2006).
 
 - 🚶 Collector Cards: "The Walk Season" Moment card in SmallBall Lore (Season 485 at Centennial Field: 122,876 walks in 1,414 games, art of the fans rioting), and 4 walk-fest box scores added to Classic Games (313 walks in one game, the most in a good match, two one-run good matches).
