@@ -7,7 +7,7 @@
 <title>🃏 Rip your pack · SmallBall.club Collector Cards</title>
 <meta property="og:title" content="🃏 Rip your pack · SmallBall.club Collector Cards"><meta property="og:description" content="Pick your club and rip its Season pack: your own men as collector cards, one holo in every pack.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
-<meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview until packs go live January 1).">
+<meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the Christmas Eve rip party, Dec 24 to Jan 1).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -211,7 +211,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 <div class="top"><div class="wrap">
   <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
   <h1>Rip your pack</h1>
-  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern: everyone gets a free pack for each of their clubs.</b></div>
+  <div class="pv" id="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern: everyone signed in gets 5 free Christmas packs (your own clubs first) and a Legends pack.</b></div>
   <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
   <div class="hint" id="hint">Loading clubs…</div>
 </div></div>
@@ -478,7 +478,7 @@ function deal(given) {
     const last = i === cards.length - 1;
     deck.dataset.busy = 1;
     const prev = deck.querySelector(".fl.up"); if (prev) { prev.classList.add("out"); prev.style.transform = "rotateY(180deg) translate(-340px,40px) rotate(-8deg)"; setTimeout(() => prev.remove(), 450); }
-    const fl = document.createElement("div"); fl.className = "fl"; fl.innerHTML = `<div class="bk"><div>SmallBall.club<br>Collector<br>Cards</div></div><div class="fr">${cardHtml(m, CUR.club)}</div>`;
+    const fl = document.createElement("div"); fl.className = "fl"; fl.innerHTML = `<div class="bk"><div>SmallBall.club<br>Collector<br>Cards</div></div><div class="fr">${cardHtml(m, m.club || CUR.club)}</div>`;
     deck.appendChild(fl); smoothIn(fl);
     $("#msg").textContent = last ? "Something shiny…" : `Card ${i + 1} of ${cards.length}`;
     $("#sub2").textContent = last ? "" : "Tap to flip";
@@ -623,6 +623,10 @@ async function showBinder(id) {
   $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
   $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }
+// 🎄 the banner turns into the party once it starts (Dec 24, 7 PM Eastern) and says goodbye after New Year's Day
+{ const t = Date.now(), pv = $("#pv");
+  if (pv && t >= Date.parse("2026-12-25T00:00:00Z") && t < Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🎄 <b>The rip party is on!</b> Sign in under <a href="#mine" style="color:#ffe066">My binder</a> to rip your 5 free Christmas packs and your 🏆 Legends pack, any time through New Year\'s Day. You can still open any club\'s preview pack up here.';
+  else if (pv && t >= Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🃏 Open any club\'s Season pack here. The Christmas Edition ran from Christmas Eve to New Year\'s Day. Thanks for ripping!'; }
 const alertLine = (t) => { $("#mineSm").textContent = t; };
 function keepBox() {
   const k = $("#keep"), holo = PULLS.find((m) => m.par === "holo");

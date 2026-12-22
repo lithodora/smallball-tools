@@ -4,13 +4,21 @@ import fs from "fs";
 const real = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
   u = String(u);
+  if (u === "https://tc.test/" && JSON.parse(o.body).via === "cardtake") return new Response(JSON.stringify(cardTake(JSON.parse(o.body))));
+  if (u === "https://tc.test/" && /^u\d+$/.test(JSON.parse(o.body).k)) { const n = +JSON.parse(o.body).k.slice(1); return new Response(JSON.stringify({ ok: true, email: "u" + n + "@example.com", clubs: [String(RUSH[n % RUSH.length])] })); }
   if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : { ok: false, error: "Sign in again: your link ran out." }));
   const m = u.match(/docs\/(cards\/[^?]+)/) || u.match(/smallball-tools\/(cards\/[^?]+)/);
   if (m) { try { return new Response(fs.readFileSync("docs/" + m[1])); } catch { return new Response("", { status: 404 }); } }
   return real(u, o);
 };
+// Tournament Central's cardTake_ (SmallBallTournament.gs): one locked counter per key, never past max. TC_DOWN = the script can't be reached.
+const TC = {}; let TC_DOWN = false;
+function cardTake(p) { if (TC_DOWN) return { ok: false }; const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
+let RUSH = [];
 const { default: W } = await import("../discord-bot/worker.js");
-const store = {}, KV = { get: async (k) => store[k] ?? null, put: async (k, v) => { store[k] = v; } };
+const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));   // every KV call takes a moment, so a rush interleaves like the real thing
+const store = {}, KV = { get: async (k) => { await tick(); return store[k] ?? null; }, put: async (k, v) => { await tick(); store[k] = v; },
+  list: async ({ prefix }) => ({ keys: Object.keys(store).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s" };
 const go = async (body, q) => (await W.fetch(new Request("https://bot.test/cards" + (q || ""), body ? { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } } : {}), env, { waitUntil() {} })).json();
 let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
@@ -70,4 +78,23 @@ ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && 
 ok(!(await go({ do: "me", email: "x", k: "good" })).cards.some((c) => c.id === "LR-15-HOLO"), "no Walk Season holo for others");
 const mo1 = await go({ do: "me", email: "x", k: "mo" }), mo2 = await go({ do: "me", email: "x", k: "mo" });
 ok(mo1.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo2.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo1.cards[0].mint, "Mo gets the 1 of 1 Walk Season holo, once");
+// 🎄 rip-party rush: 150 people open all their packs at the same moment (fake clubs from the pack index, nobody real saved)
+if (xmasOpen) {
+  RUSH = idx.c.filter((c) => c[1] >= 9).map((c) => c[0]).slice(0, 150);
+  const rush = async (from, to) => { const all = []; for (let i = from; i < to; i++) all.push((async () => { const r = [await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })]; for (let j = 0; j < 4; j++) r.push(await go({ do: "xmas", email: "x", k: "u" + i, league: 1 })); r.push(await go({ do: "legends", email: "x", k: "u" + i })); return r; })()); return (await Promise.all(all)).flat(); };
+  const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
+  ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
+  const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
+  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift").map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
+  const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
+  const uniq = (a) => new Set(a).size === a.length;
+  ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
+  ok(santas.length <= 10 && uniq(santas), "rush: " + santas.length + " Santa cards (max 10), numbers " + santas.sort((a, b) => a - b).join(","));
+  ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
+  ok(uniq(stars) && stars.length === 151, "rush: " + stars.length + " Christmas Stars, each its own number");
+  ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
+  // the script can't be reached: packs still open (the old KV way)
+  TC_DOWN = true; const D = await rush(150, 160); TC_DOWN = false;
+  ok(D.every((o) => o.ok), "packs still open if Tournament Central can't be reached");
+}
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);
