@@ -121,6 +121,22 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
 .cc.par-star{background:radial-gradient(circle at 20% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#ffe066,#0b1a4a 25%,#1d3c8f 50%,#0b1a4a 75%,#ffe066);background-size:60px 60px,80px 80px,70px 70px,100% 100%;box-shadow:0 0 30px rgba(255,224,102,.65),0 14px 34px rgba(0,0,0,.55)}
 .cc.par-star .cc-par{background:linear-gradient(90deg,#ffe066,#fff6c2);color:#1a1030}
+/* 🎅 Santa's Gift, 🍪 Cookies & Milk, 🧶 Ugly Sweater (Christmas edition) */
+.cc.gift{background:linear-gradient(135deg,#ffe066,#d62828 30%,#fff 50%,#0f5132 70%,#ffe066);box-shadow:0 0 30px rgba(214,40,40,.6),0 14px 34px rgba(0,0,0,.55)}
+.gf-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d5c3c,#0a2416 75%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 14px 10px;font-family:Inter,sans-serif}
+.gf-top{background:#d62828;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #7a1020}
+.gf-santa{width:120px;height:156px;margin:8px 0 2px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));image-rendering:auto}
+.gf-nm{font:900 26px/1 Archivo,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #7a1020}
+.gf-tk{margin:8px 0 6px;background:#ffe066;color:#3a2200;border:2px dashed #7a5a00;border-radius:8px;padding:4px 12px;font:900 15px Archivo,sans-serif}
+.gf-line{font-size:12px;line-height:1.35;color:#e8ffe9}.gf-ft{margin-top:auto;font-size:8.5px;color:#cde8d4}
+.cc.bat{background:repeating-radial-gradient(circle at 30% 30%,#7a4a1c 0 3px,transparent 3px 14px),linear-gradient(135deg,#f6e7c8,#d9b77e 50%,#f6e7c8)}
+.bt-top{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:5;background:#fff8ec;color:#6a3a10;border-radius:999px;padding:2px 12px;font:900 12px Archivo,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #b08550}
+.bt-spr{position:absolute;top:62px;width:130px;height:150px;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
+.bt-p{left:4px}.bt-c{right:4px}.bt-cm{position:absolute;left:50%;top:150px;width:46px;margin-left:-23px;z-index:2}
+.bt-nm{font:900 21px/1.05 Archivo,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #000}.bt-nm span{color:#ffe066}
+.cc.par-sweater{background:repeating-linear-gradient(90deg,var(--f1) 0 8px,#fff 8px 10px),var(--f1);background:conic-gradient(from 45deg,var(--f1) 25%,#fff 0 50%,var(--f2) 0 75%,#fff 0) 0 0/14px 14px;box-shadow:0 0 0 2px #fff inset,0 14px 34px rgba(0,0,0,.55)}
+.cc.par-sweater .cc-par{background:#fff;color:#7a1020}
+.sq{margin-top:10px;background:rgba(0,0,0,.25);border:1.5px dashed #ffe066;border-radius:10px;padding:8px 10px}.sq select{background:#120b26;color:#fff;border:1.5px solid #5a46a8;border-radius:8px;padding:6px 8px;margin:6px 4px 0 0;font:inherit}
 /* 🌭 Hot Dog: the everyday cousin, a still mustard-and-ketchup frame with a few dogs in the sky */
 .cc.par-dog{background:repeating-linear-gradient(135deg,#ffd21f 0 14px,#e63a1e 14px 22px,#ffd21f 22px 36px);box-shadow:0 0 16px rgba(255,160,40,.45),0 14px 34px rgba(0,0,0,.55)}
 .cc.par-dog .cc-par{background:#ffd21f;color:#7a1800}
@@ -182,7 +198,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
   <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
-  <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
+  <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
@@ -199,8 +215,8 @@ const SM = new Map();
 const HSV = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), v = n / 255, s = n ? (n - m) / n : 0; let h = 0; if (s) { const l = n - m, c = (n - r) / l, u = (n - g) / l, d = (n - b) / l; h = r === n ? d - u : g === n ? 2 + c - d : 4 + u - c; h /= 6; if (h < 0) h += 1; } return [h, s, v]; };
 const RGB = (h, s, v) => { if (!s) { const c = Math.round(v * 255); return [c, c, c]; } const n = (h - Math.floor(h)) * 6, f = n - Math.floor(n), r = v * (1 - s), a = v * (1 - s * f), o = v * (1 - s * (1 - f)), L = (c) => Math.round(c * 255);
   switch (Math.trunc(n)) { case 0: return [L(v), L(o), L(r)]; case 1: return [L(a), L(v), L(r)]; case 2: return [L(r), L(v), L(o)]; case 3: return [L(r), L(a), L(v)]; case 4: return [L(o), L(r), L(v)]; default: return [L(v), L(r), L(a)]; } };
-function recolor(d, hu) {
-  const [hat, uni] = String(hu).split(",").map(Number); if (!(hat >= 0) || !(uni >= 0)) return;
+function recolor(d, hu, W) {
+  const [hat, uni, knit] = String(hu).split(",").map(Number); if (!(hat >= 0) || !(uni >= 0)) return;
   const hh = (hat & 15) / 15, hs = (hat >> 4 & 15) / 15, uh = (uni & 7) / 7, us = (uni >> 3 & 7) / 7, ua = (uni >> 6 & 3) / 3, memo = new Map();
   for (let k = 0; k < d.length; k += 4) {
     if (d[k + 3] < 255) continue;
@@ -210,6 +226,15 @@ function recolor(d, hu) {
       out = s < 0.07 ? RGB(uh, ua, Math.min(1, v * (us * 0.7 + 0.5))) : (h < 0.03 || h > 0.97) && s > 0.85 ? RGB(hh, hs, Math.min(1, v * 1.8)) : null;
       memo.set(key, out);
     }
+    if (out && knit) {
+      // 🧶 Ugly Sweater: the uniform becomes a knit sweater in the club's colours (bands, a zigzag and snow dots)
+      const [h, s0, v] = HSV(d[k], d[k + 1], d[k + 2]);
+      if (s0 < 0.07) {
+        const px = ((k >> 2) % W) >> 2, py = Math.floor((k >> 2) / W) >> 2, band = py % 7, sh = Math.min(1, v * 1.1);
+        const U = RGB(uh, Math.max(ua, 0.75), Math.min(1, sh * (us * 0.5 + 0.6))), Hc = RGB(hh, Math.max(hs, 0.6), Math.min(1, sh * 1.2)), Wh = RGB(0, 0, Math.min(1, sh * 1.15));
+        out = band === 2 || band === 4 ? Wh : band === 3 ? (((px + py) % 4) < 2 ? Hc : Wh) : (band === 0 && px % 3 === 1) ? Wh : U;
+      }
+    }
     if (out) { d[k] = out[0]; d[k + 1] = out[1]; d[k + 2] = out[2]; }
   }
 }
@@ -218,7 +243,7 @@ function smooth(src, hu) {
   if (SM.has(K)) return SM.get(K);
   const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
     const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-    const id0 = x.getImageData(0, 0, W, H); if (hu) recolor(id0.data, hu);
+    const id0 = x.getImageData(0, 0, W, H); if (hu) recolor(id0.data, hu, W);
     let a = new Uint32Array(id0.data.buffer.slice(0)), w = W, h = H;
     for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
       for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
@@ -238,7 +263,7 @@ function smooth(src, hu) {
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
   SM.set(K, pr); return pr;
 }
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
+const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
 
 const tiles = (m) => m.pit ? [[m.s.k10, "K / 10 G"], [m.s.w + "-" + m.s.l, "W-L"], [m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2), "RA / 9"]] : [[m.s.hr10, "HR / 10 G"], [m.s.h10, "H / 10 G"], [m.s.rbi10, "RBI / 10 G"]];
 const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
@@ -303,10 +328,13 @@ function tint(root) {
   }));
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
-const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog" };
+const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack" };
 const per10 = (v, g) => g ? (Math.round(100 * v / g) / 10).toFixed(1) : "—";
 function backHtml(m, club) {
+  if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
+    <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition</div></div></div></div>`;
   if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
@@ -339,14 +367,40 @@ function legHtml(m) {
     <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>From hogziller's SmallBall Record Book</div>
     <div class="cc-shine"></div></div></div>`;
 }
+// 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
+const svgUrl = (k) => "data:image/svg+xml," + encodeURIComponent(VIS_SVG[k]);
+function giftHtml(m) {
+  return `<div class="cc gift" data-ct="${(m.club || {}).t || ""}"><div class="gf-in"><div class="cc-snow"></div>
+    <div class="gf-top">🎅 Santa's Gift · ${m.santaNo} of ${m.of || 10}</div>
+    <img class="gf-santa" src="${svgUrl("santa")}" alt="Santa Small">
+    <div class="gf-nm">Santa Small</div><div class="gf-tk">🎟 Quick Train ticket</div>
+    <div class="gf-line">Redeem this card and a real Quick Train ticket from the Prize Vault goes to your club. One per person, only ${m.of || 10} in all.</div>
+    <div class="gf-ft">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div>${LIGHTS}</div></div>`;
+}
+// 🍪 Cookies & Milk: the club's pitcher and catcher on one card (Slip picked it, Dec 22)
+function batHtml(m, club) {
+  const F = FRAME(club.st), hu = club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}"` : "", p = m.p || {}, c = m.c || {};
+  return `<div class="cc bat" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
+    <div class="cc-park" style="background-image:url(../../realstats/img/p/${p.park || c.park || 2}.jpg)"></div><div class="cc-snow"></div><div class="cc-fade"></div>
+    <div class="bt-top">🍪 Cookies &amp; Milk 🥛</div>
+    <img class="bt-spr bt-p" src="../../realstats/img/s/windup.png" alt=""${hu} draggable="false"><img class="bt-spr bt-c" src="../../realstats/img/s/catcher.png" alt=""${hu} draggable="false">
+    <img class="bt-cm" src="${svgUrl("cookies")}" alt="">
+    <div class="cc-low"><div class="cc-chips"><span class="c1">P</span><span class="c1">C</span><span class="c4">🎄 XMAS</span></div>
+      <div class="bt-nm">${esc(p.n || "?")} <span>&amp;</span> ${esc(c.n || "?")}</div><div class="cc-cl">${esc(club.n)} · #${club.t} · the battery</div>
+      <div class="cc-top"><div><b>${esc(p.s ? p.s.k10 : "—")}</b>K / 10 G</div><div><b>${esc(p.s && p.s.ra9 != null ? p.s.ra9.toFixed(2) : "—")}</b>RA / 9</div><div><b>${esc(c.s ? c.s.h10 : "—")}</b>C H / 10 G</div></div>
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div>
+    <div class="cc-shine"></div>${LIGHTS}</div></div>`;
+}
 function cardHtml(m, club) {
   if (m.kind === "leg") return legHtml(m);
+  if (m.kind === "gift") return giftHtml(m);
+  if (m.kind === "bat") return batHtml(m, club);
   const F = FRAME(club.st);
   const X = m.ed === "xmas";
   return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
     <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : m.par === "dog" ? '<div class="cc-dogs still"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
     <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
-    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
+    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
@@ -410,10 +464,12 @@ function deal(given) {
     $("#msg").textContent = last ? "Something shiny…" : `Card ${i + 1} of ${cards.length}`;
     $("#sub2").textContent = last ? "" : "Tap to flip";
     const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
-      if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
+      if (m.kind === "gift") { $("#rays").classList.add("on"); $("#msg").textContent = "🎅 SANTA SMALL!!! 🎁"; $("#sub2").textContent = "A real Quick Train ticket: redeem it in My binder below (" + m.santaNo + " of " + (m.of || 10) + ")"; }
+      else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
+      else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
       else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
-      else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : "🌈 Refractor!"; }
+      else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : m.par === "sweater" ? "🧶 Ugly Sweater!" : "🌈 Refractor!"; }
       PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
     if (last) { fl.classList.add("shake"); setTimeout(flip, 1500); } else requestAnimationFrame(() => requestAnimationFrame(flip));
   };
@@ -423,7 +479,7 @@ function deal(given) {
 function addBinder(m, where) {
   const club = m.club || CUR.club, s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
   s.innerHTML = `<div>${cardHtml(m, club)}</div>`; (where || $("#binder")).appendChild(s); smoothIn(s); fit(s);
-  if (!where && !GIVEN && MINE && (MINE.clubs || []).includes(String(club.t))) {
+  if (!where && !GIVEN && !m.kind && MINE && (MINE.clubs || []).includes(String(club.t))) {
     const kept = (MINE.keptm || {})[SEASON + "|" + m.id] || (m.holo && MINE.kept && MINE.kept[SEASON + "|" + club.t]);
     const kb = document.createElement("button"); kb.type = "button"; kb.className = "sbk"; kb.textContent = kept ? "✓ Kept" : "⭐ Keep"; kb.disabled = !!kept; s.appendChild(kb);
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
@@ -498,6 +554,14 @@ async function loadMine() {
   drawMine();
 }
 const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t)); return c ? c[1] : "Club " + t; };
+function santaBox() {
+  const S = MINE && MINE.santa; if (!S) return "";
+  if (S.red) return `<div class="sq">🎅 <b>Santa Small No. ${S.no}</b> redeemed: a <b>${esc(S.red.skill)}</b> Quick Train ticket is on its way to <b>${esc(clubName(S.red.to))}</b>. Slip sends it by hand, so give it a little time.</div>`;
+  return `<div class="sq">🎅 <b>You pulled Santa Small No. ${S.no}!</b> Redeem him for a real Quick Train ticket from the Prize Vault:
+    <select id="sqTo">${(MINE.clubs || []).map((t) => `<option value="${t}">${esc(clubName(t))}</option>`).join("")}</select>
+    <select id="sqSk">${(MINE.qt || []).map((k) => `<option>${esc(k)}</option>`).join("")}</select>
+    <button class="btn" type="button" id="sqGo">🎁 Redeem</button><div class="sm" style="color:#fff">One per person. If the Vault is out of that skill, Slip will pick the closest one.</div></div>`;
+}
 function drawMine() {
   const box = $("#mineX"), grid = $("#mineB"); grid.innerHTML = "";
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
@@ -512,7 +576,8 @@ function drawMine() {
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history.";
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
-    <div class="xm">${xm}</div>${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
+    <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
+  const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : { do: "xmas", league: 1 });
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }

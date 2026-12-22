@@ -27,6 +27,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Real Stats misses)</span><br><input type="password" id="k" autocomplete="off"></label><br>
     <button class="btn" id="go">Show requests</button><label class="muted"><input type="checkbox" id="showdone" style="width:auto"> show finished ones</label> <span id="msg" class="muted"></span>
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
+  <div class="box" id="santa" hidden></div>
   <div class="box" id="out" hidden></div>
 </main>
 <script>
@@ -42,8 +43,19 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint();
+      all = o.all || []; paint(); santas();
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
+  }
+  // 🎅 Santa Small redemptions: send each one a Quick Train ticket from the Prize Vault (club 1552), then press ✓ Sent
+  function santas() {
+    call({ do: 'santas' }).then(function (o) {
+      if (!o.ok) return; var L = (o.santas || []).slice().sort(function (a, b) { return (a.sent ? 1 : 0) - (b.sent ? 1 : 0) || a.at - b.at; });
+      $('santa').hidden = false;
+      $('santa').innerHTML = '<h2 style="margin:0 0 6px">🎅 Santa Small tickets</h2><p class="muted">' + o.pulled + ' of ' + o.max + ' pulled · ' + L.length + ' redeemed · ' + L.filter(function (r) { return !r.sent; }).length + ' to send from the Prize Vault</p>' +
+        (L.length ? L.map(function (r) { return '<div class="req"><b>No. ' + esc(r.no) + '</b> · <b>' + esc(r.skill) + '</b> Quick Train ticket → club <b>#' + esc(r.to) + '</b> <a href="https://play.smallball.com/#/team/' + encodeURIComponent(r.to) + '" target="_blank" rel="noopener">open club</a>' + (r.name ? ' · ' + esc(r.name) : '') + ' <span class="muted">' + when(r.at) + '</span> ' +
+          (r.sent ? '<span class="muted">✓ Sent ' + when(r.sent) + '</span>' : '<button class="btn s" data-sq="' + esc(r.id) + '">✓ Sent</button>') + '</div>'; }).join('') : '<p class="muted">None redeemed yet.</p>');
+      $('santa').querySelectorAll('button[data-sq]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'sent', id: b.dataset.sq }).then(function (o) { if (o.ok) santas(); else { alert(o.error || 'Failed'); b.disabled = false; } }); }; });
+    });
   }
   function paint() {
     var show = $('showdone').checked, L = all.filter(function (r) { return show || !r.done; }).sort(function (a, b) { return b.at - a.at; });

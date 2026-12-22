@@ -1370,6 +1370,13 @@ const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');   // 🎄 "Christmas 
 // 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
 // turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.
 const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
+// 🎅 Santa Small's gift (Slip, Dec 22: "A Small ball Santa Clause that's redeemable for a QT from the PrizeVault"; "Yeah 10 Santa QT Cards"):
+// at most CARDS_SANTA_MAX in all, one per person, about 1 Christmas pack in 60. Redeem = pick your club + the skill you'd like;
+// it lands on Slip's list (smallball.club/cards/fixes/) and he sends the Quick Train ticket from the Prize Vault by hand.
+const CARDS_SANTA_P = 1 / 60, CARDS_SANTA_MAX = 10;
+const CARDS_QT = ['Pitching', 'Throwing', 'Running', 'Catching', 'Bat Power', 'Bat Contact', 'Bat Skill'];
+// 🍪 Cookies & Milk battery card (Slip picked it, Dec 22): your club's pitcher and catcher on one card, about 1 Christmas pack in 4.
+const CARDS_BAT_P = 1 / 4;
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 async function cardsRoute(req, env) {
@@ -1378,7 +1385,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null });
+  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); return out(Object.assign({ ok: true }, pub(await read(id), id)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1415,6 +1422,18 @@ async function cardsRoute(req, env) {
     pack.push(L(best, 'PL1 Champions', 'holo'));
     await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save();
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+  }
+  if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)
+    if (!B.santa) return out({ ok: false, error: 'You don\'t have a Santa Small card.' });
+    if (B.santa.red) return out({ ok: false, error: 'Already redeemed. Slip will send your Quick Train ticket.' });
+    const rc = String(b.to || ''), sk = CARDS_QT.includes(String(b.skill)) ? String(b.skill) : '';
+    if (!mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    if (!sk) return out({ ok: false, error: 'Pick a skill.' });
+    const kL = 'cards:santa:' + CARDS_SEASON + ':list', L = JSON.parse((await kv.get(kL)) || '[]');
+    if (L.some((r) => r.id === id)) return out({ ok: false, error: 'Already redeemed.' });
+    B.santa.red = { to: rc, skill: sk, at: now }; await save();
+    L.push({ id, no: B.santa.no, name: B.name || '', to: rc, skill: sk, at: now }); await kv.put(kL, JSON.stringify(L));
+    return view();
   }
   let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
   const opened = Object.keys(B.xmas || {}).length, ownLeft = mine.filter((c) => !B.xmas[c]).length;
@@ -1462,7 +1481,7 @@ async function cardsRoute(req, env) {
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men[Math.floor(rnd() * P.men.length)];   // ✨ a random holo
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
-    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.10 ? 'dog' : r < 0.20 ? 'ref' : '', 'xmas'); });   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
+    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.10 ? 'dog' : r < 0.20 ? 'ref' : r < 0.28 ? 'sweater' : '', 'xmas'); });   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     pulled.push(freeze(holo, 'holo', 'xmas'));
     if (rnd() < CARDS_HAWT_P) {
       const kH = 'cards:hawt:' + CARDS_SEASON, nH = (Number(await kv.get(kH)) || 0) + 1;
@@ -1479,6 +1498,14 @@ async function cardsRoute(req, env) {
       const kS = 'cards:star:' + CARDS_SEASON, nS = (Number(await kv.get(kS)) || 0) + 1; await kv.put(kS, String(nS));
       if (OP0 && OP0.club.hat != null) { sc.hat = OP0.club.hat; sc.uni = OP0.club.uni; }
       const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;
+    }
+    // 🍪 Cookies & Milk: the club's pitcher and catcher together
+    const pit = P.men.filter((m) => m.pit).sort((x, y) => (y.g || 0) - (x.g || 0))[0], cat = P.men.filter((m) => m.pos === 'C').sort((x, y) => (y.g || 0) - (x.g || 0))[0];
+    if (pit && cat && rnd() < CARDS_BAT_P) pulled.splice(Math.max(0, pulled.length - 1), 0, { kind: 'bat', id: 'CM-' + t, n: 'Cookies & Milk', p: freeze(pit, '', 'xmas'), c: freeze(cat, '', 'xmas'), club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() });
+    // 🎅 Santa Small's gift: a Quick Train ticket card, one per person, CARDS_SANTA_MAX in all
+    if (!B.santa && rnd() < CARDS_SANTA_P) {
+      const kQ = 'cards:santa:' + CARDS_SEASON, nQ = (Number(await kv.get(kQ)) || 0) + 1;
+      if (nQ <= CARDS_SANTA_MAX) { await kv.put(kQ, String(nQ)); B.santa = { no: nQ, at: now }; pulled.push({ kind: 'gift', id: 'SQ-' + nQ, n: 'Santa Small', santaNo: nQ, of: CARDS_SANTA_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
     }
     await mint(pulled);
     B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save();
@@ -1781,6 +1808,12 @@ async function cardsFixRoute(req, env) {
   const o = await req.json().catch(() => ({}));
   const read = async () => { try { return JSON.parse((await kv.get('cardfix')) || '[]'); } catch (e) { return []; } };
   const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (o.do === 'santas' || o.do === 'sent') {   // 🎅 Santa Small redemptions: Slip's send list
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const kL = 'cards:santa:' + CARDS_SEASON + ':list', L = JSON.parse((await kv.get(kL)) || '[]');
+    if (o.do === 'sent') { const r = L.find((x) => x.id === String(o.id)); if (!r) return out({ error: 'Not found.' }, 404); r.sent = Date.now(); await kv.put(kL, JSON.stringify(L)); }
+    return out({ ok: true, santas: L, pulled: Number(await kv.get('cards:santa:' + CARDS_SEASON)) || 0, max: CARDS_SANTA_MAX });
+  }
   if (o.do === 'all' || o.do === 'done' || o.do === 'drop') {
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     const all = await read();

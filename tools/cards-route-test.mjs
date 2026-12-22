@@ -37,7 +37,7 @@ const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
 const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z");
 if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
-  ok(x1.ok && x1.pack.length === 12 && x1.pack[11].par === "holo", "Christmas pack: 12 cards saved, holo last");
+  { const men = x1.pack.filter((c) => !c.kind); ok(x1.ok && men.length === 12 && men[11].par === "holo" && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: 12 men saved, holo last" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
   const lg = []; for (let i = 0; i < 4; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", league: 1 }));
   ok(lg.slice(0, 4).every((o) => o.ok && o.pack.length >= 9), "4 league packs fill up to 5 (" + lg.map((o) => o.pack && o.pack[0].club.n).join(" · ") + ")");
@@ -52,5 +52,18 @@ else {
   ok(x1.pack.filter((c) => c.par === "one").length <= 1, "at most one 1 of 1 in a pack");
 }
 const id = k1.id, g = await go(null, "?id=" + id);
+// 🎅 Santa Small redeem: only with a Santa, only my own club, only a Vault skill, only once
+ok(!(await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Pitching" })).ok, "no Santa, no redeem");
+{ const B = JSON.parse(store["cards:" + id]); B.santa = { no: 4, at: Date.now() }; store["cards:" + id] = JSON.stringify(B); }
+ok(!(await go({ do: "redeem", email: "x", k: "good", to: other, skill: "Pitching" })).ok, "can't send the ticket to someone else's club");
+ok(!(await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Flying" })).ok, "only a skill the Vault has");
+const rd = await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Pitching" });
+ok(rd.ok && rd.santa && rd.santa.red && rd.santa.red.skill === "Pitching", "Santa redeemed for a Pitching ticket " + JSON.stringify(rd).slice(0, 200));
+ok(!(await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Running" })).ok, "a Santa redeems only once");
+const sl = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+ok(sl.ok && sl.santas.length === 1 && sl.santas[0].to === "33472" && !JSON.stringify(sl).includes("example.com"), "Slip's send list has it, no email");
+const sn = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "sent", id: sl.santas[0].id, key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+ok(sn.ok && sn.santas[0].sent, "✓ Sent marks it");
+ok(!(await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "nope" }), headers: { "content-type": "application/json" } }), env)).json()).ok, "send list needs the admin key");
 ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && !JSON.stringify(store).includes("example.com"), "public binder by id, no email anywhere");
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);
