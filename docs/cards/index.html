@@ -157,7 +157,7 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script src="../assets/sitebar.js?v=20261222c" defer></script>
+<script src="../assets/sitebar.js?v=20261222d" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">

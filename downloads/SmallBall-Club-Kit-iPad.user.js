@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.331.0
+// @version      1.332.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.331.0";   // filled in by the build
+  const KIT_VERSION = "1.332.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1746,9 +1746,9 @@ const SBX_TABLET = true;
       button.sbx-gidc { all: unset; box-sizing: border-box; display: inline-flex !important; align-items: center; gap: 3px; width: auto !important; height: auto !important; min-width: 0 !important; padding: 1px 7px !important; border-radius: 999px !important; font: 700 12px/1.5 system-ui, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; cursor: copy; background: rgba(148,163,184,.15) !important; color: inherit !important; border: 1px solid rgba(148,163,184,.35) !important; box-shadow: none !important; vertical-align: middle; margin: 0 0 0 6px !important; flex: none !important; }
       button.sbx-gidc:hover { background: rgba(148,163,184,.3) !important; } button.sbx-gid.sbx-gidc { margin: 0 8px 0 0 !important; }
       .sbx-bxcell { margin-left: 6px; } .sbx-bxl { cursor: pointer; white-space: nowrap; }
-      #sbx-boxtoast { position: fixed; right: 16px; bottom: calc(16px + var(--sbx-live-h, 0px)); z-index: 2147483003; display: flex; flex-direction: column; gap: 8px; }
+      #sbx-boxtoast { position: fixed; left: 14px; bottom: 64px; z-index: 2147483003; display: flex; flex-direction: column; gap: 8px; }
       #sbx-boxtoast button[data-boxtoast] { display: flex; align-items: center; gap: 10px; max-width: 360px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: #e5e7eb; font: 600 14px/1.35 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.45); cursor: pointer; }
-      #sbx-boxtoast button[data-boxtoast] b { color: #fde68a; } #sbx-boxtoast .sbx-pmute { align-self: flex-end; color: #e5e7eb; background: #0b1220 !important; padding: 2px 8px; border-radius: 8px; }
+      #sbx-boxtoast button[data-boxtoast] b { color: #fde68a; } #sbx-boxtoast .sbx-pmute { align-self: flex-start; color: #e5e7eb; background: #0b1220 !important; padding: 2px 8px; border-radius: 8px; }
       tr.sbx-gtidy { cursor: pointer; } tr.sbx-gtidy:hover > td { background-color: rgba(250,204,21,.10) !important; }
       tr.sbx-gtidy .sbx-gid, tr.sbx-gtidy a.sbx-grep { display: none !important; }
       .sbx-bxsc:not(.sbx-hid) { cursor: pointer; } .sbx-bxsc:not(.sbx-hid):hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -3114,11 +3114,13 @@ const SBX_TABLET = true;
       #sbx-storecard .sc-go { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: 12px; padding: 12px 14px; margin: 6px 0 4px; background: #facc15; color: #1b1300; font: 800 15px system-ui, sans-serif; cursor: pointer; }
       #sbx-storecard .sc-go:hover { filter: brightness(1.06); }
       #sbx-storecard .sc-small { font-size: 12.5px; opacity: .75; margin: 6px 0 0; }
-      #sbx-storebar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2147483400; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); background: #111a2e; color: #e5e7eb; border: 1px solid #facc15; border-radius: 999px; padding: 6px 6px 6px 14px; font: 600 14px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); white-space: nowrap; }
-      #sbx-storebar span { overflow: hidden; text-overflow: ellipsis; }
+      #sbx-storebar { position: fixed; left: 14px; bottom: 64px; z-index: 2147483400; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: min(330px, calc(100vw - 28px)); background: #111a2e; color: #e5e7eb; border: 1px solid #facc15; border-radius: 14px; padding: 8px 36px 8px 12px; font: 600 14px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+      #sbx-storebar span { flex: 1 0 100%; }
+      #sbx-storebar button.sb-why { width: auto; padding: 0 10px; font: 700 13px system-ui, sans-serif; }
+      #sbx-storebar button[data-sb="x"] { position: absolute; right: 6px; top: 6px; padding: 0; line-height: 1; }
       #sbx-storebar a { background: #facc15; color: #1b1300; text-decoration: none; font-weight: 800; border-radius: 999px; padding: 6px 12px; }
       #sbx-storebar button { border: 0; background: #1e293b; color: #94a3b8; width: 26px; height: 26px; border-radius: 999px; cursor: pointer; flex: none; }
-      #sbx-storenote { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2147483500; background: #111a2e; color: #e5e7eb; border: 1px solid #22c55e; border-radius: 999px; padding: 10px 18px; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+      #sbx-storenote { position: fixed; left: 14px; bottom: 64px; z-index: 2147483500; background: #111a2e; color: #e5e7eb; border: 1px solid #22c55e; border-radius: 999px; padding: 10px 18px; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
       #sbx-lwalk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2147483400; width: min(400px, calc(100vw - 20px)); background: #0b1220; color: #f1f5f9; border: 1px solid #facc15; border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font: 14px/1.4 system-ui, -apple-system, sans-serif; }
       #sbx-lwalk .lw-n { font: 800 11px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
       #sbx-lwalk .lw-tip { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(250,204,21,.1); font-size: 12px; line-height: 1.35; }
@@ -4413,6 +4415,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.332.0", d: "Dec 22", items: ["📍 <b>One spot for every pop-up:</b> they all come in at the bottom-left corner now, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.", "🤏 <b>No more big windows out of nowhere:</b> What's new, votes and holiday notes start as one small line. Press its button to open the full window, or let it slide away.", "⚾ <b>Off the field:</b> during a game they stay off the players. If there's no room, they wait."] },
     { v: "1.331.0", d: "Dec 22", items: ["🤫 <b>Quieter for regulars:</b> once you use something, the Club Kit stops nudging you about it. That goes for the Community Channel, clans, club logos and Club Bucks items. If you've opened an SBSN show, the LIVE slide-out leaves you alone for the rest of it.", "🌙 <b>SmallBall Tonight, short and light:</b> the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself."] },
     { v: "1.330.1", d: "Dec 22", k: "fix", items: ["📣 <b>Would you watch this on Twitch?</b> After you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach."] },
     { v: "1.330.0", d: "Dec 22", items: ["📣 <b>Want a live SBSN broadcast? Say so from the game.</b> When SmallBall's live broadcast on Twitch is off the air, the bar under the game has a button to say you'd watch. It counts for 2 hours, points you to the Community Channel and asks what you'd like to see.", "📺 <b>Would you watch this on Twitch right now?</b> A small card asks when a ProLeague or Hill game starts while the broadcast is off, at most once each morning, afternoon and night. Turn it off with its 🔕 link, 😤 Grumpy Mode, or ⚙ settings → Every page (that switch hides the button too)."] },
@@ -5298,10 +5301,71 @@ const SBX_TABLET = true;
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-wantpop", "sbx-grumpy", "sbx-dtwalk"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-wantpop", "sbx-grumpy", "sbx-dtwalk", "sbx-line"], POP = { k: "" };
+  // 📍 One spot (Slip, Dec 22: "Consistent spot where each nudge is coming from"): every nudge, reminder and toast comes in at
+  // the bottom-left corner, just above the 🧰 Club Kit button (phones: above the bottom bar), sliding in from the left. A second
+  // one stacks on top. While a game is on they keep off the field: under it, beside it, else the stands along its top edge,
+  // else they wait. Any NEW nudge: use popLite, or add its element id here; never give it a place of its own.
+  const SPOT_IDS = ["sbx-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
+  // where the field really is in the window (the player's blurred sides are free to use), or null
+  function spotField() {
+    for (const q of [".stage-wrap", ".st-crop"]) {
+      const e = document.querySelector(q), b = e && e.getBoundingClientRect(); if (!b || b.width < 100 || b.height < 100 || b.bottom < 0 || b.top > innerHeight) continue;
+      let L = b.left, R = b.right; if (q === ".stage-wrap") { try { const p = picEdges(b); L = p.L; R = p.R; } catch (_) {} }
+      return { left: L, right: R, top: b.top, bottom: b.bottom };
+    }
+    return null;
+  }
+  // a free place for a w × h card whose bottom edge would sit y px up from the window's bottom: {x, y, w} or null (no room off the field)
+  function spotFind(w, h, y) {
+    const V = innerHeight, F = spotField(), bar = document.documentElement.classList.contains("sbx-appbar"), x = bar ? 10 : 14, seen = (id) => { const e = document.getElementById(id), b = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return b && b.width && b.top < V && b.bottom > 0 ? b : null; };
+    const kit = seen("sbx-set-launch"), wb = seen("sbx-wbar"), hit = (b, X, Y, W, g) => !!b && X < b.right + g && X + W > b.left - g && V - Y - h < b.bottom + g && V - Y > b.top - g;
+    if (y == null) y = bar ? 118 : Math.max(64, kit ? Math.round(V - kit.top + 8) : 0);
+    const free = (X, Y, W) => V - Y - h >= 4 && !hit(F, X, Y, W, 4) && !hit(wb, X, Y, W, 4) && !hit(kit, X, Y, W, 2);
+    const cand = [[x, y, w]];
+    if (F) {
+      const under = Math.round(V - F.bottom - 8 - h);   // just under the field, beside the Club Kit button if it is in the way
+      if (under >= 8 && under < y) cand.push([x, under, w], [kit ? Math.round(kit.right + 10) : x, under, w]);
+      const side = Math.floor(F.left - 8 - x); if (side >= 210 && side < w) cand.push([x, y, side]);
+      if (F.top >= 0 && h <= (F.bottom - F.top) * .2) cand.push([x, Math.round(V - F.top - 4 - h), w, 1]);   // the stands along the top edge
+    }
+    for (const [X, Y, W, st] of cand) if (X + W <= innerWidth - 4 && (st ? V - Y - h >= 0 : free(X, Y, W))) return { x: X, y: Y, w: W };
+    return null;
+  }
+  function spotPlace() {
+    SPOT.q = 0;
+    const els = SPOT_IDS.map((id) => document.getElementById(id)).filter((e) => e && e.getClientRects().length); if (!els.length) return;
+    if (!document.getElementById("sbx-spot-css")) {
+      const st = document.createElement("style"); st.id = "sbx-spot-css";
+      st.textContent = ".sbx-spot.sbx-spot.sbx-spot{position:fixed!important;left:var(--sbx-sx,14px)!important;right:auto!important;top:auto!important;bottom:calc(var(--sbx-sy,64px) + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;max-width:var(--sbx-sw,calc(100vw - 28px))!important;max-height:calc(100vh - var(--sbx-sy,64px) - 12px);max-height:calc(100dvh - var(--sbx-sy,64px) - 12px - env(safe-area-inset-bottom,0px))}" +
+        "html.sbx-appbar .sbx-spot.sbx-spot.sbx-spot{left:var(--sbx-sx,10px)!important}.sbx-spot.sbx-spot-wait,body:has(#sbx-kitmenu) .sbx-spot{visibility:hidden!important}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    const put = (e, k, v) => { if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v); };
+    els.forEach((e) => { if (!e.dataset.sbxSpot) e.dataset.sbxSpot = String(++SPOT.n); });
+    els.sort((a, b) => a.dataset.sbxSpot - b.dataset.sbxSpot);
+    let y = null;
+    for (const e of els) {
+      e.classList.add("sbx-spot"); const full = Math.min(innerWidth - 24, e.id === "sbx-clip-nudge" ? 620 : 420), was = e.style.getPropertyValue("--sbx-sw");
+      if (was && e.dataset.sbxNarrow) { e.style.removeProperty("--sbx-sw"); delete e.dataset.sbxNarrow; }
+      let p = spotFind(Math.min(e.offsetWidth, full), e.offsetHeight, y);
+      if (p && p.w < Math.min(e.offsetWidth, full)) { put(e, "--sbx-sw", p.w + "px"); e.dataset.sbxNarrow = "1"; p = spotFind(p.w, e.offsetHeight, y); }
+      const toast = e.id === "sbx-toasts"; if (!p && toast) { e.classList.remove("sbx-spot"); continue; }   // no room at all: a toast (it may answer a press) keeps its old top-right place
+      e.classList.toggle("sbx-spot-wait", !p); if (!p) continue;
+      put(e, "--sbx-sx", p.x + "px"); put(e, "--sbx-sy", p.y + "px"); y = p.y + e.offsetHeight + 10;
+    }
+  }
+  const spotSoon = () => { if (!SPOT.q) SPOT.q = requestAnimationFrame(() => { try { spotPlace(); } catch (_) {} }); };
+  (function spotWatch() {
+    if (!document.body) return void setTimeout(spotWatch, 50);
+    new MutationObserver((l) => { if (l.some((m) => [...m.addedNodes, ...m.removedNodes].some((n) => SPOT_IDS.includes(n.id)))) { try { spotPlace(); } catch (_) {} } }).observe(document.body, { childList: true });
+  })();
+  addEventListener("scroll", spotSoon, { passive: true }); addEventListener("resize", spotSoon); setInterval(() => { if (!document.hidden) spotSoon(); }, 700);
+  const popBusy = () => POP_IDS.some((id) => document.getElementById(id));
+  const spotRoom = () => { try { return !!spotFind(Math.min(330, innerWidth - 28), 100, null); } catch (_) { return true; } };
   function popTurn(k, live) {
     if (!popOk(k)) return false;   // 😤 Grumpy Mode, 🔕 muted, or 1️⃣ already seen once
-    if (POP_IDS.some((id) => document.getElementById(id))) return false;
+    if (popBusy() || (k !== "dtwalk" && !spotRoom())) return false;   // one is up already, or a game leaves no room off the field: it waits
     if (POP.k && POP.k !== k && !live) return false;
     if (!POP.k) POP.k = k;
     popMark(k);
@@ -5347,7 +5411,9 @@ const SBX_TABLET = true;
     return Date.now() - (usedGet()[k] || 0) < USED_DAYS * 864e5;
   }
   // A light reminder: one small line in the bottom-left corner that slides away by itself after 8 seconds (it waits while the
-  // mouse or a finger is on it). o: {id, art (HTML), t, s, b (button), go()}
+  // mouse or a finger is on it). o: {id, art (HTML), t, s, b (button), go(), and maybe k (its kind, for 🔕), ms (how long),
+  // onx() (closed or left alone)}. Every big window that opens by itself (What's new, votes, party…) starts as one of these
+  // too (id "sbx-line"): the button opens it. Opened from ⚙ they open straight away.
   function popLite(o) {
     if (!document.getElementById("sbx-lite-css")) {
       const st = document.createElement("style"); st.id = "sbx-lite-css";
@@ -5358,22 +5424,23 @@ const SBX_TABLET = true;
         ".sbx-lite>.sbx-pmute{flex:0 0 100%;text-align:left;margin:3px 0 0;font-size:11px}@media (prefers-reduced-motion:reduce){.sbx-lite{transition:none}}";
       (document.head || document.documentElement).appendChild(st);
     }
-    const el = document.createElement("div"); el.id = o.id; el.className = "sbx-lite sbx-lite-out"; el.setAttribute("role", "status");
+    const el = document.createElement("div"), ms = o.ms || 8000; el.id = o.id || "sbx-line"; el.className = "sbx-lite sbx-lite-out"; el.setAttribute("role", "status"); if (o.k) el.dataset.sbxPk = o.k;
     el.innerHTML = '<span class="sbx-lite-a">' + o.art + '</span><span class="sbx-lite-m"><b>' + esc(o.t) + "</b>" + esc(o.s) + '</span><button type="button" class="sbx-lite-go">' + esc(o.b) + '</button><button type="button" class="sbx-lite-x" data-x title="Close" aria-label="Close">✕</button>';
-    let tm = 0; const shut = () => { clearTimeout(tm); el.classList.add("sbx-lite-out"); setTimeout(() => el.remove(), 500); }, later = (ms) => { clearTimeout(tm); tm = setTimeout(shut, ms); };
+    let tm = 0, end = 0; const shut = () => { if (end) return; end = 1; clearTimeout(tm); el.classList.add("sbx-lite-out"); setTimeout(() => el.remove(), 500); if (o.onx) o.onx(); };
+    const later = (t) => { clearTimeout(tm); tm = setTimeout(() => (el.classList.contains("sbx-spot-wait") && el.isConnected ? later(4000) : el.isConnected && shut()), t); };   // still waiting for room off the field: don't use up its time
     for (const ev of ["mouseenter", "focusin"]) el.addEventListener(ev, () => clearTimeout(tm));
     for (const ev of ["mouseleave", "focusout"]) el.addEventListener(ev, () => later(3000));
-    el.addEventListener("touchstart", () => later(8000), { passive: true });
+    el.addEventListener("touchstart", () => later(ms), { passive: true });
     el.querySelector("[data-x]").addEventListener("click", shut);
-    el.querySelector(".sbx-lite-go").addEventListener("click", () => { clearTimeout(tm); el.remove(); o.go(); });
+    el.querySelector(".sbx-lite-go").addEventListener("click", () => { clearTimeout(tm); end = 1; el.remove(); if (o.k) popMark(o.k); o.go(); });
     document.body.appendChild(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("sbx-lite-out")));
-    later(8000); return el;
+    popDeco(); later(ms); return el;
   }
   function grumpySet(v, say) {
     FEAT.grumpy = !!v;
     try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; if (v) all.grumpy = true; else delete all.grumpy; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {}
-    if (v) { POP_EL.forEach(([id]) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-hinudge").forEach((n) => n.remove()); }
+    if (v) { POP_EL.forEach(([id]) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-hinudge, #sbx-line").forEach((n) => n.remove()); }
     if (say) toast(v ? { ico: "😤", title: "Grumpy Mode is on. Hmph.", text: "No more kit pop-ups, promos or nudges. The 🎄 lights stay up, though: we're grumpy, not the Grinch.", ms: 7000 } : { ico: "🙂", title: "Grumpy Mode is off", text: "Pop-ups are back (one at a time, like always).", ms: 6000 });
   }
   function popModeSet(m) {
@@ -5398,6 +5465,7 @@ const SBX_TABLET = true;
     if (!document.getElementById("sbx-pmute-css")) { const st = document.createElement("style"); st.id = "sbx-pmute-css"; st.textContent = ".sbx-pmute{display:inline-block;margin:6px 0 0;padding:0;background:none !important;border:0 !important;box-shadow:none !important;color:inherit;opacity:.7;font:600 11.5px/1.3 system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;min-width:0;height:auto}.sbx-pmute:hover{opacity:1}"; (document.head || document.documentElement).appendChild(st); }
     const add = (host, k) => { if (!host || host.querySelector(":scope > .sbx-pmute")) return; const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.dataset.pmute = k; b.textContent = "🔕 Don't show me this one again"; host.appendChild(b); };
     POP_EL.forEach(([id, k]) => add(document.getElementById(id), k));
+    const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
     if (m && !m.dataset.sbxPk && ["new", "ssty", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
     if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
@@ -5407,7 +5475,7 @@ const SBX_TABLET = true;
         const b = e.target.closest && e.target.closest("[data-pmute]"); if (!b) return;
         e.preventDefault(); e.stopPropagation();
         const k = b.dataset.pmute; popMute(k, true);
-        const host = b.closest("#sbx-modal, " + POP_EL.map(([id]) => "#" + id).join(", "));
+        const host = b.closest("#sbx-modal, #sbx-line, " + POP_EL.map(([id]) => "#" + id).join(", "));
         const x = host && host.querySelector(".x, .sp-x, [data-x], [aria-label=Close]");
         if (x && x !== b) x.click(); if (host && host.isConnected) host.remove();
         toast({ ico: "🔕", title: "Got it. Never again.", text: ((POP_KINDS.find((p) => p[0] === k) || [, "That pop-up"])[1]) + " is muted. Change it in ⚙ → 📣 Pop-ups → Pick which.", ms: 6000 });
@@ -5427,7 +5495,7 @@ const SBX_TABLET = true;
     try { localStorage.setItem(GRUMPY_AD, String(Date.now())); } catch (_) {}
     if (!document.getElementById("sbx-grumpy-css")) {
       const st = document.createElement("style"); st.id = "sbx-grumpy-css";
-      st.textContent = "#sbx-grumpy{position:fixed;left:14px;bottom:70px;z-index:2147483400;width:min(350px,calc(100vw - 28px));box-sizing:border-box;background:#111a2e;color:#f4ebd9;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 2px #facc15;padding:12px 14px;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;animation:sbxGrIn .45s ease-out}" +
+      st.textContent = "#sbx-grumpy{position:fixed;left:14px;bottom:64px;z-index:2147483400;width:min(350px,calc(100vw - 28px));box-sizing:border-box;background:#111a2e;color:#f4ebd9;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 2px #facc15;padding:12px 14px;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;animation:sbxGrIn .45s ease-out}" +
         "#sbx-grumpy *{box-sizing:border-box;margin:0;letter-spacing:normal;text-transform:none}" +
         "#sbx-grumpy .sbx-gr-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#94a3b8;font-size:16px;cursor:pointer;padding:2px 4px}" +
         "#sbx-grumpy .sbx-gr-hd{display:flex;gap:10px;align-items:center;padding-right:18px}" +
@@ -5466,9 +5534,10 @@ const SBX_TABLET = true;
   }
   // ✨ What's new: once after each update (not on a brand-new install), and from ⚙ any time.
   function whatsNew(force) {
+    const go = force === "line"; if (go) force = false;   // its line's button was pressed: straight to the window
     let seen = ""; try { seen = localStorage.getItem(SEEN_KEY) || ""; } catch (_) {}
     const markSeen = () => { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} };
-    if (!force) {
+    if (!force && !go) {
       if (!seen) { markSeen(); return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
       if (!on("wnpop")) { markSeen(); return; }   // ✨ switched off in ⚙ (or 🔕 on the card): no pop-ups, ⚙ → ✨ What's new still has them
@@ -5483,7 +5552,11 @@ const SBX_TABLET = true;
     const pool = CHANGELOG.filter((c) => verNum(c.v) <= verNum(KIT_VERSION) && (force || verNum(c.v) > verNum(seen))).map(forEd).filter((c) => c.items.length);
     const big = pool.filter((c) => kindOf(c) === "big").slice(0, force ? 4 : 6), rest = pool.filter((c) => kindOf(c) !== "big");
     if (!force && !big.length) { markSeen(); return; }   // only small features and fixes since last time: no pop-up
-    if (!force && !popTurn("new")) return;   // 📣 another pop-up is up: the notes wait for the next visit
+    if (!force && !go) {
+      if (!popTurn("new")) return;   // 📣 another pop-up is up: the notes wait for the next visit
+      const plain = (h) => String(h).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+      return void popLite({ k: "new", ms: 20000, art: '<span style="font-size:26px;line-height:1">✨</span>', t: "What's new", s: big[0].t ? plain(big[0].t) : "Updated to " + KIT_VERSION, b: "Show me", go: () => whatsNew("line"), onx: markSeen });
+    }
     const one = (c) => `<div class="ver">${esc(c.v)} · ${esc(c.d)}</div><ul>${c.items.map((x) => "<li>" + x + "</li>").join("")}</ul>`;
     const fold = (k, title) => { const l = rest.filter((c) => kindOf(c) === k).slice(0, 8); return l.length ? `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">${title} (${l.length})</summary>${l.map(one).join("")}</details>` : ""; };
     const nRest = rest.length;
@@ -5524,7 +5597,8 @@ const SBX_TABLET = true;
     const ids = [...ownIds()].slice(0, 10); if (!ids.length) return false;
     if (!popTurn("new")) return true;   // another pop-up is up: What's new waits too
     fetch("https://smallball-bot.bamafan425.workers.dev/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "has", city: "alerts:", club: ids.join(" ") }) })
-      .then((r) => r.json()).then((o) => { if (o && o.ok && o.on && o.on.length) { alwSave({ done: "signed-up" }); return; } openAlertsWizard(ids); }).catch(() => {});
+      .then((r) => r.json()).then((o) => { if (o && o.ok && o.on && o.on.length) { alwSave({ done: "signed-up" }); return; } 
+        popLite({ k: "new", ms: 20000, art: '<span style="font-size:26px;line-height:1">🔔</span>', t: "Want alerts?", s: "Games due, challenges, final scores", b: "Set up", go: () => openAlertsWizard(ids), onx: () => { if (!alwState().done) alwSave({ later: Date.now() }); } }); }).catch(() => {});
     return true;
   }
   function openAlertsWizard(ids) {
@@ -11142,12 +11216,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function bugBtn() { return `<button type="button" data-sbxclip="bug" class="${CL.tr && CL.tr.bug ? "on" : ""}" title="🐞 Saw the game do something wrong (a ball through a glove, a wrong call…)? Clip it, then post it in the Discord for the Commish">🐞 Bug</button>`; }
   // 🐞 the nudge: a few days in a row, one small note while you watch, until you try it or close it
   function bugNudge() {
-    if (!clipOk() || !on("clipnudge") || CL.tr || !popOk("bug")) return;
+    if (!clipOk() || !on("clipnudge") || CL.tr || popBusy() || !popOk("bug")) return;
     let st = {}; try { st = JSON.parse(localStorage.getItem("sbx-bug-nudge") || "{}") || {}; } catch (_) {}
     if (st.done || (st.n || 0) >= 3 || Date.now() - (st.at || 0) < 20 * 3600000) return;
     try { localStorage.setItem("sbx-bug-nudge", JSON.stringify({ n: (st.n || 0) + 1, at: Date.now() })); } catch (_) {}
     popMark("bug");
-    toast({ ico: "🐞", title: "See a sim bug? Clip it!", text: "If the game does something wrong (a ball through a glove, a wrong call, a runner in two places), tap 🐞 Bug under the field. It records the play and copies a report with a replay link to post in the Commissioner's Office on the SmallBall Discord.", ms: 15000 });
+    popLite({ k: "bug", ms: 15000, art: '<span style="font-size:26px;line-height:1">🐞</span>', t: "See a sim bug? Clip it!", s: "🐞 Bug under the field makes a report for the Commish", b: "Got it", go: () => {} });
   }
   if (clipGid()) setTimeout(bugNudge, 45000);
   // 📼 "Clip that?" (Slip, Dec 10: "Anyway for it to trigger an alert when walk offs or late lead changes in their game?"
@@ -11182,7 +11256,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function clipNudgeShow(why, len) {
     clipNudgeHide();
     if (!popOk("clip")) return; popMark("clip");
-    if (!document.getElementById("sbx-clipn-css")) { const st = document.createElement("style"); st.id = "sbx-clipn-css"; st.textContent = "#sbx-clip-nudge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483400;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#111a2e;color:#fff;border:2px solid #facc15;box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 14px/1.25 system-ui,sans-serif;animation:sbxClipN .35s ease-out}#sbx-clip-nudge b{color:#facc15}#sbx-clip-nudge button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#facc15;color:#1b1300;cursor:pointer}#sbx-clip-nudge button.x{background:none;color:#cbd5e1;padding:4px 6px}#sbx-clip-nudge{flex-wrap:wrap;justify-content:center;max-width:96vw}#sbx-clip-nudge .tg{display:inline-flex;gap:5px;flex-wrap:wrap}#sbx-clip-nudge .tg button{background:#1e293b;color:#fff;border-radius:999px;padding:8px 11px;animation:sbxTagPop .32s cubic-bezier(.3,1.6,.5,1) backwards}#sbx-clip-nudge .tg button.on{background:#facc15;color:#1b1300}@keyframes sbxTagPop{from{transform:scale(.3);opacity:0}}@keyframes sbxClipN{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}"; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-clipn-css")) { const st = document.createElement("style"); st.id = "sbx-clipn-css"; st.textContent = "#sbx-clip-nudge{position:fixed;left:14px;bottom:64px;z-index:2147483400;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#111a2e;color:#fff;border:2px solid #facc15;box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 14px/1.25 system-ui,sans-serif;animation:sbxClipN .35s ease-out}#sbx-clip-nudge b{color:#facc15}#sbx-clip-nudge button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#facc15;color:#1b1300;cursor:pointer}#sbx-clip-nudge button.x{background:none;color:#cbd5e1;padding:4px 6px}#sbx-clip-nudge{flex-wrap:wrap;justify-content:flex-start;width:min(330px,calc(100vw - 28px))}#sbx-clip-nudge .tg{display:inline-flex;gap:5px;flex-wrap:wrap}#sbx-clip-nudge .tg button{background:#1e293b;color:#fff;border-radius:999px;padding:8px 11px;animation:sbxTagPop .32s cubic-bezier(.3,1.6,.5,1) backwards}#sbx-clip-nudge .tg button.on{background:#facc15;color:#1b1300}@keyframes sbxTagPop{from{transform:scale(.3);opacity:0}}@keyframes sbxClipN{from{opacity:0;transform:translateX(-120%)}to{opacity:1;transform:none}}"; document.head.appendChild(st); }
     const d = document.createElement("div"); d.id = "sbx-clip-nudge"; d.setAttribute("role", "status");
     const sug = /walk.?off|slam|lead change|go-ahead|tying|tied|comeback|one-run|strikeout|double play/i.test(why) ? "clutch" : /inside.the.park|back-to-back|3 homers|extra/i.test(why) ? "wild" : "";
     d.innerHTML = `<span>📼 <b>Clip that?</b> ${esc(why)}</span><span class="tg">${CT_KINDS.map(([v, l], i) => `<button type="button" class="${v === sug ? "on" : ""}" style="animation-delay:${120 + i * 70}ms" data-sbxclip="${len}" data-kind="${v}" title="Clip the last ${len} s, tagged ${esc(l.replace(/^\S+ /, ""))}">${l}</button>`).join("")}</span><button type="button" data-sbxclip="menu" title="Pick exactly where it starts and ends, and say what happened">✂ Pick</button><button type="button" class="x" data-sbxclip="x" title="No thanks">✕</button>`;
@@ -12995,7 +13069,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let wrap = document.getElementById("sbx-toasts");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "sbx-toasts"; wrap.style.cssText = "position:fixed;z-index:2147483500;top:58px;right:14px;display:flex;flex-direction:column;gap:8px;width:min(360px,92vw)"; document.body.appendChild(wrap); }
     const t = document.createElement("div");
-    t.style.cssText = "background:" + (e.hot ? "#7a1f2b" : "#0f1b33") + ";color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:13px/1.35 system-ui,sans-serif;cursor:pointer;border-left:4px solid #facc15";
+    t.style.cssText = "width:100%;box-sizing:border-box;background:" + (e.hot ? "#7a1f2b" : "#0f1b33") + ";color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:13px/1.35 system-ui,sans-serif;cursor:pointer;border-left:4px solid #facc15";
     t.innerHTML = "<b>" + esc(e.ico + " " + e.title) + "</b><div style=\"opacity:.9;margin-top:2px\">" + esc(e.text) + "</div>";
     t.onclick = () => { if (e.url) window.open(e.url, "_blank", "noopener"); t.remove(); };
     wrap.appendChild(t);
@@ -14240,7 +14314,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const seen = +sstyLs(SSTY_SEEN) || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
     if (!sstyPop.t0) { sstyPop.t0 = Date.now(); return; }
     if (Date.now() - sstyPop.t0 < 6000 || !popTurn("ssty")) return;
-    sstyPicker();
+    sstyLs(SSTY_SEEN, String(Date.now()));   // once a day, even if it's left alone
+    popLite({ k: "ssty", ms: 20000, art: '<span style="font-size:26px;line-height:1">⭐</span>', t: "Star Style Trial", s: "Try the new stars, then vote", b: "🗳 Try & vote", go: () => sstyPicker() });
   }
   // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 26 to noon
   // Mountain on Jan 1 players can turn each one on, go back any time, and vote New or Old on each (bot /pagevote, one row per
@@ -14301,7 +14376,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const seen = +pgtGet().seen || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
     if (!pgtPop.t0) { pgtPop.t0 = Date.now(); return; }
     if (Date.now() - pgtPop.t0 < 6000 || !popTurn("pgt")) return;
-    pgtPicker();
+    pgtPut({ seen: Date.now() });
+    popLite({ k: "pgt", ms: 20000, art: '<span style="font-size:26px;line-height:1">🗳</span>', t: "New Leagues & Games pages", s: "Try them, then vote", b: "Try & vote", go: () => pgtPicker() });
   }
   function sstyRow() {
     return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + " · 🎨 " + esc(sclrName(sclrGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + (sstyTrial() ? "🗳 Try & vote" : "Change") + "</button></div>";
@@ -16292,8 +16368,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (popUsed("chn")) return void popLite({ id: "sbx-chnudge", art: '<span style="font-size:26px;line-height:1">🚌</span>', t: ((CHN.drv && CHN.drv.name) || "A fan") + " is driving the bus", s: game || CHN.n + " watching the Community Channel", b: "▶ Hop on", go: () => { location.hash = "#/sbsn"; } });
     const fans = CHN.n + " Club Kit fan" + (CHN.n === 1 ? "" : "s") + " watching together";
     const box = document.createElement("div"); box.id = "sbx-chnudge"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Community Channel");
-    box.innerHTML = "<style>#sbx-chnudge{position:fixed;right:14px;bottom:64px;z-index:2147483400;width:330px;background:#0f1b33;color:#e2e8f0;border:1px solid #14b8a6;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:13px/1.35 system-ui,sans-serif;animation:sbxChnIn .45s cubic-bezier(.2,.9,.3,1.2)}" +
-      "@keyframes sbxChnIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}#sbx-chnudge.out{transition:transform .35s,opacity .35s;transform:translateX(120%);opacity:0}" +
+    box.innerHTML = "<style>#sbx-chnudge{position:fixed;left:14px;bottom:64px;z-index:2147483400;width:330px;background:#0f1b33;color:#e2e8f0;border:1px solid #14b8a6;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:13px/1.35 system-ui,sans-serif;animation:sbxChnIn .45s cubic-bezier(.2,.9,.3,1.2)}" +
+      "@keyframes sbxChnIn{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}#sbx-chnudge.out{transition:transform .35s,opacity .35s;transform:translateX(-120%);opacity:0}" +
       "#sbx-chnudge .h{display:flex;align-items:center;gap:6px;font:900 12px/1.2 system-ui,sans-serif;color:#5eead4;letter-spacing:.04em}#sbx-chnudge .h i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}" +
       "#sbx-chnudge .x{all:unset;cursor:pointer;margin-left:auto;color:#94a3b8;padding:0 2px}#sbx-chnudge .g{margin:8px 0 2px;font-weight:800;font-size:15px;color:#fff}#sbx-chnudge .s{color:#94a3b8;font-size:12px}" +
       "#sbx-chnudge .d{margin-top:8px;display:inline-block;background:#fbbf24;color:#1a1200;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px}" +
@@ -18415,7 +18491,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (el || !popTurn("cfb")) return;
     const hide = (days) => { try { localStorage.setItem(CFB_POP, String(Date.now() + days * 864e5)); } catch (_) {} };
     el = document.createElement("div"); el.id = "sbx-cfb-pop"; el.setAttribute("role", "dialog");
-    el.style.cssText = "position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483400;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1e293b,#111 60%);color:#fff;border:2px solid #e8b931;box-shadow:0 18px 50px rgba(0,0,0,.45);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
+    el.style.cssText = "position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:2147483400;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1e293b,#111 60%);color:#fff;border:2px solid #e8b931;box-shadow:0 18px 50px rgba(0,0,0,.45);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
     el.innerHTML = '<button type="button" data-x title="Close for now" style="position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font:700 18px/1 system-ui;cursor:pointer;padding:4px 8px;opacity:.75">✕</button>' +
       '<div style="color:#e8b931;font-weight:800;font-size:12px;letter-spacing:.12em">🏈 SBTC · CLAIMS ARE OPEN</div>' +
       '<div style="font-weight:900;font-size:20px;margin:4px 0 6px;line-height:1.15">SmallBall College Football Playoff</div>' +
@@ -18534,7 +18610,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     // screen 1 = just the video (🔊 Tap for sound, Skip ›); screen 2 (when it ends or on Skip) = how to clip, the plan, the buttons
     const vh = "min(46vh,400px)", narrow = tall ? "max(200px,calc(" + vh + " * 9 / 16 + 20px))" : "min(420px,calc(100vw - 24px))", wide = tall ? "min(330px,calc(100vw - 24px))" : narrow;
     el = document.createElement("div"); el.id = "sbx-tnpromo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "SmallBall Tonight on SBSN");
-    el.style.cssText = "position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));" + (tall ? "left:50%;transform:translateX(-50%);" : "left:16px;") + "z-index:2147483400;box-sizing:border-box;width:" + narrow + ";max-width:calc(100vw - 24px);max-height:calc(100vh - 28px);overflow-y:auto;padding:8px 10px 10px;border-radius:14px;background:linear-gradient(160deg,#1a2449,#111a2e 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
+    el.style.cssText = "position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:14px;z-index:2147483400;box-sizing:border-box;width:" + narrow + ";max-width:calc(100vw - 24px);max-height:calc(100vh - 28px);overflow-y:auto;padding:8px 10px 10px;border-radius:14px;background:linear-gradient(160deg,#1a2449,#111a2e 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
     const pill = "border:0;border-radius:999px;font-weight:800;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
     el.innerHTML = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><b style="color:#E3A83B;font-size:12px;letter-spacing:.05em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🌙 SMALLBALL TONIGHT</b><button type="button" data-x title="Close" aria-label="Close" style="background:none;border:0;color:#F3E6C8;font:700 18px/1 system-ui;cursor:pointer;padding:2px 4px;opacity:.85">✕</button></div>' +
       '<div data-s1 style="position:relative"><video data-v muted autoplay playsinline webkit-playsinline preload="auto" poster="' + vid + '.jpg" style="display:block;' + (tall ? "height:" + vh + ";width:auto;max-width:100%;margin:0 auto;" : "width:100%;") + 'aspect-ratio:' + (tall ? "9/16" : "16/9") + ';object-fit:contain;background:#000;border-radius:10px;cursor:pointer"><source src="' + vid + '.mp4" type="video/mp4"></video>' +
@@ -18639,7 +18715,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const her = c.status === "heritage", el = document.createElement("div"), first = hits[0].name;
     const save = (v) => { seen[c.slug] = v; try { localStorage.setItem(CLAN_NUDGE_KEY, JSON.stringify(seen)); } catch (_) {} };
     el.id = "sbx-clancard";
-    el.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483400;max-width:380px;background:#111a2e;color:#f4ebd9;border:2px solid " + (c.c2 || "#facc15") + ";border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)";
+    el.style.cssText = "position:fixed;left:14px;bottom:64px;z-index:2147483400;width:min(360px,calc(100vw - 28px));background:#111a2e;color:#f4ebd9;border:2px solid " + (c.c2 || "#facc15") + ";border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)";
     const chip = '<b style="display:inline-block;padding:1px 7px;border-radius:6px;border:2px solid ' + esc(c.c2 || "#facc15") + ";background:" + esc(c.c1 || "#17213a") + ";color:" + esc(c.c2 || "#facc15") + '">' + esc(c.tag) + "</b>";
     const btn = "border:0;border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer;";
     el.innerHTML = '<div style="font-weight:900;font-size:16px;margin-bottom:4px">' + (her ? "🏛️ An old clan is calling" : "🛡️ Your clan is on Clan HQ") + "</div>" +
@@ -18690,10 +18766,13 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let tries = 0;
     const show = () => {
       if (!popOk("cards") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
-      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || document.getElementById("sbx-tnpromo") || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
+      if (popBusy() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
       if (!live && !popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       popMark("cards");
+      popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: live ? "The rip party is ON!" : "Christmas Eve rip party", s: live ? "5 free Christmas packs are yours" : "Free card packs on Dec 24", b: live ? "🎁 Open" : "See", go: open });
+    };
+    const open = () => {
       const t = new Date(CARDS_PARTY).toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
       const ov = sbxModal("🃏 Christmas Eve rip party", "", false), box = ov.querySelector(".box");
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
@@ -18721,8 +18800,12 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const dtClub = async (ids) => { for (const id of ids.slice(0, 12)) { try { const r = await fetch("/teams/" + id + "/inventory", { credentials: "same-origin", headers: { "x-account-id": "1" } }); if (r.ok && (await r.json()).deluxe) return id; } catch (_) {} } return null; };
     const show = async () => {
       if (!popOk("xmas") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;   // 😤 / 🔕 / 1️⃣
-      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || document.getElementById("sbx-tnpromo") || tnpPending() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }   // 🌙 the Tonight promo goes first
+      if (popBusy() || tnpPending() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }   // 🌙 the Tonight promo goes first
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
+      popMark("xmas");
+      popLite({ k: "xmas", ms: 20000, art: '<span style="font-size:26px;line-height:1">🎄</span>', t: "Merry Christmas!", s: "A note from the Club Kit", b: "🎁 Open", go: open });
+    };
+    const open = async () => {
       const ids = [...ownIds()], team = ids.length ? await dtClub(ids) : null;
       popMark("xmas");
       const ov = sbxModal("🎄 Merry Christmas, SmallBallers!", "", false), box = ov.querySelector(".box");
@@ -18764,6 +18847,10 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (now - logoNudge.t0 < 8000) return;   // let the page settle first
     const need = needLogo(); if (!need.length || ownIds().size === 0 || popUsed("logo") || !popTurn("logo")) return;
     nudgeSet({ snooze: now + 864e5 });   // shown at most once a day even if it's just closed
+    popLite({ k: "logo", ms: 20000, art: '<span style="font-size:26px;line-height:1">🖼️</span>', t: "Give your club a logo", s: "It takes about a minute", b: "Show me", go: logoCard });
+  }
+  function logoCard() {
+    const need = needLogo(); if (!need.length) return;
     const el = document.createElement("div"); el.id = "sbx-lnudge";
     el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-ln="later" title="Close">✕</button>' +
       '<div class="ln-art">🖼️</div><b class="ln-h">Give your club a logo</b>' +
@@ -18831,21 +18918,18 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       document.body.appendChild(el);
       return;
     }
-    // Not installed yet: a slim pill on every page (✕ = 12 hours) and the big invite card now and then
+    // Not installed yet: a small bar in the nudge spot (✕ = 12 hours); its "Why?" opens the big card
     // (Chrome, Edge, Brave, Opera → Chrome Web Store; Firefox → Firefox Add-ons)
     const st0 = lsJ(MOVE_KEY) || {};
     if (!st0.never && !(st0.bar && Date.now() < st0.bar) && !document.getElementById("sbx-storebar") && !isTrainer() && !/[?&](watch|game)=/.test(location.search)) {
       const b = document.createElement("div"); b.id = "sbx-storebar";
-      b.innerHTML = '<span>' + (FFX ? "🦊 The Club Kit is on Firefox Add-ons" : "🏪 The Club Kit is in the Chrome Web Store") + '</span><a href="' + STORE_URL + '" target="_blank" rel="noopener" data-sb="go">' + STORE_ADD + '</a><button type="button" data-sb="x" title="Hide for 12 hours">✕</button>';
-      b.addEventListener("click", (e) => { const a = e.target.closest("[data-sb]"); if (!a) return; if (a.dataset.sb === "go") { handOver(); return; } try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(lsJ(MOVE_KEY) || {}, { bar: Date.now() + 12 * 36e5 }))); } catch (_) {} b.remove(); });
+      b.innerHTML = '<span>' + (FFX ? "🦊 The Club Kit is on Firefox Add-ons" : "🏪 The Club Kit is in the Chrome Web Store") + '</span><a href="' + STORE_URL + '" target="_blank" rel="noopener" data-sb="go">' + STORE_ADD + '</a><button type="button" class="sb-why" data-sb="why" title="What moves over, and how">Why?</button><button type="button" data-sb="x" title="Hide for 12 hours">✕</button>';
+      b.addEventListener("click", (e) => { const a = e.target.closest("[data-sb]"); if (!a) return; if (a.dataset.sb === "go") { handOver(); return; } if (a.dataset.sb === "why") { storeCard(); return; } try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(lsJ(MOVE_KEY) || {}, { bar: Date.now() + 12 * 36e5 }))); } catch (_) {} b.remove(); });
       document.body.appendChild(b);
     }
-    if (isTrainer() || /[?&](watch|game)=/.test(location.search) || document.getElementById("sbx-storecard") || document.getElementById("sbx-lnudge") || document.getElementById("sbx-tour")) { if (document.getElementById("sbx-tour")) setTimeout(() => { try { storeMove(); } catch (_) {} }, 8000); return; }
-    const st = lsJ(MOVE_KEY) || {}, now = Date.now();
-    if (st.never || (st.snooze && now < st.snooze)) return;
-    if (!storeMove.t0) { storeMove.t0 = now; setTimeout(() => { try { storeMove(); } catch (_) {} }, 6500); return; }
-    if (now - storeMove.t0 < 6000) return;   // let the page settle first
-    try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(st, { snooze: now + 864e5 }))); } catch (_) {}
+  }
+  function storeCard() {   // the whole story, from the bar's "Why?"
+    if (document.getElementById("sbx-storecard")) return;
     const el = document.createElement("div"); el.id = "sbx-storecard";
     el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-sc="later" title="Close">✕</button><div class="ln-art">' + (FFX ? "🦊" : "🏪") + '</div>' +
       (FFX
@@ -22888,12 +22972,16 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
   }
   const skyDrop = (pid) => skyPut("sbx-sky-ask", skyGet("sbx-sky-ask", []).filter((x) => x.pid !== pid));
   async function skyNext() {
-    if (!on("sky") || document.getElementById("sbx-modal")) return;
+    if (!on("sky") || popBusy()) return;
     const Q = skyGet("sbx-sky-ask", []); if (!Q.length) return;
     if (!popOk("sky")) return;   // 😤 / 🔕 / 1️⃣ (the ask waits in its list)
     const m = Q[0], tk = m.tix === "super_rookie" ? "🌟 Super Rookie" : "🌱 Rookie";
-    if (localStorage.getItem("sbx-sky-mode") !== "always") popMark("sky");
     if (localStorage.getItem("sbx-sky-mode") === "always") { try { await skySend(Object.assign({}, m, { pub: localStorage.getItem("sbx-sky-pub") === "1" ? 1 : 0 })); } catch (_) {} skyDrop(m.pid); return setTimeout(skyNext, 1500); }
+    if ((skyNext.pid === m.pid && Date.now() < skyNext.until) || !spotRoom()) return;   // left alone: asks about him again in an hour. A full trainer: asks once there's room
+    popMark("sky");
+    popLite({ k: "sky", ms: 20000, art: '<span style="font-size:26px;line-height:1">🌤</span>', t: "Send " + m.n + " to the sky?", s: "Your rookied man, in the clouds", b: "Say goodbye", go: () => skyAsk(m, tk), onx: () => { skyNext.pid = m.pid; skyNext.until = Date.now() + 36e5; } });
+  }
+  function skyAsk(m, tk) {
     const esc2 = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const ov = sbxModal("🌤 Send him to the Diamond in the Sky?", `<div style="display:flex;gap:14px;align-items:center"><img id="sbx-sky-spr" alt="" style="width:72px;height:72px;image-rendering:pixelated;flex:none"><div><b style="font-size:17px">${esc2(m.n)}</b><br>${esc2(m.pos)} · ${"★".repeat(Math.min(9, m.st))} · ${esc2(m.cn)}<br><span class="muted">Replaced by a ${tk} ticket${m.late ? " (before the kit was watching, so no career line)" : ""}.</span></div></div>
       <p>Club Kit owners can send the men they rookie up to <a href="https://smallball.club/sky/" target="_blank" rel="noopener">smallball.club/sky/</a>, a ballpark in the clouds with each man's card, career and a halo. Nothing changes on SmallBall.</p>
