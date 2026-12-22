@@ -5,7 +5,7 @@
 (function () {
   // 🎨 My Look: owners' colors and clan tags on names (assets/looks.js finds them by itself)
   var at = (document.currentScript || {}).src || '';
-  if (at && !window.SBLooks) { var lk = document.createElement('script'); lk.src = at.replace(/sitebar\.js.*$/, 'looks.js?v=1'); document.head.appendChild(lk); }
+  if (at && !window.SBLooks) { var lk = document.createElement('script'); lk.src = at.replace(/sitebar\.js.*$/, 'looks.js?v=2'); document.head.appendChild(lk); }
   if (document.getElementById('sbk-bar') || document.querySelector('header.top .brand')) return;
   if (!document.querySelector('link[href*="Alfa+Slab"]')) {
     var fl = document.createElement('link'); fl.rel = 'stylesheet';

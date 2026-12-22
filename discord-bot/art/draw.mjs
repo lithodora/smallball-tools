@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 5;
+export const ART_V = 6;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -149,7 +149,8 @@ export function clubSvg(c) {
   const shine = L.shine ? '<path d="M1010 7H1062L1000 209H948Z" fill="#fff" fill-opacity=".3"/><path d="M1080 7H1096L1034 209H1018Z" fill="#fff" fill-opacity=".3"/>' + glint(968, 48, 15) + glint(1172, 40, 11) : '';
   const S = STK[c.stk], line = recLine(c.rec, c.tour), won = medalsOf(c.rec).slice(0, S ? 2 : 3), n = won.length + (S ? 1 : 0), left = 1176 - n * 108, max = won.length ? left - 300 : S ? 560 : 660;
   const right = won.length ? won.map((m, i) => medal(left + 54 + (i + (S ? 1 : 0)) * 108, 108, 49, m[0], m[1])).join('') : c.man ? `<image x="1000" y="38" width="170" height="146" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${c.man}"/>` : '';
-  const tag = clanTagArt(c.tag, 290, line ? 36 : 54, 42); if (tag.w) tag.w += 16;
+  let tag = clanTagArt(c.tag, 290, line ? 36 : 54, 42); if (tag.w) tag.w += 16;
+  if (wid(name, line ? 62 : 68, 'slab') > max - tag.w) tag = { w: 0, art: '' };   // only where there's room (Slip, Dec 22): the name never shrinks for the tag
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 216" width="1200" height="216"><defs>${TEX[L.tex]}${L.rainbow ? '<linearGradient id="rb" x2="1" y2=".5"><stop offset="0" stop-color="#ff8ad4"/><stop offset=".25" stop-color="#ffd36b"/><stop offset=".5" stop-color="#7dffb0"/><stop offset=".75" stop-color="#6bd3ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient>' : ''}${c.farm ? BARN + WOOD : ''}
 <linearGradient id="g"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d"><stop offset=".74" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient><clipPath id="c"><rect x="7" y="7" width="1186" height="202" rx="20"/></clipPath></defs>
 <rect width="1200" height="216" rx="26" fill="${c.farm ? 'url(#wood)' : L.rainbow ? 'url(#rb)' : L.edge}"/><g clip-path="url(#c)"><rect x="7" y="7" width="1186" height="202" fill="url(#g)"/>${L.rainbow ? '<rect x="800" y="7" width="393" height="202" fill="url(#rb)"/>' : ''}${L.tex === 'lights' ? lamps : rings}${shine}

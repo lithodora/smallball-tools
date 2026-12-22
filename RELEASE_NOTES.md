@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛡️ **Clan tags on the Hill only where there's room** (Slip, Dec 22; website and Discord bot): on the Hill page and on Discord club cards, a clan tag steps aside when it would shrink, cut or wrap a name. The name always stays full.
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
 - 🏅 **Club cards show tournament medals** (Discord bot): a club that has played SBTC tournaments gets its record and medals on its card, in Hill and Farm posts and in `/card`. Gold for a title, silver for a runner-up finish and for match wins, bronze for tournaments played. Medals are won, never sold.
 
