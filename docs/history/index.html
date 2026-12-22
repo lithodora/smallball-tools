@@ -122,12 +122,11 @@ function clubView(id){const c=D.clubs[id];if(!c)return none(id);const t=titles(c
  if(open){const e=$('nm')||$('tx');e&&e.focus()}}
 // ---------- any club in SmallBall (looked up live) ----------
 const INFO={},ACC={},asked={};
-let MOVED=null;
 async function look(id,acct){id=String(id);if(acct?ACC[id]:INFO[id])return acct?ACC[id]:INFO[id];const key=(acct?'a':'c')+id;if(asked[key])return asked[key];
  return asked[key]=(async()=>{const get=async n=>{let r;try{r=await(await fetch(API+'?id='+n)).json()}catch(_){r={}}if(r.ok&&!r.none){ACC[r.k]=r;for(const c of r.clubs)INFO[c.id]={...c,o:r.n,k:r.k}}return r};
   const r=await get(id);
   if(r.ok&&!r.none){if(acct||INFO[id])return acct?ACC[id]:INFO[id];
-   MOVED=MOVED||fetch('find/moved.json').then(x=>x.ok?x.json():{}).catch(()=>({}));const k=(await MOVED)[id];if(k)await get(k);   // the number is also somebody else's account
+   const k=((await load((id%256).toString(16).padStart(2,'0'))).x||{})[id];if(k)await get(k);   // the number is also somebody else's account
    return INFO[id]||{acc:r.k}}
   delete asked[key];return r.none?{none:1}:{bad:1,why:r.error}})()}
 const told=id=>{const L=notes(id,'mine');return L.length?`<h2>Told by owners</h2><p class="sub">Years and names come from the owners themselves.</p>${L.sort((a,b)=>(b.y2||b.y1||0)-(a.y2||a.y1||0)).map(n=>`<div class="mem"><b>${esc(n.name||n.who)} ${n.kind==='now'?'has it now'+(n.y1?', since '+n.y1:''):(n.kind==='maybe'?'thinks they had it':'had it')+(n.y1&&n.y2&&n.y1!==n.y2?` from ${n.y1} to ${n.y2}`:n.y1||n.y2?' in '+(n.y1||n.y2):' in the past')}${n.as?', as '+esc(n.as):''}${n.name&&n.name!==n.who?' · from '+esc(n.who):''}</b>${esc(n.text)}</div>`).join('')}`:''};

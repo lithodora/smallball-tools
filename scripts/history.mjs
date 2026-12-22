@@ -40,10 +40,11 @@ export function finder(snap, alias) {
   for (const [k, hs] of Object.entries(alias)) for (const h of hs) add(o, h, k);   // names an account used before, as far as we've seen
   const F = Array.from({ length: 256 }, () => ({ o: {}, c: {} }));
   for (const [w, m] of [["o", o], ["c", c]]) for (const h of Object.keys(m).sort()) { const L = [...m[h]].sort((a, b) => a - b); F[parseInt(h.slice(0, 2), 16)][w][h] = [L.length, ...L.slice(0, 12)]; }
+  // SmallBall's owner page reads a number as an account first (even an account with no clubs left), so say who has each club: x = club -> account.
+  for (const f of F) f.x = {};
+  for (const [id, r] of snap) if (r.k !== id) F[id % 256].x[id] = +r.k;
   return F;
 }
-// SmallBall's owner page reads a number as an account first. For a club whose number is also somebody else's account, say who has the club.
-export function moved(snap) { const ac = new Set([...snap.values()].map((r) => r.k)), m = {}; for (const [id, r] of snap) if (r.k !== id && ac.has(id)) m[id] = +r.k; return m; }
 // The first-name rule cuts this handle to one letter.
 const SHOW = { 83283: "C Ret" };
 // Some owners typed an email address as their name: never show it.
@@ -159,7 +160,6 @@ async function main() {
     }
     fs.mkdirSync(F("find"), { recursive: true });
     finder(now, M.alias).forEach((x, i) => fs.writeFileSync(F("find/" + i.toString(16).padStart(2, "0") + ".json"), JSON.stringify(x) + "\n"));
-    fs.writeFileSync(F("find/moved.json"), JSON.stringify(moved(now)) + "\n");
     console.log(`history: ${now.size} clubs in this week's list, ${prev ? prev.size : 0} last week`);
   }
   const O = readJ(path.join(DOCS, "owners/owners.json"), null), day = O && String(O.updated_at || today).slice(0, 10);   // awake clubs, every 30 min
