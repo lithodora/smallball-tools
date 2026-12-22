@@ -46,7 +46,29 @@ G.post_("⏰ **The mound is open to #1–#2**\nAny win takes the hill.\n📢 <@1
 
 // 🎯 the Prop of the Hour keeps its buttons
 Object.assign(G, { pothCur_: () => null, refreshFormChoices: () => {}, betLink_: () => "https://f.test/bet", titleLive_: () => false, dayDecided_: () => ({}), dayMidnight_: () => new Date("2026-12-24T07:00:00Z") }); hour = "10"; sent = []; G.pothTick_(cfg, { day, props: [{ key: "ten", q: "💥 Somebody scores 10+ in a Hill game", yes: 270, no: -340 }], ace: [] });
-assert.equal(last().kind, "poth"); assert.match(last().plate[0], /was \+270/); assert.match(JSON.stringify(sent), /Bet it now/); assert.match(E()[0].title, /Prop of the Hour/); assert.ok(E()[0].image); assert.ok(G.cardButtons_(E()[0].title)); assert.equal((await draw({ news: last() })).ok, true);
+assert.equal(last().kind, "poth"); assert.match(last().plate[0], /was \+270/); assert.match(JSON.stringify(sent), /Bet it now/); assert.equal(sent.at(-1).username, 'Hill Sportsbook'); assert.match(E()[0].title, /Prop of the Hour/); assert.ok(E()[0].image); assert.ok(G.cardButtons_(E()[0].title)); assert.equal((await draw({ news: last() })).ok, true);
+
+// ⏳ the countdown, 🌟 a Farm call-up, 🗡️ the Ajax Assassins Rule (v4.59)
+hour = "10"; const cur = { Reign: 9, Defenses: 7 }; let gang = null; const n1 = asks.length;
+Object.assign(G, { ace_: () => men[0], ladder_: () => men.slice(1), seasonOpen_: () => true, seasonOver_: () => false, seasonEnd_: () => new Date(clock.getTime() + 11.5 * 3600e3), currentReign_: () => cur, challenges_: () => ({ rows: [] }), savePlayers_: () => {}, writeRow_: () => {}, setCfg_: () => {}, ledger_: () => {}, refreshFormChoices: () => {},
+  newChallenge_: (ct, type) => ({ ID: "g" + ct.rows.length, Type: type, Status: "Accepted" }), aarBetSettle_: () => "", aarLineTxt_: () => "", aarRound_: () => {}, aarRefundAll_: () => {}, standingsText_: () => "" });
+const show = async (f, kind, has, not) => { sent = []; f(); const n = last(); assert.equal(n.kind, kind); assert.equal(sent.length, 1); assert.ok(E()[0].image || E()[1].image); const t = JSON.stringify(sent[0]); for (const h of has) assert.match(t, h); for (const h of not) assert.doesNotMatch(t, h); assert.equal((await draw({ news: n })).ok, true); assert.ok(t.length < 1500, "short"); return n; };
+Object.assign(cfg, { COUNTDOWN_HOURS: "24, 12, 1", NEXT_SEASON_NAME: "Season 6", FINAL_BELLS: 2 });
+const wipe = () => { for (const k of Object.keys(props)) if (/^(COUNTDOWN|AAR)/.test(k)) delete props[k]; };
+const c = await show(() => G.countdownTick_(cfg), "count", [/12 HOURS LEFT/, /Season 6/, /no warning/], [/Next up the climb/]); assert.equal(c.big, "12 hours left"); assert.deepEqual([...c.rows[0]], ["On the mound", "Owner 0", "7 defenses"]);
+wipe(); assert.match(plain(() => G.countdownTick_(cfg)), /Next up the climb/);
+await show(() => G.post_(G.promoBig_(men[1], 6.5, 12)), "promo", [/Golden Knuckles/, /#12/], [/whole climb/]); assert.match(plain(() => G.post_(G.promoBig_(men[1], 6.5, 12))), /whole climb/);
+cur.Defenses = G.aarCfg_(cfg).start; wipe(); props.AAR_PING_V356 = "x"; const rule = await show(() => G.aarCheck_(), "gang", [/`\/gang`/, /#1 contender/], [/buys in/]); assert.equal(rule.rows.length, 4);
+wipe(); assert.match(plain(() => G.aarCheck_()), /buys in/);
+gang = { phase: "ready", ace: "p0", members: ["p1", "p2"], need: 2, defs: cur.Defenses, level: 0, reign: 9, pot: { p1: 500, p2: 500 } }; props.AAR = JSON.stringify(gang);
+await show(() => G.aarStart_(), "gang", [/Start it/, /team\/100/], [/Pot \*\*/]);
+const played = (ra, rb) => { const S = JSON.parse(props.AAR); S.order.forEach((id) => Object.assign(S.games[id], { result: "done", ra, rb })); props.AAR = JSON.stringify(S); }; const set = props.AAR;
+played(3, 9); const iron = await show(() => G.aarGauntletDone_(), "iron", [/IRON ACE/, /next gang \(3 clubs\)/], []); assert.match(iron.big, /gang 6$/);
+props.AAR = set; played(9, 3); const fall = await show(() => G.aarGauntletDone_(), "gang", [/GOT THE ACE/], [/Seeds:/]); assert.match(fall.big, /^Gang 18, Ace /);
+
+// 🎉 Opening Day
+Object.assign(G, { farmReady_: () => false, trimClubs_: () => {}, expireSlots_: () => {}, trackClimb_: () => {}, endReign_: () => {}, startReign_: () => {}, carryWallets_: () => {}, ensureItemsForm_: () => {}, SpreadsheetApp: { getActive: () => ({ getSheetByName: () => null }) } }); cfg.STATE_SEASON_CLOSED = "yes";
+const day1 = await show(() => G.autoNextSeason_(), "open", [/Season 6 is OPEN/], [/sign-up order/]); assert.equal(day1.right, "Season 6"); assert.match(plain(() => G.autoNextSeason_()), /sign-up order/);
 
 // odd values draw, a failure rests, and CLUB_CARDS=false turns the pictures off
 for (const v of [{}, { kind: "zzz", rows: "x", plate: 4 }, { kind: "wrap", rows: [null, [], ["<b>&", "x".repeat(300), "🔥"]] }, { big: "word ".repeat(60), note: "word ".repeat(90) }]) assert.equal((await draw({ news: v })).ok, true);
