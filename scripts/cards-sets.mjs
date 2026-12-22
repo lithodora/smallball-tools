@@ -97,15 +97,16 @@ const lore = [
 let hl = [];
 try {
   const h = JSON.parse(rd('docs/players/honors.json'));
-  hl = (h.nh || []).slice().sort((a, b) => a.at < b.at ? -1 : 1).map((g, i) => ({
+  // Only the big ones (Benton, Dec 22: "trim that list"): no-hitters in Pro League games or good matches, no exhibitions
+  hl = (h.nh || []).filter((g) => g.kind === 'pro' || (g.good && g.kind !== 'exhibition')).sort((a, b) => a.at < b.at ? -1 : 1).map((g, i) => ({
     no: 'HL-' + String(i + 1).padStart(3, '0'), name: cardName(g.pn || ''), raw: g.pn || '', club: g.t, clubName: g.tn,
     when: g.at.slice(0, 10), game: g.id, line: `${g.perfect ? 'Perfect game' : 'No-hitter'} vs ${g.on} · ${g.k} K` + (g.kind === 'pro' ? ` · PL${g.lg}` : ''),
     rare: g.perfect ? 'gold' : 'base', tag: g.perfect ? 'Perfect' : 'No-hitter'
   }));
 } catch (e) { console.log('No honors.json:', e.message); }
 
-// 🎞 Classic Games: the best Hill and PL1–3 games (scripts/classic-games.mjs picks them; 15+ drama points here).
-const CLASSIC_MIN = 15;
+// 🎞 Classic Games: the best Hill and PL1–3 games (scripts/classic-games.mjs picks them; 20+ drama points here).
+const CLASSIC_MIN = 20;   // was 15; raised Dec 22 (Benton: "trim that list") so only the most dramatic games make it
 const cg = (J => J ? J.games : [])((() => { try { return JSON.parse(rd('docs/cards/classics.json')); } catch { return null; } })())
   .filter(g => g.score >= CLASSIC_MIN).sort((a, b) => a.at < b.at ? -1 : 1);
 const headline = g => {
@@ -118,7 +119,7 @@ const headline = g => {
 const classicCards = cg.map((g, i) => ({
   no: 'CG-' + String(i + 1).padStart(3, '0'), name: headline(g), club: g.w.t, clubName: g.w.n, when: g.at.slice(0, 10), game: g.id,
   season: g.season, line: `${g.w.n} ${g.w.r}, ${g.l.n} ${g.l.r} · ${g.ctx}`, tags: g.tags,
-  tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 20 ? 'gold' : 'base'
+  tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 25 ? 'gold' : 'base'
 }));
 
 // 🌟 Legends of Today (Slip, Dec 22: "include all active owners cause anyone playing right now is a legend!"): one card for
@@ -184,7 +185,7 @@ const sets = [
   { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
   { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },
   { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },
-  { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games since the lights came back on. Each one is printed the day it happens.', cards: hl },
+  { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games in Pro League games and good matches since the lights came back on. Each one is printed the day it happens.', cards: hl },
 ];
 const file = new URL('../docs/cards/sets.json', import.meta.url);
 const body = sets.map(s => ({ ...s, count: s.cards.length }));
