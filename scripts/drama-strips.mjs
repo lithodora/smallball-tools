@@ -34,7 +34,13 @@ export function shine(k) {
   return `<div style="position:absolute;inset:0;z-index:1;overflow:hidden">` + glint(300, 70, .3) + (k > 1 ? glint(395, 22, .5) + glint(700, 110, .28) + glint(960, 40, .35) : "") + (k > 1 ? star(284, 6, 30) + star(740, 12, 26) : "") +
     (k > 2 ? star(400, 44, 40) + star(800, 40, 36) + star(870, 10, 22) + star(560, 8, 20) + star(1150, 12, 30) : "") + "</div>";
 }
-export const frame = (L, inner) => `<div class="st" style="background:${L.edge}"><div class="in" style="background:${L.bg}"><div style="position:absolute;inset:0;background:${L.tex}"></div>${shine(L.shine)}${inner}</div></div>`;
+// 🌱 The Farm Hill's flair: a wooden frame, a barn-board panel, a picket fence and corn along the back. Same layout, same level colors.
+const WOOD = "repeating-linear-gradient(90deg,rgba(40,16,0,.35) 0 3px,transparent 3px 46px),repeating-linear-gradient(2deg,#8a5a2b 0 5px,#9c6a35 5px 9px,#7d4f24 9px 13px)";
+export const BARN = "repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 4px,transparent 4px 49px),repeating-linear-gradient(91deg,#8f2320 0 6px,#9d2b26 6px 11px,#85201d 11px 15px)";
+const corn = (x, h) => `<svg style="position:absolute;left:${x}px;bottom:0;height:${h}px" viewBox="0 0 40 80"><path d="M20 80V12" stroke="#3f7d20" stroke-width="5"/><path d="M20 62C6 56 3 42 2 34C12 40 19 48 20 62M20 50C34 44 37 30 38 22C28 28 21 36 20 50" fill="#58a02c" stroke="#1d3d0c" stroke-width="1.5"/><ellipse cx="25" cy="28" rx="6" ry="13" fill="#ffd23f" stroke="#7a5208" stroke-width="2"/><path d="M20 14L13 2M20 14V0M20 14L27 2" stroke="#e8c46a" stroke-width="2.5"/></svg>`;
+const farmBack = `<div style="position:absolute;left:250px;right:0;top:0;height:82px;z-index:1">` + [22, 64, 330, 372, 520, 562, 700, 742, 884].map((x, i) => corn(x, i % 2 ? 70 : 78)).join("") +
+  `<svg style="position:absolute;left:0;bottom:-4px;width:100%;height:40px" viewBox="0 0 936 40" preserveAspectRatio="none">` + Array.from({ length: 24 }, (_, i) => `<path d="M${i * 40 + 6} 40V10L${i * 40 + 14} 1L${i * 40 + 22} 10V40Z" fill="#f4ebd9" stroke="#5a4630" stroke-width="2"/>`).join("") + `<path d="M0 17H936M0 30H936" stroke="#f4ebd9" stroke-width="5"/></svg></div>`;
+export const frame = (L, inner, farm) => `<div class="st" style="background:${farm ? WOOD : L.edge}"><div class="in" style="background:${L.bg}"><div style="position:absolute;inset:0;background:${L.tex}"></div>${farm ? farmBack : ""}${shine(L.shine)}${inner}</div></div>`;
 export const css = () => font("Slab", 400, "alfa-slab-one-latin-400-normal.woff2") + font("Cond", 700, "barlow-condensed-latin-700-normal.woff2") + font("Cond", 800, "barlow-condensed-latin-800-normal.woff2") + `
 *{box-sizing:border-box;margin:0}body{background:transparent}
 .st{position:relative;width:1200px;height:216px;overflow:hidden;border-radius:22px;padding:7px}.in{position:relative;width:100%;height:100%;overflow:hidden;border-radius:16px}
@@ -47,14 +53,24 @@ export const css = () => font("Slab", 400, "alfa-slab-one-latin-400-normal.woff2
 .lb{position:absolute;top:155px;transform:translateX(-50%);font:800 42px/1 Cond;color:#fff;white-space:nowrap;opacity:.5;z-index:2}
 .lb.on{opacity:1}.ft{position:absolute;left:250px;right:0;top:146px;bottom:0;z-index:1}.num{-webkit-background-clip:text;background-clip:text;color:transparent}
 .mn{position:absolute;image-rendering:pixelated;z-index:2}`;
-export function strip(n) {
+export function strip(n, farm) {
   const pose = n >= 20 ? "flyball" : n >= 15 ? "slide" : "sprint", x = at(n), h = 142;
   const bases = [[5, "BALLGAME"], [10, "HIGH DRAMA"], [15, "CLASSIC"], [20, "LEGEND"]];
   const L = n >= 20 ? LOOKS.holo : n >= 15 ? LOOKS.gold : n >= 10 ? LOOKS.fire : LOOKS.ballgame, num = /gradient/.test(L.num) ? L.num : `linear-gradient(${L.num},${L.num})`;
-  return frame(L, `<div class="pn" style="background:${L.pn}"><i>DRAMA</i><b class="num" style="background-image:${num};${n >= MAX ? "font-size:96px;margin-top:18px" : ""}">${n}${n >= MAX ? "+" : ""}</b></div><div class="ft" style="background:${L.ft}"></div><div class="lane" style="background:${L.lane}"></div><div class="fill" style="background:${L.bar};width:${x - 250}px"></div>` +
+  return frame(L, `<div class="pn" style="background:${farm ? BARN : L.pn}"><i${farm ? ' style="letter-spacing:1px;color:#ffe9a8"' : ""}>${farm ? "FARM DRAMA" : "DRAMA"}</i><b class="num" style="background-image:${num};${n >= MAX ? "font-size:96px;margin-top:18px" : ""}">${n}${n >= MAX ? "+" : ""}</b></div><div class="ft" style="background:${L.ft}"></div><div class="lane" style="background:${L.lane}"></div><div class="fill" style="background:${L.bar};width:${x - 250}px"></div>` +
     bases.map(([v, l]) => (v < 20 ? `<div class="bs" style="left:${at(v)}px"></div>` : `<svg class="hp" style="left:${at(v)}px" viewBox="0 0 52 50"><path d="M4 4H48V28L26 46L4 28Z" fill="#fff" stroke="#0e1b33" stroke-width="4"/></svg>`) +
       `<div class="lb${n >= v ? " on" : ""}" style="left:${at(v)}px${n >= v ? ";color:" + L.lit : ""}">${l}</div>`).join("") +
-    `<img class="mn" src="${man(pose)}" style="height:${h}px;left:${x - (pose === "slide" ? 110 : 66)}px;top:${pose === "slide" ? 8 : 2}px">`);
+    `<img class="mn" src="${man(pose)}" style="height:${h}px;left:${x - (pose === "slide" ? 110 : 66)}px;top:${pose === "slide" ? 8 : 2}px">`, farm);
+}
+// 👑 The big moments: one look each, in the same layout. Farm versions get the Farm's flair and the dog.
+export const MOMENTS = { ace: ["ace", "NEW ACE", "A new name on the mound", [["windup", 960]]], shot: ["steel", "TITLE SHOT", "The mound has been charged", [["stance", 860], ["windup", 970]]], bell: ["brass", "THE BELL", "The mound is open to everyone", [["sprint", 850], ["sprint", 980]]],
+  "farm-dog": ["ace", "NEW FARM DOG", "Moves into the doghouse", [["windup", 960]]], "farm-shot": ["steel", "TITLE SHOT", "Coming for the doghouse", [["stance", 860], ["windup", 970]]], "farm-bell": ["brass", "THE BELL", "The doghouse is wide open", [["sprint", 850], ["sprint", 980]]] };
+export function moment(k) {
+  const [lk, h, sub, men] = MOMENTS[k], L = LOOKS[lk], farm = /^farm/.test(k), logo = "data:image/png;base64," + b64(path.join(root, "docs/assets/hill/hth-icon-512.png"));
+  return frame(L, `<div class="pn" style="background:${farm ? BARN : L.pn}">` + (farm ? `<div style="font-size:112px;line-height:1.1;margin-top:8px">🐕</div><i style="margin-top:0;letter-spacing:2px;color:#ffe9a8">FARM HILL</i>` : `<img src="${logo}" style="width:180px;margin-top:11px">`) + `</div>` +
+    `<div class="lane" style="top:140px;background:${L.lane}"></div><div style="position:absolute;z-index:1;left:250px;top:0;bottom:0;width:690px;background:linear-gradient(90deg,${L.ft} 78%,transparent)"></div>` +
+    `<div style="position:absolute;z-index:2;left:284px;top:36px;font:400 ${h.length > 11 ? 56 : 66}px/1 Slab;color:${L.lit};white-space:nowrap">${h}</div><div style="position:absolute;z-index:2;left:286px;top:116px;font:800 44px/1 Cond;color:#fff;letter-spacing:1px">${sub}</div>` +
+    men.map(([n, x]) => `<img class="mn" src="${man(n)}" style="height:142px;left:${x}px;top:44px">`).join(""), farm);
 }
 export async function shoot(list, dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -64,6 +80,7 @@ export async function shoot(list, dir) {
   await b.close();
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const L = []; for (let n = MIN; n <= MAX; n++) L.push([String(n), strip(n)]);
+  const L = []; for (let n = MIN; n <= MAX; n++) L.push([String(n), strip(n)], ["farm-" + n, strip(n, true)]);
+  for (const k of Object.keys(MOMENTS)) L.push([k, moment(k)]);
   await shoot(L, out); console.log(L.length + " strips in " + out);
 }
