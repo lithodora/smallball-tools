@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.49 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.50 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛰️ Hold the Hill 4.50: the Drama posts in Discord get a SmallBall bar instead of red squares. A man runs the bases to the game's Drama score: first is a Ballgame, second is High Drama, third is a Classic, home is an Instant Legend. Each level has its own color, texture and shine: ballpark grass, fire red, gold foil, rainbow foil. Farm Drama titles no longer show a stray # sign.
 
 - 🧬 **Check my teams** (Team History wizard, smallball.club/history/#mine): type your owner name now, your old forum name, other names and club names you remember, and it searches every SmallBall club for ones that might be yours. Tick them, add club numbers from any era ("I think it's this one" is fine), then add years, old names and stories and send them all together. Any club number now opens a page, and Team History has a new look with an owner chain on every club.
 
