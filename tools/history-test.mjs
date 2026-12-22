@@ -1,7 +1,7 @@
 // 🧬 Team History tests: the robot's rules (scripts/history.mjs), the bot's /history route with a fake KV, and the page
 // itself in Chrome when playwright is around. Run from the repo root: node tools/history-test.mjs
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
-import { see, build, hash, champName, finder, clubHash } from "../scripts/history.mjs";
+import { see, build, hash, champName, finder, clubHash, safeName } from "../scripts/history.mjs";
 let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
 // ---------- robot ----------
 const S = [484, 485, 486].map((n, i) => ({ n, opened: new Date(Date.UTC(2026, 10, 21) + i * 14 * 864e5).toISOString(), rows: [] }));
@@ -18,12 +18,16 @@ ok(!M.base[60].n.includes("@"), "an email address used as a name is never shown"
 ok(w(R[61]) === "Cy" && R[61].old[0][1] === "Long ago", "a reissued number keeps the old club apart");
 ok(hash("-XsT-Slip") === hash("Slip") && hash("Slip -XsT-") === hash("slip") && hash("N*S") !== hash("NoS"), "clan tags don't make a new owner");
 ok(champName("Country Bumpkin") === "Country Bumpkin" && champName("Nelson Almodovar") === "Nelson", "first-name rule");
-const D = JSON.parse(fs.readFileSync("docs/history/clubs.json")); ok(!/[\w.]+@\w+\.\w/.test(JSON.stringify(D.log) + JSON.stringify(Object.values(D.clubs).flatMap((c) => c.ch.map((x) => x.w)))), "no email addresses among the owner names in the live file");
+const D = JSON.parse(fs.readFileSync("docs/history/clubs.json")); { const L = Object.values(D.clubs).flatMap((c) => [...c.ch.map((x) => x.w), ...(c.old || []).map((o) => o[2])]).concat(D.log.flatMap((l) => [l[2], l[4]])).filter(Boolean), B = JSON.parse(fs.readFileSync("docs/history/base.json")), H = JSON.parse(fs.readFileSync("docs/history/handoffs.json")); const bad = [...L.filter((x) => safeName(x) !== x && champName(x) !== x), ...Object.values(B.clubs).map((b) => b.n).filter((x) => safeName(x) !== x), ...H.log.flatMap((x) => [x.fn, x.tn]).filter((x) => safeName(x) !== x)]; ok(!bad.length, "no full names in the live files " + [...new Set(bad)].join("; ")); }
+ok(!/[\w.]+@\w+\.\w/.test(JSON.stringify(D.log) + JSON.stringify(Object.values(D.clubs).flatMap((c) => c.ch.map((x) => x.w)))), "no email addresses among the owner names in the live file");
 const SN = new Map([["9", { k: "9", nick: "Ben", name: "Slip'n'Sliders", h: hash("Ben Hodges") }], ["12", { k: "9", nick: "Ben", name: "no name", h: hash("Ben Hodges") }], ["13", { k: "13", nick: "Al", name: "Slipn Sliders" }], ["14", { k: "13", nick: "Al", name: "X" }], ["15", { k: "9", nick: "Ben", name: "Y" }], ["16", { k: "15", nick: "Z", name: "Z" }]]);
 const FI = finder(SN, { 13: [hash("Older Al")] }), at = (m, h) => FI[parseInt(h.slice(0, 2), 16)][m][h];
 ok(at("o", hash("ben hodges"))[1] === 9 && at("o", hash("Older Al"))[1] === 13 && !at("c", clubHash("no name")) && !JSON.stringify(FI).includes("Ben"), "name search: full names and past names match, no names stored");
 { const m = finder(new Map([["1", { k: "1", nick: "Mo", name: "A", asleep: 1 }], ["2", { k: "2", nick: "Mo", name: "B", asleep: 0 }]]), {}), h = hash("Mo"); ok(m[parseInt(h.slice(0, 2), 16)].o[h].join() === "2,2,1", "a common name lists accounts playing now first"); }
 ok(FI[15].x[15] === 9 && !FI[9].x[9], "a club number that is also someone else's account is pointed at the right owner");
+const NM = { "Ann Lee": "Ann", "Ann Lee (XY)": "Ann", "Ace (Ann Lee)": "Ace", 'Ann "Ace" Lee': "Ann", "Ann O\"Lee": "Ann", "Ann (the ace) Lee": "Ann", "Ann (the ace Lee": "Ann", "Ann Lee 2": "Ann", "Ann Lee1995": "Ann", "Coach Ann Lee": "Coach Ann", "Lee, Ann": "Ann", "Ann Lee, Jr.": "Ann", "Ann Lee and Bo Ray": "Ann, Bo", "Ann Lee -XsT-": "Ann", "-XsT- Ann Lee": "Ann", "Ann Bea Cy Dee Eff Lee": "Ann",
+  "Slip -XsT-": "Slip -XsT-", "The Country Bumpkin": "The Country Bumpkin", "GiffyLube (SuperBallz)": "GiffyLube (SuperBallz)", "Sonic 99": "Sonic 99", "84 tigers": "84 tigers", "N*S": "N*S", "Big Pimpin": "Big Pimpin", "[247] - Shadow": "[247] - Shadow", "dr_love": "dr_love", "Team Roc": "Team Roc" };
+for (const [a, b] of Object.entries(NM)) if (safeName(a) !== b) ok(false, `name rule: ${a} -> ${safeName(a)}, not ${b}`); ok(true, Object.keys(NM).length + " name rules checked");
 // ---------- bot ----------
 const OWN = { 3249: { account_id: 3249, nick: "Slip", clubs: [{ team_id: 3249, name: "Alabama Tide Pride", founded_on: "2001-06-07T00", retired: false }, { team_id: 8897, name: "Terrapin Station", founded_on: "2001-06-09T00", retired: false }] }, 405950: { account_id: 405950, nick: "Ben Hodges", clubs: [{ team_id: 405950, name: "The Slip'n'Sliders", founded_on: "2003-08-04T00", retired: true }, { team_id: 405949, name: "no name", founded_on: "2003-08-04T00", retired: true }] } }; OWN[8897] = OWN[3249]; OWN[405949] = OWN[405950];
 const realFetch = globalThis.fetch; globalThis.fetch = async (u, o) => { const m = String(u).match(/play\.smallball\.com\/owners\/(\d+)/); return m ? new Response(JSON.stringify(OWN[m[1]] || { error: "no such owner" }), { status: OWN[m[1]] ? 200 : 404 }) : realFetch(u, o); };
@@ -39,6 +43,7 @@ const lookup = async (id) => (await W.fetch(new Request("https://b.test/history?
   ok(!(await call({ do: "okall", ids: Object.values(r.ids) }, "8")).ok, "approving them all needs the key"); await call({ do: "okall", key: "s", ids: Object.values(r.ids) });
   const P = await call(), q = P.notes.find((x) => x.club === "405950"); ok(P.notes.length === 3 && q.y1 === 2003 && q.y2 === 2006 && q.name === "Ben" && P.notes.find((x) => x.club === "77").y1 === 0 && !/me@x|slippay/.test(JSON.stringify(P)), "approve all: years in order, contact and other names stay private");
   for (const k of Object.keys(st)) delete st[k]; }
+for (const [a, b] of Object.entries(NM)) { OWN[1] = { account_id: 1, nick: a, clubs: [] }; const g = await lookup(1); if (g.n !== b.slice(0, 40)) ok(false, `the bot shows ${a} as ${g.n}`); } delete OWN[1]; ok(true, "the bot follows the same name rules"); for (const k of Object.keys(st)) delete st[k];
 const base = { do: "send", club: "8645", ch: "a974", who: "Jo Smith", contact: "jo@example.com" };
 ok((await call({ ...base, kind: "mem", text: "We <b>won</b>" })).ok, "a memory is sent"); ok(!(await call({ ...base, kind: "mem", text: "" })).ok && !(await call({ ...base, who: "", kind: "me" })).ok && !(await call({ ...base, kind: "zzz" })).ok, "empty or odd notes refused");
 ok((await call()).notes.length === 0, "nothing shows before approval"); ok(!(await call({ do: "all", key: "x" })).ok && !(await call({ do: "ok", id: "1" })).ok, "no key, no review");

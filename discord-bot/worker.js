@@ -1855,6 +1855,20 @@ async function cardsFixRoute(req, env) {
 //        aka = other names they went by: for Slip's review only, never public
 //   POST { key, do: 'okall', ids }       approves several at once, in one write
 //   POST { key, do: 'all' } | { key, do: 'ok', id, text?, name?, who?, hide? } | { key, do: 'no' | 'drop', id }   admin key = SHARED_SECRET
+// First name only, even for a real name with a clan tag, nickname, title or number on it. Same code as safeName() in scripts/history.mjs: change both.
+const HIST_ART = /^(the|a|an|el|la|los|las|le|da|de|del|der|team|club)$/i, HIST_TTL = /^(mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|mister|uncle|aunt|papa|mama|doc)\.?$/i;
+function histName(s) {
+  let t = String(s || "").replace(/\s+/g, " ").trim(); const cut = ownFirst(t); if (cut !== t) return cut;
+  if (/\s(and|&|\/|aka)\s|,/i.test(t) && !HIST_ART.test(t.split(" ")[0])) {   // "Ann Lee and Bo Ray", "Lee, Ann", "Ann Lee, Jr."
+    const p = t.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|\/|aka)\s+/i).filter((x) => x && !/^(jr|sr|esq|ii|iii)\.?$/i.test(x));
+    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map(histName).join(", ") || t;
+  }
+  t = t.replace(/\s*[([{]([^)\]}]*)[)\]}]?/g, (m, x) => (ownFirst(x.trim()) !== x.trim() ? "" : m)).trim() || t;   // "Ace (Ann Lee)" -> "Ace"
+  if (/[([{][^)\]}]*$/.test(t)) t = t.replace(/\s*[([{][^)\]}]*$/, "") || t;   // a bracket nobody closed
+  const core = t.replace(/[([{][^)\]}]*[)\]}]?/g, " ").replace(/"+[^"]*\s?[^"]*"+(?=\s|$)/g, " ").replace(/(^|\s)[-~*|=]+[^\s]{1,8}[-~*|=]+(?=\s|$)/g, " ");
+  const w = core.split(/\s+/).filter((x) => /\p{L}/u.test(x)); if (w.length < 2 || HIST_ART.test(w[0])) return t;
+  return HIST_TTL.test(w[0]) ? (w.length > 2 ? w[0] + " " + w[1] : t) : w[0];
+}
 async function historyRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1869,7 +1883,7 @@ async function historyRoute(req, env) {
     if (hit) return hit;
     if (!(await clanLimit(env, req, 'histlook', 200))) return out({ error: 'That\'s a lot of look-ups in one hour. Try again later.' }, 429);
     let d; try { const r = await fetch('https://play.smallball.com/owners/' + id, { headers: { accept: 'application/json', 'user-agent': 'SmallBall-Tools team history' }, signal: AbortSignal.timeout(12000) }); if (r.status === 404) return out({ ok: true, none: 1 }); if (!r.ok) throw 0; d = await r.json(); } catch (e) { return out({ error: 'SmallBall didn\'t answer.' }, 502); }
-    const nick = /\S@\S+\.\S/.test(String(d.nick)) ? 'Unnamed owner' : ownFirst(line(d.nick, 40));
+    const nick = /\S@\S+\.\S/.test(String(d.nick)) ? 'Unnamed owner' : histName(line(d.nick, 40));
     const r = out({ ok: true, k: d.account_id, n: nick, clubs: (d.clubs || []).slice(0, 300).map((c) => ({ id: c.team_id, n: line(c.name, 60), f: String(c.founded_on || '').slice(0, 10), t: c.pro_titles || 0, z: c.retired ? 1 : 0 })) }, 200, { 'cache-control': 'public, max-age=1800' });
     if (cache) await cache.put(ck, r.clone()); return r;
   }
@@ -1911,7 +1925,7 @@ async function historyRoute(req, env) {
     do { const l = await kv.list({ prefix: 'hist:n:', cursor }); all.push(...await Promise.all(l.keys.map((k) => json(k.name, null)))); cursor = l.list_complete ? null : l.cursor; } while (cursor && all.length < 900);
     return out({ ok: true, all: all.filter(Boolean).sort((a, b) => b.at - a.at) });
   }
-  const show = (r) => ({ id: r.id, club: r.club, ch: r.ch, kind: r.kind, text: r.text, name: ownFirst(r.name), from: r.from, to: r.to, as: r.as, y1: r.y1, y2: r.y2, who: ownFirst(r.who), hide: r.hide ? 1 : 0, at: r.at });
+  const show = (r) => ({ id: r.id, club: r.club, ch: r.ch, kind: r.kind, text: r.text, name: histName(r.name), from: r.from, to: r.to, as: r.as, y1: r.y1, y2: r.y2, who: histName(r.who), hide: r.hide ? 1 : 0, at: r.at });
   if (o.do === 'okall') {
     const ids = (Array.isArray(o.ids) ? o.ids : []).slice(0, 40).map((x) => String(x).replace(/[^a-z0-9]/g, '')), L = (await Promise.all(ids.map((x) => json('hist:n:' + x, null)))).filter((r) => r && r.st === 'new');
     if (!L.length) return out({ error: 'Nothing left to approve there.' }, 404);
