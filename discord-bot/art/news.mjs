@@ -15,6 +15,11 @@ const KIND = {
   poth: { g: ['#04353a', '#0f97a0', '#065a62'], edge: '#ffd23f', lit: '#a6fbff', pn: '#021517', man: 'stance', rings: 1 },
   twist: { g: ['#7d0a18', '#c8102e', '#0d5c33'], edge: '#ffffff', lit: '#ffe9c9', pn: '#1a0508', man: 'sprint', shine: 1, t: pat(150, 110, flake(34, 30, 17) + flake(104, 78, 23) + flake(128, 18, 9)) },
   wrap: { g: ['#e8dfc8', '#f7f0df', '#ddd2b6'], edge: '#1b1712', lit: '#1b1712', pn: '#f7f0df', ink: 1, man: 'slide', t: pat(8, 8, '<circle cx="2" cy="2" r="1.3" fill="#6b5a3e" fill-opacity=".3"/>') },
+  count: { g: ['#050505', '#3a0a0a', '#120303'], edge: '#ff4a3d', lit: '#ff8d80', pn: '#070404', man: 'windup', t: pat(18, 18, '<circle cx="9" cy="9" r="5" fill="#ff4a3d" fill-opacity=".17"/>') },
+  open: { g: ['#0b4d8c', '#1f86d6', '#0f5fa8'], edge: '#ffffff', lit: '#ffe694', pn: '#03182d', man: 'swing', shine: 1, t: pat(160, 100, '<path d="M0 0H80L160 100H80Z" fill="#fff" fill-opacity=".13"/><path d="M80 0H160V50Z" fill="#c8102e" fill-opacity=".4"/>') },
+  gang: { g: ['#16051f', '#5b1a7d', '#2c0a40'], edge: '#d58bff', lit: '#ecc8ff', pn: '#0c0312', man: 'sprint', shine: 1, t: pat(80, 80, '<path d="M8 72L62 18M72 72L18 18M10 56L26 72M70 56L54 72" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="7"/>') },
+  iron: { g: ['#2b3a48', '#8197aa', '#46596a'], edge: '#eaf4ff', lit: '#e3f1ff', pn: '#0a1017', man: 'gun', shine: 1, t: pat(90, 90, '<path d="M0 1H90M1 0V90" stroke="#0a1017" stroke-opacity=".5" stroke-width="4"/><circle cx="14" cy="14" r="6" fill="#fff" fill-opacity=".45"/><circle cx="76" cy="76" r="6" fill="#fff" fill-opacity=".45"/>') },
+  promo: { g: ['#5b7d1c', '#d39a1c', '#8a5a10'], edge: '#fff3b0', lit: '#fff0a8', pn: '#1c1203', man: 'sprint', shine: 1, t: pat(70, 40, '<path d="M4 38L16 6M24 38L30 10M44 38L40 4M60 38L66 12" stroke="#fff3b0" stroke-opacity=".28" stroke-width="5"/>') },
   awards: { g: ['#2b1507', '#6d3d16', '#45240c'], edge: '#ffd23f', lit: '#ffe694', pn: '#160a03', man: 'swing', shine: 1, t: pat(220, 34, '<path d="M0 8Q55 0 110 8T220 8M0 25Q55 33 110 25T220 25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="4"/>') },
 };
 export const newsMan = (kind) => (KIND[kind] || KIND.short).man;
