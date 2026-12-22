@@ -5,6 +5,7 @@ const real = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
   u = String(u);
   if (u === "https://tc.test/" && JSON.parse(o.body).via === "cardtake") return new Response(JSON.stringify(cardTake(JSON.parse(o.body))));
+  if (u === "https://tc.test/" && JSON.parse(o.body).do === "me") { ME_CALLS++; if (ME_DOWN) return new Response("<html>Service invoked too many times</html>"); }
   if (u === "https://tc.test/" && /^u\d+$/.test(JSON.parse(o.body).k)) { const n = +JSON.parse(o.body).k.slice(1); return new Response(JSON.stringify({ ok: true, email: "u" + n + "@example.com", clubs: [String(RUSH[n % RUSH.length])] })); }
   if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : { ok: false, error: "Sign in again: your link ran out." }));
   const m = u.match(/docs\/(cards\/[^?]+)/) || u.match(/smallball-tools\/(cards\/[^?]+)/);
@@ -12,8 +13,8 @@ globalThis.fetch = async (u, o) => {
   return real(u, o);
 };
 // Tournament Central's cardTake_ (SmallBallTournament.gs): one locked counter per key, never past max. TC_DOWN = the script can't be reached.
-const TC = {}; let TC_DOWN = false;
-function cardTake(p) { if (TC_DOWN) return { ok: false }; const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
+const TC = {}; let TC_DOWN = false, TC_CALLS = 0, ME_CALLS = 0, ME_DOWN = false;
+function cardTake(p) { if (TC_DOWN) return { ok: false }; if (Array.isArray(p.takes)) { TC_CALLS++; return { ok: true, starts: p.takes.map((x) => cardTake(x).start) }; } const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
 let RUSH = [];
 const { default: W } = await import("../discord-bot/worker.js");
 const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));   // every KV call takes a moment, so a rush interleaves like the real thing
@@ -61,6 +62,7 @@ else {
 }
 const id = k1.id, g = await go(null, "?id=" + id);
 // 🎅 Santa Small redeem: only with a Santa, only my own club, only a Vault skill, only once
+{ const B = JSON.parse(store["cards:" + id]); delete B.santa; store["cards:" + id] = JSON.stringify(B); for (const k in store) if (k.includes(":r:")) delete store[k]; }   // packs above may have pulled a real Santa
 ok(!(await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Pitching" })).ok, "no Santa, no redeem");
 { const B = JSON.parse(store["cards:" + id]); B.santa = { no: 4, at: Date.now() }; store["cards:" + id] = JSON.stringify(B); }
 ok(!(await go({ do: "redeem", email: "x", k: "good", to: other, skill: "Pitching" })).ok, "can't send the ticket to someone else's club");
@@ -82,6 +84,7 @@ ok(mo1.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo2.cards.filt
 if (xmasOpen) {
   RUSH = idx.c.filter((c) => c[1] >= 9).map((c) => c[0]).slice(0, 150);
   const rush = async (from, to) => { const all = []; for (let i = from; i < to; i++) all.push((async () => { const r = [await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })]; for (let j = 0; j < 4; j++) r.push(await go({ do: "xmas", email: "x", k: "u" + i, league: 1 })); r.push(await go({ do: "legends", email: "x", k: "u" + i })); return r; })()); return (await Promise.all(all)).flat(); };
+  TC_CALLS = 0; ME_CALLS = 0;
   const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
   const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
@@ -93,6 +96,10 @@ if (xmasOpen) {
   ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
   ok(uniq(stars) && stars.length === 151, "rush: " + stars.length + " Christmas Stars, each its own number");
   ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
+  ok(TC_CALLS <= R.length, "rush: one Tournament Central number call per pack (" + TC_CALLS + " calls for " + R.length + " packs)");
+  ok(ME_CALLS <= 150 + 40, "rush: sign-in checked about once per person (" + ME_CALLS + " checks for 150 people)");
+  ME_DOWN = true; const busy = await go({ do: "me", email: "x", k: "u999" }); ME_DOWN = false;
+  ok(!busy.ok && busy.busy && !/sign in/i.test(busy.error), "Tournament Central too busy to check a sign-in: 'busy', not 'sign in again' (" + busy.error + ")");
   // the script can't be reached: packs still open (the old KV way)
   TC_DOWN = true; const D = await rush(150, 160); TC_DOWN = false;
   ok(D.every((o) => o.ok), "packs still open if Tournament Central can't be reached");

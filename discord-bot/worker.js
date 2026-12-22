@@ -1402,26 +1402,46 @@ async function cardsRoute(req, env) {
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); return out(Object.assign({ ok: true }, pub(await read(id), id)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
-  if (!(await clanLimit(env, req, 'cards', 120))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
-  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
-  if (!me || !me.ok || !me.email) return out({ ok: false, error: (me && me.error) || 'Sign in again.' });
-  const hb = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cards|' + String(me.email).toLowerCase())));
-  const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
-  const mine = (me.clubs || []).map(String).slice(0, CARDS_MAX_CLUBS);
+  // 600 an hour per address (was 120): phones on the same carrier can share one address, and a party night is ~15 taps each
+  if (!(await clanLimit(env, req, 'cards', 600))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  // 🔑 sign-in: Tournament Central checks the SB Alerts sign-in once, then the answer (binder id + clubs, never the email) is
+  // kept 20 minutes, so a rip-party rush isn't one Apps Script call per tap. If Tournament Central can't answer at all, say
+  // "busy" (not "sign in again", which would make the page forget the sign-in).
+  const em = String(b.email || '').slice(0, 160), kk = String(b.k || '').slice(0, 160);
+  const hx = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const ck = 'cardsme:' + (await hx('me|' + em.toLowerCase() + '|' + kk)).slice(0, 24);
+  let who = null; try { who = JSON.parse((await kv.get(ck)) || 'null'); } catch (e) { }
+  if (!who) {
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: em, k: kk, via: 'web' });
+    if (!me) return out({ ok: false, busy: true, error: 'SmallBall.club is busy right now. Try again in a few seconds.' });
+    if (!me.ok || !me.email) return out({ ok: false, error: me.error || 'Sign in again.' });
+    who = { id: (await hx('cards|' + String(me.email).toLowerCase())).slice(0, 12), clubs: (me.clubs || []).map(String) };
+    await kv.put(ck, JSON.stringify(who), { expirationTtl: 1200 }).catch(() => {});
+  }
+  const id = who.id;
+  const mine = who.clubs.slice(0, CARDS_MAX_CLUBS);
   const B = await read(id), now = Date.now();
-  const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
+  // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
+  const save = async () => { const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } };
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) are taken
   // one at a time under Tournament Central's lock (cardTake_). KV alone can lag up to a minute between Cloudflare locations, so in a
   // rip-party rush two people could get the same number or an 11th Santa card. KV keeps a copy (the floor, and the fallback if the
   // script can't be reached). take() gives the first number taken, or 0 when max is reached.
-  const take = async (k, n, max, floor, mirror = true) => {
-    const kk = 'cards:' + k, f = floor != null ? floor : Number(await kv.get(kk)) || 0;
-    const r = await call(env, 'tourney', { via: 'cardtake', key: k, n, max: max || 0, floor: f });
-    const start = r && r.ok && typeof r.start === 'number' ? r.start : max && f + n > max ? 0 : f + 1;
-    if (start && mirror) await kv.put(kk, String(start + n - 1));
-    return start;
+  // takeMany asks for several counters in ONE call (a Christmas pack needs its serials plus maybe a HAWT DOG, a 1 of 1, a Star and
+  // a Santa), so a rush puts one Tournament Central call per pack. The KV copies are best effort: KV refuses a second write to
+  // the same key within a second, and a busy counter must never fail the pack.
+  const takeMany = async (L) => {
+    for (const x of L) if (x.floor == null) x.floor = Number(await kv.get('cards:' + x.k)) || 0;
+    const r = await call(env, 'tourney', { via: 'cardtake', takes: L.map((x) => ({ key: x.k, n: x.n, max: x.max || 0, floor: x.floor })) });
+    const good = r && r.ok && Array.isArray(r.starts) && r.starts.length === L.length;
+    return Promise.all(L.map(async (x, i) => {
+      const st = good ? Number(r.starts[i]) || 0 : x.max && x.floor + x.n > x.max ? 0 : x.floor + 1;
+      if (st && x.mirror !== false) await kv.put('cards:' + x.k, String(st + x.n - 1)).catch(() => {});
+      return st;
+    }));
   };
+  const take = async (k, n, max, floor, mirror = true) => (await takeMany([{ k, n, max, floor, mirror }]))[0];
   const mint = async (cards) => { const n = await take('mint:' + CARDS_SEASON, cards.length); cards.forEach((c, i) => { c.mint = n + i; }); };
   const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
@@ -1517,31 +1537,33 @@ async function cardsRoute(req, env) {
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
     const pulled = rest.map((m) => { const r = rnd(); return r < 0.02 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : r < 0.15 ? 'sweater' : '', 'xmas'); });   // Benton, Dec 22: "a little more realistic": gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (was 4/6/10/8), so a pack is the holo plus one or two surprises   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     pulled.push(freeze(holo, 'holo', 'xmas'));
-    if (rnd() < CARDS_HAWT_P) {
-      const nH = await take('hawt:' + CARDS_SEASON, 1, CARDS_HAWT_MAX);
-      if (nH) { Object.assign(pulled[pulled.length - 1], { par: 'hawt', hawtNo: nH, hawtOf: CARDS_HAWT_MAX }); }
-    }
     pulled.forEach((c) => { if (rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
-    const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
-    if (!(await kv.get(ok1)) && rnd() < CARDS_ONE_P && (await take('onen:' + CARDS_SEASON + ':' + t, 1, 1, 0, false))) { const c = pulled[Math.floor(rnd() * (pulled.length - 1))]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id); }
-    // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
-    // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
-    if (opened + 1 >= CARDS_XMAS_N && !B.star) {
-      let sm = P.men.find((m) => m.holo) || P.men[0], sc = club, OP0 = null; const own = mine.find((c) => B.xmas[c] || c === t);
-      if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; OP0 = OP; } }
-      const nS = await take('star:' + CARDS_SEASON, 1);
-      if (OP0 && OP0.club.hat != null) { sc.hat = OP0.club.hat; sc.uni = OP0.club.uni; }
-      const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;
-    }
     // 🍪 Cookies & Milk: the club's pitcher and catcher together
     const pit = P.men.filter((m) => m.pit).sort((x, y) => (y.g || 0) - (x.g || 0))[0], cat = P.men.filter((m) => m.pos === 'C').sort((x, y) => (y.g || 0) - (x.g || 0))[0];
     if (pit && cat && rnd() < CARDS_BAT_P) pulled.splice(Math.max(0, pulled.length - 1), 0, { kind: 'bat', id: 'CM-' + t, n: 'Cookies & Milk', p: freeze(pit, '', 'xmas'), c: freeze(cat, '', 'xmas'), club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() });
-    // 🎅 Santa Small's gift: a Quick Train ticket card, one per person, CARDS_SANTA_MAX in all
-    if (!B.santa && rnd() < CARDS_SANTA_P) {
-      const nQ = await take('santa:' + CARDS_SEASON, 1, CARDS_SANTA_MAX);
-      if (nQ) { B.santa = { no: nQ, at: now }; pulled.push({ kind: 'gift', id: 'SQ-' + nQ, n: 'Santa Small', santaNo: nQ, of: CARDS_SANTA_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
+    // the limited cards this pack might get, then every number in one Tournament Central call
+    const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
+    const wantH = rnd() < CARDS_HAWT_P, want1 = rnd() < CARDS_ONE_P && !(await kv.get(ok1)), wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < CARDS_SANTA_P;
+    const asks = [{ k: 'mint:' + CARDS_SEASON, n: pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) }];
+    if (wantH) asks.push({ k: 'hawt:' + CARDS_SEASON, n: 1, max: CARDS_HAWT_MAX, w: 'h' });
+    if (want1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' });
+    if (wantS) asks.push({ k: 'star:' + CARDS_SEASON, n: 1, w: 's' });
+    if (wantQ) asks.push({ k: 'santa:' + CARDS_SEASON, n: 1, max: CARDS_SANTA_MAX, w: 'q' });
+    const got = await takeMany(asks), num = (w) => got[asks.findIndex((x) => x.w === w)] || 0;
+    const holoCard = pulled.find((c) => c.par === 'holo');
+    if (num('h')) Object.assign(holoCard, { par: 'hawt', hawtNo: num('h'), hawtOf: CARDS_HAWT_MAX });
+    if (num('1')) { const men = pulled.filter((c) => !c.kind && c !== holoCard), c = men[Math.floor(rnd() * men.length)]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id).catch(() => {}); }
+    // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
+    // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
+    if (wantS) {
+      let sm = P.men.find((m) => m.holo) || P.men[0], sc = club, OP0 = null; const own = mine.find((c) => B.xmas[c] || c === t);
+      if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; OP0 = OP; } }
+      if (OP0 && OP0.club.hat != null) { sc.hat = OP0.club.hat; sc.uni = OP0.club.uni; }
+      const nS = num('s'); const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;
     }
-    await mint(pulled);
+    // 🎅 Santa Small's gift: a Quick Train ticket card, one per person, CARDS_SANTA_MAX in all
+    if (num('q')) { const nQ = num('q'); B.santa = { no: nQ, at: now }; pulled.push({ kind: 'gift', id: 'SQ-' + nQ, n: 'Santa Small', santaNo: nQ, of: CARDS_SANTA_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
+    pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save();
     return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
@@ -2925,7 +2947,7 @@ async function clanWho(env, slug, o) {
 async function clanLimit(env, req, what, max) {
   const kv = clanKV(env), k = 'clanrl:' + what + ':' + (req.headers.get('cf-connecting-ip') || 'unknown'), n = Number(await kv.get(k)) || 0;
   if (n >= max) return false;
-  await kv.put(k, String(n + 1), { expirationTtl: 3600 }); return true;
+  await kv.put(k, String(n + 1), { expirationTtl: 3600 }).catch(() => {}); return true;   // KV refuses a 2nd write to a key within a second: still let the request through
 }
 // Open a clan for a new leader: a fresh leader key replaces every old key. Returns the key (shown once).
 async function openClan(env, app) {
