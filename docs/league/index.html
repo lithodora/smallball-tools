@@ -126,6 +126,19 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 .srow .sl,.srow .sr{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;min-width:0}.srow .sr{justify-content:flex-end;text-align:right}
 .srow .sc{font:900 22px/1 Barlow,system-ui,sans-serif;margin:0 4px}.srow .at{color:var(--muted);font-weight:700}
 @media (max-width:700px){#chips{display:none}}
+/* 🖼 easier to read (Slip, Dec 22: "more readable… break up the text monotony"): SmallBall men head each section, the
+   How it works steps get pictures, your day is a scoreboard, every series shows a dot per game day, standings get bars */
+h2.sh{display:flex;align-items:center;gap:10px}h2.sh::before{content:"";flex:none;width:44px;height:44px;background:var(--s) center bottom/contain no-repeat;image-rendering:pixelated}
+.steps3 .spr{flex:none;position:relative;width:58px;height:58px;background:var(--s) center bottom/contain no-repeat;image-rendering:pixelated}.steps3 .spr .n{position:absolute;left:-6px;top:-4px;width:26px;height:26px;font-size:15px;line-height:26px}
+.steps3 li{align-items:center}
+.sbd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#081226 repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 18px);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin:8px 0 6px}
+.sbd .tm{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:15px;text-align:center}.sbd .nb{font:400 46px/1 "Alfa Slab One",Georgia,serif;color:#fff}.sbd .nb.up{color:var(--gold)}
+.sbd .mid{text-align:center;color:#c3cce0;font:700 14px/1.3 Barlow,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.pips{display:inline-flex;gap:6px;justify-content:center;margin:5px 0;vertical-align:middle}.pips i{width:15px;height:15px;border-radius:50%;border:2px solid #6b7fa8;box-sizing:border-box}.pips i.w{background:#3ccf6e;border-color:#3ccf6e}.pips i.l{background:#e04b4b;border-color:#e04b4b}.pips i.r{background:#6b7fa8}.pips i.pn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+.srow .pips{margin:0 6px 0 0}
+table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;height:12px;border-radius:6px;background:#22365f;overflow:hidden}table.st td.bar b{display:block;height:100%;background:linear-gradient(90deg,#3ccf6e,#9be36b)}
+@media (max-width:700px){.srows{grid-template-columns:1fr 1fr;gap:8px}.srow{grid-template-columns:1fr auto 1fr;padding:8px;text-align:center}.srow .nk,.srow .at{display:none}.srow .sl,.srow .sr{justify-content:center;gap:4px}.srow .sc{font-size:24px;margin:0}.srow .sw{font-size:13px;line-height:1.3}.srow .sw .yt,.srow .sw .pips{display:flex}.srow .sw .pips{justify-content:center;margin:2px 0 4px}.srow .sr .sc::before{content:"–";color:var(--muted);margin:0 5px 0 3px}.srow .sl .sc{margin-right:0}table.st td.bar{width:30%}}
+
 .srow .sw{grid-column:1/-1;color:#c3cce0;font-size:15px}.srow .sw b{color:#fff}.srow .sw .lvb{color:#ffb3b3;font-weight:700}
 </style><script src="../assets/sitebar.js?v=20261222c" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head>
@@ -138,9 +151,9 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <nav class="nav" id="nav"><a href="#today">👉 My games</a><a href="#scoreboard">📺 Scoreboard</a><a href="#standings">📊 Standings</a><a href="#schedule">📅 Schedule</a><a href="#squads">🧢 Squads</a><a href="club/" id="nav-club">🏠 Clubhouses</a><a href="series/">🗣 Series HQ</a><a href="matchup/">📜 Matchups</a><a href="community/">💬 Community</a><a href="#rules">📖 How it works</a><a href="#health">🩺 Health</a><a href="feedback/">🗣️ Feedback</a></nav>
 <section id="start" class="start"><div id="today"></div>
   <div id="start-new"><h2>New here? It's easy.</h2>
-    <ol class="steps3"><li><span class="n">1</span><span><b>Pick the MLB team you root for.</b><small>You join its squad: a crew of SmallBall owners who play for that team.</small></span></li>
-      <li><span class="n">2</span><span><b>Play up to <span class="pd">3</span> games a day</b> against the other team's clubs.<small>Even 1 helps. Skipping a day is fine.</small></span></li>
-      <li><span class="n">3</span><span><b>Your team wins the day if it wins more games.</b><small>We count everything for you. Nothing to report.</small></span></li></ol>
+    <ol class="steps3"><li><span class="spr" style="--s:url(../realstats/img/s/cap.png)"><span class="n">1</span></span><span><b>Pick the MLB team you root for.</b><small>You join its squad: a crew of SmallBall owners who play for that team.</small></span></li>
+      <li><span class="spr" style="--s:url(../realstats/img/s/swing.png)"><span class="n">2</span></span><span><b>Play up to <span class="pd">3</span> games a day</b> against the other team's clubs.<small>Even 1 helps. Skipping a day is fine.</small></span></li>
+      <li><span class="spr" style="--s:url(../realstats/img/s/clap.png)"><span class="n">3</span></span><span><b>Your team wins the day if it wins more games.</b><small>We count everything for you. Nothing to report.</small></span></li></ol>
     <div class="bigbtns"><a class="one-main" href="join/">🤝 Join a team</a><a class="alt" href="#rules">❓ How it works</a></div></div>
   <div id="mine-wrap" hidden><div id="mine"></div></div>
   <div class="pick" id="pick-l"><label for="pick" id="pick-t">Already on a team? Find your name:</label> <select id="pick"></select>
@@ -159,12 +172,12 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <div class="joinbar"><span>🤝 <b>Sign-ups never close.</b> <span id="join-when">Join any time: you play in the series that's on now.</span></span><a class="btn" href="join/">Join up with your squad</a><a class="btn" style="background:#15264a;border:1px solid #2a3c66;color:#f4ebd9" href="https://discord.gg/DH6KxXHgR">💬 /league in Discord</a></div>
 </section>
 
-<section id="scoreboard"><div id="series-wrap" hidden><h2 id="series-h">This series</h2>
+<section id="scoreboard"><div id="series-wrap" hidden><h2 id="series-h" class="sh" style="--s:url(../realstats/img/s/flyball.png)">This series</h2>
 <p class="fine" style="margin:0 0 10px">The big number is games won in the series. Tap a matchup to see every game, both squads and the chirp board.</p><div id="series" class="srows"></div><p class="fine" id="offs"></p></div></section>
-<section id="standings"><div id="stand-wrap" hidden><h2>📊 Standings</h2><div id="stand" class="divs"></div></div></section>
-<section id="best"><div id="best-wrap" class="best-wrap-np" hidden><h2>🎞 Best of the SBMLB <span id="best-day" class="best-day"></span></h2><div id="best-box" class="best"></div><p class="fine">Drama score = extra innings, walk-offs, comebacks, lead changes and close finishes, from the line score; 15+ is a Classic. <a href="../realstats/#/classics">Every classic on SmallBall Real Stats</a></p></div></section>
-<section id="schedule"><h2>📅 Schedule</h2><p class="fine" style="margin:0 0 10px">Two series a week. Each is drawn 12 hours before it opens (noon ET the day before), so you know your next opponent by lunch. Pick your club under My games to highlight your team.</p><div id="sched" class="sgrid"><p class="fine">Loading…</p></div></section>
-<section id="squads"><h2>🧢 Squads: the 30 teams</h2>
+<section id="standings"><div id="stand-wrap" hidden><h2 class="sh" style="--s:url(../realstats/img/s/clap.png)">Standings</h2><div id="stand" class="divs"></div></div></section>
+<section id="best"><div id="best-wrap" class="best-wrap-np" hidden><h2 class="sh" style="--s:url(../realstats/img/s/swing.png)">Best of the SBMLB <span id="best-day" class="best-day"></span></h2><div id="best-box" class="best"></div><p class="fine">Drama score = extra innings, walk-offs, comebacks, lead changes and close finishes, from the line score; 15+ is a Classic. <a href="../realstats/#/classics">Every classic on SmallBall Real Stats</a></p></div></section>
+<section id="schedule"><h2 class="sh" style="--s:url(../realstats/img/s/windup.png)">Schedule</h2><p class="fine" style="margin:0 0 10px">Two series a week. Each is drawn 12 hours before it opens (noon ET the day before), so you know your next opponent by lunch. Pick your club under My games to highlight your team.</p><div id="sched" class="sgrid"><p class="fine">Loading…</p></div></section>
+<section id="squads"><h2 class="sh" style="--s:url(../realstats/img/s/ready.png)">Squads: the 30 teams</h2>
 <p class="fine" id="wait"></p>
 <div id="cities"><p class="fine">Loading the teams…</p></div></section>
 
@@ -192,7 +205,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <p>Series emails: turn them on from <a href="join/">your team page</a>. 📲 Want alerts on your phone instead? <a href="../alerts/">Get them at SB Alerts</a> (free; add it to your Home Screen). If the big leagues come back, the league follows the real schedule.</p>
 </details>
 
-<section id="health" style="margin-top:22px"><div id="health-wrap" hidden><h2>🩺 League health</h2><div id="health-box"></div></div></section>
+<section id="health" style="margin-top:22px"><div id="health-wrap" hidden><h2 class="sh" style="--s:url(../realstats/img/s/stretch.png)">League health</h2><div id="health-box"></div></div></section>
 <p class="fine">The SmallBall MLB Lockout League is a fan-run SmallBall community league. It is not affiliated with or endorsed by Major League Baseball or any of its clubs, and team names are used only to say which team each crew roots for. The badges are our own (team colors and letters), not team logos.</p>
 </div>
 <script>
@@ -287,9 +300,9 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var isMe = mine && (mine.c.city === s.home || mine.c.city === s.away);
       var line = s.status === 'drawn' ? 'Starts ' + etWhen(s.start) : 'Game ' + (di + 1) + ' of ' + nDays(s) + ' · ' + dayWords(D, s, d, true);
       return '<a class="srow' + (isMe ? ' me' : '') + '" href="series/#' + encodeURIComponent(s.id || '') + '" title="Series HQ: every game, the squads and the chirp board">' +
-        '<span class="sl">' + badge(s.away) + '<span>' + esc(nick(A.team)) + '</span><span class="sc">' + x.a + '</span></span><span class="at">@</span>' +
-        '<span class="sr"><span class="sc">' + x.h + '</span><span>' + esc(nick(H.team)) + '</span>' + badge(s.home) + '</span>' +
-        '<span class="sw">' + (isMe ? '<b>Your team · </b>' : '') + esc(line) + (L.length ? ' · <span class="lvb">🔴 ' + L.length + ' playing now</span>' : '') + ' ›</span></a>';
+        '<span class="sl">' + badge(s.away) + '<span class="nk">' + esc(nick(A.team)) + '</span><span class="sc">' + x.a + '</span></span><span class="at">@</span>' +
+        '<span class="sr"><span class="sc">' + x.h + '</span><span class="nk">' + esc(nick(H.team)) + '</span>' + badge(s.home) + '</span>' +
+        '<span class="sw">' + (s.status === 'drawn' ? '' : pips(s, di)) + (isMe ? '<b class="yt">Your team · </b>' : '') + esc(line) + (L.length ? ' · <span class="lvb">🔴 ' + L.length + ' playing now</span>' : '') + ' ›</span></a>';
     }).join('');
   }
   function mineBox(D) {
@@ -333,7 +346,10 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var top = hi + head(esc(nick(m.c.team)) + ' vs ' + esc(nick(opp.team)));
     if (s.status === 'drawn' || di < 0) { box.innerHTML = top + '<p class="mbig">Starts ' + esc(etWhen(s.start)) + '</p><p class="msub">Come back then for your ▶ Play buttons.</p>' + links(s); return; }
     var ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity), left0 = Math.max(0, ends - Date.now());
-    var sumL = '<p class="mbig">' + esc(dayWords(D, s, d, true)) + '</p>' + batLine(D, s, d, home) + '<p class="msub">Game ' + (di + 1) + ' of ' + nDays(s) + ' · ' + esc(serWords(D, s)) + ' · today ends ' + esc(etWhen(ends)) + (left0 ? ' (' + Math.floor(left0 / 36e5) + ' h ' + Math.floor(left0 % 36e5 / 6e4) + ' min left)' : '') + '</p>';
+    var mineA = !home, my = mineA ? (d.a || 0) : (d.h || 0), th = mineA ? (d.h || 0) : (d.a || 0), oppC = home ? s.away : s.home;
+    var sbd = '<div class="sbd" role="img" aria-label="' + esc(dayWords(D, s, d, true)) + '"><div class="tm">' + badge(m.c.city) + '<span class="nb' + (my > th ? ' up' : '') + '">' + half(my) + '</span>' + esc(nick(m.c.team)) + '</div>' +
+      '<div class="mid">Today<br>Game ' + (di + 1) + ' of ' + nDays(s) + '<br>' + pips(s, di, mineA ? 'a' : 'h') + '</div><div class="tm">' + badge(oppC) + '<span class="nb' + (th > my ? ' up' : '') + '">' + half(th) + '</span>' + esc(nick(opp.team)) + '</div></div>';
+    var sumL = sbd + '<p class="mbig">' + esc(dayWords(D, s, d, true)) + '</p>' + batLine(D, s, d, home) + '<p class="msub">Game ' + (di + 1) + ' of ' + nDays(s) + ' · ' + esc(serWords(D, s)) + ' · today ends ' + esc(etWhen(ends)) + (left0 ? ' (' + Math.floor(left0 / 36e5) + ' h ' + Math.floor(left0 % 36e5 / 6e4) + ' min left)' : '') + '</p>';
     if (s.rost && (s.rost.h.concat(s.rost.a)).indexOf(String(ME)) < 0) { box.innerHTML = top + sumL + '<p class="msub">You joined after this series was drawn, so you play from the <b>next</b> series. Cheer on your team in the meantime.</p>' + links(s); return; }
     var used = d.used || {}, pairs = d.pairs || [], cap = D.perDay || 3, mineUsed = used[ME] || 0, left = Math.max(0, cap - mineUsed);
     var lockedOpp = s.rost ? (home ? s.rost.a : s.rost.h) : null, perPair = Math.ceil(cap / Math.max(1, lockedOpp ? lockedOpp.length : opp.reps.length));
@@ -363,6 +379,9 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     setTimeout(function () { [].forEach.call(document.querySelectorAll('.mtab[data-club]'), function (b) { b.onclick = function () { if (String(b.dataset.club) === String(ME)) return; ME = b.dataset.club; keep(ME); paint(D); var t = $('start'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView(); }; }); }, 0);
     return '<div class="mtabs" role="group" aria-label="Your teams"><span class="mtl">Your ' + L.length + ' teams' + (n ? ' · <b class="due">' + n + ' games left today</b>' : '') + '. Tap one to switch:</span>' + html + '</div>'; }
   // 🗣 scores in plain words, always with the team name (Slip, Dec 21)
+  // one dot per game day: green = won, red = lost (for side `me`, or the away team), grey = rainout, gold ring = today (class pn: .now is the live section)
+  function pips(s, di, me) { me = me || 'a'; return '<span class="pips" aria-hidden="true">' + Array.apply(null, Array(nDays(s))).map(function (_, i) { var d = (s.days || [])[i] || {};
+    return '<i class="' + (d.done ? (d.w === 'rain' ? 'r' : d.w === me ? 'w' : d.w ? 'l' : '') : i === di ? 'pn' : '') + '"></i>'; }).join('') + '</span>'; }
   function half(n) { n = +n || 0; var f = Math.floor(n); return n - f >= 0.5 ? (f ? f + '½' : '½') : String(f); }
   // ⚾ Today's win-% battle + what your team needs (Slip, Dec 21: "Anywhere you can initiate an mlb game you need to know daily
   // pct battle and whether the team needs help or pad a lead"). Same rule and numbers as the league (hp/ap, d.w).
@@ -403,8 +422,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var L = CITIES.filter(G.f).map(function (c) { var x = S[c[0]] || { w: 0, l: 0 }; return { c: c[0], w: x.w, l: x.l, sw: x.sw || 0, sl: x.sl || 0, rd: x.rd || 0 }; })
         .sort(function (a, b) { return (b.w - b.l) - (a.w - a.l) || b.rd - a.rd; });
       var top = L[0], gb = function (x) { var g = ((top.w - x.w) + (x.l - top.l)) / 2; return g ? g.toFixed(1).replace('.0', '') : '–'; };
-      html += '<div><h4 style="margin:12px 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase">' + esc(dv) + (D.tempDivs ? ' <span style="text-transform:none;letter-spacing:0">· for now</span>' : '') + '</h4><table class="st"><tr><th>Team</th><th>W</th><th>L</th><th>GB</th><th>Series</th></tr>' +
-        L.map(function (x) { var t = TEAMS[x.c]; return '<tr><td>' + badge(x.c) + ' ' + esc(t ? nick(t[0]) : x.c) + '</td><td>' + x.w + '</td><td>' + x.l + '</td><td>' + gb(x) + '</td><td>' + x.sw + '-' + x.sl + '</td></tr>'; }).join('') + '</table></div>';
+      html += '<div><h4 style="margin:12px 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase">' + esc(dv) + (D.tempDivs ? ' <span style="text-transform:none;letter-spacing:0">· for now</span>' : '') + '</h4><table class="st"><tr><th>Team</th><th aria-hidden="true"></th><th>W</th><th>L</th><th>GB</th><th>Series</th></tr>' +
+        L.map(function (x) { var t = TEAMS[x.c]; return '<tr><td>' + badge(x.c) + ' ' + esc(t ? nick(t[0]) : x.c) + '</td><td class="bar" aria-hidden="true"><span><b style="width:' + (x.w + x.l ? Math.round(100 * x.w / (x.w + x.l)) : 0) + '%"></b></span></td><td>' + x.w + '</td><td>' + x.l + '</td><td>' + gb(x) + '</td><td>' + x.sw + '-' + x.sl + '</td></tr>'; }).join('') + '</table></div>';
     });
     $('stand').innerHTML = (D.tempDivs ? '<p class="hint" style="grid-column:1/-1">🧩 ' + esc(D.tdivNote || 'Temporary divisions until the league fills out.') + '</p>' : '') + html;
   }

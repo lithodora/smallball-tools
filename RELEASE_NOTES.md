@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **League Central easier to read** (Slip, Dec 22: "more readable on the website, can break up the text monotony?"; website): your day is a scoreboard (both badges, big numbers, a dot per game day), every series shows its game-day dots and becomes a tile on phones, standings get win bars, and SmallBall men head each section and the 3 How it works steps.
 
 - 🧬 **Check my teams** (Team History wizard, smallball.club/history/#mine): type your owner name now, your old forum name, other names and club names you remember, and it searches every SmallBall club for ones that might be yours. Tick them, add club numbers from any era ("I think it's this one" is fine), then add years, old names and stories and send them all together. Any club number now opens a page, and Team History has a new look with an owner chain on every club.
 
