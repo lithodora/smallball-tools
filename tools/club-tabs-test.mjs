@@ -16,8 +16,8 @@ const prof = fs.mkdtempSync(path.join(os.tmpdir(), "cktabs-"));
 const ctx = await pw.chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, viewport: { width: 1300, height: 900 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
 let N = 6, AT = 0;   // AT: which name the list starts from
 const PIC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-const PAGE = () => `<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><title>SmallBall</title><style>body{margin:0;background:#101437;color:#dfe3ff;font:16px system-ui,sans-serif}header.top{padding:10px 24px}.id{color:#99a}</style></head><body>
-<header class="top"><nav id="nav"><a href="#/">Home</a> <a href="#/team">Team</a> <a href="#/games">Games</a></nav><div id="who"><span class="clubchip"><select id="who-team">${NAMES.slice(AT, AT + N).map((n, i) => `<option value="${ID0 + AT + i}">${n}</option>`).join("")}</select></span></div></header><main id="view"><h1>Games</h1></main></body></html>`;
+const PAGE = () => `<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><title>SmallBall</title><style>body{margin:0;background:#101437;color:#dfe3ff;font:16px system-ui,sans-serif}header.top{padding:10px 24px}.id{color:#99a}header.top::after{content:'';display:block;height:3px;width:min(870px,80%);margin:0 auto;background:#23c}</style></head><body>
+<header class="top"><div class="wrap"><nav id="nav"><a href="#/">Home</a> <a href="#/team">Team</a> <a href="#/games">Games</a></nav><div id="who"><span class="clubchip"><select id="who-team">${NAMES.slice(AT, AT + N).map((n, i) => `<option value="${ID0 + AT + i}">${n}</option>`).join("")}</select></span></div></div></header><main id="view"><h1>Games</h1></main></body></html>`;
 await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url()); let m;
   if (u.host !== "play.smallball.com") return r.abort();
@@ -45,6 +45,7 @@ const look = (busy) => p.evaluate((busy) => {
     if (busy) for (const [c, t] of [["rd", "⚡"], ["wn", "⚠"], ["sbx-cd", "⏳24:13"]]) if (!st.querySelector(".mk." + c)) st.insertAdjacentHTML("beforeend", `<span class="mk ${c} t-x">${t}</span>`);
     const R = b.getBoundingClientRect(), nm = b.querySelector(".sbx-tabtx"), ks = [...b.querySelectorAll("img, .sbx-tabtx, .id, .sbx-sb, .mk")].map((e) => [e.className, e.getBoundingClientRect()]).filter((x) => x[1].width > 0);
     if (nm && (nm.scrollWidth > nm.clientWidth + 1 || getComputedStyle(nm).textOverflow === "ellipsis" || nm.getBoundingClientRect().height > 64)) bad.push([b.dataset.club, "name cut or stacked too high", nm.getBoundingClientRect().height]);
+    const id = b.querySelector(".id"); if (!id || id.textContent !== b.dataset.club || !id.getBoundingClientRect().width) bad.push([b.dataset.club, "club number missing"]);
     ks.forEach(([c, r], i) => {
       if (r.right > R.right - 3 || r.left < R.left + 3 || r.bottom > R.bottom || r.top < R.top - 1) bad.push([b.dataset.club, c, "sticks out"]);
       for (const [c2, q] of ks.slice(0, i)) if (r.left < q.right + (/sbx-sb /.test(c + " ") ? 4 : -1) && r.right > q.left && r.top < q.bottom - 2 && r.bottom > q.top + 2) bad.push([b.dataset.club, c, "touches " + c2]);
@@ -65,6 +66,9 @@ for (const [n, style, at = 0] of [[6, "dcc"], [6, "dec"], [6, "simple"], [6, "dc
     }
   }
 }
+const gap = await p.evaluate(() => { const s = document.getElementById("sbx-spill") || document.getElementById("sbx-daynite"), h = document.querySelector("header.top"); return s ? h.getBoundingClientRect().bottom - 3 - s.getBoundingClientRect().bottom : null; });
+ok(gap !== null && gap >= 6, "SmallBall's blue header line stays off the season pill", gap);
+if (shot) await p.screenshot({ path: shot + "-page.png" });
 ok(!errs.length, "no page errors", errs);
 await ctx.close();
 console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);

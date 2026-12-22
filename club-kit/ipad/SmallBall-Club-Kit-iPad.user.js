@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.323.0
+// @version      1.323.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.323.0";   // filled in by the build
+  const KIT_VERSION = "1.323.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1557,7 +1557,9 @@ const SBX_TABLET = true;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
       #sbx-tabs.sbx-full .gear { position: absolute; top: 0; right: 0; }   /* out of the grid, so a club on row 2+ never lands in its column */
       #sbx-tabs.sbx-full .sbx-tabc > button { justify-content: center; }
-      #sbx-tabs.sbx-full.many { gap: 6px 8px; } #sbx-tabs.sbx-full.many .sbx-tabc { min-width: 0; } #sbx-tabs.sbx-full.many .sbx-tabc > button { font-size: 12px; gap: 4px; padding-left: 8px; padding-right: 8px; overflow: hidden; white-space: nowrap; min-width: 0; max-width: 100%; } #sbx-tabs.sbx-full.many .sbx-tabc > button .mk { font-size: 11px; margin-left: 2px; } #sbx-tabs.sbx-full.many .sbx-tabc > button .id { display: none; }
+      #sbx-tabs.sbx-full.many { gap: 6px 8px; } #sbx-tabs.sbx-full.many .sbx-tabc { min-width: 0; } #sbx-tabs.sbx-full.many .sbx-tabc > button { font-size: 12px; gap: 4px; padding-left: 8px; padding-right: 8px; overflow: hidden; white-space: nowrap; min-width: 0; max-width: 100%; } #sbx-tabs.sbx-full.many .sbx-tabc > button .mk { font-size: 11px; margin-left: 2px; } #sbx-tabs.sbx-full.many .sbx-tabc > button .id { font-size: 11px; }
+      /* SmallBall draws its thin blue line right at the bottom edge of its header: keep it off the ⏳ season pill */
+      header.top:has(#sbx-tabs.sbx-full)::after { margin-top: 8px !important; }
       @media (max-width: 760px) { #sbx-tabs.sbx-full { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       #sbx-tabs .sbx-tabc { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
       /* A club button always holds its parts: the whole name always shows (SmallBall allows 32 characters), wrapping if it must.
@@ -4389,6 +4391,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.323.1", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Club numbers on every club button:</b> they were hidden when you had 7 or more clubs in the row. The blue line under the header no longer touches the ⏳ Season chip."] },
     { v: "1.323.0", d: "Dec 22", k: "small", items: ["🗳 <b>Coming Saturday, Dec 26: try the new Leagues and Games pages.</b> BigLeague, ProLeague and User Leagues get their own doors, and the Games page gets a quick challenge and your full game history. You choose whether to try them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern.", "⭐ <b>Pro League HQ</b> is in the Season menu at the top."] },
     { v: "1.322.3", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Full club names on your club buttons:</b> the whole name always shows, up to SmallBall\u2019s 32 characters. With long names, the club number, star chip and countdown sit under the name.", "⚙ With more than 12 clubs, no club gets squeezed into the ⚙ column any more."] },
     { v: "1.322.2", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Tidy club buttons:</b> the star chip on your club buttons no longer covers the club number or sticks out of the button. With many clubs or a small window, the number, chip and marks sit on a second line so the name still fits."] },

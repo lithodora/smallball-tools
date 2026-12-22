@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.323.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.323.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.323.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.323.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.323.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.323.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.323.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.323.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -77,6 +77,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.323.1: 🧢 club numbers on every club button)
+- 🧢 **Club numbers on every club button** (Club Kit 1.323.1, Slip, Dec 21: "on purpose?"): the number was hidden when you had 7 or more clubs in the row. It sits next to the star chip now. The thin blue line under SmallBall's header no longer touches the ⏳ Season chip.
 
 ## December 22, 2026 (Club Kit 1.323.0: 🗳 the new Leagues and Games pages, a trial from Dec 26)
 - 🗳 **Try the new Leagues and Games pages, then vote** (Club Kit 1.323.0, Slip, Dec 21: "a new trial or voting period"): from Dec 26 at 11 AM Eastern to Jan 1 at 2 PM Eastern, players can turn on each new page, switch back any time, and vote New or Old on each. Nothing changes before Dec 26, and nobody is switched over. The invite shows once a day until both votes are in; 😤 Grumpy Mode turns it off.
