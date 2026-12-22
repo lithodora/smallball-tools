@@ -16,10 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- ⛰️ Hold the Hill 4.51: New Ace, title shot and Bell posts in Discord get their own picture. The Farm Hill has its own look on all of them, Drama scores included: a barn, a picket fence, corn and the Farm Dog.
-
-- ⛰️ Hold the Hill 4.50: the Drama posts in Discord get a SmallBall bar instead of red squares. A man runs the bases to the game's Drama score: first is a Ballgame, second is High Drama, third is a Classic, home is an Instant Legend. Each level has its own color, texture and shine: ballpark grass, fire red, gold foil, rainbow foil. Farm Drama titles no longer show a stray # sign.
-
 - 🧬 **Check my teams** (Team History wizard, smallball.club/history/#mine): type your owner name now, your old forum name, other names and club names you remember, and it searches every SmallBall club for ones that might be yours. Tick them, add club numbers from any era ("I think it's this one" is fine), then add years, old names and stories and send them all together. Any club number now opens a page, and Team History has a new look with an owner chain on every club.
 
 - 🧬 **Team History** (website, smallball.club/history/, Stats menu): who owned a club before you. Covers every past Pro League 1 champion, every club in the standings since Season 484 and every club that changed owners. Former owners can press That was me, Fix this, Add a memory or I know who had it; nothing shows until Slip approves it at smallball.club/history/review/. Changes of owner are now recorded for good: awake clubs every half hour, every club in SmallBall once a week.
@@ -120,6 +116,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.51: 🎭 the Hill's new look in Discord)
+
+- ⛰️ Hold the Hill 4.51: New Ace, title shot and Bell posts in Discord get their own picture. The Farm Hill has its own look on all of them, Drama scores included: a barn, a picket fence, corn and the Farm Dog.
+- ⛰️ Hold the Hill 4.50: the Drama posts in Discord get a SmallBall bar instead of red squares. A man runs the bases to the game's Drama score: first is a Ballgame, second is High Drama, third is a Classic, home is an Instant Legend. Each level has its own color, texture and shine: ballpark grass, fire red, gold foil, rainbow foil. Farm Drama titles no longer show a stray # sign.
 
 ## December 22, 2026 (Club Kit 1.329.2: 👆 clicks that land in the Deluxe Trainer)
 
