@@ -16,6 +16,11 @@ await call("/hook", { url: HOOK + "?wait=true", body: {} }); assert.equal(seen.a
 assert.equal((await call("/hook", { url: HOOK + "/messages/1/../../x", body: {} })).status, 403); assert.equal((await call("/hook", { url: "https://evil.test/api/webhooks/1/x/messages/1", body: {} })).status, 403);
 await call("/send", { channel_id: "111111111111111111", body: {} }); assert.match(seen.at(-1).u, /messages$/); assert.equal(seen.at(-1).m, "POST"); await call("/send", { channel_id: "111111111111111111", message_id: "900000000000000001", body: {} }); assert.match(seen.at(-1).u, /messages\/900000000000000001$/); assert.equal(seen.at(-1).m, "PATCH");
 
+// 🌙 Ace at midnight picks: the bot adds the look and logo each owner has saved, and a new look means a new picture
+{ const kv = { "cc:101": { by: "5", look: "crimson" }, index: { 101: 7 } }, was = env.LOGOS; env.LOGOS = { get: async (k, t) => (k === "img:101" ? file("swing.png") : k in kv ? (t === "json" ? kv[k] : JSON.stringify(kv[k])) : null), put: async () => {} };
+  const N = { id: "101", club: "Night Nine", owner: "N*S", did: "5" }, ask = async () => (await call("/art", { odds: { ace: [["N*S", "+175", 1, N, 2], ["Anyone else", "+1360", 0, null, 0]] } })).url, one = await ask(); assert.ok(one); assert.equal(await ask(), one); kv["cc:101"].look = "ice"; assert.notEqual(await ask(), one);
+  for (const o of [{ ticket: { kind: "long", card: N } }, { ticket: { kind: "big", card: N, stamp: "lost" } }, { receipt: { card: N, rows: [] } }, { ticket: { card: "x" } }, { odds: { ace: [["a", "b", 0, {}, "x"], "y"] } }]) assert.equal((await call("/art", o)).ok, true); env.LOGOS = was; }
+
 // ── the Hill
 let props = { BOT_SECRET: "s" }, cache = {}, posts = [], old = [], logs = [], arts = [], down = "", nid = 1, clock = new Date("2026-12-22T18:00:00Z"), hour = 11, day = "2026-12-22";
 const fetchApp = { fetch: (u, o) => {
@@ -32,18 +37,22 @@ vm.runInContext(fs.readFileSync(path.join(root, "hold-the-hill/HoldTheHill.gs"),
 let cfg = { BOOK_ON: "TRUE", BOOK_POST_BETS: "TRUE", BOOK_WEBHOOK_URL: HOOK, BET_MAX_FLAT: 2500, POST_DELAY_MINUTES: 0, WAGER_ON: "TRUE" }, bets = [], lines = [{ key: "a", title: true, ch: "Godric", df: "N*S", aml: -105, hml: -110 }, { key: "b", ch: "iSo", df: "Godric", aml: -170, hml: 140 }];
 const book = { day, ends: "2026-12-23T07:00:00Z", ace: [{ name: "N*S", email: "n", hold: true, odds: 175 }, { name: "Godric", email: "g", odds: 325 }, { name: "Anyone else", email: "field", odds: 1360 }], props: [{ key: "newace", q: "👑 A new Ace before midnight", yes: 245, no: -305 }, { key: "ten", q: "💥 Somebody scores 10+ in a Hill game", yes: 105, no: -125 }], hr: { line: 28.5, over: -110, under: -110 } };
 let pending = false, title = false; const real = { sheets: vm.runInContext("SHEETS", G) };
-Object.assign(G, { cfg_: () => cfg, log_: (...a) => logs.push(a.join(" ")), now_: () => clock, readTable_: (n) => ({ rows: n === real.sheets.BETS ? bets : [] }), sheet_: () => ({ appendRow() {} }), rowValues_: () => [], postBook_: (t) => old.push(t), post_: (t) => old.push(t), seasonOpen_: () => true, seasonOver_: () => false, potCurrent_: () => lines, futures_: () => ({ rows: [{ name: "iSo", odds: 460 }] }), dayBook_: () => book, titleLive_: () => title, pendingQueue_: () => pending, players_: () => ({ rows: [] }) });
+Object.assign(G, { cfg_: () => cfg, log_: (...a) => logs.push(a.join(" ")), now_: () => clock, readTable_: (n) => ({ rows: n === real.sheets.BETS ? bets : [] }), sheet_: () => ({ appendRow() {} }), rowValues_: () => [], postBook_: (t) => old.push(t), post_: (t) => old.push(t), seasonOpen_: () => true, seasonOver_: () => false, potCurrent_: () => lines, futures_: () => ({ rows: [{ name: "iSo", odds: 460 }] }), dayBook_: () => book, titleLive_: () => title, pendingQueue_: () => pending, players_: () => ({ rows: [{ Email: "n", Discord: "N*S", Club: "Night Nine", ClubID: 101, DiscordID: "5" }, { Email: "g", Discord: "Godric", Club: "Lions", ClubID: "102" }] }) });
 const bet = (o, txt, self) => { const b = { BetID: "B-" + String(bets.length + 1).padStart(4, "0"), Bettor: "slip_n", ChallengeID: "DAY-2026-12-22", Market: "DPROP", Pick: "newace:yes", Odds: 105, Stake: 300, Status: "Open", ...o }; bets.push(b); G.appendObj_(real.sheets.BETS, b); G.betAnnounce_(b.Bettor, b.Stake, txt || "A bet", b.Odds, "extra words", !!self); return b; };
 const E = (m) => m.b.embeds[0], T = () => JSON.parse(props.BOOK_TIX || "[]");
 
 // one board a day
 hour = 7; G.bookBoard_(cfg); assert.equal(posts.length, 0, "nothing before 8 AM"); hour = 8; G.bookBoard_(cfg); assert.equal(posts.length, 1);
 const board = posts[0]; assert.equal(board.via, "/send"); assert.deepEqual(board.b.components[0].components.map((x) => x.custom_id || x.url), ["hbet", "hme", "https://smallball.club/hill/bets/"]);
-let v = arts.at(-1)[1]; assert.deepEqual(JSON.parse(JSON.stringify(v.ace)), [["N*S", "+175", 1], ["Godric", "+325", 0], ["Anyone else", "+1360", 0]]); assert.match(v.foot, /2 matchup lines .* 1 of them title shot\./); assert.equal(v.props.length, 3);
+let v = arts.at(-1)[1]; assert.deepEqual(JSON.parse(JSON.stringify(v.ace)), [["N*S", "+175", 1, { id: "101", club: "Night Nine", owner: "N*S", did: "5" }, 0], ["Godric", "+325", 0, { id: "102", club: "Lions", owner: "Godric", did: "" }, 0], ["Anyone else", "+1360", 0, null, 0]]); assert.match(v.foot, /2 matchup lines .* 1 of them title shot\./); assert.equal(v.props.length, 3);
 G.bookBoard_(cfg); assert.equal(board.edits, 0, "same odds = no change"); props["DAY_DONE_" + day] = '{"ten":1}'; pending = true; G.bookBoard_(cfg); assert.equal(board.edits, 0, "held while a result waits to air");
 pending = false; title = true; G.bookBoard_(cfg); assert.equal(posts.length, 1); assert.equal(board.edits, 1); v = arts.at(-1)[1]; assert.equal(v.props[1][3], "HIT"); assert.ok(v.aceNote); title = false;
 const sent = []; for (const a of arts) sent.push(a);
 G.newLinesPost_([], lines, cfg); G.newLinesPost_(lines.slice(1), lines, cfg); props.FUT_POSTED = '{"x":1}'; G.futuresMovesPost_([{ email: "x", name: "iSo", pct: 30, odds: 1 }]); G.oddsBoardTick_(); assert.equal(old.length, 0); assert.equal(posts.length, 1, "the hourly odds posts are gone");
+
+{ const n = arts.length, k = bets.length, P = { ...props }, pn = posts.length, ni = nid; bet({ Market: "DACE", Pick: "g", Odds: 325, Stake: 200 }, "Godric is the Ace at midnight"); assert.equal(arts.at(-1)[1].card.id, "102"); assert.equal(T().at(-1).s.card.owner, "Godric");
+  bet({ Market: "DACE", Pick: "field", Odds: 1360, Stake: 200 }, "Anyone else"); assert.ok(!arts.at(-1)[1].card); assert.deepEqual([...G.boardSpec_(cfg).ace].map((r) => r[4]), [0, 1, 1]);
+  arts.length = n; bets.length = k; posts.length = pn; nid = ni; props = P; }
 
 // bets: small ones share a post, the rest get a ticket
 bet({}, "A new Ace: YES"); bet({ BetID: "FB-0002", Odds: 900, Stake: 250 }, "A free longshot"); assert.equal(posts.length, 2); const slips = posts[1]; assert.equal(slips.edits, 1); assert.match(E(slips).title, /Today's bets · 2 · ₵300 down/); assert.match(E(slips).description, /slip\\_n\*\* · A free longshot · free bet to win ₵2,250/); assert.equal(slips.via, "/hook"); assert.equal(slips.b.username || "x", "x");
