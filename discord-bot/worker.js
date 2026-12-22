@@ -1165,12 +1165,14 @@ async function voicesRoute(req, env) {
 // facts (or the whole show) with the admin key; Claude writes the crew's lines in their voices. The Claude key is a Worker
 // secret (ANTHROPIC_API_KEY) and never leaves Cloudflare. At most TN_AI_DAY calls a day (UTC). Lines come back to the
 // show builder held for Slip's ✓ OK before they can air.
-const TN_AI_DAY = 300, TN_AI_WHO = ['rex', 'doc', 'hoss', 'ann', 'sadie', 'earl', 'rusty', 'chet'];
+const TN_AI_DAY = 300, TN_AI_WHO = ['rex', 'dez', 'nico', 'hoss', 'ann', 'sadie', 'earl', 'rusty', 'chet'];
+const tnWho = (w) => w === 'doc' ? 'dez' : TN_AI_WHO.includes(w) ? w : '';   // Doc Pemberton left the show on Dec 21, 2026; his saved lines are Dez's now
 const TN_AI_SYS = `You write spoken lines for "SmallBall Tonight", a nightly highlights show about SmallBall, an online baseball management game where players own and manage clubs. The show is presented by SmallBall.club and streams on SBSN (Twitch). Every line is read aloud by a text-to-speech voice.
 
 The booth:
 - rex: Rex Calloway, the host. Smooth, warm, quick; sets up each segment and hands off.
-- doc: Doc Pemberton, the analyst. Dry wit, numbers and context, keeps "the notebook".
+- dez: Dez Whitlow, the analyst. Old center fielder, base stealer and first-base coach, and all about speed. Watches the feet, the first step, the extra base and the little things others miss. Warm, sharp, sure of himself. Says "Ninety feet at a time" now and then, times things with his stopwatch, and argues with Hoss about home runs. A big fan of Jamaica's sprinters, which comes up now and then as a fan's joy. Plain American English: never write an accent or dialect, and never name or quote a real athlete.
+- nico: Nico Barrientos, old bullpen catcher from Miami, Cuban American, the joyful one. Loves underdogs, fans, new owners and a full ballpark. Reports from the desk and from the ballparks (the upset, the Hill, brackets, champions). Plain American English: never write an accent, and no Spanish beyond a rare single word.
 - hoss: Hoss Mulligan, old ballplayer, color man. Folksy, big feelings, loves a highlight.
 - ann: the SBSN announcer. Short, formal reads (sponsor and show reads only).
 
@@ -1213,10 +1215,10 @@ async function tnAiRoute(req, env) {
   const seg = o.mode === 'segment';
   let segAsk = '';
   if (seg) {
-    const sg = o.seg || {}, hosts = (Array.isArray(sg.hosts) ? sg.hosts : []).filter((h) => TN_AI_WHO.includes(h)).slice(0, 4), n = Math.max(1, Math.min(6, Number(sg.n) || 3));
+    const sg = o.seg || {}, hosts = (Array.isArray(sg.hosts) ? sg.hosts : []).map(tnWho).filter((h, i, a) => h && a.indexOf(h) === i).slice(0, 4), n = Math.max(1, Math.min(6, Number(sg.n) || 3));
     const src = (Array.isArray(o.src) ? o.src : []).slice(0, 10).map((c) => ({ title: txt(c.h, 120), subtitle: txt(c.sub, 160), facts: txt(c.facts, 800), said: txt(c.said, 400) }));
     if (!txt(sg.brief, 260) && !src.length) return out({ error: 'Give the segment a brief or pick where its facts come from.' }, 400);
-    segAsk = `Build an SBSN segment called "${txt(sg.name, 60) || 'Segment'}" (this is not SmallBall Tonight; it airs on its own or inside a show). About ${n} cards. Hosts: ${(hosts.length ? hosts : ['rex', 'doc']).join(', ')} (use only these speakers). Each card: a short on-screen title (at most 6 words), a subtitle (at most 12 words), up to 5 on-screen facts (at most 10 words each, only from the facts below; none if the brief needs none), and 2 to 4 lines from the hosts that talk about that card. Open the first card with a welcome and close the last with a sign-off or a toss back.`
+    segAsk = `Build an SBSN segment called "${txt(sg.name, 60) || 'Segment'}" (this is not SmallBall Tonight; it airs on its own or inside a show). About ${n} cards. Hosts: ${(hosts.length ? hosts : ['rex', 'dez']).join(', ')} (use only these speakers). Each card: a short on-screen title (at most 6 words), a subtitle (at most 12 words), up to 5 on-screen facts (at most 10 words each, only from the facts below; none if the brief needs none), and 2 to 4 lines from the hosts that talk about that card. Open the first card with a welcome and close the last with a sign-off or a toss back.`
       + `\n\nThe producer's brief: ${txt(sg.brief, 260) || '(none: build it from the facts)'}`
       + (src.length ? `\n\nThe facts to work from (from the network's own data; never add anything that isn't here):\n${JSON.stringify(src)}` : `\n\nThere are no data facts for this one: don't mention any score, stat, record, name of a club or owner, or result.`);
   }
@@ -1224,9 +1226,9 @@ async function tnAiRoute(req, env) {
     i: Number(c.i) || 0, segment: txt(c.seg, 80), title: txt(c.h, 120), subtitle: txt(c.sub, 160), caption: txt(c.cap, 160), facts: txt(c.facts, 800),
     clip: c.clip ? { tag: txt(c.clip.tag, 60), inning: txt(c.clip.inn, 30), score: txt(c.clip.sc, 20), game: txt(c.clip.vs, 100), note: txt(c.clip.note, 200) } : undefined,
     tone: ['hype', 'dead', 'roast'].includes(c.tone) ? c.tone : '', own: txt(c.own, 40), club: txt(c.club, 60),
-    lines: (Array.isArray(c.lines) ? c.lines : []).slice(0, 8).map((l) => ({ who: TN_AI_WHO.includes(l[0]) ? l[0] : 'rex', text: txt(l[1], 300) })) }));
+    lines: (Array.isArray(c.lines) ? c.lines : []).slice(0, 8).map((l) => ({ who: tnWho(l[0]) || 'rex', text: txt(l[1], 300) })) }));
   if (!cards.length && !seg) return out({ error: 'No card sent.' }, 400);
-  const want = o.want || {}, who = TN_AI_WHO.includes(want.who) ? want.who : 'rex', story = seg ? null : await tnStoryLast(kv);
+  const want = o.want || {}, who = tnWho(want.who) || 'rex', story = seg ? null : await tnStoryLast(kv);
   const prog = txt(o.prog, 120);
   const ask = seg ? segAsk : (show
     ? `Here is tonight's ${o.why === 'quarter' ? 'short' : 'final'} edition, card by card. Rewrite every card's lines: keep the same number of lines and the same speaker for each line, in the same order, each fitting its card's tone. A card with no lines gets one line from rex. Return every card by its "i".\n\n${JSON.stringify(cards)}`
