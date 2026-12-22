@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.329.2";   // filled in by the build
+  const KIT_VERSION = "1.330.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -134,6 +134,7 @@
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Dez, Nico and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
+    ["sbsnask", "📣 Ask for a live SBSN broadcast: a button under the game on game pages, and a small \"Would you watch this on Twitch right now?\" card when a ProLeague or Hill game starts while the broadcast is off (at most once each morning, afternoon and night)"],
     ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages)"],
     ["sbsnch", "📺 Community Channel: an always-on watch-together page inside SmallBall (SmallBall.club ▾ → 📺 Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
@@ -185,7 +186,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["newlg", "newgm", "uniw", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sbsnask", "newlg", "newgm", "uniw", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2878,6 +2879,7 @@
       }
     }
     const mq = document.getElementById("tk-qthis"); if (mq && mq.parentNode !== bar) bar.appendChild(mq);   // 📺＋ Multiview's "Add this game" chip lives in the bar (it floated over the 🧰 Club Kit chip)
+    if (on("sbsnask")) wantBar(bar);
     document.documentElement.classList.add("sbx-wbar-on");
   }
   // 📺 View: every SmallCast layout in one picker with pictures (Slip: "make the layout settings more obvious").
@@ -3667,7 +3669,7 @@
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
+    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "uniw", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
@@ -3927,6 +3929,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.330.0", d: "Dec 22", items: ["📣 <b>Want a live SBSN broadcast? Say so from the game.</b> When SmallBall's live broadcast on Twitch is off the air, the bar under the game has a button to say you'd watch. It counts for 2 hours, points you to the Community Channel and asks what you'd like to see.", "📺 <b>Would you watch this on Twitch right now?</b> A small card asks when a ProLeague or Hill game starts while the broadcast is off, at most once each morning, afternoon and night. Turn it off with its 🔕 link, 😤 Grumpy Mode, or ⚙ settings → Every page (that switch hides the button too)."] },
     { v: "1.329.2", d: "Dec 22", k: "fix", mob: [], items: ["👆 <b>Clicks that land in the Deluxe Trainer:</b> on a computer, 🤖 Auto him and the other buttons on the man card could miss a click while men were training. Every click counts now, and the buttons stay in one place instead of sliding down as men start.", "🔘 The round 📋 🤖 😴 🧢 icons at the top of the Deluxe Trainer press their button (they used to just let go of your man). If 🤖 Auto him can’t start a man, the reason shows right under his name."] },
     { v: "1.329.1", d: "Dec 22", k: "fix", items: ["👕 <b>A ? on the uniforms switch:</b> point at the 👕 slider on a club\u2019s page (or tap its ? on a phone) to read what it does."] },
     { v: "1.329.0", d: "Dec 22", k: "small", items: ["👕 <b>One uniforms switch for every club:</b> the little 👕 slider on any club\u2019s page now turns home and away uniforms on or off for every club in the game at once. When the two clubs\u2019 colours clash, the home club wears white."] },
@@ -4809,7 +4812,7 @@
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-grumpy", "sbx-dtwalk"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-wantpop", "sbx-grumpy", "sbx-dtwalk"], POP = { k: "" };
   function popTurn(k, live) {
     if (!popOk(k)) return false;   // 😤 Grumpy Mode, 🔕 muted, or 1️⃣ already seen once
     if (POP_IDS.some((id) => document.getElementById(id))) return false;
@@ -4827,8 +4830,8 @@
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"]];
-  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
+  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight promo (video and ball-toss cards)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"]];
+  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
   function popsPut(o) { try { localStorage.setItem(POPS_KEY, JSON.stringify(o)); } catch (_) {} }
@@ -15778,6 +15781,152 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   setTimeout(() => { try { chnPoll(); } catch (_) {} }, 15000);
   setInterval(() => { try { chnPoll(); chnChip(); } catch (_) {} }, 10000);
   addEventListener("hashchange", () => { if (/^#\/sbsn/.test(location.hash)) document.getElementById("sbx-chnudge")?.remove(); });
+  // 📣 Asking for a live SBSN broadcast (Slip, Dec 22: "Request should happen on game pages too" and "Pro league and hill starts
+  // should be nudges 'would you watch this on twitch right now?'"). Two spots, one counter (the sbsn-live relay's /want, the same
+  // one behind smallball.club/sbsn/want/; one ask per person every 2 hours, only while Twitch is off):
+  //   • game pages: a button in the watch bar under the game. On a ProLeague or Hill game that's still on, it asks the question.
+  //   • everywhere else on SmallBall: a small card in the corner when a ProLeague or Hill game has just started, at most once each
+  //     morning, afternoon and night. Yes counts as an ask, No is counted too, closing it says nothing.
+  // Either way a yes opens a thank-you with the Community Channel and "What would you want to see?". Never over the field.
+  // localStorage: sbx-want-id (a random id this browser made up), sbx-want-at (last ask), sbx-want-nudge (last card).
+  const WANT_API = "https://sbsn-live.bamafan425.workers.dev/want", WANT_MS = 2 * 3600e3, WQ = { d: null, at: 0, g: null, gAt: 0, busy: false, nAt: 0, nBusy: false };
+  const WANT_PK = { mine: "⚾ My own games on air", hill: "⛰️ Hold the Hill games", tourney: "🏆 Tournament games", pro: "⭐ ProLeague games", tonight: "🌙 SmallBall Tonight highlights", dingers: "🎰 Dinger bets", chat: "💬 Hanging out in chat", sched: "🗓 A set schedule" };   // ids = WANT_PICKS in the relay
+  function wantId() {
+    let v = ""; try { v = localStorage.getItem("sbx-want-id") || ""; } catch (_) {}
+    if (!/^[a-z0-9]{6,20}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => (x % 36).toString(36)).join(""); try { localStorage.setItem("sbx-want-id", v); } catch (_) {} }
+    return v;
+  }
+  const wantLS = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
+  const wantAsked = () => Date.now() - wantLS("sbx-want-at") < WANT_MS;
+  const wantOnAir = () => { const s = sbsnState(); return !!(s && s.live) || !!(WQ.d && WQ.d.live === true); };
+  async function wantSend(o) {
+    let d = null; try { d = await fetch(WANT_API, { method: "POST", credentials: "omit", body: JSON.stringify(Object.assign({ v: wantId() }, o)) }).then((r) => r.json()); } catch (_) {}
+    if (!d || !d.ok) throw new Error((d && d.error) || "That didn't go through. Try again in a minute.");
+    return d;
+  }
+  async function wantAsk(from) {
+    const d = await wantSend({ from }); WQ.d = d; WQ.at = Date.now();
+    if (d.live !== true) try { localStorage.setItem("sbx-want-at", String(Date.now())); } catch (_) {}
+    return d;
+  }
+  async function wantLook() {   // is Twitch live, and how many are asking
+    if (Date.now() - WQ.at < 120000) return; WQ.at = Date.now();
+    const d = await fetch(WANT_API, { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null); if (d && d.ok) WQ.d = d;
+  }
+  // which live games are Hill games: id → { farm, title }
+  async function wantHill() {
+    const M = new Map(), B = await liveGet("docs/hill/board.json").catch(() => null), F = (B && B.farm) || {};
+    for (const [L, farm] of [[B && B.charges, false], [B && B.matches, false], [F.charges, true], [F.matches, true]]) for (const m of Array.isArray(L) ? L : []) { const g = Number(m && m.game); if (g && !M.has(g)) M.set(g, { farm, title: /title/i.test(m.type || "") }); }
+    return M;
+  }
+  const wantGame = async (id) => { try { const g = await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)); return g && typeof g === "object" ? g : null; } catch (_) { return null; } };
+  const wantLeft = (g) => { const now = Date.parse(g.now || "") || Date.now(); return (Date.parse(g.live_until || "") || 0) - now; };
+  function wantCss() {
+    if (document.getElementById("sbx-want-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-want-css";
+    st.textContent = "#sbx-wbar .sbx-wantb{background:#6d28d9;box-shadow:inset 0 0 0 2px #a78bfa}#sbx-wbar .sbx-wantb.sbx-want-ok{background:#1e293b;box-shadow:inset 0 0 0 1px #334155}" +
+      "#sbx-wbar>.sbx-wantin{order:99;flex:1 1 100%;box-sizing:border-box;min-width:0;position:relative;border-top:1px solid #334155;padding:12px 4px 6px;color:#e2e8f0;font:14px/1.35 system-ui,sans-serif;text-align:left}" +
+      "#sbx-wantpop{position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:2147483400;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#111a2e;color:#e2e8f0;border:1px solid #a78bfa;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.4);font:14px/1.35 system-ui,sans-serif;text-align:left;animation:sbxSbsnSlide .45s cubic-bezier(.2,.9,.3,1.1)}" +
+      "html.sbx-appbar #sbx-wantpop{left:10px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 20px))}html.sbx-focus #sbx-wantpop{display:none!important}" +
+      "@media (prefers-reduced-motion:reduce){#sbx-wantpop{animation:none}}" +
+      ".sbx-want *{box-sizing:border-box;letter-spacing:normal;text-transform:none}.sbx-want button:not(.sbx-pmute),.sbx-want a.sbx-want-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;border-radius:999px;padding:9px 14px;font:800 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.12);color:#fff}" +
+      ".sbx-want button:focus-visible,.sbx-want a:focus-visible{outline:2px solid #facc15;outline-offset:2px}.sbx-want button[disabled]{opacity:.6;cursor:default}" +
+      ".sbx-want button.sbx-want-go{background:#facc15;color:#1b1300}.sbx-want button.sbx-want-x{position:absolute;top:6px;right:8px;background:none;color:#94a3b8;padding:6px;font-size:15px}" +
+      ".sbx-want .sbx-want-k{font:900 12px/1.2 system-ui,sans-serif;color:#fde68a;padding-right:24px}.sbx-want .sbx-want-q{margin:6px 0 2px;padding-right:24px;font:800 16px/1.25 system-ui,sans-serif;color:#fff}.sbx-want .sbx-want-s{color:#cbd5e1;font-size:13px}" +
+      ".sbx-want .sbx-want-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.sbx-want .sbx-want-r button[data-wp]{font-weight:700;padding:8px 11px}.sbx-want button[data-wp][aria-pressed=true]{background:#6d28d9;box-shadow:inset 0 0 0 2px #a78bfa}" +
+      ".sbx-want textarea{display:block;width:100%;min-height:54px;margin:10px 0 0;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#fff;font:16px/1.35 system-ui,sans-serif;padding:8px}.sbx-want .sbx-want-e{color:#fca5a5;font-size:13px;margin-top:6px}.sbx-want .sbx-want-e:empty{display:none}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  // the thank-you: how many want it, the Community Channel, and what they'd like to see. `shut` closes whatever holds it.
+  function wantThanks(box, shut) {
+    const n = Math.max(0, ((WQ.d && WQ.d.now) || 1) - 1), ch = on("sbsnch") && !CH_WATCH;
+    box.innerHTML = '<button type="button" class="sbx-want-x" data-wx aria-label="Close">✕</button><div class="sbx-want-q">✅ Got it. You\'d watch a live SBSN broadcast.</div><div class="sbx-want-s">' + (n ? "You and " + n + (n === 1 ? " other person want" : " other people want") + " one right now." : "You\'re the first one asking right now.") + " No promises, but Slip can see it.</div>" +
+      (ch ? '<div class="sbx-want-r"><a class="sbx-want-b" href="#/sbsn">📺 Until then: watch together</a></div><div class="sbx-want-s" style="margin-top:6px">The Community Channel always has a SmallBall game on, with chat.</div>' : "") +
+      '<div data-wf><div class="sbx-want-q" style="margin-top:12px">What would you want to see?</div><div class="sbx-want-s">On the broadcast, or from SBSN in general. Only Slip reads it.</div><div class="sbx-want-r">' + Object.keys(WANT_PK).map((k) => '<button type="button" data-wp="' + k + '" aria-pressed="false">' + WANT_PK[k] + "</button>").join("") + "</div>" +
+      '<textarea maxlength="300" aria-label="Anything else?" placeholder="Anything else? A time that works for you…"></textarea><div class="sbx-want-r"><button type="button" class="sbx-want-go" data-ws>Send to Slip</button></div><div class="sbx-want-e" role="alert"></div></div>';
+    const ta = box.querySelector("textarea"); ["keydown", "keyup", "keypress"].forEach((t) => ta.addEventListener(t, (e) => e.stopPropagation()));   // typing never reaches the game's own keys
+    box.onclick = async (e) => {
+      const p = e.target.closest("[data-wp]"), s = e.target.closest("[data-ws]"); if (e.target.closest("[data-wx]")) { shut(); return; }
+      if (e.target.closest('a[href="#/sbsn"]')) { setTimeout(shut, 50); return; }
+      if (p) { p.setAttribute("aria-pressed", p.getAttribute("aria-pressed") === "true" ? "false" : "true"); return; }
+      if (!s || s.disabled) return;
+      const er = box.querySelector(".sbx-want-e"), P = [...box.querySelectorAll("[data-wp][aria-pressed=true]")].map((b) => b.dataset.wp), x = ta.value.trim(); er.textContent = "";
+      if (!P.length && !x) { er.textContent = "Pick something or write a line first."; return; }
+      s.disabled = true;
+      try { await wantSend({ do: "note", p: P, x }); box.querySelector("[data-wf]").innerHTML = '<div class="sbx-want-q" role="status" style="margin-top:12px">✅ Thanks, Slip will read it.</div>'; }
+      catch (err) { er.textContent = err.message; s.disabled = false; }
+    };
+  }
+  // 🎛 the button in the watch bar (run by wbar(), once a second). Not inside the channel's or On Air's game frames.
+  function wantBar(bar) {
+    if (window.top !== window) return;
+    const id = Number((location.search.match(/[?&]watch=(\d+)/) || [])[1]) || 0; if (!id) return;
+    if (!document.hidden) wantLook().catch(() => {});
+    if (!WQ.g && !WQ.busy && Date.now() - WQ.gAt > 60000) {   // what kind of game this is, looked up once
+      WQ.busy = true; WQ.gAt = Date.now();
+      (async () => { const g = await wantGame(id); if (!g) return; const pro = g.kind === "pro", h = pro ? null : (await wantHill()).get(id); WQ.g = { k: pro ? "pro" : h ? "hill" : "", end: Date.now() + wantLeft(g) }; })().catch(() => {}).finally(() => { WQ.busy = false; });
+    }
+    let b = bar.querySelector(".sbx-wantb"), box = bar.querySelector(".sbx-wantin");
+    if (wantOnAir()) { b?.remove(); if (box && !box.querySelector("textarea")) box.remove(); return; }
+    wantCss();
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.className = "wb-view sbx-wantb";
+      b.title = "SBSN is SmallBall's live broadcast on Twitch, with announcers and chat. It's off the air right now: press to say you'd watch.";
+      b.onclick = async (e) => {
+        e.preventDefault(); e.stopPropagation(); const had = bar.querySelector(".sbx-wantin"); if (had) { had.remove(); return; }
+        const open = () => { const x = document.createElement("div"); x.className = "sbx-want sbx-wantin"; bar.appendChild(x); return x; };
+        if (!wantAsked()) {
+          b.disabled = true;
+          try { const d = await wantAsk(b.dataset.from || "kit"); if (d.live === true) return; }
+          catch (err) { const x = open(); x.innerHTML = '<button type="button" class="sbx-want-x" data-wx aria-label="Close">✕</button><div class="sbx-want-s" role="alert" style="padding-right:30px"></div>'; x.querySelector(".sbx-want-s").textContent = err.message; x.onclick = (z) => { if (z.target.closest("[data-wx]")) x.remove(); }; return; }
+          finally { b.disabled = false; }
+        }
+        const x = open(); wantThanks(x, () => x.remove());
+      };
+    }
+    if (b.parentNode !== bar) bar.appendChild(b);
+    const k = WQ.g && WQ.g.k && WQ.g.end > Date.now() ? WQ.g.k : "", ok = wantAsked(), n = (WQ.d && WQ.d.now) || 0, t = ok ? "✓ You'd watch a live broadcast" : (k ? "📣 Would you watch this on Twitch right now?" : "📣 I want a live SBSN broadcast") + (n ? " · " + n : "");
+    b.dataset.from = k ? "g" + k : "kit"; if (b.textContent !== t) b.textContent = t; b.classList.toggle("sbx-want-ok", ok);
+  }
+  // 📣 the card: a ProLeague or Hill game that started in the last 12 minutes
+  async function wantNudge() {
+    if (!on("sbsnask") || window.top !== window || location.pathname !== "/" || document.hidden || /^#\/(sbsn|login|new)\b/.test(location.hash) || !document.body || WQ.nBusy || Date.now() - WQ.nAt < 180000) return;
+    if (!popOk("want") || wantAsked() || !sbsnNudgeDue(wantLS("sbx-want-nudge")) || wantOnAir() || document.getElementById("sbx-wantpop")) return;
+    WQ.nBusy = true; WQ.nAt = Date.now();
+    try {
+      const j = await fetch("/games/all", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const live = ((j && j.rows) || []).filter((r) => r && Number(r.game_id) && (r.live === true || Date.parse(r.live_until || "") > Date.now())); if (!live.length) return;
+      const H = await wantHill(), rank = (r) => { const h = H.get(Number(r.game_id)); return h ? (h.title ? 3 : h.farm ? 1 : 2) : r.kind === "pro" ? 2 : 0; };
+      const L = live.filter(rank).sort((a, b) => rank(b) - rank(a) || b.game_id - a.game_id).slice(0, 5);
+      for (const r of L) {
+        const g = await wantGame(r.game_id); if (!g) continue;
+        const now = Date.parse(g.now || "") || Date.now(), t0 = Date.parse(g.first_pitch_at || g.started_at || "") || 0;
+        if (!t0 || t0 > now + 60000 || now - t0 > 12 * 60000 || wantLeft(g) < 3 * 60000) continue;
+        await wantLook(); if (wantOnAir() || document.hidden || !popTurn("want", true)) return;
+        try { localStorage.setItem("sbx-want-nudge", String(Date.now())); } catch (_) {}
+        wantCard(r, H.get(Number(r.game_id))); return;
+      }
+    } finally { WQ.nBusy = false; }
+  }
+  function wantCard(r, h) {
+    sbsnCss(); wantCss();
+    const from = h ? "nhill" : "npro", box = document.createElement("div"); box.id = "sbx-wantpop"; box.className = "sbx-want"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Would you watch this on Twitch right now?");
+    box.innerHTML = '<button type="button" class="sbx-want-x" data-wx aria-label="Close">✕</button><div class="sbx-want-k">' + (h ? (h.farm ? "🌱 Farm Hill" : "⛰️ Hill") + (h.title ? " title shot" : " game") : "⭐ ProLeague game") + " just started</div>" +
+      '<div class="sbx-want-s" style="margin-top:4px">' + esc((r.away_name || "Away") + " at " + (r.home_name || "Home")) + '</div><div class="sbx-want-q">Would you watch this on Twitch right now?</div><div class="sbx-want-s">SBSN, SmallBall\'s live broadcast with announcers and chat, is off the air.</div>' +
+      '<div class="sbx-want-r"><button type="button" class="sbx-want-go" data-wy>👍 Yes, I\'d watch</button><button type="button" data-wn>No</button></div><div class="sbx-want-e" role="alert"></div>';
+    document.body.appendChild(box);
+    let hold = false; const shut = () => box.remove(); box.addEventListener("mouseenter", () => { hold = true; }); box.addEventListener("focusin", () => { hold = true; });
+    setTimeout(() => { if (!hold && box.isConnected) shut(); }, 30000);
+    box.onclick = async (e) => {
+      if (e.target.closest("[data-wx]")) { shut(); return; }
+      if (e.target.closest("[data-wn]")) { shut(); wantSend({ do: "no", from }).catch(() => {}); return; }
+      const y = e.target.closest("[data-wy]"); if (!y || y.disabled) return; y.disabled = true; hold = true;
+      try { const d = await wantAsk(from); if (d.live === true) shut(); else wantThanks(box, shut); }
+      catch (err) { y.disabled = false; box.querySelector(".sbx-want-e").textContent = err.message; }
+    };
+  }
+  setTimeout(() => { wantNudge().catch(() => {}); }, 20000);
+  setInterval(() => { wantNudge().catch(() => {}); }, 30000);
   // 📺 The SBSN Community Channel chip at the front of the bottom chips (a tab in the phone's bottom bar), whenever SBSN
   // isn't live on Twitch (then the red LIVE chip opens the channel instead). Slip, Dec 14: "needs to be in a more obvious spot".
   function chChip(pill, mob) {

@@ -50,6 +50,7 @@ Updating later: the button made a copy of this folder in Slip's GitHub; change `
   4 people per internet address in 2 hours.
 - `GET /want`: `live`, `now` (people asking in the last 2 hours), `today`, `people`, and `heat[day][hour]` (Eastern, 0 = Sunday)
   for the last 8 weeks, and `daily` (people per day, 15 days; Tournament Central's ecosystem report reads it). Cached 20 s. Kept in the `want` object's storage for 400 days.
+- `from` is `hill`, `farm`, `tourney`, `site`, `kit`, or in the Club Kit `gpro`/`ghill` (the button on a live ProLeague / Hill game's page) and `npro`/`nhill` (the "Would you watch this on Twitch right now?" nudge). `POST /want { do:'no', v, from }` keeps a No to a nudge; `GET` returns them as `no`.
 - `POST /want { do:'note', v, p, x, n }`: what they'd like from SBSN (picks, up to 300 characters, optional name). Not public:
   `POST /want { do:'notes', key }` with SBSN_KEY reads them, for Slip's ecosystem report.
 - When 3 people are asking at once, the bot posts a heads-up for Slip (`/sbsn/want` over the BOT binding), at most every 6 hours.

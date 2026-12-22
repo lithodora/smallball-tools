@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.329.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.329.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.329.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.329.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.330.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.330.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.330.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.330.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.42 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.56 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -124,6 +124,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.330.0: 📣 Would you watch this on Twitch right now?)
+
+- 📣 **Ask for a live SBSN broadcast from the game** (Club Kit 1.330.0, computers, phones and iPads): when SmallBall's live broadcast on Twitch is off the air, the bar under the game has a button to say you'd watch. It counts for 2 hours, points you to the Community Channel and asks what you'd like to see.
+- 📺 **Would you watch this on Twitch right now?** A small card asks when a ProLeague or Hill game starts while the broadcast is off, at most once each morning, afternoon and night. Turn it off with its 🔕 link, Grumpy Mode, or ⚙ settings.
+- 🩺 SmallBallTournament.gs 4.43: Slip's ecosystem report shows the yes and no answers.
 
 ## December 22, 2026 (Hold the Hill 4.56: 🌙 mini owner cards for the Ace at midnight)
 

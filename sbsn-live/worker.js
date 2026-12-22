@@ -29,6 +29,7 @@
                                          service binding). { do:'reports'|'report-done', mk } = Slip's mod key: reported chats.
      GET  /want                          📣 "I could use some SBSN right now" (Dec 22): is Twitch live, how many are asking, and when people ask
      POST /want { v, from }              one ask per person every 2 hours, only while Twitch is off
+     POST /want { do:'no', v, from }     No to a Club Kit nudge (from: npro, nhill); GET's `no` counts them next to `from`'s yeses
      POST /want { do:'note', v, p:[…], x, n }   what they'd like from SBSN (picks from WANT_PICKS, words, name); { do:'notes', key } reads them (SBSN_KEY)
      POST /club { do:'lread' }  💬 league community chat + every series' chirps, public; { do:'lme'|'lpost'|'ldel'|'lrx', e, k, x|s|em } = any league rep
      (cread/cme/chirp/cdel/crx take mu: 'CityA|CityB' instead of sid for a 📜 Matchup HQ rivalry board that never resets)
@@ -81,7 +82,8 @@ async function twitchNow() {
   } catch (e) { return null; }
 }
 // 📣 "I could use some SBSN right now": an ask counts for 2 hours; the when-chart covers 8 weeks; 3 at once = tell Slip
-const WANT_MS = 2 * 3600e3, WANT_DAYS = 56, WANT_TELL = 3, WANT_FROM = ['hill', 'farm', 'tourney', 'kit', 'site'];
+const WANT_MS = 2 * 3600e3, WANT_DAYS = 56, WANT_TELL = 3, WANT_FROM = ['hill', 'farm', 'tourney', 'kit', 'site', 'gpro', 'ghill', 'npro', 'nhill'];   // g… = the button on a live ProLeague / Hill game's page, n… = the Club Kit's "Would you watch this on Twitch right now?" nudge
+const WANT_NO = ['npro', 'nhill'];   // nudges that can also be answered No
 const WANT_PICKS = ['mine', 'hill', 'tourney', 'pro', 'tonight', 'dingers', 'chat', 'sched'];   // the choices on the page (their names: WP_ in docs/sbsn/want/ and WANT_PICK_ in Tournament Central)
 const ET_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' });
 function etSlot(t) { const p = {}; for (const x of ET_FMT.formatToParts(new Date(t))) p[x.type] = x.value; return { w: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), h: Number(p.hour) % 24, d: p.year + '-' + p.month + '-' + p.day }; }
@@ -770,18 +772,19 @@ export class SbsnLive extends DurableObject {
     if (!this.wLv || now - this.wLv.t > 60000) { const tw = await twitchNow(); this.wLv = { t: now, live: tw ? tw.live : null }; }
     return this.wLv.live;
   }
-  async wantRows(days) {
-    const now = Date.now(), keys = []; for (let i = days; i >= 0; i--) keys.push('w:' + vDay(now - i * 864e5));
+  async wantRows(days, pre = 'w:') {   // 'w:' = asks, 'x:' = people who said No to a nudge
+    const now = Date.now(), keys = []; for (let i = days; i >= 0; i--) keys.push(pre + vDay(now - i * 864e5));
     const R = []; for (const L of (await this.ctx.storage.get(keys)).values()) R.push(...L);
     return R.sort((a, b) => a[0] - b[0]);
   }
   async wantOut(live, R) {
+    const no = {}; for (const r of await this.wantRows(WANT_DAYS, 'x:')) no[r[2]] = (no[r[2]] || 0) + 1;
     const now = Date.now(), near = new Set(R.filter((r) => now - r[0] < WANT_MS).map((r) => r[1])), today = etSlot(now).d;
     const heat = Array.from({ length: 7 }, () => Array(24).fill(0)), from = {}, who = new Set(), td = new Set();   // heat[0 = Sunday][hour, Eastern]
     const by = {}, daily = [], d0 = R.length ? etSlot(R[0][0]).d : today;   // daily = [Eastern day, people who asked], 15 days, today last; null before the first ask
     for (const [t, v, f] of R) { const e = etSlot(t); (by[e.d] = by[e.d] || new Set()).add(v); heat[e.w][e.h]++; from[f] = (from[f] || 0) + 1; who.add(v); if (e.d === today) td.add(v); }
     const noon = Date.parse(today + 'T17:00:00Z'); for (let i = 14; i >= 0; i--) { const d = etSlot(noon - i * 864e5).d; daily.push([d, d < d0 ? null : by[d] ? by[d].size : 0]); }
-    return { ok: true, live, daily, now: near.size, today: td.size, asks: R.length, people: who.size, days: WANT_DAYS, heat, from, last: R.length ? R[R.length - 1][0] : 0, t: now };
+    return { ok: true, live, daily, now: near.size, today: td.size, asks: R.length, people: who.size, days: WANT_DAYS, heat, from, no, last: R.length ? R[R.length - 1][0] : 0, t: now };
   }
   async want(req) {
     const S = this.ctx.storage, now = Date.now(), J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
@@ -808,6 +811,17 @@ export class SbsnLive extends DurableObject {
       await S.put('n:' + now + ':' + o.v, N);
       const old = await S.list({ prefix: 'n:', end: 'n:' + (now - 400 * 864e5), limit: 100 }); if (old.size) await S.delete([...old.keys()]);
       return J({ ok: true });
+    }
+    // 👎 Slip, Dec 22: "Pro league and hill starts should be nudges 'would you watch this on twitch right now?'" The No is kept too
+    // ('x:<UTC day>', same shape as the asks), so the report can say how many of those asked said yes. One per person every 2 hours.
+    if (o.do === 'no') {
+      if (!WANT_NO.includes(o.from)) return J({ ok: false, error: 'Bad request.' }, 400);
+      if ((await this.wantRows(1, 'x:')).some((r) => r[1] === o.v && now - r[0] < WANT_MS)) return J({ ok: true, counted: false });
+      if (!this.limit('wx:' + ip, 4, WANT_MS)) return J({ ok: false, error: 'Try again later.' }, 429);
+      const k = 'x:' + vDay(now), L = (await S.get(k)) || []; if (L.length >= 2000) return J({ ok: false, error: 'Full for today.' }, 429);
+      L.push([now, o.v, o.from]); await S.put(k, L);
+      const old = await S.list({ prefix: 'x:', end: 'x:' + vDay(now - 400 * 864e5), limit: 100 }); if (old.size) await S.delete([...old.keys()]);
+      return J({ ok: true, counted: true });
     }
     if (live) return J(Object.assign(await this.wantOut(live, await this.wantRows(WANT_DAYS)), { counted: false }));
     const k = 'w:' + vDay(now), R0 = await this.wantRows(1);
