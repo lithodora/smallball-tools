@@ -72,6 +72,7 @@ html.t-park .nb a.go{background:#16a34a;color:#fff;box-shadow:none}
 /* the view switch (My games · Live · Full bracket) = the kit's buttons: blue when picked, outlined otherwise */
 html.t-park .vw{gap:8px;padding:4px 22px 12px}
 html.t-park .vw button{flex:0 0 auto;max-width:none;padding:10px 18px;border-radius:999px;font:700 15px/1 Barlow,system-ui,sans-serif;background:transparent;border:1.5px solid #2a3c66;color:#f4ebd9}
+@media(max-width:640px){html.t-park .vw{flex-wrap:wrap}}   /* phones: the Odds button was cut off the right edge */
 html.t-park .vw button:hover{border-color:#93b4ff}
 html.t-park .vw button.on{background:var(--t-next);border-color:var(--t-next);color:#fff}
 html.t-park .vw button.odt.on{background:#f2b705;border-color:#f2b705;color:#1b1400}
