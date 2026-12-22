@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎄 **Christmas Edition runs Christmas Eve to New Year's Day** (Club Kit 1.325.3, Slip, Dec 22: "Christmas Edition runs from Christmas eve to NY day"): the free Christmas packs and the Legends pack open at the Dec 24 rip party and stay open through Jan 1 (Eastern). The kit's rip-party pop-up and menu line say so.
 - 🏆 **Station bests in the Deluxe Trainer** (Club Kit 1.325.0, Slip, Dec 21: "Bottom right should show sessions best stats for each station"): each station's session best by anyone on the club, who did it, and the club's best ever on this computer (nothing shared; Slip chose club bests only, no SmallBall-wide board for now). Computer and iPad.
 - 🎖 **Classic Legends** (Slip, Dec 22: "Classic legends looks okay"): 21 gold cards for old-days legends who aren't in the Great Owners set, like dr_love (31 PL1 titles and #1 on every forum board), hogziller, Catch22 and Highlander. Great Owners now carry tags too (PL Legend, Dynasty, Forum Legend, The Commish). Old School · New School cards now only go to someone who still owns the legend's old club, so the unsure Bob card is gone.
 - ✏️ **Request a change on owner cards** (Slip, Dec 22): every owner card on smallball.club/cards/ (Great Owners, Legends of Today, Old School · New School, Footy, PL1 Champions) has a ✏️ Request a change button. Players say what's wrong, what it should say and, if they like, their SmallBall name. Slip reviews the requests at smallball.club/cards/fixes/.
@@ -85,6 +84,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.325.3: 🎄 Christmas Edition through New Year's Day)
+- 🎄 **Christmas Edition runs Christmas Eve to New Year's Day** (Club Kit 1.325.3, Slip, Dec 22: "Christmas Edition runs from Christmas eve to NY day"): the free Christmas packs and the Legends pack open at the Dec 24 rip party and stay open through Jan 1 (Eastern). The kit's rip-party pop-up and menu line say so.
 
 ## December 22, 2026 (Club Kit 1.325.2: 🌙 new faces on SmallBall Tonight)
 - 🌙 **New faces on SmallBall Tonight** (Club Kit 1.325.2, Slip, Dec 21): Dez Whitlow, an old base stealer who is all about speed, and Nico Barrientos, an electric old shortstop, join Rex Calloway and Hoss Mulligan. The show's 47-second open video and the ball-toss card in the kit have the new crew.
