@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.323.1
+// @version      1.324.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.323.1";   // filled in by the build
+  const KIT_VERSION = "1.324.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -634,6 +634,7 @@ const SBX_TABLET = true;
     ["bigp", "🧍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
     ["sprfx", "✨ Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
+    ["unis", "👕 Home and away uniforms in games: the home club wears its own colours, the away club wears them flipped (cap colour on the uniform, uniform colour on the cap), and when two clubs look alike one of them wears white. Only what you see changes (computer; takes effect on the next game you open)"],
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
     ["fanmode", "🏆 Fantasy mode: SmallBall Fantasy on SmallBall's own pages. Pick your fantasy team once and its men get a gold ⭐ tag on team pages; everyone else in the fantasy pool shows his price and points a game. Box scores get a FAN column, and team pages a small bar with your score and rank (off to start; turn it on to play)"],
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
@@ -671,7 +672,7 @@ const SBX_TABLET = true;
   const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "unis", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -689,7 +690,7 @@ const SBX_TABLET = true;
   addEventListener("pagehide", cgClean);
   document.addEventListener("visibilitychange", () => { if (document.hidden) cgClean(); else { CG.ok = false; cgSave(); } });
   CG.fetches = 0; try { const of = window.fetch; window.fetch = function () { CG.fetches++; return of.apply(this, arguments); }; } catch (_) {}
-  const SAFE_OFF = ["plmove", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "cast", "castwings", "kcards", "mcast"];
+  const SAFE_OFF = ["plmove", "bigp", "smooth", "sprfx", "unis", "bobble", "skinbtn", "radio", "cast", "castwings", "kcards", "mcast"];
   // 😤 Grumpy Mode (switch "grumpy"): these promo and nudge switches read as off while it is on (their own switches keep their places)
   const GRUMPY_OFF = ["wnpop", "tnpromo", "chnudge", "cfbpop", "clipnudge", "sky", "boxpop"];
   const grumpy = () => FEAT.grumpy === true;
@@ -4137,7 +4138,7 @@ const SBX_TABLET = true;
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "trnlook", "trnzoom", "fitscreen", "nofs"]],
-    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
+    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "unis", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
@@ -4391,6 +4392,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.324.0", d: "Dec 22", k: "big", mob: [], t: "👕 HOME AND AWAY UNIFORMS", items: ["👕 <b>Home and away uniforms:</b> in games, the home club wears its own colours and the away club wears them flipped. A red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes: your club's saved colours stay as you set them. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms."] },
     { v: "1.323.1", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Club numbers on every club button:</b> they were hidden when you had 7 or more clubs in the row. The blue line under the header no longer touches the ⏳ Season chip."] },
     { v: "1.323.0", d: "Dec 22", k: "small", items: ["🗳 <b>Coming Saturday, Dec 26: try the new Leagues and Games pages.</b> BigLeague, ProLeague and User Leagues get their own doors, and the Games page gets a quick challenge and your full game history. You choose whether to try them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern.", "⭐ <b>Pro League HQ</b> is in the Season menu at the top."] },
     { v: "1.322.3", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Full club names on your club buttons:</b> the whole name always shows, up to SmallBall\u2019s 32 characters. With long names, the club number, star chip and countdown sit under the name.", "⚙ With more than 12 clubs, no club gets squeezed into the ⚙ column any more."] },
@@ -26521,7 +26523,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
-      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
+      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["unis", "sbx-unis"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
       safe(mountStarLvl); safe(sstyPop); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
