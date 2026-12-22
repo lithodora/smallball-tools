@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.49 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.50 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛰️ Hold the Hill 4.50: the Drama posts in Discord get a SmallBall bar instead of red squares. A man runs the bases to the game's Drama score: first is a Ballgame, second is High Drama, third is a Classic, home is an Instant Legend. Farm Drama titles no longer show a stray # sign.
 
 - 🧬 **Team History** (website, smallball.club/history/, Stats menu): who owned a club before you. Covers every past Pro League 1 champion, every club in the standings since Season 484 and every club that changed owners. Former owners can press That was me, Fix this, Add a memory or I know who had it; nothing shows until Slip approves it at smallball.club/history/review/. Changes of owner are now recorded for good: awake clubs every half hour, every club in SmallBall once a week.
 
