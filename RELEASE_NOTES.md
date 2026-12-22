@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards get texture and easier reading: pinstriped frames, a club-colour nameplate with a stitched edge, a paper-grain back, outlined names and bigger small print.
+
 - 📲 **iPhone alerts that could go missing** (SB Alerts + bot): some alerts, like "Your match is open", carried a small label Apple can refuse, and the alert was lost. iPhone alerts no longer carry it. 🔔 Send a test now says if the test didn't go through, and Recent alerts marks one that didn't reach your phone.
 - 📲 **Failed phone alerts are counted** (SmallBallTournament.gs 4.41): a refused alert is written to the Log with its reason, and Slip's health report shows how many failed in the last 24 hours.
 
