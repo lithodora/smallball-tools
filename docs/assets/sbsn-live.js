@@ -29,6 +29,7 @@
   function pop(st) {
     if (host || !document.body) return;
     put(NUDGE, String(Date.now()));
+    ['sbcfb-promo', 'sbc-mice-pop'].forEach(function (id) { var c = document.getElementById(id); if (c) c.remove(); }); document.documentElement.classList.remove('sb-floatcard');   // 📍 one card at a time in the bottom-left corner; live comes first
     host = document.createElement('div'); host.id = 'sbc-sbsn-live';
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     var css = document.createElement('style');

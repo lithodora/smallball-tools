@@ -126,9 +126,9 @@
     var host = document.createElement('div'); host.id = 'sbc-mice-pop';
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     sh.innerHTML = '<style>:host{all:initial}' + CSS +
-      '.p{position:fixed;right:16px;bottom:16px;z-index:2147482000;box-sizing:border-box;width:min(330px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:16px;' +
+      '.p{position:fixed;left:14px;bottom:calc(16px + var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147482000;box-sizing:border-box;width:min(330px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:16px;' +
       'background:#17213a;color:#e9edf6;border:1px solid #2b3a5c;box-shadow:0 18px 50px rgba(0,0,0,.5);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;animation:in .4s ease-out}' +
-      '@keyframes in{from{transform:translateY(20px);opacity:0}}' +
+      '@keyframes in{from{transform:translateX(-110%);opacity:0}}' +
       '.art{background:radial-gradient(ellipse at 50% 55%,rgba(250,204,21,.12),transparent 65%),#0f1626;border-radius:12px;padding:6px 10px;margin:0 0 10px}' +
       '.art svg{max-height:140px;margin:auto}' +
       'b{display:block;font:800 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 4px;padding-right:22px}' +
@@ -139,16 +139,16 @@
       '.x{position:absolute;top:8px;right:10px;background:rgba(15,22,38,.8);border:0;color:#a3aec6;font-size:16px;width:28px;height:28px;border-radius:50%;cursor:pointer}' +
       'a:focus-visible,button:focus-visible{outline:3px solid #facc15;outline-offset:2px}' +
       '@media (prefers-reduced-motion:reduce){.p{animation:none}}' +
-      '@media (max-width:520px){.p{right:10px;bottom:10px;padding:10px 14px 12px}.art{padding:4px 8px;margin-bottom:8px}.art svg{max-height:76px}b{font-size:19px}p{font-size:14px;margin-bottom:10px}.go,.no{padding:8px 14px}}</style>' +
+      '@media (max-width:520px){.p{padding:10px 14px 12px}.art{padding:4px 8px;margin-bottom:8px}.art svg{max-height:76px}b{font-size:19px}p{font-size:14px;margin-bottom:10px}.go,.no{padding:8px 14px}}</style>' +
       '<div class="p" role="dialog" aria-labelledby="h"><button class="x" aria-label="Close">✕</button>' +
       '<div class="art">' + SCENE(false) + '</div>' +
       '<b id="h">🐭 The SmallMice are running</b>' +
       '<p>They keep the SBSN servers on. If you\'ve enjoyed the shows, a little cheese money keeps the wheel turning.</p>' +
       '<div class="row"><a class="go" href="' + root + 'support/">🧀 Chip in</a><button class="no">Not now</button></div></div>';
-    function shut(days) { rest(days); host.remove(); }
+    function shut(days) { rest(days); host.remove(); document.documentElement.classList.remove('sb-floatcard'); }
     sh.querySelector('.x').onclick = function () { shut(30); };
     sh.querySelector('.no').onclick = function () { shut(30); };
     sh.querySelector('.go').onclick = function () { rest(90); };
-    document.body.appendChild(host);
+    document.body.appendChild(host); document.documentElement.classList.add('sb-floatcard');   // the Prize Vault pill in the same corner steps aside
   }, 25000);
 })();

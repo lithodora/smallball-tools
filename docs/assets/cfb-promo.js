@@ -21,10 +21,10 @@
     var host = document.createElement('div'); host.id = 'sbcfb-promo';
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     sh.innerHTML = '<style>:host{all:initial}' +
-      '.p{position:fixed;right:16px;bottom:16px;z-index:2147483000;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;' +
+      '.p{position:fixed;left:14px;bottom:calc(16px + var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;' +
       'background:linear-gradient(135deg,#1f2937,#111 60%);color:#fff;border:2px solid #e8b931;box-shadow:0 18px 50px rgba(0,0,0,.45);' +
       'font:15px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;animation:in .35s ease-out}' +
-      '@keyframes in{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}' +
+      '@keyframes in{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}' +
       '.k{color:#e8b931;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.h{font-weight:900;font-size:20px;margin:4px 0 6px;line-height:1.15}' +
       '.s{opacity:.9;font-size:14px}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}' +
       'a.go{background:#e8b931;color:#111;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none}a.go:hover{background:#ffd75e}' +
@@ -39,6 +39,10 @@
     sh.querySelector('.x').onclick = function () { hide(7); gone(); };
     sh.querySelector('.no').onclick = function () { hide(7); gone(); };
     sh.querySelector('.go').onclick = function () { hide(30); };
-    hide(1); document.body.appendChild(host); de.classList.add('sb-floatcard');
+    // 📍 Every pop-up on the site comes in at the bottom-left corner (Slip, Dec 22), one at a time: this one waits for the SBSN card.
+    (function show() {
+      if (document.getElementById('sbc-sbsn-live') || document.getElementById('sbc-mice-pop')) return void setTimeout(show, 5000);
+      hide(1); document.body.appendChild(host); de.classList.add('sb-floatcard');
+    })();
   }).catch(function () { });
 })();
