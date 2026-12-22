@@ -9,12 +9,14 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.41 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.48 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.49 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛰️ Hold the Hill 4.49: no more Snoozer alerts. A quiet title shot or revenge game (Drama under 5) no longer gets a #trash-talk post, and a Drama score that low isn't shown on any Hill post. The result itself still posts, and a new Ace is still announced.
 
 - 🃏 Collector Cards: a card back is always the same size as its front; backs with lots of extras squeeze their small print to fit.
 
