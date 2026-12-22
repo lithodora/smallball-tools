@@ -1411,7 +1411,7 @@ async function cardsRoute(req, env) {
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men[Math.floor(rnd() * P.men.length)];   // ✨ a random holo
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
-    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.14 ? 'ref' : '', 'xmas'); });
+    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.10 ? 'dog' : r < 0.20 ? 'ref' : '', 'xmas'); });   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     pulled.push(freeze(holo, 'holo', 'xmas'));
     if (rnd() < CARDS_HAWT_P) {
       const kH = 'cards:hawt:' + CARDS_SEASON, nH = (Number(await kv.get(kH)) || 0) + 1;

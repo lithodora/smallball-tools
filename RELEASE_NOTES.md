@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌭 **Hot Dog cards** (Slip, Dec 22: "more common regular hot dog, not the ultra rare spinning glizzy"): a still mustard-and-ketchup striped frame with a few hot dogs in the sky. About 1 card in 16 comes out as a Hot Dog, in preview packs and in packs you keep.
 - 🎨 **Cards wear your club's real uniform** (Slip, Dec 22: "1064's unis are red with white caps"): the men on Collector Cards now show the club's own cap and uniform colours from SmallBall, the same colours the game uses, instead of the same white and red on every card.
 - 🌭 **HAWT DOG cards** (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest card in Collector Cards. It has a sizzling mustard-and-ketchup refractor frame, hot dogs raining behind the man, a 🌭 topper and its own reveal. Only 12 exist each season, numbered as they're pulled. Any pack ripped for keeps (Christmas, league) has a 1 in 150 chance that its holo turns HAWT DOG.
 - 🔰 **Rookie cards for real rookies** (Slip, Dec 22: "Should new be a rookie card"): a brand-new man gets a Rookie card (RC + ROOKIE) before his first game and keeps it all season once he plays. A veteran who just joined a club or hasn't played yet gets a plain NEW tag, not a rookie card. The robot tells them apart by each man's SmallBall career line (a Rookie ticket wipes it).
