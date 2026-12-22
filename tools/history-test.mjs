@@ -1,7 +1,7 @@
 // 🧬 Team History tests: the robot's rules (scripts/history.mjs), the bot's /history route with a fake KV, and the page
 // itself in Chrome when playwright is around. Run from the repo root: node tools/history-test.mjs
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
-import { see, build, hash, champName } from "../scripts/history.mjs";
+import { see, build, hash, champName, finder, moved, clubHash } from "../scripts/history.mjs";
 let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
 // ---------- robot ----------
 const S = [484, 485, 486].map((n, i) => ({ n, opened: new Date(Date.UTC(2026, 10, 21) + i * 14 * 864e5).toISOString(), rows: [] }));
@@ -19,10 +19,24 @@ ok(w(R[61]) === "Cy" && R[61].old[0][1] === "Long ago", "a reissued number keeps
 ok(hash("-XsT-Slip") === hash("Slip") && hash("Slip -XsT-") === hash("slip") && hash("N*S") !== hash("NoS"), "clan tags don't make a new owner");
 ok(champName("Country Bumpkin") === "Country Bumpkin" && champName("Nelson Almodovar") === "Nelson", "first-name rule");
 const D = JSON.parse(fs.readFileSync("docs/history/clubs.json")); ok(!/[\w.]+@\w+\.\w/.test(JSON.stringify(D.log) + JSON.stringify(Object.values(D.clubs).flatMap((c) => c.ch.map((x) => x.w)))), "no email addresses among the owner names in the live file");
+const SN = new Map([["9", { k: "9", nick: "Ben", name: "Slip'n'Sliders", h: hash("Ben Hodges") }], ["12", { k: "9", nick: "Ben", name: "no name", h: hash("Ben Hodges") }], ["13", { k: "13", nick: "Al", name: "Slipn Sliders" }], ["14", { k: "13", nick: "Al", name: "X" }], ["15", { k: "9", nick: "Ben", name: "Y" }], ["16", { k: "15", nick: "Z", name: "Z" }]]);
+const FI = finder(SN, { 13: [hash("Older Al")] }), at = (m, h) => FI[parseInt(h.slice(0, 2), 16)][m][h];
+ok(at("o", hash("ben hodges"))[1] === 9 && at("o", hash("Older Al"))[1] === 13 && !at("c", clubHash("no name")) && !JSON.stringify(FI).includes("Ben"), "name search: full names and past names match, no names stored");
+ok(moved(SN)[15] === 9 && !moved(SN)[9], "a club number that is also someone else's account is pointed at the right owner");
 // ---------- bot ----------
+const OWN = { 3249: { account_id: 3249, nick: "Slip", clubs: [{ team_id: 3249, name: "Alabama Tide Pride", founded_on: "2001-06-07T00", retired: false }, { team_id: 8897, name: "Terrapin Station", founded_on: "2001-06-09T00", retired: false }] }, 405950: { account_id: 405950, nick: "Ben Hodges", clubs: [{ team_id: 405950, name: "The Slip'n'Sliders", founded_on: "2003-08-04T00", retired: true }, { team_id: 405949, name: "no name", founded_on: "2003-08-04T00", retired: true }] } }; OWN[8897] = OWN[3249]; OWN[405949] = OWN[405950];
+const realFetch = globalThis.fetch; globalThis.fetch = async (u, o) => { const m = String(u).match(/play\.smallball\.com\/owners\/(\d+)/); return m ? new Response(JSON.stringify(OWN[m[1]] || { error: "no such owner" }), { status: OWN[m[1]] ? 200 : 404 }) : realFetch(u, o); };
 const { default: W } = await import("../discord-bot/worker.js"); const st = {};
 const KV = { get: async (k) => st[k] ?? null, put: async (k, v) => { st[k] = v; }, delete: async (k) => { delete st[k]; }, list: async ({ prefix }) => ({ keys: Object.keys(st).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const call = async (b, ip = "1") => (await W.fetch(new Request("https://b.test/history", b ? { method: "POST", body: JSON.stringify(b), headers: { "cf-connecting-ip": ip } } : {}), { CLANS: KV, SHARED_SECRET: "s" }, { waitUntil() {} })).json();
+const lookup = async (id) => (await W.fetch(new Request("https://b.test/history?id=" + id, { headers: { "cf-connecting-ip": "7" } }), { CLANS: KV, SHARED_SECRET: "s" }, { waitUntil() {} })).json();
+{ const a = await lookup(405949), b = await lookup(5); ok(a.n === "Ben" && a.clubs.length === 2 && b.none === 1, "any club can be looked up, first name only");
+  const r = await call({ do: "mine", who: "Slip", aka: "slippay", contact: "me@x.com", clubs: [{ club: 3249, now: true }, { club: "8897", now: true, text: "Bought from a friend" }, { club: "405950", y1: "2006", y2: "2003", as: "Sliders", name: "Ben Hodges" }, { club: 77, maybe: true, y1: 1900 }] }, "8");
+  ok(r.ok && Object.keys(r.ids).sort().join() === "405950,77,8897", "check my teams: only clubs with something to say are sent");
+  ok(!(await call({ do: "mine", who: "Slip", clubs: [{ club: 1, now: true }] }, "8")).ok && !(await call({ do: "mine", who: "", clubs: [{ club: 1 }] }, "8")).ok, "an empty list or no name is refused");
+  ok(!(await call({ do: "okall", ids: Object.values(r.ids) }, "8")).ok, "approving them all needs the key"); await call({ do: "okall", key: "s", ids: Object.values(r.ids) });
+  const P = await call(), q = P.notes.find((x) => x.club === "405950"); ok(P.notes.length === 3 && q.y1 === 2003 && q.y2 === 2006 && q.name === "Ben" && P.notes.find((x) => x.club === "77").y1 === 0 && !/me@x|slippay/.test(JSON.stringify(P)), "approve all: years in order, contact and other names stay private");
+  for (const k of Object.keys(st)) delete st[k]; }
 const base = { do: "send", club: "8645", ch: "a974", who: "Jo Smith", contact: "jo@example.com" };
 ok((await call({ ...base, kind: "mem", text: "We <b>won</b>" })).ok, "a memory is sent"); ok(!(await call({ ...base, kind: "mem", text: "" })).ok && !(await call({ ...base, who: "", kind: "me" })).ok && !(await call({ ...base, kind: "zzz" })).ok, "empty or odd notes refused");
 ok((await call()).notes.length === 0, "nothing shows before approval"); ok(!(await call({ do: "all", key: "x" })).ok && !(await call({ do: "ok", id: "1" })).ok, "no key, no review");
@@ -39,7 +53,7 @@ else {
   const U = `http://localhost:${srv.address().port}/history/`, br = await pw.chromium.launch(), pg = await br.newPage({ viewport: { width: 1000, height: 1200 } }), errs = [], shots = process.env.SHOTS;
   pg.on("pageerror", (e) => errs.push(e.message)); for (const k of Object.keys(st)) delete st[k];
   await pg.route((u) => u.hostname !== "localhost", (r) => r.abort());
-  await pg.route("**/smallball-bot.bamafan425.workers.dev/history", async (r) => { const q = r.request(); await r.fulfill({ json: await call(q.method() === "POST" ? q.postDataJSON() : null, "5"), headers: { "access-control-allow-origin": "*" } }); });
+  await pg.route(/workers\.dev\/history/, async (r) => { const q = r.request(), id = new URL(q.url()).searchParams.get("id"); await r.fulfill({ json: id ? await lookup(id) : await call(q.method() === "POST" ? q.postDataJSON() : null, "5"), headers: { "access-control-allow-origin": "*" } }); });
   await pg.goto(U); await pg.fill("#q", "chaos"); ok(await pg.locator("#hits a").count() > 1, "search finds clubs"); if (shots) await pg.screenshot({ path: shots + "/home.png", fullPage: true });
   await pg.goto(U + "#club-8645"); await pg.waitForSelector(".tl li"); ok(await pg.locator(".tl h3 a").count() === 5, "club 8645 shows five owners"); if (shots) await pg.screenshot({ path: shots + "/club.png", fullPage: true });
   await pg.click("[data-k=gap]"); await pg.fill("#nm", "Pat"); await pg.fill("#s1", "90"); await pg.fill("#wh", "Me"); await pg.click(".go"); await pg.waitForSelector("[role=status]"); ok(await pg.locator("[role=status]").count() === 1, "a note sends");
@@ -47,6 +61,17 @@ else {
   await pg.goto(U + "#club-8645"); await pg.waitForSelector(".mem"); ok(/Pat, Season 90/.test(await pg.locator(".mem").first().textContent()), "after Approve it shows on the club");
   await pg.setViewportSize({ width: 360, height: 800 }); if (shots) await pg.screenshot({ path: shots + "/phone.png" }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 360, "fits a phone");
   await pg.click(".tl h3 a"); await pg.waitForSelector(".rows"); ok(/clubs? on record/.test(await pg.locator("#top").textContent()), "owner page opens");
+  // Check my teams: names -> matches -> numbers -> story -> sent
+  const real = [["Slip", 3249], ["Ben Hodges", 405950]]; await pg.route("**/find/*.json", (r) => { const x = r.request().url().match(/find\/(\w+)\.json/)[1], o = {}; for (const [n, k] of real) if (hash(n).startsWith(x)) o[hash(n)] = [1, k]; return r.fulfill({ json: { o, c: {} } }); });
+  await pg.setViewportSize({ width: 1000, height: 1200 }); await pg.goto(U + "#mine"); await pg.fill("#mw", "Slip"); await pg.fill("#mo", "Nobody99, ben hodges"); if (shots) await pg.screenshot({ path: shots + "/w1.png", fullPage: true }); await pg.click("#w1 .go");
+  await pg.waitForSelector("[data-pick]"); ok(await pg.locator("[data-pick='3249']").count() === 1 && await pg.locator("[data-pick='405950']").count() === 1, "suggests clubs from the current name and an old full name"); await pg.locator("[data-tickall]").first().click(); await pg.check("[data-pick='405950']"); if (shots) await pg.screenshot({ path: shots + "/w2.png", fullPage: true });
+  await pg.click("#w2 .go"); await pg.fill("#mi", "8645"); await pg.click("#add [value=maybe]"); await pg.waitForSelector(".chips li:nth-child(4)"); if (shots) await pg.screenshot({ path: shots + "/w3.png", fullPage: true }); await pg.click("#w3 .go");
+  await pg.waitForSelector(".card[data-id='405950']"); ok(await pg.locator("input[value=now]:checked").count() === 2 && await pg.locator("input[value=had]:checked").count() === 1 && await pg.locator("input[value=maybe]:checked").count() === 1, "now, used to and not sure are set for you");
+  await pg.fill(".card[data-id='405950'] [data-f=y1]", "2003"); await pg.fill(".card[data-id='405950'] [data-f=tx]", "My first club"); ok(/Send 2 clubs/.test(await pg.locator("#sendm").textContent()), "counts what will be sent"); if (shots) await pg.screenshot({ path: shots + "/w4.png", fullPage: true });
+  await pg.setViewportSize({ width: 360, height: 800 }); ok(await pg.evaluate(() => document.documentElement.scrollWidth) <= 360, "the wizard fits a phone"); if (shots) await pg.screenshot({ path: shots + "/w4p.png" });
+  await pg.click("#sendm"); await pg.waitForSelector("text=Thanks! Sent 2 clubs"); await pg.reload(); await pg.waitForSelector("text=It will show on the club"); ok(true, "sent, and remembered after a reload");
+  await pg.goto(U + "review/"); await pg.fill("#k", "s"); await pg.click("#go"); await pg.click("text=Approve all 2 from Slip"); await pg.waitForSelector("text=Nothing waiting");
+  await pg.goto(U + "#club-405950"); await pg.waitForSelector("text=Told by owners"); ok(/Slip had it in 2003/.test(await pg.locator(".mem").first().textContent()), "shows on a club that isn't in our list"); if (shots) { await pg.setViewportSize({ width: 1000, height: 900 }); await pg.screenshot({ path: shots + "/anyclub.png" }); }
   ok(!errs.length, "no page errors " + errs.join("; ")); await br.close(); srv.close();
 }
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

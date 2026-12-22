@@ -1850,6 +1850,10 @@ async function cardsFixRoute(req, env) {
 // One KV key per note (hist:n:<id>), so two people sending at once can't overwrite each other; hist:pub = the approved list.
 //   GET  /history                       approved notes (never the private contact)
 //   POST { do: 'send', club, ch, kind: 'me'|'fix'|'mem'|'gap', text, name, from, to, who, contact }   6 an hour per address
+//   GET  /history?id=8645               who has a club now, plus the other clubs on that account (SmallBall's public owner page)
+//   POST { do: 'mine', who, contact, aka, clubs: [{ club, now, maybe, y1, y2, name, as, text }] }   Check my teams: one note per club, sent together
+//        aka = other names they went by: for Slip's review only, never public
+//   POST { key, do: 'okall', ids }       approves several at once, in one write
 //   POST { key, do: 'all' } | { key, do: 'ok', id, text?, name?, who?, hide? } | { key, do: 'no' | 'drop', id }   admin key = SHARED_SECRET
 async function historyRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -1857,10 +1861,21 @@ async function historyRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const json = async (k, d) => { try { return JSON.parse((await kv.get(k)) || 'null') || d; } catch (e) { return d; } };
+  const line = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const look = req.method === 'GET' && new URL(req.url).searchParams.get('id');
+  if (look) {
+    const id = look.replace(/\D/g, '').slice(0, 9); if (!id) return out({ error: 'Type a club number.' }, 400);
+    const cache = typeof caches !== 'undefined' ? caches.default : null, ck = new Request(new URL(req.url).origin + '/history?id=' + id), hit = cache && (await cache.match(ck));
+    if (hit) return hit;
+    if (!(await clanLimit(env, req, 'histlook', 200))) return out({ error: 'That\'s a lot of look-ups in one hour. Try again later.' }, 429);
+    let d; try { const r = await fetch('https://play.smallball.com/owners/' + id, { headers: { accept: 'application/json', 'user-agent': 'SmallBall-Tools team history' }, signal: AbortSignal.timeout(12000) }); if (r.status === 404) return out({ ok: true, none: 1 }); if (!r.ok) throw 0; d = await r.json(); } catch (e) { return out({ error: 'SmallBall didn\'t answer.' }, 502); }
+    const nick = /\S@\S+\.\S/.test(String(d.nick)) ? 'Unnamed owner' : ownFirst(line(d.nick, 40));
+    const r = out({ ok: true, k: d.account_id, n: nick, clubs: (d.clubs || []).slice(0, 300).map((c) => ({ id: c.team_id, n: line(c.name, 60), f: String(c.founded_on || '').slice(0, 10), t: c.pro_titles || 0, z: c.retired ? 1 : 0 })) }, 200, { 'cache-control': 'public, max-age=1800' });
+    if (cache) await cache.put(ck, r.clone()); return r;
+  }
   if (req.method === 'GET') return out({ ok: true, notes: await json('hist:pub', []) }, 200, { 'cache-control': 'public, max-age=60' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => ({}));
-  const line = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
   const story = (v) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[<>\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
   const season = (v) => { const n = parseInt(v, 10); return n > 0 && n < 2000 ? n : 0; };
   if (o.do === 'send') {
@@ -1874,18 +1889,43 @@ async function historyRoute(req, env) {
     const now = Date.now(); r.id = now.toString(36) + Math.random().toString(36).slice(2, 7); r.at = now; r.st = 'new';
     await kv.put('hist:n:' + r.id, JSON.stringify(r)); return out({ ok: true });
   }
+  if (o.do === 'mine') {   // Check my teams
+    if (String(o.hp || '')) return out({ ok: true, ids: {} });
+    const who = line(o.who, 40), contact = line(o.contact, 120), aka = line(o.aka, 160), top = new Date().getFullYear(), year = (v) => { const n = parseInt(v, 10); return n >= 1999 && n <= top ? n : 0; };
+    if (who.length < 2) return out({ error: 'Add your owner name, so people know who this is from.' }, 400);
+    const now = Date.now(), bt = now.toString(36) + Math.random().toString(36).slice(2, 7), L = [], seen = new Set();
+    for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 40)) {
+      const club = String((c && c.club) || '').replace(/\D/g, '').slice(0, 9); if (!club || seen.has(club)) continue; seen.add(club);
+      const r = { club, ch: 'mine', kind: c.now ? 'now' : c.maybe ? 'maybe' : 'had', text: story(c.text), name: line(c.name, 40), as: line(c.as, 60), y1: year(c.y1), y2: c.now ? 0 : year(c.y2), who, contact, aka, bt };
+      if (r.y1 && r.y2 && r.y1 > r.y2) [r.y1, r.y2] = [r.y2, r.y1];
+      if (c.now && !r.text && !r.name && !r.as && !r.y1) continue;   // "I have it now" and nothing else: SmallBall already says so
+      r.id = now.toString(36) + Math.random().toString(36).slice(2, 7); r.at = now; r.st = 'new'; L.push(r);
+    }
+    if (!L.length) return out({ error: 'Nothing to send yet. Add a club, then a year or a story.' }, 400);
+    if (!(await clanLimit(env, req, 'history', 6))) return out({ error: 'That\'s a lot of notes in one hour. Try again later.' }, 429);
+    await Promise.all(L.map((r) => kv.put('hist:n:' + r.id, JSON.stringify(r)))); return out({ ok: true, ids: Object.fromEntries(L.map((r) => [r.club, r.id])) });
+  }
   if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) return out({ error: (await clanLimit(env, req, 'historyadm', 20)) ? 'Wrong admin key.' : 'Too many tries. Wait an hour.' }, 403);
   if (o.do === 'all') {
     const all = []; let cursor;
     do { const l = await kv.list({ prefix: 'hist:n:', cursor }); all.push(...await Promise.all(l.keys.map((k) => json(k.name, null)))); cursor = l.list_complete ? null : l.cursor; } while (cursor && all.length < 900);
     return out({ ok: true, all: all.filter(Boolean).sort((a, b) => b.at - a.at) });
   }
+  const show = (r) => ({ id: r.id, club: r.club, ch: r.ch, kind: r.kind, text: r.text, name: ownFirst(r.name), from: r.from, to: r.to, as: r.as, y1: r.y1, y2: r.y2, who: ownFirst(r.who), hide: r.hide ? 1 : 0, at: r.at });
+  if (o.do === 'okall') {
+    const ids = (Array.isArray(o.ids) ? o.ids : []).slice(0, 40).map((x) => String(x).replace(/[^a-z0-9]/g, '')), L = (await Promise.all(ids.map((x) => json('hist:n:' + x, null)))).filter((r) => r && r.st === 'new');
+    if (!L.length) return out({ error: 'Nothing left to approve there.' }, 404);
+    const now = Date.now(); for (const r of L) { r.st = 'ok'; r.ok = now; }
+    await kv.put('hist:pub', JSON.stringify((await json('hist:pub', [])).filter((x) => !L.some((r) => r.id === x.id)).concat(L.map(show))));
+    await Promise.all(L.map((r) => kv.put('hist:n:' + r.id, JSON.stringify(r)))); return out({ ok: true });
+  }
   const id = String(o.id || '').replace(/[^a-z0-9]/g, ''), r = await json('hist:n:' + id, null); if (!r) return out({ error: 'Not found.' }, 404);
   const pub = (await json('hist:pub', [])).filter((x) => x.id !== id);
   if (o.do === 'ok') {
     if (o.text != null) r.text = story(o.text); if (o.name != null) r.name = line(o.name, 40); if (o.who != null) r.who = line(o.who, 40) || r.who;
     r.hide = !!(o.hide && r.name); r.st = 'ok'; r.ok = Date.now();
-    pub.push({ id, club: r.club, ch: r.ch, kind: r.kind, text: r.text, name: ownFirst(r.name), from: r.from, to: r.to, who: ownFirst(r.who), hide: r.hide ? 1 : 0, at: r.at });
+    if (o.as != null) r.as = line(o.as, 60);
+    pub.push(show(r));
   } else if (o.do === 'no') r.st = 'no';
   else if (o.do !== 'drop') return out({ error: 'Unknown action.' }, 400);
   await kv.put('hist:pub', JSON.stringify(pub));

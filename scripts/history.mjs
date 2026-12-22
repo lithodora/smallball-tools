@@ -2,6 +2,7 @@
 // smallball.club/history/.
 //   docs/history/base.json      the last owner we saw for each club on the page (its own memory; don't hand-edit)
 //   docs/history/handoffs.json  every change of owner we have seen, oldest first. Never reset: SmallBall keeps no such list.
+//   docs/history/find/      name search for the wizard (#mine): fingerprint of an owner name or club name -> account or club numbers
 //   docs/history/clubs.json     the page's data, rebuilt from the two above + docs/seasons/ + docs/records/champions.js
 // Which clubs: Pro League 1 champions (hogziller's list), every club in the season standings (484 on), and any club
 // that changed owners.
@@ -30,6 +31,19 @@ export const norm = (s) => { const t = String(s || "").normalize("NFKC").toLower
 // Names we know are one person: Dr.Trywheel became trywheel (same account), and "New Standard is N*S" (Benton, Dec 22).
 const SAME = { drtrywheel: "trywheel", newstandard: "ns" };
 export const hash = (s) => { const n = norm(s); return crypto.createHash("sha256").update("owner|" + (SAME[n] || n)).digest("hex").slice(0, 10); };
+export const clubHash = (s) => crypto.createHash("sha256").update("club|" + norm(s)).digest("hex").slice(0, 10);
+// The wizard's name search, split in 256 small files so a visitor only loads the ones their names point at.
+// Each entry is [how many in all, then up to 12 numbers, lowest (oldest) first]. No names are stored, only fingerprints.
+export function finder(snap, alias) {
+  const o = {}, c = {}, add = (m, h, id) => (m[h] = m[h] || new Set()).add(+id), blank = new Set([clubHash("no name"), clubHash("")]);
+  for (const [id, r] of snap) { if (r.nick && r.nick !== "Unnamed owner") add(o, r.h || hash(r.nick), r.k); const h = clubHash(r.name); if (r.name && !blank.has(h)) add(c, h, id); }
+  for (const [k, hs] of Object.entries(alias)) for (const h of hs) add(o, h, k);   // names an account used before, as far as we've seen
+  const F = Array.from({ length: 256 }, () => ({ o: {}, c: {} }));
+  for (const [w, m] of [["o", o], ["c", c]]) for (const h of Object.keys(m).sort()) { const L = [...m[h]].sort((a, b) => a - b); F[parseInt(h.slice(0, 2), 16)][w][h] = [L.length, ...L.slice(0, 12)]; }
+  return F;
+}
+// SmallBall's owner page reads a number as an account first. For a club whose number is also somebody else's account, say who has the club.
+export function moved(snap) { const ac = new Set([...snap.values()].map((r) => r.k)), m = {}; for (const [id, r] of snap) if (r.k !== id && ac.has(id)) m[id] = +r.k; return m; }
 // The first-name rule cuts this handle to one letter.
 const SHOW = { 83283: "C Ret" };
 // Some owners typed an email address as their name: never show it.
@@ -116,7 +130,7 @@ function champions() {
   const m = fs.readFileSync(path.join(DOCS, "records/champions.js"), "utf8").match(/RB\.champs\s*=\s*String\.raw`([\s\S]*?)`/);
   return m[1].split("\n").filter(Boolean).map((l) => l.split("\t")).filter((r) => /^\d+$/.test((r[2] || "").trim())).map((r) => ({ s: parseInt(r[0], 10), name: r[1], id: +r[2], tr: r[3] || "" }));
 }
-const readSnap = (f) => { const m = new Map(); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const [id, k, nick, name, fd, z] = l.split("\t"); if (id && k) m.set(id, { k, nick, name, f: fd, asleep: +z }); } return m; };
+const readSnap = (f) => { const m = new Map(); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const [id, k, nick, name, fd, z, h] = l.split("\t"); if (id && k) m.set(id, { k, nick, name, f: fd, asleep: +z, h }); } return m; };
 
 async function lookup(id) {   // public page, no log-in: an account number, or a club number when no account has it
   const r = await fetch(BASE + "/owners/" + id, { headers: { Accept: "application/json", "User-Agent": "SmallBall-Tools team history (github.com/slipnsliders/smallball-tools)" }, signal: AbortSignal.timeout(20000) });
@@ -143,6 +157,9 @@ async function main() {
       if (last && last.from === o.k && Date.parse(today) - Date.parse(last.at) <= 2 * 864e5) continue;
       if (M.base[id] || want.has(id)) see(M, id, o, today);
     }
+    fs.mkdirSync(F("find"), { recursive: true });
+    finder(now, M.alias).forEach((x, i) => fs.writeFileSync(F("find/" + i.toString(16).padStart(2, "0") + ".json"), JSON.stringify(x) + "\n"));
+    fs.writeFileSync(F("find/moved.json"), JSON.stringify(moved(now)) + "\n");
     console.log(`history: ${now.size} clubs in this week's list, ${prev ? prev.size : 0} last week`);
   }
   const O = readJ(path.join(DOCS, "owners/owners.json"), null), day = O && String(O.updated_at || today).slice(0, 10);   // awake clubs, every 30 min
