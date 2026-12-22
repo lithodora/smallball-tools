@@ -140,6 +140,7 @@ export default {
       const r = await fetch(`${API}/channels/${o.channel_id}/messages${mid}`, { method: mid ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
+    if (url.pathname === '/looks') return looksRoute(req, env, ctx);   // 🎨 My Look: one card look per owner, used everywhere (smallball.club/look/)
     if (url.pathname === '/art' || url.pathname.indexOf('/art/') === 0) return artRoute(req, env, ctx, url);   // 🎨 the Hill's club cards and matchup graphics
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
@@ -3560,12 +3561,15 @@ const clubLogo = async (env, spec) => { const buf = spec.lg ? await env.LOGOS.ge
 // What a club looks like and says right now. Its record and medals come from the brackets.
 async function clubSpec(env, kit, c, idx, small) {
   const id = String(c.id || '').replace(/\D/g, '').slice(0, 12), rec = await ccGet(env, 'cc:' + id), uid = String(c.did || '').replace(/\D/g, '');
-  const mine = rec && rec.by && rec.by === uid ? rec : null, look = kit.D.lookOf(mine && mine.look, id || 0);
+  // 🎨 A club's own look goes first, then its owner's (My Look). A look saved on the website by email (by 'e…') counts until the
+  // club's Discord owner has saved one. Words only ever come from the Discord owner.
+  const mine = rec && rec.by && rec.by === uid ? rec : null, me1 = uid ? await ccGet(env, 'cc:o:' + uid) : null, web = !mine && !me1 && rec && /^e/.test(String(rec.by)) ? rec : null, pick = mine || web;
+  const own1 = me1 || (web ? await ccGet(env, 'cc:o:' + web.by) : null), look = kit.D.lookOf((pick && pick.look) || (own1 && own1.look), id || 0), stk = pick && pick.stk != null ? pick.stk : own1 && own1.stk;
   const spec = { id, club: String(c.club || '').slice(0, 60), owner: String(c.owner || '').slice(0, 40), look, lg: (idx && idx[id]) || 0 };
   if (small) { spec.seed = Number(c.seed) || 0; spec.st = c.st === '' || c.st == null ? '' : String(c.st).slice(0, 4); }
-  else { spec.stk = mine && kit.D.STICKERS[mine.stk] ? mine.stk : ''; const rec = clubRec(await tourneyRecs(env), id, c.now); if (rec) spec.rec = rec; if (c.tour) spec.tour = 1; }
+  else { spec.stk = kit.D.STICKERS[stk] ? stk : ''; const tg = own1 && own1.clan ? (((await looksMap(env)).clubs || {})[id] || {}).c : null; if (tg) spec.tag = { t: tg[1], a: tg[2], b: tg[3] }; const rec = clubRec(await tourneyRecs(env), id, c.now); if (rec) spec.rec = rec; if (c.tour) spec.tour = 1; }
   const u = uid && !(await env.LOGOS.get('cc:block:' + uid)) ? await ccGet(env, 'cc:u:' + uid) : null, w = Object.assign({}, u && u.w, u && mine && mine.w);   // a club's own words (tournament team cards) go ahead of its owner's
-  return { spec, color: parseInt(kit.D.LOOKS[look].edge.slice(1), 16), say: w[c.when] || w.cry || '', own: !!w[c.when] };
+  return { spec, color: parseInt(kit.D.themeOf(look).edge.slice(1), 16), say: w[c.when] || w.cry || '', own: !!w[c.when] };
 }
 // 🏆 One tournament picture. Clubs keep their own look and logo in every one of them.
 async function tourneyPic(env, p, idx) {
@@ -3650,6 +3654,120 @@ async function artRoute(req, env, ctx, url) {
   } catch (e) { console.log('art failed', String((e && e.stack) || e)); return out({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, 500); }
 }
 
+// ── 🎨 My Look (Slip, Dec 22) ─────────────────────────────────────────────────────────────────────────────────
+// "Give users a dashboard to control their card colors and look across places. Consistent owner name look and team name look."
+// "Include adding clan tags for clan members that wanna rep. Free and encourages clan joining"
+//   GET  /looks → { at, themes: { <look>: [a, b, board, words, edge, pattern, shine, rainbow] }, clubs: { <club ID>: { o: owner's look, t: team's look, s: sticker, c: [clan slug, tag, color, color] } } }
+//   POST /looks { do: 'me' | 'save' | 'buy', email, k, … }   signed in with the SB Alerts email code (key checked here, see pushKeyKey)
+// Same store as /card (LOGOS): cc:o:<who> { look, stk, clan: { slug, eh | mt }, clubs: [IDs], at } = the owner's look on all their clubs;
+// cc:<club> { by, look?, stk?, w? } = one club's own. <who> = the Discord ID the Hill has for that email (so /card and the page are one
+// and the same), else 'e' + a fingerprint of the email. Clubs typed into SB Alerts aren't proof of owning them: a club that is a Hill
+// player's, or already someone else's card, is left alone, and its Discord owner's /card always wins over an email.
+// The public list is kept whole in cc:map: patched on every save, and rebuilt from the records every 10 minutes (that also drops
+// the tag of anyone who left their clan).
+const LOOKS_MS = 10 * 60000, LOOK_CLUBS = 25;
+let LOOKS_MEM = null;
+async function looksMap(env, ctx) {
+  if (!LOOKS_MEM || Date.now() - LOOKS_MEM.at > 60000) LOOKS_MEM = { at: Date.now(), d: (await ccGet(env, 'cc:map')) || { at: 0, themes: {}, clubs: {} } };
+  if (Date.now() - LOOKS_MEM.d.at > LOOKS_MS) { const go = looksBuild(env).catch((e) => console.log('looks', String(e))); if (ctx) ctx.waitUntil(go); else await go; }
+  return LOOKS_MEM.d;
+}
+// Reads every record and writes the public list. `fresh` = records saved a moment ago (KV can still answer with the old copy).
+async function looksBuild(env, fresh) {
+  const kv = env.LOGOS; if (!kv || !kv.list) return null;
+  const D = await import('./art/draw.mjs'), rec = {}; let cursor;
+  do {
+    const L = await kv.list({ prefix: 'cc:', cursor }), names = L.keys.map((k) => k.name).filter((n) => /^cc:(\d+|o:\w+)$/.test(n));
+    for (let i = 0; i < names.length; i += 40) await Promise.all(names.slice(i, i + 40).map(async (n) => { const r = await ccGet(env, n); if (r) rec[n] = r; }));
+    cursor = L.list_complete ? null : L.cursor;
+  } while (cursor);
+  Object.assign(rec, fresh || {});
+  const clubs = {}, themes = {}, tags = {}, idx = Object.keys(rec).some((n) => rec[n].clan) ? await clanIndex(env) : {};
+  const tagOf = async (o) => {
+    const c = o.clan, hit = c && idx[c.slug]; if (!hit || hit.status !== 'open') return null;
+    if (!tags[c.slug]) tags[c.slug] = getClan(env, c.slug);
+    const full = await tags[c.slug]; return full && looksMember(full, c) ? [hit.slug, hit.tag, hit.c1, hit.c2] : null;
+  };
+  const theme = (k) => { const t = k && D.themeOf(k); if (t && !themes[k]) themes[k] = [t.a, t.b, t.pn, t.lit, t.edge, t.tex, t.shine ? 1 : 0, t.rainbow ? 1 : 0]; return t ? k : ''; };
+  const owners = Object.keys(rec).filter((n) => /^cc:o:/.test(n)).sort((a, b) => (/^cc:o:e/.test(a) ? 0 : 1) - (/^cc:o:e/.test(b) ? 0 : 1));   // Discord owners last: they win
+  for (const n of owners) {
+    const who = n.slice(5), o = rec[n], c = await tagOf(o), look = theme(o.look);
+    (o.clubs || []).forEach((id) => { const r = rec['cc:' + id]; if (r && r.by && r.by !== who) return; const e = {}; if (look) { e.o = look; e.t = look; } if (D.STICKERS[o.stk]) e.s = o.stk; if (c) e.c = c; clubs[id] = e; });
+  }
+  Object.keys(rec).forEach((n) => {
+    const m = /^cc:(\d+)$/.exec(n), r = rec[n]; if (!m || !r.by) return;
+    const e = clubs[m[1]] = clubs[m[1]] || {}, t = theme(r.look); if (t) { e.t = t; if (!e.o) e.o = t; }
+    if (r.stk != null) { if (D.STICKERS[r.stk]) e.s = r.stk; else delete e.s; }
+  });
+  Object.keys(clubs).forEach((id) => { if (!Object.keys(clubs[id]).length) delete clubs[id]; });
+  const d = { at: Date.now(), themes, clubs };
+  await kv.put('cc:map', JSON.stringify(d)); LOOKS_MEM = { at: Date.now(), d }; return d;
+}
+const looksMember = (clan, c) => (clan.members || []).find((m) => (c.eh && m.eh === c.eh) || (c.mt && m.mt === c.mt)) || null;
+// Which clan is this? By the email on their clan spot, else by the Club Kit's member link this browser has kept for My Clan.
+async function looksClan(env, eh, kit) {
+  const by = async (slug, c) => { const f = slug && (await getClan(env, slug)), m = f && f.status === 'open' ? looksMember(f, c) : null; return m ? { slug: f.slug, tag: f.tag, name: f.name, c1: f.c1, c2: f.c2, me: m.name, key: Object.assign({ slug: f.slug }, c) } : null; };
+  return (await by((await clanEmMap(env))[eh], { eh })) || (kit && kit.s && kit.t ? await by(clanSlug(String(kit.s)), { mt: await sha(String(kit.t)) }) : null);
+}
+async function looksRoute(req, env, ctx) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!env.LOGOS) return out({ ok: false, error: 'Card storage isn\'t connected to the bot yet.' }, 503);
+  if (req.method === 'GET') return out(await looksMap(env, ctx), 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
+  const b = (await req.json().catch(() => null)) || {}, email = String(b.email || '').trim().toLowerCase().slice(0, 160), kv = env.LOGOS;
+  if (!(await clanLimit(env, req, 'looks', 120))) return out({ ok: false, error: 'Too many changes from here. Wait an hour.' }, 429);
+  if (!env.SHARED_SECRET || !email || String(b.k || '') !== (await pushKeyKey(email, env))) return out({ ok: false, signin: true, error: 'Sign in again.' }, 403);
+  const D = await import('./art/draw.mjs'), eh = await clanEh(email), sk = 'cc:web:' + eh.slice(0, 24), doing = String(b.do || 'me');
+  const stkOf = (S, o, recs) => (o ? o.stk || '' : (S.clubs.map((c) => recs[c.id]).find((x) => x && x.by === S.who && x.stk) || {}).stk || '');   // first time here: the sticker they picked with /card
+  const show = async (S, o, recs) => ({ ok: true, name: S.name, discord: S.hill ? 1 : 0, clubs: S.clubs, busy: S.busy, own: S.own, bank: S.bank, price: S.price, shop: S.shop, clan: S.clan && { slug: S.clan.slug, tag: S.clan.tag, name: S.clan.name, c1: S.clan.c1, c2: S.clan.c2 },
+    look: (o && o.look) || '', stk: stkOf(S, o, recs), rep: o && o.clan && S.clan && o.clan.slug === S.clan.slug ? 1 : 0, teams: S.clubs.reduce((t, c) => { const r = recs[c.id]; if (r && r.by === S.who && D.themeOf(r.look)) t[c.id] = r.look; return t; }, {}) });
+  const teamRecs = async (S) => { const r = {}; await Promise.all(S.clubs.map(async (c) => { r[c.id] = await ccGet(env, 'cc:' + c.id); })); return r; };
+  // Who they are and what they have (asks both scripts, so it's kept for an hour and a save doesn't wait for them)
+  const load = async (buy) => {
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email, k: String(b.k), via: 'web' }); if (!me || !me.ok) return { error: (me && me.error) || 'SmallBall.club didn\'t answer. Try again in a minute.' };
+    const typed = (me.clubs || []).map((x) => String(x).replace(/\D/g, '')).filter(Boolean).slice(0, LOOK_CLUBS);
+    const h = await call(env, 'hill', Object.assign({ via: 'alerts', action: 'cardme', email, tc: typed, no_reply: true }, buy ? { action: 'cardbuy', key: buy.key, kind: buy.kind, name: buy.name } : {})), hd = h && h.data && Array.isArray(h.data.cards) ? h.data : null;
+    if (!hd) return { error: String((h && h.content) || 'The Hill didn\'t answer. Try again in a minute.').replace(/^❌\s*/, '') };   // without its list we can't tell whose club is whose
+    const did = /^\d{15,21}$/.test(String(hd.did || '')) ? String(hd.did) : '', who = did || 'e' + eh.slice(0, 20), clubs = hd.cards.map((c) => ({ id: String(c.id), n: c.club || '', farm: c.farm ? 1 : 0, hill: c.farm ? 0 : 1 })), busy = [];
+    if (did) { const t = await call(env, 'tourney', { action: 'cardclubs', user: { id: did }, no_reply: true }); ((t && t.data && t.data.cards) || []).forEach((c) => { if (!clubs.some((x) => x.id === String(c.id)) && (hd.taken || []).map(String).indexOf(String(c.id)) < 0) clubs.push({ id: String(c.id), n: c.club || '', tour: 1 }); }); }
+    for (const id of typed) {
+      if (clubs.some((x) => x.id === id)) continue;
+      const r = await ccGet(env, 'cc:' + id);
+      if ((hd.taken || []).map(String).indexOf(id) >= 0 || (r && r.by && r.by !== who && r.by !== 'e' + eh.slice(0, 20))) busy.push(id); else clubs.push({ id, n: '' });
+    }
+    const clan = await looksClan(env, eh, b.clan);
+    const S = { who, hill: !!hd.cards.length, name: (hd.cards[0] || {}).owner || (clan && clan.me) || '', clubs: clubs.slice(0, LOOK_CLUBS), busy, own: hd.own || [], bank: Number(hd.bank) || 0, price: hd.price || {}, shop: !!(hd.shop && did), clan };
+    await kv.put(sk, JSON.stringify(S), { expirationTtl: 3600 }); return Object.assign({ said: h.content }, S);
+  };
+  if (doing === 'me') { const S = await load(); if (S.error) return out({ ok: false, error: S.error }); return out(await show(S, await ccGet(env, 'cc:o:' + S.who), await teamRecs(S))); }
+  if (doing === 'buy') {
+    const it = ccStock({ D })[String(b.key || '')]; if (!it || it.kind === 'line') return out({ ok: false, error: 'That isn\'t for sale here.' }, 400);
+    const S = await load({ key: String(b.key), kind: it.kind, name: it.name }); if (S.error) return out({ ok: false, error: S.error });
+    return out(Object.assign(await show(S, await ccGet(env, 'cc:o:' + S.who), await teamRecs(S)), { ok: S.own.indexOf(String(b.key)) >= 0, content: S.said }));
+  }
+  if (doing !== 'save') return out({ ok: false, error: 'Unknown step.' }, 400);
+  const S = (await ccGet(env, sk)) || (await load()); if (S.error) return out({ ok: false, error: S.error });
+  const may = (l) => { const L = Object.hasOwn(D.LOOKS, l) && D.LOOKS[l]; return L ? !L.buy || S.own.indexOf('look:' + l) >= 0 : !!D.ownLook(l); };
+  const look = String(b.look || ''), stk = String(b.stk || ''); if (look && !may(look)) return out({ ok: false, error: 'You don\'t own that look yet.' }, 400);
+  if (stk && !(D.STICKERS[stk] && S.own.indexOf('stk:' + stk) >= 0)) return out({ ok: false, error: 'You don\'t own that sticker yet.' }, 400);
+  let clan = null; if (b.rep) { clan = await looksClan(env, eh, b.clan); if (!clan) return out({ ok: false, error: 'You\'re not on a clan\'s roster yet, so there\'s no tag to wear.' }, 400); }
+  const recs = await teamRecs(S), newStk = stk !== stkOf(S, await ccGet(env, 'cc:o:' + S.who), recs), fresh = {}, puts = [], T = b.teams && typeof b.teams === 'object' ? b.teams : {};
+  for (const c of S.clubs) {
+    const r = recs[c.id], ours = r && r.by && (r.by === S.who || r.by === 'e' + eh.slice(0, 20)); if (r && r.by && !ours && /^e/.test(S.who)) continue;   // taken since
+    const next = Object.assign({}, ours ? r : {}, { by: S.who }), t = String(T[c.id] || ''); if (t && !may(t)) return out({ ok: false, error: 'You don\'t own that look yet.' }, 400);
+    if (t) next.look = t; else delete next.look; if (newStk) delete next.stk;   // a sticker picked here goes on every team; one picked for a single team with /card stays until then
+    recs[c.id] = next; if (JSON.stringify(next) !== JSON.stringify(r)) { fresh['cc:' + c.id] = next; puts.push(kv.put('cc:' + c.id, JSON.stringify(next))); }
+  }
+  const o = { look, stk, clubs: S.clubs.map((c) => c.id).filter((id) => recs[id] && recs[id].by === S.who), at: Date.now() }; if (clan) o.clan = clan.key; S.clan = clan || S.clan;
+  fresh['cc:o:' + S.who] = o; puts.push(kv.put('cc:o:' + S.who, JSON.stringify(o)));
+  if (/^\d/.test(S.who)) { const ek = 'cc:o:e' + eh.slice(0, 20); if (await kv.get(ek)) { puts.push(kv.delete(ek)); fresh[ek] = {}; } }   // they joined the Hill since: one record per owner
+  await Promise.all(puts); const map = await looksBuild(env, fresh);
+  const mine = {}; o.clubs.forEach((id) => { if (map && map.clubs[id]) mine[id] = map.clubs[id]; });
+  return out(Object.assign(await show(S, o, recs), { map: { themes: (map && map.themes) || {}, clubs: mine } }));
+}
+
 // /card: the private editor. Shows one of your Hill, Farm or tournament clubs, menus for its look and sticker, your words and the upgrades.
 async function cardPatch(base, data) {
   await fetch(`${API}/webhooks/${base.app_id}/${base.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ content: '', embeds: [], components: [], allowed_mentions: { parse: [] } }, data)) });
@@ -3692,12 +3810,13 @@ async function cardShow(env, base, me, club, note) {
     const state = blocked ? '\n\n🚫 The mods turned off your own words. Your look still works.' : pend ? '\n\n⏳ Your new words are waiting for a mod to approve them.' : '';
     const comps = [];
     if (me.cards.length > 1) comps.push(ccMenu('cc_club', 'Another club…', me.cards.map((x) => ({ label: cut40((x.tour ? '🏆 ' : x.farm ? '🌱 ' : '⛰️ ') + x.club + ' · ' + x.id), value: String(x.id), default: x === c }))));
-    comps.push(ccMenu('cc_pick:' + c.id, '🎨 Pick a look…', Object.keys(D.LOOKS).filter((q) => !D.LOOKS[q].buy || ccHas(me, 'look:' + q)).map((q) => ({ label: D.LOOKS[q].name, value: q, default: q === k.look }))));
+    comps.push(ccMenu('cc_pick:' + c.id, '🎨 Pick a look…', Object.keys(D.LOOKS).filter((q) => !D.LOOKS[q].buy || ccHas(me, 'look:' + q)).map((q) => ({ label: D.LOOKS[q].name, value: q, default: q === k.look })).concat(D.ownLook(k.look) ? [{ label: '🎨 My own colors', value: k.look, default: true }] : [])));
     const stk = Object.keys(D.STICKERS).filter((q) => ccHas(me, 'stk:' + q));
     if (stk.length) comps.push(ccMenu('cc_stk:' + c.id, '🏷️ Sticker…', [{ label: 'No sticker', value: '-', default: !k.stk }].concat(stk.map((q) => ({ label: D.STICKERS[q], value: q, default: q === k.stk })))));
     const btns = blocked ? [] : [{ type: 2, style: 1, label: 'Change my words', emoji: { name: '📣' }, custom_id: 'cc_words:' + c.id }];
     if (me.shop) btns.push({ type: 2, style: 3, label: 'Upgrades', emoji: { name: '🛒' }, custom_id: 'cc_shop:' + c.id });
-    if (btns.length) comps.push({ type: 1, components: btns });
+    btns.push({ type: 2, style: 5, label: 'My Look: any colors, clan tag', emoji: { name: '🎨' }, url: 'https://smallball.club/look/' });
+    comps.push({ type: 1, components: btns });
     await cardPatch(base, { content: note || '', embeds: [{ title: '🃏 Your club card', color: k.color, image: { url: k.url },
       description: lines.join('\n') + state + (idx[c.id] ? '' : '\n\n🖼 No logo yet: set one in the Club Kit and tap **Share with everyone**.'), footer: { text: 'It shows in posts about this club. Your words go with all your clubs. Medals are won in tournaments.' } }], components: comps });
   } catch (e) { console.log('card failed', String((e && e.stack) || e)); await cardPatch(base, { content: '❌ Couldn\'t draw your card just now. Try `/card` again in a minute.' }); }
@@ -3764,8 +3883,8 @@ async function cardButton(i, env, ctx, id, base) {
         if (act === 'cc_pick' || act === 'cc_stk') {
           const kit = await artKit(env), rec = await ccGet(env, 'cc:' + c.id), next = Object.assign({}, rec && rec.by === uid ? rec : {}, { by: uid });
           if (act === 'cc_pick') { const L = kit.D.LOOKS[pick]; if (L && (!L.buy || ccHas(me, 'look:' + pick))) next.look = pick; }
-          else if (pick === '-') delete next.stk; else if (kit.D.STICKERS[pick] && ccHas(me, 'stk:' + pick)) next.stk = pick;
-          await env.LOGOS.put('cc:' + c.id, JSON.stringify(next));
+          else if (pick === '-') next.stk = ''; else if (kit.D.STICKERS[pick] && ccHas(me, 'stk:' + pick)) next.stk = pick;
+          await env.LOGOS.put('cc:' + c.id, JSON.stringify(next)); await looksBuild(env, { ['cc:' + c.id]: next });
           // KV can read back the old copy for a moment, so draw from what was just saved
           return await cardShow(Object.assign({}, env, { LOGOS: ccFresh(env.LOGOS, 'cc:' + c.id, JSON.stringify(next)) }), base, me, c.id);
         }

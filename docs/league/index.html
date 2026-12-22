@@ -141,7 +141,7 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
 @media (max-width:700px){.srows{grid-template-columns:1fr 1fr;gap:8px}.srow{grid-template-columns:1fr auto 1fr;padding:8px;text-align:center}.srow .nk,.srow .at{display:none}.srow .sl,.srow .sr{justify-content:center;gap:4px}.srow .sc{font-size:24px;margin:0}.srow .sw{font-size:13px;line-height:1.3}.srow .sw .yt,.srow .sw .pips{display:flex}.srow .sw .pips{justify-content:center;margin:2px 0 4px}.srow .sr .sc::before{content:"–";color:var(--muted);margin:0 5px 0 3px}.srow .sl .sc{margin-right:0}table.st td.bar{width:30%}}
 
 .srow .sw{grid-column:1/-1;color:#c3cce0;font-size:15px}.srow .sw b{color:#fff}.srow .sw .lvb{color:#ffb3b3;font-weight:700}
-</style><script src="../assets/sitebar.js?v=20261222d" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</style><script src="../assets/sitebar.js?v=20261222my" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -253,7 +253,7 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
         CITIES.filter(function (c) { return c[1] === k && c[2] === dv; }).forEach(function (c) {
           var x = by[c[0]] || { n: 0, reps: [] }, n = x.n || 0; reps += n; if (n) active++;
           html += '<div class="city' + (n ? ' on' : '') + '"><div class="top"><span class="nm">' + badge(c[0]) + '<span>' + esc(TEAMS[c[0]] ? TEAMS[c[0]][0] : c[0]) + '</span></span><span class="ct' + (n ? '' : ' open') + '">' + (n ? n + '/' + cap + ' reps' : 'open') + '</span></div>' +
-            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + lk(c[0], r.id, r.name) + ' <small>· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
             (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '🤝 Join up with ' + n + (n > 1 ? ' owners' : ' owner') : '⚾ Start this squad') + '</a>' : '<span class="claim full">Full</span>') + (n ? ' <a class="claim club" href="club/#' + encodeURIComponent(x.id || (TEAMS[c[0]] ? TEAMS[c[0]][1].toLowerCase() : c[0])) + '">🏠 Clubhouse' + (UNREAD[c[0]] ? ' <b class="unr">' + UNREAD[c[0]] + '</b>' : '') + '</a>' : '') + '</div>';
         });
         html += '</div>';
@@ -280,11 +280,13 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
   if (ME) keep(ME);
   function teamOf(D, club) { var hit = null; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { if (String(r.id) === String(club)) hit = { c: c, r: r }; }); }); return hit; }
   function nm(D, city) { var c = (D.cities || []).filter(function (x) { return x.city === city; })[0]; return c ? c : { city: city, team: city, reps: [] }; }
-  function who(D, id) { var hit = String(id); (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; }
+  // 🎨 My Look (assets/looks.js): the MLB team's colors lead, the owner's own look is on the end, their clan tag in front
+  function lk(city, id, name) { var t = TEAMS[city]; return '<span data-lk="o" data-id="' + esc(id) + '"' + (t ? ' data-lg="' + t[2] + '|' + t[3] + '|' + t[4] + '"' : '') + '>' + esc(name) + '</span>'; }
+  function who(D, id) { var hit = esc(id); (D.cities || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = lk(c.city, id, r.name) + ' · ' + esc(id); }); }); return hit; }
   function liveOf(s) { var d = (s.days || [])[dayIdx(s)] || {}; return s.status === 'open' ? (d.live || []).filter(function (g) { return !g.e || g.e > Date.now() - 45 * 60000; }) : []; }
   var WATCH = 'https://play.smallball.com/training?watch=';
   function liveLi(D, s, g) { var by = g.s === 'h' ? s.home : s.away, vs = g.s === 'h' ? s.away : s.home;
-    return '<li><span><span class="dot"></span>' + badge(by) + esc(who(D, g.by)) + ' <small>vs</small> ' + badge(vs) + esc(who(D, g.vs)) + (g.c ? '' : ' <small>(won\'t count)</small>') + '</span><a class="w" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></li>'; }
+    return '<li><span><span class="dot"></span>' + badge(by) + who(D, g.by) + ' <small>vs</small> ' + badge(vs) + who(D, g.vs) + (g.c ? '' : ' <small>(won\'t count)</small>') + '</span><a class="w" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></li>'; }
   function nDays(s) { return (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)); }
   function dayIdx(s) { return Math.min(nDays(s) - 1, Math.floor((Date.now() - s.start) / DAY)); }
   function series(D) {

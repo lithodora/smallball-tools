@@ -3,6 +3,9 @@
    It looks exactly like the header on the home page and guides (stitched seam, SB ball, SmallBall.Club, the menu),
    and draws inside its own box (shadow DOM), so it can't change the page's look and the page can't change its. */
 (function () {
+  // 🎨 My Look: owners' colors and clan tags on names (assets/looks.js finds them by itself)
+  var at = (document.currentScript || {}).src || '';
+  if (at && !window.SBLooks) { var lk = document.createElement('script'); lk.src = at.replace(/sitebar\.js.*$/, 'looks.js?v=1'); document.head.appendChild(lk); }
   if (document.getElementById('sbk-bar') || document.querySelector('header.top .brand')) return;
   if (!document.querySelector('link[href*="Alfa+Slab"]')) {
     var fl = document.createElement('link'); fl.rel = 'stylesheet';
@@ -17,7 +20,7 @@
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
   var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'signup/', 'forum/', 'featured/'],
     'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/'],
-    'forums/': ['clans/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'pocket/', 'guides/'] };
+    'forums/': ['clans/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'look/', 'pocket/', 'guides/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
   var host = document.createElement('div'); host.id = 'sbk-bar';
   var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
@@ -60,7 +63,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261222sw'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261222my'; ms.onload = menus; document.head.appendChild(ms);
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);

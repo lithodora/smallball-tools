@@ -139,7 +139,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
 @media (max-width:720px){.park{grid-template-columns:1fr}.board .big{font-size:92px}.sb-lines{grid-template-columns:repeat(2,1fr)}.plate b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.batter,.field .now{animation:none}}
 .pmto{text-decoration:none;font-size:13px;opacity:.75}.pmto:hover{opacity:1}
-</style><script src="../assets/sitebar.js?v=20261222d" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</style><script src="../assets/sitebar.js?v=20261222my" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body><div class="wrap">
 <header><h1>👥 Active Owners</h1><p>Everyone who started a SmallBall game this season, with all their clubs, ProLeague spots, tournaments, leagues and trophies. Up top: how SmallBall is doing, and the goals we can hit together.</p></header>
 
@@ -302,7 +302,7 @@ function list(){
 function th(k,t,cls){return'<th data-s="'+k+'" class="'+(cls||'')+(SORT===k?' on':'')+'">'+t+(SORT===k?(DESC?' ▾':' ▴'):'')+'</th>'}
 function row(o){
   var tr=[];o.teams.forEach(function(t){(t.tr||[]).forEach(function(x){tr.push(x.i)})});
-  return'<tr class="row'+(OPEN[o.k]?' open':'')+'" data-k="'+esc(o.k)+'"><td class="who"><span class="tw">▸</span> '+(o.cc?flag(o.cc)+' ':'')+'<b>'+esc(o.n)+'</b>'+(o.tag?' <small class="note">· '+o.tag+'</small>':'')+(o.kit?'<span class="chip k" title="Uses the SmallBall Club Kit">🧰</span>':'')+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰</span>':'<span class="chip" title="New since the relaunch">🆕</span>')+'</td>'+
+  return'<tr class="row'+(OPEN[o.k]?' open':'')+'" data-k="'+esc(o.k)+'"><td class="who"><span class="tw">▸</span> '+(o.cc?flag(o.cc)+' ':'')+'<b data-lk="o" data-id="'+esc(o.teams.map(function(t){return t.id}).join(','))+'">'+esc(o.n)+'</b>'+(o.tag?' <small class="note">· '+o.tag+'</small>':'')+(o.kit?'<span class="chip k" title="Uses the SmallBall Club Kit">🧰</span>':'')+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰</span>':'<span class="chip" title="New since the relaunch">🆕</span>')+'</td>'+
     '<td class="n">'+o.teams.length+'</td><td class="n hide-s"><span class="st">'+(best(o)?best(o)+'★':'')+'</span></td>'+
     '<td class="n">'+num(o.sg)+'</td>'+
     '<td>'+act(o.la)+'</td>'+
@@ -324,7 +324,7 @@ function resume(o){
       var pl=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+'">'+plShort(t.pl[0])+' #'+t.pl[1]+'/'+t.pl[2]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>'+(t.pl[4]!=null?' <small>'+t.pl[4]+'–'+t.pl[5]+'</small>':''):'<small>–</small>';
       var bl=t.big?'#'+t.big[0]+' <small>'+t.big[1]+'–'+t.big[2]+'</small>':'<small>–</small>';
       var sb=t.sbpr?(t.sbpr[2]?['','🥉','🥈','🥇'][t.sbpr[2]]+' ':'')+t.sbpr[0]+(t.sbpr[1]?' <small>#'+t.sbpr[1]+'</small>':''):'<small>–</small>';
-      return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+'</small> <a class="pmto" href="../inbox/#to='+t.id+'" title="Send this owner a message (SmallBall.club inbox)">✉️</a>'+((t.tr||[]).length?' '+t.tr.map(function(x){return'<span title="'+esc(x.t)+'">'+esc(x.i)+'</span>'}).join(''):'')+'</td>'+
+      return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener" data-lk="t" data-id="'+t.id+'">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+'</small> <a class="pmto" href="../inbox/#to='+t.id+'" title="Send this owner a message (SmallBall.club inbox)">✉️</a>'+((t.tr||[]).length?' '+t.tr.map(function(x){return'<span title="'+esc(x.t)+'">'+esc(x.i)+'</span>'}).join(''):'')+'</td>'+
         '<td>'+pl+'</td><td>'+bl+'</td><td>'+sb+'</td><td class="hide-s">'+(t.hon!=null?t.hon.toFixed(1):'<small>–</small>')+'</td>'+
         '<td>'+(t.sg?num(t.sg)+' <small>started</small>':'')+(t.g?' <small>· '+num(t.g)+' played</small>':'')+(!t.sg&&!t.g?'<small>–</small>':'')+'</td>'+
         '<td>'+act(t.la)+'</td>'+

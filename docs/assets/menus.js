@@ -18,7 +18,7 @@
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
-    'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'guides/', 'privacy/']
+    'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
   var MENUS = {
     // Slip's mockup (Dec 18): three short columns (Leagues | Tournaments | Hill extras + Just for fun) and a How to play
@@ -101,8 +101,9 @@
         ['🏪', 'Move to the store version', 'From the old download kit, keeping your clubs', 'guides/store.html'],
         ['⬆️', 'Update on phone or iPad', 'Get the newest version', 'update/']]],
       ['Make it yours', [
+        ['🎨', 'My Look', 'Your colors and clan tag on your name and teams, everywhere', 'look/'],
         ['🏟️', 'Skin gallery', 'Ballparks made by players', 'skins/'],
-        ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
+        ['🖌️', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
         ['📧', 'Email and phone alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
         ['🏋️', 'Pocket Trainer', 'Your clubs by TP, one tap to train each · Home Screen app', 'pocket/'],
         ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html']]],

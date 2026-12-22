@@ -31,8 +31,20 @@ const STK = {
   plate: ['Home plate', '#8a3b0b', '<path d="M-32 -32H32V4L0 38L-32 4Z" fill="#fffdf5" stroke="#b9ad95" stroke-width="4" stroke-linejoin="round"/><path d="M-22 -22H22V0L0 24L-22 0Z" fill="none" stroke="#d9cfb8" stroke-width="3"/>'],
 };
 export const STICKERS = Object.fromEntries(Object.keys(STK).map((k) => [k, STK[k][0]]));
+export const stickerSvg = (k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-66 -66 132 132"><circle r="64" fill="#fff"/><circle r="57" fill="${STK[k][1]}"/><g transform="scale(1.08)">${STK[k][2]}</g></svg>`;   // for smallball.club/look/ (docs/assets/stickers/, written by tools/look-test.mjs --write)
 const KEYS = Object.keys(LOOKS).filter((k) => !LOOKS[k].buy);
-export const lookOf = (look, club) => (LOOKS[look] ? look : KEYS[Number(String(club).slice(-6)) % KEYS.length] || 'navy');   // no pick yet: always the same one for a club
+// 🎨 An owner's own colors (smallball.club/look/): 'own:<main>-<second>-<pattern>', like own:16305f-c8102e-pin. The dark board, the
+// light words and the edge are worked out from the two colors, so any pick stays readable. docs/assets/looks.js has the same recipe (tools/look-test.mjs compares them).
+export const OWN_TEX = ['pin', 'diag', 'tri', 'net', 'ring', 'scan'];
+const mixHex = (h, to, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('');
+const lumHex = (h) => 0.3 * parseInt(h.slice(1, 3), 16) + 0.59 * parseInt(h.slice(3, 5), 16) + 0.11 * parseInt(h.slice(5, 7), 16);
+export function ownLook(look) {
+  const m = /^own:([0-9a-f]{6})-([0-9a-f]{6})-([a-z]+)$/.exec(String(look || '')); if (!m || !OWN_TEX.includes(m[3])) return null;
+  const a = '#' + m[1], b = '#' + m[2], hi = lumHex(b) > lumHex(a) ? b : a;
+  return { name: '🎨 My own colors', a, b, pn: mixHex(a, 0, 0.86), lit: mixHex(hi, 255, 0.82), edge: mixHex(hi, 255, 0.45), tex: m[3] };
+}
+export const themeOf = (look) => (Object.hasOwn(LOOKS, look) ? LOOKS[look] : ownLook(look));
+export const lookOf = (look, club) => (themeOf(look) ? look : KEYS[Number(String(club).slice(-6)) % KEYS.length] || 'navy');   // no pick yet: always the same one for a club
 
 const TEX = {
   pin: '<pattern id="t" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M1 0V24" stroke="#fff" stroke-opacity=".15" stroke-width="2"/></pattern>',
@@ -84,7 +96,7 @@ export function ringOf(c) { return hue(c, 0.47, 0.88, '#d3122f'); }
 // 🏷️ Names (the owner's and the club's) are the only words on a card in color: the look's own color, bright. Everything else is white,
 // so you know right away who it is (Slip, Dec 22). A look with no color of its own gets gold.
 export function nameC(L) {   // blue and purple look dimmer than the rest, so they get a lighter shade
-  let c = ''; for (const l of [0.68, 0.72, 0.76, 0.8]) { c = hue(L.edge, l, 1, '#ffd23f'); if (0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16) >= 155) break; } return c;
+  let c = ''; for (const l of [0.68, 0.72, 0.76, 0.8]) { c = hue(L.edge, l, 1, '#ffd23f'); if (0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16) >= 155) break; } return c || '#ffd23f';   // two near-black colors: gold too
 }
 // The same color family as `c`, at lightness l and strength sat; `gray` when c has no color. '' for dark colors.
 function hue(c, l, sat, gray) {
@@ -97,7 +109,7 @@ function hue(c, l, sat, gray) {
 function clubLine(c, o) {
   const id = String(c.id || ''), z = o.min || o.z, fits = (n) => wid(n + ' · ' + id, z) <= o.max; let n = clean(c.club, 'cond');
   if (n && !fits(n)) { while (n.length > 1 && !fits(n + '...')) n = n.slice(0, -1).trimEnd(); n += '...'; }
-  return txt([n, id].filter(Boolean).join(' · '), Object.assign({ name: n, nc: nameC(LOOKS[lookOf(c.look, c.id)]) }, o));
+  return txt([n, id].filter(Boolean).join(' · '), Object.assign({ name: n, nc: nameC(themeOf(lookOf(c.look, c.id))) }, o));
 }
 const star = (x, y, r, c) => `<path fill="${c}" d="M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.42 : r; return (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); }).join('L')}Z"/>`;
 const initials = (club) => { const w = clean(club, 'slab').replace(/^The /i, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase(); };
@@ -119,22 +131,31 @@ export function medalsOf(rec) {
   if (R.t > 1) out.push(['bronze', mtxt(R.t + 'x')]);
   return out;
 }
+// 🛡️ A clan tag, for members who rep it (free): { t, a, b } = the tag and the clan's two colors. Returns { w, art }.
+const HEX6 = /^#[0-9a-f]{6}$/i;
+function clanTagArt(g, x, y, z) {
+  const t = g && clean(g.t, 'cond'); if (!t) return { w: 0, art: '' };
+  const w = wid(t, z) + z * 0.7, a = HEX6.test(g.a) ? g.a : '#17213a', b = HEX6.test(g.b) ? g.b : '#facc15';
+  const c = Math.abs(lumHex(a) - lumHex(b)) > 70 ? b : lumHex(a) > 140 ? '#111111' : '#ffffff';   // two alike clan colors: plain words
+  return { w, art: `<rect x="${x + 2}" y="${y + 2}" width="${(w - 4).toFixed(1)}" height="${z * 1.25 - 4}" rx="${z * 0.24}" fill="${a}" stroke="${b}" stroke-width="4"/>` + txt(t, { x: x + w / 2, y: y + z * 0.96, z, max: w, a: 'middle', c }) };
+}
 const recLine = (rec, tour) => (rec && rec.w + rec.l ? rec.w + '-' + rec.l + ' IN TOURNAMENTS' + (rec.c > 1 ? ' · ' + rec.c + ' TITLES' : rec.c ? ' · CHAMPION' : '') : tour ? 'FIRST TOURNAMENT' : '');
-// One club: { id, club, owner, look, farm, pose, logo (data URI or ''), man (data URI), stk (a sticker key or ''), rec, tour (a tournament post) } → 1200×216
+// One club: { id, club, owner, look, farm, pose, logo (data URI or ''), man (data URI), stk (a sticker key or ''), tag (a clan tag or none), rec, tour (a tournament post) } → 1200×216
 export function clubSvg(c) {
-  const L = LOOKS[lookOf(c.look, c.id)], name = clean(c.owner, 'slab') ? c.owner : c.club || c.id;
+  const L = themeOf(lookOf(c.look, c.id)), name = clean(c.owner, 'slab') ? c.owner : c.club || c.id;
   const rings = L.tex === 'ring' ? Array.from({ length: 13 }, (_, i) => `<circle cx="936" cy="86" r="${14 + i * 27}" fill="none" stroke="#ffebd2" stroke-opacity=".24" stroke-width="3"/>`).join('') : '<rect x="7" y="7" width="1186" height="202" fill="url(#t)"/>';
   const lamps = L.tex === 'lights' ? [900, 1010, 1120].map((x) => `<path d="M${x} 40L${x - 90} 220H${x + 90}Z" fill="#fff6cf" fill-opacity=".1"/>` + [0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${x - 20 + (k % 3) * 20}" cy="${24 + Math.floor(k / 3) * 17}" r="7" fill="#fffbe0"/>`).join('')).join('') : '';
   const glint = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#fff" fill-opacity=".9"/>`;
   const shine = L.shine ? '<path d="M1010 7H1062L1000 209H948Z" fill="#fff" fill-opacity=".3"/><path d="M1080 7H1096L1034 209H1018Z" fill="#fff" fill-opacity=".3"/>' + glint(968, 48, 15) + glint(1172, 40, 11) : '';
   const S = STK[c.stk], line = recLine(c.rec, c.tour), won = medalsOf(c.rec).slice(0, S ? 2 : 3), n = won.length + (S ? 1 : 0), left = 1176 - n * 108, max = won.length ? left - 300 : S ? 560 : 660;
   const right = won.length ? won.map((m, i) => medal(left + 54 + (i + (S ? 1 : 0)) * 108, 108, 49, m[0], m[1])).join('') : c.man ? `<image x="1000" y="38" width="170" height="146" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${c.man}"/>` : '';
+  const tag = clanTagArt(c.tag, 290, line ? 36 : 54, 42); if (tag.w) tag.w += 16;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 216" width="1200" height="216"><defs>${TEX[L.tex]}${L.rainbow ? '<linearGradient id="rb" x2="1" y2=".5"><stop offset="0" stop-color="#ff8ad4"/><stop offset=".25" stop-color="#ffd36b"/><stop offset=".5" stop-color="#7dffb0"/><stop offset=".75" stop-color="#6bd3ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient>' : ''}${c.farm ? BARN + WOOD : ''}
 <linearGradient id="g"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d"><stop offset=".74" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient><clipPath id="c"><rect x="7" y="7" width="1186" height="202" rx="20"/></clipPath></defs>
 <rect width="1200" height="216" rx="26" fill="${c.farm ? 'url(#wood)' : L.rainbow ? 'url(#rb)' : L.edge}"/><g clip-path="url(#c)"><rect x="7" y="7" width="1186" height="202" fill="url(#g)"/>${L.rainbow ? '<rect x="800" y="7" width="393" height="202" fill="url(#rb)"/>' : ''}${L.tex === 'lights' ? lamps : rings}${shine}
 <rect x="254" y="7" width="760" height="202" fill="url(#d)"/><rect x="7" y="7" width="243" height="202" fill="${c.farm ? 'url(#barn)' : L.pn}"/><rect x="250" y="7" width="4" height="202" fill="#fff" fill-opacity=".8"/>
 ${c.logo ? `<image x="41" y="20" width="176" height="176" xlink:href="${c.logo}"/>` : `<circle cx="129" cy="108" r="74" fill="${c.farm ? L.pn : 'none'}" stroke="${L.edge}" stroke-width="7"/>` + txt(initials(c.club), { x: 129, y: 135, z: 76, max: 118, f: 'slab', plain: 1, c: L.lit, a: 'middle' })}
-${txt(name, { x: 290, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max, f: 'slab', c: nameC(L) })}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max }) : ''}
+${txt(name, { x: 290 + tag.w, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max: max - tag.w, f: 'slab', c: nameC(L) })}${tag.art}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max }) : ''}
 ${S ? `<g transform="translate(${won.length ? left + 54 : 926} 108) rotate(-8)${won.length ? ' scale(.86)' : ''}"><circle r="64" fill="#fff"/><circle r="57" fill="${S[1]}"/><g transform="scale(1.08)">${S[2]}</g></g>` : ''}
 ${right}</g></svg>`;
 }
@@ -177,7 +198,7 @@ const box = (x, y, w, h, r, stroke, sw) => `<rect x="${x}" y="${y}" width="${w}"
 const badge = (c, L, x, y, z) => (c.logo ? `<image x="${x}" y="${y}" width="${z}" height="${z}" xlink:href="${c.logo}"/>` : `<circle cx="${x + z / 2}" cy="${y + z / 2}" r="${z * 0.42}" fill="none" stroke="${L.edge}" stroke-width="${z * 0.045}"/>` + txt(initials(c.club), { x: x + z / 2, y: y + z * 0.65, z: z * 0.42, max: z * 0.66, f: 'slab', plain: 1, c: L.lit, a: 'middle' }));
 // A bar in the club's own look (its colors and texture show at the right end; words stay on the dark board).
 function bar(u, c, x, y, w, h, dark) {
-  const L = LOOKS[lookOf(c.look, c.id)], e = h > 120 ? 5 : 4, r = h > 120 ? 14 : 10;
+  const L = themeOf(lookOf(c.look, c.id)), e = h > 120 ? 5 : 4, r = h > 120 ? 14 : 10;
   const tex = (TEX[L.tex] || TEX.pin).replace('id="t"', `id="t${u}"`);
   return { L, defs: tex + `<linearGradient id="g${u}"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d${u}"><stop offset="${dark || 0.86}" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient>`,
     art: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r + 3}" fill="${L.edge}"/>` + [`g${u}`, `t${u}`, `d${u}`].map((g) => `<rect x="${x + e}" y="${y + e}" width="${w - 2 * e}" height="${h - 2 * e}" rx="${r}" fill="url(#${g})"/>`).join('') };

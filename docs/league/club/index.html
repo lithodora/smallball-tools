@@ -60,7 +60,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
 .tile{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;color:var(--ink);text-decoration:none;font-weight:700}.tile small{color:var(--muted);font-weight:400;margin-left:auto;white-space:nowrap}
 .tile.has{border-color:#3d5a99}
 .capbar{display:flex;gap:6px;margin:0 0 8px}.capbar input{flex:1;padding:6px 10px;font-size:14px}.capbar button{padding:6px 12px;font-size:13px}
-</style><script src="../../assets/sitebar.js?v=20261222d" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</style><script src="../../assets/sitebar.js?v=20261222my" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -104,7 +104,9 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
   function cityOf(h) { h = decodeURIComponent(String(h || '').replace(/^#/, '')).toLowerCase(); if (!h) return ''; var hit = ''; ((D && D.cities) || []).forEach(function (c) { if (c.id === h || c.city.toLowerCase() === h || (TEAMS[c.city] && TEAMS[c.city][1].toLowerCase() === h)) hit = c.city; }); if (!hit) CITIES.forEach(function (c) { if (c[0].toLowerCase() === h || (TEAMS[c[0]] && TEAMS[c[0]][1].toLowerCase() === h)) hit = c[0]; }); return hit; }
   function cityRec(c) { return ((D && D.cities) || []).filter(function (x) { return x.city === c; })[0] || { city: c, team: tname(c), reps: [], n: 0 }; }
   function hashOf(c) { var r = cityRec(c); return r.id || (TEAMS[c] ? TEAMS[c][1].toLowerCase() : c); }
-  function who(id) { var hit = '#' + id; ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; }
+  // 🎨 My Look (assets/looks.js): the MLB team's colors lead, the owner's own look is on the end, their clan tag in front
+  function lk(city, id, name) { var t = TEAMS[city]; return '<span data-lk="o" data-id="' + esc(id) + '"' + (t ? ' data-lg="' + t[2] + '|' + t[3] + '|' + t[4] + '"' : '') + '>' + esc(name) + '</span>'; }
+  function who(id) { var hit = '#' + esc(id); ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = lk(c.city, id, r.name) + ' · ' + esc(id); }); }); return hit; }
   function nDays(s) { return (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)); }
   function dayIdx(s) { return Math.max(0, Math.min(nDays(s) - 1, Math.floor((Date.now() - s.start) / DAY))); }
   function when(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }); }
@@ -130,7 +132,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
     var r = cityRec(c), s = curSeries(c).filter(function (x) { return x.status === 'open'; })[0], d = s ? (s.days || [])[dayIdx(s)] || {} : null, per = (D && D.perDay) || 3;
     var on = {}; (CH.around || []).forEach(function (a) { on[a.id] = a; });
     $('squad').innerHTML = r.reps.length ? r.reps.map(function (x) { var u = d ? (d.used || {})[x.id] || 0 : null;
-      return '<div class="rep"><span class="who">' + (on[x.id] ? '<span class="on" title="In the clubhouse in the last 10 minutes"></span>' : '') + (x.cap ? '🧢 ' : '') + esc(x.name) + ' <small>· ' + esc(x.id) + '</small>' + (x.stars != null ? '<span class="st">' + esc(x.stars) + '★</span>' : '') + '</span>' +
+      return '<div class="rep"><span class="who">' + (on[x.id] ? '<span class="on" title="In the clubhouse in the last 10 minutes"></span>' : '') + (x.cap ? '🧢 ' : '') + lk(c, x.id, x.name) + ' <small>· ' + esc(x.id) + '</small>' + (x.stars != null ? '<span class="st">' + esc(x.stars) + '★</span>' : '') + '</span>' +
         (u != null ? '<span class="used">today <b>' + u + '/' + per + '</b></span>' : '') + '</div>'; }).join('') + '<p class="muted" style="margin:8px 0 0">' + (r.reps.length < ((D && D.cap) || 8) ? '<a href="../join/#team=' + encodeURIComponent(c) + '">🤝 Know an owner who should join? Send them here.</a>' : 'Squad is full.') + '</p>'
       : '<p class="muted">No reps yet. <a href="../join/#team=' + encodeURIComponent(c) + '">⚾ Start this squad</a></p>';
   }
@@ -154,10 +156,10 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
         var pl = function (b, f, t) { return '<b style="display:inline-block;border-radius:999px;padding:2px 10px;background:' + b + ';color:' + f + ';white-space:nowrap">' + t + '</b>'; };
         h += '<p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center">' + (d.n ? '<span>📊 Win % today: <b>' + esc(tname(c)) + ' ' + bg(d[side + 'p'], d[side + 'g']) + '</b> vs ' + esc(tname(opp)) + ' ' + bg(d[oside + 'p'], d[oside + 'g']) + '</span>' : '') +
           (bk === 2 ? pl('#334155', '#e2e8f0', '🆕 No games yet today: the first win sets the pace') : bk > 0 ? pl('#166534', '#dcfce7', '📈 Ahead: pad the lead') : bk < 0 ? pl('#991b1b', '#fee2e2', '🆘 Behind: your team needs help') : pl('#334155', '#e2e8f0', '⚖️ Tied: your next win breaks it')) + '</p>'; }
-      if (live.length) h += live.map(function (g) { return '<div class="opp"><span class="lv"><span class="dot"></span>' + esc(who(g.by)) + ' vs ' + esc(who(g.vs)) + '</span><a class="go one-watch" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
+      if (live.length) h += live.map(function (g) { return '<div class="opp"><span class="lv"><span class="dot"></span>' + (who(g.by)) + ' vs ' + (who(g.vs)) + '</span><a class="go one-watch" href="' + WATCH + encodeURIComponent(g.g) + '" target="_blank" rel="noopener">📺 Watch</a></div>'; }).join('');
       h += '<p class="muted" style="margin:10px 0 2px"><b>Their squad today</b>' + (as ? ' (▶ Play starts a game from your club ' + esc(as) + ')' : '') + ':</p>' + oppIds.map(function (id) {
         var played = as && (d.pairs || []).indexOf(as + '-' + id) >= 0, left = as && ((d.used || {})[as] || 0) < per;
-        return '<div class="opp"><span>' + esc(who(id)) + '</span>' + (as ? played ? '<span class="muted">✅ played</span>' : left ? '<a class="go one-play" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(as) + '#/team/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="muted">you\'re done today</span>' : '') + '</div>'; }).join('');
+        return '<div class="opp"><span>' + (who(id)) + '</span>' + (as ? played ? '<span class="muted">✅ played</span>' : left ? '<a class="go one-play" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(as) + '#/team/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="muted">you\'re done today</span>' : '') + '</div>'; }).join('');
     }
     $('ser').innerHTML = h;
   }

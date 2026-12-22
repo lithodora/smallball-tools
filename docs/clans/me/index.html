@@ -60,6 +60,7 @@ async function draw(r, note) {
   const you = el('div', { class: 'box' }, [el('h3', { text: 'You' }),
     el('div', { class: 'okline' }, [el('b', { style: 'font-size:22px', text: me.name }), el('span', { class: 'rank ' + me.rank, text: me.rank }), memBadge(!!me.linked, !!me.ev)]),
     el('p', { class: 'note', style: 'margin-top:8px', text: (me.linked ? 'Joined with the Club Kit · kit last checked in ' + when(me.linked) : me.ev ? 'Verified by email on ' + when(me.ev) + '. Join with the Club Kit too (⚙ → 🛡️ Clan, same invite code) to bring in all your clubs by itself' : 'On the roster') + '. Your [' + c.tag + '] badge shows next to your clubs for Club Kit users.' }),
+    el('p', {}, [el('a', { class: 'btn sm line', href: HQ + '../look/', text: '🎨 Rep [' + c.tag + '] in front of your name everywhere' })]),
     me.lead ? el('p', {}, [el('a', { class: 'btn sm gold', href: HQ + 'edit/?c=' + c.slug, text: '🔑 Edit the clan page (leader key)' })]) : null]);
 
   const out = el('div');
