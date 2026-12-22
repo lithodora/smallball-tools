@@ -338,7 +338,7 @@ function pitTable(rows) {
 // ---------- player ----------
 // 🃏 SmallBall.club Collector Card on every player page (Slip, Dec 21: "How do we use player cards we've created on Real
 // Stats now?" → he picked the player page card). His card for this season from the page's own numbers (same switches):
-// smoothed sprite on his most-played park, club stars, per 10 games up top and the season line under it, a Rookie mark in
+// smoothed sprite on his most-played park, club stars, no numbers on the front (Benton, Dec 22: all design, like a real card), a Rookie mark in
 // his first season on record. Name by the card rule (cards/card-names.mjs). 📸 makes a picture of it for Discord.
 const CC_FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00", "#2b1d00"] : st >= 5 ? ["#9fd8ff", "#1d4e89", "#0a1f3d"] : ["#f0a46b", "#7a3410", "#2a1004"];
 const CC_SMOOTH = new Map();
@@ -366,12 +366,12 @@ function ccSmooth(src) {   // Scale2x ×2 after shrinking the 4× sprite back to
   CC_SMOOTH.set(src, pr); return pr;
 }
 function ccData(P, pid, m, all, pose, rookie) {
-  const pit = m.ip > 0 && (pose === "windup" || /^P(,|$)/.test(topPos(m) || "")), g = m.g || 1, p10 = (v) => (10 * v / g).toFixed(1).replace(/\.0$/, "");
+  const pit = m.ip > 0 && (pose === "windup" || /^P(,|$)/.test(topPos(m) || "")), g = m.g || 1;
   const pk = {}; all.forEach((r) => { pk[r[C.pk]] = (pk[r[C.pk]] || 0) + 1; }); const park = +(Object.entries(pk).sort((a, b) => b[1] - a[1])[0] || [2])[0];
   const st = (CLUBS[P.t] && CLUBS[P.t][2]) || (all.length ? all[all.length - 1][C.s] || all[all.length - 1][C.os] : 0);
   return { pid, name: cardName(P.n || "#" + pid), raw: P.n || "", club: clubName(P.t) || "Club", t: P.t, pos: (topPos(m) || (pit ? "P" : "")).split(",")[0], pit, rookie, park, st, pose,
-    top: pit ? [[p10(m.ka), "K / 10 G"], [m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA / 9"]] : [[p10(m.hr), "HR / 10 G"], [p10(m.h), "H / 10 G"], [p10(m.rbi), "RBI / 10 G"]],
-    line: pit ? [[g, "G"], [n0(m.ip), "IP"], [n0(m.ka), "K"], [m.ra9Plus ?? "—", "RA9+"]] : [[g, "G"], [fmt3(m.avg), "AVG"], [fmt3(m.ops), "OPS"], [m.hr, "HR"]],
+    top: pit ? [[n0(m.ka), "K"], [m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA / 9"]] : [[n0(m.hr), "HR"], [n0(m.h), "Hits"], [n0(m.rbi), "RBI"]],
+    line: pit ? [[g, "G"], [n0(m.ip), "IP"], [fmt2(m.whip), "WHIP"], [m.ra9Plus ?? "—", "RA9+"]] : [[g, "G"], [n0(m.ab), "AB"], [fmt3(m.avg), "AVG"], [fmt3(m.ops), "OPS"]],
     season: S.name, mode: modeLabel() };
 }
 function ccHtml(d) {
@@ -382,8 +382,6 @@ function ccHtml(d) {
     <img class="cc-spr" src="img/s/${d.pose}.png" alt="" draggable="false">
     <div class="cc-low"><div class="cc-chips"><span class="cc-c1">${esc(d.pos || "—")}</span><span class="cc-c2">${d.pit ? "ARM" : "BAT"}</span>${d.rookie ? '<span class="cc-c3">ROOKIE</span>' : ""}</div>
       <div class="cc-nm">${esc(d.name)}</div><div class="cc-cl">${esc(d.club)} · #${d.t}</div>
-      <div class="cc-top">${d.top.map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
-      <div class="cc-line">${d.line.map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
       <div class="cc-foot">SmallBall.club Collector Cards · ${esc(d.season)} · No. ${d.pid}</div></div>
     <div class="cc-shine"></div></div></div>`;
 }
@@ -401,12 +399,10 @@ async function ccCanvas(d) {   // the 📸 picture: same card, drawn at 2× for 
   const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Barlow, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
   rr(36, 36, 92, 46, 23); x.fillStyle = "#ffe066"; x.fill(); x.fillStyle = "#2b1f5c"; x.font = "900 30px Archivo, sans-serif"; x.textAlign = "center"; x.fillText("★" + (d.st || "?"), 82, 70); x.textAlign = "left";
   if (d.rookie) { rr(W - 110, 36, 74, 46, 10); x.fillStyle = "#e63946"; x.fill(); x.fillStyle = "#fff"; x.font = "900 30px Archivo, sans-serif"; x.fillText("RC", W - 96, 70); }
-  let cx = 40; cx = chip(cx, 500, d.pos || "—", "#a24fff", "#fff"); cx = chip(cx, 500, d.pit ? "ARM" : "BAT", "#4fc8ff", "#07051a"); if (d.rookie) chip(cx, 500, "ROOKIE", "#e63946", "#fff");
+  let cx = 40; cx = chip(cx, 640, d.pos || "—", "#a24fff", "#fff"); cx = chip(cx, 640, d.pit ? "ARM" : "BAT", "#4fc8ff", "#07051a"); if (d.rookie) chip(cx, 640, "ROOKIE", "#e63946", "#fff");
   let fs = 54; x.font = `900 ${fs}px Archivo, sans-serif`; const nm = d.name.toUpperCase(); while (x.measureText(nm).width > W - 80 && fs > 26) { fs -= 2; x.font = `900 ${fs}px Archivo, sans-serif`; }
-  x.fillStyle = F[1]; x.fillText(nm, 40, 586); x.fillStyle = "#fff"; x.fillText(nm, 40, 580);
-  x.font = "500 22px Barlow, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(d.club + " · #" + d.t, 40, 616);
-  d.top.forEach(([v, l], i) => { const X = 40 + i * 178; rr(X, 636, 164, 84, 10); x.fillStyle = "rgba(255,255,255,.1)"; x.fill(); x.textAlign = "center"; x.fillStyle = "#ffe066"; x.font = "900 38px Archivo, sans-serif"; x.fillText(String(v), X + 82, 682); x.fillStyle = "#d8ceff"; x.font = "700 15px Barlow, sans-serif"; x.fillText(l, X + 82, 708); x.textAlign = "left"; });
-  x.font = "600 20px Barlow, sans-serif"; x.fillStyle = "#fff"; x.fillText(d.line.map(([v, l]) => v + " " + l).join("   "), 40, 760);
+  x.fillStyle = F[1]; x.fillText(nm, 40, 726); x.fillStyle = "#fff"; x.fillText(nm, 40, 720);
+  x.font = "500 22px Barlow, sans-serif"; x.fillStyle = "#d8ceff"; x.fillText(d.club + " · #" + d.t, 40, 758);
   x.font = "500 15px Barlow, sans-serif"; x.fillStyle = "#b9aee6"; x.fillText("SmallBall.club Collector Cards · " + d.season + " · No. " + d.pid, 40, 800); x.fillText(d.mode, 40, 822);
   x.restore(); return cv;
 }
@@ -426,7 +422,7 @@ async function playerPage(id) {
   const pose = big.length && m.ip > 0 && m.pa < m.pg * 3 + 10 ? "windup" : POS_SPR[(topPos(m) || "").split(",")[0]] || "stance";
   view.innerHTML = `<section class="hero"><div class="phead"><div class="sprbox">${sprite(pose, "", "big")}</div><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn} <a class="sharebtn" href="#/vs/${pid}" style="text-decoration:none">⚖️ Compare him</a></p></div></div>
   <div class="ptiles">${big.map(([v, l], i) => { const n = parseFloat(String(v)); const z = (l === "OPS+" || l === "RA9+") && isFinite(n) ? (n - 100) / 60 : 0; return `<div class="ptile${z > 0.08 ? " good" : z < -0.08 ? " bad" : ""}"${z ? ` style="--a:${Math.round(Math.min(1, Math.abs(z)) * 45)}%"` : ""}><b>${v}</b><span>${l}</span></div>`; }).join("")}</div></section>
-  <section class="card ccbox"><h2>🃏 His Collector Card</h2><div class="ccrow"><div id="ccslot"></div><div class="ccside"><p class="sub">His <b>SmallBall.club Collector Card</b> for ${esc(S.name)}, built from the numbers on this page (${esc(modeLabel())}). Big numbers are per 10 games; the line under them is his season.{RC}</p><p class="ccbtns"><button type="button" class="sharebtn" id="ccshare">📸 Share his card</button> <a class="sharebtn" href="../cards/">🃏 See the card sets</a></p><p class="sub">Packs open January 1 with Season 487.</p></div></div></section>
+  <section class="card ccbox"><h2>🃏 His Collector Card</h2><div class="ccrow"><div id="ccslot"></div><div class="ccside"><p class="sub">His <b>SmallBall.club Collector Card</b> for ${esc(S.name)}. The front is all design, like a real card: his numbers are the ones on this page (${esc(modeLabel())}).{RC}</p><p class="ccbtns"><button type="button" class="sharebtn" id="ccshare">📸 Share his card</button> <a class="sharebtn" href="../cards/">🃏 See the card sets</a></p><p class="sub">Packs open at the Christmas Eve rip party.</p></div></div></section>
   ${(() => { const pit = big[0][1] === "W-L", A = batSum({}); return `<section class="grid duo"><div class="card"><h2>📊 How ${pit ? "he pitches" : "he hits"} vs the average player</h2><p class="sub">Same switches as the page (${esc(modeLabel())} · ${esc(tierLabel())}). Middle line = average; green = better, red = worse.</p>${pit
     ? meters([["RA9+", m.ra9Plus, 100, 1, (x) => String(Math.round(x))], ["RA/9", m.ra9, CTX.lgRA9, -1, fmt2], ["FIP", m.fip, CTX.lgRA9, -1, fmt2]])
     : meters([["OPS+", m.opsPlus, 100, 1, (x) => String(Math.round(x))], ["AVG", m.avg, A.avg, 1, fmt3], ["OBP", m.obp, A.obp, 1, fmt3], ["SLG", m.slg, A.slg, 1, fmt3], ["HR/100", m.ab ? 100 * m.hr / m.ab : null, A.hr100, 1, n1], ["K%", m.kp, A.kp, -1, pct], ["BB%", m.bbp, A.bbp, 1, pct]])}</div><div class="card" id="rankbox"></div></section>`; })()}
