@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.332.0
+// @version      1.332.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.332.0";   // filled in by the build
+  const KIT_VERSION = "1.332.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4415,6 +4415,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.332.1", d: "Dec 22", k: "fix", items: ["🃏 <b>Rip party card on time:</b> if SmallBall is already open when the Christmas Eve rip party starts (7 PM Eastern), the \u201cThe rip party is ON!\u201d card still pops up, no reload needed."] },
     { v: "1.332.0", d: "Dec 22", items: ["📍 <b>One spot for every pop-up:</b> they all come in at the bottom-left corner now, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.", "🤏 <b>No more big windows out of nowhere:</b> What's new, votes and holiday notes start as one small line. Press its button to open the full window, or let it slide away.", "⚾ <b>Off the field:</b> during a game they stay off the players. If there's no room, they wait."] },
     { v: "1.331.0", d: "Dec 22", items: ["🤫 <b>Quieter for regulars:</b> once you use something, the Club Kit stops nudging you about it. That goes for the Community Channel, clans, club logos and Club Bucks items. If you've opened an SBSN show, the LIVE slide-out leaves you alone for the rest of it.", "🌙 <b>SmallBall Tonight, short and light:</b> the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself."] },
     { v: "1.330.1", d: "Dec 22", k: "fix", items: ["📣 <b>Would you watch this on Twitch?</b> After you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach."] },
@@ -18760,6 +18761,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   const CARDS_PARTY = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2027, 0, 2, 5);
   (function cardsParty() {
     const now = Date.now(); if (now > CARDS_PARTY_END) return;
+    // a SmallBall tab left open from before the party gets the "it's on" card at 7 PM Eastern too, without a reload
+    if (now < CARDS_PARTY && CARDS_PARTY - now < 3 * 864e5) setTimeout(cardsParty, CARDS_PARTY - now + 30000);
     const live = now >= CARDS_PARTY, KEY = live ? "sbx-cards-party" : "sbx-cards-tease";
     let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (_) {}
     if (seen) return;

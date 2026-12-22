@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Club Kit 1.332.1: if SmallBall is already open when the rip party starts, the "rip party is ON!" card still pops up at 7 PM Eastern without a reload.
+
 - 🎄 Rip party ready: when lots of people rip at once, every card serial, Santa Small, HAWT DOG, Christmas Star and 1 of 1 still gets its own number (handed out one at a time by Tournament Central 4.44). Santa redemptions can't write over each other. The Christmas Star shows your own club. The Rip page banner switches to "The rip party is on!" at 7 PM Eastern. The teaser video says "Rip your pack · Dec 24 – Jan 1" instead of "Coming January 1".
 - 👤 **First names only, in the raw data too** (Slip, Dec 22; website, robots and SmallBallTournament.gs 4.45): the data files behind the Record Book, season standings, Honor List, no-hitters, tournament brackets, Lockout League, futures and old clan rosters now hold an owner's first name instead of a full real name. Handles stay as typed.
 - 🛡️ **Clan tags on the Hill only where there's room** (Slip, Dec 22; website and Discord bot): on the Hill page and on Discord club cards, a clan tag steps aside when it would shrink, cut or wrap a name. The name always stays full.
