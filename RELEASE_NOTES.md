@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.324.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.324.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.324.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.324.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.325.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.325.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.325.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.325.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏆 **Station bests in the Deluxe Trainer** (Club Kit 1.325.0, Slip, Dec 21: "Bottom right should show sessions best stats for each station"): each station's session best by anyone on the club, who did it, and the club's best ever on this computer (nothing shared; Slip chose club bests only, no SmallBall-wide board for now). Computer and iPad.
 - 🎖 **Classic Legends** (Slip, Dec 22: "Classic legends looks okay"): 21 gold cards for old-days legends who aren't in the Great Owners set, like dr_love (31 PL1 titles and #1 on every forum board), hogziller, Catch22 and Highlander. Great Owners now carry tags too (PL Legend, Dynasty, Forum Legend, The Commish). Old School · New School cards now only go to someone who still owns the legend's old club, so the unsure Bob card is gone.
 - ✏️ **Request a change on owner cards** (Slip, Dec 22): every owner card on smallball.club/cards/ (Great Owners, Legends of Today, Old School · New School, Footy, PL1 Champions) has a ✏️ Request a change button. Players say what's wrong, what it should say and, if they like, their SmallBall name. Slip reviews the requests at smallball.club/cards/fixes/.
 - 🌟 **New Collector Cards sets** (Slip, Dec 22: "anyone playing right now is a legend!"):
