@@ -2086,14 +2086,14 @@ async function mailRoute(req, env) {
 // alerts on gives us a Web Push address; the two Apps Scripts then send each alert as an email, a phone push, or both,
 // through POST /push/send. Works on iPhone (iOS 16.4+, once the page is added to the Home Screen) and Android/computers.
 // Nothing to set up in Cloudflare: the VAPID key pair (our push identity) is made on first use and kept in KV ('vapid');
-// the private half never leaves the bot. Storage: 'pu:<email>' = { subs: [{ ep, p, a, at, ua }], log: [{ at, t, b, u, k }] }.
+// the private half never leaves the bot. Storage: 'pu:<email>' = { subs: [{ ep, p, a, at, ua }], log: [{ at, t, b, u, k, p, f }] } (p = reached a phone, f = why a phone was refused).
 // The page signs in with the same key the alerts page uses (sha256(email|SHARED_SECRET|alerts), 22 chars), so no new login.
 //   GET  /push/key                                  → { key }            (public key for subscribing)
 //   POST /push/me    { email, k }                   → { ok, devices, log } (also marks this address as an app user)
 //   POST /push/sub   { email, k, sub, ua }          → { ok, devices }
 //   POST /push/unsub { email, k, ep }               → { ok, devices }
-//   POST /push/test  { email, k }                   → { ok, sent }
-//   POST /push/send  { secret, to, title, body, url, tag, kind, badge, push } → { ok, sent, gone, app }
+//   POST /push/test  { email, k, ep }               → { ok, sent, failed, here, why } (ep = the phone asking)
+//   POST /push/send  { secret, to, title, body, url, tag, kind, badge, push } → { ok, sent, gone, failed, fails, app }
 const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.api\.chromium\.org)\//i;
 const b64u = (buf) => { const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const r = atob(s), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
@@ -2141,17 +2141,24 @@ async function pushEncrypt(p256dh, auth, text) {
   const rs = new Uint8Array([0, 0, 16, 0]);   // record size 4096
   return cat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
 }
-// One push to one phone → 'ok' | 'gone' (the phone dropped it: forget it) | 'fail'
+// One push to one phone → { r: 'ok' | 'gone' (the phone dropped it: forget it) | 'fail', svc, st, why }: st + why = what the push
+// service answered, so a refusal can be seen (SB Alerts' recent alerts, Tournament Central's Log and health report).
+const pushSvc = (ep) => { const h = String(ep || '').split('/')[2] || ''; return /push\.apple\.com$/i.test(h) ? 'Apple' : /mozilla\.com$/i.test(h) ? 'Firefox' : /windows\.com$/i.test(h) ? 'Windows' : 'Google'; };
+const pushWhy = (f) => f.svc + ' ' + (f.st || '') + (f.st && f.why ? ' ' : '') + f.why;
 async function pushOne(env, s, msg) {
+  const svc = pushSvc(s.ep);
   try {
-    if (!PUSH_HOSTS.test(s.ep)) return 'gone';
+    if (!PUSH_HOSTS.test(s.ep)) return { r: 'gone', svc, st: 0, why: 'unknown push address' };
     const body = await pushEncrypt(s.p, s.a, JSON.stringify(msg));
     const h = { Authorization: await vapidAuth(env, s.ep), TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' };
-    const topic = String(msg.tag || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32); if (topic) h.Topic = topic;   // a newer push with the same tag replaces an undelivered one
+    // A newer push with the same tag replaces an undelivered one. Never for Apple (Dec 22, 2026): it refuses many Topics with
+    // 400 BadWebPushTopic, and the alert is lost. The app's sw.js still swaps same-tag alerts on the phone itself.
+    const topic = String(msg.tag || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32); if (topic && svc !== 'Apple') h.Topic = topic;
     const r = await fetch(s.ep, { method: 'POST', body, headers: h });
-    if (r.status === 404 || r.status === 410) return 'gone';
-    return r.ok ? 'ok' : 'fail';
-  } catch (e) { return 'fail'; }
+    if (r.ok) return { r: 'ok', svc, st: r.status, why: '' };
+    const t = await r.text().catch(() => ''); let why = ''; try { why = JSON.parse(t).reason || ''; } catch (e) { why = t; }
+    return { r: r.status === 404 || r.status === 410 ? 'gone' : 'fail', svc, st: r.status, why: pushTxt(String(why).replace(/https?:\S+/g, ''), 80) };
+  } catch (e) { return { r: 'fail', svc, st: 0, why: 'no answer' }; }
 }
 async function pushRec(env, email) { try { return JSON.parse((await clanKV(env).get('pu:' + email)) || 'null'); } catch (e) { return null; } }
 const pushPut = (env, email, rec) => clanKV(env).put('pu:' + email, JSON.stringify(rec));
@@ -2159,10 +2166,10 @@ const pushTxt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g
 async function pushSendTo(env, email, rec, m, ctx) {
   const msg = { t: pushTxt(m.title, 120) || 'SmallBall.club', b: pushTxt(m.body, 400), u: /^https:\/\/[^\s<>"]+$/.test(String(m.url || '')) ? String(m.url).slice(0, 600) : 'https://smallball.club/alerts/?app=1', tag: pushTxt(m.tag, 60), k: pushTxt(m.kind, 4) };
   if (m.badge != null && isFinite(Number(m.badge))) msg.n = Math.max(0, Math.min(99, Math.round(Number(m.badge))));
-  let sent = 0; const keep = [];
-  for (const s of rec.subs || []) { const r = await pushOne(env, s, msg); if (r === 'ok') sent++; if (r !== 'gone') keep.push(s); }
+  let sent = 0; const keep = [], fails = [], by = {};
+  for (const s of rec.subs || []) { const x = await pushOne(env, s, msg); by[s.ep] = x; if (x.r === 'ok') sent++; if (x.r === 'fail') fails.push(pushWhy(x)); if (x.r !== 'gone') keep.push(s); }
   const gone = (rec.subs || []).length - keep.length; rec.subs = keep;
-  return { sent, gone, msg };
+  return { sent, gone, fails, by, msg };
 }
 async function pushRoute(req, env, url) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -2193,11 +2200,11 @@ async function pushRoute(req, env, url) {
     if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
     const email = pushTxt(o.to, 200).toLowerCase(), rec = await pushRec(env, email);
     if (!rec) return out({ ok: true, app: false, sent: 0 });   // not an app user: nothing to log or send
-    let r = { sent: 0, gone: 0, msg: { t: pushTxt(o.title, 120), b: pushTxt(o.body, 400), u: String(o.url || ''), k: pushTxt(o.kind, 4) } };
+    let r = { sent: 0, gone: 0, fails: [], msg: { t: pushTxt(o.title, 120), b: pushTxt(o.body, 400), u: String(o.url || ''), k: pushTxt(o.kind, 4) } };
     if (o.push !== false && o.push !== 'false' && (rec.subs || []).length) r = await pushSendTo(env, email, rec, o);
-    rec.log = [{ at: Date.now(), t: r.msg.t, b: r.msg.b, u: r.msg.u, k: r.msg.k, p: r.sent ? 1 : 0 }].concat(rec.log || []).slice(0, 30);
+    rec.log = [{ at: Date.now(), t: r.msg.t, b: r.msg.b, u: r.msg.u, k: r.msg.k, p: r.sent ? 1 : 0, f: r.fails[0] || undefined }].concat(rec.log || []).slice(0, 30);
     await pushPut(env, email, rec);
-    return out({ ok: true, app: true, sent: r.sent, gone: r.gone });
+    return out({ ok: true, app: true, sent: r.sent, gone: r.gone, failed: r.fails.length, fails: r.fails });
   }
   const email = pushTxt(o.email, 200).toLowerCase();
   if (!/^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(email) || String(o.k || '') !== await pushKeyKey(email, env)) return out({ ok: false, error: 'Sign in again: your link ran out.' }, 403);
@@ -2215,7 +2222,9 @@ async function pushRoute(req, env, url) {
     if (!(await clanLimit(env, req, 'pushtest', 10))) return out({ ok: false, error: 'That\'s a lot of tests. Wait an hour and try again.' }, 429);
     if (!(rec.subs || []).length) return out({ ok: false, error: 'Turn on phone alerts first.' }, 400);
     const r = await pushSendTo(env, email, rec, { title: '🔔 SmallBall.club alerts', body: 'Phone alerts work! This is what a game alert will look like.', url: 'https://smallball.club/alerts/?app=1', tag: 'test', kind: 't' });
-    await pushPut(env, email, rec); return out({ ok: true, sent: r.sent, devices: rec.subs.length });
+    await pushPut(env, email, rec);
+    const me = o.ep ? r.by[String(o.ep)] : null;   // here = how it went on the phone that asked ('none' = that phone isn't signed up)
+    return out({ ok: true, sent: r.sent, devices: rec.subs.length, failed: r.fails.length, gone: r.gone, here: !o.ep ? '' : me ? me.r : 'none', why: me && me.r === 'fail' ? pushWhy(me) : r.fails[0] || '' });
   }
   return out({ ok: false, error: 'Unknown request.' }, 404);
 }
