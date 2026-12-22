@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.325.2
+// @version      1.325.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.325.2";   // filled in by the build
+  const KIT_VERSION = "1.325.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4392,6 +4392,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.325.3", d: "Dec 22", k: "small", items: ["🎄 <b>Christmas Edition cards run from Christmas Eve to New Year\u2019s Day:</b> your Christmas packs stay open (and the 🃏 Collector Cards menu line says so) through Jan 1."] },
     { v: "1.325.2", d: "Dec 22", k: "small", items: ["🌙 <b>New faces on SmallBall Tonight:</b> Dez Whitlow, an old base stealer who is all about speed, and Nico Barrientos, an electric old shortstop, join Rex and Hoss. The show's open video and the ball-toss card have the new crew."] },
     { v: "1.325.1", d: "Dec 22", k: "fix", items: ["📱 <b>Training on an iPad held upright (or in a small window):</b> the field was squashed to the left and the buttons broke into pieces. The field now fills the page, the buttons are full size under it, and your club list and the Trainer’s Assistant sit side by side below. Turn the iPad sideways and they go back beside the field."] },
     { v: "1.325.0", d: "Dec 22", k: "small", mob: [], items: ["🏆 <b>Station bests in the Deluxe Trainer:</b> the bottom-right panel lists each station's best reading this session by anyone on the club and who did it, plus your club's best ever (kept on this computer). 🏆 club best ever! lights up when one falls. The picked man's own best shows under each row."] },
@@ -18460,9 +18461,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   const awakeIds = () => new Set([...ownIds()].filter((id) => !isAsleep(id)));
   // 🃏 Collector Cards rip party (Slip, Dec 22: "Club Kit gets cards. Start on Christmas Eve evening with a rip party and
   // encourage folks to share their snags in chat"). Two one-time cards (kind "cards", so 😤 Grumpy / 🔕 / 1️⃣ cover them):
-  // a heads-up before the party, and "it's on" from Dec 24, 7 PM Eastern until Dec 28. Each links to smallball.club/cards/open/,
+  // a heads-up before the party, and "it's on" from Dec 24, 7 PM Eastern until New Year's Day (Slip: "Christmas Edition runs from Christmas eve to NY day"). Each links to smallball.club/cards/open/,
   // where the free Christmas packs are opened and saved (the kit itself never posts or buys anything).
-  const CARDS_PARTY = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2026, 11, 28, 5);
+  const CARDS_PARTY = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2027, 0, 2, 5);
   (function cardsParty() {
     const now = Date.now(); if (now > CARDS_PARTY_END) return;
     const live = now >= CARDS_PARTY, KEY = live ? "sbx-cards-party" : "sbx-cards-tease";
@@ -18480,7 +18481,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +
         '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The rip party is ON!" : "Christmas Eve rip party") + "</h3>" +
-        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b> are here: your own clubs first, then league packs from around SmallBall. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>!" : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each (your own clubs first) open <b>" + esc(t) + "</b> (7 PM Eastern, Dec 24). Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
+        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b> are here: your own clubs first, then league packs from around SmallBall. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>! Rip them any time through <b>New Year\u2019s Day</b>." : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each (your own clubs first) open <b>" + esc(t) + "</b> (7 PM Eastern, Dec 24). Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
         '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
         "<li>⚾ Your own men, with your club's colours and logo</li>" +
         "<li>✨ A holo in every pack, plus Refractors, Gold /50s and one 1 of 1 per club</li>" +

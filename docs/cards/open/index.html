@@ -503,7 +503,7 @@ function drawMine() {
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
   const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
-  const open = MINE.now >= MINE.xmasAt, clubs = MINE.clubs || [], N = MINE.xmasN || 5, X = MINE.xmas || {};
+  const over = MINE.xmasEnd && MINE.now >= MINE.xmasEnd, open = MINE.now >= MINE.xmasAt && !over, clubs = MINE.clubs || [], N = MINE.xmasN || 5, X = MINE.xmas || {};
   const done = Object.keys(X).length, ownLeft = clubs.filter((t) => !X[t]).length, lgLeft = Math.max(0, N - done - ownLeft), lgDone = Object.values(X).filter((v) => v < 0).length;
   const btn = (attr, label) => open ? `<button class="btn" type="button" ${attr}>🎁 ${label}</button>` : `<span class="btn alt">🎁 ${label}</span>`;
   const xm = clubs.map((t) => X[t] ? `<span class="btn alt" style="opacity:.6">✓ ${esc(clubName(t))}</span>` : btn(`data-x="${t}"`, esc(clubName(t)))).join("") +
@@ -511,7 +511,7 @@ function drawMine() {
     Array.from({ length: lgDone }, () => '<span class="btn alt" style="opacity:.6">✓ League pack</span>').join("") + Array.from({ length: lgLeft }, () => btn(ownLeft ? "disabled" : "data-lg", "League pack")).join("");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history.";
-  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${open ? "they're here!" : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
     <div class="xm">${xm}</div>${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : { do: "xmas", league: 1 });

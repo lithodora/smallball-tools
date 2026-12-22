@@ -1366,6 +1366,7 @@ async function ownersGoalsRoute(req, env) {
 const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
 const CARDS_XMAS = Date.parse('2026-12-25T00:00:00Z');   // 🎄 the Christmas Eve rip party: Dec 24, 7 PM Eastern (Slip, Dec 22)
+const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');   // 🎄 "Christmas Edition runs from Christmas eve to NY day" (Slip, Dec 22): through Jan 1, Eastern
 // 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
 // turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.
 const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
@@ -1392,12 +1393,13 @@ async function cardsRoute(req, env) {
   const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   const mint = async (cards) => { const k = 'cards:mint:' + CARDS_SEASON, n = Number(await kv.get(k)) || 0; cards.forEach((c, i) => { c.mint = n + i + 1; }); await kv.put(k, String(n + cards.length)); };
-  const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+  const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   if (String(b.do) === 'me') return view();
   if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
     // A legendary club (3+ PL1 titles in hogziller's Record Book, docs/cards/sets.json) picked by the server: up to 4 of its title
     // seasons, its Great Owner card if it has one, and a SmallBall Lore card. The last card is its Legends holo (its best title).
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Legends pack opens at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (B.legends) return out({ ok: false, error: 'You already ripped your Legends pack.' });
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
     const champs = set('champs'), owners = set('owners'), lore = set('lore'), by = {};
@@ -1412,12 +1414,13 @@ async function cardsRoute(req, env) {
     if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));
     pack.push(L(best, 'PL1 Champions', 'holo'));
     await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save();
-    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
   const opened = Object.keys(B.xmas || {}).length, ownLeft = mine.filter((c) => !B.xmas[c]).length;
   if (String(b.do) === 'xmas' && b.league) {   // a 🎁 league pack: a club picked by the server, only to fill you up to 5 packs
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (opened + ownLeft >= CARDS_XMAS_N) return out({ ok: false, error: ownLeft ? 'Rip your own clubs\' packs first.' : 'You\'ve had all your league packs.' });
     const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), pool = ((I && I.c) || []).filter((c) => c[3] >= 9 && !B.xmas[c[0]] && !mine.includes(String(c[0])));
     if (!pool.length) return out({ ok: false, error: 'Couldn\'t find a league pack. Try again in a minute.' });
@@ -1454,6 +1457,7 @@ async function cardsRoute(req, env) {
   }
   if (String(b.do) === 'xmas') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (!b.lg && !mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
     const holo = P.men[Math.floor(rnd() * P.men.length)];   // ✨ a random holo
@@ -1478,7 +1482,7 @@ async function cardsRoute(req, env) {
     }
     await mint(pulled);
     B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save();
-    return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
 }
