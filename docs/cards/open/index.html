@@ -110,6 +110,13 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .cb-best{background:#fff8e6;border:1.5px dashed #c9a85a;border-radius:7px;padding:6px 8px;font-size:11.5px;line-height:1.35}.cb-best b{color:#7a3410}.cb-best a{color:#1d4e89;font-weight:700}
 .cb-fact{font-size:11px;line-height:1.4;color:#4a3f5c}
 .cb-ft{margin-top:auto;font-size:8.5px;color:#7d7290;border-top:1px solid #d8c79c;padding-top:5px}
+.keep{margin:4px auto 10px;max-width:520px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;text-align:center;color:#efeaff}
+.keep .btn{margin-top:6px}.keep input{background:#120c2a;border:1.5px solid #5a46a8;border-radius:10px;color:#fff;padding:9px 12px;font:15px Inter,sans-serif;width:min(260px,100%);margin:6px 4px 0}
+.keep .err{color:#ff8fa0;font-size:13px;margin-top:6px}.keep .ok{color:#7cffcb;font-weight:700}
+.mine{background:#1c1240;border:2px solid #a24fff;border-radius:16px;padding:14px 16px;margin:18px 0 10px}
+.mine h2{font:22px Bungee;color:#ffe066;margin:0 0 4px}.mine .sm{color:#cfc4ff;font-size:13.5px}
+.xm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xm .btn{font-size:13px}
+.xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
 .how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
 .how b{color:#ffe066}
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
@@ -120,15 +127,17 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 <div class="top"><div class="wrap">
   <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
   <h1>Rip your pack</h1>
-  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Nothing is saved yet: real packs go live <b>January 1 with Season 487</b>.</div>
+  <div class="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>On Christmas morning everyone gets a free pack for each of their clubs.</b></div>
   <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
   <div class="hint" id="hint">Loading clubs…</div>
 </div></div>
 <div class="wrap">
   <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div></div>
   <div class="btns" id="btns" hidden><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
+  <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <div class="how"><b>How packs will work (Jan 1):</b> every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b> (the man who did the most for the club). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a man's first season on record. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="binder" id="mineB"></div></section>
+  <div class="how"><b>How packs work:</b> 🎄 on Christmas morning everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b> (the man who did the most for the club). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a man's first season on record. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
@@ -136,7 +145,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": 
 const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
 const SEASON = 486, PACK = 12;
-let IDX = [], CUR = null, PULLS = [];
+let IDX = [], CUR = null, PULLS = [], GIVEN = null;
 
 // smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
 const SM = new Map();
@@ -169,6 +178,7 @@ const tiles = (m) => m.pit ? [[m.s.k10, "K / 10 G"], [m.s.w + "-" + m.s.l, "W-L"
 const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
 const lineOf = (m) => m.pit ? [[m.g, "G"], [m.s.ip, "IP"], [m.s.k, "K"]] : [[m.g, "G"], [f3(m.s.avg), "AVG"], [f3(m.s.ops), "OPS"], [m.s.hr, "HR"]];
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo" };
+const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept preview holo" };
 const per10 = (v, g) => g ? (Math.round(100 * v / g) / 10).toFixed(1) : "—";
 function backHtml(m, club) {
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
@@ -187,7 +197,7 @@ function backHtml(m, club) {
     <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
     <div class="cb-bd"><div><div class="cb-k">Season ${SEASON} with ${esc(club.n)}</div><table class="cb-t">${t}</table></div>
       <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
-      <div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
+      <div class="cb-ft">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
 }
 function cardHtml(m, club) {
   const F = FRAME(club.st);
@@ -199,7 +209,7 @@ function cardHtml(m, club) {
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
       <div class="cc-line">${lineOf(m).map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}</div></div>
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}</div></div>
     <div class="cc-shine"></div></div></div>`;
 }
 
@@ -231,17 +241,17 @@ async function openClub(t) {
   if (!data || !data.men || !data.men.length) { $("#msg").textContent = "No pack for that club"; $("#sub2").textContent = "Only clubs that played this season have one."; return; }
   CUR = data; showPack();
 }
-function showPack() {
+function showPack(given) {
   const c = CUR.club, F = FRAME(c.st);
-  PULLS = []; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on");
-  $("#msg").textContent = "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards · 1 holo guaranteed`;
+  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on");
+  $("#msg").textContent = given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards · 1 holo guaranteed`;
   $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
     <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SEASON} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
-  const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(deal, 550); }, 650); };
+  const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(() => deal(GIVEN), 550); }, 650); };
   pk.addEventListener("click", go); pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 }
-function deal() {
-  const cards = build(CUR); let i = 0;
+function deal(given) {
+  const cards = given || build(CUR); let i = 0;
   cards.forEach((m) => smooth(`../../realstats/img/s/${m.pose}.png`));
   $("#spot").innerHTML = '<div class="deck" id="deck" role="button" tabindex="0" aria-label="Flip the next card"></div>';
   const deck = $("#deck");
@@ -264,10 +274,10 @@ function deal() {
   deck.addEventListener("click", next); deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
   next();
 }
-function addBinder(m) {
-  const s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
-  s.innerHTML = `<div>${cardHtml(m, CUR.club)}</div>`; $("#binder").appendChild(s); smoothIn(s); fit(s);
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, CUR.club)}</div><div class="b">${backHtml(m, CUR.club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close</p>`;
+function addBinder(m, where) {
+  const club = m.club || CUR.club, s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
+  s.innerHTML = `<div>${cardHtml(m, club)}</div>`; (where || $("#binder")).appendChild(s); smoothIn(s); fit(s);
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close</p>`;
     document.body.appendChild(b); smoothIn(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
@@ -275,7 +285,7 @@ function addBinder(m) {
 const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
 addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
 function finish() {
-  $("#btns").hidden = false;
+  $("#btns").hidden = false; keepBox();
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length;
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards · 1 holo` + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
 }
@@ -312,12 +322,67 @@ $("#share").addEventListener("click", async () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
+// ---------- ⭐ keep the holo + 📒 my binder + 🎄 Christmas packs (bot /cards, SB Alerts sign-in) ----------
+const API = "https://smallball-bot.bamafan425.workers.dev";
+let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
+let MINE = null, pendMail = "", signMsg = "";
+const post = (body) => fetch(API + "/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k }, body)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
+const web = (body) => fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, body)) }).then((r) => r.json()).catch(() => ({}));
+function signInHtml(why) {
+  return `<div>${why}</div>${pendMail ? `<input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button class="btn" id="b2" type="button">Sign in</button>`
+    : `<input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button class="btn" id="b1" type="button">Email me a code</button>`}
+    <div class="sm" style="margin-top:6px">Same sign-in as the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a>, Fantasy and the Bet Board.</div>${signMsg ? `<div class="err">${esc(signMsg)}</div>` : ""}`;
+}
+function wireSignIn(root, then) {
+  const b1 = root.querySelector("#b1"), b2 = root.querySelector("#b2");
+  if (b1) b1.onclick = async () => { const em = root.querySelector("#em").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (!o.ok) { signMsg = o.error || "That didn't work."; } else { pendMail = em; signMsg = "Code sent to " + em + "."; } then(); };
+  if (b2) b2.onclick = async () => { const o = await web({ do: "verify", email: pendMail, code: root.querySelector("#cd").value.trim() }); if (!o.ok || !o.k) { signMsg = o.error || "That code didn't work."; then(); return; }
+    ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = ""; signMsg = ""; await loadMine(); then(); };
+}
+async function loadMine() {
+  if (!ME) { MINE = null; drawMine(); return; }
+  const o = await post({ do: "me" });
+  if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else MINE = o;
+  drawMine();
+}
+const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t)); return c ? c[1] : "Club " + t; };
+function drawMine() {
+  const box = $("#mineX"), grid = $("#mineB"); grid.innerHTML = "";
+  if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
+  const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
+  $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
+  const open = MINE.now >= MINE.xmasAt, clubs = MINE.clubs || [];
+  const xm = clubs.length ? clubs.map((t) => MINE.xmas && MINE.xmas[t] ? `<span class="btn alt" style="opacity:.6">✓ ${esc(clubName(t))}</span>` : open ? `<button class="btn" type="button" data-x="${t}">🎁 ${esc(clubName(t))}</button>` : `<span class="btn alt">🎁 ${esc(clubName(t))}</span>`).join("") : "";
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs:</b> ${open ? "they're here! One free pack for each of your clubs, every card saved to this binder." : "one free pack for each of your clubs, every card saved to this binder. They open <b>Christmas morning</b> (midnight Eastern)."}
+    ${clubs.length ? `<div class="xm">${xm}</div>` : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
+  box.querySelectorAll("button[data-x]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; const o = await post({ do: "xmas", club: b.dataset.x });
+    if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
+    MINE = o; CUR = { club: o.pack[0].club, men: o.pack }; drawMine();
+    showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
+  });
+  MINE.cards.slice().reverse().forEach((m) => addBinder(m, grid));
+}
+const alertLine = (t) => { $("#mineSm").textContent = t; };
+function keepBox() {
+  const k = $("#keep"), holo = PULLS.find((m) => m.par === "holo");
+  if (GIVEN || !holo || !CUR) { k.hidden = true; return; }
+  const key = SEASON + "|" + CUR.club.t;
+  k.hidden = false;
+  if (MINE && MINE.kept && MINE.kept[key]) { k.innerHTML = `<span class="ok">✓ ${esc(holo.n)}'s holo is in your binder.</span>`; return; }
+  if (!ME) { k.innerHTML = signInHtml(`⭐ <b>Keep ${esc(holo.n)}'s holo?</b> It's saved to your binder and stays yours when packs go live.`); wireSignIn(k, keepBox); return; }
+  k.innerHTML = `<div>⭐ <b>Keep ${esc(holo.n)}'s holo?</b> It's saved to your binder and stays yours when packs go live. You can keep one holo from each of your own clubs.</div><button class="btn" id="kp" type="button">⭐ Keep this holo</button>`;
+  $("#kp").onclick = async () => { $("#kp").disabled = true; const o = await post({ do: "keep", club: CUR.club.t });
+    if (!o.ok) { k.innerHTML = `<div class="err">${esc(o.error)}</div>${o.needClub ? '<a class="btn alt" href="../../alerts/" style="margin-top:6px;display:inline-block">Add my club in SB Alerts</a>' : ""}`; return; }
+    MINE = o; drawMine(); k.innerHTML = `<span class="ok">✓ Kept! ${esc(holo.n)}'s holo is in your binder below.</span>`; };
+}
+
 // ---------- start ----------
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
 $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SEASON} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
 const route = () => { const t = location.hash.replace(/\D/g, ""); if (t) openClub(t); };
-addEventListener("hashchange", route); route();
+addEventListener("hashchange", route); route(); loadMine();
 </script>
 </body>
 </html>

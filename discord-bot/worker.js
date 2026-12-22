@@ -150,6 +150,7 @@ export default {
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
+    if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
@@ -1306,6 +1307,64 @@ async function ownersGoalsRoute(req, env) {
   const cfg = { v: 2, phases, at: Date.now() };
   await kv.put('ownersgoals', JSON.stringify(cfg));
   return out({ ok: true, cfg });
+}
+
+// 🃏 SmallBall.club Collector Cards: each person's own binder (Slip, Dec 22: "Add an option for preview pack to keep the holo
+// for when it all goes live. Gonna shoot for Christmas and give everyone cards for Christmas"). POST /cards with the SB Alerts
+// sign-in (same as Fantasy). The server picks every card itself from the robot's pack files (docs/cards/packs/<season>/<club>.json),
+// so the page can't invent a card: do:'keep' saves a club's holo (CARDS_KEEP rule), do:'xmas' opens a 🎄 Christmas pack for one
+// of your alert clubs from CARDS_XMAS on (once per club), do:'me' lists your cards. Each card is saved as a frozen copy of the
+// man's card that day. KV clanKV key cards:<id> (id = sha256 of the email, first 6 bytes). GET /cards?id=<id> = that binder, no email.
+const CARDS_SEASON = 486;
+const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
+const CARDS_XMAS = Date.parse('2026-12-25T05:00:00Z');   // 🎄 Christmas morning, midnight Eastern
+const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10;
+async function cardsRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
+  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, xmas: B.xmas });
+  const url = new URL(req.url);
+  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); return out(Object.assign({ ok: true }, pub(await read(id), id)), 200, { 'cache-control': 'public, max-age=60' }); }
+  if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
+  const b = await req.json().catch(() => ({}));
+  if (!(await clanLimit(env, req, 'cards', 120))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+  if (!me || !me.ok || !me.email) return out({ ok: false, error: (me && me.error) || 'Sign in again.' });
+  const hb = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cards|' + String(me.email).toLowerCase())));
+  const id = Array.from(hb.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const mine = (me.clubs || []).map(String).slice(0, CARDS_MAX_CLUBS);
+  const B = await read(id), now = Date.now();
+  const view = () => out(Object.assign({ ok: true, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, now }, pub(B, id)));
+  if (String(b.do) === 'me') return view();
+  const t = String(b.club || '').replace(/\D/g, '').slice(0, 9); if (!t) return out({ ok: false, error: 'Which club?' }, 400);
+  const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json');
+  if (!P || !P.men || !P.men.length) return out({ ok: false, error: 'That club has no Season ' + CARDS_SEASON + ' pack.' });
+  const club = { t: P.club.t, n: P.club.n, st: P.club.st };
+  const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  const save = async () => { await kv.put('cards:' + id, JSON.stringify(B)); };
+  if (String(b.do) === 'keep') {
+    const holo = P.men.find((m) => m.holo) || P.men[0], k = CARDS_SEASON + '|' + t;
+    if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });
+    if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
+    if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
+    B.cards.push(freeze(holo, 'holo', 'preview')); B.kept[k] = holo.id; await save(); return view();
+  }
+  if (String(b.do) === 'xmas') {
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open on Christmas morning.' });
+    if (!mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
+    if (B.xmas[t]) return out({ ok: false, error: 'You already opened ' + club.n + '\'s Christmas pack.' });
+    const holo = P.men.find((m) => m.holo) || P.men[0];
+    const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
+    const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.14 ? 'ref' : '', 'xmas'); });
+    pulled.push(freeze(holo, 'holo', 'xmas'));
+    B.cards.push(...pulled); B.xmas[t] = now; await save();
+    return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, now }, pub(B, id)));
+  }
+  return out({ ok: false, error: 'Unknown action.' }, 400);
 }
 
 // 📋 Hold the Hill player feedback (Slip, Dec 15: "a Hill user feedback form": season length, rules liked/less liked and
