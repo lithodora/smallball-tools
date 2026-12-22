@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.320.1
+// @version      1.320.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.320.1";   // filled in by the build
+  const KIT_VERSION = "1.320.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4350,6 +4350,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.320.2", d: "Dec 22", k: "fix", items: ["👓 <b>Easier to read in 2005 day:</b> the ⭐ Star Style vote instructions, the 💬 chat page title and the Prize Vault link on 🎟 Tickets.", "💬 The 🧰 Club Kit button and the store bar no longer cover the chat page typing box."] },
     { v: "1.320.1", d: "Dec 21", k: "fix", items: ["🎯 <b>ST++ Full width:</b> the top board now spans the whole width of the field, and the batting stats card always shows at the bottom of the left wing, even on short screens (the club list above it scrolls instead)."] },
     { v: "1.320.0", d: "Dec 21", k: "small", mob: ["💬 <b>The Chat chip is on every page now:</b> games, the trainers and the Community page too, with its unread count. It keeps off the field, and on a game held upright the chat opens under the field so you can watch and chat."], items: ["💬 <b>The Chat chip is on every page now:</b> games, the Community page and the trainers\u2019 full-screen layouts too, with its unread count. On a game it keeps off the field, and the chat window opens beside the field when there\u2019s room."] },
     { v: "1.319.0", d: "Dec 21", k: "small", mob: ["📊 On iPad, the Deluxe Trainer\u2019s men list shows TP left as a bar (pies stay on the field)."], items: ["🎯 <b>ST++ normal view like the DT:</b> the Standard Trainer\u2019s side columns now sit beside the field as wings at a readable size (🧢 Your club on the left with a gold ⚙️ Trainer settings button on top, the Trainer\u2019s Assistant on the right), and the field gets the middle.", "📊 <b>DT men list bars:</b> on the computer the Deluxe Trainer\u2019s men list shows TP left as a bar instead of a pie. Pies stay on phones and on the field."] },
@@ -5191,7 +5192,7 @@ const SBX_MOBILE = true;
     document.getElementById("sbx-modal")?.remove();
     if (!document.getElementById("sbx-modal-css")) {
       const st = document.createElement("style"); st.id = "sbx-modal-css";
-      st.textContent = `#sbx-modal{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px}
+      st.textContent = `#sbx-modal{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px;/* always a dark box: its own text colours, so the 2005 look's page colours don't leak in */--ink:#f4ebd9;--ink-2:#cbd5e1;--ink-3:#b3bcd3;--muted:#b3bcd3;--panel:#141c31;--panel-2:#1b2540;--line:#2b3654}
       #sbx-modal .box{width:min(560px,100%);max-height:86vh;overflow:auto;background:#111a2e;color:#f4ebd9;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
       #sbx-modal .box.wide{width:min(680px,100%)}#sbx-modal h3{margin:0 0 10px;font-size:20px}#sbx-modal .x{float:right;position:sticky;top:0;z-index:3;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;opacity:.7}
       #sbx-modal ul{margin:6px 0 12px;padding-left:20px}#sbx-modal li{margin:4px 0}#sbx-modal .ver{font:800 12px/1 ui-monospace,monospace;color:#fde68a;margin-top:10px;letter-spacing:.06em}
@@ -13883,7 +13884,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // ⭐ Star styles (Slip, Dec 19): six ways to show a club's star rating, picked per player (localStorage sbx-starstyle).
   // A rating covers 10 club stars (7★ = 61–70). Levels: bottom 3 = low (− / ▼), middle 4 = no mark, top 3 = high (+ / ▲).
   // "dec" adds a small .0–.9 (61 stars = 7.0, 70 = 7.9). 5-day trial with a vote (bot /starvote) until SSTY_END.
-  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "A + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"], ["dcc", "Decimal chips", "The decimal in a colored chip, all one width (Slip, Dec 20)"]];
+  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "A + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"], ["dcc", "Decimal chips", "The decimal in a colored chip, all one width"]];
   // 🎨 Star colors (Slip, Dec 19): a second pick + vote. tier = each rating its own color (TIER_COLORS), gold = every
   // rating gold, heat = cool blue (low) to hot red (high), level = gold rating with a green + / ▲ and red − / ▼, mono = plain ink.
   const SCLR = [["tier", "Tier colors", "Each star rating its own color"], ["gold", "Classic gold", "Every rating in SmallBall gold"], ["heat", "Heat scale", "Cool blue for low ratings up to hot red for high ones"], ["level", "Level colors", "Gold rating, green + or ▲, red − or ▼"], ["mono", "Plain", "No color: the page's own text color"]];
@@ -22361,6 +22362,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
 #sbx-hpage[data-kind="tix"] .tx-vault .tx small{display:block;font-size:12px;color:var(--ink-2,#b3bcd3);margin-top:2px}
 #sbx-hpage[data-kind="tix"] .tx-vault .b{background:#d4a017;color:#1a1200;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
 #sbx-hpage[data-kind="tix"] .tx-vault a{color:#f5d77a;font-size:12px;text-decoration:none}
+html.sbx-lt #sbx-hpage[data-kind="tix"] .tx-vault a{color:#854d0e;font-weight:700}
 #sbx-hpage[data-kind="tix"] .tx-vault .x{background:none;border:0;color:var(--ink-3,#8791ab);cursor:pointer;font-size:14px;padding:2px 4px}
 #sbx-hpage[data-kind="tix"] .tx-note{margin:10px 2px 0;font-size:12px;color:var(--ink-3,#8791ab)}
 html.sbx-m #sbx-hpage[data-kind="tix"] .tx-top h1{font-size:28px}
@@ -23239,7 +23241,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-my .my-tn{margin-top:3px;font-size:12px;color:var(--ink-3,#8791ab)}#sbx-my .my-tn .ac-rd{font-size:12px}
 #sbx-my tbody td.ac-ac{width:1%;padding-right:14px}
 #sbx-my table.my-due td{padding:10px 12px}
-#sbx-my td.ac-ac .sbx-k-btn{display:inline-block;height:auto;white-space:nowrap;background:#16a34a!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px/1.25 var(--f-body,system-ui,sans-serif);text-decoration:none}
+#sbx-my td.ac-ac .sbx-k-btn{display:inline-block;height:auto;white-space:nowrap;background:#15803d!important;border:1px solid #16a34a!important;color:#fff!important;border-radius:999px;padding:7px 13px;font:800 13px/1.25 var(--f-body,system-ui,sans-serif);text-decoration:none}
 #sbx-my td.ac-ac .sbx-k-btn:hover{filter:brightness(1.1)}
 #sbx-my td.my-trc{display:none}
 @media (max-width:640px){html:root #sbx-my td.my-trc{display:block}html:root #sbx-my .my-tn{display:none}}
@@ -24292,7 +24294,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function fcCss() {
     if (document.getElementById("sbx-fc-css")) return;
     const st = document.createElement("style"); st.id = "sbx-fc-css";
-    st.textContent = "html.sbx-fc-on #sbx-live{display:none!important}" +
+    st.textContent = "html.sbx-fc-on :is(#sbx-live,#sbx-storebar){display:none!important}" +
+      "html.sbx-vin main.wrap #sbx-fchat h2{background:none!important;color:var(--ink,#fff)!important}" +   // the 2005 look paints page headings white: not in this dark box
+      "html:not(.sbx-m) #sbx-fchat .sbx-fc-f{padding-left:max(18px,calc(160px - max(0px,(100vw - 1120px)/2)))!important}" +   // room for the 🧰 Club Kit button on narrower windows
       "#sbx-fchat{--line:#2b3654;--panel:#141c31;--panel-2:#1b2540;--ink:#e7ebf5;--ink-2:#b3bcd3;--ink-3:#8791ab;--bg:#0b1220;all:revert;box-sizing:border-box;display:flex;flex-direction:column;margin:10px 0 16px;height:calc(100vh - var(--sbx-hdr-h,56px) - 84px);min-height:480px;border:1px solid var(--line,#2b3654);border-radius:18px;overflow:hidden;background:var(--panel,#141c31);color:var(--ink,#e7ebf5);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-transform:none;letter-spacing:normal;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.25)}" +
       "html.sbx-tbar-on #sbx-fchat{height:calc(100vh - var(--sbx-hdr-h,56px) - var(--sbx-tbar-h,0px) - 84px)}#sbx-fchat *{box-sizing:border-box}" +
       "#sbx-fchat :is(div,span,b,i,a,button,form,input,iframe,h2,p){all:revert;box-sizing:border-box}" +
@@ -24313,7 +24317,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       "#sbx-fchat .sbx-fc-mb{margin-top:1px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink,#e7ebf5)}#sbx-fchat .sbx-fc-mb a{color:#fde68a;font-weight:700;text-decoration:none}" +
       "#sbx-fchat .ccd{display:block;max-width:460px;margin:4px 0;padding:8px 12px;border-radius:12px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);color:#fde68a!important;font-weight:700;text-decoration:none}#sbx-fchat .ccd.open{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5);color:#bbf7d0!important}#sbx-fchat .ccd:hover{filter:brightness(1.2)}#sbx-fchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}" +
       "#sbx-fchat .sbx-fc-f{display:flex;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--line,#2b3654);flex:none}#sbx-fchat .sbx-fc-in{flex:1;min-width:0;padding:12px 16px;border-radius:14px;border:1px solid var(--line,#2b3654);background:var(--bg,#0b1220);color:var(--ink,#fff);font:15px system-ui,sans-serif;outline:none}#sbx-fchat .sbx-fc-in:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}" +
-      "#sbx-fchat .sbx-fc-c{color:var(--ink-3,#64748b);font-size:12px;min-width:26px;text-align:right}#sbx-fchat .sbx-fc-b{cursor:pointer;border:0;padding:12px 20px;border-radius:14px;background:#3b82f6;color:#fff;font:900 14px/1 system-ui,sans-serif}#sbx-fchat .sbx-fc-b:hover{background:#2563eb}#sbx-fchat .sbx-fc-b:disabled{opacity:.5}" +
+      "#sbx-fchat .sbx-fc-c{color:var(--ink-3,#64748b);font-size:12px;min-width:26px;text-align:right}#sbx-fchat .sbx-fc-b{cursor:pointer;border:0;padding:12px 20px;border-radius:14px;background:#2563eb;color:#fff;font:900 14px/1 system-ui,sans-serif}#sbx-fchat .sbx-fc-b:hover{background:#2563eb}#sbx-fchat .sbx-fc-b:disabled{opacity:.5}" +
       "#sbx-fchat .sbx-fc-e{padding:48px 16px;text-align:center;color:var(--ink-3,#94a3b8)}#sbx-fchat .sbx-fc-e .sbx-fc-b{margin-top:14px}#sbx-fchat .sbx-fc-err{color:#fca5a5;padding:0 18px;font-size:13px}#sbx-fchat .sbx-fc-err:empty{display:none}" +
       "#sbx-fchat .sbx-fc-note{padding:10px 18px;color:var(--ink-3,#94a3b8);font-size:13px;border-bottom:1px solid var(--line,#2b3654);flex:none}#sbx-fchat .sbx-fc-note a{color:#fde68a;font-weight:700;text-decoration:none}" +
       "#sbx-fchat .sbx-fc-side{border-left:1px solid var(--line,#2b3654);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.12)}" +

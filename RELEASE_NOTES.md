@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.320.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.320.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.320.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.320.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.320.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.320.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.320.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.320.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.38 |
@@ -65,6 +65,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 21, 2026 (Club Kit 1.320.2: 👓 easier to read)
+- 👓 **Easier to read in 2005 day** (Club Kit 1.320.2, Slip, Dec 21: "Full style audit"): the ⭐ Star Style vote instructions were dark grey on navy, the 💬 chat page title sat on a white box, and the Prize Vault link on 🎟 Tickets nearly vanished. All three read clearly now. The green Play and blue Send buttons are a shade deeper too.
+- 💬 The 🧰 Club Kit button and the store bar no longer cover the chat page's typing box.
 
 ## December 21, 2026 (Club Kit 1.320.1: 🎯 ST++ Full width fixes)
 - 🎯 **ST++ Full width: board spans the field, batting card always in view** (Club Kit 1.320.1, Slip, Dec 21: "Upper scoreboard should span width of field in full width mode" + "make sure [the batting stats window] fits without scrolling").
