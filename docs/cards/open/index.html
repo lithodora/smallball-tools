@@ -57,6 +57,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 @keyframes shake{25%{transform:translate(-3px,1px) rotate(-1.5deg)}75%{transform:translate(3px,-1px) rotate(1.5deg)}}
 .rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.28) 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:spin 9s linear infinite;pointer-events:none;opacity:0;transition:opacity .6s;mask:radial-gradient(circle,#000 30%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%)}
 .rays.on{opacity:1}
+.rays.hd{background:repeating-conic-gradient(from 0deg,rgba(255,80,40,.35) 0 8deg,rgba(255,210,31,.3) 8deg 14deg,transparent 14deg 22deg);animation-duration:4s}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cc{width:100%;height:100%;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--f1),var(--f2) 45%,var(--f2) 55%,var(--f1));box-shadow:0 14px 34px rgba(0,0,0,.55);position:relative}
 .cc.par-ref{background:linear-gradient(135deg,#ff6ad5,#c774e8 20%,#ad8cff 35%,#8795e8 50%,#94d0ff 65%,#7cffcb 80%,#fff36a)}
@@ -120,6 +121,17 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
 .cc.par-star{background:radial-gradient(circle at 20% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#ffe066,#0b1a4a 25%,#1d3c8f 50%,#0b1a4a 75%,#ffe066);background-size:60px 60px,80px 80px,70px 70px,100% 100%;box-shadow:0 0 30px rgba(255,224,102,.65),0 14px 34px rgba(0,0,0,.55)}
 .cc.par-star .cc-par{background:linear-gradient(90deg,#ffe066,#fff6c2);color:#1a1030}
+/* 🌭 HAWT DOG: mustard and ketchup refractor, sizzling, raining dogs behind the man */
+.cc.par-hawt{background:conic-gradient(from var(--hd,0deg),#ffd21f,#ff4b2b,#ff9f1c,#fff36b,#ff2e63,#ffd21f);animation:hdspin 3s linear infinite;box-shadow:0 0 34px rgba(255,120,30,.85),0 0 70px rgba(255,210,31,.45),0 14px 34px rgba(0,0,0,.55)}
+@property --hd{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes hdspin{to{--hd:360deg}}
+.cc.par-hawt .cc-in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;background:repeating-linear-gradient(115deg,rgba(255,60,40,.0) 0 14px,rgba(255,210,31,.55) 18px,rgba(255,60,40,.0) 24px);background-size:200% 200%;animation:holo 2.2s linear infinite alternate}
+.cc.par-hawt .cc-par{background:linear-gradient(90deg,#ff2e2e,#ffd21f);color:#3a0d00;font-size:11px;box-shadow:0 0 12px #ff9f1c}
+.cc.par-hawt .cc-nm{background:linear-gradient(90deg,#fff36b,#ffb02e,#fff36b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #7a1800)}
+.cc-dogs{position:absolute;inset:0 0 40% 0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70'%3E%3Ctext x='4' y='26' font-size='22' transform='rotate(-20 15 20)'%3E%F0%9F%8C%AD%3C/text%3E%3Ctext x='50' y='62' font-size='18' transform='rotate(25 60 55)'%3E%F0%9F%8C%AD%3C/text%3E%3C/svg%3E");background-size:90px 70px;opacity:.75;animation:dogs 4s linear infinite}
+@keyframes dogs{from{background-position:0 0}to{background-position:30px 140px}}
+.cc-topper.hd{filter:drop-shadow(0 0 12px #ff7a1c) drop-shadow(0 0 4px #ffd21f);animation:hdbob 1.2s ease-in-out infinite}
+@keyframes hdbob{50%{transform:translateY(-4px) rotate(-8deg)}}
 .cc-topper{position:absolute;left:50%;top:-22px;margin-left:-22px;width:44px;height:44px;z-index:7;font-size:38px;line-height:44px;text-align:center;filter:drop-shadow(0 0 10px #ffe066);animation:tw 2.4s ease-in-out infinite;pointer-events:none}
 .cc.leg{background:linear-gradient(135deg,#5a2ca0,#1d3c8f 50%,#5a2ca0)}.cc.leg.rare-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10)}
 .lg-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;font-family:Inter,sans-serif;background:repeating-conic-gradient(from 0deg at 50% 38%,#24145a 0 10deg,#2e1b6e 10deg 20deg);display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;text-align:center}
@@ -149,7 +161,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
 .how b{color:#ffe066}
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
-@media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo{animation:none}}
+@media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
 </style>
 </head>
 <body>
@@ -166,7 +178,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
   <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
-  <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
+  <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
@@ -266,7 +278,7 @@ function tint(root) {
   }));
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
-const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star" };
+const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack" };
 const per10 = (v, g) => g ? (Math.round(100 * v / g) / 10).toFixed(1) : "—";
 function backHtml(m, club) {
@@ -284,7 +296,7 @@ function backHtml(m, club) {
       row("Per 10 G", ["10", per10(b.ab, g), per10(b.h, g), per10(b.b2, g), per10(b.b3, g), per10(b.hr, g), per10(b.rbi, g), per10(b.bb, g), per10(b.k, g)]);
   const rates = m.pit ? `WHIP <b>${b.whip == null ? "—" : b.whip.toFixed(2)}</b> · ${m.s.k10} K every 10 games`
     : `AVG <b>${f3(m.s.avg)}</b> · OBP <b>${f3(b.obp)}</b> · SLG <b>${f3(b.slg)}</b> · OPS <b>${f3(m.s.ops)}</b>`;
-  const facts = [m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
+  const facts = [m.par === "hawt" ? `🌭 HAWT DOG No. ${m.hawtNo} of ${m.hawtOf || 12}: the rarest card in the set. Only ${m.hawtOf || 12} exist this season.` : "", m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
   const best = m.best ? `<div class="cb-best"><span class="cb-k">Best game</span><br><b>${esc(m.best.t)}</b> ${m.best.home ? "vs" : "at"} ${esc(m.best.vs)} · <a href="https://play.smallball.com/#/games/${m.best.g}" target="_blank" rel="noopener" onclick="event.stopPropagation()">watch it</a></div>` : "";
   return `<div class="cb" style="--f1:${F[0]};--f2:${F[1]}"><div class="cb-in">
     <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
@@ -307,15 +319,15 @@ function cardHtml(m, club) {
   const F = FRAME(club.st);
   const X = m.ed === "xmas";
   return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
-    <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
+    <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
     <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
     <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png" alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
       <div class="cc-line">${lineOf(m).map(([v, l]) => `<span><b>${esc(v)}</b> ${l}</span>`).join("")}</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}</div></div>
-    <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : ""}</div>`;
+      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SEASON}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
+    <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 
 // ---------- picking a club ----------
@@ -350,7 +362,7 @@ async function openClub(t) {
 }
 function showPack(given) {
   const c = CUR.club, F = FRAME(c.st);
-  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on");
+  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   $("#msg").textContent = given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards · 1 holo guaranteed`;
   $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
     <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SEASON} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
@@ -373,7 +385,8 @@ function deal(given) {
     $("#msg").textContent = last ? "Something shiny…" : `Card ${i + 1} of ${cards.length}`;
     $("#sub2").textContent = last ? "" : "Tap to flip";
     const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
-      if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
+      if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
+      else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
       else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : "🌈 Refractor!"; }
       PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };

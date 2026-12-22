@@ -1318,6 +1318,9 @@ async function ownersGoalsRoute(req, env) {
 const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
 const CARDS_XMAS = Date.parse('2026-12-25T00:00:00Z');   // 🎄 the Christmas Eve rip party: Dec 24, 7 PM Eastern (Slip, Dec 22)
+// 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
+// turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.
+const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.08, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 12); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 async function cardsRoute(req, env) {
@@ -1409,6 +1412,10 @@ async function cardsRoute(req, env) {
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
     const pulled = rest.map((m) => { const r = rnd(); return r < 0.04 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.14 ? 'ref' : '', 'xmas'); });
     pulled.push(freeze(holo, 'holo', 'xmas'));
+    if (rnd() < CARDS_HAWT_P) {
+      const kH = 'cards:hawt:' + CARDS_SEASON, nH = (Number(await kv.get(kH)) || 0) + 1;
+      if (nH <= CARDS_HAWT_MAX) { await kv.put(kH, String(nH)); Object.assign(pulled[pulled.length - 1], { par: 'hawt', hawtNo: nH, hawtOf: CARDS_HAWT_MAX }); }
+    }
     pulled.forEach((c) => { if (rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
     const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
     if (!(await kv.get(ok1)) && rnd() < CARDS_ONE_P) { const c = pulled[Math.floor(rnd() * (pulled.length - 1))]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id); }

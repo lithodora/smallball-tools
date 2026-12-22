@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌭 **HAWT DOG cards** (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest card in Collector Cards. It has a sizzling mustard-and-ketchup refractor frame, hot dogs raining behind the man, a 🌭 topper and its own reveal. Only 12 exist each season, numbered as they're pulled. Any pack ripped for keeps (Christmas, league) has a 1 in 150 chance that its holo turns HAWT DOG.
 - 🔰 **Rookie cards for real rookies** (Slip, Dec 22: "Should new be a rookie card"): a brand-new man gets a Rookie card (RC + ROOKIE) before his first game and keeps it all season once he plays. A veteran who just joined a club or hasn't played yet gets a plain NEW tag, not a rookie card. The robot tells them apart by each man's SmallBall career line (a Rookie ticket wipes it).
 - ⚾ **Lockout League banner gone** (website, Slip, Dec 21): the join banner no longer shows across the top of smallball.club or in the home page news strip. The league is still in the Play menu.
 - 🆕 **Every man gets a card + random holos** (Slip, Dec 22: "Only 11 men in my pack… the newest rookie Jerry didn't show up"; "Random Holos for now"): packs now hold every man on the club's roster. Men with no games yet get a card with a 🆕 NEW tag. A pack's holo is now a random man. Your own club's holo is drawn once and stays the same, so re-ripping can't fish for a favourite. Holos you already kept stay yours.
