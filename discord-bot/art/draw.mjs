@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 4;
+export const ART_V = 5;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -73,23 +73,31 @@ export function txt(s, o) {
   const f = o.f || 'cond'; let t = clean(s, f), z = o.z; if (!t) return '';
   const w = wide(t, f); if (w * z > o.max) z = Math.max(o.min || z * 0.6, o.max / w);
   if (wide(t, f) * z > o.max + 0.01) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
-  const T = (paint) => `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" ${paint} text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${xml(t)}</text>`;
-  const c = o.c || '#fff', ring = f === 'slab' && !o.plain && o.z >= 50 && z >= 34 ? ringOf(c) : '', line = (k, w) => T(`fill="none" stroke="${k}" stroke-width="${(z * w).toFixed(1)}" stroke-linejoin="round"`);
-  return (ring ? line(ring, 0.19) + line('#0b0806', 0.095) : '') + T(`fill="${c}"`);
+  const cut = o.name ? Math.min(t.length, clean(o.name, f).length) : 0;   // the words that are a name, at the start: they get o.nc, the rest o.c
+  const T = (paint, two) => `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" ${paint} text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${two && cut ? `<tspan fill="${o.nc}">${xml(t.slice(0, cut))}</tspan>${xml(t.slice(cut))}` : xml(t)}</text>`;
+  const c = o.c || '#fff', ring = f === 'slab' && !o.plain && o.z >= 50 && z >= 34 ? ringOf(cut ? o.nc : c) : '', line = (k, w) => T(`fill="none" stroke="${k}" stroke-width="${(z * w).toFixed(1)}" stroke-linejoin="round"`);
+  return (ring ? line(ring, 0.19) + line('#0b0806', 0.095) : '') + T(`fill="${c}"`, 1);
 }
 // 🧵 Big words are outlined like the lettering on a jersey (Slip, Dec 22): a thin dark line, then a strong ring in the words' own color family.
 // White gets SmallBall red. Dark words on paper stay plain.
-export function ringOf(c) {
+export function ringOf(c) { return hue(c, 0.47, 0.88, '#d3122f'); }
+// 🏷️ Names (the owner's and the club's) are the only words on a card in color: the look's own color, bright. Everything else is white,
+// so you know right away who it is (Slip, Dec 22). A look with no color of its own gets gold.
+export function nameC(L) {   // blue and purple look dimmer than the rest, so they get a lighter shade
+  let c = ''; for (const l of [0.68, 0.72, 0.76, 0.8]) { c = hue(L.edge, l, 1, '#ffd23f'); if (0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16) >= 155) break; } return c;
+}
+// The same color family as `c`, at lightness l and strength sat; `gray` when c has no color. '' for dark colors.
+function hue(c, l, sat, gray) {
   const h = String(c).length === 4 ? String(c).replace(/[^#]/g, '$&$&') : String(c), [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
-  if (!(hi >= 0.5)) return ''; if (d < 0.04) return '#d3122f';
-  const H = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), q = (n) => { const k = (n + H / 30) % 12; return Math.round(255 * (0.47 - 0.47 * 0.88 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  if (!(hi >= 0.5)) return ''; if (d < 0.04) return gray;
+  const H = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), q = (n) => { const k = (n + H / 30) % 12; return Math.round(255 * (l - Math.min(l, 1 - l) * sat * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
   return '#' + q(0) + q(8) + q(4);
 }
 // "Club name · ID": a long club name loses its end, the ID never does.
 function clubLine(c, o) {
   const id = String(c.id || ''), z = o.min || o.z, fits = (n) => wid(n + ' · ' + id, z) <= o.max; let n = clean(c.club, 'cond');
   if (n && !fits(n)) { while (n.length > 1 && !fits(n + '...')) n = n.slice(0, -1).trimEnd(); n += '...'; }
-  return txt([n, id].filter(Boolean).join(' · '), o);
+  return txt([n, id].filter(Boolean).join(' · '), Object.assign({ name: n, nc: nameC(LOOKS[lookOf(c.look, c.id)]) }, o));
 }
 const star = (x, y, r, c) => `<path fill="${c}" d="M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.42 : r; return (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); }).join('L')}Z"/>`;
 const initials = (club) => { const w = clean(club, 'slab').replace(/^The /i, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase(); };
@@ -126,25 +134,25 @@ export function clubSvg(c) {
 <rect width="1200" height="216" rx="26" fill="${c.farm ? 'url(#wood)' : L.rainbow ? 'url(#rb)' : L.edge}"/><g clip-path="url(#c)"><rect x="7" y="7" width="1186" height="202" fill="url(#g)"/>${L.rainbow ? '<rect x="800" y="7" width="393" height="202" fill="url(#rb)"/>' : ''}${L.tex === 'lights' ? lamps : rings}${shine}
 <rect x="254" y="7" width="760" height="202" fill="url(#d)"/><rect x="7" y="7" width="243" height="202" fill="${c.farm ? 'url(#barn)' : L.pn}"/><rect x="250" y="7" width="4" height="202" fill="#fff" fill-opacity=".8"/>
 ${c.logo ? `<image x="41" y="20" width="176" height="176" xlink:href="${c.logo}"/>` : `<circle cx="129" cy="108" r="74" fill="${c.farm ? L.pn : 'none'}" stroke="${L.edge}" stroke-width="7"/>` + txt(initials(c.club), { x: 129, y: 135, z: 76, max: 118, f: 'slab', plain: 1, c: L.lit, a: 'middle' })}
-${txt(name, { x: 290, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max, f: 'slab', c: L.lit })}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max, c: L.lit }) : ''}
+${txt(name, { x: 290, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max, f: 'slab', c: nameC(L) })}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max }) : ''}
 ${S ? `<g transform="translate(${won.length ? left + 54 : 926} 108) rotate(-8)${won.length ? ' scale(.86)' : ''}"><circle r="64" fill="#fff"/><circle r="57" fill="${S[1]}"/><g transform="scale(1.08)">${S[2]}</g></g>` : ''}
 ${right}</g></svg>`;
 }
 
 // The charge: { ch, df (names), rch, rdf (rank labels), sch, sdf (stars or null), need, why, farm, line: [away, home] odds, props: [{ n, k, o }], man } → 1200 wide
 export function matchSvg(m) {
-  const GOLD = '#ffd23f', TAN = '#d9c79a', props = (m.props || []).slice(0, 6), line = m.line && m.line[0] && m.line[1];
+  const GOLD = '#ffd23f', TAN = '#d9c79a', NAME = '#5cc8ff', props = (m.props || []).slice(0, 6), line = m.line && m.line[0] && m.line[1];
   let y = 280, body = '';
   const tile = (ty, h) => `<rect x="35" y="${ty}" width="1130" height="${h}" rx="12" fill="#0d0a07" stroke="#5b4a2a" stroke-width="3"/>`;
   const head = (t) => { body += (m.farm ? `<rect x="35" y="${y + 6}" width="170" height="44" rx="10" fill="#0d0a07"/>` : '') + txt(t, { x: m.farm ? 50 : 35, y: y + 41, z: 36, max: 700, c: GOLD, ls: 3 }); y += 54; };
-  if (line) { head('THE LINE'); [m.ch, m.df].forEach((n, i) => { body += tile(y, 60) + txt(n, { x: 59, y: y + 45, z: 44, min: 32, max: 760 }) + txt(m.line[i], { x: 1141, y: y + 46, z: 44, max: 260, f: 'slab', c: GOLD, a: 'end' }); y += 66; }); y -= 6; }
+  if (line) { head('THE LINE'); [m.ch, m.df].forEach((n, i) => { body += tile(y, 60) + txt(n, { x: 59, y: y + 45, z: 44, min: 32, max: 760, c: NAME }) + txt(m.line[i], { x: 1141, y: y + 46, z: 44, max: 260, f: 'slab', c: GOLD, a: 'end' }); y += 66; }); y -= 6; }
   if (props.length) { head('PROPS'); props.forEach((p) => { body += tile(y, 60) + txt(p.n, { x: 59, y: y + 45, z: 44, min: 30, max: 440 }) + txt(p.k, { x: 520, y: y + 44, z: 40, min: 28, max: 420, c: TAN }) + txt(p.o, { x: 1141, y: y + 46, z: 44, max: 180, f: 'slab', c: GOLD, a: 'end' }); y += 66; }); y -= 6; }
   const H = y + 32, need = Number(m.need) || 1, stars = m.sch != null && m.sdf != null;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${BARN}${WOOD}<pattern id="p" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M1 0V26" stroke="#fff" stroke-opacity=".06" stroke-width="2"/></pattern>
 <linearGradient id="g" x2="1" y2=".6"><stop offset="0" stop-color="#2a1206"/><stop offset=".6" stop-color="#6b2a0c"/><stop offset="1" stop-color="#3a1807"/></linearGradient></defs>
 <rect width="1200" height="${H}" rx="26" fill="${m.farm ? 'url(#wood)' : '#c9962e'}"/><rect x="7" y="7" width="1186" height="${H - 14}" rx="20" fill="${m.farm ? 'url(#barn)' : 'url(#g)'}"/>${m.farm ? '' : `<rect x="7" y="7" width="1186" height="${H - 14}" rx="20" fill="url(#p)"/>`}
 <rect x="35" y="35" width="1130" height="245" rx="18" fill="#0d0a07" stroke="#5b4a2a" stroke-width="3"/>
-${txt(String(m.ch).toUpperCase() + (need > 1 ? ' MUST' : ' NEEDS'), { x: 64, y: 96, z: 44, min: 30, max: 620, c: '#ffd9a0' })}${txt(need > 1 ? 'WIN BY ' + need + '+' : 'ANY WIN', { x: 62, y: 196, z: 104, max: 680, f: 'slab', c: GOLD })}${txt(m.why, { x: 64, y: 252, z: 38, min: 30, max: 660 })}
+${txt(String(m.ch).toUpperCase() + (need > 1 ? ' MUST' : ' NEEDS'), { x: 64, y: 96, z: 44, min: 30, max: 620, name: String(m.ch).toUpperCase(), nc: NAME })}${txt(need > 1 ? 'WIN BY ' + need + '+' : 'ANY WIN', { x: 62, y: 196, z: 104, max: 680, f: 'slab', c: GOLD })}${txt(m.why, { x: 64, y: 252, z: 38, min: 30, max: 660 })}
 ${txt(m.rch + ' vs ' + m.rdf, { x: 1136, y: 106, z: 58, min: 32, max: 400, f: 'slab', a: 'end' })}${stars ? txt(m.sch, { x: 960, y: 166, z: 48, max: 80, c: TAN, a: 'end' }) + star(984, 149, 19, TAN) + txt('vs', { x: 1034, y: 166, z: 44, max: 60, c: TAN, a: 'middle' }) + txt(m.sdf, { x: 1090, y: 166, z: 48, max: 60, c: TAN, a: 'end' }) + star(1114, 149, 19, TAN) : ''}
 ${m.man ? `<image x="780" y="150" width="130" height="118" image-rendering="optimizeSpeed" xlink:href="${m.man}"/>` : ''}${body}</svg>`;
 }
@@ -177,7 +185,7 @@ function bar(u, c, x, y, w, h, dark) {
 // A mini owner card, for inside another picture (the Sportsbook): `c` is a club with its look and logo; o = { sub: the small line, else the club, dark: where the board fades, right: room kept free at the right end }.
 export function miniSvg(u, c, x, y, w, h, o = {}) {
   const B = bar(u, c, x, y, w, h, o.dark || 0.6), z = h - 24, tx = x + z + 26, max = w - z - 40 - (o.right || 0), k = h / 104;
-  return { defs: B.defs, art: B.art + badge(c, B.L, x + 13, y + 12, z) + txt(nameOf(c), { x: tx, y: y + 49 * k, z: 40 * k, min: 25, max, f: 'slab', c: B.L.lit }) + (o.sub ? txt(o.sub, { x: tx, y: y + 86 * k, z: 33 * k, min: 26, max }) : clubLine(c, { x: tx, y: y + 86 * k, z: 33 * k, min: 28, max })) };
+  return { defs: B.defs, art: B.art + badge(c, B.L, x + 13, y + 12, z) + txt(nameOf(c), { x: tx, y: y + 49 * k, z: 40 * k, min: 25, max, f: 'slab', c: nameC(B.L) }) + (o.sub ? txt(o.sub, { x: tx, y: y + 86 * k, z: 33 * k, min: 26, max }) : clubLine(c, { x: tx, y: y + 86 * k, z: 33 * k, min: 28, max })) };
 }
 const nameOf = (c) => (clean(c.owner, 'slab') ? c.owner : c.club || c.id);
 const CHIP = { OPEN: '#248046', LIVE: '#c8102e', IN: '#1f5fbf', DONE: INK };
@@ -193,7 +201,7 @@ export function boardSvg(b) {
   (b.rows || []).slice(0, 2).forEach((c, i) => {
     const y = 191 + i * 162, B = bar(i, c, 33, y, W, 150, 0.88), L = B.L, right = 33 + W - 22, seed = c.seed ? '#' + c.seed : '', st = c.st !== '' && c.st != null ? String(c.st) : ''; defs += B.defs;
     let rx = right; let tag = ''; if (st) { tag += star(rx - 14, y + 42, 15, L.lit) + txt(st, { x: rx - 34, y: y + 55, z: 36, max: 60, a: 'end', c: L.lit }); rx -= 40 + wid(st, 36); } if (seed) { tag += txt(seed, { x: rx - (st ? 16 : 0), y: y + 55, z: 36, max: 70, a: 'end', c: L.lit }); rx -= 20 + wid(seed, 36); }
-    s += B.art + badge(c, L, 47, y + 15, 120) + txt(nameOf(c), { x: 188, y: y + 68, z: 54, min: 30, max: rx - 188 - 16, f: 'slab', c: L.lit }) + tag + clubLine(c, { x: 189, y: y + 119, z: 38, min: 30, max: right - 205 }) + (b.win === 1 - i ? `<rect x="33" y="${y}" width="${W}" height="150" rx="17" fill="#000" fill-opacity=".5"/>` : '');
+    s += B.art + badge(c, L, 47, y + 15, 120) + txt(nameOf(c), { x: 188, y: y + 68, z: 54, min: 30, max: rx - 188 - 16, f: 'slab', c: nameC(L) }) + tag + clubLine(c, { x: 189, y: y + 119, z: 38, min: 30, max: right - 205 }) + (b.win === 1 - i ? `<rect x="33" y="${y}" width="${W}" height="150" rx="17" fill="#000" fill-opacity=".5"/>` : '');
     cols.forEach((_, k) => { const v = (c.cells || [])[k], none = v === '' || v == null, last = k === n - 1; s += box(xs[k], y + 2, wds[k], 146, 14, last ? GOLD : '#5b4a2a') + (none ? `<rect x="${xs[k] + wds[k] / 2 - 15}" y="${y + 71}" width="30" height="8" fill="#5b4a2a"/>` : txt(String(v), { x: xs[k] + wds[k] / 2, y: y + (last ? 105 : 100), z: last ? 86 : 70, max: wds[k] - 20, f: 'slab', a: 'middle', c: last ? GOLD : '#fff' })); });
   });
   s += box(33, 510, 1134, 52, 12) + txt(b.foot, { x: 56, y: 549, z: 38, min: 26, max: 1090, c: b.win >= 0 ? GOLD : '#fff' });
@@ -205,9 +213,9 @@ export function fieldSvg(o) {
   let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE FIELD', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
   cl.forEach((c, i) => {
     const x = i < rows ? 33 : 607, y = 131 + (i % rows) * 113, B = bar(i, c, x, y, 560, 103, 0.9), L = B.L; defs += B.defs;
-    s += B.art + txt(String(c.seed || i + 1), { x: x + 42, y: y + 67, z: 44, max: 62, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 80, y + 12, 79) + txt(nameOf(c), { x: x + 176, y: y + 47, z: 38, min: 24, max: 366, f: 'slab', c: L.lit });
+    s += B.art + txt(String(c.seed || i + 1), { x: x + 42, y: y + 67, z: 44, max: 62, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 80, y + 12, 79) + txt(nameOf(c), { x: x + 176, y: y + 47, z: 38, min: 24, max: 366, f: 'slab', c: nameC(L) });
     const st = c.st !== '' && c.st != null ? String(c.st) : '', sw = st ? wid(st, 32) + 44 : 0;
-    s += clubLine(c, { x: x + 177, y: y + 85, z: 31, min: 26, max: 362 - sw }) + (st ? txt(st, { x: x + 508, y: y + 85, z: 32, max: 40, a: 'end', c: L.lit }) + star(x + 526, y + 74, 13, L.lit) : '');
+    s += clubLine(c, { x: x + 177, y: y + 85, z: 31, min: 26, max: 362 - sw }) + (st ? txt(st, { x: x + 508, y: y + 85, z: 32, max: 40, a: 'end' }) + star(x + 526, y + 74, 13, '#fff') : '');
   });
   return frame('W', H, defs, s);
 }
@@ -232,15 +240,15 @@ export function zoneSvg(o) {
   const head = box(33, 31, 1134, 78, 14) + txt(o.title, { x: 58, y: 88, z: 50, min: 34, max: 610, f: 'slab', c: f.lit }), sub = txt(o.sub, { x: 1142, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), a: 'end' });
   if (k === 'ace') {   // whoever is on the mound gets the whole width
     const c = rows[0] || {}, B = bar(0, c, 33, 123, 1134, 176, 0.62), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
-    s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: B.L.lit }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
+    s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: nameC(B.L) }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
       + (tags.length ? box(956, 139, 194, 144, 12, GOLD, 3) + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? '#fff' : GOLD, a: 'middle' })).join('') : '');
   } else {
     // One column, top to bottom (Slip, Dec 22: "Make them all one column. Less confusing"). A long list gets slimmer rows, so the picture stays wide.
     const step = rows.length > 7 ? 84 : 104, h = step - 9, mid = h / 2; H = 123 + rows.length * step - 9 + 31; s = head + sub;
     rows.forEach((c, i) => {
       const y = 123 + i * step, B = bar(i, c, 33, y, 1134, h, 0.9), L = B.L, wl = String(c.wl || ''), max = 1142 - 622 - (wl ? wid(wl, 42) + 24 : 0), at = { x: 622, y: y + mid + 14, z: 39, min: 28, max }; defs += B.defs;
-      s += B.art + txt('#' + c.rank, { x: 88, y: y + mid + 17, z: 46, max: 92, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, 142, y + 8, h - 16) + txt(nameOf(c), { x: 240, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', c: L.lit })
-        + (c.tag ? txt(c.tag, Object.assign(at, { c: GOLD })) : clubLine(c, at)) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, a: 'end' }) : '');
+      s += B.art + txt('#' + c.rank, { x: 88, y: y + mid + 17, z: 46, max: 92, f: 'slab', c: '#fff', a: 'middle' }) + badge(c, L, 142, y + 8, h - 16) + txt(nameOf(c), { x: 240, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', c: nameC(L) })
+        + (c.tag ? txt(c.tag, at) : clubLine(c, at)) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, a: 'end' }) : '');
     });
   }
   const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';
@@ -254,7 +262,7 @@ export function teamsSvg(o) {
   tm.forEach((t, i) => {
     const y = 131 + i * 137; s += box(33, y, 80, 127, 12) + txt(String(t.seed || i + 1), { x: 73, y: y + 80, z: 50, max: 66, f: 'slab', c: GOLD, a: 'middle' });
     (t.clubs || []).slice(0, 2).forEach((c, k) => { const x = 125 + k * 527, B = bar(i + 'x' + k, c, x, y, 515, 127, 0.9), L = B.L; defs += B.defs;
-      s += B.art + badge(c, L, x + 14, y + 16, 95) + txt(nameOf(c), { x: x + 124, y: y + 60, z: 46, min: 26, max: 374, f: 'slab', c: L.lit }) + clubLine(c, { x: x + 125, y: y + 102, z: 32, min: 26, max: 368 }); });
+      s += B.art + badge(c, L, x + 14, y + 16, 95) + txt(nameOf(c), { x: x + 124, y: y + 60, z: 46, min: 26, max: 374, f: 'slab', c: nameC(L) }) + clubLine(c, { x: x + 125, y: y + 102, z: 32, min: 26, max: 368 }); });
     s += `<circle cx="646" cy="${y + 63}" r="22" fill="${INK}" stroke="${GOLD}" stroke-width="3"/><path d="M636 ${y + 63}H656M646 ${y + 53}V${y + 73}" stroke="${GOLD}" stroke-width="5"/>`;
   });
   return frame('W', H, defs, s);

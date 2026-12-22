@@ -1,7 +1,7 @@
 // 📰 Draws the Hill's news: how a charge ended, the Prop of the Hour, the day's twist, the nightly wrap and the awards.
 // One layout for all of them (a title strip, big words, a note, rows), and each kind has its own colors, texture and shine.
 // Loaded with draw.mjs, which has the fonts and the text helpers. Test: node tools/hill-news-test.mjs
-import { clean, wide, txt } from './draw.mjs';
+import { clean, wide, txt, nameC } from './draw.mjs';
 
 const pat = (w, h, d, more = '') => `<pattern id="t" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${more}>${d}</pattern>`;
 const flake = (x, y, r) => [0, 60, 120].map((a) => `<path d="M${x - r} ${y}H${x + r}" transform="rotate(${a} ${x} ${y})" stroke="#fff" stroke-opacity=".34" stroke-width="3"/>`).join('');
@@ -36,7 +36,8 @@ export function newsSvg(o) {
   const side = P ? 250 : o.man && (o.big || o.note) ? 170 : 0, room = 1084 - side; let y = 123, s = '';
   if (o.big || o.note) {
     const B = lines(o.big, 'slab', 62, room, 2), bz = B.length > 1 ? 54 : 74, N = lines(o.note, 'cond', 42, room, 3), top = y; y += 14;
-    let t = ''; B.forEach((l) => { y += bz; t += txt(l, { x: 58, y, z: bz, min: 32, max: room, f: 'slab', c: K.lit }); y += 6; }); if (N.length) y += 4;
+    const who = (/^(.+) (?:takes|holds) #\d+$/.exec(clean(o.big, 'slab')) || [])[1]; let t = '', left = who ? who.length : 0;   // "Al takes #4": the name in color, the rest white
+    B.forEach((l) => { y += bz; t += txt(l, Object.assign({ x: 58, y, z: bz, min: 32, max: room, f: 'slab', c: who ? '#fff' : K.lit }, left > 0 ? { name: l.slice(0, left), nc: nameC(K) } : {})); left -= l.length + 1; y += 6; }); if (N.length) y += 4;
     N.forEach((l) => { y += 46; t += txt(l, { x: 59, y, z: 42, min: 30, max: room, c: word }); }); y = Math.max(y + 24, top + 132); const h = y - top, mid = top + h / 2;
     s += `<rect x="33" y="${top}" width="1134" height="${h}" rx="14" fill="${K.pn}"${K.ink ? ' stroke="#1b1712" stroke-width="4"' : ' fill-opacity=".93"'}/>` + t;
     if (P) s += `<rect x="916" y="${mid - 56}" width="234" height="112" rx="10" fill="#0c0906" stroke="${K.edge}" stroke-width="4"/>` + txt(P[0], { x: 1033, y: mid - 16, z: 34, max: 210, c: '#fff', a: 'middle' }) + txt(P[1], { x: 1033, y: mid + 39, z: 58, min: 26, max: 208, f: 'slab', c: '#ffd23f', a: 'middle' });

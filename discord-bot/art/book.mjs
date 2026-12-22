@@ -69,7 +69,7 @@ ${S ? `<g transform="translate(${808 - sw / 2} 250) rotate(-3)"><rect x="${-sw /
 export function receiptSvg(r) {
   const rows = list(r.rows, 8); let y = r.sub ? 184 : 136, body = '';
   const M = r.card ? miniSvg('r', r.card, 58, 116, 1084, 122, { sub: r.sub, dark: 0.7, right: 200 }) : null; if (M) y = 256;
-  rows.forEach((x) => { body += `<path d="M60 ${y}H1140" stroke="#b9a679" stroke-width="3" stroke-dasharray="10 7"/>` + txt(x[0], { x: 60, y: y + 52, z: 44, min: 32, max: 330, c: '#241d14' }) + txt(x[1], { x: 410, y: y + 52, z: 42, min: 28, max: 460, c: '#6b5a3e' }) + txt(x[2], { x: 1140, y: y + 54, z: 48, min: 30, max: 250, f: 'slab', c: '#0b6b3a', a: 'end' }); y += 72; });
+  rows.forEach((x) => { body += `<path d="M60 ${y}H1140" stroke="#b9a679" stroke-width="3" stroke-dasharray="10 7"/>` + txt(x[0], { x: 60, y: y + 52, z: 44, min: 32, max: 330, c: '#17479c' }) + txt(x[1], { x: 410, y: y + 52, z: 42, min: 28, max: 460, c: '#6b5a3e' }) + txt(x[2], { x: 1140, y: y + 54, z: 48, min: 30, max: 250, f: 'slab', c: '#0b6b3a', a: 'end' }); y += 72; });
   if (r.more) { body += txt(r.more, { x: 60, y: y + 44, z: 36, max: 1000, c: '#6b5a3e' }); y += 58; }
   if (r.left || r.foot) { body += `<path d="M60 ${y + 4}H1140" stroke="#241d14" stroke-width="6"/>` + txt(r.left, { x: 60, y: y + 58, z: 38, max: 500, c: '#241d14' }) + txt(r.foot, { x: 1140, y: y + 57, z: 32, max: 600, f: 'slab', c: '#241d14', a: 'end' }); y += 76; }
   const H = y + 40, teeth = Array.from({ length: 30 }, (_, i) => `L${1180 - i * 40} ${H}L${1160 - i * 40} ${H - 20}`).join('');
