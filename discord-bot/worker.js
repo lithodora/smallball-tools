@@ -1861,7 +1861,7 @@ function histName(s) {
   let t = String(s || "").replace(/\s+/g, " ").trim(); const cut = ownFirst(t); if (cut !== t) return cut;
   if (/\s(and|&|\/|aka)\s|,/i.test(t) && !HIST_ART.test(t.split(" ")[0])) {   // "Ann Lee and Bo Ray", "Lee, Ann", "Ann Lee, Jr."
     const p = t.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|\/|aka)\s+/i).filter((x) => x && !/^(jr|sr|esq|ii|iii)\.?$/i.test(x));
-    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map(histName).join(", ") || t;
+    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map((x) => histName(x)).join(" & ") || t;
   }
   t = t.replace(/\s*[([{]([^)\]}]*)[)\]}]?/g, (m, x) => (ownFirst(x.trim()) !== x.trim() ? "" : m)).trim() || t;   // "Ace (Ann Lee)" -> "Ace"
   if (/[([{][^)\]}]*$/.test(t)) t = t.replace(/\s*[([{][^)\]}]*$/, "") || t;   // a bracket nobody closed

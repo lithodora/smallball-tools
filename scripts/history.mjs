@@ -55,7 +55,7 @@ export function safeName(s) {
   let t = String(s || "").replace(/\s+/g, " ").trim(); const cut = ownerName(t); if (cut !== t) return cut;
   if (/\s(and|&|\/|aka)\s|,/i.test(t) && !ART.test(t.split(" ")[0])) {   // "Ann Lee and Bo Ray", "Lee, Ann", "Ann Lee, Jr."
     const p = t.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|\/|aka)\s+/i).filter((x) => x && !/^(jr|sr|esq|ii|iii)\.?$/i.test(x));
-    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map(safeName).join(", ") || t;
+    return p.length === 2 && /^[^,&]+,[^,&]+$/.test(t) && p.every((x) => !x.includes(" ")) ? p[1] : p.map((x) => safeName(x)).join(" & ") || t;
   }
   t = t.replace(/\s*[([{]([^)\]}]*)[)\]}]?/g, (m, x) => (ownerName(x.trim()) !== x.trim() ? "" : m)).trim() || t;   // "Ace (Ann Lee)" -> "Ace"
   if (/[([{][^)\]}]*$/.test(t)) t = t.replace(/\s*[([{][^)\]}]*$/, "") || t;   // a bracket nobody closed
@@ -64,7 +64,7 @@ export function safeName(s) {
   return TTL.test(w[0]) ? (w.length > 2 ? w[0] + " " + w[1] : t) : w[0];
 }
 // Some owners typed an email address as their name: never show it.
-export const shown = (n) => (/\S@\S+\.\S/.test(String(n)) ? "Unnamed owner" : safeName(n));
+export const shown = (n) => (n === "Unnamed owner" || /\S@\S+\.\S/.test(String(n)) ? "Unnamed owner" : safeName(n));
 
 // ---------- what we remember ----------
 export function see(M, id, o, at) {   // o = { k: account, nick, name, f: founded, titles, top, asleep }
