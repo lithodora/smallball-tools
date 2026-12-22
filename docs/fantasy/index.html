@@ -47,22 +47,79 @@ tr.off td{opacity:.45}
 .tot{display:flex;justify-content:space-between;font:700 20px 'Barlow Condensed',sans-serif;padding:10px 6px 4px}
 .tot b{font-family:'Alfa Slab One',serif;font-weight:400;color:var(--red)}
 .empty{padding:18px;text-align:center;color:#4a5675}
+/* 🏠 Today home + Fantasy's own look (Slip, Dec 21: "Looks good. More visual definition/differentiation"). Night-game turf
+   background, a scoreboard header, and every game its own colour band: season gold, Dugout green, More or Less sky, standings
+   violet, hot men orange, bets red. Phones get an app-style bottom bar. */
+body.fz{background:#0a1526 repeating-linear-gradient(90deg,rgba(120,200,140,.035) 0 70px,transparent 70px 140px) fixed;background-image:radial-gradient(ellipse at 50% -10%,rgba(255,232,160,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(120,200,140,.035) 0 70px,transparent 70px 140px)}
+.fz-hd{background:linear-gradient(180deg,#0f2244,#0a1730);border:2px solid #24407a;border-bottom:5px solid var(--gold);border-radius:16px;padding:14px 18px 12px;margin:0 0 14px;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.fz-hd h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fz-badge{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:2px;background:var(--gold);color:var(--navy);border-radius:6px;padding:2px 8px}
+.fz-hd .sub{margin:6px 0 0}
+.fz-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.fz-col{display:flex;flex-direction:column;gap:16px}
+.fz-sec{--c:var(--gold);background:#111c35;border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:7px solid var(--c);border-radius:16px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.fz-sec>h3{margin:0;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--c) 18%,#111c35);color:var(--c);font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:8px 14px}
+.fz-sec>h3 .fz-r{margin-left:auto;color:var(--chalk);font-size:14px;letter-spacing:.3px;text-transform:none;opacity:.85}
+.fz-b{padding:12px 14px}
+.fz-sec[data-c=season]{--c:#f2b807}.fz-sec[data-c=dug]{--c:#34c77b}.fz-sec[data-c=mol]{--c:#4cc3ff}.fz-sec[data-c=stand]{--c:#a78bfa}.fz-sec[data-c=hot]{--c:#ff8a3d}.fz-sec[data-c=bet]{--c:#ff5a5f}
+.fz-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fz-big b{font:400 clamp(44px,7vw,64px)/1 'Alfa Slab One',serif;color:var(--gold)}
+.fz-big span{font:700 20px 'Barlow Condensed',sans-serif}
+.fz-up{color:#5ee49a}.fz-dn{color:#ff7b7b}
+.fz-rank{display:inline-block;background:#1c5a34;border:1px solid #2f8a53;border-radius:8px;padding:1px 8px;font:700 15px 'Barlow Condensed',sans-serif;color:var(--chalk)}
+.fz-men{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 4px}
+.fz-man{background:#0b1428;border:1px solid #2a3c6b;border-radius:10px;padding:6px 9px;display:flex;justify-content:space-between;gap:6px}
+.fz-man.on{border-color:#5ee49a;box-shadow:inset 0 0 0 1px #5ee49a}
+.fz-man.off{opacity:.5}
+.fz-man b{font:700 15px 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.fz-man small{color:var(--mute);font-size:12px}
+.fz-man i{font:700 17px 'Barlow Condensed',sans-serif;font-style:normal;color:var(--gold)}
+.fz-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.fz-row+.fz-row{border-top:1px dashed #2a3c6b}
+.fz-row .fz-t{flex:1}
+.fz-row .fz-t small{display:block;color:var(--mute);font-size:13px}
+.fz-go{flex:none;border:0;border-radius:10px;padding:8px 16px;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.4px;cursor:pointer;text-decoration:none;background:var(--c);color:#0a1330}
+.fz-done{color:#5ee49a;font:700 15px 'Barlow Condensed',sans-serif}
+.fz-tb{width:100%;border-collapse:collapse;font-size:15px}
+.fz-tb td{padding:6px 4px;border-bottom:1px solid #22325a;white-space:nowrap}
+.fz-tb td.n{text-align:right;font:700 17px 'Barlow Condensed',sans-serif}
+.fz-tb tr.me td{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold)}
+.fz-tb .fz-k{color:var(--mute);width:26px}
+.fz-tb td.fz-cl{white-space:normal;color:var(--mute);font-size:13px;line-height:1.2}
+html.fz-home #pills,html.fz-home #fzlinks{display:none}
+.fz-note{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+.fz-bar{display:none}
+@media (max-width:820px){.fz-col{display:contents}.fz-grid{display:flex;flex-direction:column;align-items:stretch}
+  .fz-sec[data-c=season]{order:1}.fz-sec[data-c=dug]{order:2}.fz-sec[data-c=mol]{order:3}.fz-sec[data-c=stand]{order:4}.fz-sec[data-c=hot]{order:5}.fz-sec[data-c=bet]{order:6}}
+@media (max-width:720px){
+  body.fz{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .fz-hd{padding:10px 12px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:none}
+  .fz-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0a1330;border-top:3px solid var(--gold);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .fz-bar a{flex:1;text-align:center;color:var(--mute);text-decoration:none;font:700 12.5px 'Barlow Condensed',sans-serif;letter-spacing:.3px;padding:2px 0}
+  .fz-bar a span{display:block;font-size:22px;line-height:1.1}
+  .fz-bar a[aria-current=true]{color:var(--gold)}
+}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261222a" defer></script>
 </head>
-<body>
+<body class="fz">
 <div class="wrap">
+  <div class="fz-hd">
   <div style="color:var(--mute);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:3px">SMALLBALL.CLUB</div>
-  <h1>SmallBall <span>Fantasy</span><span class="test" id="testtag">TEST BOARD</span></h1>
+  <h1>SmallBall <span>Fantasy</span><span class="fz-badge">⚾ PRO LEAGUE</span><span class="test" id="testtag">TEST BOARD</span></h1>
   <div class="sub" id="sub">Loading…</div>
+  </div>
   <div class="pills" id="pills"></div>
-  <p class="sub" style="margin-top:-6px">⚾ Daily game: <a href="daily/" style="color:var(--gold)">MLB Daily Dugout</a> on the MLB Lockout League. 📈 Bet the season: <a href="futures/" style="color:var(--gold)">Season Futures</a>.</p>
+  <p class="sub" id="fzlinks" style="margin-top:-6px">⚾ Daily game: <a href="daily/" style="color:var(--gold)">MLB Daily Dugout</a> on the MLB Lockout League. 📈 Bet the season: <a href="futures/" style="color:var(--gold)">Season Futures</a>.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="view"></div>
   <p class="note" id="testnote">This is a test board for tuning the points, on Season 486 before the real game starts with Season 487. Points come from each man's box-score line in Good matches+ games only. A pitcher scores his pitching line and everyone else scores his batting line. "Test $" is a draft price, based on last season's points per game (or this season's for new men). Clubs that are greyed out aren't active, so their men couldn't be picked.</p>
 </div>
 <div class="stitch"></div>
+<nav class="fz-bar" id="fzbar"></nav>
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -86,9 +143,16 @@ $("#sub").textContent = `${B.name} · updated ${et} ET (${mine} your time)${LIVE
 $("#pills").innerHTML = (LIVE ? `<span class="pill">🏆 Season winner gets a <b>Prize Vault</b> prize</span>` : "") + `<span class="pill">⚾ <b>Good matches+</b> games only</span>${R.perDay ? `<span class="pill">🗓 First <b>${R.perDay.games}</b> games a day count</span>` : ""}<span class="pill">🏟 <b>${active}</b> of ${Object.keys(B.clubs).length} Pro League clubs active</span><span class="pill">👥 <b>${men.length.toLocaleString()}</b> men</span><span class="pill">💵 <b>$${R.price.cap}</b> cap · 9 slots: one per level + 3 Flex</span>`;
 const TABS = [["H", "🏏 Hitters"], ["P", "⚾ Pitchers"], ["mine", "📝 My team"], ["league", "🏁 Standings"], ["test", "🧪 Test league"], ["best", "💰 Best roster"], ["games", "🔥 Best games"], ["clubs", "🏟 Active clubs"], ["rules", "📋 Scoring"]].filter(([k]) => !(LIVE && k === "test"));
 if (LIVE) TABS.unshift(TABS.splice(TABS.findIndex(([k]) => k === "mine"), 1)[0]);
-let tab = localStorage.getItem(LIVE ? "sbc-fan-tab2" : "sbc-fan-tab") || (LIVE ? "mine" : "test"); if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0]; let sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
+TABS.unshift(["today", "🏠 Today"]);
+const TABKEY = LIVE ? "sbc-fan-tab3" : "sbc-fan-tab";
+let tab = localStorage.getItem(TABKEY) || "today"; if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0]; let sort = "pts", onlyOn = localStorage.getItem("sbc-fan-on") !== "0", q = "", lgF = "";
 function tabs() { $("#tabs").innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${t}</button>`).join(""); }
-$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; localStorage.setItem(LIVE ? "sbc-fan-tab2" : "sbc-fan-tab", tab); tabs(); draw(); };
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; go(b.dataset.t); };
+function go(t) { tab = t; localStorage.setItem(TABKEY, tab); tabs(); draw(); bar(); scrollTo(0, 0); }
+// 📱 phone bottom bar (app style): Today · My team · Players · Standings · Bet
+const BAR = [["today", "🏠", "Today"], ["mine", "📝", "My team"], ["H", "🏏", "Players"], ["league", "🏁", "Standings"], ["bet", "📈", "Bet"]];
+function bar() { $("#fzbar").innerHTML = BAR.map(([k, i, t]) => `<a href="${k === "bet" ? "futures/" : "#"}" data-t="${k}" aria-current="${k === tab || (k === "H" && tab === "P")}"><span>${i}</span>${t}</a>`).join(""); }
+$("#fzbar").onclick = (e) => { const a = e.target.closest("a[data-t]"); if (!a || a.dataset.t === "bet") return; e.preventDefault(); go(a.dataset.t); };
 const manRow = (m, i) => { const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td class="rk">${i + 1}</td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td><td class="n">${m.G}</td><td class="n">${ptsCell(m.pts)}</td><td class="n">${fmt(m.ppg)}</td><td class="n">${ptsCell(m.day)}</td><td class="n">${fmt(m.hi)}</td><td class="n price">$${m.$}</td></tr>`; };
 function list(role) {
   const lgs = [...new Set(Object.values(B.clubs).map((c) => c[CI.lg]))].sort((a, b) => a - b);
@@ -103,6 +167,8 @@ const SLOTS = R.roster.slots || [];
 const slotRows = (list, extra) => list.map(([si, id], i) => { const m = byId[id]; if (!m) return ""; const c = club(m.t); return `<tr class="${c[CI.active] ? "" : "off"}"><td><span class="lg" style="margin:0;font-weight:700">${esc((SLOTS[si] || {}).k || "")}</span></td><td><span class="pos${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span> <span class="nm">${esc(m.n)}</span></td><td class="cl">${esc(c[CI.n])}<span class="lg">${lgName(c[CI.lg])}</span></td>${extra(m)}</tr>`; }).join("");
 function draw() {
   const v = $("#view");
+  document.documentElement.classList.toggle("fz-home", tab === "today");
+  if (tab === "today") { todayView(v); return; }
   if (tab === "H" || tab === "P") {
     v.innerHTML = list(tab);
     $("#q").oninput = (e) => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; draw(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
@@ -154,7 +220,7 @@ let MINE = null, DRAFT = null, TEAM = "", pendMail = "", msg = "";
 const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
 const post = (path, body) => fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
 const eligible = (si) => { const sl = SLOTS[si]; return men.filter((m) => club(m.t)[CI.active] && (!sl.lg.length || sl.lg.includes(club(m.t)[CI.lg]))).sort((a, b) => b.pts - a.pts); };
-async function loadMine() { if (!ME) return; const o = await post("/fantasy", { do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { MINE = o.roster; if (MINE) { TEAM = MINE.name; DRAFT = SLOTS.map((_, si) => (MINE.men.find((x) => x[0] === si) || [0, 0])[1]); } } if (tab === "mine") draw(); }
+async function loadMine() { if (!ME) return; const o = await post("/fantasy", { do: "me", email: ME.e, k: ME.k }); if (!o.ok) { msg = o.error || "Sign in again."; if (/sign in/i.test(msg)) { ME = null; forget(); } } else { MINE = o.roster; if (MINE) { TEAM = MINE.name; DRAFT = SLOTS.map((_, si) => (MINE.men.find((x) => x[0] === si) || [0, 0])[1]); } } if (tab === "mine" || tab === "today") draw(); }
 function mineView(v) {
   if (!ME) {
     v.innerHTML = `<div class="card" style="max-width:520px;padding:16px 18px"><h3 style="font:700 22px 'Barlow Condensed',sans-serif">Sign in to pick your team</h3><p class="cl">Use the email from the <a href="../alerts/">SmallBall alerts app</a>. No alerts account yet? <a href="../alerts/">Set one up</a> (a minute), then come back.</p>
@@ -182,7 +248,69 @@ function mineView(v) {
     const o = await post("/fantasy", { do: "save", email: ME.e, k: ME.k, name: TEAM, men: DRAFT.map((id, si) => [si, id]) });
     if (!o.ok) { msg = o.error || "That didn't save."; } else { MINE = o.roster; msg = "✅ Saved. It shows on 🏁 Standings at the next update (about half an hour)."; } draw(); };
 }
-tabs(); draw(); loadMine();
+// 🏠 Today (Slip, Dec 21: "Looks good" to the one-home mockup): your season team on top, then tonight's MLB Daily Dugout and
+// More or Less (same sign-in, bot /fantasy/daily do:'me'), the standings, today's hot men and the Season Futures favourite.
+let DD = null, DME = null, FU = null, extraAsked = "";
+const etDay = (plus) => { const d = new Date(Date.now() + (plus || 0) * 864e5); return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" }); };
+const wkOf = (d) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); };
+const niceDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const sgn = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x));
+function loadExtra() {
+  const who = ME ? ME.e : "-"; if (extraAsked === who) return; extraAsked = who;
+  const j = (u) => fetch(u, { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+  Promise.all([j("daily.json"), j("futures.json"), ME ? fetch(API + "/fantasy/daily", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "me", email: ME.e, k: ME.k }) }).then((r) => r.json()).catch(() => null) : null])
+    .then(([d, f, me]) => { DD = d; FU = f; DME = me && me.ok !== false ? me : null; if (tab === "today") draw(); });
+}
+const sec = (c, icon, title, right, body) => `<section class="fz-sec" data-c="${c}"><h3>${icon} ${title}${right ? `<span class="fz-r">${right}</span>` : ""}</h3><div class="fz-b">${body}</div></section>`;
+const goBtn = (label, attrs) => `<a class="fz-go" ${attrs}>${label}</a>`;
+function todayView(v) {
+  loadExtra();
+  const L = (B.league && B.league.teams) || [], mineT = MINE && L.find((t) => t.id === MINE.id), rank = mineT ? L.indexOf(mineT) + 1 : 0;
+  // 🏆 your season team
+  let season;
+  if (!ME) season = `<div class="fz-row"><div class="fz-t"><b>Pick your season team</b><small>${R.roster.slots.length} men, a $${R.price.cap} cap, points all season from ${esc(R.gamesLabel || "Good matches+")} Pro League games.</small></div>${goBtn("Sign in", 'href="#" data-go="mine"')}</div>`;
+  else if (!MINE) season = `<div class="fz-row"><div class="fz-t"><b>You haven't picked a team yet</b><small>${R.roster.slots.length} men, $${R.price.cap} cap. A man scores from the day after you pick him.</small></div>${goBtn("Pick", 'href="#" data-go="mine"')}</div>`;
+  else {
+    const pts = new Map(((mineT && mineT.men) || []).map(([, id, , p]) => [id, p]));
+    const week = wkOf(etDay(1)), used = (MINE.swapLog || []).filter((d) => wkOf(d) === week).length, left = Math.max(0, (R.roster.swapsPerWeek || 0) - used);
+    const chips = MINE.men.map(([si, id]) => { const m = byId[id]; if (!m) return ""; const c = club(m.t), d = m.day || 0;
+      return `<div class="fz-man${d ? " on" : ""}${c[CI.active] ? "" : " off"}"><div style="min-width:0"><b>${esc(m.n)}</b><small>${m.role === "P" ? "ARM" : "BAT"} · ${esc((SLOTS[si] || {}).k || "")}${d ? ` · <span class="fz-up">${sgn(d)}</span>` : ""}</small></div><i>${fmt(pts.get(id) ?? 0)}</i></div>`; }).join("");
+    season = `<div class="fz-big"><b>${mineT ? fmt(mineT.total) : "0"}</b><span>pts${mineT && mineT.day ? ` · <span class="${mineT.day > 0 ? "fz-up" : "fz-dn"}">${sgn(mineT.day)} today</span>` : ""}</span>${rank ? `<span class="fz-rank">#${rank} of ${L.length}</span>` : ""}</div>
+      ${mineT ? "" : `<p class="fz-note">Saved. Your team shows here and on Standings at the next update (about half an hour).</p>`}
+      <div class="fz-men">${chips}</div>
+      <div class="fz-row"><div class="fz-t">🔁 <b>${left}</b> swap${left === 1 ? "" : "s"} left this week <small>Green = scored today. Numbers are season points while on your team.</small></div>${goBtn("Edit team", 'href="#" data-go="mine"')}</div>`;
+  }
+  const seasonSec = sec("season", "🏆", MINE ? esc(MINE.name || "My team") : "Season team", esc(B.name), season);
+  // ⚾ Daily Dugout + ⬆⬇ More or Less
+  const next = DD && (DD.pickDays || [])[0], picks = (DME && DME.picks) || {}, mol = (DME && DME.mol) || {};
+  let dug = "", molB = "";
+  if (!DD) { dug = `<p class="fz-note">Loading tonight's game…</p>`; molB = dug; }
+  else {
+    const ents = (DD.entries || {})[DD.today] || [], my = picks[DD.today] && ents.find((e) => e.id === picks[DD.today].id);
+    if (my) dug += `<div class="fz-row"><div class="fz-t">🔴 <b>Today: ${fmt(my.total)} pts</b><small>${esc(my.name)} · #${ents.indexOf(my) + 1} of ${ents.length}</small></div></div>`;
+    if (next) dug += `<div class="fz-row"><div class="fz-t"><b>Lineup for ${niceDay(next)}</b><small>${DD.rules.picks} men from MLB Lockout League clubs, captain scores double. Locks at midnight Eastern.</small></div>${picks[next] ? `<span class="fz-done">✅ In</span>${goBtn("Edit", 'href="daily/" data-dd="pick"')}` : goBtn("Pick", 'href="daily/" data-dd="pick"')}</div>`;
+    else dug += `<p class="fz-note">No Lockout League games to pick right now.</p>`;
+    const lines = next && (DD.props || {})[next];
+    molB = lines ? `<div class="fz-row"><div class="fz-t"><b>${lines.length} quick calls for ${niceDay(next)}</b><small>More or less than his line? About 10 seconds. Same lock.</small></div>${mol[next] ? `<span class="fz-done">✅ In</span>` : goBtn("Play", 'href="daily/" data-dd="mol"')}</div>` : `<p class="fz-note">No lines up yet. They come with the next Lockout League day.</p>`;
+    if (!ME) dug += `<p class="fz-note">Sign in on My team and your lineup shows here.</p>`;
+  }
+  // 🏁 standings
+  const top = L.slice(0, 5), meIn = mineT && rank > 5;
+  const row = (t, i) => `<tr class="${mineT && t.id === mineT.id ? "me" : ""}"><td class="fz-k">${i + 1}</td><td>${esc(t.name)}</td><td class="n">${fmt(t.total)}</td></tr>`;
+  const stand = L.length ? `<table class="fz-tb">${top.map(row).join("")}${meIn ? `<tr><td colspan="3" style="text-align:center;color:var(--mute)">⋯</td></tr>` + row(mineT, rank - 1) : ""}</table>` : `<p class="fz-note" style="margin:0">No teams yet. Be the first on the board.</p>`;
+  // 🔥 hot today
+  const hot = men.filter((m) => m.day > 0).sort((a, b) => b.day - a.day).slice(0, 5);
+  const hotB = hot.length ? `<table class="fz-tb">${hot.map((m) => `<tr><td>${esc(m.n)}</td><td class="fz-cl">${esc(club(m.t)[CI.n])} · $${m.$}</td><td class="n fz-up">${sgn(m.day)}</td></tr>`).join("")}</table>` : `<p class="fz-note" style="margin:0">No counted games yet today (${esc(niceDay(B.today))}, Eastern).</p>`;
+  // 📈 Season Futures favourite
+  const fw = FU && FU.open && (FU.markets || []).find((m) => m.kind === "W"), fl = fw && fw.lines[0];
+  const betB = fl ? `<div class="fz-row"><div class="fz-t"><b>${esc(fl.club)}</b> lead the ${esc(fw.t.replace(/^🏆 Who wins the |\?$/g, ""))} at ${fl.odds > 0 ? "+" + fl.odds : "−" + Math.abs(fl.odds)}<small>Bet Club Bucks on the SmallBall season on the Bet Board.</small></div>${goBtn("Bet", 'href="futures/"')}</div>` : `<div class="fz-row"><div class="fz-t">Bet Club Bucks on who wins each Pro League.</div>${goBtn("Open", 'href="futures/"')}</div>`;
+  v.innerHTML = `<div class="fz-grid"><div class="fz-col">${seasonSec}${sec("stand", "🏁", "Standings", L.length ? L.length + " teams" : "", stand + (LIVE ? `<p class="fz-note">🏆 Season winner gets a Prize Vault prize.</p>` : ""))}</div>
+    <div class="fz-col">${sec("dug", "⚾", "MLB Daily Dugout", next ? niceDay(next) : "", dug)}${sec("mol", "⬆⬇", "More or Less", "quick game", molB)}${sec("hot", "🔥", "Hot today", "", hotB)}${sec("bet", "📈", "Bet the season", "", betB)}</div></div>
+    ${LIVE ? "" : `<p class="note">Test season: the real game starts with Season ${R.launch || 487}.</p>`}`;
+  v.querySelectorAll("[data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); go(a.dataset.go); }));
+  v.querySelectorAll("[data-dd]").forEach((a) => (a.onclick = () => { try { localStorage.setItem("sbc-dd-tab", a.dataset.dd); } catch (_) {} }));
+}
+tabs(); draw(); bar(); loadMine();
 </script>
 </body>
 </html>
