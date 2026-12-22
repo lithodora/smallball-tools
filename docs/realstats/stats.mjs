@@ -59,7 +59,14 @@ export function context(X, match = "good", league = "any") {
   const tierB = {}; for (const [s, b] of Object.entries(byS)) tierB[s] = rate(b);
   const byR = {}; for (const [k, t] of Object.entries(team)) { const s = k.split("|")[1], z = byR[s] = byR[s] || { r: 0, ip: 0 }; z.r += t.r; z.ip += t.ip; }
   const tierR = {}; for (const [s, z] of Object.entries(byR)) if (z.ip) tierR[s] = 9 * z.r / z.ip;
-  return { lg, lw, wScale, lgRA9, fipC, cellB, cellR, tierB, tierR, rawW };
+  // ➕ Runs added (Slip, Dec 21: deeper stats): what each plate appearance was worth in runs. The run values above count
+  // hits and walks; an out costs whatever makes everyone's total match the runs really scored. Then a man is compared
+  // with the average plate appearance at his park and star tier.
+  const outs = all.ab - all.h, outV = outs ? (rawW(all) * (all.ab + all.bb) - pit.r) / outs : 0;
+  const runsOf = (m) => rawW(m) * (m.ab + m.bb) - outV * (m.ab - m.h), perPA = (b) => runsOf(b) / (b.ab + b.bb || 1);
+  const cellV = {}; for (const [k, b] of Object.entries(bat)) if (b.ab >= 30) cellV[k] = perPA(b);
+  const tierV = {}; for (const [s, b] of Object.entries(byS)) tierV[s] = perPA(b);
+  return { lg, lw, wScale, lgRA9, fipC, cellB, cellR, tierB, tierR, rawW, runsOf, cellV, tierV, lgV: perPA(all) };
 }
 
 // a man's numbers, plain and advanced. rows = his game-log rows (any filter), X = context()
@@ -72,12 +79,19 @@ export function line(rows, X) {
   if (X) {
     m.woba = m.pa ? X.rawW(m) * X.wScale : null;
     // expected OBP/SLG at his parks and tiers, weighted by where he batted
-    let po = 0, ps = 0, wa = 0, wb = 0, rx = 0, ri = 0;
+    let po = 0, ps = 0, wa = 0, wb = 0, rx = 0, ri = 0, raa = 0, rsv = 0, lvl = 0;
     for (const r of rows) {
       const k = r[C.pk] + "|" + r[C.s], c = X.cellB[k] || X.tierB[r[C.s]] || X.lg, pa = r[C.ab] + r[C.bb];
       po += c.obp * pa; wa += pa; ps += c.slg * r[C.ab]; wb += r[C.ab];
-      if (r[C.ip] > 0) { const ra = X.cellR[k] ?? X.tierR[r[C.s]] ?? X.lgRA9; rx += ra * r[C.ip]; ri += r[C.ip]; }
+      const ra = X.cellR[k] ?? X.tierR[r[C.s]] ?? X.lgRA9; if (r[C.ip] > 0) { rx += ra * r[C.ip]; ri += r[C.ip]; }
+      const bv = pa ? X.runsOf({ ab: r[C.ab], h: r[C.h], b2: r[C.b2], b3: r[C.b3], hr: r[C.hr], bb: r[C.bb] }) - pa * (X.cellV[k] ?? X.tierV[r[C.s]] ?? X.lgV) : 0;
+      const pv = r[C.ip] > 0 ? ra * r[C.ip] / 9 - r[C.ra] : 0; raa += bv; rsv += pv;
+      lvl += ra;
     }
+    m.raa = m.pa ? raa : null; m.rsv = m.ip > 0 ? rsv : null; m.wadd = null;
+    // wins: an average club at his scoring level, plus what he adds a game at the plate and saves on the mound, through the
+    // Pythagorean record (so the tenth run of a blowout isn't worth as much as the first)
+    if (m.g) { const L0 = Math.max(1, lvl / m.g), w = pythag(Math.max(0.2, L0 + raa / m.g), Math.max(0.2, L0 - rsv / m.g), 1); m.wadd = w == null ? null : m.g * (w - 0.5); }
     m.opsPlus = wa && wb && m.obp != null ? Math.round(100 * (m.obp / (po / wa) + m.slg / (ps / wb) - 1)) : null;
     if (m.ip > 0) {
       m.ra9 = 9 * m.ra / m.ip; m.whip = (m.ha + m.bba) / m.ip; m.k9 = 9 * m.ka / m.ip; m.bb9 = 9 * m.bba / m.ip; m.hr9 = 9 * m.hra / m.ip;
@@ -90,9 +104,10 @@ export function line(rows, X) {
   return m;
 }
 
-// Pythagorean win % (Pythagenpat: the exponent follows the scoring level)
+// Pythagorean win % (Pythagenpat: the exponent follows the scoring level). MLB uses 0.287; SmallBall's own clubs fit 0.17 best
+// (Seasons 485–486, checked Dec 21): big run totals turn into fewer extra wins here than in MLB.
 export function pythag(rs, ra, g) {
-  if (!g || rs + ra <= 0) return null; const x = Math.pow((rs + ra) / g, 0.287);
+  if (!g || rs + ra <= 0) return null; const x = Math.pow((rs + ra) / g, 0.17);
   return Math.pow(rs, x) / (Math.pow(rs, x) + Math.pow(ra, x));
 }
 
@@ -126,6 +141,11 @@ export const GLOSS = {
   "BB%": "Walk rate: walks per plate appearance. For a batter higher is better; for a pitcher lower is better.",
   "HR/100": "Home runs per 100 at-bats.", "HR per PA": "Home runs per plate appearance.",
   "Lefty OPS": "OPS of left-handed batters.", "Righty OPS": "OPS of right-handed batters.",
+  "Runs added": "Runs a hitter was worth above (+) or below (−) an average hitter at the same star tier and parks, from every hit, walk and out. 0 = average. Fielding isn't counted.",
+  "Runs saved": "Runs a pitcher gave up fewer (+) or more (−) than an average pitcher at the same star tier and parks over the same innings. 0 = average. His fielders help, so it isn't all him.",
+  "Wins added": "Runs added at the plate plus runs saved on the mound, turned into wins: about how many more wins his club got than with an average player. 0 = average, so a man can be below zero. More games = more chances to add up.",
+  Rank: "Where he stands among everyone who has played enough (60 plate appearances, or 54 innings for a pitcher) under the same switches. 90 means he beats 90 of every 100. For strikeouts and runs allowed, lower is better, so the bar is already flipped: a longer bar is always better.",
+  "Win chance": "The home club's chance of winning after each half-inning: how often home clubs really won from the same lead, inning and star gap in every game Real Stats has read. It only knows the score, not who's up next.",
   // pitching
   W: "Wins.", "W-L": "Win-loss record.", IP: "Innings pitched: 3 outs = 1 inning.", "K (P)": "Strikeouts by the pitcher.",
   "RA/9": "Runs allowed per 9 innings (a full game). Lower is better. SmallBall box scores don't mark earned runs, so this counts every run.",
@@ -142,7 +162,7 @@ export const GLOSS = {
   // clubs and parks
   "W%": "Winning percentage: wins ÷ games.", "Home W%": "How often the home club wins.",
   "Runs/G": "Runs a game, both clubs added together.", "RS/G": "Runs scored a game.", "RA/G": "Runs allowed a game.", "HR/G": "Home runs a game.",
-  Pyth: "Pythagorean record: the record a club's runs scored and allowed say it should have.",
+  Pyth: "Pythagorean record: the record a club's runs scored and allowed say it should have. The formula is fitted to SmallBall's own clubs.",
   Luck: "Wins above (+) or below (−) the Pythagorean record. Usually close games going one way.",
   PF: "Park factor: runs at this park compared with the same star tiers at other parks. 100 = normal, 150 = 50% more runs, 70 = 30% fewer.",
   "HR PF": "Park factor for home runs: 100 = normal, 300 = three times the homers.",
@@ -156,9 +176,10 @@ export const GLOSS_GROUPS = [
   ["The basics", ["G", "GS", "PA", "AB", "Pos", "Spot", "Inn", "R", "★", "L"]],
   ["Batting counts", ["H", "2B", "3B", "HR", "RBI", "BB", "K"]],
   ["Batting rates", ["AVG", "OBP", "SLG", "OPS", "OPS+", "ISO", "BABIP", "wOBA", "K%", "BB%", "HR/100", "HR per PA", "Lefty OPS", "Righty OPS"]],
+  ["The big picture", ["Wins added", "Runs added", "Runs saved", "Rank"]],
   ["Pitching", ["W", "W-L", "IP", "K (P)", "RA/9", "RA9+", "FIP", "WHIP", "K/9", "BB/9", "K-BB%"]],
   ["Fielding", ["PO", "A", "E", "DP", "RF", "FLD%"]],
-  ["Games", ["Drama", "Classic", "Upset", "Gap", "Upset %"]],
+  ["Games", ["Win chance", "Drama", "Classic", "Upset", "Gap", "Upset %"]],
   ["Clubs and parks", ["W%", "Home W%", "Runs/G", "RS/G", "RA/G", "HR/G", "Pyth", "Luck", "PF", "HR PF"]],
 ];
 
