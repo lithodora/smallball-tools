@@ -377,7 +377,7 @@ function ccData(P, pid, m, all, pose, rookie) {
 function ccHtml(d) {
   const F = CC_FRAME(d.st);
   return `<div class="cc" style="--f1:${F[0]};--f2:${F[1]};--f3:${F[2]}"><div class="cc-in">
-    <div class="cc-park" style="background-image:url(img/p/${d.park}.jpg)"></div><div class="cc-fade"></div>
+    <div class="cc-park at-${d.pose}" style="background-image:url(img/p/${d.park}.jpg)"></div><div class="cc-lights"></div><div class="cc-fade"></div><div class="cc-gnd"></div>
     <div class="cc-star">★${d.st || "?"}</div>${d.rookie ? '<div class="cc-rc" title="Rookie card: his first season on record">RC</div>' : ""}
     <img class="cc-spr" src="img/s/${d.pose}.png" alt="" draggable="false">
     <div class="cc-low"><div class="cc-chips"><span class="cc-c1">${esc(d.pos || "—")}</span><span class="cc-c2">${d.pit ? "ARM" : "BAT"}</span>${d.rookie ? '<span class="cc-c3">ROOKIE</span>' : ""}</div>

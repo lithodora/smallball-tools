@@ -35,6 +35,15 @@ for (let f = 0; f < 128; f++) {
       s: pit ? { k10: r1(10 * m.ka / g), w: m.pw, l: m.pl, ra9: m.ra9 != null ? Math.round(m.ra9 * 100) / 100 : null, ip: Math.round(m.ip), k: m.ka }
              : { hr10: r1(10 * m.hr / g), h10: r1(10 * m.h / g), rbi10: r1(10 * m.rbi / g), avg: r3(m.avg), ops: r3(m.ops), hr: m.hr }
     };
+    // the card back: his season line + his best game (hitters: hits, homers, RBI; pitchers: strikeouts, fewest runs)
+    man.b = pit ? { ip: Math.round(m.ip), h: m.ha, bb: m.bba, k: m.ka, hr: m.hra, whip: m.whip != null ? Math.round(m.whip * 100) / 100 : null }
+                : { ab: m.ab, h: m.h, b2: m.b2, b3: m.b3, hr: m.hr, rbi: m.rbi, bb: m.bb, k: m.k, obp: r3(m.obp), slg: r3(m.slg) };
+    const score = r => pit ? (r[C.ip] > 0 ? r[C.ka] * 2 + r[C.ip] - r[C.ra] * 3 : -99) : r[C.h] * 2 + r[C.hr] * 3 + r[C.rbi] + r[C.bb] * 0.5;
+    const bg = rows.reduce((a, r) => score(r) > score(a) ? r : a, rows[0]);
+    const on = c => (clubs[c] || [])[0] || 'Club ' + c;
+    man.best = { g: bg[C.g], vs: on(bg[C.o]), home: bg[C.home] ? 1 : 0,
+      t: pit ? `${Math.round(bg[C.ip])} IP, ${bg[C.ka]} K, ${bg[C.ra]} R`
+             : `${bg[C.h]}-for-${bg[C.ab]}` + (bg[C.hr] ? `, ${bg[C.hr]} HR` : '') + (bg[C.rbi] ? `, ${bg[C.rbi]} RBI` : '') + (bg[C.bb] ? `, ${bg[C.bb]} BB` : '') };
     // pack order + holo: the man who did the most for the club (pitchers by K and runs kept down, hitters by OPS × games)
     man.v = pit ? g * (m.ka / Math.max(1, m.ip)) * 9 / Math.max(1, m.ra9 || 9) : g * (m.ops || 0);
     (by[v.t] = by[v.t] || []).push(man);
