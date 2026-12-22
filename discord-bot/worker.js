@@ -155,6 +155,7 @@ export default {
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
+    if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
@@ -1840,6 +1841,55 @@ async function cardsFixRoute(req, env) {
   const all = await read(), now = Date.now();
   all.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), at: now, set: clean(o.set, 20), no: clean(o.no, 20), name: clean(o.name, 80), what, fix: clean(o.fix, 300), who: clean(o.who, 60) });
   await kv.put('cardfix', JSON.stringify(all.slice(-300)));
+  return out({ ok: true });
+}
+// 🧬 Team History (smallball.club/history/; Slip, Dec 22: "add team history and context as a former owner. Confirm what has
+// been found, change it, or modify it"). Nothing shows until Slip approves it at smallball.club/history/review/, and the
+// record itself (docs/history/clubs.json) is never changed: an approved note sits on top of it and can be taken down.
+// (SB Alerts sign-in proves an email, not that the club is yours, so it can't approve anything by itself.)
+// One KV key per note (hist:n:<id>), so two people sending at once can't overwrite each other; hist:pub = the approved list.
+//   GET  /history                       approved notes (never the private contact)
+//   POST { do: 'send', club, ch, kind: 'me'|'fix'|'mem'|'gap', text, name, from, to, who, contact }   6 an hour per address
+//   POST { key, do: 'all' } | { key, do: 'ok', id, text?, name?, who?, hide? } | { key, do: 'no' | 'drop', id }   admin key = SHARED_SECRET
+async function historyRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const json = async (k, d) => { try { return JSON.parse((await kv.get(k)) || 'null') || d; } catch (e) { return d; } };
+  if (req.method === 'GET') return out({ ok: true, notes: await json('hist:pub', []) }, 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  const line = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const story = (v) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[<>\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
+  const season = (v) => { const n = parseInt(v, 10); return n > 0 && n < 2000 ? n : 0; };
+  if (o.do === 'send') {
+    if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
+    const kind = ['me', 'fix', 'mem', 'gap'].includes(o.kind) ? o.kind : '', club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
+    const r = { club, ch: String(o.ch || '').replace(/[^a-z0-9:-]/g, '').slice(0, 40), kind, text: story(o.text), name: line(o.name, 40), from: season(o.from), to: season(o.to), who: line(o.who, 40), contact: line(o.contact, 120) };
+    if (!kind || !club || !r.ch) return out({ error: 'Open a club first, then use the buttons on its page.' }, 400);
+    if (r.who.length < 2) return out({ error: 'Add your owner name, so people know who this is from.' }, 400);
+    if (kind === 'gap' ? r.name.length < 1 : kind !== 'me' && r.text.length < 3) return out({ error: kind === 'gap' ? 'Type the owner\'s name.' : 'Write a little more first.' }, 400);
+    if (!(await clanLimit(env, req, 'history', 6))) return out({ error: 'That\'s a lot of notes in one hour. Try again later.' }, 429);
+    const now = Date.now(); r.id = now.toString(36) + Math.random().toString(36).slice(2, 7); r.at = now; r.st = 'new';
+    await kv.put('hist:n:' + r.id, JSON.stringify(r)); return out({ ok: true });
+  }
+  if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) return out({ error: (await clanLimit(env, req, 'historyadm', 20)) ? 'Wrong admin key.' : 'Too many tries. Wait an hour.' }, 403);
+  if (o.do === 'all') {
+    const all = []; let cursor;
+    do { const l = await kv.list({ prefix: 'hist:n:', cursor }); all.push(...await Promise.all(l.keys.map((k) => json(k.name, null)))); cursor = l.list_complete ? null : l.cursor; } while (cursor && all.length < 900);
+    return out({ ok: true, all: all.filter(Boolean).sort((a, b) => b.at - a.at) });
+  }
+  const id = String(o.id || '').replace(/[^a-z0-9]/g, ''), r = await json('hist:n:' + id, null); if (!r) return out({ error: 'Not found.' }, 404);
+  const pub = (await json('hist:pub', [])).filter((x) => x.id !== id);
+  if (o.do === 'ok') {
+    if (o.text != null) r.text = story(o.text); if (o.name != null) r.name = line(o.name, 40); if (o.who != null) r.who = line(o.who, 40) || r.who;
+    r.hide = !!(o.hide && r.name); r.st = 'ok'; r.ok = Date.now();
+    pub.push({ id, club: r.club, ch: r.ch, kind: r.kind, text: r.text, name: ownFirst(r.name), from: r.from, to: r.to, who: ownFirst(r.who), hide: r.hide ? 1 : 0, at: r.at });
+  } else if (o.do === 'no') r.st = 'no';
+  else if (o.do !== 'drop') return out({ error: 'Unknown action.' }, 400);
+  await kv.put('hist:pub', JSON.stringify(pub));
+  if (o.do === 'drop') await kv.delete('hist:n:' + id); else await kv.put('hist:n:' + id, JSON.stringify(r));
   return out({ ok: true });
 }
 async function rsMissRoute(req, env) {

@@ -1,3 +1,6 @@
 .players-work.json
 dist-store/
 .honor-work.json
+.owners-snap.tsv
+.owners-prev.tsv
+.owners-old.json

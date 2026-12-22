@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧬 **Team History** (website, smallball.club/history/, Stats menu): who owned a club before you. Covers every past Pro League 1 champion, every club in the standings since Season 484 and every club that changed owners. Former owners can press That was me, Fix this, Add a memory or I know who had it; nothing shows until Slip approves it at smallball.club/history/review/. Changes of owner are now recorded for good: awake clubs every half hour, every club in SmallBall once a week.
+
 - 🎙 SBSN Booth cards: Mack, Dewey and Synthia (the SmallBall Radio booth) are gold too.
 
 - 🎙 Collector Cards: new SBSN Booth set, 22 cards of the SBSN cast (SmallBall Tonight crew and Stats Booth in gold, Radio, Dinger Desk, The Hot Corner, Sunday Scramble). Every Legends pack now has one. Full-art cards on the checklist keep their name down by the text.
