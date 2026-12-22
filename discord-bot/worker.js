@@ -1378,7 +1378,7 @@ async function cardsRoute(req, env) {
   if (!t) return out({ ok: false, error: 'Which club?' }, 400);
   const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json');
   if (!P || !P.men || !P.men.length) return out({ ok: false, error: 'That club has no Season ' + CARDS_SEASON + ' pack.' });
-  const club = { t: P.club.t, n: P.club.n, st: P.club.st };
+  const club = { t: P.club.t, n: P.club.n, st: P.club.st }; if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }
   const freeze = (m, par, ed) => Object.assign({}, m, { par, ed, club, season: CARDS_SEASON, at: new Date(now).toISOString() });
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   // ✨ holos are random (Slip, Dec 22: "Random Holos for now. That's how it makes it special"). For your own club the server
@@ -1422,9 +1422,10 @@ async function cardsRoute(req, env) {
     // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
     // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
     if (opened + 1 >= CARDS_XMAS_N && !B.star) {
-      let sm = P.men.find((m) => m.holo) || P.men[0], sc = club; const own = mine.find((c) => B.xmas[c] || c === t);
-      if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; } }
+      let sm = P.men.find((m) => m.holo) || P.men[0], sc = club, OP0 = null; const own = mine.find((c) => B.xmas[c] || c === t);
+      if (own && own !== t) { const OP = await getJson('cards/packs/' + CARDS_SEASON + '/' + own + '.json'); if (OP && OP.men && OP.men.length) { sm = OP.men.find((m) => m.holo) || OP.men[0]; sc = { t: OP.club.t, n: OP.club.n, st: OP.club.st }; OP0 = OP; } }
       const kS = 'cards:star:' + CARDS_SEASON, nS = (Number(await kv.get(kS)) || 0) + 1; await kv.put(kS, String(nS));
+      if (OP0 && OP0.club.hat != null) { sc.hat = OP0.club.hat; sc.uni = OP0.club.uni; }
       const st = Object.assign(freeze(sm, 'star', 'xmas'), { club: sc, starNo: nS, vis: 'santa' }); pulled.push(st); B.star = nS;
     }
     await mint(pulled);

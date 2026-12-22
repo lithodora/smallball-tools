@@ -61,7 +61,7 @@ const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true
 // club's roster is read from /teams/<id>/profile, at most ROSTER_MAX clubs a run, oldest first, kept in the pack file for
 // ROSTER_HOURS. Men on the roster with no counted games yet get a card with blank numbers and a NEW tag.
 const COOKIE = (process.env.SB_COOKIE || '').trim().replace(/^cookie:\s*/i, '');
-const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 2; // RV 2: roster keeps each man's career size
+const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 3; // RV 2: roster keeps each man's career size · RV 3: the club's hat/uni colours
 const oldPack = (t) => J(`${dir}/${t}.json`, null);
 const rosters = {}; let rRead = 0, rFail = 0;
 if (COOKIE || process.env.ROSTER_FAKE) {
@@ -71,7 +71,7 @@ if (COOKIE || process.env.ROSTER_FAKE) {
       const r = await fetch('https://play.smallball.com/teams/' + t + '/profile', { headers: { Accept: 'application/json', 'User-Agent': 'SmallBall-Tools card packs (github.com/slipnsliders/smallball-tools)', Cookie: COOKIE } });
       if (r.status === 401 || r.status === 403) { console.log('🃏 Rosters paused: SmallBall needs a fresh log-in cookie (SB_COOKIE).'); break; }
       const pr = r.ok ? await r.json() : null;
-      if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), men: pr.roster.filter((x) => x && x.player_id).map((x) => {
+      if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), hat: pr.hat, uni: pr.uni, men: pr.roster.filter((x) => x && x.player_id).map((x) => {
         // career size (at bats + 3 × innings); null when SmallBall sent no career line
         const c = x.career && typeof x.career === 'object' && ('at_bats' in x.career || 'innings_pitched' in x.career) ? Math.round((+x.career.at_bats || 0) + 3 * (+x.career.innings_pitched || 0)) : null;
         return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c };
@@ -86,7 +86,7 @@ const index = [];
 for (const [t, men] of Object.entries(by)) {
   men.sort((a, b) => b.v - a.v);
   men.forEach((m, i) => { m.holo = i === 0 ? 1 : 0; delete m.v; });
-  const c = clubs[t] || [], op = oldPack(t) || {}, R = rosters[t] || (op.roster ? { at: op.rAt, men: op.roster } : null);
+  const c = clubs[t] || [], op = oldPack(t) || {}, R = rosters[t] || (op.roster ? { at: op.rAt, men: op.roster, hat: op.club && op.club.hat, uni: op.club && op.club.uni } : null);
   // 🔰 Rookie cards only for real first-season men (Slip, Dec 22: "Should new be a rookie card"): with the roster's career
   // line, a man is a rookie when his whole SmallBall career is no bigger than this season. A rookie keeps his mark all season.
   const isRookie = (id, fallback) => {
@@ -106,8 +106,10 @@ for (const [t, men] of Object.entries(by)) {
     }
   }
   const out = { v: 1, rv: RV, season: +season, club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
+  if (R && Number.isFinite(+R.hat) && Number.isFinite(+R.uni) && R.hat !== null && R.uni !== null) { out.club.hat = +R.hat; out.club.uni = +R.uni; }
   if (R) { out.roster = R.men; out.rAt = R.at; }
-  if (R && !(R.men[0] && 'c' in R.men[0])) out.rv = 1; // roster from before career sizes: read it again next run
+  if (R && !(R.men[0] && 'c' in R.men[0])) out.rv = 1;
+  else if (R && out.club.hat == null) out.rv = 2; // no colours yet: read the roster again next run // roster from before career sizes: read it again next run
   index.push([+t, c[0] || 'Club ' + t, c[2] || 0, men.length]);
   const file = `${dir}/${t}.json`, body = JSON.stringify(out);
   let old = ''; try { old = fs.readFileSync(P(file), 'utf8'); } catch { }

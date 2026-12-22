@@ -190,11 +190,32 @@ let IDX = [], CUR = null, PULLS = [], GIVEN = null;
 
 // smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
 const SM = new Map();
-function smooth(src) {
-  if (SM.has(src)) return SM.get(src);
+// 🎨 the club's own uniform (Slip, Dec 22: "1064's unis are red with white caps"): SmallBall's hat/uni numbers, the same
+// recolour SmallBall's game uses (the kit's kitPal): grey pixels are the uniform, the pure red ones the cap and trim.
+const HSV = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), v = n / 255, s = n ? (n - m) / n : 0; let h = 0; if (s) { const l = n - m, c = (n - r) / l, u = (n - g) / l, d = (n - b) / l; h = r === n ? d - u : g === n ? 2 + c - d : 4 + u - c; h /= 6; if (h < 0) h += 1; } return [h, s, v]; };
+const RGB = (h, s, v) => { if (!s) { const c = Math.round(v * 255); return [c, c, c]; } const n = (h - Math.floor(h)) * 6, f = n - Math.floor(n), r = v * (1 - s), a = v * (1 - s * f), o = v * (1 - s * (1 - f)), L = (c) => Math.round(c * 255);
+  switch (Math.trunc(n)) { case 0: return [L(v), L(o), L(r)]; case 1: return [L(a), L(v), L(r)]; case 2: return [L(r), L(v), L(o)]; case 3: return [L(r), L(a), L(v)]; case 4: return [L(o), L(r), L(v)]; default: return [L(v), L(r), L(a)]; } };
+function recolor(d, hu) {
+  const [hat, uni] = String(hu).split(",").map(Number); if (!(hat >= 0) || !(uni >= 0)) return;
+  const hh = (hat & 15) / 15, hs = (hat >> 4 & 15) / 15, uh = (uni & 7) / 7, us = (uni >> 3 & 7) / 7, ua = (uni >> 6 & 3) / 3, memo = new Map();
+  for (let k = 0; k < d.length; k += 4) {
+    if (d[k + 3] < 255) continue;
+    const key = (d[k] << 16) | (d[k + 1] << 8) | d[k + 2]; let out = memo.get(key);
+    if (out === undefined) {
+      const [h, s, v] = HSV(d[k], d[k + 1], d[k + 2]);
+      out = s < 0.07 ? RGB(uh, ua, Math.min(1, v * (us * 0.7 + 0.5))) : (h < 0.03 || h > 0.97) && s > 0.85 ? RGB(hh, hs, Math.min(1, v * 1.8)) : null;
+      memo.set(key, out);
+    }
+    if (out) { d[k] = out[0]; d[k + 1] = out[1]; d[k + 2] = out[2]; }
+  }
+}
+function smooth(src, hu) {
+  const K = src + (hu ? "#" + hu : "");
+  if (SM.has(K)) return SM.get(K);
   const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
     const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-    let a = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer.slice(0)), w = W, h = H;
+    const id0 = x.getImageData(0, 0, W, H); if (hu) recolor(id0.data, hu);
+    let a = new Uint32Array(id0.data.buffer.slice(0)), w = W, h = H;
     for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
       for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
       if (same) { w = W / f; h = H / f; const d = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = a[j * f * W + i * f]; a = d; break; } }
@@ -211,9 +232,9 @@ function smooth(src) {
     const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
     ok(c2.toDataURL("image/png"));
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
-  SM.set(src, pr); return pr;
+  SM.set(K, pr); return pr;
 }
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s).then((u) => { if (im.isConnected) im.src = u; }); });
+const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
 
 const tiles = (m) => m.pit ? [[m.s.k10, "K / 10 G"], [m.s.w + "-" + m.s.l, "W-L"], [m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2), "RA / 9"]] : [[m.s.hr10, "HR / 10 G"], [m.s.h10, "H / 10 G"], [m.s.rbi10, "RBI / 10 G"]];
 const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
@@ -321,7 +342,7 @@ function cardHtml(m, club) {
   return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
     <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
     <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
-    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png" alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
+    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-top">${tiles(m).map(([v, l]) => `<div><b>${esc(v)}</b>${l}</div>`).join("")}</div>
