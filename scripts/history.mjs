@@ -33,13 +33,13 @@ const SAME = { drtrywheel: "trywheel", newstandard: "ns" };
 export const hash = (s) => { const n = norm(s); return crypto.createHash("sha256").update("owner|" + (SAME[n] || n)).digest("hex").slice(0, 10); };
 export const clubHash = (s) => crypto.createHash("sha256").update("club|" + norm(s)).digest("hex").slice(0, 10);
 // The wizard's name search, split in 256 small files so a visitor only loads the ones their names point at.
-// Each entry is [how many in all, then up to 12 numbers, lowest (oldest) first]. No names are stored, only fingerprints.
+// Each entry is [how many in all, then up to 12 numbers: accounts with an awake club first, then lowest (oldest)]. No names are stored, only fingerprints.
 export function finder(snap, alias) {
-  const o = {}, c = {}, add = (m, h, id) => (m[h] = m[h] || new Set()).add(+id), blank = new Set([clubHash("no name"), clubHash("")]);
+  const o = {}, c = {}, add = (m, h, id) => (m[h] = m[h] || new Set()).add(+id), up = new Set([...snap.values()].filter((r) => !r.asleep).map((r) => +r.k)), blank = new Set([clubHash("no name"), clubHash("")]);
   for (const [id, r] of snap) { if (r.nick && r.nick !== "Unnamed owner") add(o, r.h || hash(r.nick), r.k); const h = clubHash(r.name); if (r.name && !blank.has(h)) add(c, h, id); }
   for (const [k, hs] of Object.entries(alias)) for (const h of hs) add(o, h, k);   // names an account used before, as far as we've seen
   const F = Array.from({ length: 256 }, () => ({ o: {}, c: {} }));
-  for (const [w, m] of [["o", o], ["c", c]]) for (const h of Object.keys(m).sort()) { const L = [...m[h]].sort((a, b) => a - b); F[parseInt(h.slice(0, 2), 16)][w][h] = [L.length, ...L.slice(0, 12)]; }
+  for (const [w, m] of [["o", o], ["c", c]]) for (const h of Object.keys(m).sort()) { const L = [...m[h]].sort((a, b) => (w === "o" ? up.has(b) - up.has(a) : 0) || a - b); F[parseInt(h.slice(0, 2), 16)][w][h] = [L.length, ...L.slice(0, 12)]; }
   // SmallBall's owner page reads a number as an account first (even an account with no clubs left), so say who has each club: x = club -> account.
   for (const f of F) f.x = {};
   for (const [id, r] of snap) if (r.k !== id) F[id % 256].x[id] = +r.k;
