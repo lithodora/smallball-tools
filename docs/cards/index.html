@@ -66,6 +66,17 @@ footer a{color:#ffe066}
 #cfx .cfx-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#cfx .cfx-row button{border:0;border-radius:999px;padding:8px 16px;font:700 14px "Space Grotesk";cursor:pointer}
 #cfx .cfx-go{background:#ffe066;color:#1a1030}#cfx .cfx-no{background:transparent;color:#cfc4ff;border:1.5px solid #4a3a8a!important}
 #cfx small{color:#b9adf0}#cfx-msg{min-height:20px;margin-top:6px;font-size:14px}
+/* 🎨 Texture on the team / owner / lore / game cards too (Benton, Dec 22) + easier reading */
+.cc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 2px,transparent 2px 6px);mix-blend-mode:overlay}
+.cc .in{--dots:radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1.7px) 0 0/7px 7px;z-index:1}
+.cc .in:not(.art){background:var(--dots),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 5px,transparent 5px 12px),radial-gradient(circle at 50% 28%,#3a2a7a,#140c30 75%)}
+.cc.champs .in:not(.art){background:repeating-conic-gradient(from 0deg at 50% 26%,rgba(255,224,102,.08) 0 8deg,transparent 8deg 16deg),var(--dots),radial-gradient(circle at 50% 28%,#4a3a14,#120c04 75%)}
+.cc.owners .in:not(.art){background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 6px),radial-gradient(circle at 50% 22%,#1f4a36,#0a0a14 72%)}
+.cc.lore .in:not(.art){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .6 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 50% 30%,#3a3220,#120e06)}
+.cc.highlights .in:not(.art){background:linear-gradient(45deg,transparent 48%,rgba(255,255,255,.07) 49% 51%,transparent 52%) 0 0/22px 22px,linear-gradient(-45deg,transparent 48%,rgba(255,255,255,.07) 49% 51%,transparent 52%) 0 0/22px 22px,radial-gradient(circle at 50% 28%,#14405a,#06121c 75%)}
+.cc.classics .in:not(.art){background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) 3px 0/5px 100% no-repeat,repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) calc(100% - 3px) 0/5px 100% no-repeat,var(--dots),radial-gradient(circle at 50% 28%,#5a1a1a,#14060a 75%)}
+.nm{text-shadow:-1px -1px 0 #0b0718,1px -1px 0 #0b0718,-1px 1px 0 #0b0718,1px 1px 0 #0b0718,0 3px 0 rgba(0,0,0,.6);letter-spacing:.3px}
+.sb{font-size:11px;color:#e8e0ff}.lo{color:#fff}.st{font-size:10px;color:#fff}.no{font-size:11px}
 </style>
 </head>
 <body>

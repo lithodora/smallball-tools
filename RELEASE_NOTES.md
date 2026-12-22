@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards set checklists: team, owner, lore, game and highlight cards get their own textures (sunburst, crosshatch, old paper, film strip, diamond grid) and outlined names.
+
 - 🃏 Collector Cards get texture and easier reading: pinstriped frames, a club-colour nameplate with a stitched edge, a paper-grain back, outlined names and bigger small print.
 
 - 📲 **iPhone alerts that could go missing** (SB Alerts + bot): some alerts, like "Your match is open", carried a small label Apple can refuse, and the alert was lost. iPhone alerts no longer carry it. 🔔 Send a test now says if the test didn't go through, and Recent alerts marks one that didn't reach your phone.
