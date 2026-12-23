@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.336.0";   // filled in by the build
+  const KIT_VERSION = "1.337.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3926,6 +3926,9 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.337.2", d: "Dec 23", k: "fix", mob: [], items: ["⚙️ <b>Trainer Options in ST++ ⋯ More:</b> pressing ⚙️ Trainer Options inside the ⋯ More window opens its switches right there again (they were hidden behind the window)."] },
+    { v: "1.337.1", d: "Dec 23", k: "fix", items: ["🏷️ <b>One name per man in the Standard Trainer:</b> the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag now sits above the man's head at every player size (S to XL), so none covers a player."] },
+    { v: "1.337.0", d: "Dec 23", k: "small", mob: [], items: ["⬆ <b>ST++ buttons on top (computer):</b> the big button row (Cleats, Horn, speed, Rest all, More, Full width, Finish) now sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom."] },
     { v: "1.336.0", d: "Dec 22", k: "small", items: ["👕 <b>Home and away uniforms are gone for now.</b> Every club wears its own colours in the games you watch. Only when two clubs look alike does one change, and it\u2019s the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player."], mob: ["👕 <b>The 👕 uniforms switch on club pages is gone for now.</b> Every club shows its own colours."] },
     { v: "1.335.0", d: "Dec 22", k: "small", items: ["🗳 <b>Open now: try the new Leagues and Games pages.</b> Press Try &amp; vote on the pop-up, or 🧰 Club Kit → 🗳. You choose whether to use them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern."] },
     { v: "1.334.0", d: "Dec 23", k: "small", items: ["⛶ <b>Full screen in the Deluxe Trainer works again:</b> the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.", "🔢 <b>Your squad in numbers:</b> beside The Squad, pick ★ for stars, 74 for whole skill numbers or 74.3 for one decimal. It starts on stars. Your own clubs only.", "🔎 <b>Scouting report on this season:</b> another club's Scouting report opens on this season's hitting and pitching. Press Career for the old view.", "📰 <b>PL Scout games open the box score:</b> click a game for its box score, or the 📺 beside it to watch. 📜 All their games takes you to the full list in Pro League HQ.", "⭐ <b>ProLeague games aren't \"due\":</b> the bar on the Games page now says how many PL games you can start. Play them in any order.", "📅 <b>Last 10 games on club pages:</b> the last 10 show under the season summary. If you picked another view before, it stays."] },
@@ -12114,7 +12117,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!want) { if (box) { rails.forEach((e) => { if (e.parentElement === box) { document.body.appendChild(e); delete e.dataset.pos; } }); box.remove(); } return; }
     const row = document.getElementById("sbx-stpprow"); if (!row) return;
     if (!box) { box = document.createElement("div"); box.id = "sbx-stpplow"; }
-    const after = document.getElementById("sbx-stppblk") || row; if (after.nextElementSibling !== box) after.insertAdjacentElement("afterend", box);
+    const crop = document.querySelector(".stage-col > .st-crop") || row; if (crop.nextElementSibling !== box) crop.insertAdjacentElement("afterend", box);
     rails.forEach((e) => { if (e.parentElement !== box) box.appendChild(e); });
   }
   function placeTB() {
@@ -25733,7 +25736,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   // 🎯 ST++ Focus on the computer (Slip, Dec 21: "start porting the Mobile ST+++ changes to Desktop ST++ private kit, and we'll work on getting it to public"; public 1.315.0): the
   // phone Lab's Standard Trainer layout, sized for a computer. SmallBall's toolbar rows (and the kit's buttons in them) fold
-  // into a ⋯ More panel; one row of big icons sits right under the field (each presses the kit's own button, so they work
+  // into a ⋯ More panel; one row of big icons sits right above the field (each presses the kit's own button, so they work
   // exactly as before, and lights up with it); 😴 Rest all turns into 🏃 Send all to field once everyone is resting;
   // ⛔ Not training shows as one chip per skill; resting men spread out (the bridge's 🛋 spread rest, html data-sbx-strest="W").
   const STPP_P = [["sbx-glovearm", "👟", "Cleats"], ["sbx-drill", "📯", "Horn"], ["sbx-drillreps", "", ""], ["sbx-bpcoach", "🧑‍🏫", "BP coach"], ["sbx-inhole", "", ""], ["sbx-speed", "", ""]];
@@ -25751,6 +25754,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp #pr-bar { display: none !important; }
       html.sbx-stpp.sbx-stpp-more #pr-bar { display: flex !important; flex-wrap: wrap; position: fixed !important; z-index: 2147483001; top: 90px; left: 50%; transform: translateX(-50%); width: min(980px, 94vw); max-height: 80vh; overflow-y: auto; margin: 0 !important; border-radius: 16px !important; padding: 14px 16px 16px !important; box-shadow: 0 18px 50px rgba(0,0,0,.55) !important; box-sizing: border-box; }
       #sbx-stppmh { display: none; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open { flex-basis: 100% !important; flex-wrap: wrap !important; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel { position: static !important; transform: none !important; flex-basis: 100% !important; width: 100% !important; max-width: none !important; min-width: 0 !important; max-height: none !important; margin-top: 8px !important; display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel > b, html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel > i { grid-column: 1 / -1; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar :has(> .sbx-kopt.open) { flex-wrap: wrap !important; flex-basis: 100% !important; }
       html.sbx-stpp.sbx-stpp-more #sbx-stppmh { display: flex !important; align-items: center; gap: 8px; flex-basis: 100%; padding: 0 0 6px; }
       #sbx-stppmh b { flex: 1; font: 900 18px/1 system-ui, sans-serif; }
       #sbx-stppmh button { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 10px; background: #1c2740; color: #fff; font: 800 13px system-ui, sans-serif; }
@@ -25946,7 +25953,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         if (b.dataset.stppfin != null) { const t = tplanTeam(); if (t) atWrapUp(t); }
       });
     }
-    if (crop.nextElementSibling !== row) crop.insertAdjacentElement("afterend", row);
+    // on top of the field, like the DT's bar (Slip, Dec 23: "ST++ bottom tool bar should live on top on desktop")
+    { const after = document.getElementById("sbx-stppblk"); if (crop.previousElementSibling !== (after && after.previousElementSibling === row ? after : row)) crop.insertAdjacentElement("beforebegin", row); }
     const split = (t) => { const m = /^(\S+)\s+(.*)$/.exec(String(t || "").trim()); return m ? [m[1], m[2]] : ["•", String(t || "")]; };
     const btn = (attr, pressed, ic, lb, tip, cls) => '<button type="button" ' + attr + (pressed != null ? ' aria-pressed="' + pressed + '"' : "") + (cls ? ' class="' + cls + '"' : "") + ' title="' + esc(tip || lb) + '"><i>' + esc(ic) + "</i><span>" + esc(lb) + "</span></button>";
     const allRest = H.dataset.sbxStAllRest === "1";
