@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚙️ Club Kit 1.337.2: ⚙️ Trainer Options inside ST++'s ⋯ More window opens again (its switches were hidden behind the window).
 - 🏷️ Club Kit 1.337.1: Standard Trainer name tags: one name per man (the kit's tag steps aside while SmallBall shows its own), and tags sit above heads at every player size.
 - ⬆ Club Kit 1.337.0: on the computer, the ST++ button row sits above the field and top board (like the DT's bar); phones keep theirs at the bottom.
 - ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.

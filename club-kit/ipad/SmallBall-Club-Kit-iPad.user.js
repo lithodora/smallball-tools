@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.337.1
+// @version      1.337.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.337.1";   // filled in by the build
+  const KIT_VERSION = "1.337.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4410,6 +4410,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.337.2", d: "Dec 23", k: "fix", mob: [], items: ["⚙️ <b>Trainer Options in ST++ ⋯ More:</b> pressing ⚙️ Trainer Options inside the ⋯ More window opens its switches right there again (they were hidden behind the window)."] },
     { v: "1.337.1", d: "Dec 23", k: "fix", items: ["🏷️ <b>One name per man in the Standard Trainer:</b> the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag now sits above the man's head at every player size (S to XL), so none covers a player."] },
     { v: "1.337.0", d: "Dec 23", k: "small", mob: [], items: ["⬆ <b>ST++ buttons on top (computer):</b> the big button row (Cleats, Horn, speed, Rest all, More, Full width, Finish) now sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom."] },
     { v: "1.336.0", d: "Dec 22", k: "small", items: ["👕 <b>Home and away uniforms are gone for now.</b> Every club wears its own colours in the games you watch. Only when two clubs look alike does one change, and it\u2019s the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player."], mob: ["👕 <b>The 👕 uniforms switch on club pages is gone for now.</b> Every club shows its own colours."] },
@@ -26237,6 +26238,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp #pr-bar { display: none !important; }
       html.sbx-stpp.sbx-stpp-more #pr-bar { display: flex !important; flex-wrap: wrap; position: fixed !important; z-index: 2147483001; top: 90px; left: 50%; transform: translateX(-50%); width: min(980px, 94vw); max-height: 80vh; overflow-y: auto; margin: 0 !important; border-radius: 16px !important; padding: 14px 16px 16px !important; box-shadow: 0 18px 50px rgba(0,0,0,.55) !important; box-sizing: border-box; }
       #sbx-stppmh { display: none; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open { flex-basis: 100% !important; flex-wrap: wrap !important; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel { position: static !important; transform: none !important; flex-basis: 100% !important; width: 100% !important; max-width: none !important; min-width: 0 !important; max-height: none !important; margin-top: 8px !important; display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel > b, html.sbx-stpp.sbx-stpp-more #pr-bar .sbx-kopt.open .sbx-kgrp.sbx-koptpanel > i { grid-column: 1 / -1; }
+      html.sbx-stpp.sbx-stpp-more #pr-bar :has(> .sbx-kopt.open) { flex-wrap: wrap !important; flex-basis: 100% !important; }
       html.sbx-stpp.sbx-stpp-more #sbx-stppmh { display: flex !important; align-items: center; gap: 8px; flex-basis: 100%; padding: 0 0 6px; }
       #sbx-stppmh b { flex: 1; font: 900 18px/1 system-ui, sans-serif; }
       #sbx-stppmh button { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 10px; background: #1c2740; color: #fff; font: 800 13px system-ui, sans-serif; }
