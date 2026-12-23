@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.345.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.345.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.345.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.345.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.346.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.346.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.346.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.346.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.346.0: 📊 team averages in the Standard Trainer)
+- 📊 **Team averages in the Standard Trainer too:** the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top.
 
 ## December 23, 2026 (Club Kit 1.345.0: 📝 the feedback form)
 - 📝 **Tell us what you think, in about a minute:** the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.

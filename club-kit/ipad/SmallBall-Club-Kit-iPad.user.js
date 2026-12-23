@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.345.0
+// @version      1.346.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.345.0";   // filled in by the build
+  const KIT_VERSION = "1.346.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -708,7 +708,7 @@ html.sbx-bigt .sbx-tbs .zh{font-size:.9em;letter-spacing:.03em}html.sbx-bigt .sb
 html.sbx-bigt .sbx-tbs .bn{font-size:.85em}html.sbx-bigt #sbx-tbl .lg button,html.sbx-bigt #sbx-tbl .lg .empty{font-size:.9em}html.sbx-bigt #sbx-tbl i.sk{font-size:.8em}html.sbx-bigt .sbx-tbs .empty{opacity:.8}
 html.sbx-bigt #sbx-tb .zh{font-size:12px}html.sbx-bigt #sbx-tb .z{font-size:max(1em,13px)}
 html.sbx-bigt #sbx-tb .sbx-stb-r{grid-template-columns:minmax(7em,2.5fr) repeat(7,minmax(2em,1fr)) minmax(2.6em,1fr)}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{font-size:13px;grid-template-columns:minmax(8em,2.5fr) repeat(7,minmax(2.3em,1fr)) minmax(3em,1fr)}
-html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r:not(.sbx-stb-h){scroll-snap-align:start}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
+html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{scroll-snap-align:start;scroll-margin-top:var(--stbav,0px)}html.sbx-bigt #sbx-tb .sbx-stb-r{line-height:21px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{height:var(--stbr,22px)}html.sbx-bigt #sbx-tb .sbx-stm{gap:8px}html.sbx-bigt #sbx-tb .sbx-stm-l{gap:4px;justify-content:flex-start}html.sbx-bigt #sbx-tb .sbx-stm-h .pt{padding:2px 8px}html.sbx-bigt #sbx-tb .sbx-stm-s{padding:3px 0 4px}html.sbx-bigt #sbx-tb .sbx-stm-n{height:25px;line-height:1.04}html.sbx-bigt #sbx-tb .sbx-stm-v{margin-top:0}html.sbx-bigt #sbx-tb .sbx-stm-f{font-size:12px;line-height:14px;margin-bottom:10px}html.sbx-bigt #sbx-tb .sbx-stm-tp{position:sticky;top:2px;align-self:flex-start;width:102px;height:102px}@media (max-width:1500px){html.sbx-bigt #sbx-tb .sbx-stm-n{letter-spacing:-.5px}html.sbx-bigt #sbx-tb .sbx-stm-g{gap:3px}html.sbx-bigt #sbx-tb .sbx-stm-tp{width:92px;height:92px}html.sbx-bigt #sbx-tb .sbx-stm-tp b{font-size:32px}html.sbx-bigt #sbx-tb .sbx-stm-tp small{letter-spacing:0}}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{line-height:20px}html.sbx-bigt #sbx-tb .sbx-stb-av~.sbx-stb-r{--stbav:22px}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
 html.sbx-bigt #sbx-stpplu h4,html.sbx-bigt #sbx-stppctl h4,html.sbx-bigt #sbx-stpplu .sbx-stpp-in h4,html.sbx-bigt #sbx-stppctl .sbx-stpp-in h4{font-size:13px;letter-spacing:.03em}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c{font-size:14px}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c .sbx-lu-p{font-size:12px}
 html.sbx-bigt #sbx-dtk.dock:not(.stk) .body{overflow-x:hidden}@media (max-width:1500px){html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:5px 2px 5px 4px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{padding:5px 4px 6px!important}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{font-size:14px;letter-spacing:-.4px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:12px!important;padding-left:6px!important;padding-right:6px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm{gap:5px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:12px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl{display:none}}
 html.sbx-bigt{--sbx-fs-1:12px}:where(html.sbx-bigt [id^="sbx-"]:not(#sbx-dsb)) small{font-size:max(12px,.833em)}html.sbx-bigt main .gp-fix table.sbx-fxt .sbx-fxw-k{width:70px}
@@ -4489,6 +4489,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.346.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages in the Standard Trainer too:</b> the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top."] },
     { v: "1.345.0", d: "Dec 23", k: "big", mob: ["📝 <b>Tell us what you think, in about a minute:</b> ☰ menu → 📝 Feedback. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "🖼 <b>Show, don't tell:</b> add a screenshot, then circle the spot. You can cover anything private.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you.", "🦸 <b>Super Suggester (off to start):</b> turn it on in the kit's settings to get asked often about new things. 📬 Mine shows what Slip answered."], items: ["📝 <b>Tell us what you think, in about a minute:</b> the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "📸 <b>Show, don't tell:</b> one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you. Change any word you like.", "🦸 <b>Super Suggester (off to start):</b> turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered."] },
     { v: "1.344.0", d: "Dec 23", mob: [], items: ["🔎 <b>Bigger text and chunky gold scroll bars</b> across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar."] },
     { v: "1.343.0", d: "Dec 23", mob: [], items: ["📅 <b>Pick the time for gains and losses on the Deluxe Trainer scoreboard:</b> the 📈 Gains and 📉 Losses tabs now have Session, 24h, 3 days, 7 days and 2 weeks, with each man's total on the longer ones. The big Gains and Losses boards have 2 weeks too."] },
@@ -12877,7 +12878,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster ? stLive(c.data.roster) : roster, srt) + tbLists(team, roster, S);
-      el.innerHTML = (stbS ? stbHtml(roster, S, selP, M) : M) + F; if (stbS) requestAnimationFrame(stbPillAll);
+      const bd0 = stbS && el.querySelector(".sbx-stb-bd"), top0 = bd0 ? bd0.scrollTop : 0, tab0 = bd0 ? el.dataset.stbt : "";   // the board redraws whenever a man's TP moves: keep your place
+      el.innerHTML = (stbS ? stbHtml(roster, S, selP, M, team) : M) + F;
+      if (stbS) { const k = AT.stbTab + "|" + AT.stbSort, bd = el.querySelector(".sbx-stb-bd"); if (bd && top0 && tab0 === k) bd.scrollTop = top0; el.dataset.stbt = k; requestAnimationFrame(stbPillAll); }
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
     }
     placeTB();
@@ -12928,6 +12931,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-r { font-size: 15px; line-height: 1.55; grid-template-columns: minmax(7em, 1.8fr) repeat(7, minmax(2em, 1fr)) minmax(2.6em, 1fr); }
 #sbx-tb .sbx-stb-r:nth-child(even):not(.sbx-stb-h):not(.sbx-act) { background: #ffffff08; }
 #sbx-tb .sbx-stb-r.sbx-stb-h { font-size: 12px; position: sticky; top: 0; z-index: 2; background: #0c1018; box-shadow: 0 2px 0 #2a3242; }
+#sbx-tb .sbx-stb-r.sbx-stb-av { position: sticky; top: 20px; z-index: 2; cursor: default; color: #ffd27a; font-weight: 800; background: #1d2a44 !important; border-radius: 0; box-shadow: 0 1px 0 #ffd27a; }
+#sbx-tb .sbx-stb-r.sbx-stb-av > .sbx-stb-wk { text-decoration: underline; text-decoration-color: #ff7a6e; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #sbx-tb .sbx-stb-mm { position: absolute; left: 45%; bottom: 5px; transform: translateX(-50%); z-index: 3; font: 800 12px/1 system-ui, sans-serif; color: #1b1300; background: #ffd27a; padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 8px #000c; cursor: pointer; white-space: nowrap; }
 #sbx-tb .sbx-stb-mm[hidden] { display: none; }
 #sbx-tb .sbx-stm, #sbx-tb .sbx-stm * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
@@ -12964,7 +12969,17 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail +
       '</div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + "</b><small>TP LEFT</small></div></div></div>";
   }
-  function stbHtml(roster, S, selP, manHtml) {
+  // 📊 Team average on the Skill board (Slip, Dec 23: "ST needs team averages too"): same sums as the DT scoreboard's row (dsbAvg in
+  // trainer-bridge.js). Pitching counts only the club's pitchers when the kit knows them; the weakest other skill is underlined.
+  function stbAvg(R, team, col) {
+    const pm = pitchMap(team, R.map((r) => r.p)), P = R.filter((r) => pm[r.p.player_id]), mean = (L, get) => L.reduce((x, r) => x + get(r), 0) / L.length;
+    const a = SKL.map((_, j) => mean(j === 0 && P.length ? P : R, (r) => r.s[j]));
+    let w = 1; for (let j = 2; j < a.length; j++) if (a[j] < a[w]) w = j;
+    return '<div class="sbx-stb-r sbx-stb-av" title="Average of all ' + R.length + ' men"><span>Team average</span>' + a.map((v, j) => { const n = Math.round(v);
+      return '<span style="color:' + col(n) + '"' + (j === w ? ' class="sbx-stb-wk"' : "") + ' title="' + esc(SKL[j][2]) + ": average of " + (j === 0 && P.length ? "your " + P.length + " pitcher" + (P.length > 1 ? "s" : "") : "all " + R.length + " men") + (j === w ? " · the team's weakest skill" : "") + '">' + n + "</span>"; }).join("") +
+      '<span class="sbx-stb-tp">' + Math.round(mean(R, (r) => r.tp)) + "</span></div>";
+  }
+  function stbHtml(roster, S, selP, manHtml, team) {
     stbCss();
     const tab = stbTab(selP), sk = AT.stbSort === "" || AT.stbSort == null ? -1 : +AT.stbSort, col = (v) => (v >= 70 ? "#7ee081" : v >= 50 ? "#ffd27a" : "#d5dbe6");
     const tabs = '<div class="sbx-stb-tb">' + STB_T.map(([k, l]) => '<span class="sbx-stb-tab' + (tab === k ? " sbx-on" : "") + '" data-tb="stbt" data-v="' + k + '">' + l + "</span>").join("") + "</div>";
@@ -12978,7 +12993,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     else {
       if (tab === "loss") R = R.filter((r) => r.d.some((v) => v < 0));
       const head = '<div class="sbx-stb-r sbx-stb-h"><span data-tb="stbs" data-v="">#&nbsp;Man</span>' + STB_H.map((h, j) => '<span data-tb="stbs" data-v="' + j + '" class="' + (sk === j ? "sbx-on" : "") + '" title="Sort by ' + esc(SKL[j][2]) + '">' + h + "</span>").join("") + "<span>" + (tab === "skill" ? "TP" : "TP used") + "</span></div>";
-      body = head + R.map((r) => '<div class="sbx-stb-r' + (selP && selP.player_id === r.p.player_id ? " sbx-act" : "") + '" data-atman="' + esc(r.p.name) + '" data-atpid="' + esc(String(r.p.player_id)) + '" title="Pick ' + esc(r.p.name) + '"><span><s>' + r.n + "</s>" + esc(tidyNm(r.p.name)) + "</span>" +
+      body = head + (tab === "skill" && R.length ? stbAvg(R, team, col) : "") + R.map((r) => '<div class="sbx-stb-r' + (selP && selP.player_id === r.p.player_id ? " sbx-act" : "") + '" data-atman="' + esc(r.p.name) + '" data-atpid="' + esc(String(r.p.player_id)) + '" title="Pick ' + esc(r.p.name) + '"><span><s>' + r.n + "</s>" + esc(tidyNm(r.p.name)) + "</span>" +
         r.s.map((v, j) => { const d = r.d[j];
           if (tab === "skill") return '<span style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
           if (tab === "gain") return d > 0 ? '<span class="sbx-stb-up">+' + d + "</span>" : '<span class="sbx-stb-z">·</span>';
@@ -12990,14 +13005,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // ▼ "N more men · scroll" (Slip, Dec 23: bigger board, "Obvious scroll bar for bigger font"): counts the rows hidden under the box's bottom edge
   function stbPill(bd) {
     const pill = bd && bd.parentElement && bd.parentElement.querySelector(".sbx-stb-mm"); if (!pill) return;
-    const lim = bd.getBoundingClientRect().bottom - 4, n = [...bd.querySelectorAll(".sbx-stb-r:not(.sbx-stb-h)")].filter((r) => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2 > lim; }).length;
+    if (!MOBILE && bd.clientHeight > 40) { const top = bd.querySelector(".sbx-stb-av") ? 41 : 20, k = Math.max(1, Math.floor((bd.clientHeight - top) / 21.9)), h = ((bd.clientHeight - top) / k).toFixed(2) + "px"; if (bd.style.getPropertyValue("--stbr") !== h) bd.style.setProperty("--stbr", h); }   // whole rows only
+    const lim = bd.getBoundingClientRect().bottom - 4, n = [...bd.querySelectorAll(".sbx-stb-r[data-atman]")].filter((r) => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2 > lim; }).length;
     let t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (bd.clientWidth < 640) t = "▼ " + n + " more"; if (pill.textContent !== t) pill.textContent = t;
     if (pill.hidden !== !n) pill.hidden = !n;
   }
   const stbPillAll = () => document.querySelectorAll("#sbx-tb .sbx-stb-bd").forEach(stbPill);
   document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("sbx-stb-bd")) stbPill(t); }, true);
   addEventListener("resize", () => setTimeout(stbPillAll, 120));
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-stbmm]"); if (!b) return; const bd = b.parentElement.querySelector(".sbx-stb-bd"); if (bd) bd.scrollBy({ top: bd.clientHeight * 0.8, behavior: "smooth" }); }, true);
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-stbmm]"); if (!b) return; const bd = b.parentElement.querySelector(".sbx-stb-bd"); if (bd) bd.scrollTop += Math.max(66, bd.clientHeight - 41); }, true);
   function tbRemove() { ["sbx-tb", "sbx-tbl", "sbx-tbr"].forEach((id) => document.getElementById(id)?.remove()); }
   function mountTBTab() {
     tbCss(); tbRemove();
