@@ -142,6 +142,8 @@ const tags = (g) => { const f = gFlags(g); return [f & 1 ? "Good match" : f & 4 
 const SPR = { opsPlus: "stance", woba: "stance", ops: "stance", obp: "loosen", avg: "swing", slg: "swing", iso: "swing", hr: "swing", h: "swing", rbi: "clap", b2: "sprint", b3: "slide", bb: "loosen",
   wadd: "high", raa: "swing", rsv: "windup", ra9Plus: "windup", fip: "windup", ra9: "stretch", whip: "stretch", k9: "windup", w: "cap", ka: "windup", ip: "breather", hr10: "swing", h10: "swing", rbi10: "clap", b2_10: "sprint", b3_10: "slide", bb10: "loosen" };
 const sprite = (pose, alt, cls) => `<img class="spr${cls ? " " + cls : ""}" src="img/s/${pose}.png" alt="${esc(alt || "")}" loading="lazy" width="66" height="70">`;
+// 🤚 SmallBall draws a lefty's windup and batting stance mirrored; fielding poses stay as they are
+const lhPose = (L, pose) => !!L && /^(windup|stance|swing)$/.test(pose);
 const POS_SPR = { P: "windup", C: "catcher", SS: "gun", "2B": "gun", LF: "flyball", CF: "flyball", RF: "flyball" };
 const parkImg = (p) => (+p >= 2 && +p <= 13 ? `img/p/${+p}.jpg` : "");
 // a park's personality, from its own numbers (labels only: what it does, not why)
@@ -369,7 +371,7 @@ function ccData(P, pid, m, all, pose, rookie) {
   const pit = m.ip > 0 && (pose === "windup" || /^P(,|$)/.test(topPos(m) || "")), g = m.g || 1;
   const pk = {}; all.forEach((r) => { pk[r[C.pk]] = (pk[r[C.pk]] || 0) + 1; }); const park = +(Object.entries(pk).sort((a, b) => b[1] - a[1])[0] || [2])[0];
   const st = (CLUBS[P.t] && CLUBS[P.t][2]) || (all.length ? all[all.length - 1][C.s] || all[all.length - 1][C.os] : 0);
-  return { pid, name: cardName(P.n || "#" + pid), raw: P.n || "", club: clubName(P.t) || "Club", t: P.t, pos: (topPos(m) || (pit ? "P" : "")).split(",")[0], pit, rookie, park, st, pose,
+  return { pid, name: cardName(P.n || "#" + pid), raw: P.n || "", club: clubName(P.t) || "Club", t: P.t, pos: (topPos(m) || (pit ? "P" : "")).split(",")[0], pit, rookie, park, st, pose, lh: lhPose(P.L, pose),
     top: pit ? [[n0(m.ka), "K"], [m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA / 9"]] : [[n0(m.hr), "HR"], [n0(m.h), "Hits"], [n0(m.rbi), "RBI"]],
     line: pit ? [[g, "G"], [n0(m.ip), "IP"], [fmt2(m.whip), "WHIP"], [m.ra9Plus ?? "—", "RA9+"]] : [[g, "G"], [n0(m.ab), "AB"], [fmt3(m.avg), "AVG"], [fmt3(m.ops), "OPS"]],
     season: S.name, mode: modeLabel() };
@@ -379,7 +381,7 @@ function ccHtml(d) {
   return `<div class="cc" style="--f1:${F[0]};--f2:${F[1]};--f3:${F[2]}"><div class="cc-in">
     <div class="cc-park at-${d.pose}" style="background-image:url(img/p/${d.park}.jpg)"></div><div class="cc-lights"></div><div class="cc-fade"></div><div class="cc-gnd"></div>
     <div class="cc-star">★${d.st || "?"}</div>${d.rookie ? '<div class="cc-rc" title="Rookie card: his first season on record">RC</div>' : ""}
-    <img class="cc-spr" src="img/s/${d.pose}.png" alt="" draggable="false">
+    <img class="cc-spr${d.lh ? " mir" : ""}" src="img/s/${d.pose}.png" alt="" draggable="false">
     <div class="cc-low"><div class="cc-chips"><span class="cc-c1">${esc(d.pos || "—")}</span><span class="cc-c2">${d.pit ? "ARM" : "BAT"}</span>${d.rookie ? '<span class="cc-c3">ROOKIE</span>' : ""}</div>
       <div class="cc-nm">${esc(d.name)}</div><div class="cc-cl">${esc(d.club)} · #${d.t}</div>
       <div class="cc-foot">SmallBall.club Collector Cards · ${esc(d.season)} · No. ${d.pid}</div></div>
@@ -394,7 +396,7 @@ async function ccCanvas(d) {   // the 📸 picture: same card, drawn at 2× for 
   x.save(); rr(16, 16, W - 32, H - 32, 20); x.clip(); x.fillStyle = "#120c2a"; x.fillRect(0, 0, W, H);
   const pk = await ccImg("img/p/" + d.park + ".jpg"); if (pk) { const s = Math.max((W - 32) / pk.width, (H - 32) / pk.height); x.drawImage(pk, 16 + (W - 32 - pk.width * s) / 2, 16 + (H - 32 - pk.height * s) * 0.6, pk.width * s, pk.height * s); }
   const fd = x.createLinearGradient(0, 0, 0, H); fd.addColorStop(0, "rgba(18,12,42,.05)"); fd.addColorStop(0.35, "rgba(18,12,42,0)"); fd.addColorStop(0.68, "rgba(18,12,42,.95)"); x.fillStyle = fd; x.fillRect(0, 0, W, H);
-  const sp = await ccImg(await ccSmooth("img/s/" + d.pose + ".png")); if (sp) { const s = Math.min(360 / sp.width, 380 / sp.height); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 10; x.shadowOffsetY = 10; x.drawImage(sp, (W - sp.width * s) / 2, 90, sp.width * s, sp.height * s); x.shadowColor = "transparent"; }
+  const sp = await ccImg(await ccSmooth("img/s/" + d.pose + ".png")); if (sp) { const s = Math.min(360 / sp.width, 380 / sp.height); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 10; x.shadowOffsetY = 10; x.save(); if (d.lh) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(sp, (W - sp.width * s) / 2, 90, sp.width * s, sp.height * s); x.restore(); x.shadowColor = "transparent"; }
   x.textBaseline = "alphabetic"; x.font = "900 32px Archivo, sans-serif";
   const chip = (X, Y, t, bg, fg) => { x.font = "800 20px Barlow, sans-serif"; const w = x.measureText(t).width + 18; rr(X, Y, w, 32, 7); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, X + 9, Y + 23); return X + w + 8; };
   rr(36, 36, 92, 46, 23); x.fillStyle = "#ffe066"; x.fill(); x.fillStyle = "#2b1f5c"; x.font = "900 30px Archivo, sans-serif"; x.textAlign = "center"; x.fillText("★" + (d.st || "?"), 82, 70); x.textAlign = "left";
@@ -420,7 +422,7 @@ async function playerPage(id) {
     ? [[m.pw + "-" + m.pl, "W-L"], [fmt2(m.ra9), "RA/9"], [m.ra9Plus ?? "—", "RA9+"], [fmt2(m.fip), "FIP"], [n0(m.ka), "strikeouts"], [n0(m.ip), "innings"]]
     : [[fmt3(m.avg), "AVG"], [m.opsPlus ?? "—", "OPS+"], [fmt3(m.ops), "OPS"], [m.hr, "HR"], [m.rbi, "RBI"], [fmt3(m.woba), "wOBA"]];
   const pose = big.length && m.ip > 0 && m.pa < m.pg * 3 + 10 ? "windup" : POS_SPR[(topPos(m) || "").split(",")[0]] || "stance";
-  view.innerHTML = `<section class="hero"><div class="phead"><div class="sprbox">${sprite(pose, "", "big")}</div><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? " · bats left" : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn} <a class="sharebtn" href="#/vs/${pid}" style="text-decoration:none">⚖️ Compare him</a></p></div></div>
+  view.innerHTML = `<section class="hero"><div class="phead"><div class="sprbox">${sprite(pose, "", lhPose(P.L, pose) ? "big mir" : "big")}</div><div><p class="sub">${club(P.t)} · ${esc(topPos(m))}${P.L ? (m.ip > 0 && pose === "windup" ? " · throws left" : " · bats left") : ""} · ${modeLabel()} · ${tierLabel()}</p><h1>${esc(P.n || "#" + pid)}${lefty(P.L)}</h1><p style="margin:10px 0 0">${shareBtn} <a class="sharebtn" href="#/vs/${pid}" style="text-decoration:none">⚖️ Compare him</a></p></div></div>
   <div class="ptiles">${big.map(([v, l], i) => { const n = parseFloat(String(v)); const z = (l === "OPS+" || l === "RA9+") && isFinite(n) ? (n - 100) / 60 : 0; return `<div class="ptile${z > 0.08 ? " good" : z < -0.08 ? " bad" : ""}"${z ? ` style="--a:${Math.round(Math.min(1, Math.abs(z)) * 45)}%"` : ""}><b>${v}</b><span>${l}</span></div>`; }).join("")}</div></section>
   <section class="card ccbox"><h2>🃏 His Collector Card</h2><div class="ccrow"><div id="ccslot"></div><div class="ccside"><p class="sub">His <b>SmallBall.club Collector Card</b> for ${esc(S.name)}. The front is all design, like a real card: his numbers are the ones on this page (${esc(modeLabel())}).{RC}</p><p class="ccbtns"><button type="button" class="sharebtn" id="ccshare">📸 Share his card</button> <a class="sharebtn" href="../cards/">🃏 See the card sets</a></p><p class="sub">Packs open at the Christmas Eve rip party.</p></div></div></section>
   ${(() => { const pit = big[0][1] === "W-L", A = batSum({}); return `<section class="grid duo"><div class="card"><h2>📊 How ${pit ? "he pitches" : "he hits"} vs the average player</h2><p class="sub">Same switches as the page (${esc(modeLabel())} · ${esc(tierLabel())}). Middle line = average; green = better, red = worse.</p>${pit

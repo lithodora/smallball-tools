@@ -4,6 +4,7 @@
 // pose, most-played park and whether it's his rookie season. The club's top man is the pack's holo.
 // Writes docs/cards/packs/<season>/<club>.json and docs/cards/packs/<season>/index.json (every club, for the picker).
 // Only writes files that changed. Run: node scripts/cards-packs.mjs [season]
+import { lastHands } from './hands.mjs';
 import fs from 'node:fs';
 import { C, line } from '../docs/realstats/stats.mjs';
 import { cardName } from './card-names.mjs';
@@ -17,6 +18,8 @@ const POS_SPR = { P: 'windup', C: 'catcher', SS: 'gun', '2B': 'gun', LF: 'flybal
 const clubs = (J(`docs/realstats/${season}/clubs.json`, {}).c) || {};
 const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => v == null ? null : Math.round(v * 1000) / 1000;
 
+// 🤚 every man's hand from his newest box score (names.json, any season), for men with no counted games
+const HAND = lastHands();
 const by = {}, GM_MIN = 5;
 // 📅 which season's numbers the cards carry: a season still being played shows the last finished one, like real cards
 const STAT_FROM = { 486: 485 }, STAT_SEASON = STAT_FROM[season] || null, CENT = 13;   // 13 = Centennial Field (Season 485's walk games)
@@ -103,7 +106,7 @@ if (COOKIE || process.env.ROSTER_FAKE) {
       if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), hat: pr.hat, uni: pr.uni, men: pr.roster.filter((x) => x && x.player_id).map((x) => {
         // career size (at bats + 3 × innings); null when SmallBall sent no career line
         const c = x.career && typeof x.career === 'object' && ('at_bats' in x.career || 'innings_pitched' in x.career) ? Math.round((+x.career.at_bats || 0) + 3 * (+x.career.innings_pitched || 0)) : null;
-        return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c };
+        return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c, ...(x.lefty === true ? { L: 1 } : {}) };
       }) }; rRead++; } else rFail++;
     } catch { rFail++; }
     await new Promise((ok) => setTimeout(ok, 150));
@@ -136,7 +139,7 @@ for (const [t, men] of Object.entries(by)) {
     const have = new Set(men.map((m) => m.id)), pk = parkOf(men);
     for (const x of R.men) if (!have.has(x.id)) {
       const pit = x.pos === 'P';
-      men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: 0, g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: isRookie(x.id, prev && (oldName[x.id] === undefined || oldName[x.id] !== x.n) ? 1 : 0), nw: 1,
+      men.push({ id: x.id, n: cardName(x.n || '#' + x.id), raw: x.n || '', pos: x.pos || '—', pit: pit ? 1 : 0, L: HAND.get(x.id) ?? (x.L ? 1 : 0), g: 0, pose: pit ? 'windup' : POS_SPR[x.pos] || 'stance', park: pk, rc: isRookie(x.id, prev && (oldName[x.id] === undefined || oldName[x.id] !== x.n) ? 1 : 0), nw: 1,
         s: pit ? { k10: 0, w: 0, l: 0, ra9: null, ip: 0, k: 0 } : { hr10: 0, h10: 0, rbi10: 0, avg: null, ops: null, hr: 0 },
         b: pit ? { ip: 0, h: 0, bb: 0, k: 0, hr: 0, whip: null } : { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, rbi: 0, bb: 0, k: 0, obp: null, slg: null }, best: null, holo: 0 });
       useStat(men[men.length - 1]);

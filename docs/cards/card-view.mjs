@@ -7,6 +7,11 @@ const SEASON = 486;
 // the set's title (Benton, Dec 22: "485 cards title"): the 486 packs carry Season 485 numbers, so the set is named Season 485.
 // SEASON stays the data season (pack files, kept-card keys, serials); SET_NAME is only what the cards and page say.
 const SET_NAME = 485;
+// 🤚 lefties: SmallBall draws a lefty's windup and batting stance mirrored (fielding poses stay as they are), so his card does too.
+// hands.json (scripts/hands.mjs) also covers saved cards of men with no counted games, which were saved without their hand.
+let HANDS = null; J("../../realstats/hands.json").then((d) => { if (d && d.l) HANDS = new Set(d.l); });
+const isLefty = (m) => !!(m.L || (m.nw && HANDS && HANDS.has(+m.id)));
+const mirrored = (m) => isLefty(m) && /^(windup|stance|swing)$/.test(m.pose || "");
 
 // smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
 const SM = new Map();
@@ -156,7 +161,7 @@ function backHtml(m, club) {
     : `AVG <b>${f3(m.s.avg)}</b> · OBP <b>${f3(b.obp)}</b> · SLG <b>${f3(b.slg)}</b> · OPS <b>${f3(m.s.ops)}</b>`;
   const pool = m.g ? [`All ${m.g} of his games (not yet 5 Good matches+ or Pro League games)`, `🤝 Good matches+ games only: ${m.g} of his ${m.ga || m.g}`, `⭐ Pro League games only: ${m.g} of his ${m.ga || m.g} (not yet 5 Good matches+)`][m.gm || 0] : "";
   const poolX = m.cx ? ` · his ${m.cx} walk-season game${m.cx > 1 ? "s" : ""} at Centennial Field left out` : "";
-  const facts = [m.par === "hawt" ? `🌭 HAWT DOG No. ${m.hawtNo} of ${m.hawtOf || 12}: the rarest card in the set. Only ${m.hawtOf || 12} exist this season.` : "", m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
+  const facts = [m.par === "hawt" ? `🌭 HAWT DOG No. ${m.hawtNo} of ${m.hawtOf || 12}: the rarest card in the set. Only ${m.hawtOf || 12} exist this season.` : "", m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", isLefty(m) ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
   const best = m.best ? `<div class="cb-best"><span class="cb-k">Best game</span><br><b>${esc(m.best.t)}</b> ${m.best.home ? "vs" : "at"} ${esc(m.best.vs)} · <a href="https://play.smallball.com/#/games/${m.best.g}" target="_blank" rel="noopener" onclick="event.stopPropagation()">watch it</a></div>` : "";
   return `<div class="cb" style="--f1:${F[0]};--f2:${F[1]}"><div class="cb-in">
     <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
@@ -219,7 +224,7 @@ function batHtml(m, club) {
   return `<div class="cc bat" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
     <div class="cc-park" style="background-image:url(../../realstats/img/p/${p.park || c.park || 2}.jpg)"></div><div class="cc-snow"></div><div class="cc-fade"></div>
     <div class="bt-top">🍪 Cookies &amp; Milk 🥛</div>
-    <img class="bt-spr bt-p" src="../../realstats/img/s/windup.png" alt=""${hu} draggable="false"><img class="bt-spr bt-c" src="../../realstats/img/s/catcher.png" alt=""${hu} draggable="false">
+    <img class="bt-spr bt-p${isLefty(p) ? " mir" : ""}" src="../../realstats/img/s/windup.png" alt=""${hu} draggable="false"><img class="bt-spr bt-c" src="../../realstats/img/s/catcher.png" alt=""${hu} draggable="false">
     <img class="bt-cm" src="${svgUrl("cookies")}" alt="">
     <div class="cc-low"><div class="cc-chips"><span class="c1">P</span><span class="c1">C</span><span class="c4">🎄 XMAS</span></div>
       <div class="bt-nm">${esc(p.n || "?")} <span>&amp;</span> ${esc(c.n || "?")}</div><div class="cc-cl">${esc(club.n)} · #${club.t} · the battery</div>
@@ -256,7 +261,7 @@ function cardHtml(m, club) {
   return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
     <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : m.par === "dog" ? '<div class="cc-dogs still"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
     <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
-    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
+    <img class="cc-spr${mirrored(m) ? " mir" : ""}" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     ${m.tl ? `<div class="cc-tl">🎟 ${m.tvs ? "Vs you · " + esc(m.tvs) + ": " : ""}${esc(m.tl)}${m.tf && !m.tf.lock ? " · so far" : ""}</div>` : ""}<div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>

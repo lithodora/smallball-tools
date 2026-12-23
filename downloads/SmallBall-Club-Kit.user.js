@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.338.1
+// @version      1.338.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.338.1";   // filled in by the build
+  const KIT_VERSION = "1.338.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -853,8 +853,26 @@ const SBX_MOBILE = true;
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     const pm = /^\/teams\/(\d+)\/profile/.exec(url);
+    if (pm && d && Array.isArray(d.roster)) { try { handsLoad(); d.roster.forEach((m) => { if (m && m.lefty === false && playsLeft(m.player_id)) m.lefty = true; }); } catch (_) {} }
     if (pm && d && d.mine) { try { if (!isTrainer()) tpLog(Number(pm[1]), d); } catch (_) {} try { trainTrack(Number(pm[1]), d); } catch (_) {} }
     return d;
+  }
+  // 🤚 Lefties SmallBall's club page forgets: a man whose hand was never set by hand gets it from his player ID (1 in 8
+  // is a lefty, the same sum as SmallBall's game), but the club page calls him a righty. docs/realstats/hands.json lists everyone
+  // who played left-handed in his newest box score. Only those "by ID" men are corrected, so a Lefty ticket is never argued with.
+  const HANDS = { set: null, at: 0, busy: false };
+  const handById = (id) => { let e = (Number(id) ^ Math.imul(1, 2654435761)) >>> 0; e = Math.imul(e ^ (e >>> 16), 73244475) >>> 0; e = Math.imul(e ^ (e >>> 16), 73244475) >>> 0; return ((e ^ (e >>> 16)) >>> 0) % 8 === 0; };
+  const playsLeft = (id) => !!(HANDS.set && HANDS.set.has(Number(id)));
+  function handsLoad() {
+    if (!HANDS.set) { try { const c = JSON.parse(localStorage.getItem("sbx-hands") || "null"); if (c && Array.isArray(c.l)) { HANDS.set = new Set(c.l); HANDS.at = c.at || 0; } } catch (_) {} }
+    if (HANDS.busy || Date.now() - HANDS.at < 6 * 3600e3) return;
+    HANDS.busy = true;
+    liveGet("docs/realstats/hands.json").then((d) => {
+      if (!d || !Array.isArray(d.l)) { HANDS.at = Date.now() - 5.5 * 3600e3; return; }   // no answer: try again in half an hour
+      const l = d.l.filter(handById); HANDS.set = new Set(l); HANDS.at = Date.now();
+      Object.values(PROF).forEach((c) => (((c && c.data) || {}).roster || []).forEach((m) => { if (m && m.lefty === false && playsLeft(m.player_id)) m.lefty = true; }));   // profiles read before the list came in
+      try { localStorage.setItem("sbx-hands", JSON.stringify({ at: HANDS.at, l })); } catch (_) {}
+    }).catch(() => { HANDS.at = Date.now() - 5.5 * 3600e3; }).finally(() => { HANDS.busy = false; });
   }
   // Freeze (off to start, freeze.js): while a game is still on the air, the kit's own cards and views leave
   // it out, and club records and career lines read as they did before first pitch. The countdown and the
@@ -4409,6 +4427,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.338.2", d: "Dec 23", k: "fix", items: ["🤚 <b>Missing lefties found:</b> SmallBall's club pages leave the L off some men who do play left-handed in games. The Club Kit now adds it, on any club's page, in the Lineup Builder and everywhere else it marks lefties. Men who switched with a Lefty ticket show what SmallBall says."] },
     { v: "1.338.1", d: "Dec 23", k: "fix", items: ["🏆 Fantasy mode's FAN column follows the new pitcher scoring: 6 points for every game pitched instead of half a point an inning, since SmallBall has no pitching changes."] },
     { v: "1.338.0", d: "Dec 23", k: "major", mob: [], items: ["⚙️ <b>New Trainer settings panel in ST++ (computer):</b> ⋯ More and the gold ⚙️ Trainer settings button now open one clear panel: Do it now buttons, then The field, Trainer’s Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF.", "📊 <b>Bigger Skill board:</b> bigger tabs and rows on the top board, the column names stay put while you scroll, a gold scroll bar and a ▼ N more men tag you can press."] },
     { v: "1.337.2", d: "Dec 23", k: "fix", mob: [], items: ["⚙️ <b>Trainer Options in ST++ ⋯ More:</b> pressing ⚙️ Trainer Options inside the ⋯ More window opens its switches right there again (they were hidden behind the window)."] },
@@ -13752,6 +13771,19 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   setInterval(hideTick, 1000);
   // ⚾ Pitcher chips on SmallBall's own pages for your clubs: the club page's squad table (tr.man[data-pid]) and
   // the 🧩 Lineup Builder's man chips (.chip[data-id]). Read-only: only our own chip is added beside the name.
+  // 🤚 The missing L on SmallBall's own pages, any club: the squad table and a man's profile pop-up.
+  let handMan = 0;
+  document.addEventListener("click", (e) => { const tr = e.target && e.target.closest && e.target.closest("tr.man[data-pid]"); if (tr) handMan = Number(tr.dataset.pid) || 0; }, true);
+  function handDeco() {
+    if (isTrainer()) return;
+    const men = document.querySelectorAll("table.squad tr.man[data-pid]"), h3 = document.querySelector(".pp-head h3"); if (!men.length && !h3) return;
+    handsLoad(); if (!HANDS.set) return;
+    const add = (host, after) => { if ([...host.querySelectorAll(":scope > .tag")].some((t) => t.textContent.trim() === "L")) return;
+      const t = document.createElement("span"); t.className = "tag"; t.textContent = "L"; t.title = "Lefty"; if (after) after.after(" ", t); else host.append(" ", t); };
+    men.forEach((tr) => { const b = playsLeft(tr.dataset.pid) && tr.querySelector("td b"); if (b) add(b.parentElement, b); });
+    if (h3 && handMan && playsLeft(handMan)) { const tr = document.querySelector('table.squad tr.man[data-pid="' + handMan + '"] td b'); if (tr && h3.textContent.trim().startsWith(tr.textContent.trim())) add(h3, null); }
+  }
+  everyVis(() => { try { handDeco(); } catch (_) {} }, 1000);
   function pitchDeco() {
     const team = tplanTeam(); if (!team || isTrainer()) return;
     const c = PROF[team];
@@ -23047,7 +23079,7 @@ html:not(.sbx-t):not(.sbx-m) #sbx-hpage[data-kind="clubs"] td.c a span{overflow-
         if ((now[id] && !same) || sent.has(id) || sent.has(id + ":" + c.name) || Q.some((x) => x.pid === id && (!same || x.n === String(c.name)))) return;
         const pos = SKY_POS.includes((M.positions || [])[i]) ? M.positions[i] : "Bench", nu = fresh.find((f) => f.pos === pos) || fresh[0];
         Q.push({ pid: id, cid: Number(team), n: String(c.name || "Player " + id), pos, st: Number(c.overall || c.stars) || 0, hat: Number((M.kit || {}).hat ?? d.hat) || 0, uni: Number((M.kit || {}).uni ?? d.uni) || 0,
-          skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0, tp: 0, sk: same ? null : skyOldSk(team, id), c: {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim(), tix: nu && nu.st >= 5 ? "super_rookie" : "rookie", late: 1 });
+          skin: Number(c.skin) || 0, lefty: c.leftHanded === true ? 1 : 0, tp: 0, sk: same ? null : skyOldSk(team, id), c: {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim(), tix: nu && nu.st >= 5 ? "super_rookie" : "rookie", late: 1 });
       });
       skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
     } catch (_) {}
