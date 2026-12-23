@@ -2,7 +2,7 @@
 // It never talks to SmallBall and saves nothing on a server: team, guy, look, level, TP, the PIN and best scores stay in this browser (hit-*).
 // Teams come from the site's own files: docs/realstats/ (club names, men, hands.json) and docs/cards/club-colors.json.
 // The men are SmallBall's sprites as color numbers (men.bin, made by scripts/hit-art.mjs), painted here in the club's colors.
-import * as R from "./rules.mjs?v=1";
+import * as R from "./rules.mjs?v=2";
 const $ = (id) => document.getElementById(id), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 
@@ -94,12 +94,12 @@ const tidy = (s) => String(s || "").replace(/~[^~]*~/g, " ").replace(/[*_~|]+/g,
 const S = "../realstats/";
 let lists = null;
 function files() {   // every club seen in Real Stats: names, men, colors, lefties. Asked for only when somebody looks for a team
-  return lists || (lists = Promise.all([J(S + "all/clubs.json"), J(S + "all/names.json"), J("../cards/club-colors.json").catch(() => ({ c: {} })), J(S + "hands.json").catch(() => ({ l: [] }))])
-    .then(([a, b, k, h]) => ({ clubs: Object.entries(a.c).map(([t, r]) => [+t, tidy(r[0]), r[2]]), men: b.p, col: k.c, left: new Set(h.l) }))
+  return lists || (lists = Promise.all([J(S + "all/clubs.json"), J(S + "all/names.json"), J("../cards/club-colors.json").catch(() => ({ c: {} })), J(S + "hands.json").catch(() => ({ l: [] })), J(S + "all/ratings.json").catch(() => ({ m: {} }))])
+    .then(([a, b, k, h, q]) => ({ rate: q.m, clubs: Object.entries(a.c).map(([t, r]) => [+t, tidy(r[0]), r[2]]), men: b.p, col: k.c, left: new Set(h.l) }))
     .catch((e) => { lists = null; throw e; }));
 }
 async function loadClub(t) {
-  const F = await files(), row = F.clubs.find((r) => r[0] === +t), k = F.col[t] || [HOUSE.hat, HOUSE.uni], men = F.men.filter((r) => r[2] === +t).map((r) => ({ id: r[0], n: tidy(r[1]) || "Player", L: F.left.has(r[0]) ? 1 : 0 }));
+  const F = await files(), row = F.clubs.find((r) => r[0] === +t), k = F.col[t] || [HOUSE.hat, HOUSE.uni], men = F.men.filter((r) => r[2] === +t).map((r) => ({ id: r[0], n: tidy(r[1]) || "Player", L: F.left.has(r[0]) ? 1 : 0, r: F.rate[r[0]] || "5555" }));
   if (!men.length) throw new Error("no men");
   return { t: +t, n: (row && row[1]) || "Club " + t, hat: k[0], uni: k[1], men, at: Date.now() };
 }
@@ -193,7 +193,7 @@ function next() {
   nextSwing();
 }
 function nextSwing() {
-  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) }; say();
+  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) * (M ? tilt(rated(M.foe.men[0], 2), 1.08, .94) : 1) }; say();
 }
 const buzz = (p) => { try { set.buzz && navigator.vibrate && navigator.vibrate(p); } catch (_) {} };   // Android only: iPhones have no buzz on web pages
 function swing(flick) {   // flick = a swipe: { a: where it points, -1 to 1, fast: a real rip }
@@ -208,8 +208,8 @@ function wall(W, dx, dy) {
   return f > 900 ? 420 : f;
 }
 function contact() {
-  const L = LEVELS[lvl], e = g.off; if (Math.abs(e) > L.win) { g.missed = true; return; }
-  const hr = !L.T ? Math.random() < (M ? .15 : .6) : Math.abs(e) <= L.perf * (M ? .5 : 1) * (g.flick && g.flick.fast ? 1.5 : 1) || Math.random() < (M ? .06 : .25);   // homers are harder to come by in a real game
+  const L = LEVELS[lvl], e = g.off; if (Math.abs(e) > win()) { g.missed = true; return; }
+  const hr = !L.T ? Math.random() < (M ? .15 : .6) : Math.abs(e) <= L.perf * (M ? tilt(rated(man, 1), .3, .75) : 1) * (g.flick && g.flick.fast ? 1.5 : 1) || Math.random() < (M ? tilt(rated(man, 1), .02, .12) : .25);   // homers are harder to come by in a real game
   let a = cl(!L.T ? (Math.random() - .5) * 60 : e / L.win * 34 * (man.L ? -1 : 1) + (Math.random() - .5) * 14, -42, 42) * Math.PI / 180;   // early = pulled, late = the other way
   if (g.flick) a = cl(g.flick.a * 38 + (Math.random() - .5) * 10, -42, 42) * Math.PI / 180;   // a swipe aims the ball
   const dx = Math.sin(a), dy = -Math.cos(a) * .86, f = wall(hr ? K.top : K.foot, dx, dy), d = f * (hr ? 1.05 + Math.random() * .12 : .42 + Math.random() * .46);
@@ -326,9 +326,9 @@ function stepFly(dt) {
     else if (canDive()) { if (!g.cue) { g.cue = true; say("DIVE!", ""); } }
     else if (g.cue) { g.cue = false; say(); }
     const stick = drag && drag.run && drag.stick;
-    if (stick && !g.dive) { const n = Math.hypot(...stick), v = RUN * cl(n / 44, 0, 1); if (n > 6) { carve(m, stick[0] / n * v, stick[1] / n * v, dt); m.on = true; } }
+    if (stick && !g.dive) { const n = Math.hypot(...stick), v = speed() * cl(n / 44, 0, 1); if (n > 6) { carve(m, stick[0] / n * v, stick[1] / n * v, dt); m.on = true; } }
     else if (g.go && !g.dive) {
-      const dx = g.go[0] - m.x, dy = g.go[1] - m.y, d = Math.hypot(dx, dy), s = Math.min(d, RUN * dt);
+      const dx = g.go[0] - m.x, dy = g.go[1] - m.y, d = Math.hypot(dx, dy), s = Math.min(d, speed() * dt);
       if (d > 1.5) { const v = s / Math.max(dt, .001); carve(m, dx / d * v, dy / d * v, dt); m.on = true; }
     }
     if (!m.on) { m.vx = m.vy = 0; }
@@ -419,9 +419,9 @@ function throwPitch(pts, ms) {
   const dev = Array.from({ length: 13 }, (_, i) => { const y = a[1] + (z[1] - a[1]) * i / 12, k = Math.max(1, pts.findIndex((p) => p[1] >= y)), p = pts[k - 1], q = pts[k] || p, u = q[1] > p[1] ? cl((y - p[1]) / (q[1] - p[1]), 0, 1) : 0; return p[0] + (q[0] - p[0]) * u - (a[0] + (z[0] - a[0]) * i / 12); });
   dev[0] = dev[12] = 0; const bend = Math.max(...dev.map(Math.abs)), curve = bend >= CURVE;
   if (!lvl) end = HX + g.to + cl(end - HX, -8, 8) * .5;
-  const miss = Math.abs(end - HX - g.to), right = !g.call || (g.call === "curve") === curve, good = miss <= L.r / (lvl ? quick() : 1) && right, over = Math.abs(end - HX) < 11;
-  const res = good ? "strike" : L.bat && over && (!curve || !right) ? "hit" : "ball", star = good && (curve || (lvl > 0 && miss < L.r * .35));
-  const luck = Math.random(), weak = M && good && luck < [1, .42, .3, .32][lvl] * (star ? .5 : 1), chase = M && res === "ball" && luck < .2;   // in a game he hits some good pitches too, and chases a few bad ones
+  const miss = Math.abs(end - HX - g.to), right = !g.call || (g.call === "curve") === curve, good = miss <= mitt() / (lvl ? quick() : 1) && right, over = Math.abs(end - HX) < 11;
+  const res = good ? "strike" : L.bat && over && (!curve || !right) ? "hit" : "ball", star = good && (curve || (lvl > 0 && miss < mitt() * .35));
+  const luck = Math.random(), weak = M && good && luck < [1, .42, .3, .32][lvl] * (star ? .5 : 1) * (lvl ? tilt(rated(M.foe.men[foeUp()], 0), .75, 1.25) : 1), chase = M && res === "ball" && luck < .2;   // in a game he hits some good pitches too, and chases a few bad ones
   Object.assign(g, { ph: "windup", t: 0, n0: g.held || 0, end, dev, curve, right, res: weak ? "hit" : chase ? "strike" : res, weak, chase, star, D: cl(ms / 1000, .38, .8), whiff: chase || (good && (L.bat || M) && (curve || Math.random() < .5)) }); say();
 }
 const pitchAt = (u) => { const [mx, my] = hand(), i = Math.min(11, Math.floor(u * 12)), d = g.dev[i] + (g.dev[i + 1] - g.dev[i]) * (u * 12 - i); return [mx + (HX + (g.end - HX) - mx) * u + d, my + (HY + 6 - my) * u]; };
@@ -455,7 +455,7 @@ function drawPitch(tick) {
   if (M) drawMen(drawRunners());
   if (!(g.ph === "done" && g.moves && g.moves.some((m) => m.from < 1 && m.to))) sprite(gray, g.sw >= 0 ? "swing" : "idle", g.sw >= 0 ? swingAt(g.sw) : (tick * 14) % ART.at.idle.n, HX - 13, HY + 5);
   // the mitt to aim at, and how much room there is around it
-  if (g.ph !== "done") { const [X, Y] = P(tx, HY + 6), r = (lvl ? L.r / quick() : 13) * z; c.fillStyle = "rgba(255,198,41,.25)"; c.strokeStyle = "#ffc629"; c.lineWidth = 1.1 * z; c.beginPath(); c.arc(X, Y, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#8a4b22"; c.strokeStyle = "#3d1f0c"; c.lineWidth = .7 * z; c.beginPath(); c.arc(X, Y, 3.6 * z, 0, 7); c.fill(); c.stroke(); }
+  if (g.ph !== "done") { const [X, Y] = P(tx, HY + 6), r = (lvl ? mitt() / quick() : 13) * z; c.fillStyle = "rgba(255,198,41,.25)"; c.strokeStyle = "#ffc629"; c.lineWidth = 1.1 * z; c.beginPath(); c.arc(X, Y, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#8a4b22"; c.strokeStyle = "#3d1f0c"; c.lineWidth = .7 * z; c.beginPath(); c.arc(X, Y, 3.6 * z, 0, 7); c.fill(); c.stroke(); }
   const line = (pts, col, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = 1.5 * z; c.lineCap = "round"; c.setLineDash(dash ? [3 * z, 3.5 * z] : []); c.beginPath(); pts.forEach((p, i) => { const [X, Y] = P(...p); c[i ? "lineTo" : "moveTo"](X, Y); }); c.stroke(); c.restore(); };
   if (g.ph === "aim" && !g.pts.length && (set.ring === "on" || (set.ring === "level" && (lvl < 2 || g.call)))) {   // show the move first
     const b = g.call === "curve" ? 13 * g.side : 0, path = Array.from({ length: 17 }, (_, i) => { const u = i / 16; return [mx + (tx - mx) * u + b * Math.sin(u * Math.PI), my + (HY + 6 - my) * u]; }); line(path, "rgba(255,255,255,.75)", true);
@@ -575,28 +575,58 @@ const foeUp = () => M.at[1] % M.foe.men.length, short = (n) => { const w = Strin
 const batter = () => { const o = M.order; for (let i = 0; i < o.length; i++) { const m = manOf(o[(M.at[0] + i) % o.length]); if (tp(m) > 0) { M.at[0] += i; return m; } } return null; };   // a napping man is skipped
 const arm = () => { const a = manOf(M.order[0]); return tp(a) > 0 ? a : M.order.map(manOf).find((m) => tp(m) > 0); };
 const spend = (m, n) => { for (let i = 0; i < n; i++) tire(m); };
+// How good a man is, 0 to 9: contact, power, arm, glove (ratings.json, made from his real box scores by scripts/hit-ratings.mjs). It bends the game a little; how you play still decides it.
+const rated = (m, i) => (m && m.r ? +m.r[i] : m && m.me ? 7 : 5), tilt = (v, lo, hi) => lo + (hi - lo) * v / 9;
+const tag = (m) => (rated(m, 1) > 8 ? "Big power" : rated(m, 0) > 8 ? "Great contact hitter" : rated(m, 1) > 7 ? "Good power" : rated(m, 0) > 7 ? "Good contact hitter" : "");
+const win = () => LEVELS[lvl].win * (M && lvl ? tilt(rated(man, 0), .88, 1.16) : 1), mitt = () => PITCHES[lvl].r * (M && lvl ? tilt(rated(man, 2), .88, 1.2) : 1);
+const speed = () => RUN * (M && lvl ? tilt(rated(man, 3), .94, 1.12) : 1);   // a good glove gets a better jump
 const nth = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"), tally = (m = M) => `You ${m.runs[0]}, ${short(m.foe.n)} ${m.runs[1]}`;
 const brought = (n) => (n ? (n === 1 ? "A run scores!" : n + " runs score!") : "");
 // Teams with a name a parent wouldn't want read out loud are left alone
-const RUDE = /fat|beer|drunk|booze|whisk|vodka|tequila|wine|weed|bong|stoner|420|69|sex|porn|nude|naked|boob|tit|butt|ass|arse|dick|cock|penis|balls|nut(s|z)|crap|shit|sh1t|piss|poo|fart|turd|damn|hell|bitch|bastard|whore|slut|pimp|fuck|f[*]|suck|wtf|kill|murder|dead|death|blood|gun|bomb|nazi|hitler|devil|satan|drug|crack|cocaine|meth|addict|idiot|stupid|moron|loser|hate/i;
-async function newFoe() {   // a real club, about as good as yours. Only its name, colors and men are used
-  const n = ++foeAt; let k = NOBODY;
-  if (par.team) try { const F = await files(), mine = F.clubs.find((r) => r[0] === club.t), like = mine ? mine[2] : 0; const L = F.clubs.filter((r) => r[0] !== club.t && F.col[r[0]] && r[1].length > 2 && r[1].length < 25 && !RUDE.test(r[1]) && (!like || Math.abs(r[2] - like) < 2)); for (let i = 0; i < 12; i++) { const c = await loadClub(L[Math.random() * L.length | 0][0]); if (c.men.length > 8 && !c.men.slice(0, 9).some((m) => RUDE.test(m.n))) { k = c; break; } } } catch (_) {}
-  if (n !== foeAt) return; foe = { t: k.t, n: k.n, hat: k.hat, uni: k.uni, men: k.men.slice(0, 9).map((m) => ({ id: m.id, n: m.n, L: m.L })) }; if (scr === "start" && game === "inning") setup();
+const RUDE = /^no name$|fat|beer|drunk|booze|whisk|vodka|tequila|wine|weed|bong|stoner|420|69|sex|porn|nude|naked|boob|tit|butt|ass|arse|dick|cock|penis|balls|nut(s|z)|crap|shit|sh1t|piss|poo|fart|turd|damn|hell|bitch|bastard|whore|slut|pimp|fuck|f[*]|suck|wtf|kill|murder|dead|death|blood|gun|bomb|nazi|hitler|devil|satan|drug|crack|cocaine|meth|addict|idiot|stupid|moron|loser|hate/i;
+async function rivals(n) {   // real clubs, about as good as yours. Only their names, colors, men and men's ratings are used
+  const F = await files(), out = []; for (const m of club.men) if (F.rate[m.id]) m.r = F.rate[m.id];
+  const mine = F.clubs.find((r) => r[0] === club.t), like = mine ? mine[2] : 0, L = F.clubs.filter((r) => r[0] !== club.t && F.col[r[0]] && r[1].length > 2 && r[1].length < 25 && !RUDE.test(r[1]) && (!like || Math.abs(r[2] - like) < 2));
+  for (let i = 0; i < n * 12 && out.length < n && L.length; i++) { const c = await loadClub(L.splice(Math.random() * L.length | 0, 1)[0][0]).catch(() => null), nine = c && c.men.slice(0, 9); if (nine && nine.length > 8 && !nine.some((m) => RUDE.test(m.n))) out.push({ t: c.t, n: c.n, hat: c.hat, uni: c.uni, men: nine.map((m) => ({ id: m.id, n: m.n, L: m.L, r: m.r })) }); }
+  return out;
+}
+async function newFoe() {
+  const n = ++foeAt; let k = null; if (par.team) try { [k] = await rivals(1); } catch (_) {}
+  if (n !== foeAt) return; foe = k || NOBODY; if (scr === "start" && game === "inning") setup();
+}
+// A season: ten games against seven clubs, kept on this device
+const strength = (men) => men.reduce((s, m) => s + rated(m, 0) + rated(m, 1) + rated(m, 3), 0) / men.length / 3, getS = () => { const S = mem.get("season", null); return S && S.v === 1 && S.teams ? S : null; }, place = (n) => nth(n) + " place", wl = (t) => t.w + "-" + t.l + (t.d ? "-" + t.d : "");
+let making = false;
+async function newSeason() {
+  if (making) return; making = true; $("play").disabled = true; $("mfoe").textContent = "Finding seven teams…"; let L = []; try { L = par.team ? await rivals(7) : []; } catch (_) {} making = false; $("play").disabled = false;
+  if (L.length < 7) { $("mfoe").textContent = par.team ? "The teams didn't load. Try again in a bit." : "A grown-up can turn on other teams for a season."; return; }
+  mem.set("season", R.season([{ n: club.n || "You", t: club.t, good: strength(club.men.slice(0, 9)) }, ...L.map((k) => ({ ...k, good: strength(k.men) }))], { len: mem.get("len", 1), lvl, club: { t: club.t, n: club.n, hat: club.hat, uni: club.uni, men: club.men, at: club.at } })); playM();
 }
 function setup() {   // the start screen's part: who you play, how long, or the game that's waiting
-  const S = kept(), on = game === "inning"; $("mset").hidden = !on; $("game").classList.toggle("waiting", on && !!S); if (!on) return;
-  $("mold").hidden = !S; $("mpick").hidden = !!S;
-  if (S) { $("moldt").textContent = `${S.half ? "Bottom" : "Top"} of the ${nth(S.inn)}. ${tally(S)}.`; $("play").textContent = "Keep playing"; return; }
-  $("mfoe").textContent = foe ? "vs. " + foe.n : "Finding a team to play…"; if (!foe && !foeAt) newFoe();
-  choose("mlen", [[1, "1 inning"], [3, "3 innings"], [9, "9 innings"]], mem.get("len", 1), (v) => { mem.set("len", v); setup(); });
+  const K = kept(), on = game === "inning", kind = mem.get("kind", "one"), S = kind === "season" ? getS() : null, over = S && S.day >= R.DAYS; $("mset").hidden = !on; $("game").classList.toggle("waiting", on && (!!K || (!!S && !over))); if (!on) return;
+  $("mold").hidden = !K; $("mpick").hidden = !!K; $("mtable").hidden = !(S || (K && K.season));
+  if (K) { $("moldt").textContent = `${K.season && getS() ? `Season game ${getS().day + 1}. ` : ""}${K.half ? "Bottom" : "Top"} of the ${nth(K.inn)}. ${tally(K)}.`; $("play").textContent = "Keep playing"; return; }
+  choose("mkind", [["one", "One game"], ["season", "Season"]], kind, (v) => { mem.set("kind", v); start(); });
+  $("mother").hidden = kind === "season"; $("mlen").hidden = !!S && !over;
+  if (kind === "season") { $("mfoe").textContent = !S ? "10 games against 7 real clubs" : over ? `Season over: ${wl(S.teams[0])}, ${place(R.place1(S))}` : `Game ${S.day + 1} of ${R.DAYS}: vs. ${S.teams[R.pairs(S.day)[0][1]].n}` + (S.day ? ` · ${wl(S.teams[0])}, ${place(R.place1(S))}` : ""); $("play").textContent = !S || over ? "Start the season" : "Play ball!"; }
+  else { $("mfoe").textContent = foe ? "vs. " + foe.n : "Finding a team to play…"; if (!foe && !foeAt) newFoe(); }
+  if (!S || over) choose("mlen", [[1, "1 inning"], [3, "3 innings"], [9, "9 innings"]], mem.get("len", 1), (v) => { mem.set("len", v); setup(); });
+}
+function standings() {
+  const S = getS(); if (!S) return; const row = (L, tag) => { const r = document.createElement("tr"); r.append(...L.map((v) => { const d = document.createElement(tag || "td"); d.textContent = v; return d; })); return r; };
+  $("tsay").textContent = S.day >= R.DAYS ? (R.place1(S) === 1 ? "You won the season!" : `You finished in ${place(R.place1(S))}.`) : `After ${S.day} of ${R.DAYS} games`;
+  $("ttab").replaceChildren(row(["Club", "W-L", "Runs", "Against"], "th"), ...R.table(S).map((t) => { const r = row([t.i || t.n === "You" ? t.n : t.n + " (you)", wl(t), t.rs, t.ra]); if (!t.i) r.className = "me"; return r; }));
+  const L = Object.entries(S.men).map(([id, v]) => [(id === "me" ? me && me.n : (S.club.men.find((m) => String(m.id) === id) || {}).n) || "Me", ...v]).sort((a, b) => b[3] - a[3] || b[2] - a[2]);
+  $("tmen").replaceChildren(row(["Your men", "At bats", "Hits", "Homers", "Batted in"], "th"), ...L.map((m) => row(m.slice(0, 5)))); $("tmenw").hidden = !L.length; $("tdlg").showModal();
 }
 function playM() {
   const S = kept();
   if (S) { M = S; if (club.t !== M.club.t || club.men.length !== M.club.men.length) useClub(M.club, M.order[0]); lvl = M.lvl; mem.set("lvl", lvl); }
   else {
+    const year = mem.get("kind", "one") === "season", Z = year ? getS() : null; if (year && (!Z || Z.day >= R.DAYS)) return newSeason();
+    if (Z) { if (club.t !== Z.club.t) useClub(Z.club, man.me ? "me" : ""); lvl = Z.lvl; mem.set("lvl", lvl); foe = Z.teams[R.pairs(Z.day)[0][1]]; }
     const mates = club.men.filter((m) => m !== man).slice(0, 8), k = foe || NOBODY;
-    M = R.fresh({ len: mem.get("len", 1), lvl, club: { t: club.t, n: club.n, hat: club.hat, uni: club.uni, men: club.men, at: club.at }, order: [man, ...mates].map((m) => m.id), foe: k, d: Date.now() }); foe = null; foeAt = 0; saveM();
+    M = R.fresh({ len: Z ? Z.len : mem.get("len", 1), season: !!Z, box: {}, lvl, club: { t: club.t, n: club.n, hat: club.hat, uni: club.uni, men: club.men, at: club.at }, order: [man, ...mates].map((m) => m.id), foe: k, d: Date.now() }); foe = null; foeAt = 0; saveM();
   }
   dots = []; pits = []; pops = []; far = count = 0; began = Date.now(); dogUp(); cam = null; g = { ph: "idle", t: 0, sw: -1, fx: [] }; nextM(true);
 }
@@ -609,34 +639,35 @@ function nextM(first) {
     return say(M.half ? "Take the field!" : "Your turn to bat!", `${M.half ? "Bottom" : "Top"} of the ${nth(M.inn)} · ${tally()}`);
   }
   const m = M.half ? arm() : batter(); if (!m) return napM(); man = m;
-  if (!M.half) { mode("hit"); nextSwing(); if (!M.strikes) say(man.n ? man.n + " is up!" : "You're up!", men()); (document.activeElement === $("swing")) || $("swing").focus({ preventScroll: true }); return; }
+  if (!M.half) { mode("hit"); nextSwing(); if (!M.strikes) say(man.n ? man.n + " is up!" : "You're up!", men() || tag(man)); (document.activeElement === $("swing")) || $("swing").focus({ preventScroll: true }); return; }
   const p = M.play; mode(p === "fly" ? "catch" : p === "ground" ? "throw" : "pitch");
-  if (p === "fly") { nextFly(); g.t = .45; } else if (p === "ground") nextGrounder(); else { nextPitch(); if (!M.balls && !M.strikes && !g.call) say(M.foe.men[foeUp()].n + " is up", men()); }
+  if (p === "fly") { nextFly(); g.t = .45; } else if (p === "ground") nextGrounder(); else { nextPitch(); if (!M.balls && !M.strikes && !g.call) say(M.foe.men[foeUp()].n + " is up", men() || tag(M.foe.men[foeUp()])); }
   $("cv").focus({ preventScroll: true });
 }
+const book = (v) => { const b = M.box[man.id] || (M.box[man.id] = [0, 0, 0, 0, 0]); v.forEach((x, i) => { b[i] += x; }); };   // at bats, hits, homers, batted in, strikeouts
 const settle = (r, hold) => { g.moves = r.moves; g.hold = Math.max(hold, .5 + .5 * Math.max(0, ...r.moves.map((m) => m.to - m.from))); score(); M.wait = R.end(M); saveM(); };   // the board keeps the old count up until the next batter
 const line2 = (t) => { $("say").children[1].textContent = t; };
 function landM(kind) {   // the end of one of your swings
   const F = g.fly, w = man.id; g.ph = "done"; g.t = 0; dots.push(kind);
   if (kind === "miss") {
     const k = R.strike(M); aww();
-    if (k) { say("Strike three!", (man.n || "He") + " is out"); spend(man, 1); settle(R.out(M, w), 1.5); } else { say(M.strikes > 1 ? "Strike two!" : "Strike one!", g.missed ? (g.off < 0 ? "Swing a little later" : "Swing a little sooner") : "Swing when it gets there"); saveM(); score(); }
+    if (k) { say("Strike three!", (man.n || "He") + " is out"); spend(man, 1); book([1, 0, 0, 0, 1]); settle(R.out(M, w), 1.5); } else { say(M.strikes > 1 ? "Strike two!" : "Strike one!", g.missed ? (g.off < 0 ? "Swing a little later" : "Swing a little sooner") : "Swing when it gets there"); saveM(); score(); }
     return;
   }
   spend(man, 2);
-  if (kind === "hr") { homer(F); const r = R.hit(M, 4, w); settle(r, 2.6); return line2(r.runs > 3 ? "GRAND SLAM! " + F.ft + " feet" : brought(r.runs) + " " + F.ft + " feet"); }
-  if (F.out) { noise("pop"); aww(); say(F.gr ? "Out at first!" : "He caught it!", ""); const two = M.outs > 1; settle(R.out(M, w, F.gr), F.gr ? 1.5 : 1.35); return line2(two ? "Three outs" : M.wait ? "" : M.outs + (M.outs === 1 ? " out" : " outs")); }
+  if (kind === "hr") { homer(F); const r = R.hit(M, 4, w); book([1, 1, 1, r.runs, 0]); settle(r, 2.6); return line2(r.runs > 3 ? "GRAND SLAM! " + F.ft + " feet" : brought(r.runs) + " " + F.ft + " feet"); }
+  if (F.out) { noise("pop"); aww(); say(F.gr ? "Out at first!" : "He caught it!", ""); const two = M.outs > 1; book([1, 0, 0, 0, 0]); settle(R.out(M, w, F.gr), F.gr ? 1.5 : 1.35); return line2(two ? "Three outs" : M.wait ? "" : M.outs + (M.outs === 1 ? " out" : " outs")); }
   if (!F.gr) { crater(F.x, F.y, cl(F.ft / 330, .2, 1)); fetchIt(F.x, F.y); }
-  crowd(F.bases > 1 ? "cheer" : "claps"); const r = R.hit(M, F.bases, w); settle(r, 1.5); say(["", "Base hit!", "DOUBLE!", "TRIPLE!"][F.bases], brought(r.runs) || F.ft + " feet");
+  crowd(F.bases > 1 ? "cheer" : "claps"); const r = R.hit(M, F.bases, w); book([1, 1, 0, r.runs, 0]); settle(r, 1.5); say(["", "Base hit!", "DOUBLE!", "TRIPLE!"][F.bases], brought(r.runs) || F.ft + " feet");
 }
 // Their fielders. reach = how far one gets while the ball is up, by level. In T-Ball everything drops in.
 const REACH = [0, 34, 62, 74], posts = () => { const o = (deg, k) => { const a = deg * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a) * .86, d = wall(K.foot, dx, dy) * k; return [HX + dx * d, HY + dy * d]; }; return K.post || (K.post = [mix(base(1), base(2), .3), mix(base(1), base(2), .75), mix(base(3), base(2), .7), mix(base(3), base(2), .15), o(-27, .68), o(0, .7), o(27, .68)].map((q, i) => (i < 4 ? [q[0], q[1] - 9] : q))); };
 function fieldIt(F) {
-  const q = lvl ? Math.abs(g.off) / LEVELS[lvl].win : Math.random();
+  const q = lvl ? Math.abs(g.off) / win() : Math.random();
   if (!F.hr && (q > .75 || Math.random() < .3)) {   // topped it: on the ground
     const a = Math.atan2(F.x - HX, (HY - F.y) / .86), dx = Math.sin(a), dy = -Math.cos(a) * .86, d = wall(K.foot, dx, dy) * (.44 + Math.random() * .1); Object.assign(F, { x: HX + dx * d, y: HY + dy * d, h: 5, D: .95, gr: true, ft: Math.round(d * K.ft) });
   }
-  if (F.hr) return; const L = posts().map((p, i) => [Math.hypot(p[0] - F.x, p[1] - F.y), i]).filter((p) => !F.gr || p[1] < 4).sort((a, b) => a[0] - b[0]), [d, i] = L[0], reach = REACH[lvl] * (F.gr ? .62 : 1) * (.75 + Math.random() * .5);
+  if (F.hr) return; const L = posts().map((p, i) => [Math.hypot(p[0] - F.x, p[1] - F.y), i]).filter((p) => !F.gr || p[1] < 4).sort((a, b) => a[0] - b[0]), [d, i] = L[0], reach = REACH[lvl] * (F.gr ? .62 : 1) * (.75 + Math.random() * .5) * tilt(rated(M.foe.men[(i + 2) % M.foe.men.length], 3), .85, 1.15);
   F.by = i; F.out = d < reach; F.go = d ? Math.min(1, reach / d) : 1; if (F.out) { F.go = 1; return; }
   F.bases = F.gr ? 1 : F.ft > 300 && d - reach > 45 ? 3 : F.ft > 235 && d - reach > 14 ? 2 : 1; if (!lvl) F.bases = F.ft > 300 ? 2 : 1;
 }
@@ -662,7 +693,7 @@ function arriveM() {   // the end of one of your guy's pitches
     if (k) { noise("cheer"); g.jolt = .5; pop(HX, HY - 14, 30, "255,198,41"); burst(HX, HY - 14, 24, GOLD); say("He's out!", nm + " struck out"); spend(man, 1); settle(R.out(M, w), 1.5); }
     else { say(M.strikes > 1 ? "Strike two!" : "Strike one!", g.chase ? "He chased it!" : g.curve ? "What a curve!" : g.star ? "Right on the mitt" : ""); saveM(); score(); }
   } else if (g.res === "hit") {
-    noise("crack"); buzz(15); const gone = !g.weak && lvl > 1 && Math.random() < .3, a = (Math.random() - .5) * 1.1, k = gone ? 3 : 1; g.bat = [Math.sin(a) * 150 * k, -Math.cos(a) * 130 * k]; dots.push("miss");
+    noise("crack"); buzz(15); const gone = !g.weak && lvl > 1 && Math.random() < tilt(rated(M.foe.men[w], 1), .12, .5), a = (Math.random() - .5) * 1.1, k = gone ? 3 : 1; g.bat = [Math.sin(a) * 150 * k, -Math.cos(a) * 130 * k]; dots.push("miss");
     if (gone) { aww(); spend(man, 1); const r = R.hit(M, 4, w); settle(r, 2.2); say("Gone!", nm + " hit a homer"); }
     else { M.play = Math.random() < .5 ? "fly" : "ground"; g.hold = .75; saveM(); say("He hit it!", M.play === "fly" ? "Get under it!" : "Pick a base!"); }
   } else {
@@ -692,6 +723,10 @@ function napM() { saveM(); jotM(); leaveM("Nap time!", "Everybody's out of TP. Y
 const jotM = () => { const was = game; game = "inning"; jot(Math.min(1800, (Date.now() - began) / 1000)); game = was; };
 function overM() {
   const [a, b] = M.runs, rec = mem.get("rec", [0, 0, 0]); rec[a > b ? 0 : a < b ? 1 : 2]++; mem.set("rec", rec); mem.set("match", null); jotM(); noise("win"); if (a >= b) crowd("roar");
+  const S = M.season && getS(); if (S) {
+    const last = R.dayDone(S, a, b, M.box), p = R.place1(S); mem.set("season", S); if (last && p === 1) crowd("roar");
+    leaveM(last ? (p === 1 ? "Champions!" : "Great season!") : a > b ? "You win!" : a < b ? "Good game!" : "Tie game!", `${tally({ runs: [a, b], foe: S.teams[R.pairs(S.day - 1)[0][1]] })}. ${last ? "Season over: " : ""}${wl(S.teams[0])}, ${place(p)}.`); if (last) standings(); return;
+  }
   leaveM(a > b ? "You win!" : a < b ? "Good game!" : "Tie game!", `${tally()}. ${rec[0]} ${rec[0] === 1 ? "win" : "wins"} so far.`);
 }
 
@@ -970,6 +1005,10 @@ addEventListener("keydown", (e) => { if (scr === "hit" && game === "catch" && /^
 addEventListener("keyup", (e) => { if (g.keys) delete g.keys[e.key]; });
 addEventListener("keydown", (e) => { if (scr !== "hit" || e.repeat || (e.key !== " " && e.key !== "Enter")) return; const t = e.target; if (t.closest && t.closest("button,a,input,dialog") && t !== $("swing")) return; e.preventDefault(); swing(); });
 $("stop").onclick = () => { if (M) { saveM(); jotM(); return leaveM(); } say(); g = { ph: "idle", t: 0, sw: -1, fx: [] }; start(); $("play").focus({ preventScroll: true }); };
+$("mtable").onclick = standings;
+$("tdone").onclick = () => $("tdlg").close();
+$("tnew").onclick = () => { const b = $("tnew"); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Sure? This clears the season. Tap again"; return; } const K = kept(); if (K && K.season) mem.set("match", null); mem.set("season", null); $("tdlg").close(); start(); };
+$("tdlg").addEventListener("close", () => { delete $("tnew").dataset.sure; $("tnew").textContent = "Start a new season"; });
 $("mnew").onclick = () => { mem.set("match", null); start(); $("play").focus({ preventScroll: true }); };
 $("mother").onclick = () => { foe = null; foeAt++; $("mfoe").textContent = "Finding a team to play…"; newFoe(); };
 $("pick").onclick = () => { guys(); $("guys").showModal(); };

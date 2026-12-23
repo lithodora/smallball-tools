@@ -32,6 +32,8 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
           node scripts/archive.mjs --max 1500 --pause 350
+      - name: Player ratings for the mini games (smallball.club/hit/)
+        run: node scripts/hit-ratings.mjs || echo "The mini game ratings failed; Real Stats still commits."
       - name: List the lefties (Club Kit L badges and Collector Cards)
         run: node scripts/hands.mjs || echo "The lefty list failed; Real Stats still commits."
       - name: Match each top club's games to its stars at the time (At the Top tracker pages, docs/realstats/top/)

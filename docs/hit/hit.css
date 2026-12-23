@@ -138,3 +138,5 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 .mset{margin:2px 0 10px}.mset p{margin:4px 0 8px}.mset .opts{justify-content:center}
 #game.waiting .lv,#game.waiting .lvt{display:none}
 @media (max-width:400px){.mb{gap:7px;padding:8px 9px;font-size:15px}}
+.tb{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:16px}.tb th,.tb td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--edge)}.tb th:first-child,.tb td:first-child{text-align:left;overflow-wrap:anywhere}.tb th{color:var(--muted);font-size:14px}.tb .me td{color:var(--gold);font-weight:700}
+#mkind{max-width:340px;margin:0 auto 8px}

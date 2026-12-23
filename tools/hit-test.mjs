@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -97,7 +97,7 @@ const robot = (p, skill) => p.evaluate((skill) => { const cv = document.querySel
     if (game === "hit" && g.sw < 0 && (g.ph === "tee" ? g.t > .15 : g.ph === "pitch" && g.t > g.T - hitTest.LAG + (g.bot ? g.late * (g.T / 1.7) : -.4))) hitTest.swing();
     if (game === "pitch" && g.ph === "aim" && g.t > .1) hitTest.pitch(g.bot ? 0 : 30);
     if (game === "catch" && g.ph === "fly") g.go = g.bot ? g.to : null;
-    if (game === "throw" && g.ph === "have" && g.bot) { const w = g.throws ? g.runs.find((r) => !r.out && !r.safe) : g.runs.find((r) => r.to === g.lead); if (w && w.to !== g.spot) g.pick = w.to; } }; }, skill);
+    if (game === "throw" && g.ph === "have" && (g.bot || (!M.lvl && g.t > 6))) { const w = g.throws ? g.runs.find((r) => !r.out && !r.safe) : g.runs.find((r) => r.to === g.lead); if (w && w.to !== g.spot) g.pick = w.to; } }; }, skill);
 if (part("game")) await Promise.all([[0, 390, .9], [1, 390, .8], [2, 1366, .6], [3, 390, .75]].map(async ([l, w, sk]) => {
   const p = await open(w, 760, 1, "?game=inning"); if (l === 3) { await p.evaluate(() => localStorage.setItem("hit-par", JSON.stringify({ speed: 3 }))); await p.reload(); await p.waitForSelector("#mset:not([hidden])"); }   // nine innings, with no TP limit
   await p.click(`#lv button:nth-child(${l + 1})`); await p.click(`#mlen button:nth-child(${l === 3 ? 3 : 1})`); await p.waitForFunction(() => /^vs/.test(document.querySelector("#mfoe").textContent), null, { timeout: 9000 }); await snap(p, "game-start-" + l); await p.click("#play"); await waitFor(p, "Your turn"); await snap(p, "game-turn-" + l); await robot(p, sk); if (l === 3) await p.evaluate(() => { hitTest.fast = 25; });
@@ -113,6 +113,15 @@ if (part("game")) { // the scoreboard fits the smallest phone, even late in a bi
 }
 if (part("game")) { // when the whole lineup is out of TP the game waits for them
   const p = await open(390, 760, 1, "?game=inning"); await p.click("#play"); await p.waitForTimeout(300); await p.evaluate(() => localStorage.getItem("hit-match")); await robot(p, .9); await p.waitForTimeout(1500); await p.evaluate(() => { hitTest.tank(0); }); await p.waitForFunction(() => /Nap/.test(document.querySelector("#title").textContent), null, { timeout: 9000 }); ok(/saved/.test(await p.innerText("#whobest")) && !p.errs.length, "everybody napping: " + await p.innerText("#whobest") + p.errs); await snap(p, "game-nap"); await p.context().close();
+}
+if (part("game")) { // a real club's men bring their ratings, and those come from box scores, not skills
+  const p = await open(390, 760, 1, "?game=inning&club=748"); await p.waitForFunction(() => /^vs/.test(document.querySelector("#mfoe").textContent), null, { timeout: 9000 }); await p.click("#play"); await p.waitForTimeout(300); const r = await p.evaluate(() => { const { M } = hitTest.now; return { a: M.club.men.slice(0, 9).map((m) => m.r), b: M.foe.men.map((m) => m.r) }; });
+  ok([...r.a, ...r.b].every((x) => /^\d{4}$/.test(x)) && new Set(r.a).size > 2 && !p.errs.length, "both clubs have ratings: " + r.a.join(" ") + " vs " + r.b.join(" ") + p.errs); await p.context().close();
+}
+if (part("season")) { // ten quick games in a row, with standings, your men's stats and a champion
+  const p = await open(390, 760, 1, "?game=inning"); await p.evaluate(() => localStorage.setItem("hit-par", JSON.stringify({ speed: 3 }))); await p.reload(); await p.click("#mkind button:nth-child(2)"); ok(/10 games/.test(await p.innerText("#mfoe")), "season: the start screen says what it is"); await p.click("#lv button:nth-child(1)"); await p.click("#mlen button:nth-child(1)"); await snap(p, "season-start");
+  for (let d = 1; d <= 10; d++) { await p.click("#play"); await waitFor(p, "Your turn"); await robot(p, d === 3 ? .1 : .8); await p.evaluate(() => { hitTest.fast = 30; }); await p.waitForFunction(() => document.querySelector("#game").dataset.scr === "start", null, { timeout: 30000 }); await p.evaluate(() => { hitTest.fast = 1; hitTest.each = null; }); if (d === 4) { await snap(p, "season-mid"); await p.click("#mtable"); await snap(p, "season-table"); ok(/After 4 of 10/.test(await p.innerText("#tsay")) && await p.locator("#ttab tr").count() === 9 && await p.locator("#tmen tr").count() > 5, "season: standings and stats after four games"); await p.click("#tdone"); } }
+  ok(await p.isVisible("#tdlg") && /won the season|finished in/.test(await p.innerText("#tsay")), "season: it ends with the final standings: " + await p.innerText("#tsay")); await snap(p, "season-end"); await p.click("#tdone"); ok(/Season over/.test(await p.innerText("#mfoe")) && await p.innerText("#play") === "Start the season" && !p.errs.length, "season: and another can start: " + await p.innerText("#title") + " " + p.errs); await p.context().close();
 }
 if (part("eugene")) {   // eight balls that all come down in one corner: Eugene is well clear of every one, and pops up in the old holes
   const p = await open(390, 760, 2, "?game=hit"); await p.evaluate(() => { const r = Math.random; Math.random = () => .61 + r() * .39; delete document.querySelector("#game").dataset.eug; }); await p.click("#lv button:nth-child(1)"); await p.click("#play"); const far = [];

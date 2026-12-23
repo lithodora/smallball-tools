@@ -29,3 +29,18 @@ export function end(M) {
   if (last && (a !== b || M.lvl === 0 || M.inn > M.len + 1)) return "over";   // two extra innings at most
   M.inn++; M.half = 0; return "side";
 }
+
+// ── a season: you (team 0) and seven other clubs, 10 days. The other games are played by dice, a better club winning more often ──
+export const DAYS = 10;
+export const pairs = (d) => { const r = [0, 1, 2, 3, 4, 5, 6].map((i) => 1 + (i + d) % 7); return [[0, r[0]], [r[1], r[6]], [r[2], r[5]], [r[3], r[4]]]; };
+export const season = (teams, o) => ({ v: 1, day: 0, ...o, teams: teams.map((t) => ({ w: 0, l: 0, d: 0, rs: 0, ra: 0, good: 5, ...t })), men: {}, log: [] });
+const note = (t, a, b) => { t.rs += a; t.ra += b; t[a > b ? "w" : a < b ? "l" : "d"]++; };
+const dice = (len, good, rnd) => { let n = 0; for (let i = 0; i < len * 4; i++) if (rnd() < .1 + .02 * good) n++; return n; };
+export function dayDone(S, you, them, box, rnd = Math.random) {   // your score goes in and everybody else plays
+  for (const [a, b] of pairs(S.day)) { let x = you, y = them; if (a) { x = dice(S.len, S.teams[a].good, rnd); y = dice(S.len, S.teams[b].good, rnd); if (x === y) rnd() < .5 ? x++ : y++; } else S.log.push([b, x, y]); note(S.teams[a], x, y); note(S.teams[b], y, x); }
+  for (const id in box) { const m = S.men[id] || (S.men[id] = [0, 0, 0, 0, 0]); box[id].forEach((v, i) => { m[i] += v; }); }
+  S.day++; return S.day >= DAYS;
+}
+export const pct = (t) => (t.w + t.d / 2) / Math.max(1, t.w + t.l + t.d);
+export const table = (S) => S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => pct(b) - pct(a) || (b.rs - b.ra) - (a.rs - a.ra) || a.i - b.i);
+export const place1 = (S) => table(S).findIndex((t) => !t.i) + 1;

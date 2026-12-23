@@ -5,7 +5,7 @@
 <meta name="description" content="Hit homers, run down fly balls and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=8">
+<link rel="stylesheet" href="hit.css?v=9">
 <script src="../assets/sitebar.js?v=20261223h" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -32,7 +32,8 @@
     <button type="button" class="play one-play" id="play">Play ball!</button>
     <div class="mset" id="mset" hidden>
       <div id="mold"><p id="moldt"></p><button type="button" class="ln" id="mnew">Start a new game instead</button></div>
-      <div id="mpick"><p><b id="mfoe"></b> <button type="button" class="ln" id="mother">Another team</button></p><div class="opts" id="mlen" role="group" aria-label="How long"></div></div>
+      <div id="mpick"><div class="opts" id="mkind" role="group" aria-label="One game or a season"></div><p><b id="mfoe"></b> <button type="button" class="ln" id="mother">Another team</button></p><div class="opts" id="mlen" role="group" aria-label="How long"></div></div>
+      <button type="button" class="ln" id="mtable" hidden>Standings and stats</button>
     </div>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
@@ -95,11 +96,18 @@
   <h3>Buzz (Android phones)</h3><div class="opts" id="sbuzz" role="group" aria-label="Buzz"></div>
   <h3>Swing button side (wide screens)</h3><div class="opts" id="sside" role="group" aria-label="Swing button side"></div>
 </div></dialog>
+<dialog id="tdlg" aria-labelledby="tdh"><div class="in">
+  <div class="gtop"><h2 id="tdh">Standings</h2><button type="button" class="one-alt" id="tdone">Done</button></div>
+  <p id="tsay"></p><table class="tb" id="ttab"></table>
+  <div id="tmenw"><table class="tb" id="tmen"></table></div>
+  <p class="fine">Your season stays on this device. The other clubs are real SmallBall clubs, but their games here are made up, and nothing on SmallBall changes.</p>
+  <button type="button" class="ln" id="tnew">Start a new season</button>
+</div></dialog>
 <dialog id="parks" aria-labelledby="ph"><div class="in">
   <div class="gtop"><h2 id="ph">Where to?</h2><button type="button" class="one-alt" id="pdone">Done</button></div>
   <div class="grid pk" id="pgrid"></div>
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=8"></script>
+<script type="module" src="app.mjs?v=9"></script>
 </body></html>
