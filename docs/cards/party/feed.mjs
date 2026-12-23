@@ -8,6 +8,8 @@ const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then
 // 🎁 The Christmas ticket collection (cards/gifts/, Benton: "Announce the collection a bunch on rip party. Used now or to grow the game as
 // new owners come in"): tickets that reached club 1552 inside the window, from the Prize Vault's own list (filled hourly).
 export const GIFTS = { from: Date.parse("2026-12-23T19:15:00Z"), to: Date.parse("2026-12-25T17:00:00Z") };
+// 🔥 SmallBall's own flash sale (its /shop answer, "DT Flash Sale"): a cheap day to buy a Deluxe Trainer and give it. Gone by itself when it ends.
+export const SALE = { from: Date.parse("2026-12-23T23:11:00Z"), to: Date.parse("2026-12-24T23:11:00Z") };
 export async function giftFeed(demo) {
   if (demo) return (await demo_()).gifts();
   const v = await get(new URL("../../vault/vault.json?t=" + Math.floor(Date.now() / 3e5), import.meta.url)); if (!v || !Array.isArray(v.tickets)) return null;
