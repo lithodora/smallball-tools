@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.337.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.337.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.337.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.337.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.338.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.338.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.338.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.338.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,11 +15,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ⚙️ Club Kit 1.338.0: ST++ on the computer: one clear ⚙️ Trainer settings panel (from ⋯ More and the gold button) and a bigger Skill board with a gold scroll bar.
 - ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.
 
 - 🎭 Collector Cards: every Classic Games card shows its Drama score (the same one the Hill and Real Stats use), the set runs from the most drama down, and the winner's man stands on the card in club colours.
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).
+
+## December 23, 2026 (Club Kit 1.338.0: ⚙️ ST++ Trainer settings panel, 📊 bigger Skill board)
+- ⚙️ **One Trainer settings panel** (Club Kit 1.338.0, Slip: "This isn't a great Trainer Settings or More Buttons" → "Go for both!"): on the computer, ⋯ More and the gold ⚙️ Trainer settings button open one clear panel. Do it now buttons sit on top, then The field, Trainer's Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF. Locked ones are faded.
+- 📊 **Bigger Skill board** (Slip: "Bigger font … Obvious scroll bar"): bigger tabs and rows on the ST++ top board, the column names stay put while you scroll, a gold scroll bar and a ▼ N more men tag you can press.
 
 ## December 23, 2026 (Club Kit 1.337.2: ⬆ ST++ buttons on top, one name per man)
 - ⬆ **ST++ buttons on top** (Club Kit 1.337.0, Slip: "ST++ bottom tool bar should live on top on desktop"): on the computer, the big button row sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom.
