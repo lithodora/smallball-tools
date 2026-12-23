@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.48 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.67 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📧 **Phone only means phone only (Tournament Central 4.49):** if you turned off all emails in SB Alerts, the Lockout League stops emailing you too. Your phone alerts carry on. smallball.club/alerts/
 - 🎁 **The ticket collection joins the Card Ripping Party (website):** the party board on SBSN asks for spare tickets, shows who gave and thanks each new giver. The Party tab in the SBSN Live Companion has a button that shows you how to give one.
 - 📖 **Every Prize Vault ticket is public, in and out (website, Tournament Central 4.48):** smallball.club/vault/ lists each ticket with who gave it, when, who got it and what for. Donated tickets can also be saved for new owners, and the Vault is now read about every 10 minutes.
 - ⚾ **Hit! A hitting game for kids and grown-ups (website):** one button, ten swings, and home runs that splash down behind Ocean Park. Bat with your own club's men in your own colors. Four levels, from a ball on a tee to Big League heat with change-ups. No sign-in, and nothing on your real team changes. smallball.club/hit/

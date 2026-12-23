@@ -82,6 +82,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   <div class="card" id="me-dc"></div>
   <div class="card"><h2>Alerts</h2>
     <label class="tog"><input type="checkbox" id="t-email"> 📧 Email me when my series opens and ends</label>
+    <p class="muted" id="t-sba" hidden style="margin:0 0 6px">📲 Your SB Alerts are set to phone only, so league emails are off too. To get them again, tick any 📧 box in <a href="../../alerts/#go=mail">SB Alerts</a>.</p>
     <label class="tog" style="margin-left:26px"><input type="checkbox" id="t-daily"> ⚾ Plus a game-day email each day (score + my games) and a reminder if I haven't played</label>
     <label class="tog"><input type="checkbox" id="t-dc"> 💬 Ping me in Discord when my series opens</label>
     <button class="go" id="b-prefs">Save</button> <span class="ok" id="ok-prefs"></span>
@@ -171,7 +172,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
       : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
     try { $('lg-sba').href = '../../alerts/#em=' + encodeURIComponent(ME.e) + '&clubs=' + encodeURIComponent(all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // 📲 SB Alerts, your email and clubs filled in
-    $('t-email').checked = !!r.emailOn; $('t-daily').checked = !!r.emailOn && r.emailDaily !== false; $('t-daily').disabled = !r.emailOn; $('t-dc').checked = !!r.discordOn;
+    $('t-sba').hidden = !r.sbaOff; $('t-email').checked = !!r.emailOn; $('t-daily').checked = !!r.emailOn && r.emailDaily !== false; $('t-daily').disabled = !r.emailOn; $('t-dc').checked = !!r.discordOn;
     Array.prototype.forEach.call(document.querySelectorAll('[data-leave]'), function (btn) {
       var arm = 0;
       btn.onclick = function () {
