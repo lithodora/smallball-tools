@@ -148,6 +148,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
+    if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/channel') return channelRoute(req, env, ctx);   // 📺 SBSN Community Channel: what's on when On Air is off
     if (url.pathname === '/mail') return mailRoute(req, env);
@@ -2923,6 +2924,35 @@ async function pushRoute(req, env, url) {
   return out({ ok: false, error: 'Unknown request.' }, 404);
 }
 
+// 🗣️ The SmallBall forums (Forumotion): their public feed as a short list for smallball.club/forums/, because the
+// forum doesn't let other sites read it. Read-only, cached 5 minutes. No poster names are passed on.
+const FORUM_URL = 'https://smallball-sports.forumotion.com';
+function forumTopics(xml) {
+  const un = (s) => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => (+n > 0 && +n < 0x110000 ? String.fromCodePoint(+n) : '')).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const seen = new Set(), out = [];
+  for (const e of String(xml).match(/<(entry|item)\b[\s\S]*?<\/\1>/g) || []) {
+    const tag = (n) => un((new RegExp('<' + n + '\\b[^>]*>([\\s\\S]*?)</' + n + '>').exec(e) || [])[1]);
+    const links = (e.match(/<link\b[^>]*>/g) || []).map((l) => ({ alt: !/rel=/.test(l) || /rel=["']alternate/.test(l), u: un((/href=["']([^"']+)/.exec(l) || [])[1]) })).filter((l) => l.u);
+    const u = ((links.find((l) => l.alt) || links[0] || {}).u || tag('link')).split('#')[0];
+    const t = tag('title'), at = Date.parse(tag('updated') || tag('published') || tag('pubDate'));
+    if (!t || !/^https:\/\/smallball-sports\.forumotion\.com\/t\d/.test(u) || seen.has(u)) continue;
+    seen.add(u);
+    const c = /<category\b[^>]*\b(?:label|term)=(?:"([^"]*)"|'([^']*)')/.exec(e);
+    out.push({ t: t.slice(0, 160), u, c: (c ? un(c[1] || c[2]) : tag('category')).slice(0, 60), at: at > 0 ? new Date(at).toISOString() : '' });
+  }
+  return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, 25);
+}
+async function forumFeedRoute(req) {
+  const out = (o, status, age) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': age ? 'public, max-age=' + age : 'no-store' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'GET') return out({ error: 'GET only.' }, 405);
+  try {
+    const r = await fetch(FORUM_URL + '/feed/?type=atom', { headers: { accept: 'application/atom+xml, application/xml' }, cf: { cacheTtlByStatus: { '200-299': 300, '300-599': 0 }, cacheEverything: true } });
+    const topics = r.ok ? forumTopics(await r.text()) : [];
+    if (!topics.length) return out({ error: 'The forum list didn\'t load.', status: r.status }, 502);
+    return out({ topics }, 200, 300);
+  } catch (e) { return out({ error: 'The forum didn\'t answer.' }, 502); }
+}
 async function liveRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });

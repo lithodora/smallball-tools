@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.348.0";   // filled in by the build
+  const KIT_VERSION = "1.348.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4005,6 +4005,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.348.1", d: "Dec 23", k: "small", items: ["🗣️ <b>The SmallBall forums have a new home:</b> the Forums link and the forums card now open smallball-sports.forumotion.com. The new forum has its own sign-up."] },
     { v: "1.348.0", d: "Dec 23", items: ["👍 👎 <b>Quick votes:</b> on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Then add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next.", "📝 <b>Rate more features</b> in the Feedback form lists everything else, with a search box. Press the same thumb again to take a vote back."], mob: ["👍 👎 <b>Quick votes:</b> open ☰ → 📝 Feedback on any page and tap a thumb, plus 🔁 I use it a lot or ⭐ My favorite. Rate more features lists everything else."] },
     { v: "1.347.0", d: "Dec 23", items: ["🔎 <b>Feedback checks your settings while you type:</b> say something is missing and it looks at your own switches. \"Check this first: your 📈 Stat trends switch is off\", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.", "🎯 <b>So close!</b> is a new kind of feedback: really close, one tweak · good direction, but… · right idea, wrong spot.", "⚙ Your kit settings now go along with a report, so we can find the trouble faster. You see them before you send; notes and names are never in there."] },
     { v: "1.346.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages in the Standard Trainer too:</b> the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top."] },
@@ -4525,7 +4526,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     { v: "1.110.0", d: "Dec 4", items: ["📺 <b>SBSN live:</b> when the SmallBall Sports Network is live on Twitch, a red 🔴 SBSN LIVE button shows in SmallBall's top menu and one pop-up tells you. Click either to watch. In the day before a show the menu shows its start time on your clock, with a link to the countdown. Switch it off under ⚙ Extras."] },
     { v: "1.109.0", d: "Dec 4", items: ["🐢 <b>Slow Pitch made obvious:</b> on the 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each stands: to start, airing, or who won it. Your match card has a ▶ Start your game button and a line for their game, and a green banner says both clubs start a game every match."] },
     { v: "1.108.0", d: "Dec 1", items: ["🎯 The Trainer’s Assistant now follows SmallBall's own selected man by his player ID, not his name, so men named like 1. (L), even two with the same name, can be picked. A name like 3. (L) also shows in full instead of just (L)."] },
-    { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball.discourse.group. They're just getting off the ground: come say hi."] },
+    { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball-sports.forumotion.com. They're just getting off the ground: come say hi."] },
     { v: "1.107.0", d: "Dec 1", k: "fix", items: ["🎯 Fixed for good: when men's names differ only by a number (1 and 11), the Trainer’s Assistant now keeps the man you clicked selected instead of jumping to the other one."] },
     { v: "1.106.0", d: "Dec 1", k: "fix", items: ["🎯 Fixed: picking a man from the Trainer’s Assistant’s lists could pick the wrong one when names start the same (click 1, get 11). An exact name always wins now."] },
     { v: "1.105.0", d: "Dec 1", items: ["📊 The <b>Skill board</b> is back in plain sight in the 📜 Training log (it was tucked away at the bottom). Under it, the new 🏭 <b>Loss Factory</b> shows where your men are losing skill to SmallBall's forgetting: 📉 Losses, 📈 Gains or ↕ Both, over 24 hours, 3 days or 7 days, man by man and for the whole club."] },
@@ -10274,7 +10275,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // they sit in a strip right under the player instead, so they always show. They never cover SmallBall's own
   // side column (Bases, Player, highlights). Every club name opens its page in a new tab.
   const SBX_SITE = "https://slipnsliders.github.io/smallball-tools/", SBTC_DISCORD = "https://discord.gg/6GR4nPe9h", SUPPORT_URL = "https://paypal.me/slipnsliders";
-  const FORUMS = "https://smallball.discourse.group/";   // 🗣️ the SmallBall community forums
+  const FORUMS = "https://smallball-sports.forumotion.com/";   // 🗣️ the SmallBall community forums
   const ROT = { lg: 0, ad: 0, hl: 0, wl: 0, wr: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
   const WING_PANES = {
     sc: () => `<div class="box grow" id="sbx-lg-sc">${lgScores()}</div>`,
@@ -11578,7 +11579,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         s: [T.stars, T.kinds, T.fmt === "double" ? "double elimination" : T.fmt === "single" ? "single elimination" : T.fmt].filter(Boolean).map(esc).join(" · ") + (T.prizes ? "<br>🎁 " + esc(String(T.prizes).slice(0, 110)) + (String(T.prizes).length > 110 ? "…" : "") : " · pays Club Bucks"),
         b: T.status === "live" ? "🗂️ Live bracket" : "🗂️ Tournament page", b2: T.status !== "live" && T.form ? ["✍️ Sign up", T.form] : ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-cfb", url: SBX_SITE + "playoff/", t: "🏈 THE SMALLBALL COLLEGE FOOTBALL PLAYOFF", l: "One club per school, 4 games = 4 quarters, total runs wins. Every quarter and final posts live in the SBTC Discord.", s: "The first round is on now", b: "🏈 Bracket", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
-    ads.push({ c: "ad-forum", url: FORUMS, t: "🗣️ THE SMALLBALL FORUMS", l: "A new home for the whole SmallBall community: strategy, training tips, club stories, trades of ideas and questions for the Commish.", s: "Brand new and getting off the ground · come say hi", b: "🗣️ Visit the forums", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
+    ads.push({ c: "ad-forum", url: FORUMS, t: "🗣️ THE SMALLBALL FORUMS", l: "A new home for the whole SmallBall community: strategy, training tips, club stories, trades of ideas and questions for the Commish.", s: "New address, same community · come say hi", b: "🗣️ Visit the forums", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-dc", url: SBTC_DISCORD, t: "💬 THE SBTC DISCORD", l: "Where SmallBall's tool club hangs out: the Hill, tournaments, the sportsbook and the CFB Playoff, all run by slash commands.", s: "<b>/join</b> the Hill · <b>/fan</b> your school · <b>/challenges</b> · <b>/bracket</b> · live game calls and Bell alerts", b: "💬 Join the server" });
     ads.push({ c: "ad-kit", url: SBX_SITE + "club-kit/", t: "🧰 TELL A FRIEND: THE CLUB KIT", l: "Club cards, squad colors, box scores, SmallCast and all of this, free.", s: "Chrome, phone and iPad editions", b: "🧰 Get the Club Kit", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     return ads;
@@ -18381,7 +18382,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     document.body.appendChild(el);
     if (asked) sound(); else play();   // opened from the toss card's ▶: that tap allows sound
   }
-  // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
+  // 🗣️ The SmallBall community forums (a player-run Forumotion site; the address is FORUMS), linked in SmallBall's top menu.
   function mountForumLink() {
     const nav = document.getElementById("nav");
     if (!nav || nav.querySelector("#sbx-forums")) return;

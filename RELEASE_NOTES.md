@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.348.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.348.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.348.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.348.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.348.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.348.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.48 |
@@ -26,6 +26,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.348.1: 🗣️ the forums moved)
+- 🗣️ **The SmallBall forums have a new home:** every Forums link now opens [smallball-sports.forumotion.com](https://smallball-sports.forumotion.com/). The Forums page on SmallBall.Club shows the new forum's latest topics and sections. smallball.club/forums/
+- The new forum has its own sign-up, so make an account there to post.
 
 ## December 23, 2026 (Club Kit 1.348.0: 👍 👎 quick votes)
 - 👍 👎 **Vote on the features you use:** on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next. Press the same thumb again to take a vote back.
@@ -2463,7 +2467,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🏪 **Getting ready for the browser stores:** a store edition of the Club Kit for the Chrome Web Store, Edge Add-ons and Firefox Add-ons, plus a 🔒 [privacy page](https://slipnsliders.github.io/smallball-tools/privacy/). Store installs are signed and updated by your browser, with no Developer mode and nothing saved into Downloads (which is what some antivirus programs, like Windows Defender, mistook for a virus). The download edition works the same as before. (Club Kit 1.110.1)
 
-- 🗣️ **The forums on the website:** a 🗣️ Forums link in the home page menu and in the footer of the main pages, pointing to the SmallBall community forums at [smallball.discourse.group](https://smallball.discourse.group/). Plus a Forum Desk page (/forum/) that turns a tournament's sign-ups, results or final, or the Hold the Hill ladder, into a ready-to-post forum write-up. Scores show only once a game has aired.
+- 🗣️ **The forums on the website:** a 🗣️ Forums link in the home page menu and in the footer of the main pages, pointing to the SmallBall community forums at [smallball-sports.forumotion.com](https://smallball-sports.forumotion.com/). Plus a Forum Desk page (/forum/) that turns a tournament's sign-ups, results or final, or the Hold the Hill ladder, into a ready-to-post forum write-up. Scores show only once a game has aired.
 
 - 🎄 **Hold the Hill 3.75 · the Holiday Ladder:** right after Season 1 closes (Dec 20, 11:59 PM Mountain, once the last charges are played), the 🎄 Holiday Ladder opens by itself. It's a fresh climb in sign-up order at 0-0, the Ace on the mound stays, and Brawl Bucks, items and streaks all carry over. It runs through Dec 31, 11:59 PM Mountain.
 
@@ -2493,7 +2497,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎯 **Picking men with look-alike names:** the Asst. Trainer now follows SmallBall's own selected man by player ID instead of by name, so men named like 1. (L), even two with the same name, can be picked, and 3. (L) shows in full instead of just (L). (Club Kit 1.108.0)
 
 ## December 4, 2026 · Club Kit 1.107.1
-- 🗣️ **The SmallBall Forums.** A 🗣️ Forums link in SmallBall's top menu and a card in the kit's ads for the new community forums at [smallball.discourse.group](https://smallball.discourse.group/). They're just getting started, so come say hi. (Club Kit 1.107.1, every edition)
+- 🗣️ **The SmallBall Forums.** A 🗣️ Forums link in SmallBall's top menu and a card in the kit's ads for the new community forums at [smallball-sports.forumotion.com](https://smallball-sports.forumotion.com/). They're just getting started, so come say hi. (Club Kit 1.107.1, every edition)
 
 ## December 1, 2026 (70) · Club Kit 1.107.0
 - 🎯 **Picking the right man, part 2:** when names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked instead of jumping to the other. (Club Kit 1.107.0)

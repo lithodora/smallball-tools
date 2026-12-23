@@ -43,20 +43,21 @@
 <div class="bar"><span class="net">SBTC</span><span class="what">Forum Desk</span></div>
 <main>
   <h1>🗣️ Forum Desk</h1>
-  <p>Builds a ready-to-post forum write-up from the live tournament and Hold the Hill pages. Pick one, check the words, then open it on the <a href="https://smallball.discourse.group/" target="_blank" rel="noopener">SmallBall forums</a> already filled in. You press Post there yourself; nothing here posts for you.</p>
+  <p>Builds a ready-to-post forum write-up from the live tournament and Hold the Hill pages. Pick one, check the words, then copy it to the <a href="https://smallball-sports.forumotion.com/" target="_blank" rel="noopener">SmallBall forums</a>. You press Send there yourself; nothing here posts for you.</p>
 
   <div class="card">
     <h2>1 · What are you posting?</h2>
     <label for="what">Post</label>
     <select id="what"><option value="">Loading…</option></select>
-    <label for="cat">Forum category</label>
+    <label for="cat">Forum section</label>
     <select id="cat">
-      <option value="leagues-competition">Leagues &amp; Competition</option>
-      <option value="the-clubhouse">The Clubhouse</option>
-      <option value="announcements-updates">Announcements &amp; Updates</option>
-      <option value="training-strategy">Training &amp; Strategy</option>
-      <option value="questions-help">Questions &amp; Help</option>
-      <option value="off-topic">Off Topic</option>
+      <option value="5">Tournaments, Leagues &amp; Contests</option>
+      <option value="3">Baseball Dugout</option>
+      <option value="17">Club Kit</option>
+      <option value="4">Beginner's Forum</option>
+      <option value="7">Bugs, Problems &amp; Suggestions</option>
+      <option value="16">SmallBall Clans</option>
+      <option value="1">Off Topic</option>
     </select>
     <p class="hint" id="fresh"></p>
   </div>
@@ -72,11 +73,11 @@
 
   <div class="card">
     <h2>3 · Send it to the forum</h2>
-    <p><b>New topic:</b> opens the forum's new-topic box with the title and post filled in. Sign in there, look it over, press <b>Create Topic</b>.</p>
-    <div class="row"><a class="btn one-main" id="go" href="#" target="_blank" rel="noopener">Open as a new topic</a></div>
+    <p><b>New topic:</b> copies the post and opens the forum's new-topic page (sign in there first). Paste the post in the big box. Then come back, press <b>Copy the title</b>, paste it in the title box, look it over and press <b>Send</b>.</p>
+    <div class="row"><a class="btn one-main" id="go" href="#" target="_blank" rel="noopener">Copy the post and open a new topic</a><button id="copyt" type="button">Copy the title</button></div>
     <p style="margin-top:18px"><b>Update to a topic that's already up:</b> paste the topic's address once and it's remembered on this device. Then copy the post, open the topic, press Reply and paste.</p>
     <label for="topic">That topic's address <small>(optional)</small></label>
-    <input id="topic" placeholder="https://smallball.discourse.group/t/…" inputmode="url">
+    <input id="topic" placeholder="https://smallball-sports.forumotion.com/t…" inputmode="url">
     <div class="row"><button id="copy" type="button">Copy the post</button><a class="btn alt" id="open" href="#" target="_blank" rel="noopener" hidden>Open the topic</a></div>
     <p id="said" role="status" aria-live="polite"></p>
   </div>
@@ -84,7 +85,7 @@
 <script>
 (function () {
   "use strict";
-  var FORUM = "https://smallball.discourse.group/", SITE = "https://slipnsliders.github.io/smallball-tools/", DISCORD = "https://discord.gg/DH6KxXHgR";
+  var FORUM = "https://smallball-sports.forumotion.com/", SITE = "https://slipnsliders.github.io/smallball-tools/", DISCORD = "https://discord.gg/DH6KxXHgR";
   var $ = function (id) { return document.getElementById(id); };
   var posts = [], hill = null;
 
@@ -175,7 +176,7 @@
       "🥊 **Want in?** How it works: " + SITE + "guides/hill.html · sign up in the SBTC Discord: " + DISCORD + FOOT };
   }
 
-  var INTRO = { label: "👋 Intro · SmallBall ToolKits, SBTC and SBSN", cat: "the-clubhouse", title: "SmallBall ToolKits, tournaments and SBSN: what's out there for players", body:
+  var INTRO = { label: "👋 Intro · SmallBall ToolKits, SBTC and SBSN", cat: "3", title: "SmallBall ToolKits, tournaments and SBSN: what's out there for players", body:
     "Hi all, Slip here (SlipnSliders from the old forums).\n\n" +
     "Since the game came back I've been building free, player-made extras around SmallBall. Here's what's out there, all in one place: " + SITE + "\n\n" +
     "- 🧢 **Club Kit:** a browser add-on (computer, phone and iPad) that makes running your clubs quicker: a club dashboard, quick club tabs, logos, training helpers, scouting reports, stat trends and SmallBall Radio. It informs; you still press every button.\n" +
@@ -183,29 +184,37 @@
     "- 🏆 **SmallBall Tournament Central (SBTC):** weekly Slow Pitch brackets, the Sunday Sandlot Scramble and special events, with live bracket pages.\n" +
     "- 🛡️ **Clan HQ:** pages for the old clans and new ones. If your old clan is listed, you can claim it.\n" +
     "- 📺 **SBSN:** SmallBall games live on Twitch with booth commentary: https://twitch.tv/SmallBallSportsNetwork\n\n" +
-    "All of it is player-run and not official SmallBall. I'll post tournament sign-ups and results here in Leagues & Competition so forum folks don't need Discord to follow along.\n\n" +
+    "All of it is player-run and not official SmallBall. I'll post tournament sign-ups and results here in Tournaments, Leagues & Contests so forum folks don't need Discord to follow along.\n\n" +
     "Questions, ideas or bugs: reply here. What would you like to see next?" };
+
+  // The posts are written in Markdown; this forum reads BBCode ([b], [url=…]).
+  function bb(md) {
+    var keep = [], hold = function (x) { keep.push(x); return "\u0001" + (keep.length - 1) + "\u0002"; };
+    return String(md).replace(/\\([\\*_`~\[\]<>|#])/g, function (m, c) { return hold(c); })
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, function (m, t, u) { return hold("[url=" + u + "]") + t + hold("[/url]"); })
+      .replace(/https?:\/\/[^\s)*]+/g, hold)
+      .replace(/^### (.+)$/gm, "[b][size=18]$1[/size][/b]").replace(/^---$/gm, "[hr]").replace(/^- /gm, "• ")
+      .replace(/`([^`]+)`/g, "[b]$1[/b]").replace(/\*\*([^*]+)\*\*/g, "[b]$1[/b]").replace(/\*([^*\n]+)\*/g, "[i]$1[/i]")
+      .replace(/\u0001(\d+)\u0002/g, function (m, i) { return keep[+i]; });
+  }
 
   function pick() {
     var p = posts[+$("what").value]; if (!p) return;
-    $("title").value = p.title; $("body").value = p.body;
-    if (p.cat) $("cat").value = p.cat; else $("cat").value = "leagues-competition";
+    $("title").value = p.title; $("body").value = bb(p.body);
+    if (p.cat) $("cat").value = p.cat; else $("cat").value = "5";
     var t = ""; try { t = localStorage.getItem("sbtc-forum-topic:" + p.key) || ""; } catch (e) {}
     $("topic").value = t; sync();
   }
-  function topicOk(u) { return u.indexOf(FORUM + "t/") === 0; }
+  function topicOk(u) { return u.indexOf(FORUM + "t") === 0; }
   function sync() {
-    var q = "title=" + encodeURIComponent($("title").value) + "&category=" + encodeURIComponent($("cat").value), b = "&body=" + encodeURIComponent($("body").value);
-    var long = (q + b).length > 7000;   // very long links get cut off by some browsers
-    $("go").href = FORUM + "new-topic?" + q + (long ? "" : b);
-    $("go").dataset.long = long ? "1" : "";
+    $("go").href = FORUM + "post?f=" + encodeURIComponent($("cat").value) + "&mode=newtopic";
     var u = $("topic").value.trim();
     $("open").hidden = !topicOk(u); if (topicOk(u)) $("open").href = u;
   }
-  function copy(then) {
-    var t = $("body").value;
-    var ok = function () { $("said").textContent = then; }, no = function () { $("body").select(); $("said").textContent = "Couldn't copy by itself: the post is selected, copy it by hand."; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else { $("body").select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(); } }
+  function copy(then, id) {
+    id = id || "body"; var t = $(id).value;
+    var ok = function () { $("said").textContent = then; }, no = function () { $(id).select(); $("said").textContent = "Couldn't copy by itself: it's selected, copy it by hand."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else { $(id).select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(); } }
   }
   $("what").addEventListener("change", pick);
   ["title", "body", "cat"].forEach(function (id) { $(id).addEventListener("input", sync); });
@@ -215,7 +224,8 @@
     sync();
   });
   $("copy").addEventListener("click", function () { copy("Copied. Open the topic, press Reply and paste."); });
-  $("go").addEventListener("click", function () { if ($("go").dataset.long) copy("This post is too long to send in a link, so it's copied: paste it into the box on the forum."); });
+  $("go").addEventListener("click", function () { copy("Post copied. Paste it in the forum's big box, then come back for the title."); });
+  $("copyt").addEventListener("click", function () { copy("Title copied. Paste it in the forum's title box.", "title"); });
 
   function get(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function fill() {
