@@ -130,3 +130,11 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 #say.wow b { font-size: clamp(44px, 12vw, 92px); }
 @keyframes punch { from { transform: scale(2.1) rotate(-5deg); opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { #say b.punch { animation: none; } }
+/* a real game: the scoreboard and the start screen's choices */
+.mb{gap:10px;font-weight:700}.mb span{color:var(--muted)}.mb span.up{color:var(--gold)}
+.mb .bs{position:relative;width:30px;height:20px;flex:none}.mb .bs i{position:absolute;width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--muted)}
+.mb .bs i:nth-child(1){left:1px;top:10px}.mb .bs i:nth-child(2){left:10px;top:1px}.mb .bs i:nth-child(3){left:19px;top:10px}.mb i.on{background:var(--gold);border-color:var(--gold)}
+.mb .os{display:flex;gap:4px}.mb .os i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--muted)}
+.mset{margin:2px 0 10px}.mset p{margin:4px 0 8px}.mset .opts{justify-content:center}
+#game.waiting .lv,#game.waiting .lvt{display:none}
+@media (max-width:400px){.mb{gap:7px;padding:8px 9px;font-size:15px}}

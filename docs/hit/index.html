@@ -5,7 +5,7 @@
 <meta name="description" content="Hit homers, run down fly balls and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=7">
+<link rel="stylesheet" href="hit.css?v=8">
 <script src="../assets/sitebar.js?v=20261223h" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -19,6 +19,7 @@
     <button type="button" id="big" aria-pressed="false">Full screen</button>
   </div>
   <div class="score" id="score" hidden><div class="dots" id="dots"></div><b id="hrs">0 homers</b><span id="tpp"></span></div>
+  <div class="score mb" id="board" hidden><b role="img"></b><span></span><span></span><span class="bs" role="img"><i></i><i></i><i></i></span><span role="img"></span><span class="os" role="img"><i></i><i></i></span></div>
   <div class="say" id="say" role="status" aria-live="polite"><b></b><span></span></div>
 </div>
 <div class="ctl">
@@ -29,6 +30,10 @@
     <div class="tpr" id="tps"></div>
     <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
+    <div class="mset" id="mset" hidden>
+      <div id="mold"><p id="moldt"></p><button type="button" class="ln" id="mnew">Start a new game instead</button></div>
+      <div id="mpick"><p><b id="mfoe"></b> <button type="button" class="ln" id="mother">Another team</button></p><div class="opts" id="mlen" role="group" aria-label="How long"></div></div>
+    </div>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
     <div class="two"><button type="button" class="one-alt" id="pick">Pick your player</button><button type="button" class="one-alt" id="ppick">Pick a park</button></div>
@@ -96,5 +101,5 @@
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=7"></script>
+<script type="module" src="app.mjs?v=8"></script>
 </body></html>
