@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.352.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.352.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.352.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.352.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.353.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.353.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.353.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.353.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -38,6 +38,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.353.0: 🎄 Season of Giving)
+- 🎄 **Season of Giving:** SmallBall's flash sale has Deluxe Trainers at $10 until Thu, Dec 24, 6:11 PM Eastern. Stock up for your own club, and gift one to club 1552 for the future of the game.
+- The kit shows it full screen once, never over a game or in the trainer. Close it with ✕, Not now or Esc. 😤 Grumpy Mode turns it off, and it stops by itself when the sale ends.
+- 🎁 **Presents under the tree and a giving meter (website):** smallball.club/cards/gifts/ shows every ticket given since Dec 23, 6:28 PM Eastern.
 
 ## December 23, 2026 (Club Kit 1.352.0: 🕰️ more 2005 pages)
 - 🕰️ **More 2005 pages, as a trial:** Home Plate, the Leagues and every list behind them (Top 10 and Top 100, the nine ProLeagues, the star and stadium leagues, Honor, countries, live and recent games, past champions and team search), laid out the way they were in 2005 with today's numbers. On a computer with the 2005 look on, press 🕰️ Try the 2005 pages on your team page. ↩ Today's layout brings any page back.

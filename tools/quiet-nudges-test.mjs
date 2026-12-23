@@ -20,6 +20,8 @@ async function run(name, o, fn) {
     const q = r.request(), u = q.url(), J = (j) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(j) });
     if (u.startsWith("chrome-extension://")) return r.continue();
     const m = u.match(/tonight\/promo\/([\w.-]+)$/); if (m) { const f = path.join(root, "docs/tonight/promo", m[1]); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); }
+    if (/img\/santa-small\.svg$/.test(u)) return r.fulfill({ path: path.join(root, "docs/cards/img/santa-small.svg"), contentType: "image/svg+xml" });
+    if (/vault\/log\.json/.test(u)) return J({ log: [{ id: "1", label: "Deluxe Trainer", owner: "RGB", at: Date.UTC(2026, 11, 24) }] });
     if (/\/room\?peek/.test(u)) return J({ n: 3, driver: o.driver ? { name: "Oaf" } : null });
     if (/workers\.dev\/channel/.test(u)) return J({ pick: { id: 5, away: "Mudcats", home: "Aces", live: 1, until: Date.now() + 40 * 60000 } });
     if (/workers\.dev\/live$/.test(u)) return J(o.live ? { live: true, id: o.live(), title: "Test show" } : { live: false });
@@ -34,8 +36,8 @@ async function run(name, o, fn) {
     const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
     const go = async (h = "/") => { await p.goto("about:blank"); await p.goto("https://play.smallball.com" + h); if (o.phone) await p.addScriptTag({ content: PHONE }); };
     await p.goto("https://play.smallball.com/"); await p.waitForTimeout(300);
-    await p.evaluate(([ls, mute]) => { localStorage.clear(); const L = { "sbx-tour-v1": "1", "sbx-xmas-2026": "1", "sbx-grumpy-ad": "1", "sbx-cards-tease": "1", "sbx-cards-party": "1", "sbx-seen-version": "9.9.9", "sbx-store-move": JSON.stringify({ never: true }), "sbx-pops": JSON.stringify({ mute }), ...ls }; for (const k in L) localStorage.setItem(k, L[k]); },
-      [o.ls || {}, ["new", "tnp", "sbsn", "chn", "want", "chban", "ssty", "pgt", "cfb", "clan", "logo", "sky", "xmas", "cards", "bb"].filter((k) => !o.nomute && k !== o.kind)]);
+    await p.evaluate(([ls, mute]) => { localStorage.clear(); const L = { "sbx-tour-v1": "1", "sbx-xmas-2026": "1", "sbx-grumpy-ad": "1", "sbx-cards-tease": "1", "sbx-cards-party": "1", "sbx-dt-sale": "1", "sbx-seen-version": "9.9.9", "sbx-store-move": JSON.stringify({ never: true }), "sbx-pops": JSON.stringify({ mute }), ...ls }; for (const k in L) localStorage.setItem(k, L[k]); },
+      [o.ls || {}, ["new", "tnp", "sbsn", "chn", "want", "chban", "ssty", "pgt", "cfb", "clan", "logo", "sky", "xmas", "cards", "dtsale", "bb"].filter((k) => !o.nomute && k !== o.kind)]);
     const get = (id) => p.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; return { lite: e.classList.contains("sbx-lite"), vid: !!e.querySelector("video"), txt: e.textContent, r: e.getBoundingClientRect().toJSON() }; }, id);
     const wait = async (id, ms) => { for (const e = Date.now() + ms; Date.now() < e; ) { const g = await get(id); if (g) { await p.waitForTimeout(800); return get(id); } await p.waitForTimeout(150); } return null; };
     const shot = async (n) => { if (shots) await p.screenshot({ path: path.join(shots, n + ".png") }); };
@@ -85,6 +87,11 @@ const cases = [
   ["spot-news-phone", { kind: "new", phone: 1, ls: { "sbx-seen-version": "1.0.0", ...seen, "sbx-tnpromo-toss": String(now), "sbx-alw-v1": '{"done":"yes"}' } }, line("What's new", /What's new/, "#sbx-modal .box")],
   ["spot-xmas", { kind: "xmas", ls: { ...seen, "sbx-xmas-2026": "" } }, line("Christmas note", /Christmas/, "#sbx-modal .box")],
   ["spot-cards", { kind: "cards", ls: { "sbx-cards-tease": "", "sbx-cards-party": "" } }, line("cards party", /party/, "#sbx-modal .box")],
+  ...(now < Date.UTC(2026, 11, 24, 23, 10) ? ["", "-phone"].map((x) => ["sale" + x, { kind: "dtsale", phone: x ? 1 : 0, ls: { "sbx-dt-sale": "" } }, async (t) => {
+    const { p, ok } = t, c = await t.wait("sbx-dtgive", 20000); await p.waitForTimeout(1500); await t.shot("sale" + x); const V = p.viewportSize();
+    ok(c && /\$10/.test(c.txt) && /1552/.test(c.txt) && c.r.width >= V.width - 20 && c.r.height >= V.height - 2, "Season of Giving fills the screen", c);
+    ok(await p.$("#sbx-dtgive .sbx-pmute"), "has the 🔕 link"); await p.keyboard.press("Escape"); await p.waitForTimeout(300); ok(!(await t.get("sbx-dtgive")), "Esc closes it"); await t.go(); ok(!(await t.wait("sbx-dtgive", 12000)), "once only"); }]) : []),
+  ...(now < Date.UTC(2026, 11, 24, 23, 10) ? [["sale-game", { kind: "dtsale", at: "/training?watch=5", ls: { "sbx-dt-sale": "" } }, no("sbx-dtgive", 15000, "never over a game")], ["sale-grumpy", { kind: "dtsale", ls: { "sbx-dt-sale": "", "sbx-pops": '{"mute":["dtsale"]}' } }, no("sbx-dtgive", 15000, "muted: stays away")]] : []),
   ["spot-sky", { kind: "sky", ls: { "sbx-sky-ask": JSON.stringify([{ pid: 9, n: "Al Ace", pos: "SS", st: 6, cn: "Aces", tix: "rookie", hat: 1, uni: 1, skin: 1 }]) } }, line("sky", /Al Ace/, "#sbx-modal .box")],
   ...(now < Date.UTC(2026, 11, 24) ? [["spot-stars", { kind: "ssty" }, line("star vote", /Star Style/, "#sbx-modal .box")]] : []),
   ["spot-tonight", { kind: "tnp" }, spot("sbx-tnpromo", 12000, "Tonight video")], ["spot-tonight-phone", { kind: "tnp", phone: 1 }, spot("sbx-tnpromo", 12000, "Tonight video")],
