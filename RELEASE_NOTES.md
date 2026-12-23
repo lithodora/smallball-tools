@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.349.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.349.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.349.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.349.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.350.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.350.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.350.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.350.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -32,6 +32,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.350.0: 😌 Easy watching)
+- 😌 **Easy watching:** press **Easy** beside the speed buttons under any game. The waiting between pitches and innings flies by, and every pitch, hit and pickoff throw plays at normal speed. You see the whole game in about half the time, and the score never changes. Computer, phone and iPad.
+- **No spoilers:** it only looks at what is happening right now, so it never gives away what's coming. It works with 🛡️ Spoiler Guard on Full too.
+- **Live games:** there is nothing to skip at the live moment. Press ⏮ From the start and Easy catches you up, then stays live.
+- 🏷️ **Play chips:** with Easy on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off, Home run!). After a game you can vote 👍 or 👎. To turn them off: ⚙ → 📺 Game player.
+- 📼 Clips now land on the right spot when you watch at any speed.
 
 ## December 23, 2026 (Club Kit 1.349.0: 🕰️ the 2005 team page, a trial)
 - 🕰️ **The 2005 team page is back, as a trial:** your men, badges, stadiums, league rankings and recent games on one page, laid out the way it was in 2005. It's for computers with the 2005 Classic or 2005 Night look on. Press **Try it** on your team page, or 🕰️ Try the 2005 page by the look buttons. One click brings today's page back.

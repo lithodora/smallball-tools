@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.349.0";   // filled in by the build
+  const KIT_VERSION = "1.350.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -147,6 +147,8 @@
     ["clipnudge", "📼 Clip that? pop-ups: when a big moment happens in the game you're watching (a walk-off, a grand slam, a late lead change, a comeback, a one-run or shutout final…), a small card offers to clip it for SmallBall Tonight"],
     ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video. Beside it, 🐞 Bug clips a sim bug for the Commish (video saved on your computer + a report to post in the Discord)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too"],
+    ["easyw", "😌 Easy watching button in the game player: the waiting between pitches and innings flies by, every pitch and play stays at normal speed"],
+    ["ezchips", "🏷️ Play chips: with 😌 Easy watching on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off…)"],
     ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game"],
     ["wspot", "📍 Keep my spot: a game you're watching behind live keeps its spot if you close the tab. Open it again and it picks up where it would be if it had kept playing (computer)"],
     ["bigp", "🧍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
@@ -186,7 +188,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3751,7 +3753,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "trnlook", "trnzoom", "fitscreen", "nofs"]],
-    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
+    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
@@ -4005,6 +4007,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.350.0", d: "Dec 23", k: "big", items: ["😌 <b>Easy watching:</b> press Easy beside the speed buttons under a game. The waiting between pitches and innings flies by, and every pitch and play stays at normal speed. You see the same game in about half the time, and it never gives away what's coming. Behind on a live game? It catches you up, then stays live.", "🏷️ <b>Play chips:</b> with Easy on, a see-through label floats up over the man after a play: Strikeout, Double, Picked off, Home run! Not for you? ⚙ → 📺 Game player turns them off."] },
     { v: "1.349.0", d: "Dec 23", k: "big", items: ["🕰️ <b>The 2005 team page is back, as a trial:</b> your men, badges, stadiums and recent games on one page, laid out the way it was in 2005. On a computer with the 2005 look on, press <b>Try it</b> on your team page. One click brings today's page back.", "🧩 <b>Build my page:</b> it starts as the plain 2005 page. Then drag the kit features you want (rating, last 10, SBPR, team TP, skill board and more) to the spot you want them.", "💬 <b>Rate the parts</b> puts 👍 👎 on every section, so you can say what stays."], mob: [] },
     { v: "1.348.1", d: "Dec 23", k: "small", items: ["🗣️ <b>The SmallBall forums have a new home:</b> the Forums link and the forums card now open smallball-sports.forumotion.com. The new forum has its own sign-up."] },
     { v: "1.348.0", d: "Dec 23", items: ["👍 👎 <b>Quick votes:</b> on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Then add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next.", "📝 <b>Rate more features</b> in the Feedback form lists everything else, with a search box. Press the same thumb again to take a vote back."], mob: ["👍 👎 <b>Quick votes:</b> open ☰ → 📝 Feedback on any page and tap a thumb, plus 🔁 I use it a lot or ⭐ My favorite. Rate more features lists everything else."] },
@@ -5000,7 +5003,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"]];
+  const POP_KINDS = [["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -10530,6 +10533,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const clipOk = () => { if (!on("clip") || location.pathname !== "/training" || !clipGid()) return false; try { if (sessionStorage.getItem("sbx-onair-tab") === "1") return false; } catch (_) {} return true; };   // On Air has its own !clip
   if (clipGid()) setInterval(() => {
     const t = Date.now(), g = CL.t ? Math.min(t - CL.t, 1000) : 0; CL.t = t;
+    const tc = clipTrue(); if (tc != null && !clipLive()) { CL.clk = tc; return; }
     if (clipLive()) { if (document.visibilityState === "hidden") CL.lag += g * 1.6; else if (g > 500) CL.lag += g * 1.6 - 400; return; }   // a stalled page falls behind live
     if (document.visibilityState === "hidden" || !document.querySelector(".stage-wrap canvas")) return;   // a hidden page draws nothing, so its game stands still
     const p = document.querySelector('#stage-ctl [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]');
@@ -10541,7 +10545,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!g.live_until || !(Date.parse(g.live_until) > (Date.parse(g.now || "") || Date.now()))) CL.g = g;   // keep a finished game; ask again while one is live
     return g;
   }
+  // The game's own clock, from easywatch.js in the page (null when it isn't there): right at any speed, 😌 Easy included
+  function clipTrue() { try { const h = document.documentElement; delete h.dataset.sbxClk; document.dispatchEvent(new CustomEvent("sbx-ez-get")); const v = h.dataset.sbxClk; delete h.dataset.sbxClk; return v == null ? null : Number(v); } catch (_) { return null; } }
   async function clipClock(g) {
+    const tc = clipTrue(); if (tc != null) return tc;
     const pre = Number.isFinite(Number(g.pregame_ms)) ? Number(g.pregame_ms) : 60000, fin = Date.parse(g.finished_at || ""), lu = Date.parse(g.live_until || "");
     const len = fin && lu ? (lu - fin - pre) * 1.6 : 0;
     if (clipLive() && fin) return Math.max(0, Math.round(((Date.parse(g.now || "") || Date.now()) - fin - pre) * 1.6 - CL.lag));
@@ -26828,6 +26835,16 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (what === "up") { r.v = r.v === 1 ? 0 : 1; if (!r.v) r.f = 0; } else if (what === "down") { r.v = r.v === -1 ? 0 : -1; r.f = 0; } else if (what === "use") r.u = r.u ? 0 : 1; else if (what === "fav") { r.f = r.f ? 0 : 1; if (r.f) r.v = 1; }
     return r.v || r.u || r.f ? r : null;
   }
+  // 🏷️ After a game with play chips: 👍 👎 once, at the end of the bar under the field (never over it). Same id as its ⚙ switch.
+  document.addEventListener("sbx-ez-ask", () => {
+    const bar = document.getElementById("sbx-wbar"); if (!bar || !popOk("ezask") || rtGet().r.ezchips || localStorage.getItem("sbx-ez-asked") || document.getElementById("sbx-ez-ask")) return;
+    localStorage.setItem("sbx-ez-asked", "1");
+    const d = document.createElement("span"); d.id = "sbx-ez-ask"; d.style.cssText = "display:inline-flex;align-items:center;gap:6px;color:#fff;font:600 13px/1.2 system-ui,sans-serif";
+    const bt = 'type="button" style="all:unset;cursor:pointer;padding:4px 6px;font-size:16px;color:#fff"';
+    d.innerHTML = `🏷️ Like the play chips? <button ${bt} data-v="up" aria-label="Yes">👍</button><button ${bt} data-v="down" aria-label="No">👎</button><button ${bt} data-v="" aria-label="Close">✕</button>`;
+    d.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); if (!b.dataset.v) return d.remove(); rtSet("ezchips", rtTap(null, b.dataset.v, "🏷️ Play chips")); d.textContent = b.dataset.v === "up" ? "👍 Thanks!" : "👎 Thanks! ⚙ → 📺 Game player turns them off."; setTimeout(() => d.remove(), 6000); };
+    bar.appendChild(d);
+  });
   const rtName = () => myOwner() || fbLs(FB_KEY).name || "";
   function rtSet(id, rec) { const o = rtGet(); if (rec) o.r[id] = rec; else delete o.r[id]; o.dirty = 1; fbLs(RT_KEY, o); rtSend(); }
   function rtSend() {   // a moment after the last press; what didn't get through goes with the next visit
@@ -27154,7 +27171,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
-      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
+      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
       safe(mountUniw); safe(mountStarLvl); safe(sstyPop); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
