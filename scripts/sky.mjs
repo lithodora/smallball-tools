@@ -127,7 +127,7 @@ async function byHand(have, doc) {
         if (i < 0) continue;
         const c = M.cards[i], pos = (M.positions || [])[i] || "Bench";
         man = { pid: String(M.player_ids[i]), cid, n: h.n, pos: ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].includes(pos) ? pos : "Bench", st: Number(c.overall || c.stars) || 0,
-          hat: Number((M.kit || {}).hat ?? P.hat) || 0, uni: Number((M.kit || {}).uni ?? P.uni) || 0, skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0,
+          hat: Number((M.kit || {}).hat ?? P.hat) || 0, uni: Number((M.kit || {}).uni ?? P.uni) || 0, skin: Number(c.skin) || 0, lefty: c.leftHanded === true ? 1 : 0,
           tix: h.tix || "rookie", at: h.at, why: h.why, note: h.note, c: {}, cn: String(P.name || "").replace(/\s*-XsT-\s*$/, "").trim(), pub: h.pub ? 1 : 0 };
         break;
       }
