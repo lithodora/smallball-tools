@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.332.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.332.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.332.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.332.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.332.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.332.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
@@ -15,9 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🎟 **Giant ticket in ST++ fixed** (Club Kit 1.332.3, Dec 22: a player's QT ticket filled the whole page): in the ST++ normal view the Inventory box sits under the field, and its tickets now stay ticket-sized in a row.
 
 - ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
+
+## December 22, 2026 (Club Kit 1.332.3: 🎟 giant ticket fix)
+- 🎟 **Giant ticket in ST++ fixed** (Club Kit 1.332.3, Dec 22: a player's QT ticket filled the whole page): in the ST++ normal view the Inventory box sits under the field, and its tickets now stay ticket-sized in a row.
 
 ## December 22, 2026 (Hold the Hill: calmer pictures)
 - 🌫️ **The Hill's everyday pictures now share one calm look:** a dark board, owner names in gold and everything else in white or grey. Results, charges, games found, the ladder and the Hill's news all match.

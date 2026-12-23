@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.332.2
+// @version      1.332.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.332.2";   // filled in by the build
+  const KIT_VERSION = "1.332.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4415,6 +4415,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.332.3", d: "Dec 22", k: "fix", mob: [], items: ["🎟 <b>Tickets in ST++:</b> the Inventory box under the Standard Trainer field shows its tickets at their normal size again (one ticket could blow up to fill the whole page)."] },
     { v: "1.332.2", d: "Dec 22", k: "small", items: ["🎄 <b>Rip party packs:</b> your 5 free Christmas packs are 1 of your own club and 4 of other clubs, mostly the ones you play the most. Want more of your own men? Trade for them on the Rip page."] },
     { v: "1.332.1", d: "Dec 22", k: "fix", items: ["🃏 <b>Rip party card on time:</b> if SmallBall is already open when the Christmas Eve rip party starts (7 PM Eastern), the \u201cThe rip party is ON!\u201d card still pops up, no reload needed."] },
     { v: "1.332.0", d: "Dec 22", items: ["📍 <b>One spot for every pop-up:</b> they all come in at the bottom-left corner now, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.", "🤏 <b>No more big windows out of nowhere:</b> What's new, votes and holiday notes start as one small line. Press its button to open the full window, or let it slide away.", "⚾ <b>Off the field:</b> during a game they stay off the players. If there's no room, they wait."] },
@@ -26196,6 +26197,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp:not(.sbx-stpp-fs) .main { grid-template-columns: minmax(0, 1fr) !important; }
       html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col { padding-left: var(--sbx-stw, 0px) !important; padding-right: var(--sbx-stw, 0px) !important; box-sizing: border-box !important; }
       html.sbx-stpp:not(.sbx-stpp-fs) .main > .stage-col .st-crop { max-width: 100% !important; }
+      /* SmallBall's Inventory drops under the field here: lay its tickets out in a row at their own size (a ticket fills its
+         box's width, so in a full-width box one QT ticket blew up to the whole page; seen Dec 22) */
+      html.sbx-stpp:not(.sbx-stpp-fs) .main > #inv { max-height: none !important; }
+      html.sbx-stpp:not(.sbx-stpp-fs) .main > #inv #inv-tray { flex-direction: row-reverse !important; justify-content: flex-end !important; overflow-x: auto !important; overflow-y: hidden !important; }
+      html.sbx-stpp:not(.sbx-stpp-fs) .main > #inv .inv-t { width: 110px !important; flex: none !important; }
       /* narrow screens (iPad held upright): the field full width, the side columns under the buttons; SmallBall's own narrow layout pulls the field out of its column, so set it back */
       html.sbx-stpp-low:not(.sbx-stpp-fs) .main > .stage-col { display: block !important; padding-left: 0 !important; padding-right: 0 !important; }
       html.sbx-stpp-low:not(.sbx-stpp-fs) .main > .stage-col > .st-crop { width: min(100%, max(440px, calc((100dvh - 160px) * var(--aw, 1160) / var(--ah, 730)))) !important; height: auto !important; margin: 0 auto !important; }
