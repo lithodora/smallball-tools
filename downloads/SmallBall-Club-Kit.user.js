@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.332.1
+// @version      1.332.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.332.1";   // filled in by the build
+  const KIT_VERSION = "1.332.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4414,6 +4414,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.332.2", d: "Dec 22", k: "small", items: ["🎄 <b>Rip party packs:</b> your 5 free Christmas packs are 1 of your own club and 4 of other clubs, mostly the ones you play the most. Want more of your own men? Trade for them on the Rip page."] },
     { v: "1.332.1", d: "Dec 22", k: "fix", items: ["🃏 <b>Rip party card on time:</b> if SmallBall is already open when the Christmas Eve rip party starts (7 PM Eastern), the \u201cThe rip party is ON!\u201d card still pops up, no reload needed."] },
     { v: "1.332.0", d: "Dec 22", items: ["📍 <b>One spot for every pop-up:</b> they all come in at the bottom-left corner now, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.", "🤏 <b>No more big windows out of nowhere:</b> What's new, votes and holiday notes start as one small line. Press its button to open the full window, or let it slide away.", "⚾ <b>Off the field:</b> during a game they stay off the players. If there's no room, they wait."] },
     { v: "1.331.0", d: "Dec 22", items: ["🤫 <b>Quieter for regulars:</b> once you use something, the Club Kit stops nudging you about it. That goes for the Community Channel, clans, club logos and Club Bucks items. If you've opened an SBSN show, the LIVE slide-out leaves you alone for the rest of it.", "🌙 <b>SmallBall Tonight, short and light:</b> the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself."] },
@@ -18780,7 +18781,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +
         '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The rip party is ON!" : "Christmas Eve rip party") + "</h3>" +
-        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b> are here: your own clubs first, then league packs from around SmallBall. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>! Rip them any time through <b>New Year\u2019s Day</b>." : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each (your own clubs first) open <b>" + esc(t) + "</b> (7 PM Eastern, Dec 24). Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
+        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b> are here: 1 of your own club and 4 of other clubs, mostly the ones you play the most. Want more of your own men? Trade for them! Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>! Rip them any time through <b>New Year\u2019s Day</b>." : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each (1 of your own club, 4 of clubs you play a lot: trade for the rest) open <b>" + esc(t) + "</b> (7 PM Eastern, Dec 24). Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
         '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
         "<li>⚾ Your own men, with your club's colours and logo</li>" +
         "<li>✨ A holo in every pack, plus Refractors, Gold /50s and one 1 of 1 per club</li>" +
