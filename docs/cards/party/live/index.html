@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Card Ripping Party · live pulls</title>
+<!-- 🃏 The 🃏 Party tab of the Club Kit's Community Channel (kit.js, "chPty") shows this page beside the game. It is the SBSN Companion's
+     Party tab (../tab.mjs) on its own. ?demo = made-up packs. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75..125,400..900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#0e1b33;color:#f4ebd9;font:16px/1.4 Barlow,system-ui,sans-serif}
+section{background:#16284a;border:1px solid #2b3f66;border-radius:10px;padding:12px;margin:0 0 10px}
+h2{margin:0 0 6px;font:400 18px/1.2 'Alfa Slab One',serif}
+.hint,.note{color:#b9c3d6;font-size:14px;margin:4px 0}
+button{font:600 16px/1.15 'Barlow Condensed',sans-serif;color:#f4ebd9;background:#0e1b33;border:1px solid #2b3f66;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="party"></main>
+<script type="module">
+import { mount } from "../tab.mjs?v=4";
+mount(document.getElementById("party"), new URLSearchParams(location.search).has("demo"));
+</script>
+</body>
+</html>
