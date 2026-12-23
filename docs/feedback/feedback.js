@@ -4,14 +4,17 @@
   var API = 'https://smallball-bot.bamafan425.workers.dev/feedback', EMB = window.parent !== window;
   var HOSTS = ['https://play.smallball.com', 'https://smallball.club', 'https://www.smallball.club', 'https://slipnsliders.github.io', location.origin];
   var AREAS = [['club', '🧢 Club page'], ['games', '📋 Games & box scores'], ['watch', '📺 Watching a game'], ['trainer', '🏋️ Trainer'], ['hill', '⛰️ Hill & bets'], ['league', '🏆 Tournaments & leagues'], ['stats', '📊 Stats'], ['chat', '💬 Chat & messages'], ['cards', '🃏 Cards'], ['sbsn', '🎙 SBSN'], ['alerts', '🔔 Alerts & email'], ['look', '🎨 Looks & skins'], ['site', '🌐 SmallBall.Club'], ['phone', '📱 Phone layout'], ['sb', '⚾ SmallBall itself'], ['other', '🤷 Something else']];
+  // 🎯 So close: the first row also starts the sentence for you
+  var CLOSE = { '🤏 Really close, one tweak': 'This is really close, but tweak…', '👍 Good direction, but…': 'Good direction, but…', '🔀 Right idea, wrong spot': 'Right idea, but it belongs…', '❤️ Love it, one thing': 'Love it. The one thing I\'d change…' };
   var TY = {
     bug: { q: 'What went wrong?', ph: 'I pressed… and it…', rows: [['often', 'Does it happen again?', ['🔁 Every time', '🎲 Sometimes', '1️⃣ Just once']], ['sev', 'How bad?', ['🛑 Can\'t use it', '😕 Annoying', '🤏 Tiny']]] },
     idea: { q: 'What would make it better?', ph: 'I think this would look better like…', rows: [['sev', 'It\'s about…', ['👀 How it looks', '🧭 Finding things', '➕ Something new', '✏️ Wording', '⚡ Speed']]] },
+    close: { q: 'What needs the tweak?', ph: 'This is really close, but…', rows: [['often', 'How close is it?', Object.keys(CLOSE)], ['sev', 'Tweak the…', ['📐 Size', '📍 Spot', '🎨 Colors', '✏️ Wording', '🔢 Numbers', '👆 Way it works']]] },
     old: { q: 'What did you like about the old one?', ph: 'I liked it better when…', rows: [['often', 'When did it change?', ['📅 This week', '🗓️ A while back', '🤷 Not sure']], ['sev', 'What should we do?', ['⏪ Put it back', '🔀 Let me choose', '🤝 Mix old and new']]] }
   };
   var MAKE = ['Bigger', 'Smaller', 'Simpler', 'More colorful', 'Calmer', 'Easier to read', 'Fewer taps', 'Moved somewhere better', 'Better on a phone', 'More like the old one'];
   var ST = { new: '📥 Got it', look: '👀 Looking', plan: '🛠 Planned', done: '✅ Done', no: '🚫 Not now' };
-  var S = { ty: '', area: '', often: '', sev: '', make: [], shots: [], from: {}, club: '', topic: '', mine: [], ss: null, snap: false, ppHand: false, sending: false }, PO = '';
+  var S = { ty: '', area: '', often: '', sev: '', make: [], shots: [], from: {}, club: '', topic: '', mine: [], ss: null, snap: false, ppHand: false, sending: false, set: [], pops: [], hints: {}, tried: null }, PO = '';
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
@@ -52,14 +55,45 @@
     $('tq').textContent = S.topic || T.q; $('t').placeholder = T.ph; $('f').hidden = false; $('err').textContent = '';
     var Q = $('quick'); Q.innerHTML = '';
     T.rows.forEach(function (r) { var l = document.createElement('label'), c = document.createElement('div'); l.textContent = r[1]; c.className = 'chips'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', r[1]); Q.appendChild(l); Q.appendChild(c);
-      (function draw() { chips(c, r[2].map(function (x) { return [x, x]; }), S[r[0]], function (v) { S[r[0]] = S[r[0]] === v ? '' : v; draw(); }); })(); });
-    prompt(); if (!matchMedia('(pointer:coarse)').matches) $('t').focus({ preventScroll: true });
+      (function draw() { chips(c, r[2].map(function (x) { return [x, x]; }), S[r[0]], function (v) { S[r[0]] = S[r[0]] === v ? '' : v; if (ty === 'close' && r[0] === 'often') $('t').placeholder = CLOSE[S.often] || T.ph; draw(); }); })(); });
+    prompt(); hint(); if (!matchMedia('(pointer:coarse)').matches) $('t').focus({ preventScroll: true });
   }
   $('pick').onclick = function (e) { var b = e.target.closest('[data-ty]'); if (b) setType(b.dataset.ty); };
 
+  // ── 🔎 Check this first: compare what they type with their own switches (hints.js), live ──
+  var hintT = 0, hintSig = '', LATEST = '';
+  var nm = function (n) { return String(n).replace(/(, | \().*$/, '').slice(0, 60); };
+  function hint() {
+    var B = $('hint'), L = window.SBHints ? SBHints.find($('t').value, S.ty, S.set, S.pops).filter(function (h) { var o = S.hints[h.id]; return !o || o.did === 'shown'; }) : [];
+    if (!L.length && S.ty === 'bug' && LATEST && !S.hints.update && S.from.ver && SBHints.newer(S.from.ver, LATEST)) L = [{ kind: 'update', id: 'update', name: 'Club Kit ' + S.from.ver }];
+    var sig = S.ty + L.map(function (h) { return h.id; }).join(); if (sig === hintSig) return; hintSig = sig; B.hidden = !L.length;
+    B.innerHTML = L.map(function (h) {
+      var n = '<b>' + esc(nm(h.name)) + '</b>', W = { off: S.ty === 'idea' ? ['We already have this!', 'It\'s ' + n + ', and yours is switched off.', 'Turn it on'] : ['Check this first', 'Your ' + n + ' switch is off.', 'Turn it on'], hides: ['Check this first', n + ' is on. That could be why.', 'Turn it off'], offer: ['You can turn this off', 'It\'s the ' + n + ' switch.', 'Turn it off'], grumpy: ['Check this first', '<b>😤 Grumpy Mode</b> is on, and it keeps ' + n + ' quiet.', 'Turn Grumpy off'], mute: ['Check this first', 'You muted ' + n + ' with 🔕.', 'Unmute it'], na: ['Not on this device', n + ' isn\'t in the ' + esc(S.from.ed || 'edition') + '.', ''], update: ['A newer kit is out', 'You\'re on ' + esc(S.from.ver) + ', and ' + esc(LATEST) + ' may already fix this.', '<a href="https://smallball.club/update/" target="_blank" rel="noopener">How to update ↗</a>'] }[h.kind];
+      if (h.kind !== 'na' || !S.hints[h.id]) S.hints[h.id] = S.hints[h.id] || { n: nm(h.name), k: h.kind, did: 'shown' };
+      return '<div class="hint" data-h="' + esc(h.id) + '"><i>🔎</i><div><strong>' + W[0] + '</strong><span>' + W[1] + '</span></div><div class="hb">' + (/^<a/.test(W[2]) ? W[2] : W[2] ? '<button type="button" class="yes" data-fix>' + W[2] + '</button>' : '') + '<button type="button" class="nah" data-nah>Not it</button></div></div>';
+    }).join('');
+    B._l = L;
+  }
+  $('t').addEventListener('input', function () { clearTimeout(hintT); hintT = setTimeout(hint, 350); });
+  $('hint').onclick = function (e) {
+    var b = e.target.closest('button'), c = e.target.closest('[data-h]'); if (!b || !c) return; var h = ($('hint')._l || []).filter(function (x) { return x.id === c.dataset.h; })[0]; if (!h) return;
+    if ('nah' in b.dataset) { S.hints[h.id].did = 'no'; hintSig = ''; hint(); return; }
+    S.hints[h.id].did = 'tried'; b.disabled = true; b.textContent = 'One moment…';   // the kit flips it, reloads the page, then asks if that fixed it
+    tell({ do: 'flip', k: h.k || '', pop: h.pop || '', on: !!h.to, name: nm(h.name), draft: draft() });
+  };
+  function draft() { var d = { ty: S.ty, area: S.area, often: S.often, sev: S.sev, topic: S.topic, make: S.make, hints: S.hints, hand: S.ppHand }; ['t', 'p1', 'p3', 'p4', 'pp'].forEach(function (i) { d[i] = $(i).value; }); return d; }
+  function undraft(d) {   // still broken after the flip: everything they typed is back
+    if (!d || !TY[d.ty]) return; S.topic = String(d.topic || ''); S.hints = d.hints || {}; if (d.area) S.area = d.area; ['t', 'p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = d[i] || ''; }); S.make = d.make || []; S.ppHand = !!d.hand; setType(d.ty); S.often = d.often || ''; S.sev = d.sev || ''; $('quick').querySelectorAll('[data-v]').forEach(function (b) { var on = b.dataset.v === S.often || b.dataset.v === S.sev; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); areas(); prompt();
+  }
+  // the settings snapshot, in words: every switch that isn't how it comes
+  function settings() {
+    var O = [], F = []; S.set.forEach(function (x) { if (x[4] === 'na' || x[2] === x[3]) return; (x[2] ? O : F).push(nm(x[1])); });
+    S.from.sw = S.set.length ? [F.length ? 'Off: ' + F.join(' · ') : '', O.length ? 'On: ' + O.join(' · ') : '', S.pops.length ? 'Muted 🔕: ' + S.pops.map(function (x) { return nm(x[1]); }).join(' · ') : ''].filter(Boolean).join('. ') || 'All as they come' : '';
+  }
+
   function autoInfo() {
-    var f = S.from, L = [['Page', f.page], ['Using', f.ed ? 'Club Kit ' + (f.ver || '') + ' (' + f.ed + ')' : 'The website'], ['Browser', f.br], ['Device', [f.dev, f.os].filter(Boolean).join(' · ')], ['Window', f.win + ' of ' + f.scr + ' at ' + f.zoom], ['Colors', f.look], ['Club', S.club ? '#' + S.club : ''], ['Changed switches', f.sw], ['Time zone', f.tz]].filter(function (x) { return x[1]; });
-    $('autos').textContent = '🔎 Goes along: ' + [f.dev, f.br, f.ed ? 'Club Kit ' + (f.ver || '') : ''].filter(Boolean).join(', ') + ' and the page';
+    var f = S.from, L = [['Page', f.page], ['Using', f.ed ? 'Club Kit ' + (f.ver || '') + ' (' + f.ed + ')' : 'The website'], ['Browser', f.br], ['Device', [f.dev, f.os].filter(Boolean).join(' · ')], ['Window', f.win + ' of ' + f.scr + ' at ' + f.zoom], ['Colors', f.look], ['Club', S.club ? '#' + S.club : ''], ['Kit settings', f.sw], ['Other choices', f.opts], ['Time zone', f.tz]].filter(function (x) { return x[1]; });
+    $('autos').textContent = '🔎 Goes along: ' + [f.dev, f.br, f.ed ? 'Club Kit ' + (f.ver || '') : ''].filter(Boolean).join(', ') + (f.sw ? ', your kit settings' : '') + ' and the page';
     $('autol').innerHTML = L.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
   }
   // ── ✨ The prompt helper: it writes itself until you type in it ──
@@ -142,7 +176,7 @@
     if (name.length < 2) { fail('Put your owner name on it first.'); $('name').focus(); return; }
     S.sending = true; var b = $('send'), was = b.textContent; b.disabled = true; b.textContent = 'On its way…'; fail('');
     var pics = []; S.shots.forEach(function (s) { pics.push({ k: 'full', b64: s.full }); if (s.spot) pics.push({ k: 'spot', b64: s.spot }); });
-    post({ do: 'send', hp: $('hp').value, ty: S.ty, area: S.area || 'other', t: t, name: name, disc: $('disc').value, club: S.club, often: S.often, sev: S.sev, prompt: $('pp').value, topic: S.topic, ss: S.ss === true, from: S.from, pics: pics }).then(function (o) {
+    post({ do: 'send', hp: $('hp').value, ty: S.ty, area: S.area || 'other', t: t, name: name, disc: $('disc').value, club: S.club, often: S.often, sev: S.sev, prompt: $('pp').value, topic: S.topic, ss: S.ss === true, from: S.from, hints: Object.keys(S.hints).slice(0, 8).map(function (k) { return S.hints[k]; }), pics: pics }).then(function (o) {
       if (!o.ok) throw new Error(o.error || 'That didn\'t go through.');
       ls('sbc-fb-name', name); ls('sbc-fb-disc', $('disc').value.trim()); if (o.tok) { keepMine({ id: o.id, tok: o.tok }); tell({ do: 'sent', id: o.id, tok: o.tok }); } sent(o.id, name);
     }).catch(function (x) { fail(/fetch|network|load failed/i.test(x.message) ? 'Couldn\'t reach us. Nothing is lost: try again in a moment.' : x.message); }).then(function () { S.sending = false; b.disabled = false; b.textContent = was; });
@@ -153,7 +187,7 @@
     $('mineb').hidden = false; scrollTo(0, 0);
   }
   $('done').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'again') home(); else if (b.dataset.d === 'mine') mine(); else { S.ss = true; tell({ do: 'ss', on: true }); b.closest('.hero').innerHTML = '<i>🦸</i><div><b>You\'re a Super Suggester!</b><span>Turn it off in ⚙ Settings → Pop-ups.</span></div>'; } };
-  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; pix(); prompt(); fail(''); }
+  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; pix(); prompt(); fail(''); }
 
   // ── 📬 My feedback: where each one stands, and the talk with Slip ──
   function mine() {
@@ -177,7 +211,7 @@
   // ── Start: in a panel, wait for the page around it to say what you're looking at ──
   S.from = device(); try { S.mine = (JSON.parse(ls('sbc-fb-mine') || '[]') || []).filter(function (x) { return x && x.id && x.tok; }); } catch (e) { }
   $('name').value = ls('sbc-fb-name') || ''; $('disc').value = ls('sbc-fb-disc') || '';
-  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); $('mineb').hidden = !S.mine.length; if (S.topic) setType('idea'); }
+  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); $('mineb').hidden = !S.mine.length; if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
   if (!EMB) {
     var P = new URLSearchParams(location.search), rf = document.referrer; S.from.page = page(P.get('from') || (rf && rf.indexOf(location.origin + location.pathname) !== 0 ? rf : ''));
     start(); if (TY[P.get('ty')]) setType(P.get('ty')); if (location.hash === '#mine') mine();
@@ -187,9 +221,11 @@
       var d = e.data; if (e.source !== parent || !d || d.sbfb !== 1 || HOSTS.indexOf(e.origin) < 0) return; PO = e.origin;
       if (d.do === 'ctx') {
         var f = d.from || {}; Object.keys(f).forEach(function (k) { if (f[k]) S.from[k] = String(f[k]); }); S.from.page = page(f.page || '');
+        var ok2 = function (x) { return Array.isArray(x) && typeof x[0] === 'string'; }; S.set = (Array.isArray(d.set) ? d.set : []).filter(ok2); S.pops = (Array.isArray(d.pops) ? d.pops : []).filter(ok2); if (S.set.length) settings();
+        if (/^1\.\d{3}\./.test(S.from.ver || '') && !/store/.test(S.from.ed || '')) fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/version.json').then(function (r) { return r.json(); }).then(function (v) { LATEST = String(v.version || ''); hint(); }).catch(function () { });
         if (d.name) $('name').value = d.name; S.club = String(d.club || ''); S.area = d.area || ''; S.topic = String(d.topic || '').slice(0, 140); S.ss = typeof d.ss === 'boolean' ? d.ss : null; S.snap = !!d.snap;
         (d.mine || []).forEach(function (m) { if (m && m.id && m.tok && !S.mine.some(function (x) { return x.id === m.id; })) S.mine.push(m); }); S.mine = S.mine.slice(0, 12);
-        start(); if (TY[d.ty] && !S.topic) setType(d.ty); $('mined').hidden = !d.dot; if (d.open === 'mine') mine();
+        start(); if (d.back) undraft(d.back); else if (TY[d.ty] && !S.topic) setType(d.ty); $('mined').hidden = !d.dot; if (d.open === 'mine') mine();
       } else if (d.do === 'shot') { if (d.data) addUrl(d.data); else fail(d.why || 'No picture taken. You can paste or add one instead.'); }
     });
     parent.postMessage({ sbfb: 1, do: 'ready' }, '*');

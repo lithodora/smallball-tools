@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.346.0
+// @version      1.347.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.346.0";   // filled in by the build
+  const KIT_VERSION = "1.347.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4488,6 +4488,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.347.0", d: "Dec 23", items: ["🔎 <b>Feedback checks your settings while you type:</b> say something is missing and it looks at your own switches. \"Check this first: your 📈 Stat trends switch is off\", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.", "🎯 <b>So close!</b> is a new kind of feedback: really close, one tweak · good direction, but… · right idea, wrong spot.", "⚙ Your kit settings now go along with a report, so we can find the trouble faster. You see them before you send; notes and names are never in there."] },
     { v: "1.346.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages in the Standard Trainer too:</b> the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top."] },
     { v: "1.345.0", d: "Dec 23", k: "big", mob: ["📝 <b>Tell us what you think, in about a minute:</b> ☰ menu → 📝 Feedback. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "🖼 <b>Show, don't tell:</b> add a screenshot, then circle the spot. You can cover anything private.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you.", "🦸 <b>Super Suggester (off to start):</b> turn it on in the kit's settings to get asked often about new things. 📬 Mine shows what Slip answered."], items: ["📝 <b>Tell us what you think, in about a minute:</b> the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "📸 <b>Show, don't tell:</b> one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you. Change any word you like.", "🦸 <b>Super Suggester (off to start):</b> turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered."] },
     { v: "1.344.0", d: "Dec 23", mob: [], items: ["🔎 <b>Bigger text and chunky gold scroll bars</b> across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar."] },
@@ -5405,7 +5406,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // the bottom-left corner, just above the 🧰 Club Kit button (phones: above the bottom bar), sliding in from the left. A second
   // one stacks on top. While a game is on they keep off the field: under it, beside it, else the stands along its top edge,
   // else they wait. Any NEW nudge: use popLite, or add its element id here; never give it a place of its own.
-  const SPOT_IDS = ["sbx-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
+  const SPOT_IDS = ["sbx-line", "sbx-fb-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
   // where the field really is in the window (the player's blurred sides are free to use), or null
   function spotField() {
     for (const q of [".stage-wrap", ".st-crop"]) {
@@ -27108,13 +27109,35 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     try { if (ms) ms.getTracks().forEach((t) => t.stop()); } catch (_) {}
     el.classList.remove("sbx-fbp-snap");
   }
+  // ⚙ The settings snapshot that goes with a report (the sender sees it first): every switch as [key, name, on, normal, flag],
+  // flag "g" = held back by Grumpy Mode, "na" = not in this edition. The form uses it for its live "Check this first".
+  const fbSet = () => FEATURES.map(([k, d]) => [k, featSplit(d)[0], on(k) ? 1 : 0, OFF_TO_START.includes(k) ? 0 : 1, !featAvail(k) ? "na" : grumpy() && GRUMPY_OFF.includes(k) && FEAT[k] !== false ? "g" : ""]);
+  // the kit's other small choices (sort orders, sizes, views): short plain values only, never a name, a note or a code
+  const fbOpts = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (/^sbx-[a-z0-9-]{1,24}$/.test(k) && !/tok|key|mail|code|auth|secret|pass|name|who|owner|user|seen|tour|-ad$|-at$/.test(k) && /^(true|false|\d{1,3}|[a-z]{1,10})$/.test(v || "")) L.push(k.slice(4) + " " + v); } } catch (_) {} return L.sort().join(", ").slice(0, 1200); };
+  // the form's "Turn it on": flip that one switch, reload like ⚙ Settings does, then ask if that fixed it (their words are kept for "Still broken")
+  const FB_BACK = "sbx-fb-back";
+  function fbFlip(d) {
+    const k = String(d.k || ""), pop = String(d.pop || ""), v = d.on === true;
+    if (pop) { if (!POP_KINDS.some((x) => x[0] === pop)) return; popMute(pop, false); }
+    else {
+      if (!FEATURES.some((x) => x[0] === k) || !featAvail(k)) return;
+      const next = Object.assign({}, FEAT); if (v === !OFF_TO_START.includes(k)) delete next[k]; else next[k] = v;
+      try { localStorage.setItem("sbx-features", JSON.stringify(next)); } catch (_) { return; }
+    }
+    try { sessionStorage.setItem(FB_BACK, JSON.stringify({ at: Date.now(), name: String(d.name || "").slice(0, 60), did: pop ? "unmuted" : v ? "on" : "off", draft: d.draft || null })); } catch (_) {}
+    setTimeout(() => location.reload(), 50);
+  }
+  function fbBack() {
+    let b = null; try { b = JSON.parse(sessionStorage.getItem(FB_BACK) || "null"); sessionStorage.removeItem(FB_BACK); } catch (_) {}
+    if (!b || Date.now() - b.at > 3e5) return;
+    popLite({ id: "sbx-fb-line", ms: 90000, art: '<span style="font-size:26px;line-height:1">🔎</span>', t: (b.did === "unmuted" ? "Unmuted: " : "Switched " + b.did + ": ") + b.name, s: "Did that fix it? If so, you're all set.", b: "Still broken", go: () => fbOpen({ back: b.draft }) });
+  }
   function fbCtx() {
     const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;
-    let sw = {}; try { sw = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; } catch (_) {}
     let store = false; try { store = !MOBILE && !TABLET && !DEFAULT_CLUBS.length && !(chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) {}
     if (nm && nm !== S.name) { S.name = nm; fbLs(FB_KEY, S); }
-    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot,
-      from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), sw: Object.keys(sw).map((k) => k + (sw[k] ? " on" : " off")).join(", ") } });
+    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
+      from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), opts: fbOpts() } });
   }
   const fbVer = () => { try { return chrome.runtime.getManifest().version; } catch (_) { return KIT_VERSION; } };
   addEventListener("message", (e) => {
@@ -27126,6 +27149,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     else if (d.do === "sent") { const S = fbLs(FB_KEY); S.mine = [{ id: String(d.id), tok: String(d.tok) }].concat((S.mine || []).filter((x) => x.id !== d.id)).slice(0, 12); S.seen = S.seen || Date.now(); fbLs(FB_KEY, S); }
     else if (d.do === "seen") { const S = fbLs(FB_KEY); S.seen = Date.now(); S.dot = false; fbLs(FB_KEY, S); fbDot(); }
     else if (d.do === "ss") ssSet(d.on !== false);
+    else if (d.do === "flip") fbFlip(d);
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fbClose(); });
   function fbDot() { const b = document.getElementById("sbx-fb-launch"), want = !!fbLs(FB_KEY).dot, d = b && b.querySelector(".sbx-fb-dot"); if (b && want && !d) b.insertAdjacentHTML("beforeend", '<i class="sbx-fb-dot" title="Slip answered"></i>'); else if (d && !want) d.remove(); }
@@ -27161,7 +27185,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   }
   if (window.top === window) {
     if (!MOBILE) { fbPlace(); setInterval(fbPlace, 2000); addEventListener("scroll", fbPlace, { passive: true }); addEventListener("resize", fbPlace); }
-    setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
+    setTimeout(fbBack, 2500); setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
   }
 
   setTimeout(() => liveRefresh(true), 3000);

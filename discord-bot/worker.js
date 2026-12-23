@@ -2342,7 +2342,8 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
 //   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
 // Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
-const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', old: '⏪ Liked it better before' };
+const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', close: '🎯 So close', old: '⏪ Liked it better before' };
+const FB_HINTS = ['off', 'hides', 'offer', 'grumpy', 'mute', 'na', 'update'];   // 🔎 what the form suggested while they typed (docs/feedback/hints.js)
 const FB_ST = ['new', 'look', 'plan', 'done', 'no'], FB_PIC_MAX = 1600 * 1024, FB_PICS = 4;
 const FB_TOPICS = [
   { id: 'dt-board', q: 'How is the Deluxe Trainer scoreboard working for you?', area: 'trainer' },
@@ -2386,15 +2387,16 @@ async function feedbackRoute(req, env, ctx) {
     if (!(await clanLimit(env, req, 'feedback', 10))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again a little later.' }, 429);
     const rnd = crypto.getRandomValues(new Uint8Array(20)), hex = [...rnd].map((x) => x.toString(16).padStart(2, '0')).join('');
     const id = (9e12 - Date.now()).toString(36) + hex.slice(0, 4), f = o.from && typeof o.from === 'object' ? o.from : {}, from = {};
-    ['ed', 'ver', 'os', 'br', 'dev', 'scr', 'win', 'zoom', 'look', 'lang', 'tz', 'title', 'sw'].forEach((k) => { const v = line(f[k], k === 'sw' ? 400 : 90); if (v) from[k] = v; });
+    ['ed', 'ver', 'os', 'br', 'dev', 'scr', 'win', 'zoom', 'look', 'lang', 'tz', 'title', 'sw', 'opts'].forEach((k) => { const v = line(f[k], k === 'sw' ? 2500 : k === 'opts' ? 1200 : 90); if (v) from[k] = v; });
     from.page = fbUrl(f.page);
     const r = { id, tok: hex.slice(4, 36), at: Date.now(), ty, area: line(o.area, 20).replace(/[^\w-]/g, '') || 'other', t, name, club: String(o.club || '').replace(/\D/g, '').slice(0, 9),
-      disc: line(o.disc, 40), often: line(o.often, 20), sev: line(o.sev, 20), better: txt(o.better, 1200), prompt: txt(o.prompt, 2500), topic: line(o.topic, 140), ss: !!o.ss,
-      from, pics: pics.map((p) => ({ k: p.k, ct: p.ct, w: p.w, h: p.h })), st: 'new', note: '', talk: [], log: [{ at: Date.now(), x: 'sent' }] };
+      disc: line(o.disc, 40), often: line(o.often, 40), sev: line(o.sev, 40), better: txt(o.better, 1200), prompt: txt(o.prompt, 2500), topic: line(o.topic, 140), ss: !!o.ss,
+      from, pics: pics.map((p) => ({ k: p.k, ct: p.ct, w: p.w, h: p.h })), st: 'new', note: '', talk: [], log: [{ at: Date.now(), x: 'sent' }],
+      hints: (Array.isArray(o.hints) ? o.hints : []).slice(0, 8).filter((h) => h && FB_HINTS.includes(h.k) && ['shown', 'tried', 'no'].includes(h.did)).map((h) => ({ n: line(h.n, 60), k: h.k, did: h.did })) };
     for (let n = 0; n < pics.length; n++) { const key = 'feedback/' + id + '-' + n; if (R2) await R2.put(key, pics[n].b, { httpMetadata: { contentType: pics[n].ct } }); else await kv.put('fbp:' + key, pics[n].b); }
     await save(r);
     if (env.FEEDBACK_CHANNEL && env.BOT_TOKEN) ctx.waitUntil(fetch(`${API}/channels/${env.FEEDBACK_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
-      embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+      embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : ty === 'close' ? 0x4ade80 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
     return out({ ok: true, id, tok: r.tok });
   }
   if (o.do === 'mine') {
