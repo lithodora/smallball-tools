@@ -1272,7 +1272,7 @@
   const PTY = [Infinity, Date.parse("2027-01-02T05:00:00Z")], PDEMO = /[?&]party=demo\b/.test(location.search), partyOn = () => PDEMO || (Date.now() >= PTY[0] && Date.now() < PTY[1]);
   // it starts when Slip presses ▶ Start (cards/fixes/): ask the bot now and once a minute, and the tab comes and goes by itself
   const partyLook = () => fetch("https://smallball-bot.bamafan425.workers.dev/cards/party").then((r) => r.json()).then((o) => {
-    if (!o || !o.ok || PDEMO) return; const was = partyOn(); PTY[0] = o.on ? o.at : Infinity; if (partyOn() === was) return;
+    if (!o || !o.ok || PDEMO) return; const was = partyOn(); PTY[0] = o.on ? Math.min(o.at, Date.now()) : Infinity; if (partyOn() === was) return;
     if (was) { TABS.splice(TABS.findIndex((t) => t[0] === "party"), 1); if (TAB === "party") TAB = "bet"; } else { TABS.unshift(["party", "🃏 Party"]); if (TAB !== "mod" && LS.get("sbsn-party-seen", "") !== "1") { TAB = "party"; LS.set("sbsn-party-seen", "1"); } }
     paint();
   }).catch(() => {});
