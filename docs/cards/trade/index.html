@@ -151,7 +151,7 @@ const V = {
     const L = MINE.cards.filter((c) => match(c, "")).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
     if (!MINE.cards.length) return `<p class="empty">Your binder is empty. <a href="../open/">Rip a pack</a> and keep some cards first.</p>`;
     return nameBox() + `<p class="sm">${MINE.cards.length} cards${MINE.cap ? " of " + MINE.cap : ""} · ${MINE.up.length} up for trade. Only cards you put up can be asked for.</p>` + tools() + `<div class="grid">${L.slice(0, SHOWN).map((c) => { const up = MINE.up.includes(c.cid);
-      return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
+      return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.kind === "gift" ? "Gift cards can't be traded." : c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
   },
   offers() {
     if (!MINE) return signHtml("See the offers other collectors sent you.");
