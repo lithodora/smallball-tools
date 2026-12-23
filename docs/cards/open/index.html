@@ -80,6 +80,32 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .mine{background:#1c1240;border:2px solid #a24fff;border-radius:16px;padding:14px 16px;margin:18px 0 10px}
 .mine h2{font:22px Bungee;color:#ffe066;margin:0 0 4px}.mine .sm{color:#cfc4ff;font-size:13.5px}
 .xm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xm .btn{font-size:13px}
+/* 📖 the binder look (Benton, Dec 22: "Build", on the flip-through mockup) */
+.bk-cv{display:flex;width:min(330px,86vw);aspect-ratio:330/440;margin:14px auto 22px;cursor:pointer;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));transition:transform .25s}.bk-cv:hover,.bk-cv:focus-visible{transform:translateY(-4px) rotate(-.6deg);outline:none}
+.bk-spine{border-radius:12px 0 0 12px;background:linear-gradient(90deg,rgba(0,0,0,.45),var(--c2) 40%,rgba(0,0,0,.4))}
+.bk-face{flex:1;position:relative;border-radius:0 16px 16px 0;overflow:hidden;background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.22),transparent 55%),var(--c2);box-shadow:inset 0 0 0 9px rgba(255,255,255,.05),inset 0 2px 26px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;padding:13% 8% 0;text-align:center;color:#fff}
+.bk-face::before{content:"";position:absolute;inset:14px;border:2px dashed var(--c1);border-radius:10px;opacity:.8;pointer-events:none}
+.bk-crest{width:38%;aspect-ratio:1;border-radius:50%;background:var(--c1) center/80% no-repeat;display:grid;place-items:center;font:28px Bungee;color:var(--c2);box-shadow:0 5px 0 rgba(0,0,0,.35),0 9px 20px rgba(0,0,0,.35)}
+.bk-t{font:21px/1.1 Bungee;margin-top:12px;text-shadow:0 3px 0 rgba(0,0,0,.4)}.bk-s{font:700 11px "Space Grotesk";letter-spacing:2.5px;color:var(--c1);margin-top:6px}
+.bk-st{position:absolute;font:800 12px/1.05 "Space Grotesk";padding:6px 10px;box-shadow:0 3px 6px rgba(0,0,0,.4);white-space:nowrap}
+.bk-go{position:absolute;bottom:12%;font:700 13px "Space Grotesk";color:#fff;opacity:.85}
+.bk-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:12px 0 0}.bk-bar .sp{flex:1}
+.bk-tab{border:0;border-radius:10px 10px 0 0;padding:8px 12px 9px;font:700 13px "Space Grotesk";background:#d9c7a4;color:#3b2f22;cursor:pointer}.bk-tab.on{background:#f6ecd4;color:#1a1410}
+.bk-x{border:0;border-radius:10px;padding:7px 11px;font:700 12px "Space Grotesk";background:#24184a;color:#efeaff;cursor:pointer}
+.bkb{position:relative;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:26px;padding:12px;border-radius:14px;background:linear-gradient(90deg,#12233d,#1d3557 48%,#0b1a30 50%,#1d3557 52%,#12233d);box-shadow:0 22px 44px rgba(0,0,0,.5);touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1800px;outline:none}
+.bkb[style*="--per:1"]{padding-left:32px;background:linear-gradient(90deg,#0b1a30,#1d3557 6%,#12233d)}
+.binder.bk-page{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:10px 10px 22px;border-radius:8px;background:linear-gradient(180deg,#33435c,#26344a);position:relative;align-content:start}
+.bk-page::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.15) 45%,rgba(255,255,255,.03) 52%,transparent 60%) var(--gx,50%) 0/260% 100%}
+.bk-page img{-webkit-user-drag:none;user-select:none}.bk-page .slot{border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.3),inset 0 -12px 16px rgba(255,255,255,.06);background:rgba(255,255,255,.05)}
+.bk-page .slot.bk-gh{cursor:default;display:grid;place-items:center;text-align:center;color:rgba(255,255,255,.55);font:600 11px/1.2 "Space Grotesk";padding:6px}.bk-gh i{display:block;border:2px dashed rgba(255,255,255,.28);border-radius:6px;position:absolute;inset:5px}
+.bk-pl{position:absolute;left:0;right:0;bottom:4px;pointer-events:none;text-align:center;font:600 10px "Space Grotesk";color:rgba(255,255,255,.55)}
+.bk-rings{position:absolute;left:50%;top:8%;bottom:8%;transform:translateX(-50%);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}.bk-rings i{width:22px;height:22px;border-radius:50%;border:5px solid #c9ccd2;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.bkb[style*="--per:1"] .bk-rings{left:6px;transform:none}.bkb[style*="--per:1"] .bk-rings i{width:18px;height:18px;border-width:4px}
+.bk-leaf{position:absolute;top:12px;bottom:12px;border-radius:8px;background:linear-gradient(90deg,#2d3a4e,#3a4a62);box-shadow:0 10px 30px rgba(0,0,0,.5);backface-visibility:hidden;z-index:5}
+.bk-leaf.nx{transform-origin:0 50%;animation:bknx .42s ease-in-out forwards}.bk-leaf.pv{transform-origin:100% 50%;animation:bkpv .42s ease-in-out forwards}
+@keyframes bknx{to{transform:rotateY(-180deg)}}@keyframes bkpv{to{transform:rotateY(180deg)}}
+.bk-nav{display:flex;align-items:center;gap:10px;margin:10px 0 24px}.bk-nav span{flex:1;text-align:center;font:700 13px "Space Grotesk";color:#cfc4ff}
+@media (prefers-reduced-motion: reduce){.bk-leaf{display:none}.bk-cv{transition:none}}
 .room{background:#1d1440;border:2px solid #5a46a8;border-radius:12px;padding:10px 14px;margin:10px 0;color:#efeaff}.room .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}.room .bar i{display:block;height:100%;background:#7cffcb}.room .bar i.full{background:#ff8fa0}
 .binder .slot.pick{outline:3px solid #ffe066;outline-offset:-3px}.binder .slot.held{opacity:.45}
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
@@ -104,11 +130,11 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div><h2 id="boxH" hidden>📦 Extras box</h2><div class="sm" id="boxSm" hidden>Cards waiting for room in your binder. They're still yours, and you can trade them or turn them in. Make room, then tap ⬆ to move one in.</div><div class="binder" id="mineBox"></div></section>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><h2 id="boxH" hidden>📦 Extras box</h2><div class="sm" id="boxSm" hidden>Cards waiting for room in your binder. They're still yours, and you can trade them or turn them in. Make room, then tap ⬆ to move one in.</div><div class="binder" id="mineBox"></div></section>
   <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK } from "../card-view.mjs?v=1";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=1";
 import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -191,7 +217,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox") && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
@@ -318,7 +344,7 @@ function slotBtn(m, where) {
   else if (MODE === "box" && !NOSLOT(m)) mk("📦 To extras box", move("box"));
 }
 function drawMine() {
-  const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; xbox.innerHTML = ""; $("#boxH").hidden = $("#boxSm").hidden = true;
+  const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; if (!MINE || !MINE.cards.length) $("#book").innerHTML = ""; xbox.innerHTML = ""; $("#boxH").hidden = $("#boxSm").hidden = true;
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
   const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
@@ -350,9 +376,106 @@ function drawMine() {
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
   });
   $("#mineS").hidden = !MINE.cards.length;
+  if (MODE === "" && BOOKV === "book" && MINE.cards.length) { grid.hidden = true; drawBook(); return; }
+  grid.hidden = false; $("#book").innerHTML = MINE.cards.length ? '<div class="bk-bar"><span class="sp"></span><button class="bk-x" type="button" id="bkV">📖 Binder view</button></div>' : "";
+  const bv = $("#bkV"); if (bv) bv.onclick = () => { BOOKV = "book"; try { localStorage.setItem("sbx-binder-view", "book"); } catch (_) {} MODE = ""; drawMine(); };
   MINE.cards.slice().reverse().forEach((m) => { const w = m.box ? xbox : grid; addBinder(m, w); slotBtn(m, w); });
   if (MINE.cards.some((m) => m.box)) $("#boxH").hidden = $("#boxSm").hidden = false;
 }
+// 📖 the binder look (Benton, Dec 22: "No that's fine. Build", on the flip-through mockup): a padded cover in your club's
+// colours with stickers you earned; inside, 9-pocket clear pages on rings (two facing pages on a computer, one on a phone)
+// that you swipe, drag or tap to turn, with a soft page sound (🔈 to mute); a glare slides across the sleeves; tap a card
+// to pull it out and flip it; My Club shows a faint outline for each of your men you don't have yet. ▦ Grid view is the
+// old plain list (also used while you Make room or pick cards to turn in).
+let BOOKV = "book"; try { BOOKV = localStorage.getItem("sbx-binder-view") || "book"; } catch (_) {}
+let BKSND = true; try { BKSND = localStorage.getItem("sbx-binder-snd") !== "off"; } catch (_) {}
+const BK = { open: false, tab: "mine", sp: 0, busy: false }, ROSTER = {};
+const bkPer = () => innerWidth >= 760 ? 2 : 1;
+const bkStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bkAC = null;
+function bkSound() {
+  if (!BKSND) return; try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; bkAC = bkAC || new A(); const ac = bkAC, n = Math.floor(ac.sampleRate * 0.2), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * Math.min(1, i / (n * 0.1));
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 0.7; g.gain.value = 0.22; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(); } catch (_) {}
+}
+const ownSet = () => new Set((MINE.clubs || []).map(String));
+async function bkRosters() { for (const t of (MINE.clubs || []).slice(0, 10)) if (!(t in ROSTER)) { ROSTER[t] = null; const P = await J(`../packs/${SEASON}/${t}.json`); ROSTER[t] = (P && P.men) || []; } }
+// the pages of one tab: [{ label, items: [card | { ghost } | null] }]
+function bkPages(tab) {
+  const all = MINE.cards, own = ownSet(), pages = [], chunk = (items, label) => { for (let i = 0; i < Math.max(1, items.length); i += 9) pages.push({ label, items: items.slice(i, i + 9) }); };
+  if (tab === "mine") {
+    for (const t of (MINE.clubs || []).map(String)) {
+      const mine = all.filter((c) => !c.box && !c.kind && c.club && String(c.club.t) === t), men = ROSTER[t] || [], used = new Set(), items = [];
+      for (const m of men) { const have = mine.filter((c) => String(c.id) === String(m.id)).sort((a, b) => RANK(b) - RANK(a)); if (have[0]) { items.push(have[0]); used.add(have[0]); } else items.push({ ghost: m.n, pos: m.pos }); }
+      mine.filter((c) => !used.has(c)).sort((a, b) => RANK(b) - RANK(a)).forEach((c) => items.push(c));
+      if (items.length) chunk(items, clubName(t));
+    }
+  } else if (tab === "shiny") chunk(all.filter((c) => !c.box && (c.par || c.one || (c.kind && c.kind !== "leg"))).sort((a, b) => RANK(b) - RANK(a)), "Shinies");
+  else if (tab === "leg") chunk(all.filter((c) => !c.box && c.kind === "leg"), "Legends");
+  else if (tab === "box") chunk(all.filter((c) => c.box), "📦 Extras box");
+  else chunk(all.filter((c) => !c.box && !c.kind && !(c.club && own.has(String(c.club.t)))).sort((a, b) => String(a.club && a.club.n).localeCompare(String(b.club && b.club.n)) || RANK(b) - RANK(a)), "Other clubs");
+  return pages.length ? pages : [{ label: "", items: [] }];
+}
+function bkCover(el) {
+  const t = (MINE.clubs || [])[0], name = t ? clubName(t) : "My binder", X = MINE.xmas || {}, cap = MINE.cap || MINE.capNext || 100;
+  const st = [];
+  if (Object.keys(X).length || MINE.cards.some((c) => c.ed === "xmas")) st.push(['🎄 RIP PARTY<br>DEC 24 2026', "left:9%;bottom:24%;transform:rotate(-9deg);background:#1f7a3a;color:#fff;border-radius:999px"]);
+  if (MINE.hill) st.push(['⛰ HILL CLUB', "right:9%;bottom:31%;transform:rotate(8deg);background:#ffe066;color:#1a1030"]);
+  if (MINE.legends) st.push(['🏆 LEGENDS', "right:12%;bottom:17%;transform:rotate(-5deg);background:#fff;color:#7a1020;border-radius:8px"]);
+  if (MINE.star) st.push(['🌟 STAR NO. ' + MINE.star, "left:14%;top:46%;transform:rotate(-14deg);background:#fff7d1;color:#8a5a00;border-radius:999px"]);
+  if (Object.keys(MINE.miniDone || {}).length) st.push(['🎟 SBTC', "left:44%;bottom:9%;transform:rotate(3deg);background:#4f8cff;color:#fff"]);
+  el.innerHTML = `<div class="bk-cv" role="button" tabindex="0" aria-label="Open my binder" style="--c1:#ffe066;--c2:#3a2580"><div class="bk-spine" style="width:${14 + Math.round(cap / 30)}px"></div>
+    <div class="bk-face"><div class="bk-crest">${esc(initials(name))}</div><div class="bk-t">${esc(name)}</div><div class="bk-s">COLLECTOR BINDER · ${esc(String(SET_NAME))}</div>
+    ${st.map(([h, css]) => `<div class="bk-st" style="${css}">${h}</div>`).join("")}<div class="bk-go">Tap to open · ${MINE.cards.length} cards</div></div></div>`;
+  const cv = el.querySelector(".bk-cv"), open = () => { BK.open = true; BK.sp = 0; bkSound(); drawBook(); };
+  cv.onclick = open; cv.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  if (t) clubCol(t).then((c) => { if (!c || !cv.isConnected) return; if (c.f1) { cv.style.setProperty("--c1", c.f1); cv.style.setProperty("--c2", c.f2); } if (c.logo) { const cr = cv.querySelector(".bk-crest"); cr.style.backgroundImage = `url("${c.logo}")`; cr.textContent = ""; } });
+}
+async function drawBook() {
+  const el = $("#book");
+  if (!BK.open) return bkCover(el);
+  if ((MINE.clubs || []).some((t) => !(t in ROSTER))) { await bkRosters(); if (!BK.open) return; }
+  const own = ownSet(), has = (k) => bkPages(k).some((p) => p.items.length);
+  const tabs = [["mine", "My Club"], ["shiny", "Shinies"], ["leg", "Legends"], ["other", "Other clubs"], ["box", "📦 Extras"]].filter(([k]) => k === "mine" || has(k));
+  if (!tabs.some(([k]) => k === BK.tab)) BK.tab = "mine";
+  const pages = bkPages(BK.tab), per = bkPer(), spreads = Math.max(1, Math.ceil(pages.length / per)); BK.sp = Math.min(BK.sp, spreads - 1);
+  const L = BK.sp * per, show = pages.slice(L, L + per);
+  el.innerHTML = `<div class="bk-bar">${tabs.map(([k, n]) => `<button class="bk-tab${BK.tab === k ? " on" : ""}" type="button" data-tab="${k}">${n}</button>`).join("")}<span class="sp"></span>
+      <button class="bk-x" type="button" data-bk="snd" aria-label="Page sound on or off">${BKSND ? "🔊" : "🔈"}</button><button class="bk-x" type="button" data-bk="grid">▦ Grid view</button><button class="bk-x" type="button" data-bk="close">Close binder</button></div>
+    <div class="bkb" tabindex="0" aria-label="Binder pages: swipe or use the arrow keys to turn" style="--per:${per}"><div class="bk-rings"><i></i><i></i><i></i></div></div>
+    <div class="bk-nav"><button class="bk-x" type="button" data-bk="prev"${BK.sp ? "" : " disabled"}>‹ Page</button><span>${per === 2 && L + 2 <= pages.length ? `Pages ${L + 1}–${L + 2}` : `Page ${L + 1}`} of ${pages.length}${BK.tab === "mine" ? " · outlines are men you're still missing" : ""}</span><button class="bk-x" type="button" data-bk="next"${BK.sp < spreads - 1 ? "" : " disabled"}>Page ›</button></div>`;
+  const bk = el.querySelector(".bkb");
+  show.forEach((pg, i) => {
+    const page = document.createElement("div"); page.className = "binder bk-page"; bk.insertBefore(page, bk.lastElementChild);
+    for (let j = 0; j < 9; j++) { const it = pg.items[j];
+      if (it && !it.ghost) { addBinder(it, page); slotBtn(it, page); }
+      else { const g = document.createElement("div"); g.className = "slot bk-gh"; g.innerHTML = it ? `<i></i><span>${esc(it.pos || "")}<br>${esc(it.ghost)}</span>` : "<i></i>"; page.appendChild(g); } }
+    page.insertAdjacentHTML("beforeend", `<div class="bk-pl">${esc(pg.label)} · page ${L + i + 1}</div>`);
+  });
+  if (per === 2 && show.length === 1) { const pad = document.createElement("div"); pad.className = "binder bk-page"; bk.insertBefore(pad, bk.lastElementChild); }
+  const turn = (d) => {
+    const to = BK.sp + d; if (BK.busy || to < 0 || to > spreads - 1) return; bkSound();
+    if (bkStill()) { BK.sp = to; drawBook(); return; }
+    BK.busy = true; const pgs = bk.querySelectorAll(".bk-page"), tgt = d > 0 ? pgs[pgs.length - 1] : pgs[0], leaf = document.createElement("div");
+    leaf.className = "bk-leaf " + (d > 0 ? "nx" : "pv"); leaf.style.left = tgt.offsetLeft + "px"; leaf.style.width = tgt.offsetWidth + "px"; bk.appendChild(leaf);
+    setTimeout(() => { BK.busy = false; BK.sp = to; drawBook(); }, 400);
+  };
+  el.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { BK.tab = b.dataset.tab; BK.sp = 0; bkSound(); drawBook(); });
+  el.querySelectorAll("[data-bk]").forEach((b) => b.onclick = () => { const k = b.dataset.bk;
+    if (k === "prev") turn(-1); else if (k === "next") turn(1); else if (k === "close") { BK.open = false; drawBook(); }
+    else if (k === "snd") { BKSND = !BKSND; try { localStorage.setItem("sbx-binder-snd", BKSND ? "on" : "off"); } catch (_) {} drawBook(); }
+    else if (k === "grid") { BOOKV = "grid"; try { localStorage.setItem("sbx-binder-view", "grid"); } catch (_) {} drawMine(); } });
+  // swipe or drag to turn; a swipe isn't also a tap on the card under it
+  let x0 = null, swiped = 0;
+  bk.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+  bk.addEventListener("pointerup", (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { swiped = Date.now(); turn(dx < 0 ? 1 : -1); } });
+  bk.addEventListener("pointercancel", () => { x0 = null; });
+  bk.addEventListener("dragstart", (e) => e.preventDefault());
+  bk.addEventListener("click", (e) => { if (Date.now() - swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  bk.addEventListener("pointermove", (e) => { const r = bk.getBoundingClientRect(); bk.style.setProperty("--gx", Math.round((e.clientX - r.left) / r.width * 100) + "%"); });
+  bk.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); });
+}
+let bkW = innerWidth; addEventListener("resize", () => { if (BK.open && (innerWidth >= 760) !== (bkW >= 760) && MINE && MODE === "" && BOOKV === "book") drawBook(); bkW = innerWidth; });
 // 💬 share your snags (Slip: "encourage folks to share their snags in chat"): copy a line with a link to your binder and
 // open SmallBall's chat to paste it (we never post for anyone)
 async function shareChat(cards) {
