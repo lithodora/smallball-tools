@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.339.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.339.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.339.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.339.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.339.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.339.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.339.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.339.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 23, 2026 (Club Kit 1.339.1: 🃏 party tidy-ups)
+- 🃏 Small tidy-ups for the Card Ripping Party notices and the Community Channel's 🃏 Party tab.
 
 ## December 23, 2026 (Club Kit 1.339.0: 🃏 the rip party on the Community Channel)
 - 🃏 **Party tab on the Community Channel** (Slip, Dec 23, part of the SBSN Rip Party): a 🃏 Party tab beside the Channel's game shows the newest pack, the biggest pulls, trades and the Pull of the Party vote, on computers, phones and iPads. During the party (Christmas Eve 5 PM Eastern through Christmas Day) it opens first once, then your own pick stands. It goes away when the party ends.

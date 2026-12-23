@@ -3,7 +3,7 @@
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
 import { RANK, PRETTY } from "../card-view.mjs?v=5";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
-export const PARTY = { open: Date.parse("2026-12-25T00:00:00Z"), end: Date.parse("2026-12-26T05:00:00Z") };   // packs open Dec 24, 7 PM Eastern; the broadcast ends when Christmas Day does
+export const PARTY = { open: Date.parse("2026-12-24T00:00:00Z"), end: Date.parse("2026-12-26T05:00:00Z") };   // when packs open; the broadcast ends when Christmas Day does
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 export const send = (b) => fetch(RELAY + "/rips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SBSN just now. Try again in a minute." }));
 export const best = (m) => (m.kind === "gift" ? (m.g === "dt" ? 120 : m.g ? 85 : 80) : m.kind === "leg" ? 19 : 0) + (m.par === "star" ? 40 : m.par === "sweater" ? 14 : 0) + RANK(m);
