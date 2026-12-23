@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.340.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.340.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.340.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.340.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.340.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.340.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.340.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.340.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 23, 2026 (Club Kit 1.340.1: 👤 a clearer Man tab)
+- 👤 **Clearer Man tab on the Deluxe Trainer scoreboard:** his seven skills are now the big thing on the card, with gains in green right under each number and his TP left in the ring. Hover a skill for his last 10 at that station.
 
 ## December 23, 2026 (Club Kit 1.340.0: 📊 a bigger Deluxe Trainer scoreboard)
 - 📊 **Bigger Deluxe Trainer scoreboard:** on computers and iPads the board on top of the field has big rows like ST++, a thick gold scroll bar that always stops on a whole man, and a gold ▼ button that turns the page. The Man tab shows his skills in big colored numbers.

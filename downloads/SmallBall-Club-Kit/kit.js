@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.340.0";   // filled in by the build
+  const KIT_VERSION = "1.340.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3944,6 +3944,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.340.1", d: "Dec 23", k: "fix", mob: [], items: ["👤 <b>Clearer Man tab on the Deluxe Trainer scoreboard:</b> his seven skills are now the big thing on the card, with gains in green right under each number and his TP left in the ring. Hover a skill for his last 10 at that station."] },
     { v: "1.340.0", d: "Dec 23", mob: [], items: ["📊 <b>Bigger Deluxe Trainer scoreboard:</b> on computers and iPads the board on top of the field has big rows like ST++, a thick gold scroll bar that always stops on a whole man, and a gold ▼ button that turns the page. The Man tab shows his skills in big colored numbers.", "🏋️ <b>Two new scoreboard tabs:</b> Now (who is at each station, his gains and his last rep) and 🏆 Bests (each station's best today and your club's best ever).", "📌 <b>His skills stay put:</b> the picked man's skills and baseball buttons are always at the top right, with Training now under them."] },
     { v: "1.339.1", d: "Dec 23", k: "fix", items: ["🃏 Small tidy-ups for the Card Ripping Party notices and the Community Channel's 🃏 Party tab."] },
     { v: "1.339.0", d: "Dec 23", k: "small", items: ["🃏 <b>The Card Ripping Party on the Community Channel:</b> a new <b>🃏 Party</b> tab beside the game shows the newest pack, the biggest pulls and the trades as they happen on Christmas Eve and Christmas Day. Chat is one tap away.", "🟣 The Channel's Twitch tab hides again when SBSN isn't live on Twitch."] },
