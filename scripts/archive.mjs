@@ -252,6 +252,65 @@ export function tidbits(games, owners, parks, day) {
   return out;
 }
 
+// ⭐ Games saved without a club's star rating (its list was full, see main) take the rating from that club's nearest
+// rated game within 4 days: 98 of 100 such pairs are within half a star. se = 1 marks a rating filled in this way.
+// now = ratings read this run ({ club: { s10 } }), which count as a rated game right now.
+export function fillStars(games, now = {}) {
+  const log = {}, T = (g) => Date.parse(g.at); let n = 0;
+  for (const g of games) for (const s of [g.a, g.h]) if (s.s10 && !s.se) (log[s.t] = log[s.t] || []).push([T(g), s.s10]);
+  for (const [t, x] of Object.entries(now)) if (x && x.s10) (log[t] = log[t] || []).push([Date.now(), x.s10]);
+  for (const g of games) for (const s of [g.a, g.h]) if (!s.s10 && log[s.t]) {
+    const b = log[s.t].reduce((x, y) => (Math.abs(y[0] - T(g)) < Math.abs(x[0] - T(g)) ? y : x));
+    if (Math.abs(b[0] - T(g)) > 4 * 864e5) continue;
+    s.s10 = b[1]; if (!s.s) s.s = Math.ceil(b[1] / 10); s.se = 1; n++;
+  }
+  return n;
+}
+
+// 🏁 A season's last games finish after the robot's last look at it, so once the next season is open go back for them
+// (Dec 23: Season 485 was missing its last 43 games, 15 of them Pro League). Runs once a season: x.closed marks it done.
+// Reads back from the new season's first game to 400 games before the last one saved. Star ratings have moved on by
+// then, so each club keeps the rating from its latest saved game that season.
+async function finishSeason(x, newer, owners) {
+  const SD = path.join(OUT, String(x.n)), DD = path.join(SD, "days"), byDay = {}, star = {};
+  if (!newer || !newer.dayIds || !newer.dayIds[0] || !fs.existsSync(DD)) return 0;
+  for (const f of fs.readdirSync(DD)) if (f.endsWith(".json")) byDay[f.slice(0, -5)] = (readJ(path.join(DD, f), {}).games) || [];
+  const old = Object.values(byDay).flat().sort((a, b) => a.id - b.id), have = new Set(old.map((g) => g.id)); if (!old.length) return 0;
+  for (const g of old) { if (g.gm === undefined) g.gm = true; if (!g.k) g.k = "big"; for (const s of [g.a, g.h]) if (s.s) star[s.t] = { s: s.s, s10: s.s10 }; }
+  const sk = readJ(path.join(SD, "skip.json"), { ids: [] }), skip = new Set(sk.ids || []), from = Date.parse(x.opened_at), to = Date.parse(newer.opened_at), floor = old[old.length - 1].id - 400;
+  const todo = []; let next = newer.dayIds[0] + 200, done = false, n = 0;   // game numbers come out of order a little: start a bit above
+  try {
+    for (let pages = 0; pages < 60 && !done; pages++) {
+      const d = await getJSON("/games/all?before=" + next, false);
+      for (const r of d.rows || []) {
+        if (r.game_id < floor) { done = true; break; }
+        const at = Date.parse(r.finished_at || ""); if (!at || have.has(r.game_id) || skip.has(r.game_id)) continue;
+        if (r.season_id ? r.season_id === x.id : at >= from && at < to) todo.push(r.game_id);   // exhibitions carry no season
+      }
+      if (!d.next) done = true; next = d.next; await sleep(150);
+    }
+    let left = 0;
+    for (const id of todo) {
+      let g = null; try { g = await getJSON("/games/" + id, true); } catch (e) { if (e.auth) throw e; } await sleep(PAUSE);
+      if (!g || (g.status && g.status !== "final")) { left++; continue; }
+      if (!g.rosters || !g.rosters.away || !g.rosters.home) { skip.add(id); continue; }
+      const rec = recordOf(g, star), d = etDay(rec.at); (byDay[d] = byDay[d] || []).push(rec); n++;
+    }
+    if (done && !left) x.closed = true;
+  } catch (e) { console.log(`Season ${x.n}'s last games: ${e.message} (tries again next run)`); }
+  const games = Object.values(byDay).flat().sort((a, b) => a.id - b.id), filled = fillStars(games);
+  if (n || filled) {
+    for (const [d, gs] of Object.entries(byDay)) { gs.sort((a, b) => a.id - b.id); writeJ(path.join(DD, d + ".json"), { v: 1, day: d, games: gs }); }
+    const b = build(games, SD, owners);
+    Object.assign(x, { games: games.length, players: b.players, clubs: b.clubs, days: Object.keys(byDay).sort() });
+    x.dayIds = x.days.map((d) => byDay[d][0].id);
+  }
+  writeJ(path.join(SD, "skip.json"), { v: 1, scope: 2, ids: [...skip].sort((a, b) => a - b) });
+  x.skipped = skip.size; x.listed = Math.max(x.listed || 0, x.games + skip.size);
+  console.log(`Season ${x.n}: ${todo.length} late games found, ${n} added, ${filled} star ratings filled in${x.closed ? ", season finished" : ""}.`);
+  return n;
+}
+
 async function main() {
   const local = arg("from-ndjson", null);   // local test: build from a saved file instead of SmallBall
   const meta = local ? { season: { season_id: 487, name: "Season 485", opened_at: "2026-12-05T02:23:21.847Z" } } : await getJSON("/season", true);
@@ -297,6 +356,15 @@ async function main() {
     if (reachedOld && todo.length < MAX) S.complete = true;
     if (atStart) S.listed = listed;   // every finished game SmallBall lists for the season so far
   }
+  // ⭐ SmallBall's star lists stop at 100 clubs a star level (Dec 23), so a club past that has no rating there: ask for its own page
+  if (!local && !authFail) {
+    const ask = new Set(); for (const r of todo) for (const t of [r.away_team_id, r.home_team_id]) if (t && !(star[t] && star[t].s10)) ask.add(t);
+    for (const g of Object.values(byDay).flat()) if (Date.now() - Date.parse(g.at) < 4 * 864e5) for (const s of [g.a, g.h]) if (!s.s10 && !(star[s.t] && star[s.t].s10)) ask.add(s.t);
+    for (const t of [...ask].slice(0, 150)) {
+      try { const p = await getJSON("/teams/" + t + "/profile", true), s10 = +(p && p.stars) || 0; if (s10) star[t] = { s: +p.star10 || Math.ceil(s10 / 10), s10 }; } catch (e) { if (e.auth) { authFail = e; break; } }
+      await sleep(150);
+    }
+  }
   for (const r of todo) {
     try {
       const g = r.g || await getJSON("/games/" + r.game_id, true);
@@ -325,11 +393,14 @@ async function main() {
   writeJ(path.join(SD, "skip.json"), { v: 1, scope: 2, ids: [...skip].sort((a, b) => a - b) });
   writeJ(path.join(OUT, "owners.json"), OW);
   const games = Object.values(byDay).flat().sort((a, b) => a.id - b.id);
+  fillStars(games, star);
+  for (const [d, gs] of Object.entries(byDay)) writeJ(path.join(DD, d + ".json"), { v: 1, day: d, games: gs });
   const b = build(games, SD, OW.c);
   S.games = games.length; S.skipped = skip.size;   // skipped = listed but no usable box score (still "read")
   if (S.complete) S.listed = Math.max(S.listed || 0, games.length + skip.size);
   S.players = b.players; S.clubs = b.clubs; S.days = Object.keys(byDay).sort();
   S.dayIds = S.days.map((d) => byDay[d][0] ? byDay[d][0].id : 0);   // first game id of each day, to find a game's day file
+  if (!local && !authFail) for (const x of index.seasons) if (x.n < sn && !x.closed) added += await finishSeason(x, index.seasons.find((y) => y.n === x.n + 1), OW.c);
   // 🏛 All time (Slip, Dec 16): every season's games in one set, same files as a season, in docs/realstats/all/.
   // With one season the page just uses that season's folder (no copy), so all/ starts once a second season exists.
   const seasonDirs = index.seasons.map((x) => path.join(OUT, String(x.n))).filter((d) => fs.existsSync(path.join(d, "days")));

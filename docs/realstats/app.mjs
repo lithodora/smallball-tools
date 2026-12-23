@@ -84,6 +84,7 @@ function paintTiers() {
   el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tier = b.dataset.t; set("rs-tier", tier); paintTiers(); route(); }));
   [md, lg].forEach((g) => g.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.m) { match = b.dataset.m; set("rs-match", match); } else { league = b.dataset.l; set("rs-league", league); } CTX = context(X, match, league); paintTiers(); route(); })));
 }
+let routeN = 0;
 function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
@@ -94,8 +95,62 @@ function route() {
   $("#ex").style.display = !k ? "" : "none";
   [".filters", "#readbar"].forEach((x) => { $(x).style.display = k === "top" ? "none" : ""; });   // 🔝 At the Top counts stars, not games: the switches don't apply
   view.innerHTML = '<p class="loading">Loading…</p>';
-  Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
+  const mine = ++routeN;
+  Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; }).then(() => switchHint(k || "", h.split("/"), mine)).catch(() => {});
   scrollTo(0, 0);
+}
+
+// ---------- 🎚 nothing to show? say which switch hides it (Slip, Dec 23) ----------
+// "If it ever shows up no games when there should be check if users have stuff toggled wrong and suggest a change."
+// Counts the page's games under the switches; if there are none, tries other settings and offers the ones that have games.
+const HINT_PAGES = ["", "leaders", "hot", "parks", "park", "clubs", "classics", "records", "adv", "q", "c", "p", "vs"];
+const tierName = (t) => (TIERS.find((x) => x[0] === t) || TIERS[0])[1];
+// how many games page k has under a set of switches { match, league, tier, sea }
+async function gamesFor(k, a, w) {
+  const dir = w.sea === sea ? SD : w.sea === "all" ? "all/" : w.sea + "/", yes = (f) => modeOK(+f, w.match, w.league);
+  const man = async (id) => { const f = await J(dir + "players/" + (+id % 128) + ".json"), P = f && f.p[+id]; return P ? P.gl.filter((r) => yes(r[C.f]) && inTier(r[C.s], w.tier)) : []; };
+  if (k === "p") return (await man(a[1])).length;
+  if (k === "vs") { const n = await Promise.all([a[1], a[2]].filter((x) => +x).map(man)); return n.length ? Math.min(...n.map((x) => x.length)) : 1; }
+  if (k === "c") {   // a club's own games; with a star tier picked, the ones its men played at that tier
+    const f = await J(dir + "clubs/" + (+a[1] % 32) + ".json"), c = f && f.c[+a[1]]; if (!c) return 0;
+    if (w.tier === "all") return c.g.filter((x) => yes(x[6])).length;
+    const files = await Promise.all([...new Set(c.roster.map((id) => id % 128))].map((s) => J(dir + "players/" + s + ".json"))), g = new Set();
+    for (const s of files) if (s) for (const id of c.roster) for (const r of (s.p[id] || { gl: [] }).gl) if (r[C.t] === +a[1] && yes(r[C.f]) && inTier(r[C.s], w.tier)) g.add(r[C.g]);
+    return g.size;
+  }
+  const E = dir === SD ? X : await J(dir + "explore.json"); let n = 0;
+  for (const [key, c] of Object.entries((E && E.team) || {})) { const [pk, s, , fl] = key.split("|").map(Number); if (yes(fl) && inTier(s, w.tier) && (k !== "park" || pk === +a[1])) n += c[0]; }
+  return Math.ceil(n / 2);   // the table has one row a club, so two a game
+}
+async function switchHint(k, a, mine) {
+  if (!HINT_PAGES.includes(k)) return;
+  const now = { match, league, tier, sea }, here = () => mine === routeN;
+  if (await gamesFor(k, a, now) || !here()) return;
+  const open = { match: "all", league: "any", tier: "all" };
+  const one = [{ match: "near" }, { match: "all" }, { tier: "all" }, { league: "any" }, { sea: "all" }], more = [{ match: "all", tier: "all" }, { match: "all", league: "any" }, open, { ...open, sea: "all" }];
+  const picks = [];
+  for (const set of [one, more]) { if (picks.length) break;
+    for (const o of set) {
+      if (Object.keys(o).every((x) => o[x] === now[x]) || (o.match === "near" && match === "all") || (o.sea === "all" && IDX.seasons.length < 2)) continue;
+      const n = await gamesFor(k, a, { ...now, ...o }); if (n && !picks.some((p) => p.n === n && set === more)) picks.push({ o, n });
+    } }
+  if (!here() || !picks.length) return;   // truly no games anywhere: the page's own words stand
+  const said = (o) => [o.match && o.match !== match ? MATCH.find((m) => m[0] === o.match)[1] : "", o.league && o.league !== league ? "All leagues" : "", o.tier && o.tier !== tier ? "All club stars" : "", o.sea && o.sea !== sea ? "All time" : ""].filter(Boolean).join(" + ");
+  const who = k === "p" ? "this player" : k === "c" ? "this club" : k === "vs" ? "at least one of these players" : k === "park" ? "this park" : "";
+  const why = match === "good" && league === "pl" ? "SmallBall never marks Pro League games as good matches, so <b>Good matches</b> and <b>Pro League</b> together always come up empty." : `The switches at the top are set to ${[esc(S.name), esc(modeLabel()), tier === "all" ? "" : esc(tierName(tier))].filter(Boolean).map((t) => `<b>${t}</b>`).join(" · ")}, and no games${who ? " for " + who : ""} fit all of that.`;
+  const box = document.createElement("section"); box.className = "card swhint"; box.setAttribute("role", "status");
+  box.innerHTML = `<h2>🎚 Your switches are hiding the games</h2><p>${why}</p><p class="swgo">Try one of these:</p><div class="swbtns">${picks.slice(0, 3).map((p, i) => `<button type="button" class="${i ? "sharebtn" : "sharebtn one-main"}" data-i="${i}">${esc(said(p.o))} <small>${n0(p.n)} game${p.n === 1 ? "" : "s"}</small></button>`).join("")}</div>`;
+  box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => useSwitches(picks[+b.dataset.i].o)));
+  // the empty tables go away; the title, the search and compare boxes and search answers stay
+  const keep = ["q", "adv", "vs"].includes(k) || (k === "c" && await gamesFor(k, a, { ...now, tier: "all" }));
+  if (!here()) return;
+  if (!keep) { [...view.children].forEach((el) => { if (!el.classList.contains("hero") && !el.classList.contains("pbanner")) el.remove(); }); view.querySelectorAll(".hero .kpis, .hero .ptiles, .hero .clk, .hero #perseg").forEach((el) => el.remove()); }
+  const hero = view.querySelector(":scope > .hero"); if (hero) hero.after(box); else view.prepend(box);
+}
+async function useSwitches(o) {
+  match = o.match || match; league = o.league || league; tier = o.tier || tier;
+  try { localStorage.setItem("rs-match", match); localStorage.setItem("rs-league", league); localStorage.setItem("rs-tier", tier); if (o.sea) localStorage.setItem("rs-season", o.sea); } catch (_) {}
+  await useSeason(o.sea || sea); route();
 }
 
 // ---------- the cube (explore.json) ----------

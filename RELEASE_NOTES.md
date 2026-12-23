@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎚 **Real Stats tells you when your switches hide the games (website):** Pro League with Good matches always came up empty, because SmallBall never marks a Pro League game as a good match. Now any page with nothing to show says why and offers one-tap switches that do have games. Season 485's last 43 games were missing and are being added, and clubs that had no star rating saved now get one, so more games count in Good matches+ and 😱 Big upsets.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
 
