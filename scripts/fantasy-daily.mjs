@@ -25,7 +25,7 @@ const now = Date.now(), today = etDay(now);
 // Hitters: batting line. Pitchers: pitching line. Same scoring as the season game (rules.json hit/pitch).
 const hitPts = (x, H = R.hit) => { const h = x[C.h], b2 = x[C.b2], b3 = x[C.b3], hr = x[C.hr];
   return (h - b2 - b3 - hr) * H.single + b2 * H.double + b3 * H.triple + hr * H.hr + x[C.rbi] * H.rbi + x[C.bb] * H.bb + x[C.k] * H.k; };
-const pitchPts = (x, P = R.pitch) => !(x[C.ip] > 0) ? 0 : x[C.ip] * P.inning + (x[C.ka] || 0) * P.k + (x[C.ra] || 0) * P.run + (x[C.ha] || 0) * P.hit
+const pitchPts = (x, P = R.pitch) => !(x[C.ip] > 0) ? 0 : (P.game || 0) + x[C.ip] * (P.inning || 0) + (x[C.ka] || 0) * P.k + (x[C.ra] || 0) * P.run + (x[C.ha] || 0) * P.hit
   + (x[C.bba] || 0) * P.walk + (x[C.hra] || 0) * P.hrAllowed + (x[C.w] ? P.win : 0) + (x[C.w] && !x[C.ra] ? P.shutout : 0);
 
 // Counted Lockout League games: id -> Eastern day.

@@ -25,7 +25,7 @@ export function hitPts(x, H = R.hit) {
 }
 export function pitchPts(x, P = R.pitch) {
   if (!(x[C.ip] > 0)) return 0;
-  return x[C.ip] * P.inning + (x[C.ka] || 0) * P.k + (x[C.ra] || 0) * P.run + (x[C.ha] || 0) * P.hit + (x[C.bba] || 0) * P.walk
+  return (P.game || 0) + x[C.ip] * (P.inning || 0) + (x[C.ka] || 0) * P.k + (x[C.ra] || 0) * P.run + (x[C.ha] || 0) * P.hit + (x[C.bba] || 0) * P.walk
     + (x[C.hra] || 0) * P.hrAllowed + (x[C.w] ? P.win : 0) + (x[C.w] && !x[C.ra] ? P.shutout : 0);
 }
 

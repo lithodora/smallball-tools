@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ **Fantasy pitchers score 6 points a game pitched** (Slip, Dec 23: "no pitching change in SB"): instead of half a point an inning, in both the season game and the MLB Daily Dugout (strikeouts, runs, hits, walks, homers, wins and shutouts still count). Short games no longer cost a pitcher points. The season re-scores on the next update. Club Kit 1.338.1 matches it in the FAN column.
 - 🎟 Collector Cards: tournament mini packs are now 6 cards: an entrants-only tournament card that fills in your run, and 5 fill-in cards that become your 3 best men of the tournament (the best one is the holo) and 2 men who had their best game against you, each with his tournament line. They fill in as games come in and can be traded once your run is over. Only 3 Hot Dogs per tournament.
 - ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.
 
