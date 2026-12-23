@@ -354,7 +354,7 @@ function tint(root) {
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
-const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", legends: " · 🏆 Legends" };
+const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends" };
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
 function backHtml(m, club) {
@@ -491,6 +491,7 @@ function deal(given) {
       else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
       else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
+      else if (last && m.ed === "mini" && m.par !== "holo") { $("#msg").textContent = m.par === "ref" ? "🌈 Refractor!" : "🎟 " + m.n; $("#sub2").textContent = "From your " + (m.tour || "tournament") + " mini pack"; }
       else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : m.par === "sweater" ? "🧶 Ugly Sweater!" : "🌈 Refractor!"; }
       PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
@@ -518,7 +519,7 @@ addEventListener("resize", () => document.querySelectorAll(".binder .slot").forE
 function finish() {
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
-  $("#sub2").textContent = `Your pulls: ${PULLS.length} cards · 1 holo` + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
+  $("#sub2").textContent = `Your pulls: ${PULLS.length} cards` + (PULLS.some((m) => m.par === "holo" || m.par === "star" || m.par === "hawt" || m.kind === "leg") ? " · 1 holo" : "") + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
 }
 $("#again").addEventListener("click", () => { if (CUR) { showPack(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" }); } });
 
@@ -595,16 +596,19 @@ function drawMine() {
     (open ? (MINE.legends ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends: ${esc(MINE.legends.n)}</span>` : '<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 Legends pack</button>') : '<span class="btn alt">🏆 Legends pack</span>') +
     Array.from({ length: lgDone }, () => '<span class="btn alt" style="opacity:.6">✓ League pack</span>').join("") + Array.from({ length: lgLeft }, () => btn(ownLeft ? "disabled" : "data-lg", "League pack")).join("") +
     // ⛰ the Hill bonus pack: one per person with a club on the Hill or the Farm (it stays open after the Christmas Edition)
-    (MINE.hill ? `<span class="btn alt" style="opacity:.6">✓ ⛰ Hill pack: ${esc(MINE.hill.n)}</span>` : MINE.hillClub ? (MINE.now >= MINE.xmasAt ? '<button class="btn" type="button" data-hill style="background:linear-gradient(90deg,#9be7a0,#3fa34d)">⛰ Hill pack</button>' : '<span class="btn alt">⛰ Hill pack</span>') : "");
+    (MINE.hill ? `<span class="btn alt" style="opacity:.6">✓ ⛰ Hill pack: ${esc(MINE.hill.n)}</span>` : MINE.hillClub ? (MINE.now >= MINE.xmasAt ? '<button class="btn" type="button" data-hill style="background:linear-gradient(90deg,#9be7a0,#3fa34d)">⛰ Hill pack</button>' : '<span class="btn alt">⛰ Hill pack</span>') : "") +
+    // 🎟 a mini pack for each tournament one of your clubs is entered in (once it has started)
+    (MINE.minis || []).map((T) => MINE.now >= MINE.xmasAt ? `<button class="btn" type="button" data-mini="${esc(T.slug)}" style="background:linear-gradient(90deg,#9fd3ff,#4f8cff)">🎟 ${esc(T.name)} mini pack</button>` : `<span class="btn alt">🎟 ${esc(T.name)} mini pack</span>`).join("") +
+    (Object.keys(MINE.miniDone || {}).length ? `<span class="btn alt" style="opacity:.6">✓ 🎟 ${Object.keys(MINE.miniDone).length} mini pack${Object.keys(MINE.miniDone).length > 1 ? "s" : ""}</span>` : "");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: your own clubs first, then league packs from around SmallBall fill you up. ${star}${legNote}
     <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
-  box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill]").forEach((b) => b.onclick = async () => {
-    b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : { do: "xmas", league: 1 });
+  box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill],button[data-mini]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
-    MINE = o; CUR = { club: o.team ? (o.team.hill ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: "⛰ Hill · " + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : o.pack[0].club, men: o.pack }; drawMine();
+    MINE = o; CUR = { club: o.team ? (o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : o.pack[0].club, men: o.pack }; drawMine();
     showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
   });
   $("#mineS").hidden = !MINE.cards.length;

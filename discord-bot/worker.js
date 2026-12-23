@@ -1392,6 +1392,19 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
 const CARDS_REG = 'cards:reg:';
+// 🎟 tournaments that earn a mini pack: started, and not finished more than CARDS_MINI_DAYS ago. Their entrants (club ids) are
+// kept a minute in this worker so a rip-party rush doesn't read every bracket on every tap.
+const CARDS_MINI_DAYS = 14; let cardsTours = { at: 0, list: [] };
+async function cardsTourList() {
+  if (Date.now() - cardsTours.at < 60e3) return cardsTours.list;
+  const I = await getJson('tournaments/index.json'), now = Date.now(), list = [];
+  for (const t of ((I && I.list) || [])) {
+    if (!t.slug || !(+t.start <= now) || (t.finished && now - +t.finished > CARDS_MINI_DAYS * 864e5)) continue;
+    const B = await getJson('t/' + t.slug + '/bracket.json'); if (!B || !Array.isArray(B.entrants)) continue;
+    list.push({ slug: t.slug, name: t.name || B.name || t.slug, clubs: B.entrants.map((e) => String(e.id)) });
+  }
+  cardsTours = { at: now, list }; return list;
+}
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
 const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k];
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
@@ -1458,7 +1471,9 @@ async function cardsRoute(req, env) {
   // ⛰ which of your clubs is on the Hill or the Farm right now (docs/hill/board.json, any clubId on the ladder, the Ace, the Farm)
   const hillMine = async () => { const H = await getJson('hill/board.json'), ids = new Set(); const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'clubId' && v) ids.add(String(v)); else walk(v); } };
     if (H) walk([H.ace, H.ladder, H.farm]); return mine.find((c) => ids.has(c)) || ''; };
-  const hillView = async () => ({ hill: B.hill || null, hillClub: B.hill ? '' : await hillMine() });
+  // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
+  const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
+  const hillView = async () => ({ hill: B.hill || null, hillClub: B.hill ? '' : await hillMine(), minis: await minisFor().catch(() => []), miniDone: B.mini || {} });
   const view = async () => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
@@ -1511,7 +1526,21 @@ async function cardsRoute(req, env) {
     if (kings.length) pack.push(L(kings[Math.floor(rnd() * kings.length)], 'Playing Today'));
     pack.push(men[men.length - 1]);
     await mint(pack); B.cards.push(...pack); B.hill = { t: hc, n: club.n, at: now }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, 'hill:' + hc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now, hill: B.hill, hillClub: '' }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, ...(await hillView()), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
+  }
+  if (String(b.do) === 'mini') {   // 🎟 a 4-card mini pack for a tournament you're entered in (one per person per tournament, and per club)
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Mini packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    const T = (await cardsTourList()).find((x) => x.slug === String(b.t || '')); if (!T) return out({ ok: false, error: 'That tournament hasn\'t started yet (or ended a while ago).' });
+    if ((B.mini || {})[T.slug]) return out({ ok: false, error: 'You already ripped your ' + T.name + ' mini pack.' });
+    const mc = mine.find((x) => T.clubs.includes(x)); if (!mc) return out({ ok: false, error: 'None of your SB Alerts clubs is entered in ' + T.name + '.' });
+    const kM = 'cards:mini:' + T.slug + ':' + mc, gotM = await kv.get(kM); if (gotM && gotM !== id) return out({ ok: false, error: 'That club\'s mini pack has already been ripped.' });
+    const MP = await getJson('cards/packs/' + CARDS_SEASON + '/' + mc + '.json'); if (!MP || !MP.men || !MP.men.length) return out({ ok: false, error: 'Couldn\'t read your club\'s cards. Try again in a minute.' });
+    const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const at = new Date(now).toISOString(), club = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { club.hat = MP.club.hat; club.uni = MP.club.uni; }
+    // 4 of the club's men: about 1 in 4 mini packs ends with a holo, and any card can come out a Refractor (5%)
+    const pack = shuf(MP.men).slice(0, 4).map((m, i, a) => Object.assign({}, m, { par: i === a.length - 1 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'mini', tour: T.name, club, season: CARDS_SEASON, at }));
+    await mint(pack); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)
     if (!B.santa) return out({ ok: false, error: 'You don\'t have a Santa Small card.' });
