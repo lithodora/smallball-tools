@@ -227,8 +227,7 @@ const sets = [
   { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
   { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },
   { id: 'booth', name: 'SBSN Booth', icon: '🎙', note: 'The made-up cast of SBSN: SmallBall Tonight, the Stats Booth, SmallBall Radio, the Dinger Desk, The Hot Corner and Sunday Scramble. Gold for the Tonight crew, the Stats Booth and the SmallBall Radio booth (Mack, Dewey, Synthia).', cards: BOOTH },
-  { id: 'footy', name: 'Footy', icon: '⚽', note: 'Rare cards from SmallBall Footy, from hogziller\'s Record Book. And Footy is coming back.', cards: footyCards },
-  { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games in Pro League games and good matches since the lights came back on. Each one is printed the day it happens.', cards: hl },
+  // Footy and Season Highlights taken off the checklist (Benton, Dec 22: "Take off season highlights and footy").
 ];
 // Names owners go by now (Slip's calls). Record Book spellings stay in the source data.
 const SHOW_AS = { New_Standard: 'N*S' };
