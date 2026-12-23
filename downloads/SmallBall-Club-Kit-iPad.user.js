@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.338.2
+// @version      1.339.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.338.2";   // filled in by the build
+  const KIT_VERSION = "1.339.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.339.0", d: "Dec 23", k: "small", items: ["🃏 <b>The Card Ripping Party on the Community Channel:</b> a new <b>🃏 Party</b> tab beside the game shows the newest pack, the biggest pulls and the trades as they happen on Christmas Eve and Christmas Day. Chat is one tap away.", "🟣 The Channel's Twitch tab hides again when SBSN isn't live on Twitch."] },
     { v: "1.338.2", d: "Dec 23", k: "fix", items: ["🤚 <b>Missing lefties found:</b> SmallBall's club pages leave the L off some men who do play left-handed in games. The Club Kit now adds it, on any club's page, in the Lineup Builder and everywhere else it marks lefties. Men who switched with a Lefty ticket show what SmallBall says."] },
     { v: "1.338.1", d: "Dec 23", k: "fix", items: ["🏆 Fantasy mode's FAN column follows the new pitcher scoring: 6 points for every game pitched instead of half a point an inning, since SmallBall has no pitching changes."] },
     { v: "1.338.0", d: "Dec 23", k: "major", mob: [], items: ["⚙️ <b>New Trainer settings panel in ST++ (computer):</b> ⋯ More and the gold ⚙️ Trainer settings button now open one clear panel: Do it now buttons, then The field, Trainer’s Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF.", "📊 <b>Bigger Skill board:</b> bigger tabs and rows on the top board, the column names stay put while you scroll, a gold scroll bar and a ▼ N more men tag you can press."] },
@@ -16953,7 +16954,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       "#sbx-chpage .ch-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:var(--chP)}#sbx-chpage .ch-off b{font-size:20px}#sbx-chpage .ch-off span{color:var(--chM);max-width:420px}" +
       "#sbx-chpage .ch-c{display:flex;flex-direction:column;background:var(--chP);border:1px solid var(--chL);border-radius:10px;overflow:hidden;min-height:420px}" +
       "#sbx-chpage .ch-ch{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--chL)}#sbx-chpage .ch-ch button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 6px;border-radius:8px;font:800 13px/1 system-ui,sans-serif;color:var(--chM);background:rgba(255,255,255,.04)}" +
-      "#sbx-chpage .ch-ch button.on{background:var(--chA);color:#fff}#sbx-chpage .ch-ch button:focus-visible{outline:2px solid #fff}#sbx-chpage .ch-c iframe{flex:1;border:0;width:100%}#sbx-chpage .ch-c iframe[hidden]{display:none}" +
+      "#sbx-chpage .ch-ch button[hidden]{display:none}#sbx-chpage .ch-ch button.on{background:var(--chA);color:#fff}#sbx-chpage .ch-ch button:focus-visible{outline:2px solid #fff}#sbx-chpage .ch-c iframe{flex:1;border:0;width:100%}#sbx-chpage .ch-c iframe[hidden]{display:none}" +
       "#sbx-chpage .ch-own{flex:1;display:flex;flex-direction:column;min-height:0}#sbx-chpage .ch-own[hidden]{display:none}#sbx-chpage .ch-ol{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.35;word-break:break-word}" +
       "#sbx-chpage .ch-ol b{margin-right:5px}#sbx-chpage .ch-ol i{font-style:normal;color:var(--chM);font-size:11px;margin-left:6px}#sbx-chpage .ch-ol .e{color:var(--chM);text-align:center;margin:auto}#sbx-chpage .ch-ol a{color:#93c5fd}" +
       "#sbx-chpage .ch-oe{color:#fca5a5;font-size:12px;padding:0 12px}#sbx-chpage .ch-oe:empty{display:none}#sbx-chpage .ch-of{display:flex;gap:6px;padding:8px;border-top:1px solid var(--chL)}" +
@@ -16993,8 +16994,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     }
     chanPaint();
   }
-  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="ch" title="The Community Channel\'s own chat: everyone watching, no Twitch needed">📺 Channel</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
-    '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div></div>';
+  const CH_CHAT_HTML = '<div class="ch-c"><div class="ch-ch" role="tablist" aria-label="Chat"><button type="button" data-cm="pt" hidden title="The Card Ripping Party: the newest pack, the biggest pulls and trades, live">🃏 Party</button><button type="button" data-cm="ch" title="The Community Channel\'s own chat: everyone watching, no Twitch needed">📺 Channel</button><button type="button" data-cm="gm" title="This game\'s own chat on SmallBall, as you: no Twitch needed">⚾ Game</button><button type="button" data-cm="sb" title="SmallBall\'s Community chat, as you">🌐 SmallBall</button><button type="button" data-cm="tw" title="SBSN Twitch chat (typing needs a free Twitch account)">🟣 Twitch</button><button type="button" class="ch-pop" data-pop title="Open SBSN Twitch chat in its own little window (Twitch doesn\'t ask &quot;Are you sure?&quot; there)">↗</button></div><iframe data-chat title="SBSN Twitch chat"></iframe>' +
+    '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div><iframe data-pty hidden title="Card Ripping Party: live pulls and trades"></iframe></div>';
   function chWatchMount() {
     if (!CH_WATCH || !on("sbsnch")) return;
     const sw = document.querySelector(".stage-wrap"); if (!sw || !sw.parentNode) return;
@@ -17036,6 +17037,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       "html.sbx-chw #sbx-chpage.cw>.ch-top>*{flex:none;white-space:nowrap}html.sbx-chw #sbx-chpage.cw>.ch-top .ch-g{display:none}" +
       "html.sbx-chw #sbx-chpage.cw>.ch-c{order:2;height:auto!important;min-height:0!important}" +
       "html.sbx-chw #sbx-chpage.cw .ch-ol{flex:none;height:clamp(130px,calc(100svh - var(--chw-top,0px) - 63vw - 300px),420px)}" +
+      "html.sbx-chw #sbx-chpage.cw .ch-c iframe[data-pty]{flex:none;height:clamp(240px,calc(100svh - var(--chw-top,0px) - 63vw - 170px),560px)}" +
       "html.sbx-chw #sbx-chpage.cw .ch-ch{gap:4px;padding:6px}html.sbx-chw #sbx-chpage.cw .ch-ch button{padding:8px 2px;font-size:12px}" +
       "html.sbx-chw #sbx-chpage.cw>.ch-bar{order:3}html.sbx-chw #sbx-chpage.cw>.ch-strip{order:4;margin:8px 0 0}html.sbx-chw #sbx-chpage.cw>.ch-vote{order:5}html.sbx-chw #sbx-chpage.cw>.ch-capbar{order:6}html.sbx-chw #sbx-chpage.cw>.ch-hr{order:7}" +
       "html.sbx-chw #sbx-chpage .ch-of input{font-size:16px;padding:10px 12px;border-radius:999px}html.sbx-chw #sbx-chpage .ch-of button{border-radius:999px;font-size:15px;padding:0 16px}" +
@@ -17226,20 +17228,26 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   const CHC_KEY = "sbx-chan-chat", CHC = { ch: new Map(), chLast: 0, chOk: false, sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
   // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
   try { if (localStorage.getItem("sbx-chan-chat-v2") !== "1") { localStorage.setItem("sbx-chan-chat-v2", "1"); localStorage.removeItem(CHC_KEY); } } catch (_) {}
-  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" || (v === "tw" && CH.tw) ? v : "ch"; } catch (_) { return "ch"; } };   // 🟣 Twitch only while SBSN is live there (Slip, Dec 16: "no twitch needed")   // 📺 the channel's own chat first (Slip, Dec 15)
+  // 🃏 Party tab (Benton, Dec 22, the SBSN Rip Party plan): the live pulls page beside the channel's game until Christmas Day ends.
+  // While the party is on it's the first tab you see, once; after that your own pick stands.
+  const CH_PTY = "https://smallball.club/cards/party/live/", CH_PTY_ON = Date.UTC(2026, 11, 24, 22), CH_PTY_END = Date.UTC(2026, 11, 26, 5), chPty = () => Date.now() < CH_PTY_END;
+  function chPtyFirst() { try { if (Date.now() > CH_PTY_ON && chPty() && localStorage.getItem("sbx-ch-pty") !== "1") { localStorage.setItem("sbx-ch-pty", "1"); localStorage.setItem(CHC_KEY, "pt"); } } catch (_) {} }
+  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return (v === "pt" && chPty()) || v === "sb" || v === "gm" || (v === "tw" && CH.tw) ? v : "ch"; } catch (_) { return "ch"; } };   // 🟣 Twitch only while SBSN is live there (Slip, Dec 16: "no twitch needed")   // 📺 the channel's own chat first (Slip, Dec 15)
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
-    const m = chChatCur();
+    chPtyFirst(); const m = chChatCur();
     el.querySelectorAll('[data-cm="tw"], .ch-ch [data-pop]').forEach((b) => { b.hidden = !CH.tw; });
+    const pt = el.querySelector("[data-pty]"); if (pt) { el.querySelector('[data-cm="pt"]').hidden = !chPty(); pt.hidden = m !== "pt"; const u = m === "pt" ? CH_PTY : ""; if ((pt.getAttribute("src") || "") !== u) { if (u) pt.src = u; else pt.removeAttribute("src"); } }
     el.querySelectorAll("[data-cm]").forEach((b) => { b.classList.toggle("on", b.dataset.cm === m); b.setAttribute("aria-selected", String(b.dataset.cm === m)); });
     const tw = el.querySelector(".ch-c iframe, .ch-c .ch-lines"); if (tw) tw.hidden = m !== "tw";
-    const own = el.querySelector(".ch-own"); own.hidden = m === "tw";
+    const own = el.querySelector(".ch-own"); own.hidden = m === "tw" || m === "pt";
+    if (m === "pt") return void chFit();
     const inp = own.querySelector("input"); inp.placeholder = MOBILE ? (m === "gm" ? "💬 Talk about this game" : m === "ch" ? "💬 Chat with everyone here" : "💬 Say hi to SmallBall") : m === "gm" ? "Say something about this game" : m === "ch" ? "Chat with everyone watching the channel" : "Say something to all of SmallBall";
     if (own.dataset.m !== m) { own.dataset.m = m; own.querySelector(".ch-ol").innerHTML = '<div class="e">Loading the chat…</div>'; own.querySelector(".ch-ol").dataset.n = ""; CHC.err = ""; }
     chChatDraw();
   }
   async function chChatPoll(force) {
-    const m = chChatCur(); if (m === "tw" || CHC.busy || !chOnPage() || document.hidden) return;
+    const m = chChatCur(); if (m === "tw" || m === "pt" || CHC.busy || !chOnPage() || document.hidden) return;
     if (!force && Date.now() - CHC.at < (m === "ch" ? 2500 : 4500)) return;
     CHC.busy = true; CHC.at = Date.now();
     try {
