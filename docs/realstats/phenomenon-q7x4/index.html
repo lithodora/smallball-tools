@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PHENOMENON Tracker</title>
+<meta name="description" content="PHENOMENON's stars, trips to 10★, trend and games, kept up to date.">
+<meta property="og:title" content="PHENOMENON Tracker"><meta property="og:description" content="Stars, trips to 10★, trend and games, kept up to date."><meta property="og:image" content="https://smallball.club/realstats/phenomenon-q7x4/icon-512.png">
+<!-- iSo's own page (Slip, Dec 23): unlisted on purpose. Don't link it from a menu, another page or the release notes.
+     It borrows the look and the hidden page parts from ../index.html and the tracker from ../app.mjs (window.RS_SOLO), so there is nothing to keep in step here. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PHENOMENON"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0E2A5C">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.iso-top{background:#0E2A5C;color:#F6F3EA;padding:14px 20px}.iso-top div{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.iso-top b{font:400 26px "Alfa Slab One",Rockwell,Georgia,serif}.iso-top a{color:#F6F3EA;font-size:16px}
+.iso-save p{margin:8px 0 0;font-size:17px}
+</style>
+<link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head>
+<body>
+<header class="iso-top"><div><b>PHENOMENON Tracker</b><a href="../#/top">More on SmallBall Real Stats</a></div></header>
+<main id="view"><p class="loading">Loading the star history…</p></main>
+<main id="iso-save"><section class="card iso-save"><h2>Keep this page</h2>
+<p><b>iPhone or iPad:</b> open it in Safari, tap Share, then Add to Home Screen.</p>
+<p><b>Android:</b> open it in Chrome, tap the ⋮ menu, then Add to Home screen.</p>
+<p><b>Computer:</b> bookmark it with Ctrl+D (⌘D on a Mac).</p>
+<p>It always opens on PHENOMENON with the latest numbers. For a snapshot to keep, press 📸 Save a picture.</p></section></main>
+<div id="iso-parts" hidden></div>
+<script type="module">
+const home = new URL("../", location.href);
+try {
+  const doc = new DOMParser().parseFromString(await (await fetch(new URL("index.html", home), { cache: "no-cache" })).text(), "text/html");
+  const first = document.querySelector("head style"); doc.querySelectorAll("head style").forEach((s) => first.before(document.importNode(s, true)));
+  const parts = document.getElementById("iso-parts");   // the search box, switches and so on that app.mjs expects to find
+  doc.querySelectorAll("body > header, body > .filters, body > #readbar").forEach((x) => parts.append(document.importNode(x, true)));
+  document.querySelectorAll("head link[href]").forEach((l) => { l.setAttribute("href", l.href); });   // keep this page's own icons once the base changes
+  const b = document.createElement("base"); b.href = home.href; document.head.append(b);   // the tracker's links and pictures are Real Stats' own
+  window.RS_SOLO = "14957";
+  await import(new URL("app.mjs", home).href);
+} catch (e) { document.getElementById("view").textContent = "Couldn't load the tracker just now. Try again in a minute."; }
+</script>
+</body>
+</html>
