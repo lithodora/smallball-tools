@@ -3,8 +3,8 @@
 // Loaded with draw.mjs, which has the fonts and the text helpers. Test: node tools/hill-news-test.mjs
 import { clean, wide, txt, CALM, calmBox, calmFrame } from './draw.mjs';
 
-// The man on each kind, and whether it has the gold edge. Colors: CALM in draw.mjs, the same for all of them (Slip, Dec 22: "Lets make the colors more uniform").
-const KIND = { takes: ['swing'], holds: ['windup'], ace: ['windup', 1], short: ['slide'], revenge: ['swing', 1], poth: ['stance'], twist: ['sprint'], wrap: ['slide'], count: ['windup'], open: ['swing', 1], gang: ['sprint'], iron: ['gun', 1], promo: ['sprint'], awards: ['swing', 1] };
+// The man on each kind, whether it has the gold edge, and whether the middle of each row is somebody's name. Colors: CALM in draw.mjs, the same for all of them (Slip, Dec 22: "Lets make the colors more uniform").
+const KIND = { takes: ['swing'], holds: ['windup'], ace: ['windup', 1], short: ['slide'], revenge: ['swing', 1], poth: ['stance'], twist: ['sprint'], wrap: ['slide'], count: ['windup'], open: ['swing', 1], gang: ['sprint'], iron: ['gun', 1], promo: ['sprint'], awards: ['swing', 1], golf: ['swing', 0, 1] };
 export const newsMan = (kind) => (KIND[kind] || KIND.short)[0];
 // Breaks words onto at most `n` lines; what still doesn't fit is shortened by txt().
 function lines(s, f, z, max, n) {
@@ -14,7 +14,7 @@ function lines(s, f, z, max, n) {
 }
 // { kind, title, right, big, note, plate: [small, large], rows: [[label, middle, value]], farm (a wood frame), man } → 1200 wide
 export function newsSvg(o) {
-  const gold = (KIND[o.kind] || KIND.short)[1], C = CALM, rows = (Array.isArray(o.rows) ? o.rows : []).filter(Array.isArray).slice(0, 8), P = Array.isArray(o.plate) && clean(o.plate[1], 'slab') ? o.plate : null;
+  const [, gold, names] = KIND[o.kind] || KIND.short, C = CALM, rows = (Array.isArray(o.rows) ? o.rows : []).filter(Array.isArray).slice(0, 8), P = Array.isArray(o.plate) && clean(o.plate[1], 'slab') ? o.plate : null;
   const side = P ? 250 : o.man && (o.big || o.note) ? 170 : 0, room = 1084 - side; let y = 123, s = '';
   if (o.big || o.note) {
     const B = lines(o.big, 'slab', 62, room, 2), bz = B.length > 1 ? 54 : 74, N = lines(o.note, 'cond', 42, room, 3), top = y; y += 14;
@@ -30,7 +30,7 @@ export function newsSvg(o) {
     const h = rows.length * 68 + 16; s += calmBox(33, y, 1134, h); y += 8;
     rows.forEach((r, i) => {
       const vz = Math.min(400, wide(clean(r[2], 'slab'), 'slab') * 42), m = clean(r[1], 'cond');
-      s += (i ? `<path d="M52 ${y}H1148" stroke="${C.line}" stroke-width="2"/>` : '') + txt(r[0], { x: 56, y: y + 47, z: 39, min: 28, max: m ? 330 : 1060 - vz, c: C.soft }) + txt(r[1], { x: 404, y: y + 48, z: 42, min: 28, max: 726 - vz, c: C.word }) + txt(r[2], { x: 1144, y: y + 49, z: 42, min: 24, max: 400, f: 'slab', plain: 1, c: C.word, a: 'end' }); y += 68;
+      s += (i ? `<path d="M52 ${y}H1148" stroke="${C.line}" stroke-width="2"/>` : '') + txt(r[0], { x: 56, y: y + 47, z: 39, min: 28, max: m ? 330 : 1060 - vz, c: C.soft }) + txt(r[1], { x: 404, y: y + 48, z: 42, min: 28, max: 726 - vz, c: names ? C.name : C.word }) + txt(r[2], { x: 1144, y: y + 49, z: 42, min: 24, max: 400, f: 'slab', plain: 1, c: C.word, a: 'end' }); y += 68;
     }); y += 22;
   }
   const H = Math.max(180, y + 17), rw = clean(o.right, 'cond') ? Math.min(520, wide(clean(o.right, 'cond'), 'cond') * 38) : 0;

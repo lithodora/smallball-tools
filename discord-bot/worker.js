@@ -3823,9 +3823,15 @@ async function tourneyPic(env, p, idx) {
   if (k === 'board') {
     got = await pack(p.clubs, 2, true); if (got.length !== 2) throw new Error('a board needs two clubs');
     const rows = got.map((g, i) => Object.assign({}, g.spec, { cells: (Array.isArray(p.clubs[i].cells) ? p.clubs[i].cells : []).slice(0, 3).map((v) => (v === '' || v == null ? '' : str(v, 3))) }));
-    spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), win: p.win === 0 || p.win === 1 ? p.win : -1 };
+    spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), ids: (Array.isArray(p.ids) ? p.ids : []).slice(0, 4).map((x) => str(x, 12)), win: p.win === 0 || p.win === 1 ? p.win : -1 };
     svg = async () => kit.D.boardSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
-  } else if (k === 'field') {
+  } else if (k === 'golf') {   // ⛳ a Scramble match: two teams of two on the same scoreboard
+    const rows = []; for (const t of (p.teams || []).slice(0, 2)) { const g = await pack(t.clubs, 2, true); if (!g.length) break; got.push(...g); rows.push({ seed: Number(t.seed) || 0, cells: (Array.isArray(t.cells) ? t.cells : []).slice(0, 3).map((v) => (v === '' || v == null ? '' : str(v, 3))), clubs: g.map((x) => x.spec) }); }
+    if (rows.length !== 2) throw new Error('a board needs two teams');
+    spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), ids: (Array.isArray(p.ids) ? p.ids : []).slice(0, 4).map((x) => str(x, 12)), win: p.win === 0 || p.win === 1 ? p.win : -1 };
+    svg = async () => kit.D.boardSvg(Object.assign({}, spec, { rows: await Promise.all(rows.map(async (r) => Object.assign({}, r, { clubs: await withLogos(r.clubs) }))) }));
+  } else if (k === 'news') return { url: await newsPic(env, p.v || {}), clubs: [] };
+  else if (k === 'field') {
     got = await pack(p.clubs, 64, true); spec = { title: str(p.title, 24), sub: str(p.sub), clubs: got.map((g) => g.spec) };
     svg = async () => kit.D.fieldSvg(Object.assign({}, spec, { clubs: await withLogos(spec.clubs) }));
   } else if (k === 'teams') {

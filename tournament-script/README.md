@@ -40,6 +40,14 @@ It won't start a new one while a tournament is being played. A tournament that n
 
 **Several at once (v2.1):** one Sheet runs as many tournaments as you like side by side. In 🆕 New tournament, leave the first box blank to run the new one **alongside** the others: it gets its own sign-up form, its own tabs (`Config #2`, `Entrants #2`...) and its own page, while the Roster, History and Log are shared. **🔀 Working on** in the menu picks which tournament settle, undo, draw and the health check act on.
 
+## 🃏 Scoreboards and team cards (v4.47)
+The Discord bot draws the pictures (`POST /art`, see `discord-bot/README.md`). `TEAM_CARDS` = `false` in Config goes back to text.
+- **One post per match.** `boardPost_` puts the scoreboard up when a match opens and keeps its Discord message ID in `m.msg`; `boardEdit_` fills it in as games are found and scores air; `resultSend_` makes one new post when it's decided. Scores are only drawn once they've been posted (`legs.posted`), so nothing is spoiled.
+- **Pictures** also go on sign-ups (`signupSend_`), the draw (`fieldSend_`, `teamsSend_` for a Scramble), the 4-hour call (`lateSend_`) and the champion (`champSend_`). A Scramble match has the same kind of scoreboard (`scrPic_`, `scrEmbed_`, `scrResultSend_`): holes won on each nine, shown once both of that nine's games have aired. `strokeSend_` posts Round 1 stroke play.
+- **If a picture or Discord fails**, each of those returns false and the old text post goes out.
+- **Cards tab:** whose card a team's is, the Discord account that first signed it up. 🃏 Move a team card (menu) changes it.
+- Test: `node tools/tournament-cards-test.mjs`.
+
 ## ⛳ Two Man Scramble (v2.5)
 Set `FORMAT` to `scramble` (or pick it in 🆕 New tournament). Single elimination between two-club teams:
 - **Partners:** the form gets an optional *Partner* box. Partners who name each other are paired first; everyone else is drawn at random when sign-ups close. An odd one out is the alternate.

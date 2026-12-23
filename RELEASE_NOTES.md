@@ -8,17 +8,21 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.334.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.66 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.67 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 23, 2026 (Tournament Central 4.47 and Hold the Hill 4.67: tournament scoreboards and team cards)
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.67): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
 - ⚾ Collector Cards checklist: Lore, Great Owner, PL1 Champion and Legends cards now show a SmallBall man on a little ballpark under the lights, with the club's logo in a baseball-stitched badge and a prop for each Lore moment. Season Highlights and Footy are off the checklist.
 - 📖 Collector Cards: My binder on the Rip page now looks like a real binder: a padded cover in your club's colours with stickers you earned, 9-pocket pages on rings you swipe or tap to turn (with a soft page sound you can mute), a glare across the sleeves, and faint outlines for the men you're still missing. ▦ Grid view keeps the old list.
-- ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
+- ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).
+- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
 
 ## December 23, 2026 (Club Kit 1.334.0: fixes from a player's feedback)
 - ⛶ **Full screen in the Deluxe Trainer works again:** the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.
