@@ -30,6 +30,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
   <div class="box" id="trade" hidden></div>
+  <div class="box" id="tk" hidden></div>
   <div class="box" id="santa" hidden></div>
   <div class="box" id="out" hidden></div>
 </main>
@@ -46,7 +47,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); trading(); $('record').hidden = false;
+      all = o.all || []; paint(); tickets(); santas(); trading(); $('record').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
@@ -69,6 +70,72 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   // 🎁 regifted (to a named person, or a random owner Slip picks with 🎲) and ➕ Double it (they said they'd donate one more)
   function rgTxt(r) { return r.regift === 'pick' ? '🎁 regifted to <b>' + esc(r.who) + '</b> (their pick)' : '🎁 regifted to a random owner <button class="btn s" data-dtr="1">🎲 Pick one</button> <span class="dtr"></span>'; }
   function dblTxt(r) { return r.dbl ? ' · <b>➕ Double it:</b> they\'re donating one (a ticket to the Vault or money): once it comes in, send one more to a random owner' : ''; }
+  // 🏆🎟 ticket cards (Benton, Dec 23: "Tournament prizes should be given out as cards too"): pick a Prize Vault ticket for each
+  // winner and give it as a card. The Vault page's rule: Tier 1 to the champion, Tier 2 to the runner-up, Tier 3 to the semifinalists.
+  // Tickets that reached the Vault in the Christmas donation window belong to the Christmas ticket cards, so they're never offered here.
+  var DON = [Date.parse('2026-12-23T19:15:00Z'), Date.parse('2026-12-25T17:00:00Z')], TK_FROM = Date.parse('2026-12-23T07:00:00Z'), tkOld = false, TKD = null;
+  var PLACE = { 1: ['Champion\'s prize', 1], 2: ['Runner-up prize', 2], 3: ['Semifinalist prize', 3], 4: ['Semifinalist prize', 3] };
+  var getj = function (u) { return fetch(u + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+  function winners(t, B) {   // [{ club, name, owner, why, tier }] from the bracket; a Scramble team is two clubs, one card each
+    var W = [], add = function (x, p) { (x && x.clubs || (x ? [x] : [])).forEach(function (c) { if (!W.some(function (w) { return w.club === String(c.id); })) W.push({ club: String(c.id), name: c.n, owner: c.o || '', why: PLACE[p][0], tier: PLACE[p][1] }); }); };
+    add(B.champ || t.champ, 1); add(B.runner || t.runner, 2); (B.out || []).forEach(function (o) { if (o.place === 3 || o.place === 4) add(o, o.place); }); return W;
+  }
+  function tickets() {
+    call({ do: 'tkall' }).then(function (o) {
+      if (!o.ok) { $('tk').hidden = false; $('tk').innerHTML = '<h2 style="margin:0 0 6px">🏆 Tournament prizes</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p>'; return; }
+      if (TKD) { TKD.list = o.list; tkPaint(); return; }
+      Promise.all([getj('../../tournaments/index.json'), getj('../../vault/vault.json'), getj('../../owners/owners.json')]).then(function (a) {
+        var T = ((a[0] && a[0].list) || []).filter(function (t) { return t.finished && t.slug; }).sort(function (x, y) { return y.finished - x.finished; }), own = {};
+        var walk = function (x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.k && Array.isArray(x.teams)) x.teams.forEach(function (c) { own[c.id] = x.k; }); else Object.keys(x).forEach(function (k) { if (typeof x[k] === 'object') walk(x[k]); }); } }; walk(a[2]);
+        Promise.all(T.map(function (t) { return getj('../../t/' + encodeURIComponent(t.slug) + '/bracket.json'); })).then(function (Bs) {
+          TKD = { list: o.list, own: own, vault: ((a[1] && a[1].tickets) || []).filter(function (x) { return !(x.at >= DON[0] && x.at < DON[1]); }), tours: T.map(function (t, i) { return { t: t, W: winners(t, Bs[i] || {}) }; }) }; tkPaint();
+        });
+      });
+    });
+  }
+  function tkPick(tier) {   // the Vault's free tickets, the winner's tier first
+    var used = {}; TKD.list.forEach(function (x) { if (!x.void && x.tid) used[x.tid] = 1; });
+    var free = TKD.vault.filter(function (x) { return !used[x.id]; }), grp = function (n, l) { var L = free.filter(function (x) { return x.tier === n; }); return L.length ? '<optgroup label="' + l + '">' + L.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.label) + (x.owner ? ' (from ' + esc(x.owner) + ')' : '') + '</option>'; }).join('') + '</optgroup>' : ''; };
+    var G = [[1, 'Tier 1'], [2, 'Tier 2'], [3, 'Tier 3']]; if (tier) G.sort(function (a, b) { return (b[0] === tier) - (a[0] === tier) || a[0] - b[0]; });
+    return '<select class="tksel" aria-label="Ticket">' + G.map(function (g) { return grp(g[0], g[1]); }).join('') + '</select>';
+  }
+  function tkPaint() {
+    var L = TKD.list, live = L.filter(function (x) { return !x.void; }), link = function (c) { return '<a href="https://play.smallball.com/#/team/' + encodeURIComponent(c) + '" target="_blank" rel="noopener">open club</a>'; };
+    var send = live.filter(function (x) { return x.red && !x.sent; }), wait = live.filter(function (x) { return !x.red; }), done = live.filter(function (x) { return x.sent; });
+    var tag = function (x) { return '<b>' + esc(x.what) + '</b> · ' + esc(x.why || 'Ticket card') + (x.tour ? ', ' + esc(x.tour) : '') + ' · for <b>' + esc(x.clubName || '#' + x.club) + '</b>'; };
+    var warn = function (x) { var r = x.red; if (r.regift) return ' <b class="err">Regifted: check with ' + esc(x.clubName || 'the winner') + ' first.</b>'; if (r.to === x.club || (TKD.own[r.to] && TKD.own[r.to] === TKD.own[x.club])) return ''; return ' <b class="err">⚠ Not the club that won it, and not the same owner on record. Check before you send.</b>'; };
+    var tours = TKD.tours.filter(function (x) { return tkOld || x.t.finished >= TK_FROM; });
+    $('tk').hidden = false;
+    $('tk').innerHTML = '<h2 style="margin:0 0 6px">🏆 Tournament prizes as cards</h2><p class="muted">Pick a ticket and press Give the card. It shows up in the winner\'s binder the next time they sign in on the Rip page. They redeem or regift it, then it lands under To send and you gift the real ticket from the Prize Vault (club 1552).</p>' +
+      '<h3 style="margin:12px 0 4px">📬 To send (' + send.length + ')</h3>' + (send.length ? send.map(function (x) { var r = x.red; return '<div class="req">' + tag(x) + ' → ' + (r.regift ? rgTxt(r) : 'club <b>#' + esc(r.to) + '</b> ' + link(r.to)) + warn(x) + (r.name ? ' · ' + esc(r.name) : '') + ' <span class="muted">' + when(r.at) + '</span> <button class="btn s" data-tka="tksent" data-id="' + esc(x.id) + '">✓ Sent</button></div>'; }).join('') : '<p class="muted">Nothing to send right now.</p>') +
+      '<h3 style="margin:12px 0 4px">🏁 Finished tournaments</h3>' + (tours.length ? tours.map(function (x) { return '<div style="margin:8px 0"><b>' + esc(x.t.name) + '</b> <span class="muted">finished ' + when(x.t.finished) + '</span>' + x.W.map(function (w, i) {
+        var c = live.find(function (y) { return y.src === 'tour' && y.slug === x.t.slug && y.club === w.club && y.why === w.why; });
+        return '<div class="req">' + esc(w.why) + ': <b>' + esc(w.name) + '</b>' + (w.owner ? ' (' + esc(w.owner) + ')' : '') + ' ' + (c ? '<span class="muted">✓ ' + esc(c.what) + ' card given</span>' : tkPick(w.tier) + ' <button class="btn s" data-tkg="' + esc(x.t.slug) + '|' + i + '">🎟 Give the card</button>') + '</div>'; }).join('') + '</div>'; }).join('') : '<p class="muted">None finished since prize cards started.</p>') +
+      '<button class="btn s" id="tkold">' + (tkOld ? 'Hide earlier tournaments' : 'Show earlier tournaments (their prizes may already be sent)') + '</button>' +
+      '<h3 style="margin:12px 0 4px">🎁 Give a card to any club</h3><div class="req"><input id="tkclub" inputmode="numeric" placeholder="Club number" style="width:130px"> <input id="tkwhy" maxlength="60" placeholder="What for? (Most Valuable Chatter)" style="width:min(280px,100%)"> ' + tkPick(0) + ' <button class="btn s" data-tkg="any">🎟 Give the card</button></div>' +
+      '<p id="tkmsg" class="muted"></p><h3 style="margin:12px 0 4px">⏳ Given, not redeemed yet (' + wait.length + ')</h3>' + (wait.length ? wait.map(function (x) { return '<div class="req">' + tag(x) + ' · ' + (x.got ? 'in their binder' : 'waiting for them to sign in') + ' <button class="btn s" data-tkn="' + esc(x.id) + '">📋 Copy a note for them</button> <button class="btn s" data-tka="tkdrop" data-id="' + esc(x.id) + '">↩ Take it back</button></div>'; }).join('') : '<p class="muted">None.</p>') +
+      (done.length ? '<h3 style="margin:12px 0 4px">✓ Sent (' + done.length + ')</h3>' + done.slice(0, 30).map(function (x) { return '<div class="req muted">' + tag(x) + ' · ' + when(x.sent) + '</div>'; }).join('') : '');
+    var act = function (b, q) { b.disabled = true; call(q).then(function (o) { if (o.ok) { TKD.list = o.list; tkPaint(); } else { b.disabled = false; $('tkmsg').innerHTML = '<span class="err">' + esc(o.error || 'Failed') + '</span>'; alert(o.error || 'Failed'); } }).catch(function () { b.disabled = false; alert('Could not reach the bot. Nothing changed.'); }); };
+    $('tkold').onclick = function () { tkOld = !tkOld; tkPaint(); };
+    $('tk').querySelectorAll('button[data-tkg]').forEach(function (b) { b.onclick = function () {
+      var v = TKD.vault.find(function (x) { return x.id === b.parentNode.querySelector('.tksel').value; }); if (!v) { alert('No ticket picked. The Vault list may be empty.'); return; }
+      var q = { do: 'tkgive', what: v.label, tid: v.id, by: v.owner && v.owner !== 'Slip' ? v.owner : '' };
+      if (b.dataset.tkg === 'any') { q.src = 'gift'; q.club = $('tkclub').value.trim(); q.why = $('tkwhy').value.trim(); if (!/^\d+$/.test(q.club)) { alert('Type the club number.'); return; } b.disabled = true;
+        getj('../packs/486/' + q.club + '.json').then(function (P) { q.clubName = P && P.club ? P.club.n : 'Club ' + q.club; if (!confirm('Give a ' + v.label + ' card to ' + q.clubName + '?')) { b.disabled = false; return; } act(b, q); }); return; }
+      var k = b.dataset.tkg.split('|'), X = TKD.tours.find(function (x) { return x.t.slug === k[0]; }), w = X.W[+k[1]];
+      if (!confirm('Give ' + w.name + ' a ' + v.label + ' card?')) return;
+      act(b, Object.assign(q, { src: 'tour', club: w.club, clubName: w.name, why: w.why, tour: X.t.name, slug: X.t.slug })); }; });
+    $('tk').querySelectorAll('button[data-tka]').forEach(function (b) { b.onclick = function () { if (b.dataset.tka === 'tkdrop' && !confirm('Take this card back? The ticket goes back on the list.')) return; act(b, { do: b.dataset.tka, id: b.dataset.id }); }; });
+    $('tk').querySelectorAll('button[data-tkn]').forEach(function (b) { b.onclick = function () { var x = live.find(function (y) { return y.id === b.dataset.tkn; });
+      var t = (x.src === 'tour' ? '🏆' : '🎁') + ' **' + (x.clubName || 'Club ' + x.club) + '**, your ' + (x.why || 'ticket card').replace(/^./, function (c) { return c.toLowerCase(); }) + (x.tour ? ' from the ' + x.tour : '') + ' is a card! Open it here: <https://smallball.club/cards/open/>\nSign in with your SB Alerts email and make sure this club is on your list. Then redeem it for the real ticket, or regift it.';
+      navigator.clipboard.writeText(t).then(function () { b.textContent = '✓ Copied: paste it in Discord'; }, function () { prompt('Copy this:', t); }); }; });
+    wireDtr($('tk'));
+  }
+  // 🎲 a random owner who played in the last 14 days (from the public owners list), for a regifted card
+  function wireDtr(box) { box.querySelectorAll('button[data-dtr]').forEach(function (b) { b.onclick = function () { fetch('../../owners/owners.json').then(function (r) { return r.json(); }).then(function (O) {
+        var L = [], walk = function (x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.k && x.teams && x.la && x.la * 1000 > Date.now() - 14 * 864e5 && !x.ret) L.push(x); else Object.keys(x).forEach(function (k) { if (typeof x[k] === 'object') walk(x[k]); }); } };
+        walk(O); var w = L[Math.floor(Math.random() * L.length)]; if (!w) return; var t = (w.teams || [])[0] || {};
+        b.nextElementSibling.innerHTML = '→ <b>' + esc(w.n) + '</b>, club <a href="https://play.smallball.com/#/team/' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener">' + esc(t.n || t.id) + '</a> (tap 🎲 again for someone else)'; }); }; }); }
   function santas() {
     call({ do: 'santas' }).then(function (o) {
       if (!o.ok) return; var L = (o.santas || []).slice().sort(function (a, b) { return (a.sent ? 1 : 0) - (b.sent ? 1 : 0) || a.at - b.at; });
@@ -85,11 +152,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
           (A.length ? A.map(function (r) { return '<div class="req"><b>No. ' + esc(r.no) + '</b> · ' + (r.skill ? '<b>' + esc(r.skill) + '</b> ' : '') + esc(M.what) + ' → ' + (r.regift ? rgTxt(r) : 'club <b>#' + esc(r.to) + '</b> <a href="https://play.smallball.com/#/team/' + encodeURIComponent(r.to) + '" target="_blank" rel="noopener">open club</a>') + dblTxt(r) + (r.name ? ' · ' + esc(r.name) : '') + ' <span class="muted">' + when(r.at) + '</span> ' +
             (r.sent ? '<span class="muted">✓ Sent ' + when(r.sent) + '</span>' : '<button class="btn s" data-mg="' + g + '" data-mid="' + esc(r.id) + '">✓ Sent</button>') + '</div>'; }).join('') : '<p class="muted">None redeemed yet.</p>'); });
       $('santa').querySelectorAll('button[data-mg]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'sent', g: b.dataset.mg, id: b.dataset.mid }).then(function (o) { if (o.ok) santas(); else { alert(o.error || 'Failed'); b.disabled = false; } }); }; });
-      // 🎲 a random owner who played in the last 14 days (from the public owners list), for a regifted card
-      $('santa').querySelectorAll('button[data-dtr]').forEach(function (b) { b.onclick = function () { fetch('../../owners/owners.json').then(function (r) { return r.json(); }).then(function (O) {
-        var L = [], walk = function (x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.k && x.teams && x.la && x.la * 1000 > Date.now() - 14 * 864e5 && !x.ret) L.push(x); else Object.keys(x).forEach(function (k) { if (typeof x[k] === 'object') walk(x[k]); }); } };
-        walk(O); var w = L[Math.floor(Math.random() * L.length)]; if (!w) return; var t = (w.teams || [])[0] || {};
-        b.nextElementSibling.innerHTML = '→ <b>' + esc(w.n) + '</b>, club <a href="https://play.smallball.com/#/team/' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener">' + esc(t.n || t.id) + '</a> (tap 🎲 again for someone else)'; }); }; });
+      wireDtr($('santa'));
       $('santa').querySelectorAll('button[data-dt]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'sent', dt: 1, id: b.dataset.dt }).then(function (o) { if (o.ok) santas(); else { alert(o.error || 'Failed'); b.disabled = false; } }); }; });
       $('santa').querySelectorAll('button[data-sq]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'sent', id: b.dataset.sq }).then(function (o) { if (o.ok) santas(); else { alert(o.error || 'Failed'); b.disabled = false; } }); }; });
     });

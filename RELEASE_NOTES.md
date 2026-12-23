@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏆 **Tournament prizes are cards now (website):** win a prize and it shows up in your Collector Cards binder as a gift card good for the real SmallBall ticket. Open it, then redeem it for your club or regift it. smallball.club/cards/open/
 - 🎁 **Give a ticket for Christmas (website):** gift any ticket to club 1552 by noon Eastern on Christmas Day and it becomes a ticket card for another owner. You can also suggest who should get a donated Deluxe Trainer. smallball.club/cards/gifts/
 - 🎚 **Real Stats tells you when your switches hide the games (website):** Pro League with Good matches always came up empty, because SmallBall never marks a Pro League game as a good match. Now any page with nothing to show says why and offers one-tap switches that do have games. Season 485's last 42 games were missing and are in now, and clubs that had no star rating saved now get one, so more games count in Good matches+ and 😱 Big upsets.
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.

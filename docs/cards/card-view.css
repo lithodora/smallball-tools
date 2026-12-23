@@ -172,4 +172,7 @@
 .pk-top{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#2f6b2f;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #143314;z-index:2}
 .pk-bot{position:absolute;left:0;right:0;bottom:0;top:52%;display:flex;flex-direction:column;align-items:center;z-index:2}
 .pk-nm{font:900 30px/1 Archivo,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #143314}
-
+/* 🎟 ticket cards (tournament prizes and gifts): the Golden DT frame, navy inside; the ticket's name can be long */
+.cc.gift.tkx{background:linear-gradient(135deg,#ffe066,#d62828 30%,#fff 50%,#0f5132 70%,#ffe066)}
+.cc.gift.tkx .dt-in{background:radial-gradient(circle at 50% 30%,#1d4e89,#0b2340 78%)}
+.dt-nm.tk-nm{font-size:22px;margin:0 10px;overflow-wrap:anywhere}
