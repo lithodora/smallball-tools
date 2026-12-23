@@ -44,7 +44,7 @@
 <div id="fit"></div>
 <script type="module">
 import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=5";
-import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=4";
+import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=5";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);
@@ -94,7 +94,7 @@ function put(k, x) {
   const h = S[k](x || {}); stage.querySelectorAll(".pb-scene").forEach((e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 500); });
   const d = document.createElement("div"); d.className = "pb-scene"; d.innerHTML = h; stage.appendChild(d); stage.classList.toggle("pb-hot", k === "big"); smoothIn(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cur = k; fit.dataset.scene = k; clock();
 }
-const can = { tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, soon: () => now() < PARTY.open && !DEMO };
+const can = { tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, soon: () => false && now() < PARTY.open && !DEMO };
 function next() {
   const t = Date.now(); if (!R || t < until) return;
   const x = queue.shift();

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.339.0
+// @version      1.339.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.339.0";   // filled in by the build
+  const KIT_VERSION = "1.339.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4427,6 +4427,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.339.1", d: "Dec 23", k: "fix", items: ["🃏 Small tidy-ups for the Card Ripping Party notices and the Community Channel's 🃏 Party tab."] },
     { v: "1.339.0", d: "Dec 23", k: "small", items: ["🃏 <b>The Card Ripping Party on the Community Channel:</b> a new <b>🃏 Party</b> tab beside the game shows the newest pack, the biggest pulls and the trades as they happen on Christmas Eve and Christmas Day. Chat is one tap away.", "🟣 The Channel's Twitch tab hides again when SBSN isn't live on Twitch."] },
     { v: "1.338.2", d: "Dec 23", k: "fix", items: ["🤚 <b>Missing lefties found:</b> SmallBall's club pages leave the L off some men who do play left-handed in games. The Club Kit now adds it, on any club's page, in the Lineup Builder and everywhere else it marks lefties. Men who switched with a Lefty ticket show what SmallBall says."] },
     { v: "1.338.1", d: "Dec 23", k: "fix", items: ["🏆 Fantasy mode's FAN column follows the new pitcher scoring: 6 points for every game pitched instead of half a point an inning, since SmallBall has no pitching changes."] },
@@ -17229,7 +17230,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   try { if (localStorage.getItem("sbx-chan-chat-v2") !== "1") { localStorage.setItem("sbx-chan-chat-v2", "1"); localStorage.removeItem(CHC_KEY); } } catch (_) {}
   // 🃏 Party tab (Benton, Dec 22, the SBSN Rip Party plan): the live pulls page beside the channel's game until Christmas Day ends.
   // While the party is on it's the first tab you see, once; after that your own pick stands.
-  const CH_PTY = "https://smallball.club/cards/party/live/", CH_PTY_ON = Date.UTC(2026, 11, 24, 22), CH_PTY_END = Date.UTC(2026, 11, 26, 5), chPty = () => Date.now() < CH_PTY_END;
+  const CH_PTY = "https://smallball.club/cards/party/live/", CH_PTY_ON = Date.UTC(2026, 11, 24, 0), CH_PTY_END = Date.UTC(2026, 11, 26, 5), chPty = () => Date.now() < CH_PTY_END;
   function chPtyFirst() { try { if (Date.now() > CH_PTY_ON && chPty() && localStorage.getItem("sbx-ch-pty") !== "1") { localStorage.setItem("sbx-ch-pty", "1"); localStorage.setItem(CHC_KEY, "pt"); } } catch (_) {} }
   const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return (v === "pt" && chPty()) || v === "sb" || v === "gm" || (v === "tw" && CH.tw) ? v : "ch"; } catch (_) { return "ch"; } };   // 🟣 Twitch only while SBSN is live there (Slip, Dec 16: "no twitch needed")   // 📺 the channel's own chat first (Slip, Dec 15)
   function chChatMode() {
@@ -18875,7 +18876,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // encourage folks to share their snags in chat"). Two one-time cards (kind "cards", so 😤 Grumpy / 🔕 / 1️⃣ cover them):
   // a heads-up before the party, and "it's on" from Dec 24, 7 PM Eastern until New Year's Day (Slip: "Christmas Edition runs from Christmas eve to NY day"). Each links to smallball.club/cards/open/,
   // where the free Christmas packs are opened and saved (the kit itself never posts or buys anything).
-  const CARDS_PARTY = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2027, 0, 2, 5);
+  // CARDS_PARTY = when packs open, CARDS_SAID = the time the notices print
+  const CARDS_PARTY = Date.UTC(2026, 11, 24, 0), CARDS_SAID = Date.UTC(2026, 11, 25, 0), CARDS_PARTY_END = Date.UTC(2027, 0, 2, 5);
   (function cardsParty() {
     const now = Date.now(); if (now > CARDS_PARTY_END) return;
     // a SmallBall tab left open from before the party gets the "it's on" card at 7 PM Eastern too, without a reload
@@ -18893,7 +18895,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: live ? "The rip party is ON!" : "Christmas Eve rip party", s: live ? "5 free Christmas packs are yours" : "Free card packs on Dec 24", b: live ? "🎁 Open" : "See", go: open });
     };
     const open = () => {
-      const t = new Date(CARDS_PARTY).toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
+      const t = new Date(CARDS_SAID).toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
       const ov = sbxModal("🃏 Christmas Eve rip party", "", false), box = ov.querySelector(".box");
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +

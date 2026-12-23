@@ -108,7 +108,7 @@ const RIP_LINES = ['Look what I pulled!', 'Best card in my binder', 'Not for tra
 const RIP_RX = ['🔥', '😱'];
 const RIP_RETRY = [0, 12, 35, 70, 110, 170, 240].map((x) => x * 1000);   // the bot's binder can take a minute to show a new pack everywhere
 const RIP_VOTE = [Date.parse('2026-12-25T17:00:00Z'), Date.parse('2026-12-26T03:00:00Z')];   // Pull of the Party: Christmas Day, noon to 10 PM Eastern
-const RIP_WATCH = [Date.parse('2026-12-24T04:00:00Z'), Date.parse('2026-12-26T05:00:00Z')];   // tell Slip if the stream drops (test night + the party)
+const RIP_WATCH = [Date.parse('2026-12-24T00:00:00Z'), Date.parse('2026-12-26T05:00:00Z')];   // tell Slip if the stream drops (the whole party)
 const vDay = (t) => new Date(t).toISOString().slice(0, 10);
 
 export class SbsnLive extends DurableObject {
