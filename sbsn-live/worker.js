@@ -39,6 +39,8 @@
                                          { mk, do:'teams'|'del'|'pin', t } = Slip's mod key.
      GET  /trade                         🔁 Collector Cards trade forum: cards up for trade, posts, the last trades (cached 10 s)
      GET  /trade?b=<binder>              what trades changed in a binder: { out: [card ids traded away], in: [cards traded in] }
+     GET  /trade?b=<binder>&held=1       also held: [card ids that are up for trade or in an open offer]
+     POST /trade { do:'retire', cards:[10 card ids], e, k }   turn in 10 regular cards for a mini pack (only once the bot says turnin)
      POST /trade { key, do:'switch', off? } or { key, do:'mdel', id, r? }   admin key: pause or open trading; take down a post
      POST /trade { do:'me'|'name'|'up'|'down'|'post'|'reply'|'del'|'offer'|'accept'|'no'|'cancel', e, k, ... }   (e + k = SB Alerts sign-in)
                                          { mk, do:'del', id, r } = Slip's mod key: remove any post or reply.
@@ -858,11 +860,13 @@ export class SbsnLive extends DurableObject {
   //   own:<card> = { to, orig, card, at, tid }     in:<binder>:<card> = card     out:<binder>:<card> = 1
   //   l:<card> = up for trade     o:<id> = offer     p:<id> = post (with replies)     t:<time>:<id> = finished trade, for good
   //   off = 1 while Benton has trading paused (cards/fixes/): nothing can be offered or swapped; binders keep the trades already made
+  //   rq:<id> = 10 cards turned in, waiting for the bot to answer with the mini pack     mq:<binder> = tell the bot what trades changed there
   //   n:<binder> = name on the forum (nk:<name> = whose it is)     log:<id> = record lines the bot hasn't saved yet
   // A card's id is its serial + the moment it was made: <mint>-<ms in base 36>. Never an email anywhere in here except 'ok:'.
   tCid(c) { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; }
   tNo(c) { return !c || c.kind === 'gift' ? 'Santa Small cards can\'t be traded.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
-  tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one)); }   // takes no binder room
+  tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one || c.box)); }   // takes no binder room (box = the extras box of a full binder)
+  tCap(B) { return Number(B.capAt) > Date.now() ? 0 : Number(B.cap) || 0; }   // 0 = no limit (yet)
   async tBot(path, body) {   // null = the bot didn't answer
     try {
       const init = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
@@ -881,12 +885,22 @@ export class SbsnLive extends DurableObject {
     for (const c of mv.in) M.set(this.tCid(c), c);
     return M;
   }
+  async tHeld(id, S, live) {   // cards of this binder that are up for trade, or in an offer still open
+    const H = new Set(); for (const x of (await S.list({ prefix: 'l:' })).values()) if (x.who === id) H.add(x.id);
+    for (const x of (await S.list({ prefix: 'o:' })).values()) if (live(x)) { if (x.a === id) x.give.forEach((c) => H.add(c.cid)); if (x.b === id) x.get.forEach((c) => H.add(c.cid)); }
+    return H;
+  }
   async tFlush() {   // hand finished trades to the bot's permanent card record; anything it misses is sent again next time
     if (this.tFl) return; this.tFl = true;
     try {
       for (let go = true; go;) {   // until nothing is waiting (trades can finish while this runs)
         const L = [...await this.ctx.storage.list({ prefix: 'log:', limit: 10 })]; if (!L.length) break;
         for (const [k, v] of L) { const r = await this.tBot('/cards/trade', { do: 'log', rows: v }); if (!r || !r.ok) { go = false; break; } await this.ctx.storage.delete(k); }
+      }
+      for (const [k, v] of await this.ctx.storage.list({ prefix: 'rq:', limit: 10 })) { const r = await this.tBot('/cards/trade', Object.assign({ do: 'turnin' }, v)); if (!r || !r.ok) break; await this.ctx.storage.delete(k); }
+      for (const k of (await this.ctx.storage.list({ prefix: 'mq:', limit: 20 })).keys()) {   // the bot can't ask this relay, so it's told: { b, out: [card ids], in: [cards], at }
+        const id = k.slice(3); await this.ctx.storage.delete(k); const at = Date.now(), m = await this.tMoves(id, this.ctx.storage), r = await this.tBot('/cards/trade', { do: 'moves', b: id, out: m.out, in: m.in, at });
+        if (!r || !r.ok) { await this.ctx.storage.put(k, 1); break; }
       }
     } catch (_) {}
     try { for (const [k, x] of await this.ctx.storage.list({ prefix: 'o:' })) if (Date.now() - x.at > 30 * 864e5) await this.ctx.storage.delete(k); } catch (_) {}   // old offers; finished trades stay under t:
@@ -899,7 +913,7 @@ export class SbsnLive extends DurableObject {
     const live = (o) => o.st === 'open' && now - o.at < 7 * DAY;
     const nameOf = async (id) => (await S.get('n:' + id)) || 'Collector';
     if (req.method !== 'POST') {
-      const b = bid(new URL(req.url).searchParams.get('b')); if (b) return J(Object.assign({ ok: true }, await this.tMoves(b, S)));
+      const q = new URL(req.url).searchParams, b = bid(q.get('b')); if (b) return J(Object.assign({ ok: true }, await this.tMoves(b, S), q.get('held') ? { held: [...await this.tHeld(b, S, live)] } : {}));
       const L = [...(await S.list({ prefix: 'l:' })).values()].sort((x, y) => y.at - x.at).slice(0, 400), names = {};
       const P = [...(await S.list({ prefix: 'p:' })).values()].filter((x) => now - x.at < 30 * DAY).sort((x, y) => y.up - x.up).slice(0, 100);
       const T = [...(await S.list({ prefix: 't:', reverse: true, limit: 30 })).values()];
@@ -934,7 +948,7 @@ export class SbsnLive extends DurableObject {
       const O = [...(await S.list({ prefix: 'o:' })).values()].filter((x) => (x.a === me || x.b === me) && (live(x) || now - x.at < 7 * DAY)).sort((x, y) => y.at - x.at).slice(0, 60), names = {};
       for (const [k, v] of L) if (v.who === me) { const c = k.slice(2); if (M.has(c)) up.push(c); else await S.delete(k); }
       for (const x of O) { names[x.a] = await nameOf(x.a); names[x.b] = await nameOf(x.b); if (x.st === 'open' && !live(x)) x.st = 'old'; }
-      return J({ ok: true, me, clubs: A.clubs || [], name: (await S.get('n:' + me)) || '', cards: [...M].map(([k, c]) => Object.assign({}, c, { cid: k, no: this.tNo(c) || undefined })), cap: Number(B.cap) || 0, up, offers: O, names });
+      return J({ ok: true, me, clubs: A.clubs || [], name: (await S.get('n:' + me)) || '', cards: [...M].map(([k, c]) => Object.assign({}, c, { cid: k, no: this.tNo(c) || undefined })), cap: this.tCap(B), up, offers: O, names });
     };
     if (o.do === 'me') { const r = await mineOut(); await this.tFlush(); return r; }
     const PAUSED = 'Trading is paused right now. Your cards and offers are safe.';
@@ -988,6 +1002,22 @@ export class SbsnLive extends DurableObject {
         return J({ ok: true, id });
       });
     }
+    if (o.do === 'retire') {   // ♻️ turn in 10 regular cards for a mini pack: the cards leave every binder for good, then the bot makes the pack
+      const k10 = ids(o.cards); if (k10.length !== 10) return no('Pick 10 cards to turn in.');
+      const B = await base(); if (!B) return no(BUSY); if (B.turnin !== true) return no('Turn-ins aren\'t open yet.');
+      const r = await S.transaction(async (T) => {
+        if (await T.get('off')) return { error: PAUSED };
+        const M = await this.tHas(me, B, T), C = k10.map((k) => M.get(k)); if (C.some((c) => !c)) return { error: 'One of those cards isn\'t in your binder any more.' };
+        if (C.some((c) => c.kind || c.par || c.one)) return { error: 'Only regular player cards can be turned in.' };
+        const H = await this.tHeld(me, T, live); if (k10.some((k) => H.has(k))) return { error: 'One of those cards is up for trade or in an open offer. Take it down first.' };
+        const id = nid(), at = Date.now();
+        for (const k of k10) { const W = await T.get('own:' + k), orig = W ? W.orig : me; await T.delete('in:' + me + ':' + k); if (orig === me) await T.put('out:' + me + ':' + k, 1); await T.put('own:' + k, { to: 'retired', orig, at, tid: id }); }
+        const q = { id, who: me, at, cards: C }; await T.put('rq:' + id, q); await T.put('mq:' + me, 1); return { ok: true, q };
+      });
+      if (!r.ok) return no(r.error);
+      const a = await this.tBot('/cards/trade', Object.assign({ do: 'turnin' }, r.q)); if (a && a.ok) await S.delete('rq:' + r.q.id);   // the bot answers the same id with the same pack, so asking twice is safe
+      await this.tFlush(); return J({ ok: true, id: r.q.id, pack: (a && a.ok && a.pack) || null });   // null = the pack is on its way
+    }
     if (o.do === 'no' || o.do === 'cancel') {
       const O = await S.get('o:' + String(o.id || '')); if (!O || O.st !== 'open' || (o.do === 'no' ? O.b : O.a) !== me) return no('That offer is already closed.');
       O.st = o.do === 'no' ? 'no' : 'back'; O.end = now; await S.put('o:' + O.id, O); return mineOut();
@@ -1001,7 +1031,7 @@ export class SbsnLive extends DurableObject {
         const MA = await this.tHas(F.a, BA, T), MB = await this.tHas(F.b, BB, T);
         if (F.give.some((c) => !MA.has(c.cid)) || F.get.some((c) => !MB.has(c.cid))) { F.st = 'void'; F.end = now; await T.put('o:' + F.id, F); return { error: 'One of those cards has already been traded, so this offer is closed.' }; }
         for (const [M, B, lose, gain, who] of [[MA, BA, F.give, F.get, 'Their'], [MB, BB, F.get, F.give, 'Your']]) {   // binder room: only a trade that adds cards can be refused
-          const cap = Number(B.cap) || 0, was = [...M.values()].filter((c) => !this.tFree(c)).length, n = was - lose.filter((c) => !this.tFree(c)).length + gain.filter((c) => !this.tFree(c)).length;
+          const cap = this.tCap(B), was = [...M.values()].filter((c) => !this.tFree(c)).length, n = was - lose.filter((c) => !this.tFree(c)).length + gain.filter((c) => !this.tFree(c)).length;
           if (cap && n > was && n > cap) return { error: who + ' binder doesn\'t have room for this trade.' };
         }
         const rows = [], moved = new Set(); let at = Date.now();
@@ -1009,14 +1039,14 @@ export class SbsnLive extends DurableObject {
         for (const [cards, M, from, to] of [[F.give, MA, F.a, F.b], [F.get, MB, F.b, F.a]]) for (const x of cards) {
           const k = x.cid, c = M.get(k), W = await T.get('own:' + k), orig = W ? W.orig : from; moved.add(k);
           await T.delete('in:' + from + ':' + k); if (from === orig) await T.put('out:' + from + ':' + k, 1);
-          if (to === orig) await T.delete('out:' + to + ':' + k); else await T.put('in:' + to + ':' + k, c);
+          if (to === orig) await T.delete('out:' + to + ':' + k); else { const y = Object.assign({}, c); delete y.box; await T.put('in:' + to + ':' + k, y); }   // the extras box is its old owner's
           await T.put('own:' + k, { to, orig, at, tid: F.id }); await T.delete('l:' + k);
           rows.push({ at, src: 'trade:' + F.id, from, to, name: (await T.get('n:' + to)) || '', card: c });
         }
         F.st = 'done'; F.end = at; await T.put('o:' + F.id, F);
         for (const [k, x] of await T.list({ prefix: 'o:' })) if (x.st === 'open' && x.id !== F.id && [...x.give, ...x.get].some((c) => moved.has(c.cid))) { x.st = 'void'; x.end = now; await T.put(k, x); }   // other offers with these cards close
         await T.put('t:' + String(at).padStart(14, '0') + ':' + F.id, { id: F.id, a: F.a, b: F.b, give: F.give, get: F.get, at });
-        await T.put('log:' + F.id, rows); return { ok: true };
+        await T.put('log:' + F.id, rows); await T.put('mq:' + F.a, 1); await T.put('mq:' + F.b, 1); return { ok: true };
       });
       if (!r.ok) return no(r.error); await this.tFlush(); return mineOut();
     }
@@ -1089,7 +1119,7 @@ export default {
         return out(await r.text(), r.status, { 'cache-control': 'no-store' });
       }
       const b = String(url.searchParams.get('b') || '').replace(/[^0-9a-f]/g, '').slice(0, 12);
-      if (b) { const r = await stub.fetch('https://relay/trade?b=' + b); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
+      if (b) { const r = await stub.fetch('https://relay/trade?b=' + b + (url.searchParams.get('held') ? '&held=1' : '')); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
       const cache = caches.default, ck = new Request(url.origin + '/trade'), hit = await cache.match(ck); if (hit && !url.searchParams.has('now')) return hit;
       const r = await stub.fetch('https://relay/trade'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=10' });
       if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
