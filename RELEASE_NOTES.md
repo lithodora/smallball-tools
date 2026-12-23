@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.348.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.348.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.348.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.349.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.349.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.349.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.349.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -32,6 +32,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.349.0: 🕰️ the 2005 team page, a trial)
+- 🕰️ **The 2005 team page is back, as a trial:** your men, badges, stadiums, league rankings and recent games on one page, laid out the way it was in 2005. It's for computers with the 2005 Classic or 2005 Night look on. Press **Try it** on your team page, or 🕰️ Try the 2005 page by the look buttons. One click brings today's page back.
+- 🧩 **Build my page:** it starts as the plain 2005 page. Then drag the kit features you want (rating, records, last 10 games, SBPR, team TP, skill board, shortcuts) to the spot you want them, and switch small touches on or off. **Start over** goes back to plain 2005.
+- 💬 **Rate the parts** puts 👍 👎 💬 on every section, so you can say what should stay.
 
 ## December 23, 2026 (Club Kit 1.348.1: 🗣️ the forums moved)
 - 🗣️ **The SmallBall forums have a new home:** every Forums link now opens [smallball-sports.forumotion.com](https://smallball-sports.forumotion.com/). The Forums page on SmallBall.Club shows the new forum's latest topics and sections. smallball.club/forums/

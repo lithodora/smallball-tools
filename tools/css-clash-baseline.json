@@ -32,6 +32,7 @@
  "lg": "low risk: SmallBall only styles .lg inside its own parts",
  "live": "low risk: SmallBall only styles .live inside its own parts",
  "lt": "low risk: SmallBall only styles .lt inside its own parts",
+ "man": "on purpose: the 2005 team page's rows are SmallBall's own tr.man, so a click opens SmallBall's player card",
  "me": "low risk: SmallBall only styles .me inside its own parts",
  "meter": "audio.js only (not on SmallBall's page)",
  "mine": "low risk: SmallBall only styles .mine inside its own parts",

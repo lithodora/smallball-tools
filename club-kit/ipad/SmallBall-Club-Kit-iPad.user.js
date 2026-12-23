@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.348.1
+// @version      1.349.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.348.1";   // filled in by the build
+  const KIT_VERSION = "1.349.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -658,7 +658,7 @@ const SBX_TABLET = true;
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
     ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🗂️ League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["team05", "🕰️ 2005 team page (trial, computers): team pages open on SmallBall's 2005 arrangement, with the club, its men, badges, stadiums and recent games on one page. Today's tabs stay right above it. Needs the 2005 Classic look or 2005 Night"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -671,7 +671,7 @@ const SBX_TABLET = true;
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
   const MOBILE_KEEP = ["supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
+  const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   // 🔎 Big text and chunky gold scroll bars (Slip, Dec 23: "Big font and chunky scroll are great. Make that new for anywhere with
@@ -734,7 +734,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const go = () => { document.querySelectorAll("style[id^='sbx-']").forEach(one); new MutationObserver((l) => l.forEach((m) => { if (m.target.nodeName === "STYLE") one(m.target); else m.addedNodes.forEach(one); })).observe(document.head, { childList: true, subtree: true }); };
     if (document.head) go(); else document.addEventListener("DOMContentLoaded", go, { once: true });
   }
-  const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "uniclash", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["team05", "wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "uniclash", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -4237,7 +4237,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
-    ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
+    ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
     ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
   ];
@@ -4489,6 +4489,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.349.0", d: "Dec 23", k: "big", items: ["🕰️ <b>The 2005 team page is back, as a trial:</b> your men, badges, stadiums and recent games on one page, laid out the way it was in 2005. On a computer with the 2005 look on, press <b>Try it</b> on your team page. One click brings today's page back.", "🧩 <b>Build my page:</b> it starts as the plain 2005 page. Then drag the kit features you want (rating, last 10, SBPR, team TP, skill board and more) to the spot you want them.", "💬 <b>Rate the parts</b> puts 👍 👎 on every section, so you can say what stays."], mob: [] },
     { v: "1.348.1", d: "Dec 23", k: "small", items: ["🗣️ <b>The SmallBall forums have a new home:</b> the Forums link and the forums card now open smallball-sports.forumotion.com. The new forum has its own sign-up."] },
     { v: "1.348.0", d: "Dec 23", items: ["👍 👎 <b>Quick votes:</b> on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Then add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next.", "📝 <b>Rate more features</b> in the Feedback form lists everything else, with a search box. Press the same thumb again to take a vote back."], mob: ["👍 👎 <b>Quick votes:</b> open ☰ → 📝 Feedback on any page and tap a thumb, plus 🔁 I use it a lot or ⭐ My favorite. Rate more features lists everything else."] },
     { v: "1.347.0", d: "Dec 23", items: ["🔎 <b>Feedback checks your settings while you type:</b> say something is missing and it looks at your own switches. \"Check this first: your 📈 Stat trends switch is off\", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.", "🎯 <b>So close!</b> is a new kind of feedback: really close, one tweak · good direction, but… · right idea, wrong spot.", "⚙ Your kit settings now go along with a report, so we can find the trouble faster. You see them before you send; notes and names are never in there."] },
@@ -13667,7 +13668,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (!tidy) bs_untidy();
     if (!on("box")) return;
     const now = srvNow();
-    for (const a of document.querySelectorAll('tr a[href^="/training?watch="]:not(.sbx-gmw)')) {   // PL Scout's own game rows already have both
+    for (const a of document.querySelectorAll('tr a[href^="/training?watch="]:not(.sbx-gmw):not(#sbx-tp5 a)')) {   // PL Scout's own game rows already have both
       const gid = Number((a.getAttribute("href").match(/watch=(\d+)/) || [])[1]); if (!gid) continue;
       let cell = a.parentElement.querySelector(":scope > .sbx-bxcell");
       if (!cell) {
@@ -19422,14 +19423,18 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     }
     return c.p;
   }
+  // the club's best-ever stars: the peaks file, this device's own memory, or today's
+  function pkBest(id, P) {
+    const D = pkLoad(), f = D && D.clubs && D.clubs[id], now = Number(P && P.star10) || 0;
+    let L = 0; try { L = Number(JSON.parse(localStorage.getItem("sbx-peaks") || "{}")[id]) || 0; } catch (_) {}
+    return { f, now, best: Math.max(f ? Number(f[0]) || 0 : 0, L, now) };
+  }
   function mountPeakHead() {
     const h1 = document.querySelector("main > .teamhead h1"), id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
     let el = document.getElementById("sbx-peaks");
     let html = "";
     if (h1 && id && on("peaks")) {
-      const D = pkLoad(), P = pkProf(id), f = D && D.clubs && D.clubs[id];
-      let L = 0; try { L = Number(JSON.parse(localStorage.getItem("sbx-peaks") || "{}")[id]) || 0; } catch (_) {}
-      const now = Number(P && P.star10) || 0, best = Math.max(f ? Number(f[0]) || 0 : 0, L, now);
+      const P = pkProf(id), { f, now, best } = pkBest(id, P);
       if (best >= 9) {
         const when = f && f[0] >= best && f[1] ? " It first got there in " + f[1] + "." : now >= best ? " It's there right now." : "";
         html += '<span class="pk s' + best + '" title="This club\'s best-ever star rating: ' + best + '★.' + esc(when) + ' (SmallBall shows only today\'s stars; SmallBall.Club has kept each club\'s best since Season 484.)"><span class="pk-s"><b>' + best + "</b><u>★</u></span><i>Best ever " + best + "★</i></span>";
@@ -26091,7 +26096,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // 🗂️ Team page tabs (Dec 18): every device, one list. [key, computer/iPad name, phone name]. Lineup shares the Squad tab, so the
   // 🧩 Lineup Builder sits right under the squad (nothing is moved: the other tabs' sections are hidden). "pl" is the ⭐ Pro League
   // tab: it shows only when a block tagged data-sbxsec="pl" is on the page (Pro League HQ adds it). "all" = the whole page, the old way.
-  const TSECS = [["squad", "🧢 Squad & Lineup", "🧢 Squad"], ["games", "📈 Games & Trends", "📈 Games"], ["pl", "⭐ Pro League", "⭐ PL"], ["parks", "🏟 Stadiums", "🏟 Parks"], ["inv", "🎒 Inventory & Tickets", "🎒 Items"], ["ach", "🏅 Achievements", "🏅 Medals"], ["set", "🔋 Passive", "🔋 Passive"], ["all", "☰ All", "☰ All"]];
+  const TSECS = [["y05", "🕰️ 2005 page", "🕰️ 2005"], ["squad", "🧢 Squad & Lineup", "🧢 Squad"], ["games", "📈 Games & Trends", "📈 Games"], ["pl", "⭐ Pro League", "⭐ PL"], ["parks", "🏟 Stadiums", "🏟 Parks"], ["inv", "🎒 Inventory & Tickets", "🎒 Items"], ["ach", "🏅 Achievements", "🏅 Medals"], ["set", "🔋 Passive", "🔋 Passive"], ["all", "☰ All", "☰ All"]];
   const tsecShow = (k) => { const c = document.documentElement.getAttribute("data-sbx-tsec"); if (c && c !== k && c !== "all") tsecSet(k); };   // open the tab a jump link needs
   function tsecCss() {
     if (document.getElementById("sbx-tsec-css")) return;
@@ -26101,25 +26106,25 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       + "#sbx-tsec button.on{background:var(--blue-dark,#2563eb);border-color:var(--blue,#60a5fa);color:#fff}#sbx-tsec.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}"
       + "html:not(.sbx-m):not(.sbx-t) #sbx-tsec{top:0!important;z-index:30!important;padding:8px 4px!important;margin:6px 0 10px!important;box-shadow:0 4px 10px rgba(0,0,0,.18)}html:not(.sbx-m):not(.sbx-t) #sbx-tsec button{font-size:14px;padding:9px 15px}"
       + "#sbx-tixall{display:inline-block;margin:2px 0 10px}"
-      + ["squad", "games", "pl", "parks", "inv", "ach", "set"].map((k) => 'html[data-sbx-tsec="' + k + '"] main > [data-sbxsec]:not([data-sbxsec="' + k + '"]){display:none!important}').join("");
+      + ["y05", "squad", "games", "pl", "parks", "inv", "ach", "set"].map((k) => 'html[data-sbx-tsec="' + k + '"] main > [data-sbxsec]:not([data-sbxsec="' + k + '"]){display:none!important}').join("");
     document.head.appendChild(st);
   }
   // Every time you open a team page it starts on 🧢 Squad; a tab you pick holds while you stay on that page.
   const TSEC = { page: "", k: "squad" };
-  const tsecGet = () => { const pg = location.hash.split("?")[0]; if (TSEC.page !== pg) { TSEC.page = pg; TSEC.k = "squad"; } return TSEC.k; };
+  const tsecGet = () => { const pg = location.hash.split("?")[0]; if (TSEC.page !== pg) { TSEC.page = pg; TSEC.k = tp5On() ? "y05" : "squad"; } return TSEC.k; };
   function tsecSet(k) { TSEC.page = location.hash.split("?")[0]; TSEC.k = k; if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
   // the team tabs row scrolls sideways on phones: fade its right edge while more tabs are hidden there
   const tsecMore = (bar) => { const m = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4; if (bar.classList.contains("more") !== m) bar.classList.toggle("more", m); };
   function teamSections() {
     const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
-    if (!(MOBILE || TABLET || on("teamtabs")) || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); document.getElementById("sbx-tixall")?.remove(); return; }
+    if (!(MOBILE || TABLET || on("teamtabs") || tp5On()) || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); document.getElementById("sbx-tixall")?.remove(); return; }
     document.documentElement.classList.add("sbx-tsec-on"); tsecCss();
     const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "squad" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
     let cur = "", have = new Set();
     [...main.children].forEach((c) => {
       if (c.id === "sbx-tsec" || c.id === "sbx-tstat" || c === head || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
       if (c.id === "sbx-notes") { if (c.dataset.sbxsec !== "squad") c.dataset.sbxsec = "squad"; have.add("squad"); return; }   // 📝 Team notes sit above the squad: Squad tab only
-      if (c.dataset.sbxsec === "pl") { have.add("pl"); return; }   // ⭐ Pro League HQ's block tags itself
+      if (c.dataset.sbxsec === "pl" || c.dataset.sbxsec === "y05") { have.add(c.dataset.sbxsec); return; }   // ⭐ Pro League HQ's block tags itself
       if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
       if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
     });
@@ -26147,7 +26152,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (bar && bar.parentNode === main && (spot ? bar.nextElementSibling !== spot : bar.previousElementSibling !== head)) put(bar);
     if (!bar || bar.parentNode !== main) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; put(bar);
       bar.addEventListener("scroll", () => tsecMore(bar), { passive: true });
-      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (head.offsetHeight && window.scrollY > top) window.scrollTo({ top }); }); }
     let k = tsecGet(); if (k !== "all" && !have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
     const html = TSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l, s]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + (MOBILE ? s : l) + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
@@ -26172,6 +26177,162 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       '<div style="font-size:12px;opacity:.7;margin-top:8px">The switch is right below. The kit never flips it for you.</div>' + (typeof PRIVATE_PASSIVE !== "undefined" && PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(m2[1]) : "");
     const css = "margin:8px 0 10px;padding:12px 14px;border-radius:14px;background:" + (on1 ? "linear-gradient(150deg,#14532d,#0b1220 80%)" : "linear-gradient(150deg,#3f3f46,#0b1220 80%)") + ";border:1px solid " + (on1 ? "#22c55e" : "#52525b") + ";color:#f8fafc";
     if (pr.dataset.h !== ph) { pr.dataset.h = ph; pr.innerHTML = ph; pr.style.cssText = css; }
+  }
+  // 🕰️ 2005 team page (Slip, Dec 23 2026: "Old arrangement of the team page! … a trial run for folks who like 2005 classic theme"),
+  // drawn after the April 14, 2005 capture of a team page: name and stars, ID bar, the men with their hitting and pitching line,
+  // the badge and stadium wall, league rankings, then little colored boxes beside Recent Games. Switch "team05", off to start,
+  // computers only, and only while the 2005 look is on (vinUse). It is one block tagged data-sbxsec="y05" = its own first tab;
+  // SmallBall's page and today's tabs are untouched behind it. Reads the club's profile, its fixtures (ProLeague clubs), the Honor
+  // List and Real Stats (this season's strikeouts and runs for the men who pitched). A man's row is a tr.man, so a click
+  // opens SmallBall's own player card. Its colors live in VIN_CSS, so 🌙 Night follows by itself.
+  // 🧩 It starts as a plain copy, and the player adds the kit features they want (Slip, Dec 23: "An exact copy … then let them build where the
+  // club kit features they want show up. So start from a base they know and then customize"). Y05X = the features: "spot" ones go in one of
+  // the Y05S spots, "sw" ones are on or off where they stand. A feature with its own kit switch uses that switch's key. Kept per page in localStorage "sbx-y05", so later 2005 pages can use the same parts.
+  const TP5 = { all: "", fx: {}, t: 0, build: false, rate: false, pick: "", drag: false };
+  const Y05K = "sbx-y05", Y05S = [["head", "Under the header"], ["men", "Under the players"], ["side", "Left column"], ["game", "Above Recent Games"], ["end", "Bottom of the page"]];
+  const Y05X = { rate: ["⭐ Rating", "spot"], rec: ["📊 Records", "spot"], form: ["🔥 Last 10 games", "spot"], honor: ["🎖 SBPR", "spot"], tp: ["🔋 Team TP", "spot", 1], skill: ["💪 Skill board", "spot", 1], links: ["🔗 Kit shortcuts", "spot", 1],
+    play: ["Training and Play buttons", "sw", 1], teamtabs: ["Club page tabs on top", "sw"], owner: ["Owner's name", "sw"], logo: ["Club logo", "sw"], clans: ["Clan tag", "sw"], newest: ["Newest games first", "sw"], ours: ["This club's runs first", "sw"] };
+  function y05Get(page) {   // { s: { spot: [features] }, w: { switch: 1 } }, only names it knows, each feature once
+    let d = {}; try { d = (JSON.parse(localStorage.getItem(Y05K) || "{}") || {})[page] || {}; } catch (_) {}
+    const o = { s: {}, w: {} }, seen = new Set(); for (const [k] of Y05S) o.s[k] = (Array.isArray((d.s || {})[k]) ? d.s[k] : []).filter((x) => Object.hasOwn(Y05X, x) && Y05X[x][1] === "spot" && !seen.has(x) && seen.add(x));
+    for (const k of Object.keys(Y05X)) if (Y05X[k][1] === "sw" && (d.w || {})[k]) o.w[k] = 1; return o;
+  }
+  function y05Put(page, o) { let a = {}; try { a = JSON.parse(localStorage.getItem(Y05K) || "{}") || {}; } catch (_) {} if (o) a[page] = o; else delete a[page]; try { localStorage.setItem(Y05K, JSON.stringify(a)); } catch (_) {} }
+  function y05Move(page, x, spot) { const o = y05Get(page); for (const [k] of Y05S) o.s[k] = o.s[k].filter((y) => y !== x); if (spot && o.s[spot]) o.s[spot].push(x); y05Put(page, o); }
+  const tp5On = () => !MOBILE && !TABLET && on("team05") && vinUse();
+  function tp5Set(v) {
+    mysSet("team05", v); try { localStorage.setItem("sbx-tp5-seen", "1"); } catch (_) {}
+    TSEC.page = ""; mountTeam05(); teamSections(); vinApply(); window.scrollTo({ top: 0 });
+  }
+  function tp5Fix(id) {   // this season's ProLeague schedule: undefined = on its way, null = can't be read (logged out)
+    const c = TP5.fx[id] || (TP5.fx[id] = { at: 0, busy: 0, d: undefined });
+    if (!c.busy && Date.now() - c.at > 120000) { c.busy = 1; getJSON("/teams/" + id + "/fixtures").then((d) => { c.d = Array.isArray(d) ? d : null; }).catch(() => { if (c.d === undefined) c.d = null; }).finally(() => { c.busy = 0; c.at = Date.now(); mountTeam05(); }); }
+    return c.d;
+  }
+  // SmallBall's own cap and uniform colors (hatSwatch, uniSwatch on its main page)
+  function tp5Hsb(h, s, v) { h = (h % 1) * 6; const i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f)); return "rgb(" + [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i].map((x) => Math.round(x * 255)).join(",") + ")"; }
+  const tp5Hat = (h) => tp5Hsb((h & 15) / 15, ((h >> 4) & 15) / 15, 0.7), tp5Uni = (u) => tp5Hsb((u & 7) / 7, ((u >> 6) & 3) / 3, Math.min(1, 0.7 * (((u >> 3) & 7) / 7 * 0.7 + 0.5)));
+  const tp5Day = (d) => { const x = d ? new Date(d) : null; return x && !isNaN(x) ? x.toLocaleDateString(undefined, { month: "numeric", day: "numeric", year: "2-digit" }) : "n/a"; };
+  // 👍 👎 💬 on every part (Slip, Dec 23: "Build this with parts to give feed back on easily"): each part is its own line on the feedback
+  // Scoreboard (same quick votes as the rest of the kit, rtSet), and 💬 opens the 📝 form with the part already filled in.
+  const TP5P = { head: "Header", now: "Kit features", men: "Player table", wall: "Badges and stadiums", rank: "League rankings", side: "Side boxes", game: "Recent games" };
+  const tp5V = (k) => { try { return (rtGet().r["team05" + k] || {}).v || 0; } catch (_) { return 0; } };
+  const tp5Fb = (k) => { if (!TP5.rate) return ""; const l = TP5P[k], v = tp5V(k), b = (w, on1, t, x) => '<button type="button" data-tp5v="' + w + '" data-tp5p="' + k + '" aria-pressed="' + on1 + '" title="' + esc(x) + '" aria-label="' + esc(x) + '">' + t + "</button>"; return '<span class="tp5-fb" role="group" aria-label="Feedback: ' + esc(l) + '"><em>' + esc(l) + "</em>" + b("up", v === 1, "👍", "I like this part: " + l) + b("down", v === -1, "👎", "Not for me: " + l) + '<button type="button" data-tp5say="' + k + '" title="Say what you\'d change: ' + esc(l) + '" aria-label="Say what you\'d change: ' + esc(l) + '">💬</button></span>'; };
+  // the kit's features in the 2005 look (Slip, Dec 23: "Can have modern additions to the team header but still fit style"). Each is a list of
+  // number cells, or { wide } for a whole table; "" = nothing to show for this club
+  function tp5Feat(x, id, P) {
+    const n = (v) => (+v || 0).toLocaleString(), rec = P.record || [], wl = (r) => (+r.wins || 0) + "–" + (+r.losses || 0), cell = (l, v, t, c) => '<div class="tp5-cl' + (c ? " " + c : "") + '"' + (t ? ' title="' + esc(t) + '"' : "") + "><span>" + l + "</span><b>" + v + "</b></div>";
+    if (Y05X[x][2] && !P.mine) return "";
+    if (x === "rate") return cell("Rating", starBadge(P.stars, P.star10));
+    if (x === "rec") { const big = rec.find((r) => +r.league_id === 0), pro = rec.find((r) => +r.league_id > 0);
+      return (big ? cell("BigLeague", wl(big), "This season's BigLeague record") : "") + (pro ? cell(esc(P.league_name || "Pro") + " League", wl(pro), "This season's ProLeague record") : "") + cell("Career", n(P.career_wins) + "–" + n((+P.career_games || 0) - (+P.career_wins || 0))); }
+    if (x === "form") { const L = (P.games || []).filter((g) => g.kind !== "exhibition" && !g.live && g.home_runs != null && (!g.status || g.status === "final")).slice(0, 10).map((g) => { const hm = String(g.home_team_id) === id, a = +(hm ? g.home_runs : g.away_runs), b = +(hm ? g.away_runs : g.home_runs); return a > b ? "W" : a < b ? "L" : "T"; });
+      let run = 0; while (run < L.length && L[run] === L[0]) run++; return L.length ? cell("Last " + L.length + (run > 1 ? " · " + L[0] + run : ""), L.map((r) => '<i class="tp5-r' + r + '">' + r + "</i>").join(""), "Newest first, exhibitions left out") : ""; }
+    if (x === "honor") { const H = ((honrLoad() || {}).clubs || {})[id]; return H && H.r != null ? cell("SBPR", '<a href="https://smallball.club/honor/?club=' + id + '" target="_blank" rel="noopener">' + ["", "🥉 ", "🥈 ", "🥇 "][+H.t || 0] + H.r + "</a>", "SmallBall Power Rating this season" + (H.rk ? ": #" + H.rk : "")) : ""; }
+    if (x === "tp") { if (P.team_tp == null) return ""; const mx = +P.team_tp_max || 100 * (P.roster || []).length || 1, R = tpRates(), hrs = Math.max(0, ...(P.roster || []).map((m) => Math.max(0, 100 - (+m.tp || 0)) / (m.position ? R.s.rate : R.b.rate))), pc = Math.max(0, Math.min(100, Math.round(100 * P.team_tp / mx)));
+      return cell("Team TP · " + (hrs <= 0.05 ? "full" : hrs < 1 ? "full in <1h" : "full in ≈" + Math.round(hrs) + "h"), n(Math.round(P.team_tp)) + " / " + n(mx) + '<u><s style="width:' + pc + '%"></s></u>', "Training potential left, and when every man is full again", "tp5-tp"); }
+    if (x === "links") return '<div class="tp5-cl tp5-ln"><span>Kit shortcuts</span><a href="#/tickets">Tickets</a> <a href="#/hill">The Hill</a> <a href="#/tourneys">Tournaments</a> <a href="#/chat">Chat</a></div>';
+    if (x === "skill") { const S = [["pitch_skill", "Pitch"], ["catch_skill", "Catch"], ["pass_power", "Throw"], ["run_speed", "Run"], ["swing_skill", "Bat Skill"], ["swing_power", "Bat Power"], ["contact_odds", "Contact"]], M = (P.roster || []).slice().sort((a, b) => (a.bats ?? 99) - (b.bats ?? 99) || (a.slot || 0) - (b.slot || 0)); if (!M.some((m) => m.pitch_skill != null)) return "";
+      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + esc(m.name || "") + "</td>" + S.map((k) => "<td>" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
+    return "";
+  }
+  function tp5Spot(k, id, P, Y) {   // one spot: its features, and while building, its dashed frame
+    const L = Y.s[k].map((x) => [x, tp5Feat(x, id, P)]), nm = Y05S.find((x) => x[0] === k)[1];
+    if (!TP5.build) { let h = "", strip = ""; const flush = () => { if (strip) h += '<div class="tp5-now">' + strip + "</div>"; strip = ""; }; for (const [, v] of L) { if (v && v.wide) { flush(); h += v.wide; } else strip += v; } flush(); return h; }
+    return '<div class="tp5-spot' + (TP5.pick ? " tp5-hot" : "") + '" data-tp5spot="' + k + '">' + L.map(([x, v]) => '<div class="tp5-put" draggable="true" data-tp5x="' + x + '"><div class="tp5-pt"><span class="tp5-mv" role="button" tabindex="0" data-tp5pick="' + x + '" aria-pressed="' + (TP5.pick === x) + '" title="Drag it, or click it and then click another spot">' + Y05X[x][0] + '</span><button type="button" data-tp5out="' + x + '" title="Take it off" aria-label="Take off ' + esc(Y05X[x][0]) + '">✕</button></div>' + (v && v.wide ? v.wide : v ? '<div class="tp5-now">' + v + "</div>" : "<em>Nothing to show for this club</em>") + "</div>").join("") + '<button type="button" class="tp5-here" data-tp5here="' + k + '"' + (TP5.pick ? "" : " disabled") + ">" + (TP5.pick ? "Put " + Y05X[TP5.pick][0] + " here" : nm) + "</button></div>";
+  }
+  // the features are spans, not buttons: Firefox can't drag a <button>
+  function tp5Tray(P, Y) {   // 🧩 the tray: drag a feature to a dashed spot, or press it and then the spot
+    const used = new Set(Object.values(Y.s).flat()), ks = Object.keys(Y05X).filter((x) => !Y05X[x][2] || P.mine), free = ks.filter((x) => Y05X[x][1] === "spot" && !used.has(x));
+    return '<div class="tp5-tray"><p><b>🧩 Drag a feature to any dashed spot,</b> or click it and then click the spot.</p><div>' + (free.map((x) => '<span class="tp5-chip" role="button" tabindex="0" draggable="true" data-tp5x="' + x + '" data-tp5pick="' + x + '" aria-pressed="' + (TP5.pick === x) + '">' + Y05X[x][0] + "</span>").join("") || "<em>Every feature is on the page.</em>") + '</div><p>Small touches, on or off:</p><div>' + ks.filter((x) => Y05X[x][1] === "sw").map((x) => '<label><input type="checkbox" data-tp5sw="' + x + '"' + (Y.w[x] ? " checked" : "") + "> " + esc(Y05X[x][0]) + "</label>").join("") + '</div><div><button type="button" data-tp5done>✅ Done</button><button type="button" data-tp5plain>Start over from plain 2005</button></div></div>';
+  }
+  function tp5Clan(id, P) {   // the owner's clan tag beside the club's name, as on today's page
+    if (!on("clans") || !P.owner_id) return "";
+    if (!TP5.clan) { TP5.clan = {}; clanOwners().then((m) => { TP5.clan = m || {}; mountTeam05(); }).catch(() => {}); }
+    const c = TP5.clan[String(P.owner_id)]; return c ? ' <a class="tp5-clan" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(c[0]) + '" target="_blank" rel="noopener" title="This owner\'s clan">' + esc(c[1]) + "</a>" : "";
+  }
+  function tp5Html(id, P) {
+    const Y = y05Get("team"), W = Y.w, spot = (k) => tp5Spot(k, id, P, Y), n = (v) => (+v || 0).toLocaleString(), a3 = (x) => x.toFixed(3).replace(/^0/, ""), mine = !!P.mine, st = Math.max(0, Math.min(10, +P.star10 || 0));
+    const H = ((honrLoad() || {}).clubs || {})[id], hon = H && H.h != null && (H.hw || 0) >= 10 ? (+H.h).toFixed(1) : "";
+    const R = (P.roster || []).slice().sort((x, y) => (x.bats ?? 99) - (y.bats ?? 99) || (x.slot || 0) - (y.slot || 0)), Z = scoutSeason(+id, R);
+    const hat = tp5Hat(P.hat || 0), uni = tp5Uni(P.uni || 0), logo = logoSrc(id);
+    const cap = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 23c0-9 5-14 12-14s11 5 11 12c-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M9 23c-3 1-6 3-6 5 5 1 12 0 17-3 4-2 8-3 12-4-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M21 9c-3 4-4 8-4 12M21 9c4 3 6 7 6 11" fill="none" stroke="#111" stroke-opacity=".45"/></svg>';
+    const shirt = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8l-9 5 3 8 4-2v14h16V19l4 2 3-8-9-5c-2 4-10 4-12 0z" fill="' + uni + '" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 11v22" stroke="#fff" stroke-opacity=".7"/></svg>';
+    const nine = '<span class="tp5-stars" title="' + st + ' star club today">' + [0, 1, 2, 3].map((r) => "<i>" + "★".repeat(Math.max(0, Math.min(3, st - r * 3))) + "</i>").filter((x) => x !== "<i></i>").join("") + "<b>today</b></span>";
+    let h = '<div class="tp5-try"><span>🕰️ <b>Trial:</b> the 2005 team page. Add the kit features you want, where you want them.</span><button type="button" data-tp5build aria-pressed="' + TP5.build + '">🧩 Build my page</button><button type="button" data-tp5v="up" aria-pressed="' + (rtV5() === 1) + '" title="I like the 2005 team page">👍</button><button type="button" data-tp5v="down" aria-pressed="' + (rtV5() === -1) + '" title="Not for me">👎</button><button type="button" data-tp5rate aria-pressed="' + TP5.rate + '" title="Puts 👍 👎 💬 on every part of the page">💬 Rate the parts</button><button type="button" data-tp5off>↩ Today\'s layout</button></div>' + (TP5.build ? tp5Tray(P, Y) : "");
+    h += '<section class="tp5-box"><div class="tp5-hd"><h1>' + esc(P.name || "") + (W.clans ? tp5Clan(id, P) : "") + "</h1>" + nine + (mine && W.play ? '<span class="tp5-go"><a href="/training?team=' + id + '">Training</a><a class="tp5-play" href="#/games">Play a game</a></span>' : "") +
+      '<span class="tp5-kit">' + (logo && W.logo ? '<i title="Club logo"><img src="' + esc(logo) + '" alt=""></i>' : "") + '<i title="Cap">' + cap + '</i><i title="Uniform">' + shirt + "</i></span></div>";
+    h += '<div class="tp5-id"><b class="tp5-no">ID#: ' + esc(id) + "</b><span>since: <b>" + esc(tp5Since(P.founded_on)) + "</b></span>" + (P.owner_nick && W.owner ? '<span>Owner: <a href="#/owner/' + esc(P.owner_id) + '"><b>' + esc(P.owner_nick) + "</b></a></span>" : "") +
+      '<span title="The average stars of every club it has beaten">Honor Rating: ' + (hon ? '<a href="https://smallball.club/honor/?club=' + id + '" target="_blank" rel="noopener"><b>' + hon + "</b></a>" : "<b>-</b>") + "</span>" +
+      (P.country_a2 ? '<a href="#/world/' + esc(P.country_a2) + '"><img src="/img/flag/svg/' + esc(P.country_a2) + '.svg" alt=""> <b>' + esc(P.country_name || "") + "</b></a>" : "") + "</div>" + (TP5.rate ? '<div class="tp5-fb2">' + tp5Fb("head") + tp5Fb("now") + "</div>" : "") + spot("head");
+    // the men: this season's line. SO and ERA are for the men who pitched, as in 2005
+    h += '<table class="tp5-men"><thead><tr><th>Player</th><th>Pos</th><th>Games</th><th>AB</th><th>Hits</th><th>AVG</th><th>1B</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th title="Strikeouts he threw">SO</th><th title="Runs allowed per 9 innings. Every run counts, earned or not">ERA</th></tr></thead><tbody>' + R.map((m) => {
+      const c = m.season || {}, one = Math.max(0, (+c.hits || 0) - (+c.doubles || 0) - (+c.triples || 0) - (+c.home_runs || 0)), z = Z && Z.men ? Z.men.get(String(m.player_id)) : null, w = Z === undefined ? "…" : "-", pit = z && z.ip > 0;
+      return '<tr class="man" data-pid="' + esc(m.player_id) + '" tabindex="0" title="His player card: every season and his career"><td>' + esc(m.name || "") + "</td><td>" + esc(m.position || "bench") + "</td>" + [c.games, c.at_bats, c.hits].map((v) => "<td>" + n(v) + "</td>").join("") + "<td>" + (c.at_bats ? a3(c.hits / c.at_bats) : ".000") + "</td>" +
+        [one, c.doubles, c.triples, c.home_runs, c.rbi].map((v) => "<td>" + n(v) + "</td>").join("") + "<td>" + (pit ? n(z.ka) : w) + "</td><td>" + (pit ? (z.ra * 9 / z.ip).toFixed(2) : w) + "</td></tr>"; }).join("") + "</tbody></table>" + tp5Fb("men") + spot("men");
+    // the wall: Deluxe Trainer, highest league, stars today and best ever, titles, then the stadiums (home outlined)
+    const best = pkBest(id, P).best, tl = +P.top_league || 0, dt = ((P.inventory || {}).unlocks || []).some((u) => u.kind === "dt"), img = (src, t, href, c) => "<" + (href ? 'a href="' + href + '"' : "span") + ' class="' + (c || "tp5-bdg") + '" title="' + esc(t) + '"><img src="' + src + '" alt="' + esc(t) + '"></' + (href ? "a" : "span") + ">", s1 = (k) => "/img/stars/s1_" + String(k).padStart(2, "0") + ".gif";
+    const parks = [{ park_id: 2, name: "League field" }, ...(P.parks || []).filter((p) => +p.park_id !== 2)];
+    h += '<div class="tp5-bar"></div><div class="tp5-wall">' + (dt ? '<a class="tp5-dt" href="/training?team=' + id + '" title="This club owns the Deluxe Trainer"><b>Dt</b></a>' : "") +
+      (tl >= 1 && tl <= 9 ? img("/img/lg/" + tl + ".jpg", "Highest ProLeague reached: " + (P.top_league_name || tl), "#/season", "tp5-bdg tp5-lg") : "") + (st ? img(s1(st), st + " stars today") : "") + (best > st ? img(s1(best), "Best ever: " + best + " stars") : "") + (+P.pro_titles ? img("/img/chips/1stwinner.jpg", n(P.pro_titles) + " First league title" + (+P.pro_titles > 1 ? "s" : "")) : "") +
+      parks.map((p) => { const hm = +p.park_id === +P.home_park_id; return img("/parks/" + (+p.park_id) + "/art.jpg", (p.name || "Stadium") + (hm ? " (home stadium)" : ""), "#/stadium/" + (+p.park_id), "tp5-pk" + (hm ? " tp5-home" : "")); }).join("") + "</div>" + tp5Fb("wall");
+    const rec = (P.record || []), big = rec.find((r) => +r.league_id === 0), pro = rec.find((r) => +r.league_id > 0);
+    const rank = (r, pic, nm) => { const w = r ? +r.wins || 0 : 0, l = r ? +r.losses || 0 : 0; return '<div class="tp5-rk"><img src="/img/' + pic + '" alt=""><a href="#/season">' + nm + " Ranking:</a><b>" + (r && r.rank ? n(r.rank) : "-") + "</b><span>W/L:</span><b>" + (w + l ? a3(w / (w + l)) : "-") + "</b><span>GP:</span><b>" + n(w + l) + "</b>" + (r && +r.league_id > 0 && r.league_id && P.league_name ? "<em>" + esc(P.league_name) + " League</em>" : "") + "</div>"; };
+    h += '<div class="tp5-rks">' + rank(big, "BigLeague-tiny.gif", "Big League") + (pro ? rank(pro, "ProLeague-tiny.gif", "Pro League") : "") + "<small>To view full league stats, click on the league name.</small></div>" + tp5Fb("rank") + "<div class=\"tp5-bar\"></div></section>";
+    // the little boxes on the left
+    const box = (c, t, x, l) => '<div class="tp5-ad tp5-c' + c + '"><b>' + t + "</b><p>" + x + " " + l + "</p></div>", tab = (k, l) => '<button type="button" data-tp5go="' + k + '">' + l + "</button>";
+    h += '<div class="tp5-low"><aside>' + box(1, "SmallBall Sports", "Join the forums. Tips and tricks:", '<a href="' + FORUMS + '" target="_blank" rel="noopener">SmallBall Forums</a>') + box(2, "Official Chat", "The SmallBall chat room. Shoot the breeze!", '<a href="#/chat">SmallBall Chat</a>') + box(3, "Hold the Hill", "Climb the ladder and take the hill.", '<a href="#/hill">Go to the Hill</a>') + box(4, "Tournaments", "Brackets, scrambles and sign-ups.", '<a href="#/tourneys">Tournaments</a>') +
+      box(5, "Scouting Report", mine ? "Every man, every skill, and your lineup." : "What this club does well, and how you match up.", tab("squad", mine ? "Squad &amp; Lineup" : "Scout them")) + (mine ? box(6, "Quick Train Pack", "Train your whole team.", '<a href="/training?team=' + id + '">Go to training</a>') : "") + box(7, "Stadium Pack", mine ? "Pick your home stadium or add a new one." : "See where they play.", tab("parks", "Stadiums")) + (mine && dt ? "" : box(8, "Deluxe Trainer", "Your team deserves it!", '<a href="#/shop">Ticket Shop</a>')) + tp5Fb("side") + spot("side") + "</aside>";
+    // recent games, oldest first as in 2005 (or newest first, the player's pick): BigLeague, then ProLeague (with the games still to play), then exhibitions
+    const RUNS = W.ours ? "This club's runs come first" : "Visitors first, home team second";
+    const row = (g, lab) => {
+      const hm = String(g.home_team_id) === id, oid = hm ? g.away_team_id : g.home_team_id, on1 = hm ? g.away_name : g.home_name, us = +(hm ? g.home_runs : g.away_runs), them = +(hm ? g.away_runs : g.home_runs), sc = W.ours ? us + ":" + them : (+g.away_runs) + ":" + (+g.home_runs), os = +g.opp_star10 || 0, gid = g.game_id, when = g.first_pitch_at || g.finished_at || g.requested_at;
+      const done = gid && !g.live && (hm ? g.home_runs : g.away_runs) != null && (!g.status || g.status === "final");
+      return "<tr><td>" + lab + "</td><td>" + (gid ? tp5Day(when) : "n/a") + '</td><td><a href="#/team/' + esc(oid) + '">' + esc(on1 || "Club " + oid) + "</a></td><td>" + (gid ? '<a href="/training?watch=' + esc(gid) + '" title="Watch this game">' + esc(gid) + "</a>" : "") + "</td><td>" + (os ? os + "★" : "") + "</td><td>" + (g.live ? '<a class="tp5-live" href="/training?watch=' + esc(gid) + '">LIVE</a>' : done ? (g.kind === "exhibition" ? sc : '<a href="#/game/' + esc(gid) + '" title="Box score. ' + RUNS + '">' + sc + "</a>") : "n/a") + "</td><td>" + (done ? (us > them ? "W" : us < them ? "L" : "T") : "?") + "</td></tr>"; };
+    const G = P.games || [], by = (k) => G.filter((g) => g.kind === k), F = pro ? tp5Fix(id) : null, sect = (t) => '<tr class="tp5-sec"><td colspan="7">' + t + "</td></tr>", few = (L, k) => { const o = TP5.all === id ? L.slice() : L.slice(0, k); return W.newest ? o : o.reverse(); }, B = by("big"), E = by("exhibition"), gp = by("pro");
+    const fx = Array.isArray(F) && F.length ? F.slice().sort((x, y) => x.round - y.round).map((x) => { const g = gp.find((q) => q.game_id === x.game_id); return row(Object.assign({ kind: "pro" }, x, g || {}), x.round || ""); }) : few(gp, 99).map((g) => row(g, "PRO")), more = TP5.all !== id && (B.length > 30 || E.length > 10);
+    h += '<div class="tp5-gm">' + spot("game") + '<h2>Recent Games</h2><table><thead><tr><th>League</th><th>Date</th><th>Opponent</th><th>Id</th><th>Stars</th><th title="' + RUNS + '">Score</th><th>W/L</th></tr></thead><tbody>' + (B.length ? few(B, 30).map((g) => row(g, "BIG")).join("") : '<tr><td colspan="7">No BigLeague games yet this season.</td></tr>') + (fx.length ? sect("ProLeague Games") + fx.join("") : "") + (E.length ? sect("Exhibition Games") + few(E, 10).map((g) => row(g, "EX")).join("") : "") +
+      "</tbody></table>" + (more ? '<button type="button" class="tp5-all" data-tp5all>Show all ' + n(B.length + E.length + fx.length) + " games</button>" : "") + '<div class="tp5-ft">To view the opposing team\'s stats, click on the team name.</div>' + tp5Fb("game") + "</div></div>" + spot("end");
+    return h;
+  }
+  const tp5Since = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? +m[2] + "/" + +m[3] + "/" + m[1] : "-"; };   // a plain date: no time zone, so it can't slip a day
+  const rtV5 = () => { try { return (rtGet().r.team05 || {}).v || 0; } catch (_) { return 0; } };
+  function mountTeam05() {
+    const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead"), id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
+    let el = document.getElementById("sbx-tp5"), ask = document.getElementById("sbx-tp5ask");
+    const use = !!(head && id && tp5On()), seen = () => { try { return localStorage.getItem("sbx-tp5-seen") === "1"; } catch (_) { return true; } };
+    // one quiet line for players on the 2005 look, until they try it or close it
+    if (head && id && !use && !MOBILE && !TABLET && vinUse() && !grumpy() && !seen() && ownIds().has(id)) {
+      if (!ask || ask.nextElementSibling !== head) { ask?.remove(); ask = document.createElement("div"); ask.id = "sbx-tp5ask"; ask.innerHTML = '<span>🕰️ <b>Trial:</b> your team page the way it was laid out in 2005.</span><button type="button" data-tp5try>Try it</button><button type="button" data-tp5no title="No thanks" aria-label="No thanks">✕</button>';
+        ask.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.tp5try != null) tp5Set(true); else { try { localStorage.setItem("sbx-tp5-seen", "1"); } catch (_) {} ask.remove(); } }); head.insertAdjacentElement("beforebegin", ask); }
+    } else ask?.remove();
+    if (!use) { el?.remove(); TP5.build = false; TP5.drag = false; return; }
+    const c = PROF[id], P = c && c.data;
+    if (!c || Date.now() - c.at > 120000) { if (TP5.busy !== id) { TP5.busy = id; profileOf(id, 120000).catch(() => {}).finally(() => { TP5.busy = ""; if (PROF[id]) setTimeout(mountTeam05, 0); }); } }
+    if (!P) { if (el && el.dataset.team !== id) el.remove(); return; }   // today's page shows until the club is read
+    if (!el || el.dataset.team !== id || !el.isConnected) {
+      el?.remove(); el = document.createElement("div"); el.id = "sbx-tp5"; el.dataset.team = id; el.dataset.sbxsec = "y05"; TP5.all = "";
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("button, [role=button]"); if (!b) return; const D = b.dataset;
+        if (D.tp5build != null || D.tp5done != null) { TP5.build = !TP5.build; TP5.pick = ""; mountTeam05(); } else if (D.tp5rate != null) { TP5.rate = !TP5.rate; mountTeam05(); } else if (D.tp5pick) { TP5.pick = TP5.pick === D.tp5pick ? "" : D.tp5pick; mountTeam05(); } else if (D.tp5here) { if (TP5.pick) { y05Move("team", TP5.pick, D.tp5here); TP5.pick = ""; mountTeam05(); } } else if (D.tp5out) { y05Move("team", D.tp5out, ""); mountTeam05(); }
+        else if (D.tp5plain != null) { y05Put("team", null); TP5.pick = ""; mountTeam05(); } else if (D.tp5off != null) { TP5.build = false; tp5Set(false); } else if (D.tp5all != null) { TP5.all = id; mountTeam05(); } else if (D.tp5v) { const k = "team05" + (D.tp5p || ""); rtSet(k, rtTap(rtGet().r[k], D.tp5v, "🕰️ 2005 team page" + (D.tp5p ? ": " + TP5P[D.tp5p] : ""))); mountTeam05(); }
+        else if (D.tp5say) fbOpen({ topic: "🕰️ 2005 team page, " + TP5P[D.tp5say] + ": what would you change?" });
+        else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
+      el.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.tp5sw; if (!k) return; const o = y05Get("team"); if (e.target.checked) o.w[k] = 1; else delete o.w[k]; y05Put("team", o); mountTeam05(); });
+      // dragging: nothing redraws until the drop, and only the page's own features can be dropped. Its own data type, so a miss never makes Firefox open the text
+      const spotOf = (e) => e.target.closest && e.target.closest("[data-tp5spot]"), hot = (z) => el.querySelectorAll(".tp5-over").forEach((x) => { if (x !== z) x.classList.remove("tp5-over"); });
+      el.addEventListener("dragstart", (e) => { const x = e.target.closest && e.target.closest("[data-tp5x]"); if (!x) return; TP5.drag = x.dataset.tp5x; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/x-sbx-y05", TP5.drag); });
+      el.addEventListener("dragover", (e) => { const z = TP5.drag && spotOf(e); hot(z); if (!z) return; e.preventDefault(); z.classList.add("tp5-over"); });
+      el.addEventListener("drop", (e) => { const z = TP5.drag && spotOf(e); if (!z) return; e.preventDefault(); y05Move("team", TP5.drag, z.dataset.tp5spot); TP5.drag = false; TP5.pick = ""; mountTeam05(); });
+      el.addEventListener("dragend", () => { TP5.drag = false; hot(null); mountTeam05(); });
+      el.addEventListener("keydown", (e) => { if (!e.target.matches) return; if (e.key === "Enter" && e.target.matches("tr.man") || (e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } });
+    }
+    const bar = document.getElementById("sbx-tsec"), first = bar && bar.parentNode === main ? bar.nextElementSibling : [...main.children].find((x) => x.tagName === "H2");
+    if (first !== el) { if (first) first.insertAdjacentElement("beforebegin", el); else main.appendChild(el); }
+    document.documentElement.classList.toggle("sbx-y05-tabs", !!y05Get("team").w.teamtabs); if (TP5.drag) return;
+    const html = tp5Html(id, P);
+    if (el._h !== html) { el._h = html; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && Object.keys(f.dataset || {}).find((k) => /^tp5/.test(k)) && JSON.stringify(f.dataset); el.innerHTML = html; if (q) [...el.querySelectorAll("button, input, [role=button]")].find((x) => JSON.stringify(x.dataset) === q)?.focus({ preventScroll: true }); }
+    if (scoutSeason(+id, P.roster || []) === undefined && !TP5.t) TP5.t = setTimeout(() => { TP5.t = 0; mountTeam05(); }, 700);   // the pitching line is on its way
   }
   function tbarTeam() {
     if (isTrainer()) { const q = Number(new URLSearchParams(location.search).get("team") || 0); if (q) return q; }
@@ -27499,7 +27660,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(mountStHdr); safe(mountStz); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
-      if (!MOBILE && !TABLET) { safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
+      if (!MOBILE && !TABLET) { safe(mountTeam05); safe(teamSections); safe(seasonSections); }   // 🗂️ team and Season page tabs on computers
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
       if (on("hillcard")) safe(mountHillBar);
@@ -27647,14 +27808,14 @@ html.sbx-vin footer.sb-foot { position: relative; isolation: isolate; background
 html.sbx-vin footer.sb-foot::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: linear-gradient(#e3e5f3, #fff); border-top: 6px solid #2b3990; pointer-events: none; }
 html.sbx-vin footer.sb-foot a { color: #1a2266 !important; }
 #sbx-vinwrap { position: absolute; top: -11px; right: 16px; z-index: 3; display: flex; gap: 6px; }
-#sbx-vinbtn, #sbx-vinnight { font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }
-#sbx-vinbtn:hover, #sbx-vinnight:hover { border-color: var(--blue, #36c); }
+#sbx-vinbtn, #sbx-vinnight, #sbx-vin05 { font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }
+#sbx-vinbtn:hover, #sbx-vinnight:hover, #sbx-vin05:hover { border-color: var(--blue, #36c); }
 #sbx-daynite { flex: none; align-self: center; margin-left: 10px; width: 30px; height: 26px; padding: 0; font: 14px/1 system-ui, sans-serif; background: linear-gradient(#fff, #c9cce6); border: 1px solid #6c70a8; border-radius: 4px; cursor: pointer; }
 #sbx-daynite:hover { border-color: #cc0000; }
 #sbx-daynite + #sbx-spill { margin-left: 6px !important; }
 header.sitenav #sbx-daynite, html.sbx-m #sbx-daynite { margin-left: auto; }
 main .teamhead:has(> #sbx-vinwrap) { position: relative; }
-html.sbx-vin #sbx-vinbtn, html.sbx-vin #sbx-vinnight { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
+html.sbx-vin #sbx-vinbtn, html.sbx-vin #sbx-vinnight, html.sbx-vin #sbx-vin05 { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
 html.sbx-vin main.wrap thead th { opacity: 1 !important; }
 html.sbx-vin .stars .off { color: #b3bcd3 !important; }
 html.sbx-vin .chx-cd { color: #cc0000 !important; }
@@ -27740,7 +27901,60 @@ html.sbx-vin.sbx-appbar #sbx-live .sbx-tab.on { background: #fde8e8 !important; 
 html.sbx-vin.sbx-m.sbx-menu-on header.top { background: #fff !important; border-top: 6px solid #cc0000 !important; box-shadow: 0 2px 0 #2b3990, 0 6px 12px rgba(26,34,102,.15) !important; }
 html.sbx-vin #sbx-pcards .pc-card { background: linear-gradient(#f1f5f9, #fff 40px) !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
 html.sbx-vin #sbx-pc-bar button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
-html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; }`;
+html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; }
+/* 🕰️ The 2005 team page (switch "team05"): one block, drawn after an April 2005 team page. mountTeam05 in this file. */
+html:not([data-sbx-tsec="y05"]) #sbx-tp5 { display: none !important; }
+html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !important; }
+#sbx-tp5ask { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 6px 10px; border: 1px solid #8f94c8; border-radius: 4px; background: #f1f5f9; color: #111; font: 13px Arial, Helvetica, sans-serif; }
+#sbx-tp5ask span { flex: 1; }
+#sbx-tp5 { margin: 0 auto; color: #111; font: 13px/1.35 Arial, Helvetica, sans-serif; }
+#sbx-tp5 a { color: #2233cc; text-decoration: none; } #sbx-tp5 a:hover { text-decoration: underline; }
+:is(#sbx-tp5 .tp5-try, #sbx-tp5ask) button, #sbx-tp5 .tp5-go a, #sbx-tp5 .tp5-all { background: linear-gradient(#fff, #c9cce6); color: #1a2266; border: 1px solid #6c70a8; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }
+:is(#sbx-tp5 .tp5-try, #sbx-tp5ask) button:hover { color: #cc0000; }
+#sbx-tp5 .tp5-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; color: #333; } #sbx-tp5 .tp5-try span { flex: 1; }
+#sbx-tp5 .tp5-try button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990); color: #fff; border-color: #1a2266; }
+#sbx-tp5 .tp5-fb { display: flex; justify-content: flex-end; align-items: center; gap: 3px; padding: 3px 8px; background: #fff; } #sbx-tp5 .tp5-fb em { margin-right: 3px; color: #666; font: normal 12px Arial, sans-serif; }
+#sbx-tp5 .tp5-fb button { min-width: 26px; height: 22px; padding: 0 4px; border: 1px solid #b4b8de; border-radius: 4px; background: linear-gradient(#fff, #e3e5f3); font: 12px/1 Arial, sans-serif; cursor: pointer; } #sbx-tp5 .tp5-fb button:hover { border-color: #cc0000; } #sbx-tp5 .tp5-fb button[aria-pressed="true"] { background: #2b3990; border-color: #1a2266; }
+#sbx-tp5 aside .tp5-fb { justify-content: flex-start; padding: 0; } #sbx-tp5 .tp5-men + .tp5-fb { margin-top: -14px; }
+#sbx-tp5 .tp5-box { border: 1px solid #6c70a8; border-radius: 12px 12px 0 0; overflow: hidden; background: #fff; }
+#sbx-tp5 .tp5-hd { display: flex; align-items: center; gap: 18px; min-height: 74px; padding: 6px 18px; background: linear-gradient(90deg, rgba(227,229,243,0), #e3e5f3), repeating-linear-gradient(#fff 0 2px, #eef0f8 2px 4px); }
+#sbx-tp5 .tp5-hd h1 { flex: 1; min-width: 0; margin: 0; font: bold 24px/1.15 Arial, Helvetica, sans-serif !important; color: #000; overflow-wrap: anywhere; }
+#sbx-tp5 .tp5-stars { display: flex; flex-direction: column; align-items: center; line-height: 1; } #sbx-tp5 .tp5-stars i { color: #cc0000; font: normal 12px/10px Arial, sans-serif; letter-spacing: 1px; } #sbx-tp5 .tp5-stars b { margin-top: 3px; color: #1a2266; font-size: 12px; }
+#sbx-tp5 .tp5-go { display: flex; gap: 6px; } #sbx-tp5 .tp5-go a:hover { text-decoration: none; color: #cc0000; } #sbx-tp5 .tp5-go a.tp5-play { background: linear-gradient(#e2343e, #a3101b); color: #fff; border-color: #7d0e13; }
+#sbx-tp5 .tp5-kit { display: flex; gap: 10px; } #sbx-tp5 .tp5-kit i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #fff, #c9cce6 75%); box-shadow: 0 0 0 2px #8f94c8, 0 2px 4px rgba(0,0,0,.35); } #sbx-tp5 .tp5-kit svg { width: 38px; height: 38px; } #sbx-tp5 .tp5-kit img { width: 40px; height: 40px; object-fit: contain; }
+#sbx-tp5 .tp5-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 7px 24px; background: #b4b8de; border-bottom: 1px solid #6c70a8; color: #1a2266; } #sbx-tp5 .tp5-id a { color: #1a2266; } #sbx-tp5 .tp5-id .tp5-no { color: #cc0000; font-size: 15px; letter-spacing: 1px; } #sbx-tp5 .tp5-id img { height: 13px; vertical-align: -2px; border: 1px solid #8f94c8; }
+#sbx-tp5 .tp5-now { display: flex; flex-wrap: wrap; background: linear-gradient(#fff, #e3e5f3); border-bottom: 1px solid #8f94c8; } #sbx-tp5 .tp5-cl { flex: 1 1 auto; padding: 6px 12px 7px; border-right: 1px solid #b4b8de; text-align: center; } #sbx-tp5 .tp5-cl:last-child { border-right: 0; }
+#sbx-tp5 .tp5-cl > span { display: block; margin-bottom: 3px; color: #1a2266; font-size: 12px; white-space: nowrap; } #sbx-tp5 .tp5-cl > b, #sbx-tp5 .tp5-cl > b a { color: #990000; font-size: 15px; white-space: nowrap; }
+#sbx-tp5 .tp5-cl i { display: inline-block; width: 16px; margin-right: 2px; font: normal bold 12px/16px Arial, sans-serif; text-align: center; color: #fff; background: #666; } #sbx-tp5 .tp5-cl i.tp5-rW { background: #1d7a35; } #sbx-tp5 .tp5-cl i.tp5-rL { background: #a3101b; }
+#sbx-tp5 .tp5-cl u { display: block; height: 7px; margin-top: 3px; border: 1px solid #6c70a8; background: #fff; text-decoration: none; } #sbx-tp5 .tp5-cl s { display: block; height: 100%; background: linear-gradient(#e2343e, #a3101b); }
+#sbx-tp5 a.tp5-clan { display: inline-block; padding: 1px 7px; border: 1px solid #6c70a8; border-radius: 4px; background: linear-gradient(#3b49a8, #2b3990); color: #fff; font-size: 14px; vertical-align: 3px; }
+#sbx-tp5 table { width: 100%; border-collapse: collapse; background: #fff; color: #111; font: 13px Arial, Helvetica, sans-serif; }
+#sbx-tp5 th { padding: 5px 7px; background: linear-gradient(#7d0e13, #e2343e) !important; color: #fff !important; font: bold 13px Arial, Helvetica, sans-serif; letter-spacing: 1px; text-align: right; position: static; }
+#sbx-tp5 td { padding: 4px 7px; border: 0; text-align: right; font-variant-numeric: tabular-nums; } #sbx-tp5 tbody tr:nth-child(even) td { background: #efefef; }
+#sbx-tp5 :is(th, td):first-child, #sbx-tp5 .tp5-gm :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: left; }
+#sbx-tp5 .tp5-men { width: calc(100% - 16px); margin: 8px 8px 18px; } #sbx-tp5 .tp5-men td:first-child { color: #990000; font-weight: bold; } #sbx-tp5 .tp5-men tr.man { cursor: pointer; } #sbx-tp5 tbody tr:hover td { background: #fef9c3; }
+#sbx-tp5 .tp5-bar { height: 15px; background: #e3e5f3; border: solid #8f94c8; border-width: 1px 0 0; }
+#sbx-tp5 .tp5-wall { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 16px 12px; border-bottom: 3px double #b4b8de; margin: 0 12px; } #sbx-tp5 .tp5-wall img { display: block; }
+#sbx-tp5 .tp5-lg img { width: 80px; height: 60px; clip-path: circle(28px at 40px 30px); } #sbx-tp5 .tp5-fb2 { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+#sbx-tp5 .tp5-pk { width: 78px; height: 56px; border: 2px solid transparent; border-radius: 6px; overflow: hidden; } #sbx-tp5 .tp5-pk img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; } #sbx-tp5 .tp5-pk.tp5-home { border-color: #2233cc; }
+#sbx-tp5 .tp5-dt { display: grid; place-items: center; width: 80px; height: 60px; border: 1px solid #6c70a8; background: #fff; } #sbx-tp5 .tp5-dt b { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #60a5fa, #0b2a75); box-shadow: 0 1px 3px rgba(0,0,0,.4); color: #fff; font: italic 900 22px/1 "Arial Black", Arial, sans-serif; }
+#sbx-tp5 .tp5-rks { padding: 12px 18px 14px; } #sbx-tp5 .tp5-rk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0; font-size: 14px; } #sbx-tp5 .tp5-rk a { min-width: 156px; font-weight: bold; } #sbx-tp5 .tp5-rk :is(b, span) { color: #990000; } #sbx-tp5 .tp5-rk b { min-width: 46px; } #sbx-tp5 .tp5-rk em { color: #555; font-style: normal; } #sbx-tp5 .tp5-rks small { display: block; margin-top: 8px; font: bold 12px Arial, sans-serif; color: #111; }
+#sbx-tp5 .tp5-low { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; margin: 16px 0 24px; align-items: start; }
+#sbx-tp5 .tp5-ad { margin: 0 0 12px; border: 1px solid var(--tc5); background: #fff; } #sbx-tp5 .tp5-ad > b { display: block; padding: 4px 8px; background: var(--tc5); color: #fff; font-size: 13px; } #sbx-tp5 .tp5-ad p { margin: 0; padding: 6px 8px 8px; font-size: 12px; color: #111; }
+#sbx-tp5 .tp5-ad :is(a, button) { all: unset; cursor: pointer; color: #2233cc; font: bold 12px Arial, sans-serif; } #sbx-tp5 .tp5-ad :is(a, button):hover { text-decoration: underline; } #sbx-tp5 .tp5-ad :is(a, button):focus-visible { outline: 2px solid #2b3990; }
+#sbx-tp5 .tp5-gm h2 { margin: 0 !important; padding: 7px !important; justify-content: center; text-align: center !important; } #sbx-tp5 .tp5-gm td a { font-weight: bold; } #sbx-tp5 .tp5-gm td:nth-child(3) { overflow-wrap: anywhere; } #sbx-tp5 .tp5-gm td a.tp5-live { color: #cc0000; }
+#sbx-tp5 .tp5-gm tr.tp5-sec td { background: linear-gradient(#7d0e13, #e2343e); color: #fff; font-weight: bold; } #sbx-tp5 .tp5-all { display: block; margin: 8px auto; } #sbx-tp5 .tp5-ft { padding: 5px; background: #555; color: #fff; text-align: center; font-size: 12px; }
+#sbx-tp5 .tp5-c1 { --tc5: #a855a8; } #sbx-tp5 .tp5-c2 { --tc5: #7d5aa9; } #sbx-tp5 .tp5-c3 { --tc5: #4f78a8; } #sbx-tp5 .tp5-c4 { --tc5: #3f8590; } #sbx-tp5 .tp5-c5 { --tc5: #4c8550; } #sbx-tp5 .tp5-c6 { --tc5: #6f8534; } #sbx-tp5 .tp5-c7 { --tc5: #94783a; } #sbx-tp5 .tp5-c8 { --tc5: #a85c4c; }
+@media (max-width: 760px) { #sbx-tp5 .tp5-low { grid-template-columns: 1fr; } #sbx-tp5 .tp5-low aside { order: 2; } #sbx-tp5 .tp5-hd { flex-wrap: wrap; } #sbx-tp5 .tp5-men { display: block; overflow-x: auto; } }
+/* 🧩 Build my page: the tray and the dashed spots. The tabs row is hidden on the plain copy unless the player turns it on */
+html[data-sbx-tsec="y05"]:not(.sbx-y05-tabs) #sbx-tsec { display: none !important; }
+#sbx-tp5 .tp5-tray { position: sticky; top: 4px; z-index: 5; margin: 0 0 10px; padding: 8px 12px 10px; border: 1px solid #6c70a8; border-radius: 6px; background: #f1f5f9; } #sbx-tp5 .tp5-tray p { margin: 2px 0 6px; } #sbx-tp5 .tp5-tray > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; } #sbx-tp5 .tp5-tray label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; cursor: pointer; }
+#sbx-tp5 .tp5-tray :is(button, .tp5-chip) { padding: 5px 10px; border: 1px solid #6c70a8; border-radius: 4px; background: linear-gradient(#fff, #c9cce6); color: #1a2266; font: bold 12px Arial, sans-serif; cursor: pointer; } #sbx-tp5 .tp5-tray .tp5-chip { cursor: grab; } #sbx-tp5 .tp5-tray .tp5-chip[aria-pressed="true"] { background: #2b3990; color: #fff; }
+#sbx-tp5 .tp5-spot { margin: 6px 8px; padding: 6px; border: 2px dashed #8f94c8; border-radius: 6px; } #sbx-tp5 .tp5-spot.tp5-over { border-color: #cc0000; background: #fef9c3; } #sbx-tp5 aside .tp5-spot { margin: 0; }
+#sbx-tp5 .tp5-here { display: block; width: 100%; padding: 8px 4px; border: 0; background: none; color: #444; font: 13px Arial, sans-serif; } #sbx-tp5 .tp5-hot .tp5-here { background: #2b3990; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; }
+#sbx-tp5 .tp5-put { margin: 0; border: 1px solid #8f94c8; background: #fff; cursor: grab; } #sbx-tp5 .tp5-pt { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 8px; background: #e3e5f3; color: #1a2266; font-size: 12px; } #sbx-tp5 .tp5-pt button { min-width: 24px; height: 22px; border: 0; background: none; color: #990000; cursor: pointer; } #sbx-tp5 .tp5-pt .tp5-mv { padding: 0; color: #1a2266; font: bold 12px Arial, sans-serif; cursor: grab; } #sbx-tp5 .tp5-pt .tp5-mv[aria-pressed="true"] { padding: 0 6px; background: #2b3990; color: #fff; }
+#sbx-tp5 .tp5-spot { display: flex; flex-wrap: wrap; gap: 6px; } #sbx-tp5 .tp5-put { flex: 1 1 auto; } #sbx-tp5 .tp5-here { flex: 1 0 100%; }
+#sbx-tp5 :is(.tp5-low, .tp5-end) .tp5-now, #sbx-tp5 > .tp5-now { border: 1px solid #8f94c8; margin-bottom: 12px; } #sbx-tp5 aside .tp5-now { flex-direction: column; } #sbx-tp5 aside .tp5-cl { border-right: 0; } #sbx-tp5 aside .tp5-cl > b { white-space: normal; } #sbx-tp5 .tp5-ln a { margin: 0 5px; font-weight: bold; } #sbx-tp5 .tp5-sk { margin-bottom: 12px; } #sbx-tp5 .tp5-box > .tp5-sk { width: calc(100% - 16px); margin: 8px 8px 18px; } #sbx-tp5 .tp5-sk td:first-child { color: #990000; font-weight: bold; } #sbx-tp5 .tp5-sk tr.man { cursor: pointer; } #sbx-tp5 aside table { display: block; overflow-x: auto; }`;
   // 🌙 2005 Night: every color in VIN_CSS swapped for its night shade (text colors by one table, fills and borders by
   // the other), so the night look follows any change to the day look by itself.
   const VIN_NIGHT = (() => {
@@ -27796,7 +28010,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       b = document.createElement("button"); b.type = "button"; b.id = "sbx-vinbtn";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const p = palGet(); if (palCl(p.preset)) p.preset = p.prev && !palCl(p.prev) ? p.prev : "smallball"; else { p.prev = p.preset || "smallball"; p.preset = "classic"; } palSet(p); });
       w.append(nb, b);
+      if (!MOBILE && !TABLET) { const t5 = document.createElement("button"); t5.type = "button"; t5.id = "sbx-vin05"; t5.title = "Trial: see team pages in SmallBall's 2005 arrangement. One click brings today's layout back."; t5.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); tp5Set(!tp5On()); }); w.prepend(t5); }
     }
+    { const t5 = document.getElementById("sbx-vin05"), tl = tp5On() ? "↩ Today's layout" : "🕰️ Try the 2005 page"; if (t5) { if (t5.hidden !== !use) t5.hidden = !use; if (t5.textContent !== tl) t5.textContent = tl; } }
     if (w.parentElement !== th) th.appendChild(w);
     if (nb.hidden !== !use) nb.hidden = !use;
     const nl = night ? "☀️ Day" : "🌙 Night";
