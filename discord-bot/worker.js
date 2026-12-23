@@ -1413,7 +1413,9 @@ async function cardsPlace(kv, id, B, cards, now) {
   for (const c of cards) { if (cardNoSlot(c)) continue; if (room > 0) room--; else { c.box = 1; n++; } }
   return n;
 }
-const cardsRoom = async (kv, id, B) => ({ cap: cardsCap(B), used: cardsUsed(B, await cardsMv(kv, id)), capAt: CARDS_CAP_AT, capUps: CARDS_CAP_UPS, turnin: Date.now() >= CARDS_CAP_AT });
+// `cap` only once the limit is on: the trade relay already refuses a trade that would put a binder past `cap`, so before
+// CARDS_CAP_AT the same number goes out as `capNext` (for the Rip page's "starts January 2" line)
+const cardsRoom = async (kv, id, B) => { const on = Date.now() >= CARDS_CAP_AT; return { [on ? 'cap' : 'capNext']: cardsCap(B), used: cardsUsed(B, await cardsMv(kv, id)), capAt: CARDS_CAP_AT, capUps: CARDS_CAP_UPS, turnin: on }; };
 // 🎟 tournaments that earn a mini pack: started, and not finished more than CARDS_MINI_DAYS ago. Their entrants (club ids) are
 // kept a minute in this worker so a rip-party rush doesn't read every bracket on every tap.
 const CARDS_MINI_DAYS = 14; let cardsTours = { at: 0, list: [] };

@@ -277,8 +277,8 @@ let MODE = "", PICK = new Set(), HELD = null, BUYING = 0;
 const heldIds = (id) => fetch(RELAY + "?b=" + id + "&held=1", { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).then((o) => new Set((o && o.held) || [])).catch(() => new Set());
 const retire = (cards) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "retire", cards, e: ME && ME.e, k: ME && ME.k }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the trade desk. Nothing was turned in. Try again in a minute." }));
 function roomHtml() {
-  if (!MINE || !MINE.cap) return "";
-  const used = MINE.cards.filter((c) => !c.box && !NOSLOT(c)).length, boxed = MINE.cards.filter((c) => c.box).length, cap = MINE.cap, cb = (p) => "₵" + Number(p).toLocaleString("en-US");
+  if (!MINE || !(MINE.cap || MINE.capNext)) return "";
+  const used = MINE.cards.filter((c) => !c.box && !NOSLOT(c)).length, boxed = MINE.cards.filter((c) => c.box).length, cap = MINE.cap || MINE.capNext, cb = (p) => "₵" + Number(p).toLocaleString("en-US");
   if (MINE.now < MINE.capAt) return `<div class="room">📚 <b>Binder room starts January 2:</b> every binder holds ${cap} cards free, and you can add pages with Club Bucks from your Hill wallet. 1 of 1s and gift cards take no slot, and a full binder never costs you a card. Right now ${used} of your cards count.</div>`;
   return `<div class="room">📚 <b>Binder room:</b> ${used} of ${cap} slots used${boxed ? ` · 📦 ${boxed} in the extras box` : ""}.
     <div class="bar"><i class="${used >= cap ? "full" : ""}" style="width:${Math.min(100, Math.round(used / cap * 100))}%"></i></div>

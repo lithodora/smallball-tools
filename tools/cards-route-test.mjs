@@ -148,14 +148,14 @@ if (xmasOpen) {
   const capOn = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
   const trade = async (o) => (await W.fetch(new Request("https://smallball-bot/cards/trade", { method: "POST", body: JSON.stringify(o), headers: { "content-type": "application/json" } }), env, { waitUntil() {} })).json();
   const me = await go({ do: "me", email: "x", k: "tour" }), id = me.id, tid = (c) => c.mint + "-" + Date.parse(c.at).toString(36);
-  ok(me.ok && me.cap === 100 && me.capAt === Date.parse("2027-01-02T05:00:00Z") && me.turnin === capOn, "binder room: 100 free slots, starts Jan 2" + (capOn ? " (on)" : " (not yet)"));
+  ok(me.ok && (capOn ? me.cap === 100 && me.capNext === undefined : me.cap === undefined && me.capNext === 100) && me.capAt === Date.parse("2027-01-02T05:00:00Z") && me.turnin === capOn, "binder room: 100 free slots, starts Jan 2 (no `cap` before then, so the trade relay doesn't limit early)" + (capOn ? " (on)" : " (not yet)"));
   // fill this binder to 99 regular cards + a 1 of 1 and a gift (which take no slot)
   const B = JSON.parse(store["cards:" + id] || JSON.stringify({ cards: [], kept: {}, xmas: {} })); const men = JSON.parse(fs.readFileSync("docs/cards/packs/486/" + TOUR_CLUB + ".json")).men, at = new Date().toISOString();
   B.cards = Array.from({ length: 99 }, (_, i) => Object.assign({}, men[i % men.length], { par: "", ed: "xmas", mint: 900000 + i, at, club: { t: +TOUR_CLUB, n: "T", st: 5 } }));
   B.cards.push(Object.assign({}, men[0], { par: "one", mint: 900200, at }), { kind: "gift", id: "SQ-1", n: "Santa Small", mint: 900201, at });
   store["cards:" + id] = JSON.stringify(B);
   const g0 = await go(null, "?id=" + id);
-  ok(g0.used === 99 && g0.cap === 100, "1 of 1s and gift cards take no slot (99 of 100 used)");
+  ok(g0.used === 99 && (g0.cap || g0.capNext) === 100, "1 of 1s and gift cards take no slot (99 of 100 used)");
   if (!capOn) {
     const t0 = await trade({ do: "turnin", id: "early", who: id, at: Date.now(), cards: B.cards.slice(0, 10) });
     ok(!t0.ok, "no turn-ins before Jan 2 (" + t0.error + ")");
