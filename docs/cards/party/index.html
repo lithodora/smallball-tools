@@ -44,7 +44,7 @@
 <div id="fit"></div>
 <script type="module">
 import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=4";
-import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=2";
+import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=3";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);

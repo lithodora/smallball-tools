@@ -102,7 +102,7 @@ const ET_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', 
 function etSlot(t) { const p = {}; for (const x of ET_FMT.formatToParts(new Date(t))) p[x.type] = x.value; return { w: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), h: Number(p.hour) % 24, d: p.year + '-' + p.month + '-' + p.day }; }
 // 🃏 Rip Party (Benton, Dec 23: "Build it", on the SBSN Rip Party plan). RIP_LINES are the only words a person can put next to a
 // card they show off (nothing is typed), so nothing on the broadcast needs a moderator.
-const RIP_BIG = (c) => (c.g === 'dt' ? 5 : c.par === 'hawt' ? 4 : c.kind === 'gift' ? 3 : c.par === 'one' || c.one ? 2 : 0);
+const RIP_BIG = (c) => (c.g === 'dt' ? 5 : c.par === 'hawt' ? 4 : c.kind === 'gift' ? (c.g ? 3.5 : 3) : c.par === 'one' || c.one ? 2 : 0);
 const RIP_RANK = (c) => RIP_BIG(c) * 100 + (c.par === 'star' ? 60 : c.par === 'gold' ? 40 : c.par === 'holo' ? 30 : c.kind === 'tour' ? 28 : c.kind === 'leg' ? 25 : c.kind === 'bat' ? 22 : c.vis ? 20 : c.par === 'sweater' ? 14 : c.par === 'dog' ? 12 : c.par === 'ref' ? 10 : 0);
 const RIP_LINES = ['Look what I pulled!', 'Best card in my binder', 'Not for trade. Ever.', 'Make me an offer', 'My favorite player', 'Merry Christmas, SmallBall!'];
 const RIP_RX = ['🔥', '😱'];
@@ -880,7 +880,7 @@ export class SbsnLive extends DurableObject {
   //   n:<binder> = name on the forum (nk:<name> = whose it is)     log:<id> = record lines the bot hasn't saved yet
   // A card's id is its serial + the moment it was made: <mint>-<ms in base 36>. Never an email anywhere in here except 'ok:'.
   tCid(c) { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; }
-  tNo(c) { return !c || c.kind === 'gift' ? 'Santa Small cards can\'t be traded.' : this.tOpen(c) ? 'This card is still filling in. It can be traded once your club\'s tournament run is over.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
+  tNo(c) { return !c || c.kind === 'gift' ? 'Gift cards can\'t be traded.' : this.tOpen(c) ? 'This card is still filling in. It can be traded once your club\'s tournament run is over.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
   tOpen(c) { return !!(c && (c.kind === 'tph' || (c.tf && !c.tf.lock))); }   // 🎟 a tournament mini pack card whose man can still change
   tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one || c.box)); }   // takes no binder room (box = the extras box of a full binder)
   tCap(B) { return Number(B.capAt) > Date.now() ? 0 : Number(B.cap) || 0; }   // 0 = no limit (yet)
@@ -1101,7 +1101,7 @@ export class SbsnLive extends DurableObject {
         await S.delete(k); if (await S.get('id:' + q.id)) continue;
         const set = (await S.get('s:' + q.b)) || {}, T = (await S.get('tot')) || { packs: 0, cards: 0, santa: 0, hawt: 0, one: 0, gold: 0, holo: 0, star: 0, people: 0 };
         T.packs++; T.cards += C.length; if (!(await S.get('w:' + q.b))) { await S.put('w:' + q.b, 1); T.people++; }
-        for (const c of C) { if (c.kind === 'gift' && c.g === 'dt') T.dt = (T.dt || 0) + 1; else if (c.kind === 'gift') T.santa = Math.max(T.santa + 1, Number(c.santaNo) || 0); else if (c.par === 'hawt') T.hawt = Math.max(T.hawt + 1, Number(c.hawtNo) || 0); else if (c.par === 'one') T.one++; else if (c.par === 'gold') T.gold++; else if (c.par === 'holo') T.holo++; else if (c.par === 'star') T.star++; }
+        for (const c of C) { if (c.kind === 'gift' && c.g) { T.gifts = T.gifts || {}; T.gifts[c.g] = (T.gifts[c.g] || 0) + 1; } else if (c.kind === 'gift') T.santa = Math.max(T.santa + 1, Number(c.santaNo) || 0); else if (c.par === 'hawt') T.hawt = Math.max(T.hawt + 1, Number(c.hawtNo) || 0); else if (c.par === 'one') T.one++; else if (c.par === 'gold') T.gold++; else if (c.par === 'holo') T.holo++; else if (c.par === 'star') T.star++; }
         await S.put('tot', T);
         const key = 'p:' + String(q.at).padStart(14, '0') + ':' + q.id; await S.put('id:' + q.id, key);
         if (set.off) continue;   // counted, never shown

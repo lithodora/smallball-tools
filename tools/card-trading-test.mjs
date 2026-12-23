@@ -44,7 +44,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   r = await W.as("bob", { do: "name", x: "see www.spam.com" }); ok(!r.ok, "a name with a link is refused: " + r.error);
   r = await W.as("ann", { do: "up", c: T(1), x: "Any Powder Pig" }); ok(r.ok && r.up[0] === T(1), "card 1 is up for trade");
   r = await W.as("ann", { do: "up", c: T(11) }); ok(!r.ok, "I can't put up someone else's card");
-  r = await W.as("ann", { do: "up", c: tradeId({ mint: 90, at }) }); ok(!r.ok && /Santa/.test(r.error), "a Santa Small card can't go up");
+  r = await W.as("ann", { do: "up", c: tradeId({ mint: 90, at }) }); ok(!r.ok && /Gift cards/.test(r.error), "a gift card can't go up");
   r = await W.board(); ok(r.list.length === 1 && r.names[W.id.ann] === "John" && !JSON.stringify(r).includes("@"), "the board shows it, no emails");
   r = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [T(2)] }); ok(!r.ok, "only cards that are up can be asked for");
   r = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(21)], get: [T(1)] }); ok(!r.ok, "I can't offer a card I don't have");

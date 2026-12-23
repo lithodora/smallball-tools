@@ -24,7 +24,7 @@ const call = async (b, p = "/rips", ip = "1.1.1.1") => (await RELAY.fetch(new Re
 const as = (n, b, p) => call(Object.assign({ e: n + "@example.com", k: "signkey-" + n }, b), p);
 const feed = async () => { T += 4000; return call(null); };
 const { tradeId } = await import("../docs/cards/trades.mjs"), at = new Date(T - 60000).toISOString();
-const id = {}; for (const n of ["ann", "bob", "cat"]) id[n] = (await sha("cards|" + n + "@example.com")).slice(0, 12);
+const id = {}; for (const n of ["ann", "bob", "cat", "eve"]) id[n] = (await sha("cards|" + n + "@example.com")).slice(0, 12);
 const mk = (from, n, last = {}) => Array.from({ length: n }, (_, i) => Object.assign({ mint: from + i, n: "Man " + (from + i), id: from + i, at, pos: "SS", club: { t: 1008, n: "Powder Pigs" }, b: { ab: 9 }, best: { g: 1 }, s: { avg: 1 } }, i === n - 1 ? last : {}));
 const save = (n, cards) => { kv["cards:" + id[n]] = JSON.stringify({ cards, kept: {}, xmas: {}, reg0: 1 }); };
 const A = mk(1, 12, { par: "holo" }), B = mk(101, 12, { kind: "gift", santaNo: 3, n: "Santa Small" }), C = mk(201, 3); C[2].kind = "tph";
@@ -49,6 +49,9 @@ ok(!(await call({ do: "pause", mk: "not-the-mod-key-00", off: true })).ok, "only
 ok(!(await call({ do: "vote", v: "viewer1", id: "x" })).ok && (await feed()).vote === null, "no vote before Christmas Day at noon");
 T = Date.parse("2026-12-25T17:01:00Z"); r = await feed(); ok(r.vote && r.vote.open && r.vote.opts.length >= 2 && r.vote.opts[0].card.par === "hawt", "the vote opens with the rarest pulls");
 await call({ do: "vote", v: "viewer1", id: r.vote.opts[1].id }); await call({ do: "vote", v: "viewer1", id: r.vote.opts[0].id }); r = await feed(); ok(r.vote.n === 1 && r.vote.opts[0].votes === 1, "one vote each, and you can change it");
+// gift cards that aren't Santa Small carry g (dt, park, lefty): each has its own count and none of them is a Santa
+{ const G = mk(401, 12, {}); [["dt", "dtNo"], ["park", "parkNo"], ["lefty", "leftyNo"]].forEach(([g, k], i) => Object.assign(G[i], { kind: "gift", g, [k]: 1, n: g })); save("eve", G); const t0 = r.tot; await call({ do: "pull", b: id.eve, cards: G.map(tradeId) }); const f = await feed();
+  ok(f.tot.santa === t0.santa && f.tot.packs === t0.packs + 1 && ["dt", "park", "lefty"].every((g) => f.tot.gifts[g] === 1), "the other gift cards never count as Santas"); ok(f.big[0] && f.big[0].card.g === "dt", "the golden card leads the big pulls"); }
 // 🚨 the heads-up
 const tick = async (oa) => { T += 120000; if (oa) await call({ key: "sk", state: { live: true } }, "/state"); await RELAY.scheduled({}, env, { waitUntil: (p) => tick.p = p }); await tick.p; };
 await tick(1); ok(!posts.length, "all well: no heads-up");
