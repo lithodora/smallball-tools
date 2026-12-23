@@ -125,3 +125,8 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 #mebat button{width:auto;border-radius:12px;padding:9px 18px;border-width:2px}
 #game[data-game=pitch] .say{top:38%}
 @media (min-aspect-ratio:1/1){#game[data-game=pitch] .say,#game[data-game=throw] .say{top:34%;left:12px;right:auto;width:34%}#game[data-game=pitch] .say b,#game[data-game=throw] .say b{font-size:clamp(28px,4.6vw,64px)}}
+/* the big words land with a punch */
+#say b.punch { animation: punch .34s cubic-bezier(.2, 1.6, .4, 1); }
+#say.wow b { font-size: clamp(44px, 12vw, 92px); }
+@keyframes punch { from { transform: scale(2.1) rotate(-5deg); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { #say b.punch { animation: none; } }

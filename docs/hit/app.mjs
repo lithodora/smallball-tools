@@ -157,19 +157,23 @@ function noise(k, hi = 1) {   // hi = how high a tick sounds
     if (k === "crack") {   // Lithodora's wooden bat (club-kit/extension/game-sfx.js): a click, three ringing wood notes and a thump
       hiss(n, .012, 3200, 1); [[1150, .1, .5], [1820, .075, .36], [2450, .06, .26]].forEach(([f, d, a]) => ping(n, f * (.97 + Math.random() * .06), d, a * .8)); return ping(n, 280, .09, .6, "sine", 90);
     }
+    if (k === "bark") {   // one low woof
+      ping(n, 330, .11, .22, "sawtooth", 170); hiss(n, .07, 700, .5); return;
+    }
     if (k === "pop") {   // and the leather mitt, deeper and duller
       hiss(n, .012, 800, 1.2); [[575, .05, .3], [910, .035, .2], [1225, .03, .12]].forEach(([f, d, a]) => ping(n, f * (.95 + Math.random() * .1), d, a)); return ping(n, 140, .09, .7, "sine", 55);
     }
     if (k === "cheer" && crowd("cheer")) return;
-    const len = { splash: .7, swish: .18, cheer: 1.3, thud: .14, scuff: .09 }[k], b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0);
+    const len = { splash: .7, swish: .18, cheer: 1.3, thud: .14, scuff: .09, fizz: .5 }[k], b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2) * (k === "cheer" ? Math.min(1, i / d.length * 6) : 1);
     const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = k === "cheer" ? 1300 : k === "thud" ? 260 : 900; if (k === "swish") { f.type = "bandpass"; f.frequency.setValueAtTime(400, n); f.frequency.exponentialRampToValueAtTime(2600, n + .12); }
-    v.gain.value = k === "scuff" ? .22 : k === "swish" ? .45 : k === "cheer" ? .3 : .5; s.connect(f).connect(v).connect(AC.destination); s.start();
+    v.gain.value = k === "scuff" ? .22 : k === "fizz" ? .16 : k === "swish" ? .45 : k === "cheer" ? .3 : .5; s.connect(f).connect(v).connect(AC.destination); s.start();
   } catch (_) {}
 }
 
 // ── the game ──
-const say = (a, b) => { const [x, y] = $("say").children; x.textContent = a || ""; y.textContent = b || ""; };
+const BIG = /BOOM|ROBBED|DIVING|DOUBLE|SPLASH|What a|He's out/;
+const say = (a, b) => { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; if (a && a !== was) { $("say").classList.toggle("wow", BIG.test(a) || a === K.hr); x.classList.remove("punch"); void x.offsetWidth; if (!still.matches) x.classList.add("punch"); } };
 const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = game) => n + " " + (n === 1 ? GAMES[k].one : GAMES[k].many), points = () => (game === "hit" ? homers() : dots.filter((d) => d !== "miss").length + (game === "throw" && lvl > 1 ? homers() : 0));
 const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l, bests = mem.get("best", {});
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("score").hidden = $("stop").hidden = s !== "hit"; $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); }
@@ -177,7 +181,7 @@ function score() { $("dots").replaceChildren(...Array.from({ length: SWINGS }, (
 let began = 0, count = 0;   // count = strikes on this batter
 function play() {
   if (tp(man) <= 0) { const m = awake()[0]; if (m) { man = m; mem.set("man", m.id); start(); } return; }
-  dots = []; far = count = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
+  dots = []; pits = []; pops = []; if (game === "hit" || game === "catch") dogUp(); else dog = null; far = count = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
 }
 function next() {
   if (game === "catch") return nextFly();
@@ -206,11 +210,89 @@ function contact() {
   g.fly = { x: cl(HX + dx * d, 24, K.w - 24), y: Math.max(26, HY + dy * d), h: hr ? 135 : 30 + Math.random() * 60, D: hr ? 2.1 : 1.35, hr, ft: Math.round(d * K.ft) };
   g.ph = "fly"; g.t = 0; noise("crack"); if (hr) crowd("homer"); buzz(hr ? [45, 30, 70] : 35);
   g.sw = LAG; g.stop = hr ? .11 : .06; g.jolt = hr ? 1 : .5;   // the bat and ball stick for a blink, then the park shakes
-  say(hr ? "BOOM!" : "Nice hit!");
+  g.hot = streak() > 1 ? 2 : hr ? 1 : 0; pop(HX + 2, HY - 12, hr ? 34 : 20, hr ? "255,198,41" : "255,255,255"); burst(HX + 2, HY - 12, hr ? 22 : 9, hr ? ["#ffc629", "#fff", "#ff8a1f"] : ["#fff", "#ffc629"], 1.3, .7);
+  say(hr ? "BOOM!" : "CRACK!", " ");
 }
 // clean plays in a row, said out loud from the third one on
 const streak = () => { let n = 0; while (n < dots.length && dots[dots.length - 1 - n] !== "miss") n++; return n; };
 const withStreak = (t) => { const n = streak(); return n < 3 ? t : (t ? t + " · " : "") + n + " in a row!"; };
+
+// ── the fun part: craters, sparks, fireworks and the dog ──
+// Balls that come down leave a crater in the grass for the rest of the round, like power balls do in the Club Kit's trainer.
+let pits = [], pops = [];   // pops = rings and flashes
+const GOLD = ["#ffc629", "#fff", "#c8102e"], DIRT = ["#6b4527", "#8a5c34", "#4b9a45", "#2f7a35"];
+function burst(x, y, n, cols, push = 1, up = 1) { if (!still.matches) for (let i = 0; i < n; i++) g.fx.push({ x, y, vx: (Math.random() - .5) * 120 * push, vy: (-40 - Math.random() * 130) * up, c: cols[i % cols.length], t: 0 }); }
+function boom(x, y, cols) { if (!still.matches) for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, v = 55 + (i % 2) * 28; g.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, c: cols[i % cols.length], t: 0, soft: 1 }); } }   // one firework
+const pop = (x, y, r, col) => { if (!still.matches) pops.push({ x, y, r, col, t: clock }); };
+function crater(x, y, power) {   // power 0 to 1: how hard it came down
+  pits.push({ x, y, r: 7 + 5 * power, t: clock, a: Math.random() * 6 }); if (pits.length > 14) pits.shift(); if (dog) $("game").dataset.eug = dog.do === "hid" ? 99 : Math.round(apart(dog, x, y));   // how far off Eugene was
+  burst(x, y, 12 + 16 * power | 0, DIRT, .5, .55 + .3 * power); pop(x, y, 14 + 16 * power, "255,240,205"); g.jolt = Math.max(g.jolt || 0, .25 + .45 * power); noise("thud"); buzz(15 + 25 * power);
+}
+function drawPits() {
+  for (const q of pits) {
+    const [X, Y] = P(q.x, q.y), z = cam.z, r = q.r * z * cl((clock - q.t) / .09, .3, 1), e = (k, col, dy = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(X, Y + dy * z, r * k, r * k * .6, 0, 0, 7); c.fill(); };
+    for (let i = 0; i < 9; i++) { const a = q.a + i * .7, d = r * (1.25 + (i * 7 % 5) * .13), w = Math.max(1, z * (.7 + i % 3 * .35)); c.fillStyle = i % 2 ? "#7a5230" : "#5a3a20"; c.fillRect(X + Math.cos(a) * d, Y + Math.sin(a) * d * .6, w, w); }   // clods around it
+    e(1.18, "rgba(70,45,20,.35)"); e(1, "#8f6238"); e(.8, "#5a3a20", .3); e(.56, "#2e1c0e", .5); e(.3, "#1a0f07", .7);
+  }
+}
+function drawPops() {
+  pops = pops.filter((q) => clock - q.t < .4);
+  for (const q of pops) { const u = (clock - q.t) / .4, [X, Y] = P(q.x, q.y), k = q.r * (.3 + u) * cam.z; c.strokeStyle = `rgba(${q.col},${1 - u})`; c.lineWidth = (4 * (1 - u) + .5) * cam.z; c.beginPath(); c.ellipse(X, Y, k, k * .62, 0, 0, 7); c.stroke(); }
+  for (const p of g.fx) if (p.t < 1.3) { const [X, Y] = P(p.x, p.y), q = Math.max(4 * U, 2.4 * cam.z) * (p.soft ? 1.2 - p.t * .7 : 1); if (q > 0) { c.fillStyle = p.c; c.fillRect(X - q / 2, Y - q / 2, q, q); } }
+}
+// The ball's tail: white, gold for a homer, and on fire from the third good one in a row
+function tail(at, u, hot) {
+  if (still.matches) return; const n = hot ? 14 : 9, q = clock * 40 | 0;
+  for (let i = n; i > 0; i--) { const v = u - i * .013; if (v < 0) continue; const [x, y, h] = at(v), [X, Y] = P(x, y), k = 1 - i / n, w = (hot ? 3.4 : 2.2) * k * cam.z + U; c.globalAlpha = k * .8; c.fillStyle = hot > 1 ? ["#ff5a1f", "#ffc629", "#fff3b0"][(i + q) % 3] : hot ? (i % 2 ? "#ffc629" : "#fff") : "#fff"; const o = hot > 1 ? ((i * 7 + q) % 5 - 2) * .5 * cam.z : 0; c.fillRect(X - w / 2 + o, Y - h * cam.z - w / 2 - Math.abs(o), w, w); }
+  c.globalAlpha = 1;
+}
+
+// ── Eugene, the dog from the ski game ──
+// He waits by home plate. Once a ball is safely down he runs over, sits next to the hole, hops in, and pops up in another old one.
+// He always knows where a ball will land and gets well clear of it first: a crater never hits him.
+// The art is his own: don't recolor or redraw him, and nothing bad ever happens to him. Sheet: 4 across, 106x94 each; toward you, left, right, away, then sit, lie, leap, dig.
+let dog = null;
+const EUG = new Image(); EUG.src = "eugene.png?v=1";
+const GO = 215, TROT = 120, CLEAR = 44, den = () => [HX - 58, HY + 7], apart = (a, x, y) => Math.hypot(a.x - x, a.y - y);
+// do = home, run, by (sitting next to a hole), in (hopping in), hid, up (peeking out), look (watching a homer or a hero)
+const dogUp = () => { const [x, y] = den(); dog = { x, y, do: "home", t: 0, dx: 0, dy: 1, has: false }; };
+const dogDo = (k, o) => Object.assign(dog, { do: k, t: 0 }, o), dogTo = (x, y, then, hole, v = GO) => dogDo("run", { to: [x, y], then, hole, v });
+function fetchIt(x, y, look) {   // look = nothing to dig up, he only comes to see
+  if (!dog) dogUp(); dog.has = false; noise("bark"); if (look) return dogTo(x, y, "look");
+  const q = pits[pits.length - 1], s = dog.x < x ? -1 : 1; dogTo(x + s * (q.r + 13), y + 3, "by", q);
+}
+const landing = () => (g.ph !== "fly" ? null : game === "catch" ? g.to : game === "hit" && g.fly && !g.fly.hr ? [g.fly.x, g.fly.y] : null);
+const otherHole = (d, L) => { const o = pits.filter((q) => q !== d.hole && (!L || apart(q, ...L) > CLEAR)); return o[Math.random() * o.length | 0]; };
+function dodge(d) {   // a ball is on its way down near him, or near where he's going
+  const L = landing(); if (!L || d.do === "hid" || d.dodged === g || (apart(d, ...L) > CLEAR && (d.do !== "run" || Math.hypot(d.to[0] - L[0], d.to[1] - L[1]) > CLEAR))) return;
+  d.dodged = g; if (d.do === "up" || d.do === "in") return dogDo("hid", { hole: d.hole });   // down he goes, and up somewhere safer
+  let x = d.x - L[0], y = d.y - L[1], n = Math.hypot(x, y); if (n < 1) { x = L[0] > HX ? -1 : 1; y = 0; n = 1; } dogTo(L[0] + x / n * (CLEAR + 14), L[1] + y / n * (CLEAR + 14), "wait");
+}
+function stepDog(dt) {
+  if (!dog || scr !== "hit") return; const d = dog; d.t += dt; dodge(d);
+  if (d.do === "run") {
+    const dx = d.to[0] - d.x, dy = d.to[1] - d.y, n = Math.hypot(dx, dy), v = d.v * dt; if (n > .01) { d.dx = dx / n; d.dy = dy / n; }
+    if (n > v) { d.x += d.dx * v; d.y += d.dy * v; } else { [d.x, d.y] = d.to; dogDo(d.then); }
+  }
+  else if (d.do === "by" && d.t > .4) dogDo("in", { from: [d.x, d.y] });
+  else if (d.do === "in") { const u = Math.min(1, d.t / .26), q = d.hole; d.dx = q.x - d.from[0]; d.x = d.from[0] + d.dx * u; d.y = d.from[1] + (q.y - d.from[1]) * u; if (u === 1) { d.has = true; dogDo("hid"); burst(q.x, q.y, 7, DIRT, .4, .45); noise("scuff"); } }
+  else if (d.do === "hid" && d.t > .45) { const q = otherHole(d, landing()) || (landing() && apart(d.hole, ...landing()) <= CLEAR ? null : d.hole); if (q) { d.x = q.x; d.y = q.y; dogDo("up", { hole: q }); burst(q.x, q.y, 8, DIRT, .4, .6); noise("scuff"); } else if (d.t > .5) { d.x = d.hole.x; d.y = d.hole.y; const L = landing(), s = d.x < L[0] ? -1 : 1; d.dodged = g; dogTo(L[0] + s * (CLEAR + 14), d.y, "wait"); } }
+  else if (d.do === "up" && d.t > 1.7) { if (pits.length > 1) dogDo("hid"); else if (d.t > 3) { dogTo(...den(), "home", null, TROT); } }
+  else if ((d.do === "look" && d.t > 1.3) || (d.do === "wait" && d.t > 1.2 && !landing())) { d.has = false; const q = otherHole(d); if (q) dogTo(q.x + (d.x < q.x ? -1 : 1) * (q.r + 13), q.y + 3, "by", q, TROT); else dogTo(...den(), "home", null, TROT); }
+  else if (d.do === "home") d.has = false;
+}
+function drawDog() {
+  if (!dog || !EUG.naturalWidth || dog.do === "hid") return; const d = dog, z = cam.z * .235, [X, Y] = P(d.x, d.y), run = d.do === "run", side = Math.abs(d.dx) > Math.abs(d.dy) * .8, step = still.matches ? 0 : Math.floor(clock * (d.v < GO ? 9 : 13)) % 4;
+  let col = 0, row = 4, flip = false, lift = 0, sink = 0;
+  if (run) [col, row] = [step, side ? (d.dx < 0 ? 1 : 2) : d.dy < 0 ? 3 : 0]; else if (d.do === "in") { [col, flip] = [2, d.dx > 0]; const u = Math.min(1, d.t / .26); lift = 4 * u * (1 - u) * 34 * z; }
+  else if (d.do === "up") { [col, row] = [0, 0]; const u = d.t < .16 ? d.t / .16 : pits.length > 1 && d.t > 1.5 ? (1.7 - d.t) / .2 : 1; sink = (94 - 50 * cl(u, 0, 1)) * z; }
+  c.save(); const w = 106 * z, h = 94 * z;
+  if (d.do === "up") { const r = d.hole.r * cam.z; c.beginPath(); c.ellipse(X, Y, r * .9, r * .54, 0, 0, Math.PI); c.lineTo(X - w, Y); c.lineTo(X - w, Y - h * 2); c.lineTo(X + w, Y - h * 2); c.lineTo(X + w, Y); c.closePath(); c.clip(); }   // only what's above the rim shows
+  else { c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(X, Y, 34 * z, 9 * z, 0, 0, 7); c.fill(); }
+  c.imageSmoothingEnabled = z < 1; c.translate(X, Y - lift + sink); if (flip) c.scale(-1, 1); c.drawImage(EUG, col * 106, row * 94, 106, 94, -w / 2, -h + 2 * z, w, h);
+  if (d.has && row !== 3 && row !== 4) { const bx = row === 1 ? -36 : row === 2 ? 36 : 0, by = row ? -48 : -52; c.fillStyle = "#fff"; c.strokeStyle = "#c8102e"; c.lineWidth = 1.6 * z; c.beginPath(); c.arc(bx * z, by * z, 7.5 * z, 0, 7); c.fill(); c.stroke(); }
+  c.restore(); c.imageSmoothingEnabled = false;
+}
 
 // ── Catch ──
 // Just out of reach at the last moment? Everything slows down and he can dive: a new tap, a quick flick or the space bar. T-Ball dives by itself.
@@ -251,11 +333,13 @@ function stepFly(dt) {
   if (g.ph === "fly" && g.t > g.D) {
     const off = Math.hypot(m.x - g.to[0], m.y - g.to[1]), got = off <= L.r || !!g.dive; g.got = got; m.on = false;
     if (got) { m.x += (g.to[0] - m.x) * .7; m.y += (g.to[1] - m.y) * .7; }
-    const star = got && (g.rob || g.dive || g.far > L.run * .8); noise(got ? "pop" : "thud"); if (star) (g.rob || g.dive) && crowd("roar") || noise("cheer"); else got ? crowd("claps") : aww(); buzz(got ? 35 : 10); g.jolt = got && star ? .5 : 0;
+    const star = got && (g.rob || g.dive || g.far > L.run * .8); noise(got ? "pop" : "thud"); if (got) { g.stop = star ? .1 : .05; pop(m.x, m.y - 18, star ? 40 : 24, star ? "255,198,41" : "255,255,255"); burst(m.x, m.y - 18, star ? 60 : 16, star ? GOLD : ["#fff", "#ffc629"], star ? 1.2 : .8, star ? 1 : .6); if (g.dive) burst(m.x, m.y, 18, DIRT, 1.3, .4); if (star) fetchIt(m.x + (m.x > HX ? -22 : 22), m.y + 3, true); if (g.rob || g.dive) g.show = 3; } else { crater(g.to[0], g.to[1], .7); fetchIt(g.to[0], g.to[1]); }
+    if (star) (g.rob || g.dive) && crowd("roar") || noise("cheer"); else got ? crowd("claps") : aww(); buzz(got ? 35 : 10); if (got) g.jolt = star ? .7 : .2;
     dots.push(got ? (star ? "hr" : "hit") : "miss"); tire(man); g.ph = "done"; g.t = 0; score();
     say(got ? (g.rob ? "ROBBED!" : g.dive ? "DIVING CATCH!" : star ? "What a catch!" : "Got it!") : off < L.r * 1.8 ? "So close!" : "Dropped in!", got ? withStreak(g.rob ? "You took a home run away" : "") : "Get under it sooner");
   }
-  if (g.ph === "done" && g.t > 1.25) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
+  if (g.ph === "done" && g.show && g.t > .15 + (3 - g.show) * .3) { boom(m.x + (Math.random() - .5) * 110, m.y - 50 - Math.random() * 30, [["#ffc629", "#fff"], ["#ff5a5a", "#fff"], ["#6fd0ff", "#fff"]][g.show - 1]); g.show--; noise("fizz"); }
+  if (g.ph === "done" && g.t > (g.rob || g.dive ? 1.7 : 1.35)) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
 }
 // He has some weight: he leans into a turn, cuts a line in the grass and kicks it up when the turn is sharp
 function carve(m, tx, ty, dt) {
@@ -299,7 +383,7 @@ function drawFly(tick) {
   if (g.ph === "fly" && ring) { const [X, Y] = P(tx, ty), z = cam.z, near = Math.hypot(m.x - tx, m.y - ty) <= L.r; c.lineWidth = 2.2 * z; c.strokeStyle = near ? "#6fd08c" : "#ffc629"; c.beginPath(); c.ellipse(X, Y, L.r * z, L.r * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = .75; c.lineWidth = 1.4 * z; c.strokeStyle = "#fff"; c.beginPath(); c.ellipse(X, Y, (L.r + 55 * (1 - u)) * z, (L.r + 55 * (1 - u)) * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
   drawCarve(Math.min(.05, clock - (g.drawn == null ? clock : g.drawn))); g.drawn = clock;
   if (g.ph === "fly") shade(bx, by, 1 - .5 * 4 * u * (1 - u));
-  if (g.ph === "done" && !g.got) ball(tx + 5, ty, 0, 1.3);
+  if (g.ph === "done" && !g.got && !(dog && dog.has && dog.do !== "run")) ball(tx, ty + 1, 0, 1.2);
   const left = g.D - g.t, reach = g.ph === "fly" && left < .28 && Math.hypot(m.x - tx, m.y - ty) <= L.r * 1.4;
   if (g.dive) sprite(im, g.dive.left ? "diveL" : "diveR", g.ph === "done" ? Math.min(29, 14 + g.t * 14) : 6 + 8 * cl((g.t - g.dive.t) / Math.max(.05, g.D - g.dive.t), 0, 1), m.x, m.y);
   else if (g.ph === "done" ? g.got : reach) sprite(im, "high", g.ph === "done" ? 14 + g.t * 26 : 14 - left * 45, m.x, m.y);
@@ -429,9 +513,9 @@ function land(kind) {
   if (F) far = Math.max(far, F.ft);
   if (kind === "hr") {
     const wet = K.snd === "splash"; if (wet || !loud || loud.k !== "homer") noise(K.snd);
-    if (!still.matches) for (let i = 0; i < 46; i++) g.fx.push({ x: F.x, y: F.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 130, c: (wet ? ["#fff", "#bfe9ff", "#7cc8f0"] : ["#ffc629", "#fff", "#c8102e"])[i % 3], t: 0 });
+    burst(F.x, F.y, 46, wet ? ["#fff", "#bfe9ff", "#7cc8f0"] : GOLD); g.jolt = .8; buzz([30, 40, 30, 40, 80]); fetchIt(HX + (F.x - HX) * .8, HY + (F.y - HY) * .8, true); g.show = 4;   // four fireworks to come
     say(K.hr, withStreak("Home run! " + F.ft + " feet"));
-  } else if (kind === "hit") { crowd("claps"); say("Nice hit!", withStreak(F.ft + " feet")); }
+  } else if (kind === "hit") { crater(F.x, F.y, cl(F.ft / 330, .2, 1)); fetchIt(F.x, F.y); crowd("claps"); say(F.ft > 280 ? "What a shot!" : "Nice hit!", withStreak(F.ft + " feet")); }
   else { aww(); say(g.sw >= 0 ? "Whoosh!" : "Get the next one!", g.missed ? (g.off < 0 ? "Swing a little later" : "Swing a little sooner") : ""); }
 }
 function over() {
@@ -452,9 +536,12 @@ function step(dt) {
     if (g.ph === "wind" && g.t > 1.05) { g.ph = "pitch"; g.t = 0; }
     else if (g.ph === "pitch" && g.t > g.T + .34) land("miss");
     else if (g.ph === "fly" && g.t > g.fly.D) land(g.fly.hr ? "hr" : "hit");
-    else if (g.ph === "done" && g.t > (g.fly && g.fly.hr ? 1.9 : 1.15)) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
+    if (g.ph === "fly") { const F = g.fly, u = Math.min(1, g.t / F.D); $("say").children[1].textContent = Math.round(F.ft * u) + " feet"; }   // the feet count up as it flies
+    if (g.ph === "done" && g.show && g.t > .25 + (4 - g.show) * .38) { boom(g.fly.x + (Math.random() - .5) * 130, g.fly.y - 20 - Math.random() * 50, [["#ffc629", "#fff"], ["#ff5a5a", "#fff"], ["#6fd0ff", "#fff"], ["#8df08a", "#ffc629"]][g.show - 1]); g.show--; noise("fizz"); }
+    if (g.ph === "done" && g.t > (g.fly && g.fly.hr ? 2.3 : 1.35)) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
   }
-  for (const p of g.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; }
+  for (const p of g.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.soft ? 60 : 260) * dt; }
+  stepDog(dt);
 }
 
 // ── drawing (positions are the park picture's own pixels; the camera turns them into screen pixels) ──
@@ -533,7 +620,10 @@ function paintAll(hit, L, tick) {
   c.fillStyle = "#2a6f9e"; c.fillRect(0, 0, W, H);
   if (park.naturalWidth) { c.imageSmoothingEnabled = true; const [x, y] = P(0, 0); c.drawImage(park, x, y, K.w * cam.z, K.h * cam.z); }
   if (!ART) return;
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = false; if (hit) drawPits();
+  paintGame(hit, L, tick, calm); if (hit) { drawDog(); drawPops(); }
+}
+function paintGame(hit, L, tick, calm) {
   if (hit && game === "catch") return drawFly(tick);
   if (hit && game === "throw") return g.runs ? drawThrow(tick) : undefined;
   if (hit && game === "pitch") return g.to == null ? undefined : drawPitch(tick);
@@ -558,12 +648,11 @@ function paintAll(hit, L, tick) {
   }
   if (g.ph === "tee") ball(HX + 2, HY, 14.5, 1);
   if (g.ph === "pitch") { const u = Math.min(1.12, g.t / g.T); const [mx, my] = K.mound; ball(mx + (HX + 1 - mx) * u, my - 10 + (HY + 8 - my) * u, 20 - 9 * u, 1); }
-  if (g.ph === "fly") { const F = g.fly, u = Math.min(1, g.t / F.D); ball(HX + (F.x - HX) * u, HY + (F.y - HY) * u, 11 * (1 - u) + F.h * 4 * u * (1 - u), 1.5); }
+  if (g.ph === "fly") { const F = g.fly, at = (u) => [HX + (F.x - HX) * u, HY + (F.y - HY) * u, 11 * (1 - u) + F.h * 4 * u * (1 - u)], u = Math.min(1, g.t / F.D); tail(at, u, g.hot); ball(...at(u), 1.5); }
   if (g.ph === "done" && g.fly) {
-    const F = g.fly; if (!F.hr) ball(F.x, F.y, 0, 1.5);
+    const F = g.fly; if (!F.hr) { if (!dog || !dog.has || dog.do === "run") ball(F.x, F.y + 1, 0, 1.3); }
     else if (K.snd === "splash") { const [X, Y] = P(F.x, F.y); c.strokeStyle = "#fff"; c.lineWidth = 3 * U; for (const o of [0, .25]) { const t = g.t - o; if (t > 0 && t < 1.2) { c.globalAlpha = 1 - t / 1.2; c.beginPath(); c.ellipse(X, Y, (10 + t * 45) * U, (5 + t * 22) * U, 0, 0, 7); c.stroke(); } } c.globalAlpha = 1; }
   }
-  for (const p of g.fx) if (p.t < 1.3) { const [X, Y] = P(p.x, p.y); c.fillStyle = p.c; c.fillRect(X - 3 * U, Y - 3 * U, 6 * U, 6 * U); }
 }
 function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; step(dt); draw(dt); requestAnimationFrame(loop); }
 

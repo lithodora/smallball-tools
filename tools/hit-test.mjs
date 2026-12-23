@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -91,6 +91,11 @@ if (part("pitch")) await Promise.all([0, 1, 2, 3].map(async (l) => {
   if (l === 3) { for (let i = 0; i < 4; i++) { const c = /Curve/.test(await p.innerText("#say b")); await pitch(p, c ? 70 : 0); await ready(p, i + 1); } ok(await good() === 4, "pitch level 4: throwing what's called works"); const c = /Curve/.test(await p.innerText("#say b")); await pitch(p, c ? 0 : 70); await p.waitForFunction(() => /wanted/.test(document.querySelector("#say span").textContent), null, { timeout: 4000, polling: 30 }); ok(true, "the wrong pitch doesn't"); await waitFor(p, "Too slow"); ok(true, "the clock runs out"); await ready(p, 6); await p.keyboard.press("Space"); await p.waitForFunction(() => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === 7, null, { timeout: 4000 }); ok(true, "the space bar throws too"); }
   ok(!p.errs.length, `pitch level ${l + 1}: no errors ${p.errs}`); await p.context().close();
 }));
+if (part("eugene")) {   // eight balls that all come down in one corner: Eugene is well clear of every one, and pops up in the old holes
+  const p = await open(390, 760, 2, "?game=hit"); await p.evaluate(() => { const r = Math.random; Math.random = () => .61 + r() * .39; delete document.querySelector("#game").dataset.eug; }); await p.click("#lv button:nth-child(1)"); await p.click("#play"); const far = [];
+  for (let i = 1; i <= 8; i++) { await p.waitForTimeout(250); await p.keyboard.press("Space"); await doneN(p, i); far.push(+await p.evaluate(() => document.querySelector("#game").dataset.eug)); if (i === 5) { await p.waitForTimeout(300); await snap(p, "eugene-by"); await p.waitForTimeout(1100); } else await p.waitForTimeout(1400); if (i === 6) { await p.waitForTimeout(300); await p.keyboard.press("Space"); await p.waitForTimeout(650); await snap(p, "eugene-up"); await doneN(p, 7); far.push(+await p.evaluate(() => document.querySelector("#game").dataset.eug)); await p.waitForTimeout(1400); i = 7; } }
+  ok(far.length === 8 && Math.min(...far) >= 35, "no ball ever lands near Eugene: " + far); ok(!p.errs.length, "Eugene: no errors " + p.errs); await p.context().close();
+}
 if (part("sound")) {   // the crowd clips load on the first tap, cheer a homer, and stay quiet with sound off
   const p = await open(390, 760, 1, "?game=hit"); await p.click("#lv button:nth-child(1)"); await p.click("#play"); await p.keyboard.press("Space"); await p.waitForTimeout(900); const n = await p.evaluate(() => performance.getEntriesByType("resource").filter((r) => /sfx\/\w+\.mp3$/.test(r.name) && r.responseStatus === 200).length);
   ok(n === 6, "six crowd clips load after the first tap: " + n); let k; for (let i = 0; i < 6 && !k; i++) { await p.waitForTimeout(2600); k = await p.evaluate(() => document.querySelector("#game").dataset.crowd); if (!k) await p.keyboard.press("Space"); } ok(/homer|claps/.test(k), "the crowd answers a hit: " + k);
