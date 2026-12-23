@@ -67,7 +67,7 @@ function smooth(src, hu) {
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
   SM.set(K, pr); return pr;
 }
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
+const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr,img.lz-man").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
 
 // Card numbers (players' feedback, Dec 22): real season totals while a man has under 10 games, per game from 10 on, and
 // always from ONE pool of games: Good matches+ only once he has 5 of them (pack gm: 1), else all games. Never mixed.
@@ -157,12 +157,27 @@ function backHtml(m, club) {
       <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
       <div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
 }
+// ⚾ zazz (Benton, Dec 22: "add player sprites and small ball elements where we can"): a SmallBall man on a little
+// ballpark under the lights on the Legends cards, the club badge stitched like a baseball, a prop per Lore moment
+// (same scenes as the checklist at /cards/).
+const LORE_Z = { "LR-01": ["swing", "⚾"], "LR-02": ["clap", "🎉"], "LR-03": ["sprint", "📈"], "LR-04": ["stretch", "⏱️"], "LR-05": ["cap", "💵"], "LR-06": ["ready", "🚩"], "LR-07": ["scoop", "🌱"], "LR-08": ["breather", "🪶"],
+  "LR-09": ["high", "💯"], "LR-10": ["windup", "🏆"], "LR-11": ["clap", "📣"], "LR-12": ["loosen", "💡", "dark"], "LR-13": ["flyball", "💡", "glow"], "LR-14": ["set", "🗽"], "LR-16": ["breather", "💬"] };
+const LORE_HU = ["240,156", "201,56", "0,168", "194,162", "194,165", "201,169", "201,163", "201,32"];
+const ZPOSE = ["swing", "windup", "set", "ready", "high", "sprint", "slide", "flyball", "gun", "stance", "catcher", "clap", "cap", "stretch"];
+const zh = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+function legZz(m) {
+  const c = m.club || {}, S = "../../realstats/img/s/", lights = '<i class="lz-lt a"></i><i class="lz-lt b"></i>';
+  if (m.set === "SmallBall Lore") { const z = LORE_Z[m.no] || [ZPOSE[zh(m.no) % ZPOSE.length], "⚾"];
+    return `<div class="lz ${z[2] || ""}">${lights}<img class="lz-man" src="${S}${z[0]}.png" data-hu="${LORE_HU[zh(m.no) % LORE_HU.length]}" alt="" draggable="false"><span class="lz-prop">${z[1]}</span></div>`; }
+  const pose = m.set === "PL1 Champions" ? ["high", "clap", "cap"][zh(m.no) % 3] : ["cap", "clap", "stance"][zh(m.no) % 3];
+  return `<div class="lz${m.set === "PL1 Champions" ? " glow" : ""}">${lights}<img class="lz-man" src="${S}${pose}.png" alt="" draggable="false"><span class="lz-ball" style="left:${44 + zh(m.no + "b") % 8}%;top:${12 + zh(m.no + "t") % 14}%"></span><div class="lg-em lz-em mono">${esc(initials(c.n || m.n))}</div></div>`;
+}
 const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
 function legHtml(m) {
   const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
   return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
     <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
-    ${m.img ? '<div class="lg-sp"></div>' : `<div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>`}
+    ${m.img ? '<div class="lg-sp"></div>' : legZz(m)}
     <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
     <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
     <div class="cc-shine"></div></div></div>`;

@@ -119,3 +119,18 @@
 .cb-no{border-radius:22px;padding:2px 7px;font-size:10px;flex:none}
 .lg-nm{text-shadow:-1.5px -1.5px 0 #0b0718,1.5px -1.5px 0 #0b0718,-1.5px 1.5px 0 #0b0718,1.5px 1.5px 0 #0b0718,0 4px 0 #000}.lg-line{font-size:13.5px;color:#fff}.lg-ft{font-size:10px;color:#e4dcff}
 @media (prefers-reduced-motion: reduce){.cc-snow,.cc-xl .bl,.cc-shine,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
+/* ⚾ zazz on Legends cards: a SmallBall man on a little ballpark (Benton, Dec 22) */
+.lz{position:relative;flex:none;width:calc(100% + 28px);margin:10px -14px 8px;height:150px;overflow:hidden;background:linear-gradient(180deg,#0d1b3a 0,#1b3566 46%,#2f7a3a 47%,#1f5c2a 100%)}
+.lz::before{content:"";position:absolute;left:-20%;right:-20%;top:60%;height:80%;border-radius:50% 50% 0 0;background:#b97a45;box-shadow:inset 0 3px 0 rgba(255,255,255,.12)}
+.lz::after{content:"";position:absolute;left:0;right:0;top:46%;height:2px;background:repeating-linear-gradient(90deg,#fff6 0 6px,transparent 6px 10px)}
+.lz-lt{position:absolute;top:8px;width:30px;height:10px;border-radius:3px;background:radial-gradient(circle,#fff 0 2px,transparent 2.5px) 0 0/6px 5px;filter:drop-shadow(0 0 6px #fff6c0)}
+.lz-lt.a{left:12%}.lz-lt.b{right:12%}
+.lz.dark{background:linear-gradient(180deg,#05060c 0,#0b1220 46%,#132a18 47%,#0c1c10 100%)}.lz.dark .lz-lt{opacity:.15;filter:none}
+.lz.glow .lz-lt{filter:drop-shadow(0 0 10px #fff6c0) drop-shadow(0 0 18px #ffe066)}
+.lz-man{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);height:70%;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));z-index:2}
+.lz-em~.lz-man,.lz-man:has(~.lz-em){left:30%}
+.lz-prop{position:absolute;right:13%;top:16%;z-index:3;font-size:30px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.lz-ball{position:absolute;z-index:3;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.45)}
+.lz-ball::before,.lz-ball::after{content:"";position:absolute;top:2px;bottom:2px;width:7px;border:1.5px dashed #d0213a;border-top:0;border-bottom:0}
+.lz-ball::before{left:-2px;border-left:0;border-radius:0 50% 50% 0}.lz-ball::after{right:-2px;border-right:0;border-radius:50% 0 0 50%}
+.lg-em.lz-em{position:absolute;right:9%;bottom:12%;z-index:2;margin:0;width:78px;height:78px;font-size:28px;box-shadow:0 0 0 3px #fff,0 0 0 6px #d0213a,0 4px 10px rgba(0,0,0,.5);outline:2px dashed #d0213a;outline-offset:-6px}
