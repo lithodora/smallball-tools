@@ -101,6 +101,66 @@ html.fz-home #pills,html.fz-home #fzlinks{display:none}
   .fz-bar a span{display:block;font-size:22px;line-height:1.1}
   .fz-bar a[aria-current=true]{color:var(--gold)}
 }
+/* 📝 Team picker (Slip, Dec 23: "true daily fantasy interface but in line with our club kit"; colour audit: every level its own
+   colour, BAT navy / ARM red, picked = solid, open = dashed in the level's colour, picking now = gold glow, can't pick = dim + red reason). */
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.pk-team{grid-column:2;grid-row:1;position:sticky;top:10px;background:#0d1730;border:2px solid #24407a;border-radius:16px;overflow:hidden}
+.pk-board{grid-column:1;grid-row:1;background:#0b1220;border:2px solid #24407a;border-radius:16px;overflow:hidden;min-height:520px}
+.l1{--lc:#f2b807}.l2{--lc:#cbd5e1}.l3{--lc:#e0915a}.l4{--lc:#4cc3ff}.l7{--lc:#34c77b}.lj{--lc:#c4a5ff}.lf{--lc:#f4ecd8}
+.pk-hd{padding:12px 14px 8px;background:#13203f;border-bottom:3px solid var(--gold)}
+.pk-hd b{display:block;font:400 22px 'Alfa Slab One',serif;color:var(--chalk)}.pk-hd span{font-size:13px;color:var(--mute)}
+.pk-hd input{width:100%;margin-top:6px;background:var(--chalk);color:var(--navy);border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:16px}
+.pk-bar{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;padding:10px 12px 12px;background:#0f1a33;border-bottom:1px solid #334155}
+.pk-money b{font:400 28px/1 'Alfa Slab One',serif;color:var(--gold)}.pk-money.over b{color:#ff7b7b}
+.pk-money span,.pk-stat span{display:block;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.5px;color:var(--mute);text-transform:uppercase}
+.pk-stat b{font:700 22px/1 'Barlow Condensed',sans-serif;color:var(--chalk)}
+.pk-meter{grid-column:1/-1;height:7px;background:#1e293b;border-radius:9px;overflow:hidden}.pk-meter i{display:block;height:100%;background:linear-gradient(90deg,#34c77b,var(--gold))}
+.pk-slots{display:flex;flex-direction:column;gap:6px;padding:10px}
+.pk-slot,.pk-row{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #334155;border-left:5px solid var(--lc,#334155);border-radius:12px;padding:7px 10px;color:var(--chalk);text-align:left;font:inherit;width:100%}
+.pk-slot{cursor:pointer}
+.pk-slot.empty{background:transparent;border:2px dashed color-mix(in srgb,var(--lc) 70%,transparent);border-left-width:5px;border-left-style:solid}
+.pk-slot.empty b{color:var(--lc)}
+.pk-slot.sel{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,184,7,.35)}
+.pk-sk{flex:none;width:56px;text-align:center;font:700 14px 'Barlow Condensed',sans-serif;background:var(--lc);color:#0a1330;border-radius:7px;padding:3px 0}
+.pk-role{display:inline-block;flex:none;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.5px;background:#1e3a8a;color:#dbeafe;border-radius:5px;padding:1px 5px}.pk-role.p{background:#c8102e;color:#fff}
+.pk-lv{display:inline-block;font:700 11px 'Barlow Condensed',sans-serif;color:var(--lc);border:1px solid var(--lc);border-radius:5px;padding:0 4px}
+.pk-who{flex:1;min-width:0}.pk-who b{display:block;font:700 16px 'Barlow Condensed',sans-serif;color:var(--chalk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-who small{display:block;color:#94a3b8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-who em{display:block;font-style:normal;font-size:12.5px;color:#fca5a5;margin-top:2px;white-space:normal}
+.pk-price{flex:none;font:700 17px 'Barlow Condensed',sans-serif;color:#5ee49a;background:rgba(52,199,123,.12);border:1px solid rgba(52,199,123,.45);border-radius:8px;padding:2px 8px}
+.pk-x{flex:none;background:#1e293b;color:#cbd5e1;border:0;border-radius:99px;width:30px;height:30px;cursor:pointer;font-size:14px}
+.pk-num{flex:none;text-align:right;min-width:44px}.pk-num b{display:block;font:700 18px/1 'Barlow Condensed',sans-serif;color:var(--chalk)}.pk-num small{font:700 10.5px 'Barlow Condensed',sans-serif;color:#94a3b8;text-transform:uppercase}
+.pk-add{flex:none;width:40px;height:40px;border-radius:99px;border:0;background:#34c77b;color:#06260f;font:700 24px/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center}
+.pk-add.lock{background:#1e293b;color:#64748b;font-size:15px;cursor:help}
+.pk-star{flex:none;background:none;border:0;font-size:23px;line-height:1;color:#64748b;padding:0 2px;cursor:pointer}.pk-star.on{color:var(--gold)}
+.pk-row.no{opacity:.55}.pk-row.no .pk-price{color:#94a3b8;border-color:#475569;background:none}
+.pk-row.mine{box-shadow:inset 0 0 0 2px #34c77b}
+.pk-sep{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#fca5a5;padding:10px 4px 2px}
+.pk-bh{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;background:#13203f;border-bottom:3px solid var(--gold)}
+.pk-bh b{font:400 22px 'Alfa Slab One',serif;color:var(--chalk)}.pk-bh span{color:var(--mute);font-size:13px}
+.pk-back{display:none;background:none;border:0;color:var(--chalk);font-size:26px;cursor:pointer;padding:0 4px}
+.pk-tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:2px solid var(--gold);overflow-x:auto;scrollbar-width:none}
+.pk-tab{flex:none;font:700 15px 'Barlow Condensed',sans-serif;padding:6px 11px;border:0;border-radius:9px 9px 0 0;background:#111827;color:#cbd5e1;cursor:pointer;border-bottom:3px solid var(--lc)}
+.pk-tab.on{background:var(--lc);color:#0a1330}
+.pk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 0}
+.pk-tools input{flex:1 1 220px;background:var(--chalk);color:var(--navy);border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:16px}
+.pk-chip{font:700 14px 'Barlow Condensed',sans-serif;border:1px solid #475569;background:none;border-radius:99px;padding:5px 11px;color:#cbd5e1;cursor:pointer;white-space:nowrap}
+.pk-chip.on{background:#1c5a34;border-color:#2f8a53;color:#fff}
+.pk-sort{padding:8px 14px 0;font-size:13.5px;color:#94a3b8}.pk-sort a{color:#cbd5e1;text-decoration:none;margin:0 4px}.pk-sort a.on{color:var(--gold);font-weight:700}
+.pk-rows{display:flex;flex-direction:column;gap:5px;padding:8px 10px 14px}
+.pk-empty{color:var(--mute);padding:20px;text-align:center}
+.pk-foot{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #334155;background:#0f1a33}
+.pk-btn{flex:1;border:0;border-radius:12px;padding:11px 8px;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.4px;cursor:pointer}
+.pk-btn.main{background:var(--gold);color:var(--navy)}.pk-btn.alt{background:#1e293b;color:var(--chalk);border:1px solid #475569}
+.pk-msg{padding:0 14px 8px;font-weight:700}.pk-note{color:var(--mute);font-size:13px;margin:0;padding:0 14px 12px}
+@media (max-width:820px){
+  .pk{display:block}.pk-team{position:static}
+  .pk-board{display:none;position:fixed;inset:0;z-index:60;border:0;border-radius:0;overflow:auto;min-height:0}
+  .pk-board.open{display:block}.pk-back{display:block}.pk-tabs{display:none}.pk-wide{display:none}
+  .pk-board .pk-bar{position:sticky;top:0;z-index:2}
+  .pk-btn{font-size:16px;white-space:nowrap;padding:11px 6px}#pkclear{flex:0 0 auto;padding:11px 12px}
+}
+@media (min-width:821px){.pk-board .pk-bar{display:none}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261222rm" defer></script>
@@ -226,27 +286,107 @@ function mineView(v) {
     v.innerHTML = `<div class="card" style="max-width:520px;padding:16px 18px"><h3 style="font:700 22px 'Barlow Condensed',sans-serif">Sign in to pick your team</h3><p class="cl">Use the email from the <a href="../alerts/">SmallBall alerts app</a>. No alerts account yet? <a href="../alerts/">Set one up</a> (a minute), then come back.</p>
       ${pendMail ? "" : `<div id="f1" class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="pill" style="cursor:pointer;color:#fff">Email me a code</button></div>`}
       ${!pendMail ? "" : `<div id="f2" class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="pill" style="cursor:pointer;color:#fff">Sign in</button></div>`}
-      <div class="cl" style="color:var(--red)">${esc(msg)}</div></div>`;
+      <div class="cl" style="color:var(--red)">${esc(msg)}</div></div><div id="pkwrap" style="margin-top:14px"></div>`;
+    pickerView($("#pkwrap"));
     if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await post("/league/web", { do: "login", email: em, city: "alerts:" }); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
     if ($("#b2")) $("#b2").onclick = async () => { const o = await post("/league/web", { do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
     return;
   }
-  if (!DRAFT) DRAFT = SLOTS.map(() => 0);
-  const pickd = DRAFT.map((id) => byId[id]).filter(Boolean), spent = pickd.reduce((s, m) => s + m.$, 0), pit = pickd.filter((m) => m.role === "P").length;
-  const opt = (si) => { const list = eligible(si), cur = byId[DRAFT[si]]; const top = list.slice(0, 160); if (cur && !top.includes(cur)) top.unshift(cur);
-    return `<option value="0">— pick ${esc(SLOTS[si].k === "Flex" ? "any level" : SLOTS[si].k)} —</option>` + top.map((m) => `<option value="${m.id}"${m.id === DRAFT[si] ? " selected" : ""}>${m.role === "P" ? "ARM" : "BAT"} · ${esc(m.n)} · ${esc(club(m.t)[CI.n])} · $${m.$} · ${fmt(m.ppg)}/g</option>`).join(""); };
-  v.innerHTML = `<div class="card" style="padding:14px 16px">
-    <div class="bar"><input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}" style="flex:1;min-width:200px"><span class="cl">Signed in as ${esc(ME.e)} · <a href="#" id="so">sign out</a></span></div>
-    <table><tbody>${SLOTS.map((sl, si) => `<tr><td style="width:70px"><span class="lg" style="margin:0;font-weight:700">${esc(sl.k)}</span></td><td><select data-si="${si}" style="width:100%;max-width:640px;font:inherit;padding:6px;border-radius:8px">${opt(si)}</select></td></tr>`).join("")}</tbody></table>
-    <div class="tot"><span class="${spent > R.price.cap ? "neg" : ""}">$${spent} of $${R.price.cap} · ${pit} of ${R.roster.pitchers} pitchers</span><button id="sv" class="pill" style="cursor:pointer;color:#fff;font-size:20px">${MINE ? "Save changes" : "Save my team"}</button></div>
-    <div class="cl" style="color:${/^✅/.test(msg) ? "var(--green)" : "var(--red)"};padding:0 6px 6px">${esc(msg)}</div></div>
-    <p class="note">One man per level slot plus 3 Flex from any level, ${R.roster.pitchers} pitchers, at most ${R.roster.perClub} from one club, $${R.price.cap} cap, active clubs only. A man you add scores from tomorrow (Eastern), so picks never grab points already on the board. A man you swap out keeps the points he scored for you.${R.roster.swapsPerWeek ? ` ${R.roster.swapsPerWeek} swaps a week (Monday to Sunday); swapping out a man whose club went inactive is free.` : ""} Games between two clubs of the same owner don't score.${R.roster.prizeNote ? " " + esc(R.roster.prizeNote) : ""}${LIVE ? "" : ` This is a test run on ${esc(B.name)}; the real game starts with Season 487.`}</p>`;
-  v.querySelectorAll("select[data-si]").forEach((el) => (el.onchange = () => { DRAFT[+el.dataset.si] = +el.value; TEAM = $("#tn").value; msg = ""; draw(); }));
-  $("#tn").oninput = (e) => (TEAM = e.target.value);
-  $("#so").onclick = (e) => { e.preventDefault(); ME = null; MINE = null; DRAFT = null; forget(); draw(); };
-  $("#sv").onclick = async () => { TEAM = $("#tn").value.trim(); if (DRAFT.some((x) => !x)) { msg = "Fill every slot first."; draw(); return; }
+  pickerView(v);
+}
+// 📝 Team picker (Slip, Dec 23: "better player selector… really friendly on phone and desktop", "way easier to be able to afford
+// who we can. Be able to favorite players", "a true daily fantasy interface but in line with our club kit"). Tap a spot to see only
+// the men who fit it; the money left stays on top; 💵 I can afford keeps the cheapest price for every other open spot; ⭐ favorites
+// live in this browser (sbc-fan-favs); men you can't pick sit at the bottom with the reason; ✨ Fill the rest picks the best you can
+// still afford. Signed-out drafts are kept in this browser (sbc-fan-draft) until you sign in and save.
+const PK = { si: -1, sheet: false, afford: true, fav: false, role: "", q: "", sort: "ppg", msg: "" };
+let FAVS = new Set(); try { FAVS = new Set(JSON.parse(localStorage.getItem("sbc-fan-favs") || "[]")); } catch (_) {}
+const favSave = () => { try { localStorage.setItem("sbc-fan-favs", JSON.stringify([...FAVS])); } catch (_) {} };
+const draftSave = () => { try { localStorage.setItem("sbc-fan-draft", JSON.stringify(DRAFT)); } catch (_) {} };
+const lgOf = (m) => club(m.t)[CI.lg];
+const LVC = (lg) => (lg === 1 ? "l1" : lg === 2 ? "l2" : lg === 3 ? "l3" : lg <= 6 ? "l4" : lg <= 8 ? "l7" : "lj");
+const slotC = (sl) => (!sl.lg.length ? "lf" : LVC(sl.lg[0]));
+const roleTag = (m) => `<span class="pk-role${m.role === "P" ? " p" : ""}">${m.role === "P" ? "ARM" : "BAT"}</span>`;
+function pkWhy(m, si) {   // why m can't go in spot si right now ("" = he can)
+  const sl = SLOTS[si], others = DRAFT.map((id, i) => (i === si ? 0 : id)), on = others.map((id) => byId[id]).filter(Boolean);
+  if (!club(m.t)[CI.active]) return "His club isn't active right now.";
+  if (sl.lg.length && !sl.lg.includes(lgOf(m))) return "Wrong level for this spot.";
+  if (others.includes(m.id)) return "Already on your team.";
+  const sameClub = on.filter((x) => x.t === m.t).length;
+  if (sameClub >= R.roster.perClub) return `You have ${sameClub} from ${club(m.t)[CI.n]} already (${R.roster.perClub} at most).`;
+  const open = others.filter((id) => !id).length, NP = R.roster.pitchers, arms = on.filter((x) => x.role === "P").length, bats = on.length - arms;
+  if (m.role === "P" && arms >= NP) return `You have ${NP} arms already.`;
+  if (m.role !== "P" && arms + open < NP) return `Save room for arms: your other open spots have to be pitchers.`;
+  if (m.role === "P" && bats + open < SLOTS.length - NP) return `Save room for bats: your other open spots have to be hitters.`;
+  const room = R.price.cap - on.reduce((t, x) => t + x.$, 0) - open * R.price.low;
+  if (m.$ > room) return `Too pricey: $${m.$}. You can spend $${Math.max(0, room)} here and still fill your other spots.`;
+  return "";
+}
+function pkFill() {   // level spots first, then Flex: the best men a game you can still afford (3+ games before 1-2 game wonders)
+  const order = SLOTS.map((_, i) => i).filter((i) => !DRAFT[i]).sort((a, b) => (SLOTS[a].lg.length ? 0 : 1) - (SLOTS[b].lg.length ? 0 : 1));
+  for (const si of order) { const best = eligible(si).filter((m) => !pkWhy(m, si)).sort((a, b) => (b.G >= 3) - (a.G >= 3) || b.ppg - a.ppg)[0]; if (best) DRAFT[si] = best.id; }
+}
+function pkRows() {
+  const si = PK.si; let list = eligible(si);
+  if (PK.fav) list = list.filter((m) => FAVS.has(m.id));
+  if (PK.role) list = list.filter((m) => m.role === PK.role);
+  if (PK.q) list = list.filter((m) => (m.n + " " + club(m.t)[CI.n]).toLowerCase().includes(PK.q));
+  const k = PK.sort; list = list.slice().sort((a, b) => (k === "ppg" ? (b.G >= 3) - (a.G >= 3) : 0) || (b[k] - a[k]) || b.pts - a.pts);   // pts/game: men with 3+ games first, so 1-game wonders don't top the list
+  const rows = list.map((m) => [m, pkWhy(m, si)]).filter(([, w]) => w !== "Already on your team.");
+  const row = ([m, w]) => `<div class="pk-row ${LVC(lgOf(m))}${w ? " no" : ""}${DRAFT[si] === m.id ? " mine" : ""}"><button type="button" class="pk-star${FAVS.has(m.id) ? " on" : ""}" data-fav="${m.id}" title="${FAVS.has(m.id) ? "Unfavorite" : "Favorite"}">${FAVS.has(m.id) ? "★" : "☆"}</button>
+    <span class="pk-who"><b>${esc(m.n)}</b><small>${roleTag(m)} <span class="pk-lv">${lgName(lgOf(m))}</span> ${esc(club(m.t)[CI.n])}</small>${w ? `<em>${esc(w)}</em>` : ""}</span>
+    <span class="pk-num"><b>${fmt(m.ppg)}</b><small>pts/g</small></span><span class="pk-num pk-wide"><b>${m.G}</b><small>games</small></span><span class="pk-num pk-wide"><b>${fmt(m.day)}</b><small>today</small></span>
+    <span class="pk-price">$${m.$}</span>${DRAFT[si] === m.id ? `<span class="pk-add lock" title="He's in this spot">✓</span>` : w ? `<span class="pk-add lock" title="${esc(w)}">🔒</span>` : `<button type="button" class="pk-add" data-add="${m.id}" title="Add him">＋</button>`}</div>`;
+  const ok = rows.filter(([, w]) => !w), no = rows.filter(([, w]) => w);
+  const html = PK.afford ? ok.slice(0, 80).map(row).join("") + (no.length ? `<div class="pk-sep">Can't pick right now (${no.length})</div>` + no.slice(0, 20).map(row).join("") : "") : rows.slice(0, 100).map(row).join("");
+  return html || `<p class="pk-empty">${PK.fav ? "No favorites here yet. Tap ☆ on a man to save him." : "Nobody matches."}</p>`;
+}
+function pickerView(v) {
+  if (!DRAFT) { let d = null; try { d = JSON.parse(localStorage.getItem("sbc-fan-draft") || "null"); } catch (_) {}
+    DRAFT = Array.isArray(d) && d.length === SLOTS.length ? d.map((id) => (byId[id] ? id : 0)) : SLOTS.map(() => 0); }
+  if (PK.si < 0 || PK.si >= SLOTS.length) PK.si = Math.max(0, DRAFT.findIndex((x) => !x));
+  const on = DRAFT.map((id) => byId[id]), spent = on.reduce((t, m) => t + (m ? m.$ : 0), 0), left = R.price.cap - spent, open = DRAFT.filter((x) => !x).length, arms = on.filter((m) => m && m.role === "P").length;
+  const money = `<div class="pk-bar"><div class="pk-money${left < 0 ? " over" : ""}"><b>$${left}</b><span>left of $${R.price.cap}</span></div><div class="pk-stat"><b>${SLOTS.length - open}/${SLOTS.length}</b><span>picked</span></div><div class="pk-stat"><b>${arms}/${R.roster.pitchers}</b><span>⚾ arms</span></div><div class="pk-stat"><b>${open ? "$" + Math.max(0, Math.floor(left / open)) : "–"}</b><span>avg / open spot</span></div><div class="pk-meter"><i style="width:${Math.max(0, Math.min(100, (spent / R.price.cap) * 100))}%"></i></div></div>`;
+  const slot = (sl, si) => { const m = on[si], c = slotC(sl), sel = si === PK.si ? " sel" : "";
+    if (!m) return `<button type="button" class="pk-slot empty ${c}${sel}" data-pick="${si}"><span class="pk-sk">${esc(sl.k)}</span><span class="pk-who"><b>＋ Pick ${sl.k === "Flex" ? "any level" : esc(sl.k)}</b><small>${sel ? "picking now" : "tap to see who fits"}</small></span></button>`;
+    return `<div class="pk-slot ${c}${sel}" data-pick="${si}"><span class="pk-sk">${esc(sl.k)}</span>${roleTag(m)}<span class="pk-who"><b>${esc(m.n)}</b><small>${esc(club(m.t)[CI.n])} · ${lgName(lgOf(m))} · ${fmt(m.ppg)}/g</small></span><span class="pk-price">$${m.$}</span><button type="button" class="pk-x" data-drop="${si}" title="Drop him">✕</button></div>`; };
+  const sl = SLOTS[PK.si], full = !open, sorts = [["ppg", "Pts/game"], ["$", "Price"], ["pts", "Total"], ["day", "Today"]];
+  const chip = (k, t, onn) => `<button type="button" class="pk-chip${onn ? " on" : ""}" data-chip="${k}">${t}</button>`;
+  v.innerHTML = `<div class="pk">
+    <div class="pk-team"><div class="pk-hd"><b>📝 My team</b><span>${ME ? `Signed in as ${esc(ME.e)} · <a href="#" id="so" style="color:var(--gold)">sign out</a>` : "Sign in above to save it"}</span>${ME ? `<input id="tn" placeholder="Team name" maxlength="32" value="${esc(TEAM)}">` : ""}</div>
+      ${money}<div class="pk-slots">${SLOTS.map(slot).join("")}</div>
+      <div class="pk-foot"><button type="button" class="pk-btn alt" id="pkfill"${full ? " disabled" : ""}>✨ Fill the rest</button><button type="button" class="pk-btn alt" id="pkclear">Clear</button><button type="button" class="pk-btn main" id="sv">${!ME ? "Sign in to save" : MINE ? "Save changes" : "Save my team"}</button></div>
+      <div class="pk-msg" style="color:${/^✅/.test(PK.msg) ? "#5ee49a" : "#ff7b7b"}">${esc(PK.msg)}</div>
+      <p class="pk-note">One man per level, 3 Flex from any level, ${R.roster.pitchers} arms, at most ${R.roster.perClub} from one club, $${R.price.cap} cap, active clubs only. A man you add scores from tomorrow (Eastern). A man you swap out keeps the points he scored for you. ${R.roster.swapsPerWeek ? `${R.roster.swapsPerWeek} swaps a week once the season is under way.` : ""} ${esc(R.roster.prizeNote || "")}</p></div>
+    <div class="pk-board${PK.sheet ? " open" : ""}"><div class="pk-bh"><button type="button" class="pk-back" data-back="1" aria-label="Back to my team">←</button><div><b>Pick ${sl.k === "Flex" ? "Flex" : esc(sl.k)}</b><br><span>${sl.lg.length ? sl.lg.map(lgName).join(", ") + " men" : "any level"} · ★ to save a favorite</span></div></div>
+      ${money}<div class="pk-tabs">${SLOTS.map((x, i) => `<button type="button" class="pk-tab ${slotC(x)}${i === PK.si ? " on" : ""}" data-pick="${i}">${esc(x.k)}${DRAFT[i] ? " ✓" : ""}</button>`).join("")}</div>
+      <div class="pk-tools"><input id="pkq" placeholder="🔎 Search a man or club" value="${esc(PK.q)}">${chip("afford", "💵 I can afford", PK.afford)}${chip("fav", `⭐ Favorites (${FAVS.size})`, PK.fav)}${chip("H", "🏏 Bats", PK.role === "H")}${chip("P", "⚾ Arms", PK.role === "P")}</div>
+      <div class="pk-sort">Sort: ${sorts.map(([k, t]) => `<a href="#" data-sort="${k}" class="${PK.sort === k ? "on" : ""}">${t}${PK.sort === k ? " ▼" : ""}</a>`).join(" · ")}</div>
+      <div class="pk-rows" id="pkrows">${pkRows()}</div></div></div>`;
+  const redraw = () => pickerView(v);
+  v.querySelector(".pk").onclick = (e) => {
+    const t = e.target.closest("[data-drop],[data-add],[data-fav],[data-chip],[data-sort],[data-back],[data-pick]"); if (!t) return;
+    e.preventDefault(); PK.msg = "";
+    if (t.dataset.drop != null) { DRAFT[+t.dataset.drop] = 0; PK.si = +t.dataset.drop; draftSave(); }
+    else if (t.dataset.add) { DRAFT[PK.si] = +t.dataset.add; draftSave(); const nx = DRAFT.findIndex((x) => !x); if (nx >= 0) PK.si = nx; PK.sheet = false; }
+    else if (t.dataset.fav) { const id = +t.dataset.fav; if (FAVS.has(id)) FAVS.delete(id); else FAVS.add(id); favSave(); }
+    else if (t.dataset.chip) { const k = t.dataset.chip; if (k === "afford") PK.afford = !PK.afford; else if (k === "fav") PK.fav = !PK.fav; else PK.role = PK.role === k ? "" : k; }
+    else if (t.dataset.sort) PK.sort = t.dataset.sort;
+    else if (t.dataset.back) PK.sheet = false;
+    else if (t.dataset.pick != null) { PK.si = +t.dataset.pick; PK.sheet = true; }
+    const y = t.closest(".pk-board") ? $(".pk-board").scrollTop : null; redraw(); if (y != null && PK.sheet && t.dataset.fav) $(".pk-board").scrollTop = y;
+  };
+  $("#pkq").oninput = (e) => { PK.q = e.target.value.toLowerCase(); $("#pkrows").innerHTML = pkRows(); };
+  $("#pkfill").onclick = (e) => { e.stopPropagation(); pkFill(); draftSave(); PK.msg = DRAFT.some((x) => !x) ? "Couldn't fill every spot inside the cap. Drop a pricey man and try again." : ""; redraw(); };
+  $("#pkclear").onclick = (e) => { e.stopPropagation(); DRAFT = SLOTS.map(() => 0); PK.si = 0; draftSave(); redraw(); };
+  if ($("#tn")) $("#tn").oninput = (e) => (TEAM = e.target.value);
+  if ($("#so")) $("#so").onclick = (e) => { e.preventDefault(); ME = null; MINE = null; forget(); draw(); };
+  $("#sv").onclick = async (e) => { e.stopPropagation();
+    if (!ME) { PK.msg = "Sign in at the top of this page to save your team. Your picks stay here."; redraw(); scrollTo(0, 0); return; }
+    TEAM = $("#tn").value.trim(); if (DRAFT.some((x) => !x)) { PK.msg = "Fill every spot first (✨ Fill the rest can help)."; redraw(); return; }
     const o = await post("/fantasy", { do: "save", email: ME.e, k: ME.k, name: TEAM, men: DRAFT.map((id, si) => [si, id]) });
-    if (!o.ok) { msg = o.error || "That didn't save."; } else { MINE = o.roster; msg = "✅ Saved. It shows on 🏁 Standings at the next update (about half an hour)."; } draw(); };
+    if (!o.ok) PK.msg = o.error || "That didn't save."; else { MINE = o.roster; PK.msg = "✅ Saved. It shows on 🏁 Standings at the next update (about half an hour)."; try { localStorage.removeItem("sbc-fan-draft"); } catch (_) {} }
+    redraw(); };
 }
 // 🏠 Today (Slip, Dec 21: "Looks good" to the one-home mockup): your season team on top, then tonight's MLB Daily Dugout and
 // More or Less (same sign-in, bot /fantasy/daily do:'me'), the standings, today's hot men and the Season Futures favourite.
