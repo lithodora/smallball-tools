@@ -37,6 +37,11 @@
      POST /club { do:'hi'|'poll'|'send'|'del'|'pin'|'n', e, k, t: city, s, x }   🏠 Lockout League team clubhouse chat (reps only;
                                          e + k = the League Central sign-in, checked with Tournament Central through BOT).
                                          { mk, do:'teams'|'del'|'pin', t } = Slip's mod key.
+     GET  /trade                         🔁 Collector Cards trade forum: cards up for trade, posts, the last trades (cached 10 s)
+     GET  /trade?b=<binder>              what trades changed in a binder: { out: [card ids traded away], in: [cards traded in] }
+     POST /trade { key, do:'switch', off? } or { key, do:'mdel', id, r? }   admin key: pause or open trading; take down a post
+     POST /trade { do:'me'|'name'|'up'|'down'|'post'|'reply'|'del'|'offer'|'accept'|'no'|'cancel', e, k, ... }   (e + k = SB Alerts sign-in)
+                                         { mk, do:'del', id, r } = Slip's mod key: remove any post or reply.
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
@@ -845,7 +850,180 @@ export class SbsnLive extends DurableObject {
       return !!(r && r.ok);
     } catch (_) { return false; }
   }
+  // 🔁 Collector Cards trading (Benton, Dec 22: "Need an up for trade option and trade forum"). Its own object ("trade").
+  // Binders stay as the bot saved them; this object only keeps who owns each TRADED card now. A binder is the bot's cards, minus
+  // the ones traded away, plus the ones traded in. Every swap is one storage transaction in this one object, so a card can't be
+  // in two places or go missing, however many people tap at once. Outside calls (the bot) are always made BEFORE the
+  // transaction, and who owns what is checked again inside it.
+  //   own:<card> = { to, orig, card, at, tid }     in:<binder>:<card> = card     out:<binder>:<card> = 1
+  //   l:<card> = up for trade     o:<id> = offer     p:<id> = post (with replies)     t:<time>:<id> = finished trade, for good
+  //   off = 1 while Benton has trading paused (cards/fixes/): nothing can be offered or swapped; binders keep the trades already made
+  //   n:<binder> = name on the forum (nk:<name> = whose it is)     log:<id> = record lines the bot hasn't saved yet
+  // A card's id is its serial + the moment it was made: <mint>-<ms in base 36>. Never an email anywhere in here except 'ok:'.
+  tCid(c) { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; }
+  tNo(c) { return !c || c.kind === 'gift' ? 'Santa Small cards can\'t be traded.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
+  tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one)); }   // takes no binder room
+  async tBot(path, body) {   // null = the bot didn't answer
+    try {
+      const init = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
+      const r = this.env && this.env.BOT ? await this.env.BOT.fetch('https://smallball-bot' + path, init) : null;
+      return r ? await r.json() : null;
+    } catch (_) { return null; }
+  }
+  async tBase(id) { const o = await this.tBot('/cards?id=' + id); return o && o.ok && Array.isArray(o.cards) ? o : null; }
+  async tMoves(id, S) {
+    const i = await S.list({ prefix: 'in:' + id + ':' }), o = await S.list({ prefix: 'out:' + id + ':' });
+    return { in: [...i.values()], out: [...o.keys()].map((k) => k.split(':')[2]) };
+  }
+  async tHas(id, base, S) {   // the binder as it really is now: Map(card id → card)
+    const mv = await this.tMoves(id, S), gone = new Set(mv.out), M = new Map();
+    for (const c of base.cards) { const k = this.tCid(c); if (k && !gone.has(k)) M.set(k, c); }
+    for (const c of mv.in) M.set(this.tCid(c), c);
+    return M;
+  }
+  async tFlush() {   // hand finished trades to the bot's permanent card record; anything it misses is sent again next time
+    if (this.tFl) return; this.tFl = true;
+    try {
+      for (let go = true; go;) {   // until nothing is waiting (trades can finish while this runs)
+        const L = [...await this.ctx.storage.list({ prefix: 'log:', limit: 10 })]; if (!L.length) break;
+        for (const [k, v] of L) { const r = await this.tBot('/cards/trade', { do: 'log', rows: v }); if (!r || !r.ok) { go = false; break; } await this.ctx.storage.delete(k); }
+      }
+    } catch (_) {}
+    try { for (const [k, x] of await this.ctx.storage.list({ prefix: 'o:' })) if (Date.now() - x.at > 30 * 864e5) await this.ctx.storage.delete(k); } catch (_) {}   // old offers; finished trades stay under t:
+    this.tFl = false;
+  }
+  async trade(req) {
+    const S = this.ctx.storage, now = Date.now(), ip = req.headers.get('x-ip') || '?', DAY = 864e5;
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    const bid = (x) => String(x == null ? '' : x).replace(/[^0-9a-f]/g, '').slice(0, 12), ids = (x) => [...new Set((Array.isArray(x) ? x : []).map((y) => String(y).replace(/[^0-9a-z-]/g, '').slice(0, 24)).filter(Boolean))];
+    const live = (o) => o.st === 'open' && now - o.at < 7 * DAY;
+    const nameOf = async (id) => (await S.get('n:' + id)) || 'Collector';
+    if (req.method !== 'POST') {
+      const b = bid(new URL(req.url).searchParams.get('b')); if (b) return J(Object.assign({ ok: true }, await this.tMoves(b, S)));
+      const L = [...(await S.list({ prefix: 'l:' })).values()].sort((x, y) => y.at - x.at).slice(0, 400), names = {};
+      const P = [...(await S.list({ prefix: 'p:' })).values()].filter((x) => now - x.at < 30 * DAY).sort((x, y) => y.up - x.up).slice(0, 100);
+      const T = [...(await S.list({ prefix: 't:', reverse: true, limit: 30 })).values()];
+      for (const id of new Set([...L.map((x) => x.who), ...P.flatMap((x) => [x.who, ...x.re.map((r) => r.who)]), ...T.flatMap((x) => [x.a, x.b])])) names[id] = await nameOf(id);
+      return J({ ok: true, now, list: L, posts: P, done: T, names, off: !!(await S.get('off')) });
+    }
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || typeof o !== 'object') return J({ ok: false, error: 'Bad request.' }, 400);
+    if (!this.limit('ti:' + ip, 120, 60000)) return J({ ok: false, error: 'Slow down a little.' }, 429);
+    if (o.mk) {   // 🛡 Slip's mod key: take down a post, or one reply
+      if (!(await modOk(o.mk))) return J({ ok: false, error: 'Not a mod.' }, 403);
+      const P = await S.get('p:' + o.id); if (!P || o.do !== 'del') return J({ ok: false, error: 'That post is gone.' });
+      if (o.r) { P.re = P.re.filter((r) => r.id !== o.r); await S.put('p:' + P.id, P); } else await S.delete('p:' + P.id);
+      return J({ ok: true });
+    }
+    if (o.do === 'switch' || o.do === 'mdel') {   // 🛡 the admin page (cards/fixes/): the bot checks its admin key
+      if (!this.limit('ta:' + ip, 20, 60000)) return J({ ok: false, error: 'Slow down a little.' }, 429);
+      const r = await this.tBot('/cards/trade', { do: 'admin', key: String(o.key || '').slice(0, 200) }); if (!r || !r.ok) return J({ ok: false, error: r ? 'Wrong key.' : 'The bot didn\'t answer. Try again.' }, 403);
+      if (o.do === 'switch') { if (o.off === true) await S.put('off', 1); else if (o.off === false) await S.delete('off'); return J({ ok: true, off: !!(await S.get('off')) }); }
+      const P = await S.get('p:' + String(o.id || '')); if (P && o.r) { P.re = P.re.filter((x) => x.id !== o.r); await S.put('p:' + P.id, P); } else if (P) await S.delete('p:' + P.id);
+      return J({ ok: true });
+    }
+    const A = await this.pmAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out });
+    const me = (await sha('cards|' + A.e)).slice(0, 12), nid = () => now.toString(36) + Math.floor(Math.random() * 1679616).toString(36).padStart(4, '0');
+    const no = (error, more) => J(Object.assign({ ok: false, error }, more || {}));
+    const words = async (x, max, name) => { const r = await this.tBot('/cards/trade', { do: 'check', x: String(x || '').slice(0, 400), max, name: !!name }); return !r ? { why: 'SmallBall.club is busy. Try again in a few seconds.' } : r.why ? { why: 'Please ' + r.why + '.' } : { t: r.t || '' }; };
+    const base = async (id) => { const b = await this.tBase(id || me); return b; };
+    const BUSY = 'Couldn\'t open the binder just now. Try again in a few seconds.';
+    const mineOut = async () => {
+      const B = await base(); if (!B) return no(BUSY);
+      const M = await this.tHas(me, B, S), L = await S.list({ prefix: 'l:' }), up = [];
+      const O = [...(await S.list({ prefix: 'o:' })).values()].filter((x) => (x.a === me || x.b === me) && (live(x) || now - x.at < 7 * DAY)).sort((x, y) => y.at - x.at).slice(0, 60), names = {};
+      for (const [k, v] of L) if (v.who === me) { const c = k.slice(2); if (M.has(c)) up.push(c); else await S.delete(k); }
+      for (const x of O) { names[x.a] = await nameOf(x.a); names[x.b] = await nameOf(x.b); if (x.st === 'open' && !live(x)) x.st = 'old'; }
+      return J({ ok: true, me, clubs: A.clubs || [], name: (await S.get('n:' + me)) || '', cards: [...M].map(([k, c]) => Object.assign({}, c, { cid: k, no: this.tNo(c) || undefined })), cap: Number(B.cap) || 0, up, offers: O, names });
+    };
+    if (o.do === 'me') { const r = await mineOut(); await this.tFlush(); return r; }
+    const PAUSED = 'Trading is paused right now. Your cards and offers are safe.';
+    if (!['down', 'del', 'no', 'cancel'].includes(o.do) && await S.get('off')) return no(PAUSED);
+    if (!this.limit('tw:' + me, 60, 10 * 60000)) return no('That\'s a lot of taps. Wait a few minutes.');
+    if (o.do === 'name') { const w = await words(o.x, 20, true); if (w.why) return no(w.why); if (w.t.length < 2) return no('Pick a name with at least 2 letters.'); 
+      const key = (x) => 'nk:' + x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), had = await S.get('n:' + me), own = await S.get(key(w.t));   // one name per collector, so nobody can pose as someone else
+      if (own && own !== me) return no('Another collector already uses "' + w.t + '". Try adding your club ID.');
+      if (had) await S.delete(key(had)); await S.put(key(w.t), me); await S.put('n:' + me, w.t); return mineOut();
+    }
+    if (!(await S.get('n:' + me))) return no('Pick the name other collectors will see first.', { needName: true });
+    if (o.do === 'up') {   // 🔁 mark a card Up for trade, with an optional "looking for" note
+      const k = ids([o.c])[0], w = await words(o.x, 80); if (w.why) return no(w.why);
+      const B = await base(); if (!B) return no(BUSY);
+      const bad = await S.transaction(async (T) => {
+        const c = (await this.tHas(me, B, T)).get(k); if (!c) return 'That card isn\'t in your binder.';
+        if (this.tNo(c)) return this.tNo(c);
+        if ([...(await T.list({ prefix: 'l:' })).values()].filter((x) => x.who === me && x.id !== k).length >= 40) return 'You can have 40 cards up for trade at once. Take one down first.';
+        await T.put('l:' + k, { id: k, who: me, c, x: w.t, at: now }); return '';
+      });
+      return bad ? no(bad) : mineOut();
+    }
+    if (o.do === 'down') { const k = ids([o.c])[0], L = await S.get('l:' + k); if (L && L.who === me) await S.delete('l:' + k); return mineOut(); }
+    if (o.do === 'post' || o.do === 'reply') {
+      const w = await words(o.x, o.do === 'post' ? 280 : 200); if (w.why) return no(w.why); if (!w.t) return no('Write something first.');
+      if (o.do === 'post') {
+        const P = [...(await S.list({ prefix: 'p:' })).values()].filter((x) => x.who === me && now - x.at < 30 * DAY); if (P.length >= 5) return no('You can have 5 posts up at once. Delete an old one first.');
+        const id = nid(); await S.put('p:' + id, { id, who: me, x: w.t, at: now, up: now, re: [] }); return J({ ok: true, id });
+      }
+      const P = await S.get('p:' + String(o.id || '')); if (!P) return no('That post is gone.'); if (P.re.length >= 60) return no('That post is full. Start a new one.');
+      P.re.push({ id: nid(), who: me, x: w.t, at: now }); P.up = now; await S.put('p:' + P.id, P); return J({ ok: true, id: P.id });
+    }
+    if (o.do === 'del') {
+      const P = await S.get('p:' + String(o.id || '')); if (!P) return J({ ok: true });
+      if (o.r) { P.re = P.re.filter((r) => !(r.id === o.r && r.who === me)); await S.put('p:' + P.id, P); } else if (P.who === me) await S.delete('p:' + P.id); else return no('That isn\'t your post.');
+      return J({ ok: true });
+    }
+    if (o.do === 'offer') {   // my cards (give) for cards they marked Up for trade (get)
+      const give = ids(o.give), get = ids(o.get), to = bid(o.to);
+      if (to === me) return no('That\'s your own card.'); if (!give.length || !get.length) return no('Pick at least one card on each side.'); if (give.length > 6 || get.length > 6) return no('Up to 6 cards on each side.');
+      const w = await words(o.x, 120); if (w.why) return no(w.why);
+      const B = await base(); if (!B) return no(BUSY);
+      return S.transaction(async (T) => {
+        const M = await this.tHas(me, B, T), g = give.map((k) => M.get(k)); if (g.some((c) => !c)) return no('One of those cards isn\'t in your binder any more.');
+        const bad = g.map((c) => this.tNo(c)).find(Boolean); if (bad) return no(bad);
+        const L = []; for (const k of get) L.push(await T.get('l:' + k)); if (L.some((x) => !x || x.who !== to)) return no('One of those cards isn\'t up for trade any more.');
+        const mine = [...(await T.list({ prefix: 'o:' })).values()].filter((x) => x.a === me && live(x)); if (mine.length >= 20) return no('You have 20 offers waiting. Take one back first.');
+        if (mine.some((x) => x.b === to && x.give.map((c) => c.cid).sort().join() === give.slice().sort().join() && x.get.map((c) => c.cid).sort().join() === get.slice().sort().join())) return no('You already made that offer.');
+        const id = nid(), tag = (c, k) => Object.assign({}, c, { cid: k });
+        await T.put('o:' + id, { id, a: me, b: to, give: g.map((c, i) => tag(c, give[i])), get: L.map((x, i) => tag(x.c, get[i])), x: w.t, at: now, st: 'open' });
+        return J({ ok: true, id });
+      });
+    }
+    if (o.do === 'no' || o.do === 'cancel') {
+      const O = await S.get('o:' + String(o.id || '')); if (!O || O.st !== 'open' || (o.do === 'no' ? O.b : O.a) !== me) return no('That offer is already closed.');
+      O.st = o.do === 'no' ? 'no' : 'back'; O.end = now; await S.put('o:' + O.id, O); return mineOut();
+    }
+    if (o.do === 'accept') {
+      const O = await S.get('o:' + String(o.id || '')); if (!O || O.b !== me || !live(O)) return no('That offer is already closed.');
+      const [BA, BB] = await Promise.all([base(O.a), base(O.b)]); if (!BA || !BB) return no(BUSY);
+      const r = await S.transaction(async (T) => {
+        if (await T.get('off')) return { error: PAUSED };
+        const F = await T.get('o:' + O.id); if (!F || !live(F)) return { error: 'That offer is already closed.' };
+        const MA = await this.tHas(F.a, BA, T), MB = await this.tHas(F.b, BB, T);
+        if (F.give.some((c) => !MA.has(c.cid)) || F.get.some((c) => !MB.has(c.cid))) { F.st = 'void'; F.end = now; await T.put('o:' + F.id, F); return { error: 'One of those cards has already been traded, so this offer is closed.' }; }
+        for (const [M, B, lose, gain, who] of [[MA, BA, F.give, F.get, 'Their'], [MB, BB, F.get, F.give, 'Your']]) {   // binder room: only a trade that adds cards can be refused
+          const cap = Number(B.cap) || 0, was = [...M.values()].filter((c) => !this.tFree(c)).length, n = was - lose.filter((c) => !this.tFree(c)).length + gain.filter((c) => !this.tFree(c)).length;
+          if (cap && n > was && n > cap) return { error: who + ' binder doesn\'t have room for this trade.' };
+        }
+        const rows = [], moved = new Set(); let at = Date.now();
+        for (const x of [...F.give, ...F.get]) { const W = await T.get('own:' + x.cid); if (W && W.at >= at) at = W.at + 1; }   // a card's trades are always in time order
+        for (const [cards, M, from, to] of [[F.give, MA, F.a, F.b], [F.get, MB, F.b, F.a]]) for (const x of cards) {
+          const k = x.cid, c = M.get(k), W = await T.get('own:' + k), orig = W ? W.orig : from; moved.add(k);
+          await T.delete('in:' + from + ':' + k); if (from === orig) await T.put('out:' + from + ':' + k, 1);
+          if (to === orig) await T.delete('out:' + to + ':' + k); else await T.put('in:' + to + ':' + k, c);
+          await T.put('own:' + k, { to, orig, at, tid: F.id }); await T.delete('l:' + k);
+          rows.push({ at, src: 'trade:' + F.id, from, to, name: (await T.get('n:' + to)) || '', card: c });
+        }
+        F.st = 'done'; F.end = at; await T.put('o:' + F.id, F);
+        for (const [k, x] of await T.list({ prefix: 'o:' })) if (x.st === 'open' && x.id !== F.id && [...x.give, ...x.get].some((c) => moved.has(c.cid))) { x.st = 'void'; x.end = now; await T.put(k, x); }   // other offers with these cards close
+        await T.put('t:' + String(at).padStart(14, '0') + ':' + F.id, { id: F.id, a: F.a, b: F.b, give: F.give, get: F.get, at });
+        await T.put('log:' + F.id, rows); return { ok: true };
+      });
+      if (!r.ok) return no(r.error); await this.tFlush(); return mineOut();
+    }
+    return no('Unknown action.');
+  }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/trade') return this.trade(req);
     if (new URL(req.url).pathname === '/want') return this.want(req);
     if (new URL(req.url).pathname === '/sbrx') return this.sbrx(req);
     if (new URL(req.url).pathname === '/room') return this.room(req);
@@ -900,6 +1078,20 @@ export default {
       }
       const cache = caches.default, ck = new Request(url.origin + '/want'), hit = await cache.match(ck); if (hit) return hit;
       const r = await stub.fetch('https://relay/want'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=20' });
+      if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
+    }
+    if (url.pathname === '/trade') {   // 🔁 Collector Cards trading: its own object ("trade"); the public board is cached 10 s per Cloudflare location
+      const stub = relay(env, 'trade'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST') {
+        if (Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
+        const r = await stub.fetch('https://relay/trade', { method: 'POST', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: (await req.text()).slice(0, 4096) });
+        return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+      }
+      const b = String(url.searchParams.get('b') || '').replace(/[^0-9a-f]/g, '').slice(0, 12);
+      if (b) { const r = await stub.fetch('https://relay/trade?b=' + b); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
+      const cache = caches.default, ck = new Request(url.origin + '/trade'), hit = await cache.match(ck); if (hit && !url.searchParams.has('now')) return hit;
+      const r = await stub.fetch('https://relay/trade'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=10' });
       if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
       return res;
     }

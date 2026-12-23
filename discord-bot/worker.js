@@ -155,6 +155,7 @@ export default {
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
     if (url.pathname === '/pagevote') return pageVoteRoute(req, env);
+    if (url.pathname === '/cards/trade') return cardsTradeRoute(req, env);   // 🔁 the card trading ledger (sbsn-live /trade): word check + the permanent card record (service binding only)
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
@@ -1871,6 +1872,27 @@ async function hillFbRoute(req, env, ctx) {
       embeds: [{ title: '📋 Hill feedback' + (old >= 0 ? ' (updated)' : '') + (a.name ? ' · ' + a.name : ''), description: (txt || 'Votes only.'), color: 0xffd166, url: 'https://smallball.club/hill/feedback/results/' }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
   }
   return out({ ok: true, updated: old >= 0 });
+}
+
+// 🔁 Collector Cards trading (Benton, Dec 22: "Need an up for trade option and trade forum"). The trades themselves live in the
+// sbsn-live relay (/trade, one storage object, so a swap is all or nothing); it asks the bot for two things over its service
+// binding (the bare host smallball-bot, which the internet can't use):
+//   { do: 'check', x, max, name }   the same word filter as battle cries; name: 1 also applies the first-name rule
+//   { do: 'log', rows }             one new, never-changed card record entry per traded card
+async function cardsTradeRoute(req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+  if (req.method !== 'POST' || new URL(req.url).hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
+  const o = await req.json().catch(() => ({}));
+  if (o.do === 'check') { const r = ccCheck(o.x, Math.min(400, Number(o.max) || CC_MAX)); return out(r.why ? { ok: true, why: r.why } : { ok: true, t: o.name ? histName(r.t) : r.t }); }
+  if (o.do === 'admin') return out({ ok: !!env.SHARED_SECRET && o.key === env.SHARED_SECRET });   // the pause switch on cards/fixes/
+  if (o.do === 'log') {
+    const kv = clanKV(env); if (!kv) return out({ ok: false }, 503);
+    const id = (x) => String(x || '').replace(/[^0-9a-f]/g, '').slice(0, 12);
+    try { for (const r of (Array.isArray(o.rows) ? o.rows : []).slice(0, 12)) await kv.put(CARDS_REG + ((r.card && r.card.season) || CARDS_SEASON) + ':t:' + (Number(r.card && r.card.mint) || 0) + ':' + Number(r.at),
+      JSON.stringify({ at: Number(r.at), src: String(r.src || '').slice(0, 40), from: id(r.from), to: id(r.to), name: String(r.name || '').slice(0, 24), cards: [cardSlim(r.card)] })); } catch (e) { return out({ ok: false }, 500); }
+    return out({ ok: true });
+  }
+  return out({ ok: false }, 400);
 }
 
 // 🔎 Real Stats searches that found nothing (Slip, Dec 16: "If someone searches for something on real stats and it doesn't
@@ -3950,10 +3972,10 @@ async function cardShop(env, base, me, club, pick) {
 // WORD = blocked as a whole word (so "class" and "Scunthorpe" are fine). Mild words like "damn" still go to a mod.
 const CC_ANY = atob('ZnVjayBmdWsgc2hpdCBuaWdnIGZhZ2dvdCB3aG9yZSBiaXRjaCBhc3Nob2xlIHJhcGlzdCBwdXNzeSBkaWxkbyBwb3JuIHdhbmsgaml6eiBibG93am9iIGhhbmRqb2IgaGl0bGVyIG5hemkga2lrZSB3ZXRiYWNrIGNoaW5rIHRyYW5ueSByZXRhcmQgcGVkb3BoIG1vdGhlcmYgY29ja3N1Y2sgZGlja2hlYWQgcGVuaXMgdmFnaW5h').split(' '), CC_WORD = new Set(atob('YXNzIGFyc2UgZmFnIGR5a2UgY29vbiBzcGljIGdvb2sgcGFraSB0aXQgdGl0dGllcyBib29iIGN1bSBjb2NrIGRpY2sgc2x1dCByYXBlIHJhcGVkIHJhcGluZyBzZXggc2V4eSBudWRlIGFuYWwgYW51cyBra2sga3lzIGhlaWwgamloYWQgaXNpcyBuaWdnYSBuaWdhIG5pZ2dlciBuaWdlciBwZWRvIG1vbGVzdCB0d2F0IHByaWNrIGJhc3RhcmQgaG9lIGhvZXMgdGhvdCBmdWMgZnVxIGZjayBwaHVjayBwaHVrIGJ0Y2ggYmlhdGNoIHNodCB3dGYgc3RmdSBtaWxmIHN1aWNpZGUgbWV0aCBoZXJvaW4gY29jYWluZSB0ZXJyb3Jpc3QgaG9sb2NhdXN0IGx5bmNoIGdlc3RhcG8gc3dhc3Rpa2EgY3VudCBjdW50eQ==').split(' ')), CC_PHRASE = atob('a2lsbCB5b3Vyc2VsZnxraWxsIHlvdXIgc2VsZnxraWxsIHVyc2VsZnxoYW5nIHlvdXJzZWxmfGdvIGRpZXxkaWUgaW4gYSBmaXJlfG5lY2sgeW91cnNlbGZ8ZW5kIHlvdXIgbGlmZXx3aGl0ZSBwb3dlcnxoZWlsfGdhcyB0aGV8Z28gYmFjayB0byB5b3VyIGNvdW50cnl8aSB3aWxsIGtpbGx8Z29ubmEga2lsbCB5b3V8a2lsbCB5b3V8a2lsbCB5b3VyIGZhbWlseXx5b3VyIG1vbXx5b3VyIG1vdGhlcnx5b3VyIHdpZmV8eW91ciBzaXN0ZXJ8eW91ciBkYXVnaHRlcnx5b3VyIGtpZHN8Ym9tYiB0aHJlYXR8c2hvb3QgdXA=').split('|');
 const CC_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g', $: 's', '!': 'i', '+': 't' };
-function ccCheck(raw) {
+function ccCheck(raw, max = CC_MAX) {
   const t = String(raw || '').normalize('NFKC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
   if (!t) return { t: '' };
-  if (t.length > CC_MAX) return { why: 'keep it to ' + CC_MAX + ' characters' };
+  if (t.length > max) return { why: 'keep it to ' + max + ' characters' };
   if (/https?:|www\.|discord\s*\.|\b[a-z0-9-]+\s?\.\s?(?:com|net|org|gg|io|club|tv|co|me|ly|xyz|link|app|dev)\b/i.test(t)) return { why: 'no links' };
   if (/[@#<>`*_~|\\[\]{}]/.test(t)) return { why: 'no tags, pings or formatting signs' };
   if (!/^[\p{Script=Latin}\p{N} .,!?¡¿'"&%$+:;()\/=-]+$/u.test(t)) return { why: 'plain letters, numbers and punctuation only' };

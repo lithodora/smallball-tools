@@ -10,6 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the Christmas Eve rip party, Dec 24 to Jan 1).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=1">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -43,7 +44,6 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .pk-se{font:700 13px "Space Grotesk";letter-spacing:2px;color:#ffe066;text-transform:uppercase}
 .pk-tap{margin-top:18px;background:#ffe066;color:#1a1030;font:14px Bungee;padding:7px 12px;border-radius:999px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
-@keyframes sweep{from{background-position:150% 0}to{background-position:-50% 0}}
 /* cards */
 .deck{position:relative;width:280px;height:402px;cursor:pointer;perspective:1400px}
 .fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.25,.5,1)}
@@ -59,31 +59,6 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .rays.on{opacity:1}
 .rays.hd{background:repeating-conic-gradient(from 0deg,rgba(255,80,40,.35) 0 8deg,rgba(255,210,31,.3) 8deg 14deg,transparent 14deg 22deg);animation-duration:4s}
 @keyframes spin{to{transform:rotate(360deg)}}
-.cc{width:100%;height:100%;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--f1),var(--f2) 45%,var(--f2) 55%,var(--f1));box-shadow:0 14px 34px rgba(0,0,0,.55);position:relative}
-.cc.par-ref{background:linear-gradient(135deg,#ff6ad5,#c774e8 20%,#ad8cff 35%,#8795e8 50%,#94d0ff 65%,#7cffcb 80%,#fff36a)}
-.cc.par-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10)}
-.cc.par-holo{background:linear-gradient(135deg,#ff6ad5,#ffe066,#7cffcb,#94d0ff,#c774e8,#ff6ad5,#ffe066);background-size:300% 300%;animation:holo 4s linear infinite}
-@keyframes holo{from{background-position:0 0}to{background-position:100% 100%}}
-.cc-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#120c2a;color:#f4f0ff;font-family:Inter,sans-serif}
-.cc-park{position:absolute;inset:-10px;background:50% 60%/230% auto no-repeat #1c3a1c;filter:blur(2.6px) saturate(1.2) brightness(.92)}
-.cc-park.at-windup{background-position:50% 68%}.cc-park.at-stance,.cc-park.at-catcher{background-position:50% 98%;background-size:210% auto}.cc-park.at-gun{background-position:38% 60%}.cc-park.at-flyball{background-position:62% 30%}
-.cc-lights{position:absolute;inset:0;background:radial-gradient(circle at 14% 6%,rgba(255,250,220,.55),transparent 13%),radial-gradient(circle at 82% 4%,rgba(255,250,220,.45),transparent 11%),radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
-.cc-gnd{position:absolute;left:50%;top:256px;width:140px;height:22px;margin-left:-70px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.5),transparent 70%)}.cc-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,42,.05) 0%,rgba(18,12,42,0) 35%,rgba(18,12,42,.95) 80%)}
-.cc-star{position:absolute;top:10px;left:10px;background:#ffe066;color:#2b1f5c;border-radius:999px;padding:2px 10px;font:900 16px Archivo,sans-serif;box-shadow:0 3px 0 #b8860b}
-.cc-rc{position:absolute;top:10px;right:10px;background:#e63946;color:#fff;border-radius:6px;padding:2px 8px;font:900 16px Archivo,sans-serif;box-shadow:0 3px 0 #8d1b24}
-.cc-par{position:absolute;top:44px;right:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 7px;font:800 10px Inter,sans-serif;letter-spacing:.5px;text-transform:uppercase}
-.cc-spr{position:absolute;left:50%;top:44px;width:220px;height:236px;margin-left:-110px;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
-.cc-low{position:absolute;left:0;right:0;bottom:0;padding:10px 13px 11px;display:flex;flex-direction:column;gap:3px}
-.cc-chips{display:flex;gap:5px;white-space:nowrap}.cc-chips span{font-size:10.5px;font-weight:800;border-radius:4px;padding:2px 6px}.c1{background:#a24fff;color:#fff}.c2{background:#4fc8ff;color:#07051a}.c3{background:#e63946;color:#fff}
-.cc-nm{font:900 24px/1.02 Archivo,sans-serif;font-stretch:112%;color:#fff;text-shadow:0 3px 0 var(--f2);text-transform:uppercase;word-break:break-word}
-.cc-cl{font-size:12px;font-weight:500;color:#d8ceff}
-.cc-pool{margin-top:3px;font-size:8.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#d8ceff}.cc-pool.gm{color:#7dffb0}
-.cc-top{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}.cc-top div{background:rgba(255,255,255,.1);border-radius:6px;padding:4px 2px;text-align:center;font-size:8.5px;font-weight:700;color:#d8ceff;letter-spacing:.3px}
-.cc-top b{display:block;font:900 18px Archivo,sans-serif;color:#ffe066}
-.cc-line{display:flex;justify-content:space-between;font-size:10.5px;color:#d8ceff;margin-top:2px}.cc-line b{color:#fff;font-size:12px}
-.cc-foot{font-size:8.5px;color:#b9aee6;margin-top:1px}
-.cc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 45%,transparent 60%);background-size:250% 100%;animation:sweep 3.6s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
-.par-ref .cc-shine,.par-holo .cc-shine{background:linear-gradient(115deg,transparent 20%,rgba(255,106,213,.35) 35%,rgba(124,255,203,.35) 50%,rgba(148,208,255,.35) 60%,transparent 75%);background-size:250% 100%;mix-blend-mode:color-dodge}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 .btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none}
 .btn.alt{background:#24184a;color:#efeaff;font:700 15px "Space Grotesk"}
@@ -99,21 +74,6 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .big .flip>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .big .flip .b{transform:rotateY(180deg)}.big .flip.on .f{transform:rotateY(-180deg)}.big .flip.on .b{transform:rotateY(0)}
 .big .tip{margin:0;position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#cfc4ff;font:600 14px "Space Grotesk";pointer-events:none}
-.cb{width:100%;height:100%;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--f1),var(--f2));box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.cb-in{height:100%;border-radius:10px;overflow:hidden;background:#efe6cf;color:#2a2238;font-family:Inter,sans-serif;display:flex;flex-direction:column;
- background-image:repeating-linear-gradient(0deg,rgba(120,100,60,.05) 0 2px,transparent 2px 5px)}
-.cb-hd{background:var(--f2);color:#fff;padding:9px 12px 8px;display:flex;align-items:center;gap:9px}
-.cb-no{background:#fff;color:var(--f2);border-radius:50%;min-width:42px;height:42px;display:grid;place-items:center;font:900 11px/1 Archivo,sans-serif;text-align:center;padding:2px}
-.cb-nm{font:900 19px/1.02 Archivo,sans-serif;text-transform:uppercase;word-break:break-word}.cb-sub{font-size:10.5px;opacity:.88;margin-top:2px}
-.cb-bd{padding:9px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
-.cb-k{font:800 9.5px Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#7a5a20}
-.cb-t{width:100%;border-collapse:collapse;font-size:10.5px;text-align:center;background:#fff8e6;border:1.5px solid #d8c79c}
-.cb-t th{background:#2a2238;color:#ffe9a8;font-weight:800;font-size:8.5px;padding:3px 1px}.cb-t td{padding:3px 1px;border-top:1px solid #e6d7ad;font-weight:600}
-.cb-pool{font-size:10px;font-weight:700;color:#5a4a2a;margin-top:3px;text-align:center}
-.cb-t td:first-child,.cb-t th:first-child{text-align:left;padding-left:5px;font-weight:800}
-.cb-best{background:#fff8e6;border:1.5px dashed #c9a85a;border-radius:7px;padding:6px 8px;font-size:11.5px;line-height:1.35}.cb-best b{color:#7a3410}.cb-best a{color:#1d4e89;font-weight:700}
-.cb-fact{font-size:11px;line-height:1.4;color:#4a3f5c}
-.cb-ft{margin-top:auto;font-size:8.5px;color:#7d7290;border-top:1px solid #d8c79c;padding-top:5px}
 .keep{margin:4px auto 10px;max-width:520px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;text-align:center;color:#efeaff}
 .keep .btn{margin-top:6px}.keep input{background:#120c2a;border:1.5px solid #5a46a8;border-radius:10px;color:#fff;padding:9px 12px;font:15px Inter,sans-serif;width:min(260px,100%);margin:6px 4px 0}
 .keep .err{color:#ff8fa0;font-size:13px;margin-top:6px}.keep .ok{color:#7cffcb;font-weight:700}
@@ -121,90 +81,12 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .mine h2{font:22px Bungee;color:#ffe066;margin:0 0 4px}.mine .sm{color:#cfc4ff;font-size:13.5px}
 .xm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xm .btn{font-size:13px}
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
-.cc.par-star{background:radial-gradient(circle at 20% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#ffe066,#0b1a4a 25%,#1d3c8f 50%,#0b1a4a 75%,#ffe066);background-size:60px 60px,80px 80px,70px 70px,100% 100%;box-shadow:0 0 30px rgba(255,224,102,.65),0 14px 34px rgba(0,0,0,.55)}
-.cc.par-star .cc-par{background:linear-gradient(90deg,#ffe066,#fff6c2);color:#1a1030}
-/* 🎅 Santa's Gift, 🍪 Cookies & Milk, 🧶 Ugly Sweater (Christmas edition) */
-.cc.gift{background:linear-gradient(135deg,#ffe066,#d62828 30%,#fff 50%,#0f5132 70%,#ffe066);box-shadow:0 0 30px rgba(214,40,40,.6),0 14px 34px rgba(0,0,0,.55)}
-.gf-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d5c3c,#0a2416 75%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 14px 10px;font-family:Inter,sans-serif}
-.gf-top{background:#d62828;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #7a1020}
-.gf-santa{width:120px;height:156px;margin:8px 0 2px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));image-rendering:pixelated}
-.gf-nm{font:900 26px/1 Archivo,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #7a1020}
-.gf-tk{margin:8px 0 6px;background:#ffe066;color:#3a2200;border:2px dashed #7a5a00;border-radius:8px;padding:4px 12px;font:900 15px Archivo,sans-serif}
-.gf-line{font-size:12px;line-height:1.35;color:#e8ffe9}.gf-ft{margin-top:auto;font-size:8.5px;color:#cde8d4}
-.cc.bat{background:repeating-radial-gradient(circle at 30% 30%,#7a4a1c 0 3px,transparent 3px 14px),linear-gradient(135deg,#f6e7c8,#d9b77e 50%,#f6e7c8)}
-.bt-top{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:5;background:#fff8ec;color:#6a3a10;border-radius:999px;padding:2px 12px;font:900 12px Archivo,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #b08550}
-.bt-spr{position:absolute;top:62px;width:130px;height:150px;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));pointer-events:none}
-.bt-p{left:4px}.bt-c{right:4px}.bt-cm{position:absolute;left:50%;top:150px;width:46px;margin-left:-23px;z-index:2}
-.bt-nm{font:900 21px/1.05 Archivo,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #000}.bt-nm span{color:#ffe066}
-.cc.par-sweater{background:repeating-linear-gradient(90deg,var(--f1) 0 8px,#fff 8px 10px),var(--f1);background:conic-gradient(from 45deg,var(--f1) 25%,#fff 0 50%,var(--f2) 0 75%,#fff 0) 0 0/14px 14px;box-shadow:0 0 0 2px #fff inset,0 14px 34px rgba(0,0,0,.55)}
-.cc.par-sweater .cc-par{background:#fff;color:#7a1020}
 .sq{margin-top:10px;background:rgba(0,0,0,.25);border:1.5px dashed #ffe066;border-radius:10px;padding:8px 10px}.sq select{background:#120b26;color:#fff;border:1.5px solid #5a46a8;border-radius:8px;padding:6px 8px;margin:6px 4px 0 0;font:inherit}
-/* 🌭 Hot Dog: the everyday cousin, a still mustard-and-ketchup frame with a few dogs in the sky */
-.cc.par-dog{background:repeating-linear-gradient(135deg,#ffd21f 0 14px,#e63a1e 14px 22px,#ffd21f 22px 36px);box-shadow:0 0 16px rgba(255,160,40,.45),0 14px 34px rgba(0,0,0,.55)}
-.cc.par-dog .cc-par{background:#ffd21f;color:#7a1800}
-.cc-dogs.still{animation:none;opacity:.45;background-size:130px 100px}
-/* 🌭 HAWT DOG: mustard and ketchup refractor, sizzling, raining dogs behind the man */
-.cc.par-hawt{background:conic-gradient(from var(--hd,0deg),#ffd21f,#ff4b2b,#ff9f1c,#fff36b,#ff2e63,#ffd21f);animation:hdspin 3s linear infinite;box-shadow:0 0 34px rgba(255,120,30,.85),0 0 70px rgba(255,210,31,.45),0 14px 34px rgba(0,0,0,.55)}
-@property --hd{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes hdspin{to{--hd:360deg}}
-.cc.par-hawt .cc-in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;background:repeating-linear-gradient(115deg,rgba(255,60,40,.0) 0 14px,rgba(255,210,31,.55) 18px,rgba(255,60,40,.0) 24px);background-size:200% 200%;animation:holo 2.2s linear infinite alternate}
-.cc.par-hawt .cc-par{background:linear-gradient(90deg,#ff2e2e,#ffd21f);color:#3a0d00;font-size:11px;box-shadow:0 0 12px #ff9f1c}
-.cc.par-hawt .cc-nm{background:linear-gradient(90deg,#fff36b,#ffb02e,#fff36b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #7a1800)}
-.cc-dogs{position:absolute;inset:0 0 40% 0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70'%3E%3Ctext x='4' y='26' font-size='22' transform='rotate(-20 15 20)'%3E%F0%9F%8C%AD%3C/text%3E%3Ctext x='50' y='62' font-size='18' transform='rotate(25 60 55)'%3E%F0%9F%8C%AD%3C/text%3E%3C/svg%3E");background-size:90px 70px;opacity:.75;animation:dogs 4s linear infinite}
-@keyframes dogs{from{background-position:0 0}to{background-position:30px 140px}}
-.cc-topper.hd{filter:drop-shadow(0 0 12px #ff7a1c) drop-shadow(0 0 4px #ffd21f);animation:hdbob 1.2s ease-in-out infinite}
-@keyframes hdbob{50%{transform:translateY(-4px) rotate(-8deg)}}
-.cc-topper{position:absolute;left:50%;top:-22px;margin-left:-22px;width:44px;height:44px;z-index:7;font-size:38px;line-height:44px;text-align:center;filter:drop-shadow(0 0 10px #ffe066);animation:tw 2.4s ease-in-out infinite;pointer-events:none}
-.cc.leg{background:linear-gradient(135deg,#5a2ca0,#1d3c8f 50%,#5a2ca0)}.cc.leg.rare-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10)}
-.cc.leg.par-holo{background:linear-gradient(135deg,#ff6ad5,#ffe066,#7cffcb,#94d0ff,#c774e8,#ff6ad5,#ffe066);background-size:300% 300%;animation:holo 4s linear infinite;box-shadow:0 0 26px rgba(199,116,232,.7),0 14px 34px rgba(0,0,0,.55)}
-.par-holo .lg-in.art::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,106,213,.45),rgba(255,224,102,.35) 25%,rgba(124,255,203,.45) 50%,rgba(148,208,255,.45) 75%,rgba(199,116,232,.45));background-size:250% 250%;mix-blend-mode:color-dodge;animation:holo 5s linear infinite;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 70%);mask-image:linear-gradient(180deg,#000 50%,transparent 70%)}.lg-in.art>*{position:relative;z-index:1}
-.lg-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;font-family:Inter,sans-serif;background:repeating-conic-gradient(from 0deg at 50% 38%,#24145a 0 10deg,#2e1b6e 10deg 20deg);display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;text-align:center}
-.lg-set{background:#ffe066;color:#1a1030;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 3px 0 #a24fff}
-.lg-em{width:130px;height:130px;margin:18px 0 10px;border-radius:50%;background:#fff center/80% no-repeat;display:grid;place-items:center;font:900 46px Archivo,sans-serif;color:#2b1f5c;box-shadow:0 0 0 5px #ffe066,0 0 30px rgba(255,224,102,.55)}
-.lg-in.art{background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(10,6,2,.94) 72%),var(--img) center/cover}.lg-sp{flex:1}
-.lg-em.mono{background:var(--f2);color:#fff}.lg-em.emo{background:#fff6dc;font-size:64px}
-.lg-when{font:900 15px Archivo,sans-serif;color:#ffe066;letter-spacing:1px;text-transform:uppercase}
-.lg-nm{font:900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;margin:4px 0 6px;text-shadow:0 3px 0 #000;word-break:break-word}
-.lg-line{font-size:13px;color:#e4dcff;line-height:1.35}.lg-tag{margin-top:8px;background:#e63946;border-radius:6px;padding:2px 9px;font:800 11px Inter,sans-serif;text-transform:uppercase}
-.lg-ft{margin-top:auto;font-size:8.5px;color:#cfc4ff;line-height:1.35}
-.cc.par-one{background:linear-gradient(135deg,#1a1a1a,#3a3a3a 40%,#c9a227 50%,#1a1a1a 60%,#2a2a2a)}
-.cc-logo{position:absolute;right:10px;top:170px;width:46px;height:46px;border-radius:50%;background:#fff center/84% no-repeat;box-shadow:0 2px 0 var(--f2),0 4px 10px rgba(0,0,0,.4);z-index:2}
-.cc-logo.mono{display:grid;place-items:center;background:var(--f2);color:#fff;font:900 15px Archivo,sans-serif;border:2px solid var(--f1)}
-.cc-mint{position:absolute;left:10px;top:44px;background:rgba(0,0,0,.55);color:#ffe066;border:1px solid rgba(255,224,102,.6);border-radius:5px;padding:1px 6px;font:800 10px Archivo,sans-serif;letter-spacing:.4px;z-index:2}
-.cc-vis{position:absolute;left:8px;top:96px;width:74px;height:96px;image-rendering:pixelated;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));pointer-events:none}
-.cc-xl{position:absolute;left:0;top:0;width:100%;height:46px;z-index:6;pointer-events:none;overflow:visible}
-.cc-xl .bl{animation:tw 1.8s ease-in-out infinite}.cc-xl .b1{animation-delay:.6s}.cc-xl .b2{animation-delay:1.2s}
-@keyframes tw{50%{opacity:.3}}
-.cc-snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff,transparent),radial-gradient(2.5px 2.5px at 38% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 30%,#fff,transparent),radial-gradient(2px 2px at 85% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 25% 85%,#fff,transparent),radial-gradient(2px 2px at 72% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 50% 45%,#fff,transparent),radial-gradient(2px 2px at 92% 40%,#fff,transparent);background-size:100% 220px;animation:snow 7s linear infinite;opacity:.9}
-@keyframes snow{from{background-position:0 0}to{background-position:12px 220px}}
-.cc-drift{position:absolute;left:-6px;right:-6px;top:200px;height:40px;background:radial-gradient(ellipse 30% 60% at 15% 100%,#f4fbff 60%,transparent 62%),radial-gradient(ellipse 34% 70% at 55% 100%,#eaf6ff 60%,transparent 62%),radial-gradient(ellipse 30% 55% at 92% 100%,#f4fbff 60%,transparent 62%);opacity:.9;pointer-events:none}
-.ed-xmas .cc-fade{background:linear-gradient(180deg,rgba(10,30,40,0) 0%,rgba(10,30,40,0) 40%,rgba(12,36,30,.97) 66%)}
-.ed-xmas .cc-star,.ed-xmas .cc-rc{top:40px}.ed-xmas .cc-par,.ed-xmas .cc-mint{top:74px}
-.c4{background:linear-gradient(90deg,#c1121f,#2d6a4f);color:#fff}
-.cc-shine{z-index:4}.cc-low{z-index:2}.cc-star,.cc-rc,.cc-par{z-index:5}
 @media (prefers-reduced-motion: reduce){.cc-snow,.cc-xl .bl{animation:none}}
 .how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
 .how b{color:#ffe066}
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
 @media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
-/* 🎨 Texture + easier reading (Benton, Dec 22: "plain backgrounds … boring"; "font is nice but hard to read") */
-.cc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 2px,transparent 2px 6px),radial-gradient(circle at 30% 20%,rgba(255,255,255,.25),transparent 60%);mix-blend-mode:overlay}
-.cc-in,.lg-in{z-index:1}
-.cc-low{background:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1.7px) 0 0/7px 7px,repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 5px,transparent 5px 12px),linear-gradient(160deg,color-mix(in srgb,var(--f2) 75%,#000) 0%,#0b0718 85%);border-top:3px solid var(--f1);box-shadow:inset 0 3px 0 var(--f2)}
-.cc-low::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:repeating-linear-gradient(90deg,var(--f1) 0 14px,#fff 14px 17px)}
-.cc-nm{font-stretch:100%;letter-spacing:.4px;text-shadow:-1.5px -1.5px 0 #0b0718,1.5px -1.5px 0 #0b0718,-1.5px 1.5px 0 #0b0718,1.5px 1.5px 0 #0b0718,0 4px 0 var(--f2)}
-.cc-cl{font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000}
-.cc-foot{font-size:9.5px;color:#e4dcff;text-shadow:0 1px 2px #000}
-.cc-chips span{font-size:11.5px;letter-spacing:.3px}
-.cb-in{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(0deg,rgba(122,90,32,.05) 0 1px,transparent 1px 4px),#efe6cf}
-.cb-hd{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 3px,transparent 3px 9px),var(--f2);border-bottom:3px solid var(--f1)}
-.cb-nm{letter-spacing:.4px}.cb-sub{font-size:12px;opacity:1}
-.cb-t{font-size:12.5px}.cb-t th{font-size:10px}.cb-t td{font-weight:700}
-.cb-k{font-size:10.5px}.cb-best{font-size:12.5px}.cb-fact{font-size:12px;color:#2e2640}.cb-ft{font-size:10px;color:#5a506c}
-/* a back with lots of extras shrinks to stay card size (fitBack) */
-.cb-in.tight .cb-bd{gap:4px;padding:7px 10px}.cb-in.tight .cb-fact,.cb-in.tight .cb-best{font-size:10.5px;line-height:1.3}.cb-in.tight .cb-ft{font-size:8.5px}.cb-in.tight .cb-hd{padding:6px 10px}
-.cb-no{border-radius:22px;padding:2px 7px;font-size:10px;flex:none}
-.lg-nm{text-shadow:-1.5px -1.5px 0 #0b0718,1.5px -1.5px 0 #0b0718,-1.5px 1.5px 0 #0b0718,1.5px 1.5px 0 #0b0718,0 4px 0 #000}.lg-line{font-size:13.5px;color:#fff}.lg-ft{font-size:10px;color:#e4dcff}
 </style>
 </head>
 <body>
@@ -220,217 +102,15 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
   <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets a free pack for each of their clubs, saved to their binder. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK } from "../card-view.mjs?v=1";
+import { moves, withTrades, tradeId } from "../trades.mjs?v=1";
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
-const SEASON = 486, PACK = 12;
-// the set's title (Benton, Dec 22: "485 cards title"): the 486 packs carry Season 485 numbers, so the set is named Season 485.
-// SEASON stays the data season (pack files, kept-card keys, serials); SET_NAME is only what the cards and page say.
-const SET_NAME = 485;
+const PACK = 12;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
-
-// smooth sprites (the cards thread's pick: Scale2x ×2 after shrinking the 4× sprite back to 1 px)
-const SM = new Map();
-// 🎨 the club's own uniform (Slip, Dec 22: "1064's unis are red with white caps"): SmallBall's hat/uni numbers, the same
-// recolour SmallBall's game uses (the kit's kitPal): grey pixels are the uniform, the pure red ones the cap and trim.
-const HSV = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), v = n / 255, s = n ? (n - m) / n : 0; let h = 0; if (s) { const l = n - m, c = (n - r) / l, u = (n - g) / l, d = (n - b) / l; h = r === n ? d - u : g === n ? 2 + c - d : 4 + u - c; h /= 6; if (h < 0) h += 1; } return [h, s, v]; };
-const RGB = (h, s, v) => { if (!s) { const c = Math.round(v * 255); return [c, c, c]; } const n = (h - Math.floor(h)) * 6, f = n - Math.floor(n), r = v * (1 - s), a = v * (1 - s * f), o = v * (1 - s * (1 - f)), L = (c) => Math.round(c * 255);
-  switch (Math.trunc(n)) { case 0: return [L(v), L(o), L(r)]; case 1: return [L(a), L(v), L(r)]; case 2: return [L(r), L(v), L(o)]; case 3: return [L(r), L(a), L(v)]; case 4: return [L(o), L(r), L(v)]; default: return [L(v), L(r), L(a)]; } };
-function recolor(d, hu, W) {
-  const [hat, uni, knit] = String(hu).split(",").map(Number); if (!(hat >= 0) || !(uni >= 0)) return;
-  const hh = (hat & 15) / 15, hs = (hat >> 4 & 15) / 15, uh = (uni & 7) / 7, us = (uni >> 3 & 7) / 7, ua = (uni >> 6 & 3) / 3, memo = new Map();
-  const KN = { top: 1e9, bot: -1, torso: 0 };
-  if (knit) { for (let k = 0; k < d.length; k += 4) if (d[k + 3] === 255) { const [, s1] = HSV(d[k], d[k + 1], d[k + 2]); if (s1 < 0.07 && Math.max(d[k], d[k + 1], d[k + 2]) > 90) { const y = Math.floor((k >> 2) / W) >> 2; if (y < KN.top) KN.top = y; if (y > KN.bot) KN.bot = y; } }
-    KN.torso = Math.round((KN.bot - KN.top) * 0.5); }
-  for (let k = 0; k < d.length; k += 4) {
-    if (d[k + 3] < 255) continue;
-    const key = (d[k] << 16) | (d[k + 1] << 8) | d[k + 2]; let out = memo.get(key);
-    if (out === undefined) {
-      const [h, s, v] = HSV(d[k], d[k + 1], d[k + 2]);
-      out = s < 0.07 ? RGB(uh, ua, Math.min(1, v * (us * 0.7 + 0.5))) : (h < 0.03 || h > 0.97) && s > 0.85 ? RGB(hh, hs, Math.min(1, v * 1.8)) : null;
-      memo.set(key, out);
-    }
-    if (out && knit) {
-      // 🧶 Ugly Sweater: the shirt (top part of the uniform) becomes a knit sweater in club colours:
-      // a hat-colour collar, a white band with a zigzag across the chest, and snow dots; the pants stay as they are
-      const [h, s0, v] = HSV(d[k], d[k + 1], d[k + 2]), px = ((k >> 2) % W) >> 2, py = Math.floor((k >> 2) / W) >> 2;
-      if (s0 < 0.07 && py <= KN.top + KN.torso) {
-        const r = py - KN.top, c = Math.max(3, Math.round(KN.torso * 0.5)), sh = Math.min(1, 0.55 + v * 0.55);
-        const U = RGB(uh, Math.max(ua, 0.8), Math.min(1, sh * (us * 0.4 + 0.55))), Hc = RGB(hh, Math.max(hs, 0.7), Math.min(1, sh)), Wh = RGB(0, 0, Math.min(1, 0.75 + v * 0.3));
-        out = r <= 0 ? Hc : r === c - 1 || r === c + 1 ? Wh : r === c ? (px % 2 ? Hc : Wh) : (r % 3 === 1 && (px + r) % 4 === 0) ? Wh : U;
-      }
-    }
-    if (out) { d[k] = out[0]; d[k + 1] = out[1]; d[k + 2] = out[2]; }
-  }
-}
-function smooth(src, hu) {
-  const K = src + (hu ? "#" + hu : "");
-  if (SM.has(K)) return SM.get(K);
-  const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
-    const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-    const id0 = x.getImageData(0, 0, W, H); if (hu) recolor(id0.data, hu, W);
-    let a = new Uint32Array(id0.data.buffer.slice(0)), w = W, h = H;
-    for (const f of [4, 2]) { if (W % f || H % f) continue; let same = true;
-      for (let j = 0; j < H && same; j++) for (let i = 0; i < W; i++) if (a[j * W + i] !== a[(j - j % f) * W + (i - i % f)]) { same = false; break; }
-      if (same) { w = W / f; h = H / f; const d = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = a[j * f * W + i * f]; a = d; break; } }
-    for (let k = 0; k < a.length; k++) { const al = a[k] >>> 24; if (al > 0 && al < 200 && (a[k] & 0xffffff) === 0) a[k] = 0; }
-    for (let pass = 0; pass < 2; pass++) {
-      const o = new Uint32Array(w * h * 4), at = (i, j) => a[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))];
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), L = at(i - 1, j), D = at(i, j + 1); let p1 = P, p2 = P, p3 = P, p4 = P;
-        if (L === A && L !== D && A !== B) p1 = A; if (A === B && A !== L && B !== D) p2 = B; if (D === L && D !== B && L !== A) p3 = L; if (B === D && B !== A && D !== L) p4 = D;
-        const k = j * 4 * w + i * 2; o[k] = p1; o[k + 1] = p2; o[k + w * 2] = p3; o[k + w * 2 + 1] = p4;
-      }
-      a = o; w *= 2; h *= 2;
-    }
-    const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
-    ok(c2.toDataURL("image/png"));
-  } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
-  SM.set(K, pr); return pr;
-}
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
-
-// Card numbers (players' feedback, Dec 22): real season totals while a man has under 10 games, per game from 10 on, and
-// always from ONE pool of games: Good matches+ only once he has 5 of them (pack gm: 1), else all games. Never mixed.
-const POOL = ["All games", "Good matches+", "Pro League"];
-const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
-const VIS_SVG = {
-santa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52" shape-rendering="crispEdges"><rect x="2" y="0" width="4" height="2" fill="#2a0f12"/><rect x="24" y="0" width="6" height="2" fill="#2a0f12"/><rect x="30" y="0" width="4" height="2" fill="#ffffff"/><rect x="34" y="0" width="2" height="2" fill="#2a0f12"/><rect x="0" y="2" width="2" height="2" fill="#2a0f12"/><rect x="2" y="2" width="2" height="2" fill="#e0a660"/><rect x="4" y="2" width="2" height="2" fill="#b5793a"/><rect x="6" y="2" width="2" height="2" fill="#2a0f12"/><rect x="22" y="2" width="2" height="2" fill="#2a0f12"/><rect x="24" y="2" width="6" height="2" fill="#d62828"/><rect x="30" y="2" width="4" height="2" fill="#ffffff"/><rect x="34" y="2" width="2" height="2" fill="#cfd6de"/><rect x="36" y="2" width="2" height="2" fill="#2a0f12"/><rect x="0" y="4" width="2" height="2" fill="#2a0f12"/><rect x="2" y="4" width="2" height="2" fill="#e0a660"/><rect x="4" y="4" width="4" height="2" fill="#b5793a"/><rect x="8" y="4" width="2" height="2" fill="#2a0f12"/><rect x="20" y="4" width="2" height="2" fill="#2a0f12"/><rect x="22" y="4" width="8" height="2" fill="#d62828"/><rect x="30" y="4" width="2" height="2" fill="#9e1b1b"/><rect x="32" y="4" width="2" height="2" fill="#cfd6de"/><rect x="34" y="4" width="2" height="2" fill="#2a0f12"/><rect x="0" y="6" width="2" height="2" fill="#2a0f12"/><rect x="2" y="6" width="2" height="2" fill="#e0a660"/><rect x="4" y="6" width="6" height="2" fill="#b5793a"/><rect x="10" y="6" width="2" height="2" fill="#2a0f12"/><rect x="18" y="6" width="2" height="2" fill="#2a0f12"/><rect x="20" y="6" width="10" height="2" fill="#d62828"/><rect x="30" y="6" width="2" height="2" fill="#9e1b1b"/><rect x="32" y="6" width="2" height="2" fill="#2a0f12"/><rect x="2" y="8" width="2" height="2" fill="#2a0f12"/><rect x="4" y="8" width="2" height="2" fill="#e0a660"/><rect x="6" y="8" width="4" height="2" fill="#b5793a"/><rect x="10" y="8" width="2" height="2" fill="#2a0f12"/><rect x="16" y="8" width="2" height="2" fill="#2a0f12"/><rect x="18" y="8" width="12" height="2" fill="#d62828"/><rect x="30" y="8" width="2" height="2" fill="#9e1b1b"/><rect x="32" y="8" width="2" height="2" fill="#2a0f12"/><rect x="4" y="10" width="2" height="2" fill="#2a0f12"/><rect x="6" y="10" width="4" height="2" fill="#b5793a"/><rect x="10" y="10" width="2" height="2" fill="#2a0f12"/><rect x="14" y="10" width="2" height="2" fill="#2a0f12"/><rect x="16" y="10" width="18" height="2" fill="#ffffff"/><rect x="34" y="10" width="2" height="2" fill="#2a0f12"/><rect x="6" y="12" width="2" height="2" fill="#2a0f12"/><rect x="8" y="12" width="2" height="2" fill="#b5793a"/><rect x="10" y="12" width="2" height="2" fill="#2a0f12"/><rect x="14" y="12" width="2" height="2" fill="#2a0f12"/><rect x="16" y="12" width="18" height="2" fill="#cfd6de"/><rect x="34" y="12" width="2" height="2" fill="#2a0f12"/><rect x="6" y="14" width="2" height="2" fill="#2a0f12"/><rect x="8" y="14" width="2" height="2" fill="#b5793a"/><rect x="10" y="14" width="2" height="2" fill="#2a0f12"/><rect x="16" y="14" width="2" height="2" fill="#2a0f12"/><rect x="18" y="14" width="14" height="2" fill="#f4c29c"/><rect x="32" y="14" width="2" height="2" fill="#2a0f12"/><rect x="8" y="16" width="2" height="2" fill="#2a0f12"/><rect x="10" y="16" width="2" height="2" fill="#b5793a"/><rect x="12" y="16" width="2" height="2" fill="#2a0f12"/><rect x="16" y="16" width="2" height="2" fill="#2a0f12"/><rect x="18" y="16" width="2" height="2" fill="#f4c29c"/><rect x="20" y="16" width="2" height="2" fill="#222"/><rect x="22" y="16" width="6" height="2" fill="#f4c29c"/><rect x="28" y="16" width="2" height="2" fill="#222"/><rect x="30" y="16" width="2" height="2" fill="#f4c29c"/><rect x="32" y="16" width="2" height="2" fill="#2a0f12"/><rect x="8" y="18" width="2" height="2" fill="#2a0f12"/><rect x="10" y="18" width="2" height="2" fill="#b5793a"/><rect x="12" y="18" width="2" height="2" fill="#2a0f12"/><rect x="16" y="18" width="2" height="2" fill="#2a0f12"/><rect x="18" y="18" width="2" height="2" fill="#ef7b84"/><rect x="20" y="18" width="4" height="2" fill="#f4c29c"/><rect x="24" y="18" width="2" height="2" fill="#ef7b84"/><rect x="26" y="18" width="4" height="2" fill="#f4c29c"/><rect x="30" y="18" width="2" height="2" fill="#ef7b84"/><rect x="32" y="18" width="2" height="2" fill="#2a0f12"/><rect x="8" y="20" width="2" height="2" fill="#2a0f12"/><rect x="10" y="20" width="2" height="2" fill="#b5793a"/><rect x="12" y="20" width="4" height="2" fill="#2a0f12"/><rect x="16" y="20" width="18" height="2" fill="#ffffff"/><rect x="34" y="20" width="2" height="2" fill="#2a0f12"/><rect x="6" y="22" width="2" height="2" fill="#2a0f12"/><rect x="8" y="22" width="2" height="2" fill="#d62828"/><rect x="10" y="22" width="4" height="2" fill="#f4c29c"/><rect x="14" y="22" width="2" height="2" fill="#2a0f12"/><rect x="16" y="22" width="18" height="2" fill="#ffffff"/><rect x="34" y="22" width="2" height="2" fill="#2a0f12"/><rect x="6" y="24" width="2" height="2" fill="#2a0f12"/><rect x="8" y="24" width="2" height="2" fill="#d62828"/><rect x="10" y="24" width="4" height="2" fill="#f4c29c"/><rect x="14" y="24" width="4" height="2" fill="#d62828"/><rect x="18" y="24" width="14" height="2" fill="#ffffff"/><rect x="32" y="24" width="2" height="2" fill="#d62828"/><rect x="34" y="24" width="2" height="2" fill="#9e1b1b"/><rect x="36" y="24" width="2" height="2" fill="#2a0f12"/><rect x="6" y="26" width="2" height="2" fill="#2a0f12"/><rect x="8" y="26" width="12" height="2" fill="#d62828"/><rect x="20" y="26" width="10" height="2" fill="#ffffff"/><rect x="30" y="26" width="4" height="2" fill="#d62828"/><rect x="34" y="26" width="4" height="2" fill="#9e1b1b"/><rect x="38" y="26" width="2" height="2" fill="#2a0f12"/><rect x="8" y="28" width="2" height="2" fill="#2a0f12"/><rect x="10" y="28" width="12" height="2" fill="#d62828"/><rect x="22" y="28" width="6" height="2" fill="#ffffff"/><rect x="28" y="28" width="4" height="2" fill="#d62828"/><rect x="32" y="28" width="6" height="2" fill="#9e1b1b"/><rect x="38" y="28" width="2" height="2" fill="#2a0f12"/><rect x="8" y="30" width="2" height="2" fill="#2a0f12"/><rect x="10" y="30" width="10" height="2" fill="#d62828"/><rect x="20" y="30" width="4" height="2" fill="#ffffff"/><rect x="24" y="30" width="6" height="2" fill="#d62828"/><rect x="30" y="30" width="8" height="2" fill="#9e1b1b"/><rect x="38" y="30" width="2" height="2" fill="#2a0f12"/><rect x="8" y="32" width="2" height="2" fill="#2a0f12"/><rect x="10" y="32" width="10" height="2" fill="#d62828"/><rect x="20" y="32" width="4" height="2" fill="#ffffff"/><rect x="24" y="32" width="6" height="2" fill="#d62828"/><rect x="30" y="32" width="4" height="2" fill="#9e1b1b"/><rect x="34" y="32" width="4" height="2" fill="#f4c29c"/><rect x="38" y="32" width="2" height="2" fill="#2a0f12"/><rect x="8" y="34" width="2" height="2" fill="#2a0f12"/><rect x="10" y="34" width="10" height="2" fill="#d62828"/><rect x="20" y="34" width="4" height="2" fill="#ffffff"/><rect x="24" y="34" width="6" height="2" fill="#d62828"/><rect x="30" y="34" width="4" height="2" fill="#9e1b1b"/><rect x="34" y="34" width="4" height="2" fill="#2a0f12"/><rect x="8" y="36" width="2" height="2" fill="#2a0f12"/><rect x="10" y="36" width="10" height="2" fill="#222"/><rect x="20" y="36" width="4" height="2" fill="#ffd23f"/><rect x="24" y="36" width="10" height="2" fill="#222"/><rect x="34" y="36" width="2" height="2" fill="#2a0f12"/><rect x="8" y="38" width="2" height="2" fill="#2a0f12"/><rect x="10" y="38" width="10" height="2" fill="#d62828"/><rect x="20" y="38" width="4" height="2" fill="#ffffff"/><rect x="24" y="38" width="6" height="2" fill="#d62828"/><rect x="30" y="38" width="4" height="2" fill="#9e1b1b"/><rect x="34" y="38" width="2" height="2" fill="#2a0f12"/><rect x="8" y="40" width="2" height="2" fill="#2a0f12"/><rect x="10" y="40" width="10" height="2" fill="#d62828"/><rect x="20" y="40" width="4" height="2" fill="#ffffff"/><rect x="24" y="40" width="6" height="2" fill="#d62828"/><rect x="30" y="40" width="4" height="2" fill="#9e1b1b"/><rect x="34" y="40" width="2" height="2" fill="#2a0f12"/><rect x="8" y="42" width="2" height="2" fill="#2a0f12"/><rect x="10" y="42" width="20" height="2" fill="#ffffff"/><rect x="30" y="42" width="4" height="2" fill="#cfd6de"/><rect x="34" y="42" width="2" height="2" fill="#2a0f12"/><rect x="10" y="44" width="2" height="2" fill="#2a0f12"/><rect x="12" y="44" width="8" height="2" fill="#d62828"/><rect x="20" y="44" width="4" height="2" fill="#2a0f12"/><rect x="24" y="44" width="2" height="2" fill="#d62828"/><rect x="26" y="44" width="6" height="2" fill="#9e1b1b"/><rect x="32" y="44" width="2" height="2" fill="#2a0f12"/><rect x="10" y="46" width="2" height="2" fill="#2a0f12"/><rect x="12" y="46" width="8" height="2" fill="#d62828"/><rect x="20" y="46" width="4" height="2" fill="#2a0f12"/><rect x="24" y="46" width="2" height="2" fill="#d62828"/><rect x="26" y="46" width="6" height="2" fill="#9e1b1b"/><rect x="32" y="46" width="2" height="2" fill="#2a0f12"/><rect x="8" y="48" width="2" height="2" fill="#2a0f12"/><rect x="10" y="48" width="10" height="2" fill="#222"/><rect x="20" y="48" width="4" height="2" fill="#2a0f12"/><rect x="24" y="48" width="10" height="2" fill="#222"/><rect x="34" y="48" width="2" height="2" fill="#2a0f12"/><rect x="8" y="50" width="2" height="2" fill="#2a0f12"/><rect x="10" y="50" width="10" height="2" fill="#222"/><rect x="20" y="50" width="4" height="2" fill="#2a0f12"/><rect x="24" y="50" width="10" height="2" fill="#222"/><rect x="34" y="50" width="2" height="2" fill="#2a0f12"/></svg>`,
-snow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><circle cx="20" cy="41" r="10.5" fill="#f4fbff" stroke="#bcd7ea"/><circle cx="20" cy="25" r="8" fill="#f4fbff" stroke="#bcd7ea"/><circle cx="20" cy="13" r="6.5" fill="#f4fbff" stroke="#bcd7ea"/>
-<path d="M12 24 L3 18 M28 24 L35 19" stroke="#6b4226" stroke-width="1.8"/><path d="M33 13 a5 5 0 1 1 0 10 h-3 v-10z" fill="#8b5a2b"/>
-<path d="M13 19 h14 v3.5 h-14z M23 22 h3.5 v8 h-3.5z" fill="#d62828"/><circle cx="20" cy="27" r="1.1" fill="#222"/><circle cx="20" cy="31" r="1.1" fill="#222"/>
-<circle cx="17.5" cy="12" r="1" fill="#222"/><circle cx="22.5" cy="12" r="1" fill="#222"/><path d="M20 14 L27 15 L20 16Z" fill="#f28c28"/>
-<path d="M13 9 Q20 1 27 9 Z" fill="#1d4e89"/><rect x="20" y="7.5" width="10" height="2.4" rx="1.2" fill="#1d4e89"/></svg>`,
-comet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><path d="M14 10 L9 2 M11 6 L6 5 M26 10 L31 2 M29 6 L34 5" stroke="#7a5230" stroke-width="2.2" stroke-linecap="round"/>
-<rect x="11" y="30" width="20" height="13" rx="6" fill="#9b6a3f"/><rect x="12" y="41" width="4" height="10" fill="#7a5230"/><rect x="26" y="41" width="4" height="10" fill="#7a5230"/>
-<path d="M16 30 Q14 20 20 18 Q26 20 24 30Z" fill="#9b6a3f"/><ellipse cx="20" cy="16" rx="7" ry="6.5" fill="#a8744a"/><ellipse cx="20" cy="20" rx="4.5" ry="3" fill="#d9b48c"/><circle cx="20" cy="18.6" r="1.6" fill="#3b2516"/>
-<circle cx="17" cy="14.5" r="1" fill="#222"/><circle cx="23" cy="14.5" r="1" fill="#222"/>
-<path d="M13 11 Q20 4 27 11 Z" fill="#2d6a4f"/><rect x="20" y="9.5" width="9" height="2.4" rx="1.2" fill="#2d6a4f"/>
-<circle cx="34" cy="31" r="5" fill="#fffbe6"/><circle cx="34" cy="31" r="7.5" fill="#fff3a0" opacity=".35"/><path d="M31 28 q3 3 0 6 M37 28 q-3 3 0 6" stroke="#d62828" stroke-width=".9" fill="none"/></svg>`,
-cookies: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><rect x="26" y="22" width="10" height="20" rx="2" fill="#e8f4ff" stroke="#9cc3e0"/><rect x="27" y="26" width="8" height="15" fill="#fff"/><ellipse cx="31" cy="22.5" rx="5" ry="1.5" fill="#fff" stroke="#9cc3e0"/>
-<ellipse cx="17" cy="44" rx="15" ry="4.5" fill="#fff" stroke="#4a7fb0" stroke-width="1.5"/><ellipse cx="17" cy="43" rx="11" ry="3" fill="#e9f2fa"/>
-<circle cx="11" cy="38" r="5.5" fill="#c98a4b" stroke="#9a6430"/><circle cx="22" cy="38.5" r="5.5" fill="#d4975a" stroke="#9a6430"/><circle cx="16.5" cy="33" r="5.5" fill="#c98a4b" stroke="#9a6430"/>
-<circle cx="9.5" cy="37" r="1" fill="#3b2516"/><circle cx="12.5" cy="39.5" r="1" fill="#3b2516"/><circle cx="21" cy="37" r="1" fill="#3b2516"/><circle cx="24" cy="40" r="1" fill="#3b2516"/><circle cx="15" cy="32" r="1" fill="#3b2516"/><circle cx="18" cy="34.5" r="1" fill="#3b2516"/></svg>`};
-const VIS_NAME = { santa: "Santa Small", snow: "Snowball Sam", comet: "Comet", cookies: "Cookies & Milk" };
-const VIS_ICON = { santa: "🎅", snow: "⛄", comet: "🦌", cookies: "🍪" };
-const VIS = {};   // our own holiday visitors, drawn small and blown up like SmallBall's own sprites
-const visReady = Promise.all(Object.entries(VIS_SVG).map(([k, svg]) => new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 30; c.height = 39; c.getContext("2d").drawImage(im, 0, 0, 30, 39); VIS[k] = c.toDataURL(); ok(); }; im.onerror = ok; im.src = "data:image/svg+xml," + encodeURIComponent(svg); })));
-const LIGHTS = (() => {   // 🎄 a string of big glowing bulbs across the top of the card (Slip: "Christmas lights")
-  const C = ["#ff3b3b", "#ffd60a", "#2bff88", "#3fb8ff", "#ff5ad5", "#ff8c1a"];
-  let d = '<svg class="cc-xl" viewBox="0 0 280 46" preserveAspectRatio="none"><path d="M2 8 Q36 30 70 12 T140 12 T210 12 T278 8" stroke="#14301f" stroke-width="2.4" fill="none"/>';
-  for (let i = 0; i < 10; i++) { const x = 16 + i * 27.5, y = 14 + 7 * Math.abs(Math.sin((x / 70) * Math.PI)) * 0.9, c = C[i % C.length];
-    d += `<g class="bl b${i % 3}"><rect x="${x - 3}" y="${y - 6}" width="6" height="5" rx="1" fill="#2b2b2b"/><circle cx="${x}" cy="${y + 7}" r="13" fill="${c}" opacity=".3"/><ellipse cx="${x}" cy="${y + 6}" rx="5.5" ry="7.5" fill="${c}"/><ellipse cx="${x - 1.8}" cy="${y + 3.5}" rx="1.7" ry="2.5" fill="#fff" opacity=".8"/></g>`; }
-  return d + "</svg>"; })();
-// 🎨 each club's own colours, read from its logo (SmallBall.club's shared logos), so two clubs' cards never look alike
-const BOTL = "https://smallball-bot.bamafan425.workers.dev/logos/";
-const LOGOS = J(BOTL + "index.json").then((o) => o || {});
-const COL = new Map();
-function clubCol(t) {
-  if (COL.has(t)) return COL.get(t);
-  const pr = LOGOS.then((L) => !L[t] ? null : new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { try {
-    const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, bins = {};
-    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 40 || mx < 50 || mn > 225) continue;
-      const k = (r >> 5) + "," + (g >> 5) + "," + (b >> 5); (bins[k] = bins[k] || [0, 0, 0, 0]); bins[k][0]++; bins[k][1] += r; bins[k][2] += g; bins[k][3] += b; }
-    const top = Object.values(bins).sort((a, b) => b[0] - a[0]).map((v) => [v[1] / v[0], v[2] / v[0], v[3] / v[0]]);
-    if (!top.length) return ok({ logo: im.src });
-    const far = top.find((c2) => Math.abs(c2[0] - top[0][0]) + Math.abs(c2[1] - top[0][1]) + Math.abs(c2[2] - top[0][2]) > 120) || top[0].map((v) => v * 0.45);
-    const hex = (c2) => "#" + c2.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
-    const lum = (c2) => c2[0] * 0.3 + c2[1] * 0.59 + c2[2] * 0.11, [a, b2] = lum(top[0]) >= lum(far) ? [top[0], far] : [far, top[0]];
-    ok({ f1: hex(a), f2: hex(b2.map((v) => v * 0.75)), logo: im.src });
-  } catch (_) { ok(null); } }; im.onerror = () => ok(null); im.src = BOTL + t + ".png?v=" + L[t]; }));
-  COL.set(t, pr); return pr;
-}
-const initials = (n) => String(n || "?").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "SB";
-function tint(root) {
-  root.querySelectorAll("[data-ct]").forEach((el) => clubCol(el.dataset.ct).then((c) => { if (!c || !el.isConnected) return;
-    if (c.f1 && !/par-/.test(el.className)) { el.style.setProperty("--f1", c.f1); el.style.setProperty("--f2", c.f2); }
-    const lg = el.querySelector(".cc-logo, .lg-em.mono"); if (lg) { lg.classList.remove("mono"); lg.textContent = ""; lg.style.backgroundImage = `url(${c.logo})`; }
-  }));
-  visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
-}
-const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
-const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends" };
-// Backs are always the same size as the front: squeeze the extras when there are many.
-function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
-function backHtml(m, club) {
-  if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
-    <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
-      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
-  if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
-    <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
-      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
-      <div class="cb-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}<br>${m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
-  const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
-  const t = m.pit
-    ? `<tr><th></th><th>G</th><th>IP</th><th>W-L</th><th>K</th><th>BB</th><th>H</th><th>HR</th><th>RA/9</th></tr>` +
-      row("Season", [g, b.ip, m.s.w + "-" + m.s.l, b.k, b.bb, b.h, b.hr, m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2)])
-    : `<tr><th></th><th>G</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>` +
-      row("Season", [g, b.ab, b.h, b.b2, b.b3, b.hr, b.rbi, b.bb, b.k]);
-  const rates = m.pit ? `WHIP <b>${b.whip == null ? "—" : b.whip.toFixed(2)}</b> · ${b.k ?? m.s.k} K in ${b.ip ?? m.s.ip} innings`
-    : `AVG <b>${f3(m.s.avg)}</b> · OBP <b>${f3(b.obp)}</b> · SLG <b>${f3(b.slg)}</b> · OPS <b>${f3(m.s.ops)}</b>`;
-  const pool = m.g ? [`All ${m.g} of his games (not yet 5 Good matches+ or Pro League games)`, `🤝 Good matches+ games only: ${m.g} of his ${m.ga || m.g}`, `⭐ Pro League games only: ${m.g} of his ${m.ga || m.g} (not yet 5 Good matches+)`][m.gm || 0] : "";
-  const poolX = m.cx ? ` · his ${m.cx} walk-season game${m.cx > 1 ? "s" : ""} at Centennial Field left out` : "";
-  const facts = [m.par === "hawt" ? `🌭 HAWT DOG No. ${m.hawtNo} of ${m.hawtOf || 12}: the rarest card in the set. Only ${m.hawtOf || 12} exist this season.` : "", m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
-  const best = m.best ? `<div class="cb-best"><span class="cb-k">Best game</span><br><b>${esc(m.best.t)}</b> ${m.best.home ? "vs" : "at"} ${esc(m.best.vs)} · <a href="https://play.smallball.com/#/games/${m.best.g}" target="_blank" rel="noopener" onclick="event.stopPropagation()">watch it</a></div>` : "";
-  return `<div class="cb" style="--f1:${F[0]};--f2:${F[1]}"><div class="cb-in">
-    <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · ★${club.st || "?"} · #${club.t}</div></div></div>
-    <div class="cb-bd"><div><div class="cb-k">Season ${m.ss || SEASON} with ${esc(m.stn && m.st !== club.t ? m.stn : club.n)}</div><table class="cb-t">${t}</table>${pool ? `<div class="cb-pool">${pool}${poolX}</div>` : ""}</div>
-      <div class="cb-fact">${rates}</div>${best}${facts ? `<div class="cb-fact">${facts}</div>` : ""}
-      <div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : ""}<br>Numbers from SmallBall Real Stats (exhibitions left out)${m.raw && m.raw !== m.n ? " · on SmallBall as “" + esc(m.raw) + "”" : ""}</div></div></div></div>`;
-}
-const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
-function legHtml(m) {
-  const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
-  return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
-    <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
-    ${m.img ? '<div class="lg-sp"></div>' : `<div class="lg-em ${emo ? "emo" : "mono"}">${emo || esc(initials(c.n || m.n))}</div>`}
-    <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
-    <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
-    <div class="cc-shine"></div></div></div>`;
-}
-// 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
-const svgUrl = (k) => "data:image/svg+xml," + encodeURIComponent(VIS_SVG[k]);
-function giftHtml(m) {
-  return `<div class="cc gift" data-ct="${(m.club || {}).t || ""}"><div class="gf-in"><div class="cc-snow"></div>
-    <div class="gf-top">🎅 Santa's Gift · ${m.santaNo} of ${m.of || 10}</div>
-    <img class="gf-santa" src="${svgUrl("santa")}" alt="Santa Small">
-    <div class="gf-nm">Santa Small</div><div class="gf-tk">🎟 Quick Train ticket</div>
-    <div class="gf-line">Redeem this card and a real Quick Train ticket from the Prize Vault goes to your club. One per person, only ${m.of || 10} in all.</div>
-    <div class="gf-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div>${LIGHTS}</div></div>`;
-}
-// 🍪 Cookies & Milk: the club's pitcher and catcher on one card (Slip picked it, Dec 22)
-function batHtml(m, club) {
-  const F = FRAME(club.st), hu = club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}"` : "", p = m.p || {}, c = m.c || {};
-  return `<div class="cc bat" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
-    <div class="cc-park" style="background-image:url(../../realstats/img/p/${p.park || c.park || 2}.jpg)"></div><div class="cc-snow"></div><div class="cc-fade"></div>
-    <div class="bt-top">🍪 Cookies &amp; Milk 🥛</div>
-    <img class="bt-spr bt-p" src="../../realstats/img/s/windup.png" alt=""${hu} draggable="false"><img class="bt-spr bt-c" src="../../realstats/img/s/catcher.png" alt=""${hu} draggable="false">
-    <img class="bt-cm" src="${svgUrl("cookies")}" alt="">
-    <div class="cc-low"><div class="cc-chips"><span class="c1">P</span><span class="c1">C</span><span class="c4">🎄 XMAS</span></div>
-      <div class="bt-nm">${esc(p.n || "?")} <span>&amp;</span> ${esc(c.n || "?")}</div><div class="cc-cl">${esc(club.n)} · #${club.t} · the battery</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div>
-    <div class="cc-shine"></div>${LIGHTS}</div></div>`;
-}
-function cardHtml(m, club) {
-  if (m.kind === "leg") return legHtml(m);
-  if (m.kind === "gift") return giftHtml(m);
-  if (m.kind === "bat") return batHtml(m, club);
-  const F = FRAME(club.st);
-  const X = m.ed === "xmas";
-  return `<div class="cc${m.par ? " par-" + m.par : ""}${X ? " ed-xmas" : ""}" data-ct="${club.t}" style="--f1:${F[0]};--f2:${F[1]}"><div class="cc-in">
-    <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : m.par === "dog" ? '<div class="cc-dogs still"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
-    <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
-    <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
-    <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
-      <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
-    <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
-}
 
 // ---------- picking a club ----------
 function suggest() {
@@ -509,7 +189,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && where.id === "mineB" && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
@@ -556,7 +236,9 @@ $("#share").addEventListener("click", async () => {
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
 let MINE = null, pendMail = "", signMsg = "";
-const post = (body) => fetch(API + "/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k }, body)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
+let MV = null;   // 🔁 cards traded away and in (cards/trades.mjs), read once per visit
+const traded = async (o) => { if (o && o.ok && o.id && o.cards) { MV = MV || moves(o.id); o.cards = withTrades(o.cards, await MV); } return o; };
+const post = (body) => fetch(API + "/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k }, body)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." })).then(traded);
 const web = (body) => fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, body)) }).then((r) => r.json()).catch(() => ({}));
 function signInHtml(why) {
   return `<div>${why}</div>${pendMail ? `<input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button class="btn" id="b2" type="button">Sign in</button>`
@@ -616,8 +298,6 @@ function drawMine() {
 }
 // 💬 share your snags (Slip: "encourage folks to share their snags in chat"): copy a line with a link to your binder and
 // open SmallBall's chat to paste it (we never post for anyone)
-const PRETTY = (m) => `${m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
-const RANK = (m) => (m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
 async function shareChat(cards) {
   const best = cards.slice().sort((a, b) => RANK(b) - RANK(a)).slice(0, 3).filter((m, i) => i === 0 || RANK(m) > 0);
   const link = MINE && MINE.id ? `https://smallball.club/cards/open/#b${MINE.id}` : "https://smallball.club/cards/open/";
@@ -629,7 +309,7 @@ $("#chat").addEventListener("click", () => shareChat(PULLS));
 $("#chat2").addEventListener("click", () => shareChat(MINE ? MINE.cards : []));
 // 👀 someone else's binder: smallball.club/cards/open/#b<id> (from a shared link)
 async function showBinder(id) {
-  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return;
+  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return; o.cards = withTrades(o.cards, await moves(id));
   $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
   $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }

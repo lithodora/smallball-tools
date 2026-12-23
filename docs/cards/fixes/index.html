@@ -29,6 +29,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
+  <div class="box" id="trade" hidden></div>
   <div class="box" id="santa" hidden></div>
   <div class="box" id="out" hidden></div>
 </main>
@@ -45,8 +46,24 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); $('record').hidden = false;
+      all = o.all || []; paint(); santas(); trading(); $('record').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
+  }
+  // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
+  var TR = 'https://sbsn-live.bamafan425.workers.dev/trade';
+  function tcall(o) { o.key = $('k').value.trim(); return fetch(TR, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Could not reach the trading service.' }; }); }
+  function trading() {
+    Promise.all([tcall({ do: 'switch' }), fetch(TR + '?now=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) {
+      var s = a[0], b = a[1], nm = function (id) { return esc((b.names || {})[id] || 'Collector'); };
+      $('trade').hidden = false;
+      if (!s.ok) { $('trade').innerHTML = '<h2 style="margin:0 0 6px">🔁 Card trading</h2><p class="err">' + esc(s.error || 'Could not load.') + '</p>'; return; }
+      var line = function (p, x) { return '<div class="req"><b>' + nm(x.who) + '</b>: ' + esc(x.x) + ' <span class="muted">' + when(x.at) + '</span> <button class="btn s" data-tp="' + esc(p.id) + '"' + (x === p ? '' : ' data-tr="' + esc(x.id) + '"') + '>🗑 Take down</button></div>'; };
+      $('trade').innerHTML = '<h2 style="margin:0 0 6px">🔁 Card trading is ' + (s.off ? 'PAUSED' : 'open') + '</h2><p class="muted">Pausing stops new offers, swaps and posts within seconds. Packs, binders and trades already made stay as they are.</p>' +
+        '<button class="btn" id="tsw">' + (s.off ? '▶ Open trading' : '⏸ Pause trading') + '</button> <span id="tmsg" class="muted"></span>' +
+        '<h3 style="margin:12px 0 4px">Forum posts</h3>' + ((b.posts || []).length ? b.posts.map(function (p) { return line(p, p) + p.re.map(function (r) { return '<div style="margin-left:18px">' + line(p, r) + '</div>'; }).join(''); }).join('') : '<p class="muted">No posts yet.</p>');
+      $('tsw').onclick = function () { $('tsw').disabled = true; tcall({ do: 'switch', off: !s.off }).then(function (o) { if (o.ok) trading(); else { $('tsw').disabled = false; $('tmsg').innerHTML = '<span class="err">' + esc(o.error || 'Failed') + '</span>'; } }); };
+      $('trade').querySelectorAll('button[data-tp]').forEach(function (e) { e.onclick = function () { e.disabled = true; tcall({ do: 'mdel', id: e.dataset.tp, r: e.dataset.tr }).then(function (o) { if (o.ok) trading(); else { e.disabled = false; e.textContent = o.error || 'Failed'; } }); }; });
+    });
   }
   // 🎅 Santa Small redemptions: send each one a Quick Train ticket from the Prize Vault (club 1552), then press ✓ Sent
   function santas() {

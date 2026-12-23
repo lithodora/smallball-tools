@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 🎟 Tournament mini packs: every tournament one of your clubs is entered in earns a 4-card mini pack of that club's men once the tournament starts (about 1 in 4 ends with a holo). One per person per tournament, from the rip party on.
+- 🔁 Trade your Collector Cards at smallball.club/cards/trade/: put your extras up for trade, say who you're looking for, and make offers of up to 6 cards a side. Both collectors say yes and the cards swap at once. There's a trade forum, and every trade goes in the permanent card record. Santa Small gift cards can't be traded.
 - ⛰ Hill pack: everyone with a club on the Hill or the Farm gets one bonus Collector Cards pack from the rip party on (8 cards: 6 of your Hill club's men with a holo, a Hill King owner card and a classic Hill game). Signing a club up on the Hill later earns it too. One per person, one per Hill club.
 - 📜 Collector Cards keep a permanent record of every card handed out (which card, serial, pack, when, whose binder), written once and never changed. Cards saved before today are added the next time their owner signs in.
 - 🃏 Card backs show last season's numbers, like real cards: this season's packs (Christmas packs too) carry each man's Season 485 line, walk-season games at Centennial Field included. Men who didn't play in 485 keep their 486 numbers. The set is titled Season 485 on every card, cards already kept included.

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";})(document.querySelector('meta[name=viewport]'));</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<title>🔁 Trade cards · SmallBall.club Collector Cards</title>
+<meta property="og:title" content="🔁 Trade cards · SmallBall.club Collector Cards"><meta property="og:description" content="See which SmallBall Collector Cards are up for trade, say who you're looking for, and swap cards with other owners.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<meta name="claude:search" content="SmallBall.club Collector Cards trade forum: cards up for trade, posts about cards people are looking for, trade offers and finished trades.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=1">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+a{color:#ffe066}button{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:20px 0 18px;border-bottom:3px solid #ffe066}
+.kick{font:14px Bungee;letter-spacing:3px}.kick a{text-decoration:none}
+h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
+.top p{margin:0;max-width:62ch;color:#e4dcff}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 16px 10px;margin:0 -16px;position:sticky;top:0;z-index:12;background:#120b26}
+.tabs button{flex:none;border:0;border-radius:12px;padding:10px 14px;background:#24184a;color:#efeaff;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:#ffe066;color:#1a1030}
+.tabs i{font:800 12px Inter,sans-serif;background:#e63946;color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+input,textarea{background:#1c1240;border:1.5px solid #5a46a8;border-radius:12px;color:#fff;padding:10px 12px;font:16px "Space Grotesk",sans-serif;width:100%}
+input::placeholder,textarea::placeholder{color:#b8acec}
+.bar input{width:280px;max-width:100%}
+.chip{border:1.5px solid #5a46a8;background:none;color:#efeaff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:#efeaff;color:#1a1030;border-color:#efeaff}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#2c1f5e;color:#efeaff;font:700 15px "Space Grotesk"}.btn:disabled{opacity:.5;cursor:default}
+:is(button,a,input,textarea):focus-visible{outline:3px solid #7cffcb;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 14px;padding-bottom:30px}
+.tile{display:flex;flex-direction:column;gap:7px}
+.cd{position:relative;aspect-ratio:280/402;overflow:hidden;cursor:zoom-in;border:0;background:none;padding:0;display:block;width:100%;text-align:left;color:inherit;border-radius:10px}
+.cd>div{position:absolute;left:0;top:0;transform-origin:0 0;width:280px;height:402px}.cd .cc{box-shadow:none}
+.who{font-weight:700;font-size:15px;line-height:1.25}.want{font-size:14px;line-height:1.35;color:#d9d0ff}.want b{color:#7cffcb}
+.tile .btn{padding:9px 10px;font-size:14px;margin-top:auto;text-align:center}
+.on .cd{box-shadow:0 0 0 4px #7cffcb}
+.box{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.box h2{font:19px/1.15 Bungee;color:#ffe066;margin:0 0 6px}
+.sm{color:#cfc4ff;font-size:14px}.err{color:#ff9fae;font-weight:700}.ok{color:#7cffcb;font-weight:700}
+.say{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.re{border-left:3px solid #5a46a8;padding:2px 0 2px 12px;margin:10px 0 0}
+.x{border:0;background:none;color:#cfc4ff;text-decoration:underline;cursor:pointer;font-size:14px;padding:4px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row input{flex:1 1 180px;width:auto}
+.swap{display:grid;grid-template-columns:auto 44px auto;justify-content:start;align-items:start;gap:8px;margin:10px 0}
+.swap h3,.pick h3{font:700 14px "Space Grotesk";margin:0 0 6px;color:#efeaff}
+.swap .ar{align-self:center;text-align:center;font-size:26px}
+.few{display:flex;flex-wrap:wrap;gap:8px}.few .cd{width:104px}
+dialog{background:#1c1240;color:#efeaff;border:2px solid #ffe066;border-radius:18px;padding:16px 18px;width:min(860px,96vw);max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(5,2,15,.78)}
+dialog h2{font:22px/1.1 Bungee;color:#ffe066;margin:0 0 4px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:12px 0}
+.pick .scr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:44dvh;overflow:auto;padding:5px}
+.pick .cd{cursor:pointer}.pick .cd[aria-pressed=true]{box-shadow:0 0 0 4px #7cffcb}
+.pick .cd[aria-pressed=true]::after{content:"✓";position:absolute;right:6px;bottom:6px;z-index:9;background:#7cffcb;color:#0b2a1c;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:900 17px Inter}
+label{display:block;margin:12px 0 7px}
+.end{position:sticky;bottom:-16px;background:#1c1240;padding:10px 0 4px;z-index:10}
+#big{background:none;border:0;width:300px;padding:0;overflow:visible}#big .f{width:300px;height:431px}#big p{text-align:center;color:#fff;margin:10px 0}
+.empty{padding:26px 0 40px;color:#d9d0ff;max-width:56ch}
+@media (max-width:620px){
+ .grid{grid-template-columns:1fr 1fr;gap:16px 12px}.bar input{width:100%}
+ .pick{grid-template-columns:1fr;gap:12px}.pick .scr{display:flex;overflow-x:auto;max-height:none}.pick .scr .cd{flex:0 0 104px}
+ .swap{grid-template-columns:1fr}.swap .ar{text-align:left;line-height:1;padding-left:38px}.few .cd{width:calc(33.3% - 6px);max-width:112px}
+ .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px;width:100vw}.chip{flex:none}
+}
+@media (min-width:621px){.chips{display:flex;flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
+  <h1>Trade cards</h1>
+  <p>Put your extras up for trade, say who you're looking for, and make offers. A trade happens only when both collectors say yes.</p>
+</div></div>
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Trade forum"></nav>
+  <main id="main"><p class="empty">Loading the trade forum…</p></main>
+</div>
+<dialog id="dlg"></dialog>
+<dialog id="big" aria-label="Card, big"></dialog>
+<script type="module">
+import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME } from "../card-view.mjs?v=1";
+import { RELAY, tradeId } from "../trades.mjs?v=1";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const API = "https://smallball-bot.bamafan425.workers.dev";
+let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
+let BOARD = null, MINE = null, TAB = "board", Q = "", CH = "all", WHO = "", SHOWN = 40, pendMail = "", signMsg = "";
+const CARD = new Map();   // card id → card, for every card drawn on the page
+const J = (u, body) => fetch(u, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then((r) => r.json()).catch(() => null);
+const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
+async function act(b) {   // every change: answers { ok } or { error }
+  const o = (await J(RELAY, Object.assign({ e: ME && ME.e, k: ME && ME.k }, b))) || { ok: false, error: OFF };
+  if (o.out) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} MINE = null; signMsg = o.error; }
+  if (o.ok && o.cards) MINE = o;
+  return o;
+}
+const loadBoard = async (fresh) => { const o = await J(RELAY + (fresh ? "?now=" + Date.now() : "")); if (o && o.ok) BOARD = o; return !!(o && o.ok); };
+const nm = (id) => (MINE && id === MINE.me ? "You" : (BOARD && BOARD.names[id]) || (MINE && MINE.names && MINE.names[id]) || "Collector");
+const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+const cid = (c) => c.cid || tradeId(c);
+const clubOf = (c) => c.club || { t: 0, n: "SmallBall", st: 0 };
+const cd = (c, attr) => { CARD.set(cid(c), c); return `<button type="button" class="cd" ${attr || `data-big="${cid(c)}"`} aria-label="${esc(PRETTY(c) + ", " + clubOf(c).n)}"><div>${cardHtml(c, clubOf(c))}</div></button>`; };
+// scale every 280-wide card to its box, and only once it's near the screen (sprites are heavy)
+const SEE = new IntersectionObserver((L) => L.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
+const RS = new ResizeObserver((L) => L.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; }));
+const dress = (root) => $$(".cd", root).forEach((el) => { RS.observe(el); SEE.observe(el); });
+
+// ---------- sign in (same as the Rip page) ----------
+const signHtml = (why) => `<div class="box"><h2>Sign in to trade</h2><div>${why}</div><div class="row">${pendMail ? '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code"><button class="btn" data-do="verify" type="button">Sign in</button>'
+  : '<input id="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email"><button class="btn" data-do="login" type="button">Email me a code</button>'}</div>
+  ${signMsg ? `<div class="${pendMail ? "ok" : "err"}" role="status">${esc(signMsg)}</div>` : ""}<div class="sm">Same sign-in as the SB Alerts app and your binder. Your email is never shown to anyone.</div></div>`;
+async function sign(what) {
+  const web = (b) => J(API + "/league/web", Object.assign({ city: "alerts:" }, b));
+  if (what === "login") { const em = $("#mail").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (o && o.ok) { pendMail = em; signMsg = "Code sent to " + em + "."; } else signMsg = (o && o.error) || OFF; return draw(); }
+  const o = await web({ do: "verify", email: pendMail, code: $("#code").value.trim() }); if (!o || !o.ok || !o.k) { signMsg = (o && o.error) || "That code didn't work."; return draw(); }
+  ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = signMsg = ""; await act({ do: "me" }); draw();
+}
+
+// ---------- the five tabs ----------
+const waiting = () => (MINE ? MINE.offers.filter((o) => o.st === "open" && o.b === MINE.me).length : 0);
+function drawTabs() {
+  const n = waiting(), T = [["board", "🔁 Up for trade"], ["talk", "💬 Trade talk"], ["mine", "📒 My cards"], ["offers", "📨 Offers" + (n ? `<i>${n}</i>` : "")], ["done", "🤝 Trades made"]];
+  $("#tabs").innerHTML = T.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === TAB}">${l}</button>`).join("");
+  const on = $("#tabs [aria-pressed=true]"); if (on) $("#tabs").scrollLeft = on.offsetLeft - 60;
+}
+const FILT = { all: ["All cards", () => true], club: ["My clubs' men", (c) => MINE && (MINE.clubs || []).map(String).includes(String(clubOf(c).t))], holo: ["Holos and rarer", (c) => RANK(c) >= 20], rc: ["Rookies", (c) => c.rc], leg: ["Legends", (c) => c.kind === "leg"] };
+const match = (c, x) => { const q = Q.trim().toLowerCase().replace(/^#/, ""); return FILT[CH][1](c) && (!q || [PRETTY(c), c.pos, clubOf(c).n, clubOf(c).t, c.set, x].join(" ").toLowerCase().includes(q)); };
+const tools = () => `<div class="bar"><input type="search" id="q" value="${esc(Q)}" placeholder="Search a man, club or owner" aria-label="Search cards"><div class="chips">${Object.entries(FILT).filter(([k]) => k !== "club" || (MINE && (MINE.clubs || []).length)).map(([k, f]) => `<button type="button" class="chip" data-ch="${k}" aria-pressed="${k === CH}">${f[0]}</button>`).join("")}</div></div>`;
+const more = (n) => n > SHOWN ? `<p><button type="button" class="btn alt" data-do="more">Show more (${n - SHOWN} left)</button></p>` : "";
+const V = {
+  board() {
+    const L = BOARD.list.filter((l) => (!WHO || l.who === WHO) && match(l.c, nm(l.who) + " " + l.x));
+    if (!BOARD.list.length) return `<p class="empty">No cards are up for trade yet. Be the first: open <b>📒 My cards</b> and tap <b>Put up for trade</b> on one you'd swap.</p>`;
+    return tools() + (WHO ? `<p><b>${esc(nm(WHO))}'s cards</b> <button type="button" class="x" data-do="everyone">Show everyone's</button></p>` : "") + (L.length ? `<div class="grid">${L.slice(0, SHOWN).map((l) => `<div class="tile">${cd(Object.assign({}, l.c, { cid: l.id }))}<div class="who">${esc(nm(l.who))}</div>${l.x ? `<div class="want"><b>Wants:</b> ${esc(l.x)}</div>` : ""}${MINE && l.who === MINE.me ? `<button type="button" class="btn alt" data-down="${l.id}">Take it down</button>` : `<button type="button" class="btn" data-offer="${l.who}" data-card="${l.id}">Make an offer</button>`}</div>`).join("")}</div>${more(L.length)}` : '<p class="empty">No cards match. Try another search.</p>');
+  },
+  talk() {
+    const form = MINE && MINE.name ? `<div class="box"><h2>Who are you looking for?</h2><textarea id="say" rows="3" maxlength="280" placeholder="Looking for any Teton Powder Pigs. I have two gold cards to swap." aria-label="Your post"></textarea><div class="row"><button type="button" class="btn" data-do="post">Post it</button><span class="err" id="sayE" role="status"></span></div></div>` : MINE ? nameBox() : signHtml("Sign in to post or reply.");
+    return form + (BOARD.posts.map((p) => { const n = BOARD.list.filter((l) => l.who === p.who).length, own = MINE && p.who === MINE.me;
+      return `<article class="box"><div class="who">${esc(nm(p.who))} <span class="sm">${ago(p.at)}</span></div><div class="say">${esc(p.x)}</div>
+      ${!own && n ? `<button type="button" class="x" data-see="${p.who}">See ${n} card${n > 1 ? "s" : ""} they have up for trade</button>` : ""}${own ? `<button type="button" class="x" data-del="${p.id}">Delete</button>` : ""}
+      ${p.re.map((r) => `<div class="re"><b>${esc(nm(r.who))}</b> <span class="sm">${ago(r.at)}</span>${MINE && r.who === MINE.me ? ` <button type="button" class="x" data-del="${p.id}" data-r="${r.id}">Delete</button>` : ""}<div class="say">${esc(r.x)}</div></div>`).join("")}
+      ${MINE && MINE.name ? `<form class="row" data-reply="${p.id}"><input maxlength="200" placeholder="Reply" aria-label="Reply to ${esc(nm(p.who))}"><button class="btn alt">Reply</button><span class="err" role="status"></span></form>` : ""}</article>`; }).join("") || '<p class="empty">No posts yet. Say which cards you\'re looking for and what you\'d swap.</p>');
+  },
+  mine() {
+    if (!MINE) return signHtml("See your binder and put cards up for trade.");
+    const L = MINE.cards.filter((c) => match(c, "")).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
+    if (!MINE.cards.length) return `<p class="empty">Your binder is empty. <a href="../open/">Rip a pack</a> and keep some cards first.</p>`;
+    return nameBox() + `<p class="sm">${MINE.cards.length} cards${MINE.cap ? " of " + MINE.cap : ""} · ${MINE.up.length} up for trade. Only cards you put up can be asked for.</p>` + tools() + `<div class="grid">${L.slice(0, SHOWN).map((c) => { const up = MINE.up.includes(c.cid);
+      return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
+  },
+  offers() {
+    if (!MINE) return signHtml("See the offers other collectors sent you.");
+    const ST = { done: "🤝 Traded", no: "Turned down", back: "Taken back", void: "Closed: a card was traded elsewhere", old: "Ran out after 7 days" };
+    const one = (o) => { const inn = o.b === MINE.me, open = o.st === "open";
+      return `<article class="box"><h2>${inn ? esc(nm(o.a)) + " offers you" : "Your offer to " + esc(nm(o.b))}</h2><div class="sm">${ago(o.at)}${open ? "" : " · " + ST[o.st]}</div>
+      <div class="swap"><div><h3>You get</h3><div class="few">${(inn ? o.give : o.get).map((c) => cd(c)).join("")}</div></div><div class="ar" aria-hidden="true">🔁</div><div><h3>You give</h3><div class="few">${(inn ? o.get : o.give).map((c) => cd(c)).join("")}</div></div></div>
+      ${o.x ? `<div class="say">“${esc(o.x)}”</div>` : ""}${open ? `<div class="row">${inn ? `<button type="button" class="btn" data-yes="${o.id}">Accept trade</button><button type="button" class="btn alt" data-no="${o.id}">No thanks</button>` : `<button type="button" class="btn alt" data-back="${o.id}">Take it back</button>`}<span class="err" role="status"></span></div>` : ""}</article>`; };
+    const A = MINE.offers.filter((o) => o.st === "open" && o.b === MINE.me), B = MINE.offers.filter((o) => o.st === "open" && o.a === MINE.me), C = MINE.offers.filter((o) => o.st !== "open");
+    return (A.concat(B, C).map(one).join("")) || '<p class="empty">No offers yet. Find a card you want under <b>🔁 Up for trade</b> and tap <b>Make an offer</b>.</p>';
+  },
+  done() { return BOARD.done.map((t) => `<article class="box"><div class="who">${esc(nm(t.a))} and ${esc(nm(t.b))} <span class="sm">${ago(t.at)}</span></div><div class="swap"><div><h3>${t.b === (MINE && MINE.me) ? "You" : esc(nm(t.b))} got</h3><div class="few">${t.give.map((c) => cd(c)).join("")}</div></div><div class="ar" aria-hidden="true">🔁</div><div><h3>${esc(nm(t.a))} got</h3><div class="few">${t.get.map((c) => cd(c)).join("")}</div></div></div></article>`).join("") || '<p class="empty">No trades yet. The first one goes down in history here.</p>'; }
+};
+const nameBox = () => MINE.name ? "" : `<form class="box" id="nmF"><h2>Pick your trading name</h2><div>Other collectors see this name on your cards and posts.</div><div class="row"><input maxlength="20" placeholder="Your SmallBall name" aria-label="Your trading name"><button class="btn">Save name</button><span class="err" role="status"></span></div></form>`;
+function draw() {
+  drawTabs();
+  $("#main").innerHTML = (BOARD && BOARD.off ? `<div class="box" role="status"><h2>Trading is paused</h2><div>Your cards and offers are safe. Check back soon.</div></div>` : "") + (BOARD ? V[TAB]() : `<p class="empty">The trade forum didn't answer. <button type="button" class="btn alt" data-do="retry">Try again</button></p>`);
+  dress($("#main"));
+}
+const go = (t) => { TAB = t; SHOWN = 40; WHO = ""; if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); draw(); };
+
+// ---------- pop-ups ----------
+const D = $("#dlg"), G = $("#big");
+function big(k) {
+  const c = CARD.get(k); if (!c) return; let back = false; const F = FRAME(clubOf(c).st);
+  const show = () => { G.innerHTML = `<div class="f" role="button" tabindex="0" aria-label="Flip the card" style="--f1:${F[0]};--f2:${F[1]}">${back ? backHtml(c, clubOf(c)) : cardHtml(c, clubOf(c))}</div><p>Tap the card to flip it</p><p><button type="button" class="btn alt" data-do="shut">Close</button></p>`; smoothIn(G); fitBack(G); $(".f", G).onclick = (e) => { if (e.target.closest("a")) return; back = !back; show(); }; $(".f", G).onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); back = !back; show(); $(".f", G).focus(); } }; };
+  if (!G.open) G.showModal(); show();
+}
+function need(why) {   // signed in, with a name? If not, ask for that first
+  if (MINE && MINE.name) return true;
+  D.innerHTML = `<h2>One thing first</h2><p>${why}</p><div class="row"><button type="button" class="btn" data-do="tomine">${MINE ? "Pick my trading name" : "Sign in"}</button><button type="button" class="btn alt" data-do="shut">Not now</button></div>`; D.showModal(); return false;
+}
+function upBox(k) {
+  if (!need("Other collectors need to know whose card it is.")) return;
+  const c = MINE.cards.find((x) => x.cid === k); if (!c) return;
+  D.innerHTML = `<h2>Put ${esc(c.n)} up for trade</h2><p class="sm">The card stays in your binder until you accept an offer.</p><div class="few" style="margin:10px 0">${cd(c, "disabled")}</div><label for="wn">What would you like for this card? <span class="sm">(you can leave this blank)</span></label><input id="wn" maxlength="80" placeholder="Any Powder Pigs holo"><div class="row"><button type="button" class="btn" data-do="up" data-c="${k}">Put up for trade</button><button type="button" class="btn alt" data-do="shut">Cancel</button><span class="err" role="status"></span></div>`;
+  D.showModal(); dress(D);
+}
+function offerBox(who, first) {
+  if (!need("You need your binder open to make an offer.")) return;
+  const theirs = BOARD.list.filter((l) => l.who === who), ok = MINE.cards.filter((c) => !c.no).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
+  const get = new Set([first]), give = new Set();
+  if (!ok.length) { D.innerHTML = '<h2>No cards to offer yet</h2><p>Rip a pack and keep some cards first.</p><div class="row"><a class="btn" href="../open/">Rip a pack</a><button type="button" class="btn alt" data-do="shut">Close</button></div>'; return D.showModal(); }
+  D.innerHTML = `<h2>Offer to ${esc(nm(who))}</h2><p class="sm">Tap up to 6 cards on each side.</p><div class="pick"><div><h3>You get</h3><div class="scr">${theirs.map((l) => cd(Object.assign({}, l.c, { cid: l.id }), `data-get="${l.id}" aria-pressed="${l.id === first}"`)).join("")}</div></div><div><h3>You give</h3><div class="scr">${ok.map((c) => cd(c, `data-give="${c.cid}" aria-pressed="false"`)).join("")}</div></div></div>
+    <input id="ox" maxlength="120" placeholder="Add a note" aria-label="Note with your offer"><div class="end"><div class="row"><button type="button" class="btn" id="send" disabled>Send offer</button><button type="button" class="btn alt" data-do="shut">Cancel</button><span class="sm" id="cnt" role="status">Pick a card to give.</span></div></div>`;
+  D.showModal(); dress(D); const f = $('[data-get][aria-pressed=true]', D); if (f) f.scrollIntoView({ block: "nearest", inline: "center" });
+  const cnt = (t) => { $("#send").disabled = !get.size || !give.size; $("#cnt").className = t ? "err" : "sm"; $("#cnt").textContent = t || (!give.size ? "Pick a card to give." : !get.size ? "Pick a card to get." : `You give ${give.size}, you get ${get.size}.`); };
+  D.onclick = (e) => { const b = e.target.closest("[data-get],[data-give]"); if (!b) return; const S = b.dataset.get ? get : give, k = b.dataset.get || b.dataset.give;
+    if (S.has(k)) S.delete(k); else if (S.size >= 6) return cnt("Up to 6 cards on each side."); else S.add(k); b.setAttribute("aria-pressed", S.has(k)); cnt(); };
+  $("#send").onclick = async () => { $("#send").disabled = true; const o = await act({ do: "offer", to: who, give: [...give], get: [...get], x: $("#ox").value }); if (!o.ok) return cnt(o.error);
+    await act({ do: "me" }); D.innerHTML = `<h2>Offer sent</h2><p>${esc(nm(who))} sees it under 📨 Offers. You can take it back there any time before it's accepted.</p><div class="row"><button type="button" class="btn" data-do="tooffers">See my offers</button><button type="button" class="btn alt" data-do="shut">Keep looking</button></div>`; };
+}
+D.addEventListener("close", () => { D.onclick = null; D.innerHTML = ""; draw(); });
+
+// ---------- taps ----------
+const both = async () => { await loadBoard(true); draw(); };
+const errAt = (el, t) => { const s = $(".err", el.closest(".row,form,.box,dialog") || document); if (s) s.textContent = t; };
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) { if (e.target === D) D.close(); if (e.target === G) G.close(); return; }
+  const d = b.dataset;
+  if (d.tab) { go(d.tab); if (d.tab === "offers" && ME) { await act({ do: "me" }); draw(); } return; }
+  if (d.ch) { CH = d.ch; SHOWN = 40; return draw(); }
+  if (d.big) return big(d.big);
+  if (d.up) return upBox(d.up);
+  if (d.offer) return offerBox(d.offer, d.card);
+  if (d.see) { go("board"); WHO = d.see; Q = ""; CH = "all"; return draw(); }
+  if (d.down) { b.disabled = true; const o = await act({ do: "down", c: d.down }); if (o.ok) return both(); b.disabled = false; b.textContent = o.error; return; }
+  if (d.del) { b.disabled = true; const o = await act({ do: "del", id: d.del, r: d.r }); if (o.ok) return both(); b.disabled = false; b.textContent = o.error; return; }
+  if (d.yes || d.no || d.back) {
+    if (d.yes && b.textContent !== "Yes, swap them") { b.textContent = "Yes, swap them"; return; }   // a second tap, because a trade can't be undone
+    b.disabled = true; const o = await act({ do: d.yes ? "accept" : d.no ? "no" : "cancel", id: d.yes || d.no || d.back });
+    if (!o.ok) { b.disabled = false; errAt(b, o.error); return; } return both();
+  }
+  const W = d.do; if (!W) return;
+  if (W === "shut") return b.closest("dialog").close();
+  if (W === "tomine") { D.close(); return go("mine"); }
+  if (W === "tooffers") { D.close(); return go("offers"); }
+  if (W === "more") { SHOWN += 40; return draw(); }
+  if (W === "everyone") { WHO = ""; return draw(); }
+  if (W === "retry") { await loadBoard(true); return draw(); }
+  if (W === "login" || W === "verify") { b.disabled = true; return sign(W); }
+  if (W === "up") { b.disabled = true; const o = await act({ do: "up", c: d.c, x: $("#wn").value }); if (!o.ok) { b.disabled = false; return errAt(b, o.error); } await loadBoard(true); return D.close(); }
+  if (W === "post") { b.disabled = true; const o = await act({ do: "post", x: $("#say").value }); if (!o.ok) { b.disabled = false; $("#sayE").textContent = o.error; return; } return both(); }
+});
+document.addEventListener("submit", async (e) => {
+  e.preventDefault(); const f = e.target, x = $("input", f).value.trim(), b = $("button.btn", f); if (!x) return; b.disabled = true;
+  const o = await act(f.dataset.reply ? { do: "reply", id: f.dataset.reply, x } : { do: "name", x }); if (!o.ok) { b.disabled = false; $(".err", f).textContent = o.error; return; } both();
+});
+document.addEventListener("input", (e) => { if (e.target.id !== "q") return; Q = e.target.value; SHOWN = 40; const p = e.target.selectionStart; draw(); const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(p, p); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.target.id === "mail" || e.target.id === "code")) sign(e.target.id === "mail" ? "login" : "verify"); });
+addEventListener("hashchange", () => start());
+
+// ---------- start: #board #talk #mine #offers #done, or #up=<card> from the binder on the Rip page ----------
+function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.exec(h); TAB = V[h] ? h : up ? "mine" : "board"; draw(); if (up && MINE) { history.replaceState(null, "", "#mine"); if (!MINE.up.includes(up[1])) upBox(up[1]); } }
+await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
+</script>
+<script src="../../assets/sitebar.js?v=20261222rm" defer></script>
+</body>
+</html>
