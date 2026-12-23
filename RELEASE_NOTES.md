@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎄 Christmas packs: 1 of your own club (you pick which) and 4 of other clubs, mostly the clubs you play the most, so you trade for more of your own men (Club Kit 1.332.2 says so in its rip-party pop-up).
 - 🎟 Tournament mini packs: every tournament one of your clubs is entered in earns a 4-card mini pack of that club's men once the tournament starts (about 1 in 4 ends with a holo). One per person per tournament, from the rip party on.
 - 🔁 Trade your Collector Cards at smallball.club/cards/trade/: put your extras up for trade, say who you're looking for, and make offers of up to 6 cards a side. Both collectors say yes and the cards swap at once. There's a trade forum, and every trade goes in the permanent card record. Santa Small gift cards can't be traded.
 - ⛰ Hill pack: everyone with a club on the Hill or the Farm gets one bonus Collector Cards pack from the rip party on (8 cards: 6 of your Hill club's men with a holo, a Hill King owner card and a classic Hill game). Signing a club up on the Hill later earns it too. One per person, one per Hill club.

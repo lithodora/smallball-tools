@@ -66,6 +66,14 @@ else {
     ok(H1.ok && H1.pack.length === 8 && H1.pack.at(-1).par === "holo" && H1.pack.at(-1).club.t === 8897 && H1.pack.every((c) => c.mint && c.ed === "hill") && H1.pack.some((c) => c.set === "Classic Games") && H1.pack.some((c) => c.set === "Playing Today"), "⛰ Hill pack: 8 cards, Hill club holo last, a Hill King and a Hill classic (" + H1.pack.map((c) => c.n).join(", ") + ")");
     ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
     ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
+  { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
+    const A = await go({ do: "xmas", email: "x", k: "hill", club: "8897" }), Bx = await go({ do: "xmas", email: "x", k: "hill", club: "33472" });
+    ok(A.ok && !Bx.ok && /already ripped your own/.test(Bx.error), "one own-club pack, the person's pick (" + (Bx.error || "") + ")");
+    const OPP = JSON.parse(fs.readFileSync("docs/cards/opponents.json")).o["8897"].map((x) => x[0]), L4 = [];
+    for (let i = 0; i < 4; i++) L4.push(await go({ do: "xmas", email: "x", k: "hill", league: 1 }));
+    ok(L4.every((o) => o.ok && ![8897, 33472].includes(o.pack[0].club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", league: 1 })).ok && L4[3].pack.some((c) => c.par === "star"), "4 packs of other clubs, never your own, Star on the 5th (" + L4.map((o) => o.pack[0].club.n + (o.opp ? " 🤝" : "")).join(" · ") + ")");
+    ok(L4.filter((o) => o.opp).every((o) => OPP.includes(o.pack[0].club.t)), "🤝 opponent packs are clubs 8897 plays a lot");
+  }
   if (TI) { const tv = await go({ do: "me", email: "x", k: "tour" }), T = (tv.minis || []).find((x) => x.slug === TI.slug);
     ok(T && T.club === TOUR_CLUB, "🎟 mini pack offered for " + TI.name + " (club " + TOUR_CLUB + ", " + (tv.minis || []).length + " in all)");
     const M1 = await go({ do: "mini", email: "x", k: "tour", t: TI.slug });
@@ -110,7 +118,8 @@ if (xmasOpen) {
   ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
   ok(santas.length <= 10 && uniq(santas), "rush: " + santas.length + " Santa cards (max 10), numbers " + santas.sort((a, b) => a - b).join(","));
   ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
-  ok(uniq(stars) && stars.length === 151, "rush: " + stars.length + " Christmas Stars, each its own number");
+  { const withStar = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).filter((k) => JSON.parse(store[k]).star).length;
+  ok(uniq(stars) && stars.length === withStar && withStar >= 150, "rush: " + stars.length + " Christmas Stars, one per person who ripped all 5, each its own number"); }
   ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
   { // 📜 every card handed out is in the card record, once
     const inBinders = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards), regs = Object.keys(store).filter((k) => k.startsWith("cards:reg:")).map((k) => JSON.parse(store[k]));
