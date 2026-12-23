@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎁 Donated tickets · admin</title><meta name="robots" content="noindex">
+<!-- 🎁 Slip's page for the Christmas ticket cards (Benton, Dec 23): donated tickets (docs/vault/vault.json, arrived in the window) drawn at
+     random among everyone who ripped a pack, one entry per owner; Deluxe Trainers are Slip's pick or wait for a new owner.
+     Cards go out through the bot's shared ticket card: POST /cards/fix { key, do: 'tkgive' | 'tkall' | 'tkdrop' | 'tkpool' }. Nothing here moves a real ticket. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:#22A35A}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}
+header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}
+main{max-width:1000px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(360px,100%)}
+.btn{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:6px 6px 0 0}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;min-height:32px}
+.muted{color:var(--mute);font-size:13px}.err{color:#f87171}
+.row{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.row:first-child{border-top:0}.row.done{opacity:.55}
+.q{font-size:17px;font-weight:700}.n{text-align:right;white-space:nowrap}.n b{font-size:18px}
+.notes{grid-column:1/-1;margin:0;padding-left:18px}.notes li{margin:2px 0}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.acts input{width:min(320px,100%);padding:5px 10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good);color:#fff;margin-left:6px}
+</style><link rel="stylesheet" href="../../../assets/one-style.css?v=1">
+<style>.tk{border-top:1px solid var(--line);padding:10px 0}.tk:first-child{border-top:0}h2{margin:0 0 6px}select{font:inherit;max-width:100%}</style>
+</head><body>
+<header><a href="../../fixes/">← Send list</a><h1>🎁 Donated tickets</h1></header>
+<main>
+  <div class="box"><label>Admin key <span class="muted">(same key as the send list)</span><br><input type="password" id="k" autocomplete="off"></label><br>
+    <button class="btn" id="go">Open</button> <span id="msg" class="muted" role="status"></span></div>
+  <div class="box" id="draw" hidden></div>
+  <div class="box" id="dts" hidden></div>
+  <div class="box" id="sug" hidden></div>
+  <div class="box" id="done" hidden></div>
+</main>
+<datalist id="own"></datalist>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/cards/fix';
+  var FROM = Date.parse('2026-12-23T19:15:00Z'), TO = Date.parse('2026-12-25T17:00:00Z'), DRAW = TO + 75 * 60e3;   // the Vault is read hourly, so the draw waits for the last tickets to show up
+  var P = 'docs/vault/vault.json', R = 'slipnsliders/smallball-tools', tix = [], cards = [], sugs = [], owners = [], byClub = {}, picks = null, busy = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  try { $('k').value = sessionStorage.getItem('sbclan-admin') || ''; } catch (x) { }
+  function call(o) { o.key = $('k').value.trim(); return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw new Error(o.error || 'That did not work.'); return o; }); }
+  function vault() { return fetch('https://api.github.com/repos/' + R + '/contents/' + P + '?ref=main', { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch('../../../vault/vault.json?t=' + Date.now()).then(function (r) { return r.json(); }); }); }
+  function say(t, bad) { $('msg').innerHTML = bad ? '<span class="err">' + esc(t) + '</span>' : esc(t); }
+  function load() {
+    if (!$('k').value.trim()) return; say('Loading…');
+    Promise.all([call({ do: 'tkall' }), call({ do: 'all' }), vault(), fetch('../../../owners/owners.json').then(function (r) { return r.json(); })]).then(function (a) {
+      try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
+      cards = a[0].list.filter(function (c) { return !c.void; }); sugs = a[1].all.filter(function (r) { return r.set === 'DT' && !r.done; });
+      tix = (a[2].tickets || []).filter(function (t) { return t.at >= FROM && t.at < TO; });
+      owners = a[3].owners || []; byClub = {}; owners.forEach(function (o) { (o.teams || []).forEach(function (t) { byClub[t.id] = { o: o, t: t }; }); });
+      $('own').innerHTML = owners.map(function (o) { return '<option value="' + esc(o.n) + '">'; }).join('');
+      say(''); paint();
+    }).catch(function (e) { say(e.message || 'Could not load.', 1); });
+  }
+  function left() { return tix.filter(function (t) { return !cards.some(function (c) { return c.tid === String(t.id); }); }); }
+  function isDT(t) { return /deluxe/i.test(t.label); }
+  function who(club, name) { var b = byClub[club]; return b ? b.o.n + ' · ' + b.t.n + ' #' + club : (name ? name + ' · ' : '') + 'club #' + club; }
+  function find(q) {   // a club ID, or an owner name (their main club, listed first); two owners with one name need the club ID
+    q = String(q || '').trim(); if (/^#?\d+$/.test(q)) return { club: q.replace('#', '') };
+    var L = owners.filter(function (o) { return String(o.n).toLowerCase() === q.toLowerCase() && (o.teams || []).length; });
+    return L.length === 1 ? { club: String(L[0].teams[0].id) } : { err: L.length ? 'More than one owner has that name. Type the club ID.' : 'No active owner with that name. Type the club ID.' };
+  }
+  function give(t, club, why) { return call({ do: 'tkgive', src: 'xmas', club: club, clubName: (byClub[club] || { t: {} }).t.n || '', what: t.label, why: why, tid: String(t.id), by: t.owner || t.team }).then(function (o) { cards = o.list.filter(function (c) { return !c.void; }); }); }
+  // one entry per owner: binders are matched to owners by club, so two emails or two clubs don't get two chances
+  function pool() { var B = {}, page = function (cur) { return call(cur ? { do: 'tkpool', cursor: cur } : { do: 'tkpool' }).then(function (o) { o.list.forEach(function (x) { B[x.id] = x; }); return o.cursor ? page(o.cursor) : B; }); };
+    return page('').then(function () { var O = {}; Object.keys(B).forEach(function (i) { var x = B[i], b = byClub[x.club], k = b ? 'o' + b.o.k : 'c' + x.club; if (!O[k]) O[k] = { k: k, club: x.club, name: x.name, o: b ? b.o.n : '' }; }); return Object.keys(O).map(function (k) { return O[k]; }); }); }
+  function rnd(n) { var a = new Uint32Array(1), m = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(a); while (a[0] >= m); return a[0] % n; }
+  function drawAll() {
+    say('Reading who ripped a pack…'); return pool().then(function (L) {
+      var slip = byClub[1552] || byClub[1008], won = {}, T = left().filter(function (t) { return !isDT(t); });
+      L = L.filter(function (x) { return !(slip && x.k === 'o' + slip.o.k); });
+      cards.forEach(function (c) { if (c.src === 'xmas' && c.why === 'Random draw') { var b = byClub[c.club]; won[b ? 'o' + b.o.k : 'c' + c.club] = 1; } });
+      for (var i = T.length - 1; i > 0; i--) { var j = rnd(i + 1), s = T[i]; T[i] = T[j]; T[j] = s; }
+      picks = T.map(function (t) {
+        var d = byClub[t.from], ok = L.filter(function (x) { return !(d && x.k === 'o' + d.o.k) && x.club !== String(t.from); }), f = ok.filter(function (x) { return !won[x.k]; });
+        var w = (f.length ? f : ok)[rnd((f.length ? f : ok).length || 1)]; if (w) won[w.k] = 1; return { t: t, w: w };
+      });
+      say(L.length + ' owners in the draw'); paint();
+    }).catch(function (e) { say(e.message || 'Could not draw.', 1); });
+  }
+  function giveAll() {
+    var Q = picks.filter(function (p) { return p.w; }), n = 0; busy = true; paint();
+    (function next() { if (!Q.length) { busy = false; picks = null; say(n + ' cards given. Each one is in their binder the next time they open the Rip page.'); return paint(); }
+      var p = Q.shift(); give(p.t, p.w.club, 'Random draw').then(function () { n++; say(n + ' given…'); next(); }).catch(function (e) { busy = false; picks = null; say(n + ' given, then it stopped: ' + (e.message || 'no answer') + ' Press Open to reload before drawing the rest.', 1); $('draw').hidden = $('dts').hidden = true; }); })();
+  }
+  function paint() {
+    var L = left(), q = L.filter(function (t) { return !isDT(t); }), D = L.filter(isDT), early = Date.now() < DRAW;
+    ['draw', 'dts', 'sug', 'done'].forEach(function (i) { $(i).hidden = false; });
+    $('draw').innerHTML = '<h2>🎲 Random draw <span class="muted">' + q.length + ' ticket' + (q.length === 1 ? '' : 's') + ' waiting</span></h2>' +
+      (picks ? picks.map(function (p) { return '<div class="tk">🎟 <b>' + esc(p.t.label) + '</b> <span class="muted">from ' + esc(p.t.owner || p.t.team) + '</span><br>→ ' + (p.w ? '<b>' + esc(who(p.w.club, p.w.name)) + '</b>' : '<span class="err">nobody to draw from yet</span>') + '</div>'; }).join('') +
+        '<button class="btn" id="ok"' + (busy ? ' disabled' : '') + '>🎁 Give these cards</button> <button class="btn s" id="re"' + (busy ? ' disabled' : '') + '>🎲 Draw again</button> <button class="btn s" id="no"' + (busy ? ' disabled' : '') + '>Cancel</button>'
+        : q.map(function (t) { return '<div class="tk">🎟 <b>' + esc(t.label) + '</b> <span class="muted">from ' + esc(t.owner || t.team) + '</span></div>'; }).join('') +
+        '<p class="muted">One entry for each owner who ripped a pack. Nobody wins a second ticket until everyone has one, nobody wins their own ticket, and your clubs are left out. You see the winners before any card goes out.</p>' +
+        '<button class="btn" id="dr"' + (early || !q.length ? ' disabled' : '') + '>🎲 Draw winners</button>' + (early ? ' <span class="muted">Opens Fri, Dec 25, 1:15 PM Eastern (11:15 AM Mountain), once the last tickets have been counted.</span>' : ''));
+    $('dts').innerHTML = '<h2>🏆 Deluxe Trainers <span class="muted">' + D.length + ' to give</span></h2><p class="muted">Your pick. Leave one here to hold it for a new owner; it waits as long as you like.</p>' +
+      D.map(function (t, i) { return '<div class="tk"><b>' + esc(t.label) + '</b> <span class="muted">from ' + esc(t.owner || t.team) + '</span><br><input list="own" id="d' + i + '" placeholder="Owner name or club ID"> <button class="btn s" data-d="' + i + '">Check</button> <span id="s' + i + '"></span></div>'; }).join('');
+    $('sug').innerHTML = '<h2>💬 Suggested for a Deluxe Trainer</h2>' + (sugs.length ? sugs.map(function (r) { return '<div class="tk"><b>' + esc(r.name) + '</b>: “' + esc(r.what) + '”' + (r.who ? ' <span class="muted">from ' + esc(r.who) + '</span>' : '') + ' <button class="btn s" data-s="' + esc(r.id) + '">✓ Done</button></div>'; }).join('') : '<p class="muted">None yet.</p>');
+    var G = cards.filter(function (c) { return c.src === 'xmas'; });
+    $('done').innerHTML = '<h2>✓ Cards given</h2>' + (G.length ? G.map(function (c) { return '<div class="tk"><b>' + esc(c.what) + '</b> → ' + esc(who(c.club, '')) + ' <span class="muted">' + esc(c.why) + ' · from ' + esc(c.by) + ' · ' + (c.red ? 'redeemed, see your send list' : c.got ? 'in their binder' : 'waiting for them to sign in') + '</span>' + (c.red ? '' : ' <button class="btn s" data-x="' + esc(c.id) + '">Take back</button>') + '</div>'; }).join('') : '<p class="muted">None yet.</p>');
+    var on = function (i, f) { if ($(i)) $(i).onclick = f; };
+    on('dr', function () { this.disabled = true; drawAll().then(paint); }); on('re', drawAll); on('no', function () { picks = null; say(''); paint(); }); on('ok', giveAll);
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { var i = b.dataset.d, f = find($('d' + i).value), s = $('s' + i);
+      if (f.err) { s.innerHTML = '<span class="err">' + esc(f.err) + '</span>'; return; }
+      s.innerHTML = '→ <b>' + esc(who(f.club, '')) + '</b> <button class="btn">🎁 Give this card</button>'; s.querySelector('button').onclick = function () { this.disabled = true; give(D[i], f.club, 'Slip\'s pick').then(function () { say('Given.'); paint(); }).catch(function (e) { say(e.message, 1); paint(); }); }; }; });
+    document.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'done', id: b.dataset.s, note: '' }).then(function () { sugs = sugs.filter(function (r) { return r.id !== b.dataset.s; }); paint(); }).catch(function (e) { say(e.message, 1); b.disabled = false; }); }; });
+    document.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { b.disabled = true; call({ do: 'tkdrop', id: b.dataset.x }).then(function (o) { cards = o.list.filter(function (c) { return !c.void; }); paint(); }).catch(function (e) { say(e.message, 1); b.disabled = false; }); }; });
+  }
+  $('go').onclick = load;
+})();
+</script></body></html>
