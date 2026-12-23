@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.341.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.341.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.341.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.341.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.341.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.341.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.341.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.341.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 23, 2026 (Club Kit 1.341.2: 🔢 squad numbers, simpler)
+- 🔢 **Squad numbers, simpler:** beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers.
 
 ## December 23, 2026 (Club Kit 1.341.1: ⚾ smaller ✕)
 - ⚾ On the Deluxe Trainer's man card, the ✕ that takes a skill's baseballs off is now smaller and sits to the right of ALL.
