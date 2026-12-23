@@ -864,7 +864,8 @@ export class SbsnLive extends DurableObject {
   //   n:<binder> = name on the forum (nk:<name> = whose it is)     log:<id> = record lines the bot hasn't saved yet
   // A card's id is its serial + the moment it was made: <mint>-<ms in base 36>. Never an email anywhere in here except 'ok:'.
   tCid(c) { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; }
-  tNo(c) { return !c || c.kind === 'gift' ? 'Santa Small cards can\'t be traded.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
+  tNo(c) { return !c || c.kind === 'gift' ? 'Santa Small cards can\'t be traded.' : this.tOpen(c) ? 'This card is still filling in. It can be traded once your club\'s tournament run is over.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
+  tOpen(c) { return !!(c && (c.kind === 'tph' || (c.tf && !c.tf.lock))); }   // 🎟 a tournament mini pack card whose man can still change
   tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one || c.box)); }   // takes no binder room (box = the extras box of a full binder)
   tCap(B) { return Number(B.capAt) > Date.now() ? 0 : Number(B.cap) || 0; }   // 0 = no limit (yet)
   async tBot(path, body) {   // null = the bot didn't answer
@@ -1009,6 +1010,7 @@ export class SbsnLive extends DurableObject {
       const r = await S.transaction(async (T) => {
         if (await T.get('off')) return { error: PAUSED };
         const M = await this.tHas(me, B, T), C = k10.map((k) => M.get(k)); if (C.some((c) => !c)) return { error: 'One of those cards isn\'t in your binder any more.' };
+        if (C.some((c) => this.tOpen(c))) return { error: 'One of those cards is still filling in from its tournament.' };
         if (C.some((c) => c.kind || c.par || c.one)) return { error: 'Only regular player cards can be turned in.' };
         const H = await this.tHeld(me, T, live); if (k10.some((k) => H.has(k))) return { error: 'One of those cards is up for trade or in an open offer. Take it down first.' };
         const id = nid(), at = Date.now();
