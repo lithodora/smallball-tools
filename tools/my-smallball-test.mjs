@@ -59,7 +59,7 @@ await p.evaluate(() => document.querySelector('[data-myv="all"]').click()); awai
 ok(s && s.v.some((x) => /All clubs\s*3/.test(x)), "All clubs", s && s.v);
 if (shot) { await p.addStyleTag({ content: "body > *:not(header):not(main){visibility:hidden!important}" }); await p.locator("#sbx-my").screenshot({ path: shot }); }
 await p.evaluate(() => document.querySelector('[data-myt="due"]').click()); await p.waitForTimeout(500); s = await page();
-ok(s && /Due up/.test(s.tab) && s.rows === 0 && /Why it.s due|Nothing due/.test(s.txt), "Due up tab", s && [s.tab, s.txt.slice(0, 200)]);
+ok(s && /Due up/.test(s.tab) && s.rows === 0 && /Nothing to start right now|Details/.test(s.txt), "Due up tab", s && [s.tab, s.txt.slice(0, 200)]);
 if (shot) await p.locator("#sbx-my").screenshot({ path: shot.replace(/\.png$/, "-due.png") });
 await p.evaluate(() => document.querySelector('#nav a[data-sbx-nav="my"]').click()); await p.waitForTimeout(500); s = await page();
 ok(s && /My clubs/.test(s.tab), "the My SmallBall menu link always opens the team list (My clubs tab)", s && s.tab);
