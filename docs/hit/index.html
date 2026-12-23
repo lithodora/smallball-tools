@@ -4,30 +4,32 @@
 <title>⚾ Hit! · SmallBall.Club</title>
 <meta name="description" content="Step up and hit: a one-button SmallBall hitting game for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="One button. Ten swings. Your own men. A SmallBall hitting game for kids and grown-ups.">
-<meta property="og:image" content="https://smallball.club/hit/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=1">
+<meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
+<link rel="stylesheet" href="hit.css?v=2">
 <script src="../assets/sitebar.js?v=20261223h" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <main id="game" data-scr="load">
 <div class="view" id="view">
-  <canvas id="cv" aria-label="The batter at home plate in Ocean Park, with the ocean behind the wall"></canvas>
+  <canvas id="cv" aria-label="The batter at home plate"></canvas>
   <div class="tools">
     <button type="button" id="stop" hidden>Stop</button>
     <button type="button" id="snd" aria-pressed="true">Sound on</button>
     <button type="button" id="big" aria-pressed="false">Full screen</button>
   </div>
-  <div class="score" id="score" hidden><div class="dots" id="dots"></div><b id="hrs">0 homers</b></div>
+  <div class="score" id="score" hidden><div class="dots" id="dots"></div><b id="hrs">0 homers</b><span id="tpp"></span></div>
   <div class="say" id="say" role="status" aria-live="polite"><b></b><span></span></div>
 </div>
 <div class="ctl">
   <section class="box start" id="start" hidden>
     <h1 id="title">Hit!</h1>
-    <p class="who"><b id="who"></b> <span id="whobest"></span></p>
+    <p class="who"><b id="who"></b><span id="whobest"></span></p>
+    <div class="tpr" id="tps"></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
-    <button type="button" class="one-alt" id="pick">Pick your guy</button>
+    <div class="two"><button type="button" class="one-alt" id="pick">Pick your guy</button><button type="button" class="one-alt" id="ppick">Pick a park</button></div>
+    <button type="button" class="ln" id="grown">Grown-ups</button>
   </section>
 
   <button type="button" class="swing" id="swing" hidden>SWING!</button>
@@ -43,8 +45,26 @@
     <div class="row"><input id="q" type="search" placeholder="Club name or number" maxlength="40" enterkeyhint="search"><button class="one-main">Find it</button></div>
     <div id="hits" role="status"></div>
   </form>
-  <p class="fine">For grown-ups: this is just a game. It never signs in to SmallBall, and nothing on your real team changes. Your team, your guy and best scores are kept only on this device. <button type="button" id="forget">Forget them</button></p>
+  <p class="fine">This is just a game. It never signs in to SmallBall, and nothing on your real team changes.</p>
+</div></dialog>
+<dialog id="gdlg" aria-labelledby="gdh"><div class="in">
+  <div class="gtop"><h2 id="gdh">Grown-ups</h2><button type="button" class="one-alt" id="gdone">Done</button></div>
+  <div id="gpin"><p id="gask" role="status"></p><p class="pdots" id="gdots" aria-hidden="true"></p>
+    <div class="keys" id="gkeys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="back" aria-label="Erase">⌫</button></div>
+    <p class="fine" id="gforgot">Forgot it? Clearing this site's data in your browser starts the game over.</p></div>
+  <div id="gset" hidden>
+    <p>Every swing uses up TP. When a guy runs out, he naps. When the whole team is napping, hitting is done.</p>
+    <h3>How fast do they use TP?</h3><div class="opts" id="gspeed" role="group" aria-label="How fast do they use TP?"></div><p id="gsay" role="status"></p>
+    <h3>When does it refill?</h3><div class="opts" id="gfill" role="group" aria-label="When does it refill?"></div>
+    <button type="button" class="one-main" id="gfull">Fill everybody up now</button><p id="gleft" role="status"></p>
+    <p class="fine">It's pretend TP, so your club's real TP is never touched. Your PIN, these settings, your team and best scores are kept only on this device. The PIN keeps kids out of this screen, but it isn't a real lock. <button type="button" id="forget">Start the whole game over</button></p>
+  </div>
+</div></dialog>
+<dialog id="parks" aria-labelledby="ph"><div class="in">
+  <div class="gtop"><h2 id="ph">Where to?</h2><button type="button" class="one-alt" id="pdone">Done</button></div>
+  <div class="grid pk" id="pgrid"></div>
+  <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=1"></script>
+<script type="module" src="app.mjs?v=2"></script>
 </body></html>

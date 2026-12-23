@@ -80,6 +80,14 @@ dialog.lb img{display:block;max-width:100%;max-height:82vh;border-radius:10px}
 dialog.lb .cap{color:#fff;font:600 15px Barlow,sans-serif;margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:700 14px Barlow,sans-serif;padding:0 14px;cursor:pointer}
 [hidden]{display:none!important}
+/* 🧒 Kids mode */
+body.kidsmode :is(.cta,#all,.tools,#grid,#more,#makers,#share,#fullart,.how,#modbar){display:none!important}
+body.kidsmode h2:has(+#makers),body.kidsmode #fullart~.note{display:none}
+.kd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.kd button{padding:8px;border-radius:16px;border:3px solid #f2b705;background:#15264a;color:#f4ebd9;cursor:pointer;font:inherit;text-align:center}
+.kd img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.kd b{display:block;font-size:20px}.kd small{color:#aab5cd}
+.kd-go{display:inline-block;padding:8px 16px;text-decoration:none}
 </style><script src="../assets/sitebar.js?v=20261223h" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head>
 <body><div class="wrap">
@@ -95,6 +103,7 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 <div class="how"><span><b>Use one:</b> install the <a href="../club-kit/">Club Kit</a> (computer) → 🏟 Skins at the bottom left of SmallBall → 🖼 Gallery → <b>Use this</b>.</span></div>
 </section>
 <div class="modbar" id="modbar" hidden></div>
+<p><button class="chip" type="button" id="kidsw" aria-pressed="false" hidden>🧒 Kids mode</button></p>
 <div id="rows"></div>
 <h2 class="row" id="all">All skins <small id="count"></small></h2>
 <div class="tools">
@@ -168,6 +177,10 @@ const MODK="sbx-skin-modkey"; let modKey=""; try{modKey=localStorage.getItem(MOD
 // 🏷 Tags (Dec 16): every new share has 1–4; the bot's list (index.json "tags") wins over this one
 const TAGN={modern:"✨ Modern",classic:"🏛 Classic",vintage:"🕰 Vintage",retro:"📼 Retro",realistic:"📷 Realistic",cartoon:"🎨 Cartoon",pixel:"👾 Pixel",night:"🌙 Night",holiday:"🎄 Holiday",fun:"⛳ Fun",crazy:"🤪 Crazy",nature:"🌲 Nature",space:"🚀 Space"};
 let TAGS=Object.keys(TAGN), tagF="", shown=48;
+// 🧒 Kids mode: only the hand-picked parks in kids.json (one per SmallBall park, plus extras). Kept on this device; a link can open it with ?kids
+let KIDS=null, kids=false; try{kids=new URLSearchParams(location.search).has("kids")||localStorage.getItem("sbx-skin-kids")==="1"}catch(_){}
+const kidOrder=()=>[...Object.values(KIDS.set),...KIDS.more];
+function kidsOn(on){kids=on; try{localStorage.setItem("sbx-skin-kids",on?"1":"0")}catch(_){} if(!on&&/[?&]kids/.test(location.search))history.replaceState(null,"",location.pathname); draw(); if(on)$("rows").scrollIntoView({block:"start"});}
 const tagName=t=>TAGN[t]||t.replace(/^./,c=>c.toUpperCase());
 let all=[], kind="all", maker="", openId=new URLSearchParams(location.search).get("skin");
 const DAY=864e5, isNew=k=>k.at&&Date.now()-k.at<14*DAY;
@@ -219,7 +232,10 @@ function makers(){
   const m={}; all.forEach(k=>{const n=k.by||"Classic"; m[n]=m[n]||{n,skins:0,uses:0,likes:0}; m[n].skins+=1+(k.alts||[]).length; m[n].uses+=k.uses; m[n].likes+=k.likes;});
   const L=Object.values(m).sort((a,b)=>b.uses-a.uses||b.likes-a.likes||b.skins-a.skins).slice(0,12);
   $("makers").innerHTML=L.map((x,i)=>`<button class="mk" type="button" data-maker="${esc(x.n)}"><b>${i+1}</b><div>${esc(x.n)}<span>${x.skins} skin${x.skins>1?"s":""} · 🧢 ${x.uses} using · ❤️ ${x.likes}</span></div></button>`).join("");}
-function draw(){rows();grid();makers();}
+function kidPage(){   // big pictures, nothing else to press: tap one to see it full size
+  const L=kidOrder().map(findAny).filter(Boolean);
+  $("rows").innerHTML=`<h2 class="row">🧒 Kids mode <small>${L.length} friendly parks, one for every SmallBall park and a few extras</small></h2><p class="note">Tap a park to see it big. Want to bat in one? <a class="one-main kd-go" href="../hit/">⚾ Play Hit!</a></p><div class="kd">${L.map(k=>`<button type="button" data-open="${esc(k.id)}"><img src="${k.thumb}" alt="" loading="lazy"><b>${esc(k.name)}</b><small>${esc(PARKS[k.park])} · by ${esc(k.by||"Classic")}</small></button>`).join("")}</div>`;}
+function draw(){const on=kids&&!!KIDS; document.body.classList.toggle("kidsmode",on); $("kidsw").setAttribute("aria-pressed",on); $("kidsw").textContent=on?"🧒 Kids mode is on":"🧒 Kids mode"; $("kidsw").hidden=!KIDS; if(on){kidPage();return} rows();grid();makers();}
 // 🖼 Full art skins (the game player's own shape, about 1.59:1) fill the strips beside the park: tag them once their picture loads
 const WIDE=(pk)=>{const [W,H]=SIZE[pk]||[800,600],WW=Math.round(H*1160/730);return WW>W+8?[WW,H]:null;};
 document.addEventListener("load",e=>{const im=e.target; if(!(im instanceof HTMLImageElement)||!im.matches(".card .pic img")||!im.naturalHeight) return;
@@ -255,6 +271,7 @@ $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS)
   let gal=[],stats={},com=[],botUp=true;
   try{gal=(await (await fetch("skins.json",{cache:"no-store"})).json()).skins||[]}catch(_){$("grid").innerHTML='<p class="note">Couldn\'t load the gallery. Try again in a minute.</p>';return}
   try{const [a,b]=await Promise.all([fetch(BOT+"index.json"),fetch(BOT+"stats.json")]); if(!a.ok)throw 0; const ix=await a.json(); com=ix.skins||[]; if(Array.isArray(ix.tags)&&ix.tags.length)TAGS=ix.tags; stats=b.ok?await b.json():{};}catch(_){botUp=false}
+  try{KIDS=await (await fetch("kids.json?v=1")).json()}catch(_){} $("kidsw").onclick=()=>kidsOn(!kids);
   all=merge(gal,stats,com); draw(); window.__botUp=botUp;
   tagPick();
   if(!botUp){$("s-msg").textContent="Sharing opens very soon. In the meantime, post your skin in the 🏟 Skin Submissions thread on the SmallBall Discord.";}

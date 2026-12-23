@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "about": "Kids mode picks for the Skin Gallery: bright, friendly parks somebody looked at one by one. set = one per SmallBall park; more = extra ones. Ids: skins.json or the Gallery bot.",
+ "set": {
+  "2": "c02-modern-league-park-2nwj3",
+  "3": "park03-backyard-sandlot",
+  "4": "park04-divot-downs",
+  "5": "park05-out-of-this-world",
+  "6": "c06-paradise-park-2-0-zy4qr",
+  "7": "c07-toy-stadium-9ebkj",
+  "8": "c08-alice-in-wonderland-jdulq",
+  "9": "c09-if-you-build-it-lnjig",
+  "10": "park10-drive-in",
+  "11": "c11-modern-jurassic-park-56qmt",
+  "12": "c12-cupcake-park-01ej1",
+  "13": "c13-modern-centennial-park-zcigf"
+ },
+ "more": [
+  "c12-modern-ocean-park-b6eax",
+  "park12-ice-park",
+  "c02-xmas-league-park-664ag",
+  "park02-holiday-ladder-park",
+  "park03-training-ground",
+  "park08-wonderland-park",
+  "c05-modern-world-park-revised-zbnei"
+ ]
+}
