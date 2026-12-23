@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch me new parks
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw me new parks
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -91,6 +91,16 @@ if (part("pitch")) await Promise.all([0, 1, 2, 3].map(async (l) => {
   if (l === 3) { for (let i = 0; i < 4; i++) { const c = /Curve/.test(await p.innerText("#say b")); await pitch(p, c ? 70 : 0); await ready(p, i + 1); } ok(await good() === 4, "pitch level 4: throwing what's called works"); const c = /Curve/.test(await p.innerText("#say b")); await pitch(p, c ? 0 : 70); await p.waitForFunction(() => /wanted/.test(document.querySelector("#say span").textContent), null, { timeout: 4000, polling: 30 }); ok(true, "the wrong pitch doesn't"); await waitFor(p, "Too slow"); ok(true, "the clock runs out"); await ready(p, 6); await p.keyboard.press("Space"); await p.waitForFunction(() => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === 7, null, { timeout: 4000 }); ok(true, "the space bar throws too"); }
   ok(!p.errs.length, `pitch level ${l + 1}: no errors ${p.errs}`); await p.context().close();
 }));
+if (part("throw")) await Promise.all([0, 1, 2, 3].map(async (l) => {   // Throw: tap the gold glow (the last level turns the helper on to find it)
+  const p = await open(l === 2 ? 1366 : 390, 760, 1, "?game=throw"), good = () => p.locator("#dots .hr,#dots .hit").count(), all = () => p.locator("#dots .hr,#dots .hit,#dots .miss").count(), glow = async () => { const v = await p.locator("#cv").boundingBox(), r = await ring(p); return r && r.w > 14 && r.y > v.y + 100 ? r : null; };
+  if (l === 3) { await p.click("#gear"); await p.click("#sring button:nth-child(2)"); await p.click("#sdone"); }
+  await p.click(`#lv button:nth-child(${l + 1})`); await p.click("#play"); await p.waitForTimeout(700); await snap(p, "throw-" + l);
+  for (let i = 1; i <= 4; i++) { const until = Date.now() + 7000; while (await all() < i && Date.now() < until) { const r = await glow(); if (r && await all() < i) { await p.mouse.click(r.x, r.y); await p.waitForTimeout(l > 1 ? 120 : 200); } else await p.waitForTimeout(40); } if (i === 1) { await p.waitForTimeout(150); await snap(p, "throw-out-" + l); } }
+  ok(await good() === 4, `throw level ${l + 1}: tapping the glowing base gets him`); if (l > 1) ok(await p.locator("#dots .hr").count() >= 3, `throw level ${l + 1}: double plays can be turned: ${await p.locator("#dots .hr").count()} of 4`);
+  if (l === 1) { await p.waitForFunction(() => document.querySelectorAll("#dots .miss").length === 1, null, { timeout: 12000 }); ok(true, "no throw and he's safe"); }
+  if (l === 0) { await p.waitForTimeout(1500); await p.keyboard.press("ArrowUp"); await p.waitForFunction(() => document.querySelectorAll("#dots .hr,#dots .hit").length === 5, null, { timeout: 6000 }); ok(true, "throw level 1: any base gets him, arrow keys too"); }
+  ok(!p.errs.length, `throw level ${l + 1}: no errors ${p.errs}`); await p.context().close();
+}));
 if (part("me")) { // a kid's own player
   const p = await open(390, 760, 1); await p.click("#pick"); await p.click("#mebtn"); await p.fill("#mename", "  Rocket   Kid "); await p.click("#mehat [aria-label=Pink]"); await p.click("#meuni [aria-label=Teal]"); await p.click("#mebat button:nth-child(1)"); await p.click("#look button:nth-child(4)"); await snap(p, "me"); await p.click("#done"); ok(await p.innerText("#who") === "Rocket Kid", "my own player is up");
   await p.reload(); await p.waitForSelector("#start:not([hidden])"); ok(await p.innerText("#who") === "Rocket Kid", "still up after a reload"); await p.click("#lv button"); await p.click("#play"); await p.waitForTimeout(500); await snap(p, "me-bat"); await p.click("#swing"); await doneN(p, 1); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v[60]) === 95, "my own TP goes down"); await p.click("#stop");
@@ -106,7 +116,7 @@ if (part("new")) { // the check-in, settings, swipe and the grown-ups' new switc
   await p.mouse.click(x, y); await p.waitForTimeout(700); ok(await p.locator("#dots .hr,#dots .hit").count() === 0, "a tap alone doesn't swing then"); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y - 40, { steps: 3 }); await p.mouse.up(); await doneN(p, 1); ok(true, "a swipe does"); await p.click("#stop");
   const pinIn = async () => { await p.click("#grown"); for (const k of "1357") await p.click(`#gkeys [data-k="${k}"]`); };
   await pinIn(); ok(/1 round/.test(await p.innerText("#gtoday")) && /All-Star: too hard/.test(await p.innerText("#gsaid")), "grown-ups see today's play and the answers"); await p.locator("#gsaid").scrollIntoViewIfNeeded(); await snap(p, "grown-new");
-  await p.click("#ggames button:nth-child(2)"); await p.click("#ggames button:nth-child(3)"); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
+  await p.click("#ggames button:nth-child(2)"); await p.click("#ggames button:nth-child(3)"); await p.click("#ggames button:nth-child(4)"); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
   ok(!(await p.isVisible("#modes")) && await p.locator("#lv button:visible").count() === 3, "games and levels a grown-up turned off are gone"); await p.click("#pick"); ok(!(await p.isVisible("#find")), "no switching teams either"); await p.click("#done"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
 }
 if (part("parks")) { // every park: a homer clears the wall, and it draws

@@ -102,7 +102,7 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 @media (prefers-reduced-motion:reduce){.swing.kick{animation:none}}
 @media (max-width:374px){.score{gap:8px;padding:7px 10px}.dots{gap:3px}.dots i{width:11px;height:11px}#tpp{width:40px}}
 .modes{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
-.modes button{flex:1;max-width:170px;background:var(--panel);border:2px solid var(--edge);border-radius:999px;padding:6px 10px}
+.modes button{flex:1 1 0;min-width:0;max-width:170px;background:var(--panel);border:2px solid var(--edge);border-radius:999px;padding:6px 2px}
 .modes [aria-pressed=true]{background:var(--ink);color:#12294d;border-color:var(--ink)}
 .ask{background:var(--panel);border-radius:14px;padding:8px;margin:6px 0}
 .ask div{display:flex;gap:6px;margin-top:6px}
@@ -124,4 +124,4 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 .mebox .look{margin:12px 0}.mebox .look>div{flex-wrap:wrap}
 #mebat button{width:auto;border-radius:12px;padding:9px 18px;border-width:2px}
 #game[data-game=pitch] .say{top:38%}
-@media (min-aspect-ratio:1/1){#game[data-game=pitch] .say{top:34%;left:12px;right:auto;width:34%}#game[data-game=pitch] .say b{font-size:clamp(28px,4.6vw,64px)}}
+@media (min-aspect-ratio:1/1){#game[data-game=pitch] .say,#game[data-game=throw] .say{top:34%;left:12px;right:auto;width:34%}#game[data-game=pitch] .say b,#game[data-game=throw] .say b{font-size:clamp(28px,4.6vw,64px)}}

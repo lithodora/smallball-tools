@@ -4,6 +4,8 @@
 // The pictures are copies on purpose: the game only ever shows parks somebody looked at and picked here.
 import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { execFileSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), ".."), BOT = "https://smallball-bot.bamafan425.workers.dev/skins/", out = path.join(root, "docs/hit/parks");
+// First, second and third base, measured from home plate on each picture (used by Throw).
+const BASES = { ocean: [126, -91, 0, -179, -129, -91], beach: [113, -66, -2, -130, -113, -66], cupcake: [130, -94, 0, -185, -131, -94], toy: [122, -75, 2, -149, -116, -75], dino: [134, -92, 0, -174, -135, -92], wonder: [118, -75, -2, -149, -122, -75], space: [116, -75, 1, -152, -116, -75], world: [115, -75, 0, -149, -116, -75], league: [126, -93, 0, -180, -127, -93], monster: [114, -66, 0, -130, -112, -66], brick: [122, -75, 2, -149, -118, -75], harbor: [117, -74, -3, -149, -123, -74], century: [137, -98, -1, -196, -140, -98] };
 // [file name, SmallBall park, name on the button, made by, where from (Gallery id, or a file in docs/skins/), what a homer says, sound]
 const PICKS = [
   ["ocean", 12, "Ocean Park", "TRD", "c12-modern-ocean-park-b6eax", "SPLASH!", "splash"],
@@ -31,7 +33,7 @@ for (const [f, n, name, by, src, hr, snd] of PICKS) {
   if (/\.jpg$/.test(src)) fs.copyFileSync(path.join(root, "docs/skins", src), file);
   else { const q = await fetch(BOT + src + ".jpg"); if (!q.ok) throw new Error(src + " " + q.status); fs.writeFileSync(file, Buffer.from(await q.arrayBuffer())); }
   execFileSync("convert", [file, "-resize", "280x", "-quality", "78", path.join(out, f + ".th.jpg")]);
-  parks.push({ f, name, by, w: p.w, h: p.h, home: p.home.map(Math.round), mound: p.mound.map(Math.round), foot: r(thin(p.wall.map((q) => [q[0], q[1]]))), top: r(thin(p.wall.map((q) => [q[0], q[2]]))), hr, snd });
+  parks.push({ f, name, by, w: p.w, h: p.h, home: p.home.map(Math.round), mound: p.mound.map(Math.round), bases: [0, 2, 4].map((i) => [Math.round(p.home[0]) + BASES[f][i], Math.round(p.home[1]) + BASES[f][i + 1]]), foot: r(thin(p.wall.map((q) => [q[0], q[1]]))), top: r(thin(p.wall.map((q) => [q[0], q[2]]))), hr, snd });
 }
 fs.writeFileSync(path.join(root, "docs/hit/parks.json"), JSON.stringify({ v: 1, parks }).replace(/\{"f"/g, '\n{"f"') + "\n");
 console.log(parks.length + " parks, " + parks.map((p) => p.f + " " + p.foot.length + "/" + p.top.length).join(", "));
