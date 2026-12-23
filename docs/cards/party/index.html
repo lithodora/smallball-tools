@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🃏 The Card Ripping Party · SBSN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<!-- The board SBSN On Air shows during the Rip Party (Dec 24-25, 2026). It draws only its own boxes on a clear background: On Air
+     (private kit, stream.js "Rip Party") puts it between its top bar and ticker, with the game playing in the empty spot top right.
+     ?v=side is the small Just Ripped window; ?demo=1 is a rehearsal with made-up packs. -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=3">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent;color:#F4EBD9;font-family:Oswald,'Arial Narrow',sans-serif}
+#fit{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.pb-bb{font-family:'Bebas Neue',Oswald,Impact,sans-serif;font-weight:400;letter-spacing:.03em}
+.pb-stage{position:absolute;left:24px;top:96px;width:1140px;height:896px;border-radius:14px;border:2px solid #3a5a48;border-top:6px solid #e8bf4b;background:radial-gradient(ellipse at 34% 40%,#1c6b45 0,#0d3d2a 48%,#08251b 100%);overflow:hidden}
+.pb-stage.pb-hot{border-color:#e8bf4b;background:radial-gradient(ellipse at 34% 45%,#a3202b 0,#5d0f1c 50%,#2a0710 100%)}
+.pb-rays{position:absolute;left:-460px;top:-420px;width:1600px;height:1600px;background:repeating-conic-gradient(from 0deg,rgba(255,226,122,.11) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.pb-hot .pb-rays{background:repeating-conic-gradient(from 0deg,rgba(255,226,122,.26) 0 9deg,transparent 9deg 18deg);animation:pbspin 40s linear infinite}@keyframes pbspin{to{transform:rotate(360deg)}}
+.pb-scene{position:absolute;inset:0;opacity:0;transition:opacity .45s}.pb-scene.on{opacity:1}
+.pb-hd{position:absolute;left:28px;right:28px;top:18px;display:flex;align-items:center;gap:18px;font-size:36px;white-space:nowrap}.pb-tag{background:#C8102E;padding:6px 18px 4px;border-radius:8px}.pb-hot .pb-tag{background:#e8bf4b;color:#1a1300}.pb-hd .pb-r{color:#ffe27a;margin-left:auto}
+.pb-cd{position:absolute;width:280px;height:402px;transform-origin:0 0}.pb-cd>div{height:100%}.pb-in{animation:pbin .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes pbin{from{opacity:0;translate:0 60px;rotate:-6deg}}
+.pb-who{position:absolute;left:560px;top:112px;width:548px}.pb-n{line-height:.95;color:#fff;overflow-wrap:anywhere}.pb-w{font:500 30px/1.25 Oswald;color:#d6ecd9;margin-top:6px}
+.pb-box{margin-top:20px;background:rgba(0,0,0,.34);border-left:8px solid var(--k,#ffe27a);border-radius:0 12px 12px 0;padding:14px 20px}.pb-k{font:600 21px Oswald;letter-spacing:.1em;color:var(--k,#ffe27a);text-transform:uppercase}.pb-v{font-size:52px;line-height:1.02}.pb-s{font:500 25px/1.25 Oswald;color:#d6ecd9}
+.pb-cnt{display:flex;gap:10px;margin-top:20px}.pb-cnt div{flex:1;background:rgba(0,0,0,.34);border-radius:10px;padding:8px 6px 6px;text-align:center;font:600 17px/1.2 Oswald;color:#cfe6d5;letter-spacing:.05em;text-transform:uppercase}.pb-cnt b{display:block;font:400 44px/1 'Bebas Neue',Impact;color:#ffe27a}
+.pb-rest{position:absolute;left:28px;right:28px;bottom:6px}.pb-rest .pb-k{color:#cfe6d5;margin-bottom:8px}.pb-rest>div:last-child{height:146px;position:relative}
+.pb-pn{position:absolute;left:1188px;width:708px;background:linear-gradient(180deg,#1a2543,#101830);border:2px solid #2b3654;border-top:6px solid var(--c);border-radius:14px;overflow:hidden}.pb-ph{display:flex;align-items:center;justify-content:space-between;padding:9px 16px 5px;font-size:33px;white-space:nowrap;background:var(--c);color:var(--ci,#fff)}.pb-ph em{font:600 17px Oswald;background:rgba(0,0,0,.25);border-radius:99px;padding:4px 12px;font-style:normal;text-transform:uppercase}
+.pb-rw{display:flex;gap:14px;align-items:center;padding:8px 16px;border-bottom:1px solid rgba(244,235,217,.1);font:500 25px/1.15 Oswald}.pb-rw>div{min-width:0;flex:1}.pb-rw b,.pb-rw small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb-rw b{color:#fff;font-weight:600}.pb-rw small{font-size:20px;color:#b9c2d6}.pb-rw .pb-g{color:#fde68a;white-space:nowrap;font-size:22px}
+.pb-mid{position:absolute;left:28px;right:28px;top:96px;bottom:20px}.pb-big{font-size:92px;line-height:.98;color:#fff}.pb-sub{font:500 32px/1.3 Oswald;color:#d6ecd9}
+.pb-demo{position:absolute;left:24px;bottom:70px;background:#ffe27a;color:#1a1300;font:600 20px Oswald;padding:3px 14px;border-radius:8px;z-index:9;text-transform:uppercase}
+.pb-stp{display:flex;gap:22px;align-items:center;margin-top:24px}.pb-stp i{flex:none;width:76px;height:76px;border-radius:50%;background:#e8bf4b;color:#1a1300;display:grid;place-items:center;font:400 52px/1 'Bebas Neue';font-style:normal;padding-top:6px}
+.pb-grid{position:absolute;inset:112px 0 0}.pb-cap{position:absolute;text-align:center;font:600 23px/1.2 Oswald;color:#fff}.pb-cap small{display:block;font:500 19px/1.2 Oswald;color:#d6ecd9}
+.pb-bub{position:relative;background:#fff;color:#1a1300;border-radius:22px;padding:24px 28px 18px;margin-top:28px;font-size:60px;line-height:1.02}.pb-bub::before{content:"";position:absolute;left:-26px;top:44px;border:14px solid transparent;border-right-color:#fff}
+.pb-cf{position:absolute;top:-30px;width:14px;height:22px;animation:pbcf 4.5s linear infinite}@keyframes pbcf{to{transform:translateY(960px) rotate(720deg)}}
+.pb-bar{height:16px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}.pb-bar u{display:block;height:100%;background:#e8bf4b}
+/* the side window: 340 x 735, scaled to whatever room it gets */
+.pb-side{position:absolute;inset:0;background:linear-gradient(180deg,#1a2543,#101830);border-radius:14px;overflow:hidden;text-align:center}.pb-side .pb-n{font-size:44px;margin-top:12px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb-side .pb-w{font-size:22px;color:#b9c2d6;margin:0;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.pb-in,.pb-rays,.pb-cf{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="fit"></div>
+<script type="module">
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=3";
+import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=1";
+const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
+const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
+size(); addEventListener("resize", size);
+const card = (m, x, y, s, r = 0, cls = "") => `<div class="pb-cd" style="left:${x}px;top:${y}px;transform:scale(${s}) rotate(${r}deg)"><div class="${cls}">${cardHtml(m, m.club || { n: "", t: 0 })}</div></div>`;
+const tell = (o) => { try { if (parent !== window) parent.postMessage(Object.assign({ sbxParty: 1 }, o), "https://play.smallball.com"); } catch (_) {} };   // On Air listens: a beat (the feed is alive) and moments Brock can call
+const nz = (s, a = 88) => `font-size:${Math.max(40, Math.min(a, Math.floor(1270 / Math.max(8, String(s).length)))) }px`;
+let R = null, T = null, okAt = 0, skew = 0; const now = () => Date.now() + skew, seen = new Set(), queue = []; let first = true;
+
+function take(o) {   // new things since the last look go in the queue: big pulls first
+  if (o.now) skew = o.now - Date.now();
+  const L = [];
+  for (const p of (o.packs || []).slice().reverse()) if (!seen.has(p.id)) { seen.add(p.id); L.push(isBig(p.cards[0]) ? { k: "big", p } : { k: "pack", p }); }
+  for (const s of (o.show || []).slice().reverse()) { const id = "s" + s.at + s.id; if (!seen.has(id)) { seen.add(id); L.push({ k: "show", s }); } }
+  if (first) { first = false; const l = L.filter((x) => x.k !== "show").pop(); if (l) queue.push({ k: "pack", p: l.p, calm: 1 }); }   // opening the board mid-party: just the newest pack
+  else { queue.push(...L); queue.sort((a, b) => (b.k === "big") - (a.k === "big")); if (queue.length > 14) { const keep = queue.filter((x) => x.k !== "pack"), rest = queue.filter((x) => x.k === "pack").slice(-8); queue.length = 0; queue.push(...keep.slice(0, 10), ...rest); } }   // a rush: the newest packs win, nothing waits long
+  R = o; okAt = Date.now();
+}
+
+// ---------- the scenes ----------
+const tots = () => { const t = (R && R.tot) || {}; return `<div class="pb-cnt"><div><b>${(t.packs || 0).toLocaleString("en-US")}</b>Packs ripped</div><div><b>${(t.cards || 0).toLocaleString("en-US")}</b>Cards pulled</div><div><b>${t.santa || 0}/10</b>Santas found</div><div><b>${t.hawt || 0}/12</b>Hawt Dogs found</div></div>`; };
+const head = (tag, mid, right = "🎄 Christmas Edition") => `<div class="pb-hd pb-bb"><span class="pb-tag">${tag}</span><span>${mid}</span><span class="pb-r">${right}</span></div>`;
+const S = {
+  pack({ p }) { const h = p.cards[0], rest = p.cards.slice(1), al = also(rest), k = kindOf(h);
+    return head("Just ripped", esc(packName(p))) + card(h, 60, 96, 1.36, -2, "pb-in") + `<div class="pb-who"><div class="pb-n pb-bb" style="${nz(p.who)}">${esc(p.who)}</div><div class="pb-w">opened ${p.club.n ? "a " + esc(p.club.n) : "a"} pack</div>
+      <div class="pb-box"><div class="pb-k">Best pull</div><div class="pb-v pb-bb">${esc(cardLine(h))}</div><div class="pb-s">${esc([h.pos, h.club && h.club.n, h.mint ? "card #" + String(h.mint).padStart(4, "0") : ""].filter(Boolean).join(" · "))}</div></div>
+      ${al ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">Also in the pack</div><div class="pb-s">${esc(al)}</div></div>` : ""}${tots()}</div>
+      ${rest.length ? `<div class="pb-rest"><div class="pb-k">The rest of the pack</div><div>${rest.slice(0, 11).map((m, i) => card(m, i * 98.5, 0, .335)).join("")}</div></div>` : ""}`; },
+  big({ p }) { const h = p.cards[0], C = ["#ffe27a", "#fff", "#3be36a", "#4aa8ff", "#ff5a5a"];
+    return Array.from({ length: 34 }, (_, i) => `<i class="pb-cf" style="left:${(i * 37) % 100}%;background:${C[i % 5]};animation-delay:-${(i * 0.61) % 4.5}s"></i>`).join("") + head("Big pull!", "", "🔥 Right now") + card(h, 60, 110, 1.78, -2, "pb-in") +
+      `<div class="pb-who" style="left:624px;top:150px;width:488px"><div class="pb-k">${esc(p.who)} pulled</div><div class="pb-n pb-bb" style="font-size:104px;margin-top:8px">${esc(kindOf(h) || h.n)}</div><div class="pb-v pb-bb" style="color:#ffe27a;margin-top:10px">${h.kind === "gift" ? "" : esc(h.n)}</div><div class="pb-box"><div class="pb-s" style="font-size:32px;color:#fff">${esc(whyBig(h))}</div></div>${h.club && h.club.n ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">From</div><div class="pb-s" style="font-size:30px">${esc(h.club.n)}</div></div>` : ""}</div>`; },
+  show({ s }) { return head("Show and tell", "From the binder") + card(s.card, 60, 100, 1.78, -2, "pb-in") + `<div class="pb-who" style="left:624px;top:190px;width:488px"><div class="pb-n pb-bb" style="${nz(s.who, 80)}">${esc(s.who)}</div><div class="pb-bub pb-bb">${esc((R.lines || [])[s.line] || "Look what I pulled!")}</div><div class="pb-box" style="margin-top:34px"><div class="pb-v pb-bb">${esc(cardLine(s.card))}</div><div class="pb-s">${esc((s.card.club || {}).n || "")}</div></div><div class="pb-w" style="margin-top:28px">Show yours: open My binder at SmallBall.club/cards and tap a card</div></div>`; },
+  tops() { const L = R.big.length >= 3 ? R.big.map((x) => ({ who: x.who, card: x.card })) : R.packs.map((p) => ({ who: p.who, card: p.cards[0] })).sort((a, b) => best(b.card) - best(a.card)); return head("Best of the party", "", "🔥 So far") + grid(L.slice(0, 6).map((x) => [x.card, x.who, cardLine(x.card)])); },
+  market() { return head("On the trade block", T.up.length + " up for trade", "🔁 SmallBall.club/cards/trade") + grid(T.up.slice().sort((a, b) => best(b.card) - best(a.card)).slice(0, 18).sort((a, b) => hash(a.at) - hash(b.at)).slice(0, 6).map((x) => [x.card, x.who, x.x ? "Wants: " + x.x : cardLine(x.card)])); },
+  deals() { const d = T.done[0]; const row = (L, x) => L.slice(0, 3).map((m, i) => card(m, x + i * (L.length > 2 ? 76 : 110), 40, L.length > 1 ? .98 : 1.3)).join(""); return head("Trade made", ago(d.at, now()) === "just now" ? "Just now" : ago(d.at, now()) + " ago", "🔁 Trade wire") + `<div class="pb-grid">${row(d.give, d.give.length > 1 ? 40 : 90)}${row(d.get, d.get.length > 1 ? 600 : 680)}<div class="pb-bb" style="position:absolute;left:0;right:0;top:240px;text-align:center;font-size:110px;color:#ffe27a">⇄</div><div class="pb-cap" style="left:30px;width:510px;top:600px;font-size:40px">${esc(d.a)}<small style="font-size:26px">gave ${esc(d.give.map(cardLine).join(", "))}</small></div><div class="pb-cap" style="left:590px;width:510px;top:600px;font-size:40px">${esc(d.b)}<small style="font-size:26px">gave ${esc(d.get.map(cardLine).join(", "))}</small></div></div>`; },
+  how() { const st = (n, a, b) => `<div class="pb-stp"><i>${n}</i><div><div class="pb-v pb-bb">${a}</div><div class="pb-s" style="font-size:28px">${b}</div></div></div>`; return head("Rip your own", "It's free") + `<div class="pb-mid"><div class="pb-big pb-bb">Five free packs for everyone</div>${st(1, "Go to SmallBall.club/cards", "On your phone or computer")}${st(2, "Sign in with your email", "The same sign-in as SB Alerts")}${st(3, "Tap to rip", "One pack of your own club, four from clubs you play, and a Legends pack")}${st(4, "Watch this screen", "Your best pull shows up here a minute after your last card")}</div>`; },
+  chase() { const it = (e, a, b) => `<div class="pb-box" style="display:flex;gap:22px;align-items:center;margin-top:16px;padding:12px 20px"><span style="font-size:54px">${e}</span><div><div class="pb-v pb-bb">${a}</div><div class="pb-s">${b}</div></div></div>`, t = R.tot || {}; return head("What to chase", "The rare ones") + `<div class="pb-mid"><div class="pb-big pb-bb">Keep an eye out for these</div>${it("🌭", "Hawt Dog", `Only 12 will ever exist this season. ${t.hawt || 0} found so far`)}${it("🎅", "Santa Small", `Only 10, each good for a real Quick Train ticket. ${t.santa || 0} found so far`)}${it("🖤", "1 of 1", "One per club, and never another")}${it("🌟", "Christmas Star", "Yours for ripping all five Christmas packs")}${it("🥇", "Gold", "Numbered out of 50")}</div>`; },
+  total() { const t = R.tot || {}; const c = (n, l) => `<div class="pb-box" style="border:0;border-radius:14px;margin:0;text-align:center;padding:22px 10px"><div class="pb-bb" style="font-size:120px;line-height:.95;color:#ffe27a">${(n || 0).toLocaleString("en-US")}</div><div class="pb-s" style="font-size:28px">${l}</div></div>`; return head("Party scoreboard", "", "🎄 Since the doors opened") + `<div class="pb-mid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-content:center">${c(t.packs, "packs ripped")}${c(t.cards, "cards pulled")}${c(t.people, "collectors")}${c(t.holo, "holos")}${c(t.gold, "golds")}${c(t.one, "1 of 1s")}${c(t.santa, "Santas of 10")}${c(t.hawt, "Hawt Dogs of 12")}${c(T ? T.done.length : 0, T && T.done.length >= 30 ? "latest trades" : "trades made")}</div>`; },
+  vote() { const v = R.vote, m = Math.max(1, ...v.opts.map((x) => x.votes)), L = v.opts.slice().sort((a, b) => b.votes - a.votes).slice(0, 5); return head(v.open ? "Vote now" : "The winner", "Pull of the Party", v.n + " votes") + `<div class="pb-mid">${L.map((x, i) => `<div style="position:relative;height:148px">${card(x.card, 0, 4, .34)}<div style="position:absolute;left:124px;right:0;top:20px"><div class="pb-v pb-bb">${esc(x.who)}: ${esc(cardLine(x.card))}${!v.open && !i ? " 🏆" : ""}</div><div style="display:flex;gap:18px;align-items:center"><div class="pb-bar" style="flex:1"><u style="width:${Math.round(x.votes / m * 100)}%"></u></div><div class="pb-bb" style="font-size:40px;color:#ffe27a;width:60px">${x.votes}</div></div></div></div>`).join("")}<div class="pb-sub" style="margin-top:4px">${v.open ? "Vote on your phone: SmallBall.club/sbsnlive, Party tab" : "Thanks for voting!"}</div></div>`; },
+  soon() { return head("Almost time", "Christmas Eve") + `<div class="pb-mid" style="text-align:center;top:150px"><div class="pb-big pb-bb">Packs open in</div><div class="pb-bb" id="cd" style="font-size:290px;line-height:.95;color:#ffe27a;font-variant-numeric:tabular-nums"></div><div class="pb-sub" style="font-size:38px">7 PM Eastern · 5 PM Mountain</div><div class="pb-box" style="border:0;border-radius:14px;margin:50px 60px 0"><div class="pb-v pb-bb">Five free packs for everyone</div><div class="pb-s" style="font-size:30px">Sign in early at SmallBall.club/cards so you're ready to rip</div></div></div>`; },
+};
+const hash = (x) => ((x * 2654435761 + Math.floor(Date.now() / 6e5) * 97) >>> 0) % 1000;
+const grid = (L) => { const one = L.length < 4; return `<div class="pb-grid">${L.map(([m, a, b], i) => { const s = one ? 1.2 : .79, w = 1136 / 3, x = (i % 3) * w + (one ? (3 - L.length) * w / 2 : 0), y = one ? 60 : -14 + Math.floor(i / 3) * 392; return card(m, x + (w - 280 * s) / 2, y, s) + `<div class="pb-cap" style="left:${x + 14}px;width:${w - 28}px;top:${y + 402 * s + 4}px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a)}</div><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b)}</small></div>`; }).join("")}</div>`; };
+
+// ---------- the running order ----------
+let stage, until = 0, cur = "", rot = [], lastNew = 0;
+function put(k, x) {
+  const h = S[k](x || {}); stage.querySelectorAll(".pb-scene").forEach((e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 500); });
+  const d = document.createElement("div"); d.className = "pb-scene"; d.innerHTML = h; stage.appendChild(d); stage.classList.toggle("pb-hot", k === "big"); smoothIn(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cur = k; fit.dataset.scene = k; clock();
+}
+const can = { tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, soon: () => now() < PARTY.open && !DEMO };
+function next() {
+  const t = Date.now(); if (!R || t < until) return;
+  const x = queue.shift();
+  if (x) { put(x.k, x); if (!x.calm) { lastNew = t; const m = x.k === "show" ? x.s.card : x.p.cards[0]; tell({ t: "call", k: x.k, who: x.k === "show" ? x.s.who : x.p.who, kind: kindOf(m), man: m.kind === "gift" || m.kind === "bat" ? "" : m.n, club: (m.club || {}).n || "" }); } else lastNew = (R.packs[0] ? R.packs[0].at : 0) - skew;
+    until = t + (x.k === "big" ? 16000 : queue.length > 6 ? 7000 : queue.length ? 10000 : 14000); return; }
+  if (cur === "pack" && t - lastNew < 180000) return;   // the newest pack stays up; after 3 quiet minutes the segments take over
+  const before = can.soon(), order = before ? ["soon", "how", "soon", "chase", "soon", "market", "soon", "deals"] : ["tops", "how", "market", "vote", "total", "deals", "chase", "pack"];
+  for (let i = 0; i < order.length * 2; i++) { if (!rot.length) rot = order.slice(); const k = rot.shift(); if (!can[k]()) continue; if (k === "pack") { const L = R.packs, p = L[Math.floor(Date.now() / 6e5) % L.length]; put("pack", { p }); cur = "again"; } else put(k); until = t + (k === "soon" ? 45000 : 24000); tell({ t: "seg", k }); return; }
+}
+function clock() { const e = document.getElementById("cd"); if (!e) return; const s = Math.max(0, Math.ceil((PARTY.open - now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = (n) => String(n).padStart(2, "0"); e.textContent = h ? h + ":" + p(m) + ":" + p(s % 60) : p(m) + ":" + p(s % 60); if (!s) until = 0; }
+function rails() {
+  const n = now(), nb = fit.querySelector("#tw"), rows = [];
+  if (T) { for (const d of T.done.slice(0, 3)) rows.push([d.at, `Trade made: ${d.a} and ${d.b}`, d.give.map(cardLine).join(", ") + " for " + d.get.map(cardLine).join(", ")]); for (const u of T.up.slice(0, 4)) rows.push([u.at, `${u.who} put ${u.card.n} up for trade`, u.x ? "Looking for: " + u.x : cardLine(u.card)]); }
+  rows.sort((a, b) => b[0] - a[0]); const rw = (at, a, b) => `<div class="pb-rw"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><span class="pb-g">${ago(at, n)}</span></div>`;
+  const h1 = `<div class="pb-ph pb-bb"><span>🔁 Trade wire</span>${T && T.up.length ? `<em>${T.up.length} up for trade</em>` : ""}</div>` + (rows.length ? rows.slice(0, 3).map((x) => rw(...x)).join("") : rwNote("No trades yet. Be the first!", "SmallBall.club/cards/trade"));
+  if (nb.dataset.h !== h1) { nb.dataset.h = h1; nb.innerHTML = h1; }
+  const bb = fit.querySelector("#bp"), B = (R && R.big) || [], h2 = `<div class="pb-ph pb-bb"><span>🔥 Biggest pulls</span><em>${B.length ? "The whole party" : "Waiting"}</em></div>` + (B.length ? [B[Math.floor(Date.now() / 20000) % Math.min(B.length, 6)]].map((x) => rw(x.at, `${x.who}: ${cardLine(x.card)}`, whyBig(x.card))).join("") : rwNote("The first big one is still out there", "Hawt Dogs, Santas and 1 of 1s land here"));
+  if (bb.dataset.h !== h2) { bb.dataset.h = h2; bb.innerHTML = h2; }
+}
+const rwNote = (a, b) => `<div class="pb-rw"><div><b>${a}</b><small>${b}</small></div></div>`;
+let sideId = "";
+function side() {
+  const p = R && R.packs[0], h = p && p.cards[0]; if (!p) { fit.innerHTML = `<div class="pb-side"><div class="pb-ph pb-bb" style="--c:#C8102E"><span>🃏 Just ripped</span></div><div class="pb-n pb-bb" style="white-space:normal;margin-top:120px">Waiting for the next pack</div><div class="pb-w" style="white-space:normal">Rip yours free: SmallBall.club/cards</div></div>`; sideId = ""; return; }
+  if (sideId === p.id) { const e = fit.querySelector(".pb-ph em"); if (e) e.textContent = ago(p.at, now()); return; }
+  sideId = p.id; fit.innerHTML = `<div class="pb-side"><div class="pb-ph pb-bb" style="--c:${isBig(h) ? "#b8860b" : "#C8102E"}"><span>${isBig(h) ? "🔥 Big pull" : "🃏 Just ripped"}</span><em>${ago(p.at, now())}</em></div><div class="pb-n pb-bb">${esc(p.who)}</div><div class="pb-w">${esc(cardLine(h))}</div>${card(h, 45, 158, .9, 0, "pb-in")}${p.cards.slice(1, 4).map((m, i) => card(m, 24 + i * 102, 568, .32)).join("")}<div class="pb-w" style="position:absolute;left:0;right:0;bottom:6px;font-size:18px">${esc(p.club.n)}</div></div>`; smoothIn(fit);
+}
+
+// ---------- go ----------
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+if (!SIDE) { fit.innerHTML = `<div class="pb-stage" id="stage"><div class="pb-rays"></div></div><div class="pb-pn" id="tw" style="--c:#16733a;top:558px;height:270px"></div><div class="pb-pn" id="bp" style="--c:#f5b301;--ci:#1a1300;top:844px;height:148px"></div>${DEMO ? '<div class="pb-demo">Rehearsal · made-up packs</div>' : ""}`; stage = document.getElementById("stage"); }
+(async () => { for (;;) { const o = await ripFeed(DEMO); if (o) take(o); if (SIDE) side(); else if (o) { rails(); tell({ t: "beat", packs: o.packs.length, big: o.big.length, off: !!o.off }); } await wait(SIDE ? 9000 : 5000); } })();
+if (!SIDE) {
+  (async () => { for (;;) { const o = await tradeFeed(DEMO); if (o) T = o; rails(); await wait(12000); } })();
+  setInterval(() => { try { next(); clock(); } catch (e) { until = 0; console.error(e); } }, 500); setInterval(rails, 20000);
+}
+if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { if (R && T) { clearInterval(f); const k = Q.get("scene"), b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0] }); rails(); } }, 300); }   // one scene held still, for pictures
+</script>
+</body>
+</html>

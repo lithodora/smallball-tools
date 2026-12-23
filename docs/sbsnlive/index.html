@@ -1264,9 +1264,14 @@
         <section><h2>🎙 Penny &amp; Big Dog</h2>${mkeys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl voice on", "Desk on"], ["!dl voice off", "Desk muted"], ["!dl more on", "Feature the Desk more"], ["!dl more off", "Feature the Desk less"], ["!dl desk shill", "SmallBet read"], ["!dl desk fine", "Fine print"], ["!dl rain", "Hot dog shower (free)"], ["!dl pot", "Show the hot dog pot"], ["!dl pot pay", "Pay the hot dog pot now", { sure: 1 }]])}</section>`
       : `<section><h2>⚙ On Air switches</h2><ul class="oas">${OA.map(([k, d]) => `<li><span>${esc(d)}</span><button data-mc="!onair ${k} on">On</button><button data-mc="!onair ${k} off">Off</button></li>`).join("")}</ul><p class="note">The desk shows which way each is set; here, tap the one you want.</p></section>`;
     const fast = `<div class="quick"><button class="hot" data-mc="!dl rain">🌧 Hot dog shower<small>Make it rain now (free)</small></button><button data-mc="!dl pot">💰 Hot dog pot<small>Show it on the stream</small></button></div>`;   // 🌧 one tap from every Mod page
-    return mode + (MSUB === "live" ? "" : fast) + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
+    const pty = Date.now() < PTY[1] ? `<section><h2>🃏 Rip Party frame</h2>${mkeys([["!party auto", "By itself", { hot: 1 }], ["!party on", "Frame on now"], ["!party side", "Just the side window"], ["!party off", "Off: normal broadcast"]])}<p class="note">By itself: on from Christmas Eve 5 PM Eastern to the end of Christmas Day.</p></section>` : "";
+    return mode + (MSUB === "live" ? "" : fast) + pty + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
   }
   const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["play", "⚔️ Play"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
+  // 🃏 the Rip Party (Christmas Eve and Christmas Day, 2026): its own tab, first in the row, and the one that opens the first time
+  const PTY = [Date.parse("2026-12-24T05:00:00Z"), Date.parse("2026-12-26T05:00:00Z")], PDEMO = /[?&]party=demo\b/.test(location.search), partyOn = () => PDEMO || (Date.now() >= PTY[0] && Date.now() < PTY[1]);
+  if (partyOn()) TABS.unshift(["party", "🃏 Party"]);
+  function partyPaint() { const el = $("party"); if (el) import("../cards/party/tab.mjs?v=1").then((m) => { if (el.isConnected) m.mount(el, PDEMO); }).catch(() => { el.innerHTML = '<section><p class="hint">The party tab couldn\'t load. Try again in a minute.</p></section>'; }); }
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
   const REMOTE = (() => { try { if (/[?&]remote=1\b/.test(location.search)) sessionStorage.setItem("sbsn-remote", "1"); else if (/[?&]remote=0\b/.test(location.search)) sessionStorage.removeItem("sbsn-remote"); return sessionStorage.getItem("sbsn-remote") === "1"; } catch (_) { return /[?&]remote=1\b/.test(location.search); } })();
@@ -1275,10 +1280,12 @@
   const remoteGate = () => `<section><h2>🎛 SBSN Producer</h2><p class="hint">Run the SBSN stream from here: no video, just the controls. ${live() ? `You're signed in as <b>${esc(TW.me.name || TW.me.login)}</b>, which isn't the SBSN channel or one of its mods (it can take a few seconds to check).` : "Sign in with Twitch as the SBSN channel or one of its mods."}</p>
       ${live() ? "" : TW.cid ? '<div class="mg"><button class="hot" data-act="in">Sign in with Twitch</button></div>' : ""}<p class="note">Want the stream too? <a href="./?remote=0">Open the full companion</a>.</p></section>`;
   let TAB = /[?&]tab=mod\b/.test(location.search) || REMOTE ? "mod" : LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
+  if (partyOn() && TAB !== "mod" && (PDEMO || /[?&]tab=party\b/.test(location.search) || LS.get("sbsn-party-seen", "") !== "1")) { TAB = "party"; LS.set("sbsn-party-seen", "1"); }
   function paint() {
     if (TAB === "mod" && !isMod() && !REMOTE) TAB = "bet";
     $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "mod" ? (isMod() ? modHtml() : remoteGate()) : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : TAB === "play" ? playHtml() : helpHtml();
+    $("main").innerHTML = TAB === "mod" ? (isMod() ? modHtml() : remoteGate()) : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : TAB === "play" ? playHtml() : TAB === "party" ? '<div id="party"></div>' : helpHtml();
+    if (TAB === "party") partyPaint();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
