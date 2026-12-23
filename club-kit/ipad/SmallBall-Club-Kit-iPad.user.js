@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.343.0
+// @version      1.344.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.343.0";   // filled in by the build
+  const KIT_VERSION = "1.344.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -673,6 +673,66 @@ const SBX_TABLET = true;
   const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
+  // 🔎 Big text and chunky gold scroll bars (Slip, Dec 23: "Big font and chunky scroll are great. Make that new for anywhere with
+  // small font"): the kit's standard on computers and iPads (html.sbx-bigt; phones keep their own sizes and swipe). The scroll bar
+  // rule covers everything inside a kit box, so new panels get it by themselves. In a trainer nothing a player reads goes under
+  // 12px: names and numbers 15, second lines 13. A list of rows stops on a whole row.
+  const SBX_BIG_CSS = `
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar{width:14px;height:10px}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-track,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-thumb,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-corner,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-corner{background:none}
+@supports (-moz-appearance:none){html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail){scrollbar-color:#ffd27a #1b2230}}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body,html.sbx-bigt #sbx-dtst .body,html.sbx-bigt #sbx-dtk .sbx-fd-top{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body>*,html.sbx-bigt #sbx-dtst .body :is(h5,.sr,.sl),html.sbx-bigt #sbx-dtk .sbx-fd-top :is(.sbx-fd-h,.sbx-fd-s,.sbx-fd-m){scroll-snap-align:start}
+html.sbx-bigt #sbx-tbl .lgl{scroll-snap-type:y proximity;overscroll-behavior:contain}html.sbx-bigt #sbx-tbl .lgl>*{scroll-snap-align:start}
+html.sbx-bigt .sbx-dtrail.dock:not(.stk) h5{font-size:13px;letter-spacing:.03em}html.sbx-bigt .sbx-dtrail.dock:not(.stk) h5 button{font-size:12px!important;white-space:nowrap}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:6px;overflow-x:hidden}html.sbx-bigt #sbx-dtl.dock:not(.stk) h5{flex-wrap:wrap;gap:4px 6px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow{margin-bottom:3px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 6px;align-items:center;padding:5px 7px 6px!important}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .top{display:contents}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{grid-column:1/-1;grid-row:1;font-size:15px;line-height:19px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .wh{grid-column:2;grid-row:2;font-size:13px;line-height:16px;text-align:right;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar{display:contents}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar>span{grid-row:2;grid-column:1;font-size:13px;line-height:16px;font-weight:700;white-space:nowrap}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar>.up{grid-row:1;grid-column:2;justify-self:end;background:#0b1208;padding-left:5px;border-radius:6px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .sbx-dtpie{grid-row:3;grid-column:1/-1;width:100%;height:6px;min-width:0}
+html.sbx-bigt #sbx-dts .body{padding:4px 3px}html.sbx-bigt #sbx-dts .body button{font-size:12px!important;letter-spacing:-.4px}html.sbx-bigt #sbx-dts .body button i{font-size:12px}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl,html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:13px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:13px!important}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .kq2>span{font-size:13px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kds .sbx-kall{font-size:12px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kds .sbx-kclr{font-size:12px!important}
+html.sbx-bigt #sbx-dtk .sbx-fd-h{font-size:15px}html.sbx-bigt #sbx-dtk .sbx-fd-h small{font-size:12px}html.sbx-bigt #sbx-dtk .sbx-fd-sh{font-size:14px!important}html.sbx-bigt #sbx-dtk .sbx-fd-t b{font-size:15px;max-width:none}
+html.sbx-bigt #sbx-dtk :is(.sbx-fd-t em,.sbx-fd-l,.sbx-fd-f){font-size:13px}html.sbx-bigt #sbx-dtk .body>button[data-dtpick]{font-size:12px!important}
+html.sbx-bigt #sbx-dtst h5{flex-wrap:wrap;gap:0 6px}html.sbx-bigt #sbx-dtst h5 small{font-size:12px!important}html.sbx-bigt #sbx-dtst .sn{font-size:15px}html.sbx-bigt #sbx-dtst .sx,html.sbx-bigt #sbx-dtst .sl{font-size:13px}
+html.sbx-bigt #sbx-dtbar .k{font-size:12px!important}html.sbx-bigt #sbx-dkmini .dk-tp span,html.sbx-bigt #sbx-dkmini .dk-tp b{font-size:20px!important;white-space:nowrap}html.sbx-bigt #sbx-dkmini .dk-tp{gap:8px}html.sbx-bigt #sbx-dkmini .dk-tp>:not(span):not(b){max-width:80px}html.sbx-bigt #sbx-dkmini .dk-bsub{flex-wrap:nowrap!important}html.sbx-bigt #sbx-dkmini .dk-bsub small{font-size:19px!important;line-height:1!important;white-space:nowrap}
+html.sbx-bigt #sbx-dtboard{font-size:15px}html.sbx-bigt #sbx-dtboard .tabs button{font-size:15px!important}html.sbx-bigt #sbx-dtboard .dtsb thead th,html.sbx-bigt #sbx-dtboard h4{font-size:14px}html.sbx-bigt #sbx-dtboard h4 small{font-size:13px}
+html.sbx-bigt #sbx-dtboard :is(.note,.fx-src,.fx-lg,.fx-k span,.fx-k i,.fx-tt span,.fx-thin){font-size:13px}html.sbx-bigt #sbx-dtboard .fx-r.fx-h{font-size:12px;letter-spacing:0;opacity:.75}@media (min-width:1100px){html.sbx-bigt #sbx-dtboard .fx-ask .fx-r{grid-template-columns:86px minmax(30px,1fr) 56px 64px 76px}}html.sbx-bigt #sbx-dtboard .fx-r:not(.fx-h),html.sbx-bigt #sbx-dtboard div.fx-tips>div{font-size:15px}html.sbx-bigt #sbx-dtboard .fx-rg button{font-size:14px!important}
+html.sbx-bigt .sbx-tbs .zh{font-size:.9em;letter-spacing:.03em}html.sbx-bigt .sbx-tbs button.m.tpb .tp{font-size:.9em;opacity:1}html.sbx-bigt .sbx-tbs .az .ls{font-size:1em}html.sbx-bigt .sbx-tbs .az .ls .lh{font-size:.85em;opacity:.8}
+html.sbx-bigt .sbx-tbs .bn{font-size:.85em}html.sbx-bigt #sbx-tbl .lg button,html.sbx-bigt #sbx-tbl .lg .empty{font-size:.9em}html.sbx-bigt #sbx-tbl i.sk{font-size:.8em}html.sbx-bigt .sbx-tbs .empty{opacity:.8}
+html.sbx-bigt #sbx-tb .zh{font-size:12px}html.sbx-bigt #sbx-tb .z{font-size:max(1em,13px)}
+html.sbx-bigt #sbx-tb .sbx-stb-r{grid-template-columns:minmax(7em,2.5fr) repeat(7,minmax(2em,1fr)) minmax(2.6em,1fr)}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{font-size:13px;grid-template-columns:minmax(8em,2.5fr) repeat(7,minmax(2.3em,1fr)) minmax(3em,1fr)}
+html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r:not(.sbx-stb-h){scroll-snap-align:start}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
+html.sbx-bigt #sbx-stpplu h4,html.sbx-bigt #sbx-stppctl h4,html.sbx-bigt #sbx-stpplu .sbx-stpp-in h4,html.sbx-bigt #sbx-stppctl .sbx-stpp-in h4{font-size:13px;letter-spacing:.03em}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c{font-size:14px}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c .sbx-lu-p{font-size:12px}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .body{overflow-x:hidden}@media (max-width:1500px){html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:5px 2px 5px 4px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{padding:5px 4px 6px!important}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{font-size:14px;letter-spacing:-.4px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:12px!important;padding-left:6px!important;padding-right:6px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm{gap:5px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:12px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl{display:none}}
+html.sbx-bigt{--sbx-fs-1:12px}:where(html.sbx-bigt [id^="sbx-"]:not(#sbx-dsb)) small{font-size:max(12px,.833em)}html.sbx-bigt main .gp-fix table.sbx-fxt .sbx-fxw-k{width:70px}
+html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transform:none;font-size:13px;padding:6px 12px}
+`;
+  // the same bar for a kit box that lives in its own shadow root (📋 ClipBoard)
+  const SBX_BIG_BAR = `*::-webkit-scrollbar{width:14px;height:10px}*::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}*::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}@supports (-moz-appearance:none){*{scrollbar-color:#ffd27a #1b2230}}`;
+  if (!MOBILE) { try { const c = document.createElement("style"); c.id = "sbx-big-css"; c.textContent = SBX_BIG_CSS; (document.head || document.documentElement).appendChild(c); document.documentElement.classList.add("sbx-bigt"); } catch (_) {} bigLift(); }
+  // 🔎 No small print on computers and iPads: any kit style rule that asks for 8 to 11.9 px text gets 12 px, in every kit style sheet as it is
+  // added or rewritten, so a new panel follows by itself. Left alone: phone rules, the boxes that hang
+  // over the park (jumbotron, scoreboard card, picked-man card: they must not grow over a player), and round or tiny badges with a set size (their number has to fit).
+  function bigLiftRules(rules) {
+    for (const r of rules) {
+      if (r.cssRules && r.media) { const m = /max-width:\s*(\d+)/.exec(r.media.mediaText); if (!m || +m[1] > 700) bigLiftRules(r.cssRules); continue; }
+      const s = r.style; if (!s) continue;
+      const f = s.fontSize || (/(?:^|\s)([\d.]+px)/.exec(s.getPropertyValue("font")) || [])[1]; if (!f || !/^[\d.]+px$/.test(f)) continue;
+      const n = parseFloat(f), w = parseFloat(s.width), h = parseFloat(s.height); if (n < 8 || n >= 12 || w < 22 || h < 16 || s.borderRadius === "50%" || /\.sbx-m\b|\.jumbo|\.onboard|\.jt-|#sbx-selbug|#sbx-live|#sbx-tb .*\.z\b/.test(r.selectorText || "")) continue;
+      s.setProperty("font-size", "12px", s.getPropertyPriority("font-size") || s.getPropertyPriority("font"));
+    }
+  }
+  function bigLift() {
+    const one = (e) => { if (e.nodeName === "STYLE" && /^sbx-/.test(e.id)) { try { bigLiftRules(e.sheet.cssRules); } catch (_) {} } };
+    const go = () => { document.querySelectorAll("style[id^='sbx-']").forEach(one); new MutationObserver((l) => l.forEach((m) => { if (m.target.nodeName === "STYLE") one(m.target); else m.addedNodes.forEach(one); })).observe(document.head, { childList: true, subtree: true }); };
+    if (document.head) go(); else document.addEventListener("DOMContentLoaded", go, { once: true });
+  }
   const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "uniclash", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
@@ -1618,7 +1678,7 @@ const SBX_TABLET = true;
       #sbx-lb-ctl .seg button.on { background: #1d4ed8; color: #fff; }
       #sbx-lb-ctl .pill { font: inherit; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(239,68,68,.6); background: rgba(239,68,68,.12); color: inherit; cursor: pointer; }
       #livebar.sbx-lb-hide { display: none !important; }
-      #livebar.sbx-lb-row { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width: thin; padding-bottom: 4px; }
+      #livebar.sbx-lb-row { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width:auto; padding-bottom: 4px; }
       #livebar.sbx-lb-row .lb-row { flex: 0 0 auto !important; width: auto !important; max-width: 440px; gap: 8px; }
       #livebar.sbx-lb-row .lb-row .lb-game { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 15px; }
       #livebar.sbx-lb-row .lb-row .lb-game b { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4428,6 +4488,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.344.0", d: "Dec 23", mob: [], items: ["🔎 <b>Bigger text and chunky gold scroll bars</b> across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar."] },
     { v: "1.343.0", d: "Dec 23", mob: [], items: ["📅 <b>Pick the time for gains and losses on the Deluxe Trainer scoreboard:</b> the 📈 Gains and 📉 Losses tabs now have Session, 24h, 3 days, 7 days and 2 weeks, with each man's total on the longer ones. The big Gains and Losses boards have 2 weeks too."] },
     { v: "1.342.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages on the Deluxe Trainer scoreboard:</b> the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked."] },
     { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
@@ -6263,7 +6324,7 @@ const SBX_TABLET = true;
       "#sbx-dock [data-atman]{cursor:pointer}#sbx-dock .dk-m:hover{background:#1e2952}#sbx-dock .dk-sk tr[data-atman]:hover td{background:rgba(255,255,255,.05)}#sbx-dock .tapped{box-shadow:0 0 0 2px #facc15!important}",
       "#sbx-dock .dk-sk tr.sel td{background:rgba(56,189,248,.12)}#sbx-dock .dk-m.sel{box-shadow:0 0 0 2px #38bdf8}",
       "#sbx-dock .bg-drag{font-size:10px;opacity:.5;letter-spacing:.04em}",
-      ".sbx-rail{position:absolute;z-index:2147482980;overflow:auto;display:flex;flex-direction:column;gap:.25em;padding:.5em;border-radius:.9em;background:rgba(8,14,28,.7);color:#e5e7eb;border:1px solid rgba(255,255,255,.08);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;scrollbar-width:thin;box-sizing:border-box}",
+      ".sbx-rail{position:absolute;z-index:2147482980;overflow:auto;display:flex;flex-direction:column;gap:.25em;padding:.5em;border-radius:.9em;background:rgba(8,14,28,.7);color:#e5e7eb;border:1px solid rgba(255,255,255,.08);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;scrollbar-width:auto;box-sizing:border-box}",
       ".sbx-rail.over{background:rgba(8,14,28,.9);box-shadow:0 6px 20px rgba(0,0,0,.5)}",
       ".sbx-rail .rt{display:flex;align-items:center;justify-content:space-between;gap:4px;font:900 .92em/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fde68a;padding:2px 2px 4px}.sbx-rail .rt button{background:none;border:0;color:#94a3b8;cursor:pointer;font-size:1em;padding:0 2px}",
       ".sbx-rail .rs{font-size:.84em;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:6px 2px 1px}.sbx-rail .rf,.sbx-rail .rn{font-size:.84em;opacity:.55;padding:4px 2px 0}.sbx-rail .rn{opacity:.8;color:#fde68a;padding:0 2px 4px}",
@@ -6972,6 +7033,7 @@ const SBX_TABLET = true;
       #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .dtsb td{font-variant-numeric:tabular-nums}#sbx-dtboard .dtsb td.wh{width:8.5em;min-width:8.5em;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .dtsb tr.sbx-avg th,#sbx-dtboard .dtsb tr.sbx-avg td{background:#ffd23a14;font-weight:800;border-bottom:2px solid #ffd23a66;cursor:help}#sbx-dtboard .dtsb tr.sbx-avg td.sbx-weak{color:#fbbf24!important;box-shadow:inset 0 0 0 2px #f59e0b}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
     document.head.appendChild(st);
   }
+  const DT_WSH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", circle: "Circle", track: "Track", rest: "Rest" };   // short names, as on the station buttons
   function dtRail(id) {
     const stage = document.querySelector("#dt .dt-stage"); if (!stage) return null;
     let x = document.getElementById(id);
@@ -8204,7 +8266,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         '<button type="button" class="mrow" data-dtx="cp" title="Every Deluxe Trainer switch and tool in one place">⚙️ DT settings</button>' +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
-          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
+          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh" title="' + esc(m.wl) + '">' + (DT_ICON[m.w] || "") + " " + esc((!MOBILE && DT_WSH[m.w]) || m.wl) + "</span></div>" +
             '<div class="bar"><b class="sbx-dtpie' + (pc <= 0 ? " empty" : pc <= 30 ? " low" : "") + '" style="--p:' + pc + '" title="TP left today: ' + pc + '%"></b><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
@@ -9241,7 +9303,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (!host) {
       host = document.createElement("div"); host.id = "sbx-cb";
       const sr = host.attachShadow({ mode: "open" });
-      const st = document.createElement("style"); st.textContent = cbCss(); sr.appendChild(st);
+      const st = document.createElement("style"); st.textContent = cbCss() + (MOBILE ? "" : SBX_BIG_BAR); sr.appendChild(st); if (!MOBILE) { try { bigLiftRules(st.sheet.cssRules); } catch (_) {} }
       const box = document.createElement("div"); box.className = "atc-shade"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Trainer’s Assistant ClipBoard"); sr.appendChild(box);
       sr.addEventListener("click", cbClick); sr.addEventListener("change", cbChange); sr.addEventListener("keydown", cbKey);
       sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; if (e.target && e.target.matches && e.target.matches("[data-cbnotes]")) CB.notes = e.target.open; }, true);
@@ -10244,7 +10306,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 .sbx-ad .ad-l{font-size:12.5px}.sbx-ad .ad-s{font-size:12px;opacity:.75}.sbx-ad .ad-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .sbx-ad .ad-b i{font-style:normal;font:800 12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:#facc15;color:#1b1300}.sbx-ad .ad-b i[data-href]{background:rgba(255,255,255,.15);color:#fff}
 .sbx-gut .lg-sc{width:26px;text-align:center;font-weight:900;color:#fde68a}.sbx-gut .lg-k{width:30px;font-size:10px;font-weight:900;color:#ffc23d}.sbx-gut .lg-f{font-size:11px;margin-top:4px}
-.sbx-gut .box{flex:0 0 auto}.sbx-gut .box.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}.sbx-gut .box.lg{max-height:46%;overflow:auto;scrollbar-width:thin}
+.sbx-gut .box{flex:0 0 auto}.sbx-gut .box.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto}.sbx-gut .box.lg{max-height:46%;overflow:auto;scrollbar-width:auto}
 .sbx-gut .lg-ar{display:inline-flex;align-items:center;gap:6px;flex:none}.sbx-gut .lg-ar button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11px;background:#1e293b;color:#fde68a;box-shadow:inset 0 0 0 1px #334155}.sbx-gut .lg-ar button:hover{background:#334155}
 .sbx-gut a.lg-a{color:#cbd5e1;text-decoration:none;border-bottom:1px dotted rgba(148,163,184,.45)}.sbx-gut a.lg-a:hover{color:#fde68a;border-bottom-color:#fde68a}.sbx-gut td.w a.lg-a,.sbx-gut td.w{font-weight:800;color:#fff}
 .sbx-gut .ad-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.sbx-gut .ad-top .ad-k{font:800 9px/1 system-ui,sans-serif;letter-spacing:.14em;opacity:.55}
@@ -10255,7 +10317,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 .sbx-strip .st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.sbx-strip .st-col{display:flex;flex-direction:column;gap:10px;height:360px;min-width:0}
 .sbx-strip .st-col > .box{min-height:0}.sbx-strip .st-col > .box.lg,.sbx-strip .st-col > .box.hl{flex:1 1 0;max-height:none;overflow:auto}.sbx-strip .st-col > .box.ad-box{flex:1 1 auto;overflow:auto}
 @media (max-width:1100px){.sbx-strip .st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sbx-gut .box.hl{max-height:34%;overflow:auto;scrollbar-width:thin}.sbx-gut .box.lg{max-height:34%}
+.sbx-gut .box.hl{max-height:34%;overflow:auto;scrollbar-width:auto}.sbx-gut .box.lg{max-height:34%}
 .sbx-gut .lg-o{margin-left:6px;font-size:11px;color:#64748b}.sbx-gut tr.me td{background:rgba(250,204,21,.1)}.sbx-gut tr.me .lg-r{color:#facc15}
 .sbx-gut .clr{border:1px solid #1e293b;border-left:3px solid var(--tier,#334155);border-radius:10px;padding:7px 9px;margin-top:7px;background:#111a2e}
 .sbx-gut .cln{display:flex;align-items:baseline;gap:7px;font-weight:800;font-size:13px;min-width:0}.sbx-gut .cln a.lg-a{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -10268,7 +10330,7 @@ html.sbx-watch:not(.sbx-ccsolo) #sbx-live,html.sbx-watch #sbx-hillbar{display:no
 #sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
 #sbx-cchat .cc-n{font:800 11px/1 system-ui,sans-serif;color:#dce7ff;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
 #sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
-#sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
+#sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:auto;overscroll-behavior:contain}
 #sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:11px;color:#64748b}
 #sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat a.ccd{display:block;text-decoration:none!important;cursor:pointer}#sbx-cchat a.ccd:hover{filter:brightness(1.25)}#sbx-cchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
 #sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
@@ -10283,7 +10345,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
 html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-btn{visibility:hidden!important;pointer-events:none!important}
 .sbx-gut .ch-n{font:800 11px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#bbf7d0;background:rgba(34,197,94,.15);padding:3px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .sbx-gut .ch-fld{all:unset;cursor:pointer;margin-left:auto;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;background:#0f2a1a;color:#86efac;box-shadow:inset 0 0 0 1px #1f3a2c;white-space:nowrap}.sbx-gut .ch-fld.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
-.sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
+.sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
 .sbx-gut .chl{font-size:13px;line-height:1.35;color:#e5e7eb;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.05);overflow-wrap:anywhere}.sbx-gut .chl b{font-weight:800;margin-right:4px}.sbx-gut .chl i{font-style:normal;font-size:10px;color:#64748b;margin-left:6px}
 .sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
 .sbx-gut .chf{flex:none;display:flex;gap:6px;margin-top:6px}.sbx-gut .chf-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1f3a2c;background:#0b1712;color:#fff;font:14px system-ui,sans-serif;outline:none}.sbx-gut .chf-in:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
@@ -10319,7 +10381,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut.sbx-dash{position:absolute;padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
 .sbx-dash .box.wcast{padding:0!important;background:none!important;border:0!important;flex:none}.sbx-dash .wcast .jt-wing{border-radius:10px;padding:8px 11px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
 .sbx-dash .wcast .jt-l{align-items:center;text-align:center}.sbx-dash .wcast .jt-show{font-size:28px}.sbx-dash .wcast .jt-bat b{font-size:16px}
-.sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:thin;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
+.sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:auto;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
 .sbx-dash .wpbp .jt-top{display:flex;align-items:center;gap:6px}.sbx-dash .wpbp .cpl button{all:unset;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:6px;opacity:.6}.sbx-dash .wpbp .cpl button.on,.sbx-dash .wpbp .cpl button:hover{opacity:1;background:#1e293b}
 .sbx-dash .wtabs{display:flex;align-items:center;gap:6px;flex:none}.sbx-dash .wt-n{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.sbx-dash .wt-n::-webkit-scrollbar{display:none}
 .sbx-dash .wt-n button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:#111a2e;color:#94a3b8;white-space:nowrap;box-shadow:inset 0 0 0 1px #1e293b}.sbx-dash .wt-n button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
@@ -10351,7 +10413,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut.sbx-dash.flush.l{border-radius:14px 0 0 14px;box-shadow:inset -2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
 .sbx-gut.sbx-dash.flush.r{border-radius:0 14px 14px 0;box-shadow:inset 2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
 .sbx-dash #sbx-gm,.sbx-dash #sbx-gs{display:flex;flex-direction:column;gap:6px;overflow:hidden!important;border-top:3px solid #ffc23d;background:radial-gradient(120% 40% at 0% 0%,rgba(255,194,61,.1),transparent 60%),linear-gradient(180deg,#151b2e,#0a1016)!important}
-.sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:thin}
+.sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:auto}
 .sbx-dash .gc-split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.sbx-dash .gc-split > .box{flex:1 1 0;min-height:0;margin:0!important}.sbx-dash .gc-split > #sbx-gs{flex:1.1 1 0}.sbx-dash .gc-split.one > .box{flex:1}
 .sbx-dash #sbx-gm{flex:1;min-height:0}
 .sbx-dash #sbx-gm h4,.sbx-dash #sbx-gs h4{display:flex;align-items:center;gap:6px;color:#fde68a;flex:none;margin:0}.sbx-dash #sbx-gs h4{color:#a5f3fc}
@@ -10362,7 +10424,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut .gc-rpb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;padding:8px 10px;border-radius:10px;background:#3b0d0d;box-shadow:inset 0 0 0 1px #7f1d1d;color:#fecaca;font-size:12px}.sbx-gut .gc-rpb b{color:#fff}
 .sbx-gut .gc-rpb button,#sbx-gc-rp button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}.sbx-gut .gc-rpb button.go,#sbx-gc-rp button.go{background:#dc2626}.sbx-gut .gc-rpb .go{margin-left:auto}
 .sbx-gut .gc-f{display:flex;gap:4px;flex:none}.sbx-gut .gc-f button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:999px;background:#111a2e;color:#94a3b8;box-shadow:inset 0 0 0 1px #1e293b}.sbx-gut .gc-f button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
-.sbx-gut .gc-l{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:3px}
+.sbx-gut .gc-l{flex:1;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:3px}
 .sbx-gut .gc-m{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;font-size:12px;line-height:1.3;color:#cbd5e1;background:rgba(255,255,255,.03)}.sbx-gut .gc-m.miss{box-shadow:inset 3px 0 0 #f59e0b}.sbx-gut .gc-m.on{background:rgba(220,38,38,.25)}
 .sbx-gut .gc-m .h{flex:none;font:800 11px ui-monospace,monospace;color:#ffc23d;min-width:24px}.sbx-gut .gc-m .tg{flex:none;font-size:12px}.sbx-gut .gc-m .t{flex:1;min-width:0}.sbx-gut .gc-m .t i{color:#93c5fd;font-style:normal}.sbx-gut .gc-m em{font-style:normal;font-weight:900;color:#fca5a5}
 .sbx-gut .gc-m b{flex:none;font:800 12px ui-monospace,monospace;color:#f8fafc}.sbx-gut .gc-m button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:10px;background:#dc2626;color:#fff}.sbx-gut .gc-m button:hover{filter:brightness(1.15)}
@@ -10401,8 +10463,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .box.wp.fitc{flex:0 1 auto!important}
 .sbx-gut .skw h4{margin:0 0 4px}.sbx-gut .skw .skw-n{font-size:12.5px;line-height:1.3;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .skw .skw-n small{opacity:.75}
 .sbx-gut .skw .skw-b{display:flex;flex-wrap:wrap;gap:4px}.sbx-gut .skw .skw-b button{all:unset;cursor:pointer;padding:4px 8px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 12px/1.1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b}
-.sbx-gut .skw .skw-b button:hover{background:#1e293b}.sbx-gut .skw .skw-b button.on{background:#166534;box-shadow:inset 0 0 0 1px #22c55e}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
-.sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
+.sbx-gut .skw .skw-b button:hover{background:#1e293b}.sbx-gut .skw .skw-b button.on{background:#166534;box-shadow:inset 0 0 0 1px #22c55e}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto}
+.sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:auto;animation:sbxLg .4s ease}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
 .sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:10px;background:#111a2e;color:#e5e7eb;font:800 12px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
@@ -12331,7 +12393,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
     b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span>' + pinBtns + '<button type="button" data-sbx-x title="Close">✕</button></div>' + atBatLine(p.player_id) + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
-      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>';
+      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px">👆👆 Double-tap a spot to send him running</div>';
   }
   // 🏏 Batting board (computer and iPad; ⚙ "batstats"): hard numbers, not skills. Bottom right of the open part of the
   // trainer's field (clear of the Trainer Board and side boards), for the man you picked or else the last man to bat:
@@ -12576,18 +12638,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const s = document.createElement("style"); s.id = "sbx-tb-css";
     s.textContent = [
       "#sbx-tb{position:absolute;z-index:2147482985;box-sizing:border-box;display:grid;grid-template-columns:1fr 1.35fr;gap:.5em;padding:.5em;background:#0b1220;border:1px solid rgba(255,255,255,.1);border-radius:0 0 .9em .9em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;box-shadow:0 8px 24px rgba(0,0,0,.45)}",
-      ".sbx-tbs{position:absolute;z-index:2147482986;box-sizing:border-box;overflow:auto;scrollbar-width:thin;background:#0b1220;border:1px solid rgba(255,255,255,.1);padding:.45em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;display:flex;flex-direction:column;gap:.3em}",
+      ".sbx-tbs{position:absolute;z-index:2147482986;box-sizing:border-box;overflow:auto;scrollbar-width:auto;background:#0b1220;border:1px solid rgba(255,255,255,.1);padding:.45em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;display:flex;flex-direction:column;gap:.3em}",
       "#sbx-tbl{border-radius:0 0 0 .9em}#sbx-tbr{border-radius:0 0 .9em 0}",
       ".sbx-tbs button.m.tpb.sel{outline:2px solid #38bdf8;outline-offset:-1px}.sbx-tbs button.m.tpb{padding:.42em .45em;font-size:1em;border-radius:.5em}.sbx-tbs button.m.tpb .nm{font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.8)}.sbx-tbs button.m.tpb .tp{font-size:.8em;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}",
       ".sbx-tbs .nm{overflow:hidden;white-space:nowrap}.sbx-tbs .mq{display:inline-block;white-space:nowrap}.sbx-tbs .mq.go{animation:sbxmq var(--t,6s) ease-in-out infinite alternate}@keyframes sbxmq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d,0px))}}",
-      "#sbx-tbl .lu{flex:none}#sbx-tbl .lg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.12);padding-top:.35em;margin-top:.2em;overflow:hidden}#sbx-tbl .lgl{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:.12em}",
+      "#sbx-tbl .lu{flex:none}#sbx-tbl .lg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.12);padding-top:.35em;margin-top:.2em;overflow:hidden}#sbx-tbl .lgl{flex:1;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:.12em}",
       "#sbx-tbl .lgs{display:flex;flex-wrap:wrap;gap:.2em;margin-bottom:.3em}#sbx-tbl i.sk{font-style:normal;font:900 .7em/1 system-ui,sans-serif;padding:.22em .35em;border-radius:.35em;background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);white-space:nowrap;text-align:center;min-width:1.9em;box-sizing:border-box}",
       "#sbx-tbl .lg button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.3em;padding:.2em .3em;border-radius:.35em;font-size:.8em;background:rgba(255,255,255,.03)}#sbx-tbl .lg button:hover{background:rgba(56,189,248,.15)}",
       "#sbx-tbl .lg .w{overflow:hidden;white-space:nowrap;font-weight:700}#sbx-tbl .lg b{color:#fde68a}#sbx-tbl .lg i.g{font-style:normal;color:#4ade80;font-weight:900}#sbx-tbl .lg .t{display:none}#sbx-tbl .lg .empty{font-size:.8em}",
       "#sbx-tbl .lg button.new{animation:sbxlg 1.6s ease-out}@keyframes sbxlg{0%{background:rgba(74,222,128,.45)}100%{background:rgba(255,255,255,.03)}}",
       "#sbx-tbl{overflow:hidden}",
       ".sbx-tbs .az .ls button{padding:.25em .35em}.sbx-tbs .az .ls button span{overflow:hidden;white-space:nowrap;min-width:0}",
-      "#sbx-tb .z,.sbx-tbs .z{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;background:#111a2e;border-radius:.6em;padding:.4em .5em}",
+      "#sbx-tb .z,.sbx-tbs .z{min-width:0;min-height:0;overflow:auto;scrollbar-width:auto;background:#111a2e;border-radius:.6em;padding:.4em .5em}",
       "#sbx-tb .zh,.sbx-tbs .zh{font:900 .85em/1.2 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#fde68a;margin-bottom:.3em;display:flex;justify-content:space-between;gap:.4em;align-items:center}",
       "#sbx-tb .lu,.sbx-tbs .lu{display:grid;grid-template-columns:1fr;gap:.2em}",
       "#sbx-tb button.m,.sbx-tbs button.m{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em;align-items:center;padding:.22em .35em;border-radius:.45em;background:rgba(255,255,255,.05);border:1px solid transparent;font-size:.95em}",
@@ -12663,8 +12725,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const set = (e, x, y, w, h, extra) => { if (!e) return; const st = "display:;left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;font-size:" + fs.toFixed(1) + "px"; if (e.dataset.pos !== st) { e.dataset.pos = st; e.style.cssText = st; if (extra) extra(e); } };
     set(el, b.x + bar, b.y, inner, b.h, (e) => e.classList.toggle("thin", inner < 800));
     const big = (e) => e && (e.style.fontSize = Math.max(10, Math.min(18, fs * 1.4)).toFixed(1) + "px");
-    if (low) { for (const e of [sl, sr]) if (e && (e.dataset.pos !== "low" || e.style.display === "none")) { e.dataset.pos = "low"; e.style.cssText = "font-size:13px"; } }
-    else if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
+    if (low) { for (const e of [sl, sr]) if (e && (e.dataset.pos !== "low" || e.style.display === "none")) { e.dataset.pos = "low"; e.style.cssText = MOBILE ? "font-size:13px" : "font-size:15px"; } }
+    else if (wide) { const f13 = (e) => e && (e.style.fontSize = MOBILE ? "13px" : "15px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
     else if (!fsw) { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }   // Full width: the wings hold them, the board spans the field (Slip, Dec 21)
     tbMarquee();
     if (tab) tab.style.cssText = "display:;left:" + Math.round(b.x + 12) + "px;top:" + Math.round(b.y) + "px";
@@ -12802,7 +12864,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<path d="M380 330 L28 70 M380 330 L732 70" stroke="#f1efe8" stroke-width="3" opacity=".9"/>' +
         '<rect x="373" y="181" width="14" height="14" fill="#f1efe8" transform="rotate(45 380 188)"/><rect x="303" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 310 244)"/><rect x="443" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 450 244)"/>' +
         '<path d="M372 312 L388 312 L388 320 L380 326 L372 320 Z" fill="#f1efe8"/>' +
-        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
+        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
       const A = '<div class="az"><div class="zh">🧰 Trainer’s Assistant <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
@@ -12842,7 +12904,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-tb { display: flex; gap: .3em; align-items: center; flex-wrap: wrap; }
 #sbx-tb .sbx-stb-tab { padding: .15em .6em; border-radius: .8em; background: #1b2230; font-weight: 700; font-size: .92em; color: #aeb8ca; cursor: pointer; white-space: nowrap; }
 #sbx-tb .sbx-stb-tab.sbx-on { background: #2b6be0; color: #fff; }
-#sbx-tb .sbx-stb-bd { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+#sbx-tb .sbx-stb-bd { flex: 1; min-height: 0; overflow: auto; scrollbar-width:auto; }
 #sbx-tb .sbx-stb-bd > .z { background: none; padding: 0; overflow: visible; }
 #sbx-tb .sbx-stb-r { display: grid; grid-template-columns: minmax(4.5em, 1.6fr) repeat(7, minmax(1.6em, 1fr)) minmax(2.4em, 1fr); align-items: center; font-variant-numeric: tabular-nums; line-height: 1.3; cursor: pointer; border-radius: .3em; font-size: 1.05em; }
 #sbx-tb .sbx-stb-r > * { text-align: right; padding: 0 .2em; white-space: nowrap; }
@@ -12926,7 +12988,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   function stbPill(bd) {
     const pill = bd && bd.parentElement && bd.parentElement.querySelector(".sbx-stb-mm"); if (!pill) return;
     const lim = bd.getBoundingClientRect().bottom - 4, n = [...bd.querySelectorAll(".sbx-stb-r:not(.sbx-stb-h)")].filter((r) => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2 > lim; }).length;
-    const t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (pill.textContent !== t) pill.textContent = t;
+    let t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (bd.clientWidth < 640) t = "▼ " + n + " more"; if (pill.textContent !== t) pill.textContent = t;
     if (pill.hidden !== !n) pill.hidden = !n;
   }
   const stbPillAll = () => document.querySelectorAll("#sbx-tb .sbx-stb-bd").forEach(stbPill);
@@ -26500,11 +26562,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp-fs body > header, html.sbx-stpp-fs header.sitenav, html.sbx-stpp-fs .main > a, html.sbx-stpp-fs aside#inv, html.sbx-stpp-fs footer, html.sbx-stpp-fs #sbx-atnotes, html.sbx-stpp-fs #sbx-set-launch, html.sbx-stpp-fs:not(.sbx-ccsolo) #sbx-live, html.sbx-stpp-fs #sbx-tbar, html.sbx-stpp-fs .stage-col > :not(.st-crop):not(#sbx-stpprow):not(#sbx-stppblk) { display: none !important; }
       html.sbx-stpp-fs .stage-col > .st-crop { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
       html.sbx-stpp-fs .stage-col { position: fixed !important; z-index: 50; top: 6px; left: 50%; transform: translateX(-50%); margin: 0 !important; width: var(--sbx-fsw, 900px) !important; max-width: none !important; }
-      #sbx-stppctl, #sbx-stpplu { all: initial; position: fixed; z-index: 60; top: 6px; bottom: 6px; box-sizing: border-box; overflow-y: auto; background: #0e1526; border: 1px solid #22304d; border-radius: 14px; padding: 10px; font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e7ebf5; scrollbar-width: thin; }
+      #sbx-stppctl, #sbx-stpplu { all: initial; position: fixed; z-index: 60; top: 6px; bottom: 6px; box-sizing: border-box; overflow-y: auto; background: #0e1526; border: 1px solid #22304d; border-radius: 14px; padding: 10px; font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e7ebf5; scrollbar-width:auto; }
       #sbx-stppctl .sbx-stpp-in *, #sbx-stpplu .sbx-stpp-in * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; float: none; min-height: 0; min-width: 0; }
       #sbx-stppctl { right: 6px; width: calc(var(--sbx-fsr, 320px) / var(--sbx-fsz, 1)); zoom: var(--sbx-fsz, 1); top: calc(6px / var(--sbx-fsz, 1)); bottom: calc(6px / var(--sbx-fsz, 1)); }
       /* the field's own side rails become the wings (Slip: "need the wings to morph into the full screen wings") */
-      html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbl, html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbr { position: static !important; display: block !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; max-height: none !important; font-size: 13px !important; border-radius: 12px !important; overflow: visible !important; }
+      html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbl, html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbr { position: static !important; display: block !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; max-height: none !important; font-size: 15px !important; border-radius: 12px !important; overflow: visible !important; }
       #sbx-stppctl .sbx-stpp-set, #sbx-stppctl .sbx-stpp-set:hover { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 12px; border-radius: 12px; background: #ffe07a; color: #1b1300; border: 1px solid #f0b429; font: 900 15px/1 system-ui, sans-serif; }
       #sbx-stppctl .sbx-stpp-set[aria-expanded="true"] { background: #fde68a; }
       #sbx-stppctl .sbx-stpp-in:not([hidden]) { display: block; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #22304d; }
@@ -26517,7 +26579,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       /* the batting card lives in the left wing in full screen, so it never sits on the field */
       /* Full width: the batting card always shows (Slip, Dec 21: "make sure it fits without scrolling"); the club list scrolls instead */
       html.sbx-stpp-fs #sbx-stpplu { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-rail { flex: 1 1 auto !important; min-height: 60px !important; overflow-y: auto !important; scrollbar-width: thin; }
+      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-rail { flex: 1 1 auto !important; min-height: 60px !important; overflow-y: auto !important; scrollbar-width:auto; }
       html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-in, html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-bb { flex: none !important; }
       html.sbx-stpp-fs #sbx-stpplu .sbx-stpp-bb > #sbx-batboard { position: static !important; width: 100% !important; transform: none !important; margin: 8px 0 0 !important; }
       #sbx-stppctl h4, #sbx-stpplu h4, #sbx-stppctl .sbx-stpp-in h4, #sbx-stpplu .sbx-stpp-in h4 { display: block; font: 900 11px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fde68a; padding: 10px 4px 6px; }
