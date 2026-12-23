@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.337.0";   // filled in by the build
+  const KIT_VERSION = "1.337.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3926,6 +3926,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.337.1", d: "Dec 23", k: "fix", items: ["🏷️ <b>One name per man in the Standard Trainer:</b> the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag now sits above the man's head at every player size (S to XL), so none covers a player."] },
     { v: "1.337.0", d: "Dec 23", k: "small", mob: [], items: ["⬆ <b>ST++ buttons on top (computer):</b> the big button row (Cleats, Horn, speed, Rest all, More, Full width, Finish) now sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom."] },
     { v: "1.336.0", d: "Dec 22", k: "small", items: ["👕 <b>Home and away uniforms are gone for now.</b> Every club wears its own colours in the games you watch. Only when two clubs look alike does one change, and it\u2019s the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player."], mob: ["👕 <b>The 👕 uniforms switch on club pages is gone for now.</b> Every club shows its own colours."] },
     { v: "1.335.0", d: "Dec 22", k: "small", items: ["🗳 <b>Open now: try the new Leagues and Games pages.</b> Press Try &amp; vote on the pop-up, or 🧰 Club Kit → 🗳. You choose whether to use them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern."] },
