@@ -18,7 +18,7 @@ export async function giftFeed(demo) {
 // one line per giver, newest first: { who, n, what: "Quick Train: Pitching" or "3 tickets", at }
 export const givers = (L) => { const m = new Map(); for (const t of L) { const g = m.get(t.who) || { who: t.who, n: 0, what: t.what, at: t.at }; g.n++; if (g.n > 1) g.what = g.n + " tickets"; m.set(t.who, g); } return [...m.values()]; };
 // has Slip started the party? Asks the bot and sets PARTY.open; a failed look changes nothing
-export async function partyGo() { const o = await get("https://smallball-bot.bamafan425.workers.dev/cards/party"); if (o && o.ok) { PARTY.open = o.on ? o.at : Infinity; if (o.end) PARTY.end = o.end; } return Date.now() >= PARTY.open && Date.now() < PARTY.end; }
+export async function partyGo() { const o = await get("https://smallball-bot.bamafan425.workers.dev/cards/party"); if (o && o.ok) { PARTY.open = o.on ? Math.min(o.at, Date.now()) : Infinity; if (o.end) PARTY.end = o.end; } return Date.now() >= PARTY.open && Date.now() < PARTY.end; }
 export const send = (b) => fetch(RELAY + "/rips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SBSN just now. Try again in a minute." }));
 export const best = (m) => (m.kind === "gift" ? (m.g === "dt" ? 120 : m.g ? 85 : 80) : m.kind === "leg" ? 19 : 0) + (m.par === "star" ? 40 : m.par === "sweater" ? 14 : 0) + RANK(m);
 export const isBig = (m) => !!m && (m.par === "hawt" || m.kind === "gift" || m.par === "one" || !!m.one);

@@ -9,10 +9,11 @@ const css = "<style>body{margin:0;background:#123;font:16px serif}button{backgro
 const HOME = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmallBall</title>${css}</head><body><div id="app"><header class="top"><nav id="nav"><a href="#/">Home</a></nav></header><main id="view">stand-in page</main></div></body></html>`;
 const GAME = HOME.replace(/<main.*<\/main>/, '<div class="stage-col"><div class="stage-wrap"><canvas></canvas></div></div><div style="height:700px"></div>');
 const MIME = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg" };
-async function wire(p) {
+async function wire(p, when) {
   await p.route("**/*", (r) => { const q = r.request(), u = new URL(q.url()), J = (json) => r.fulfill({ json, headers: { "access-control-allow-origin": "*" } });
     if (u.host === "smallball.club") { let f = path.join(root, "docs", decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html"; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: "" });
       let b = fs.readFileSync(f); if (u.pathname === "/cards/party/live/") b = String(b).replace('new URLSearchParams(location.search).has("demo")', "true"); return r.fulfill({ contentType: MIME[path.extname(f)] || "application/octet-stream", body: b, headers: { "access-control-allow-origin": "*" } }); }
+    if (u.pathname === "/cards/party") return J({ ok: true, on: when === "during", at: 1, end: Date.parse("2027-01-02T05:00:00Z") });   // ▶ Start: pressed only in "during"
     if (u.host === "play.smallball.com") { if (q.resourceType() === "document") return r.fulfill({ contentType: "text/html", body: /training/.test(u.pathname) ? GAME : HOME }); if (/\/games\/all/.test(u.pathname)) return J({ rows: [] }); return J({}); }
     return r.abort(); });
 }
@@ -24,7 +25,7 @@ async function one(name, mobile, when, at, pick) {
   const errs = [], opt = mobile ? { ...devices["iPhone 13"] } : { viewport: { width: 1400, height: 900 } }; let br = null, cx;
   if (mobile) { br = await chromium.launch({ executablePath: exe, headless: true, args: ["--no-sandbox", "--disable-site-isolation-trials", "--disable-features=IsolateOrigins,site-per-process"] }); cx = await br.newContext(opt); }
   else cx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "chp-")), { executablePath: exe, headless: true, ...opt, args: ["--no-sandbox", `--disable-extensions-except=${X}`, `--load-extension=${X}`, "--headless=new"] });
-  const n = name + ", " + when + ": ", p = await cx.newPage(); await wire(p); p.on("pageerror", (e) => errs.push(e.message)); if (mobile) await p.clock.install({ time: new Date(at) });
+  const n = name + ", " + when + ": ", p = await cx.newPage(); await wire(p, when); p.on("pageerror", (e) => errs.push(e.message)); if (mobile) await p.clock.install({ time: new Date(at) });
   const u = "https://play.smallball.com" + (mobile ? "/training?watch=777&sbch=1" : "/#/sbsn"); await p.goto(u); await prep(p, pick); await p.reload(); if (mobile) await p.addScriptTag({ content: fs.readFileSync(phone, "utf8") });
   await p.waitForSelector("#sbx-chpage .ch-c", { timeout: 20000 }); await p.waitForTimeout(1500); let s = await look(p); const shot = async (x) => { if (SH) await p.screenshot({ path: `${SH}/chp-${mobile ? "phone" : "computer"}-${x}.png` }); };
   if (when === "after") ok(!s.tab && !s.on && s.own && !s.src, n + "no Party tab, chat is back even if Party was the last pick");
@@ -38,6 +39,6 @@ async function one(name, mobile, when, at, pick) {
   }
   ok(!errs.length, n + "no page errors " + errs.join(" | ").slice(0, 200)); await cx.close(); if (br) await br.close(); if (X !== ext) fs.rmSync(X, { recursive: true, force: true });
 }
-const W = [["before", "2026-12-23T20:00:00Z", ""], ["during", "2026-12-25T02:00:00Z", "gm"], ["after", "2026-12-26T06:00:00Z", "pt"]], run = (...a) => one(...a).catch((e) => ok(false, a[0] + ", " + a[2] + ": " + String(e.message).split("\n")[0]));
+const W = [["before", "2026-12-23T20:00:00Z", ""], ["during", "2026-12-25T02:00:00Z", "gm"], ["after", "2027-01-02T06:00:00Z", "pt"]], run = (...a) => one(...a).catch((e) => ok(false, a[0] + ", " + a[2] + ": " + String(e.message).split("\n")[0]));
 await Promise.all([(async () => { for (const w of W) await run("computer", false, ...w); })(), process.argv[3] === "none" ? 0 : (async () => { for (const w of W) await run("phone", true, ...w); })()]);
 console.log(fail ? fail + " FAILED" : "all ok"); process.exit(fail ? 1 : 0);
