@@ -4,7 +4,7 @@
 # old or the season closes within 3 hours. Needs the repo secret SB_COOKIE (the Player leaders robot's).
 # Also keeps docs/seasons/peaks.json (scripts/star-peaks.mjs): every club's best-ever stars, never lowered.
 # Also reads every Hold the Hill / Farm club's stars each run into docs/hill/club-stars.json (scripts/hill-stars.mjs).
-# And keeps the 10★ watch every run: docs/seasons/ten-star.json (scripts/ten-star.mjs), the history of clubs near 10★.
+# (docs/seasons/ten-star.json, the history of clubs near 10★, is kept by its own workflow: ten-star.yml.)
 # Read-only on SmallBall. Commits only docs/seasons/ and docs/hill/club-stars.json, as "Season snapshot update", and only when it changed.
 name: Season snapshot
 
@@ -47,12 +47,6 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then exit 0; fi
           node scripts/hill-stars.mjs || true
-      - name: 10★ watch (history of every club near the 10★ line, docs/seasons/ten-star.json, every run)
-        env:
-          SB_COOKIE: ${{ secrets.SB_COOKIE }}
-        run: |
-          if [ -z "$SB_COOKIE" ]; then exit 0; fi
-          node scripts/ten-star.mjs || echo "::warning::The 10★ watch couldn't save this run (see the lines above)"
       - name: Update the star peaks (each club's best-ever stars, for the kit's 9★/10★ badges)
         run: node scripts/star-peaks.mjs
       - name: Commit the snapshot

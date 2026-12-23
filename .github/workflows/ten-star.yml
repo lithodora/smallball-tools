@@ -1,0 +1,58 @@
+# 🔟 10★ watch robot: a snapshot of the clubs at and near 10★ about every 5 minutes (scripts/ten-star.mjs), for
+# smallball.club/realstats/#/top. GitHub starts scheduled jobs late (often about once an hour, whatever the schedule says), so each
+# run keeps reading for 100 minutes and the next one waits its turn, then takes over: that keeps the readings close together.
+# Read-only on SmallBall (two page reads each time). Needs the repo secret SB_COOKIE. Commits only docs/seasons/ten-star.json, as
+# "10-star watch update": right away when a club crosses the 10★ line, otherwise at most every 15 minutes, and only when it changed.
+# This is the only job that writes that file.
+name: 10-star watch
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ten-star-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the 10★ and 9★ lists every 5 minutes
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
+          F=docs/seasons/ten-star.json
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          save() {   # commit and push what's new; a push that fails is tried again on the next reading
+            git add "$F"; git diff --cached --quiet || git commit -q -m "10-star watch update"
+            for i in 1 2 3; do
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              git rebase --abort 2>/dev/null || true; sleep 5
+            done
+            echo "::warning::Couldn't push this time, trying again on the next reading"; return 1
+          }
+          end=$(( $(date +%s) + 6000 )); saved=0; dirty=0; good=0
+          while :; do
+            t=$(date +%s)
+            if out=$(node scripts/ten-star.mjs 2>&1); then
+              good=1; echo "$(date -u +%H:%M) $out"
+              case "$out" in *"10★ watch: updated"*) dirty=1;; esac
+              case "$out" in *" 0 new crossing"*) cross=0;; *"new crossing"*) cross=1;; *) cross=0;; esac
+              if [ $dirty = 1 ] && { [ $cross = 1 ] || [ $(( t - saved )) -ge 900 ]; }; then if save; then dirty=0; saved=$t; fi; fi
+            else echo "::warning::This reading failed"; echo "$out" | tail -5; fi
+            [ $(( t + 300 )) -lt $end ] || break
+            sleep $(( t + 300 - $(date +%s) > 0 ? t + 300 - $(date +%s) : 1 ))
+          done
+          if [ $dirty = 1 ]; then save; fi
+          [ $good = 1 ]   # every reading failed (log-in cookie expired?): show the run as failed
