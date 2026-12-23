@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.341.2
+// @version      1.342.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.341.2";   // filled in by the build
+  const KIT_VERSION = "1.342.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.342.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages on the Deluxe Trainer scoreboard:</b> the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked."] },
     { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
     { v: "1.341.1", d: "Dec 23", k: "fix", mob: [], items: ["⚾ On the Deluxe Trainer's man card, the ✕ that takes a skill's baseballs off is now smaller and sits to the right of ALL."] },
     { v: "1.341.0", d: "Dec 23", mob: [], items: ["⚾ <b>One-tap baseballs in the Deluxe Trainer:</b> on the picked man's card at the top right, every skill now has <b>ALL</b> (all 10 balls on it) and <b>✕</b> (take its balls off). − and + still move one at a time. On a narrow window, tap the ball count instead."] },
@@ -8145,6 +8146,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     try { dkSlim(); } catch (_) {}
     try { labHdr(); } catch (_) {}
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
+    // ⚾ who the club's pitchers are, for the Team average row on the scoreboard (dsbAvg in trainer-bridge.js)
+    try { const r = PROF[D.team] && PROF[D.team].data && PROF[D.team].data.roster, v = Object.keys(pitchMap(String(D.team), r && r.length ? r : D.men.map((m) => ({ player_id: String(m.pid), name: m.name, pitch_skill: (m.s || [])[0] || 0, pass_power: (m.s || [])[2] || 0 })))).join(",");
+      if (document.documentElement.dataset.sbxDtPit !== v) document.documentElement.dataset.sbxDtPit = v; } catch (_) {}
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss();
@@ -28856,7 +28860,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
 #sbx-dsb .sbx-dsb-r.sbx-act{background:#2b3f66!important}
 #sbx-dsb .sbx-dsb-r>.sbx-dsb-nm{text-align:left;overflow:hidden;text-overflow:ellipsis;padding-left:4px!important}
 #sbx-dsb .sbx-dsb-nm s{display:inline-block;width:17px!important;color:#7f8aa0!important;text-decoration:none!important;font-size:11px!important}
-#sbx-dsb .sbx-dsb-r.sbx-dsb-h{position:sticky;top:0;z-index:2;height:15px!important;line-height:14px!important;font-size:11px!important;font-weight:800!important;color:#9aa6bb!important;background:#0c1018!important;border-radius:0;box-shadow:0 1px 0 #2a3242!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-r.sbx-dsb-h{position:sticky;top:0;z-index:2;height:15px!important;line-height:14px!important;font-size:11px!important;font-weight:800!important;color:#9aa6bb!important;background:#0c1018!important;border-radius:0;box-shadow:0 1px 0 #2a3242,0 -3px 0 #0c1018!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-r.sbx-dsb-av{position:sticky;top:15px;z-index:2;font-weight:800!important;background:#22304d!important;border-radius:0;box-shadow:0 1px 0 #ffd27a!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-av>.sbx-dsb-nm{color:#ffd27a!important}#sbx-dsb .sbx-dsb-av>.sbx-dsb-wk{text-decoration:underline 2px #ff7a6e!important;text-underline-offset:2px}
+#sbx-dsb .sbx-dsb-bd.sbx-dsb-hasav{scroll-padding-top:33.6px}
 #sbx-dsb .sbx-dsb-h>[data-sbxs]{cursor:pointer}
 #sbx-dsb .sbx-dsb-h>.sbx-on{color:#ffd27a!important}
 #sbx-dsb .sbx-dsb-sup{font-size:10px!important;font-weight:800!important;margin-left:1px;vertical-align:top;line-height:11px!important}
@@ -28883,6 +28890,16 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       const tp = Math.round(typeof t.fitPct === "function" ? t.fitPct(m) : 0);
       return { m, i: t.men.indexOf(m), n: i + 1, name: String(m.name || "").replace(/^\d+\s+/, ""), pos: m.pos || "", s, d, tp, tpUsed: b ? Math.max(0, b.tp - Math.round(+t.srv.fitLeft(m.pid) || 0)) : 0, mood: Math.round(+c.mood || 0) }; });
   }
+  // 📊 Team average under the headings (Slip, Dec 23: "skill board up top needs team averages for each skill"): stays put while
+  // the men scroll. Pitching counts only the pitchers kit.js names (html data-sbx-dt-pit, pids); with none known, every man.
+  function dsbAvg(R) {
+    const ids = new Set((document.documentElement.dataset.sbxDtPit || "").split(",").filter(Boolean)), P = R.filter((r) => ids.has(String(r.m.pid)));
+    const mean = (L, get) => L.length ? L.reduce((x, r) => x + get(r), 0) / L.length : 0, a = DSB_SK.map((_, j) => mean(j === 0 && P.length ? P : R, (r) => r.s[j]));
+    let w = 1; for (let j = 2; j < 7; j++) if (a[j] < a[w]) w = j;   // weakest, Pitching left out (only pitchers train it)
+    return `<div class="sbx-dsb-r sbx-dsb-av" title="Average of all ${R.length} men"><span class="sbx-dsb-nm">Team average</span>` + a.map((v, j) => { const n = Math.round(v);
+      const tt = `${DSB_SKN[j]}: average of ${j === 0 && P.length ? `your ${P.length} pitcher${P.length > 1 ? "s" : ""}` : `all ${R.length} men`}${j === w ? " · the team's weakest skill" : ""}`;
+      return `<span title="${tt}" style="color:${dsbCol(n)}!important"${j === w ? ' class="sbx-dsb-wk"' : ""}>${n}</span>`; }).join("") + `<span class="sbx-dsb-tp">${Math.round(mean(R, (r) => r.tp))}%</span></div>`;
+  }
   function dsbTable(t, R, kind) {
     const act = t.men[t.active], sk = DSB.sort === "" ? -1 : +DSB.sort;
     let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : kind === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]);
@@ -28895,7 +28912,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
       `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span></div>`;
-    return head + L.map(row).join("");
+    return head + (kind === "skill" && R.length ? dsbAvg(R) : "") + L.map(row).join("");
   }
   // 🏋️ Training now + 🏆 Bests on the board (Slip, Dec 23: "Training Now and Session/team bests could be on the scoreboard too").
   // Same rules as the right column's boxes in kit.js (dtFeedHtml, dtStatsHtml); the club's best ever is the kit's sbx-dt-best, read only.
@@ -28948,9 +28965,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const lim = bd.scrollTop + bd.clientHeight, n = [...bd.querySelectorAll("[data-sbxi],[data-sbxb]")].filter((r) => r.offsetTop + r.offsetHeight / 2 > lim).length;
     const tx = n ? "▼ " + n + " more" : "▲ Top"; mm.hidden = !(n || bd.scrollTop > 2); if (mm.textContent !== tx) mm.textContent = tx; DSB.top = !n;
   }
+  const dsbTop = (bd) => bd.querySelector(".sbx-dsb-av") ? 33.6 : 15;   // headings, plus the Team average row on 📊 Skills
   function dsbPage() {
     const bd = DSB.el.querySelector(".sbx-dsb-bd");   // h = the row height in DSB_CSS
-    const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - 15) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
+    const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - dsbTop(bd)) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
   }
   function dsbTick() { try {
     const t = dtNow(), cv = t && (t.cv || (t.root && t.root.querySelector("canvas")) || document.querySelector("#dt-cv"));
@@ -28979,9 +28997,9 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (sig !== DSB.sig && !kpHeld(el)) { DSB.sig = sig; const tb = el.firstChild, bd = el.lastChild;
       const tabs = DSB_TABS.map(([k2, l, tt]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}" title="${tt || ""}">${l}</span>`).join("");
       if (tb.dataset.sig !== tabs) { tb.dataset.sig = tabs; tb.innerHTML = tabs + '<span class="sbx-dsb-mm" data-sbxm="" title="Next page" hidden></span>'; }
-      bd.innerHTML = body;
+      bd.innerHTML = body; const top = dsbTop(bd); bd.classList.toggle("sbx-dsb-hasav", top > 15);
       if (DSB.act !== act) { DSB.act = act; const r = bd.querySelector(".sbx-act");   // picked somewhere else: bring his row into view
-        if (r && (r.offsetTop < bd.scrollTop + 14 || r.offsetTop + r.offsetHeight > bd.scrollTop + bd.clientHeight + 2)) bd.scrollTop = r.offsetTop - 15; }
+        if (r && (r.offsetTop < bd.scrollTop + top - 1 || r.offsetTop + r.offsetHeight > bd.scrollTop + bd.clientHeight + 2)) bd.scrollTop = r.offsetTop - top; }
       dsbMore(); }
   } catch (_) {} }
   setInterval(dsbTick, 250);

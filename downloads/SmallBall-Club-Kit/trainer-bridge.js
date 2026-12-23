@@ -478,7 +478,10 @@
 #sbx-dsb .sbx-dsb-r.sbx-act{background:#2b3f66!important}
 #sbx-dsb .sbx-dsb-r>.sbx-dsb-nm{text-align:left;overflow:hidden;text-overflow:ellipsis;padding-left:4px!important}
 #sbx-dsb .sbx-dsb-nm s{display:inline-block;width:17px!important;color:#7f8aa0!important;text-decoration:none!important;font-size:11px!important}
-#sbx-dsb .sbx-dsb-r.sbx-dsb-h{position:sticky;top:0;z-index:2;height:15px!important;line-height:14px!important;font-size:11px!important;font-weight:800!important;color:#9aa6bb!important;background:#0c1018!important;border-radius:0;box-shadow:0 1px 0 #2a3242!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-r.sbx-dsb-h{position:sticky;top:0;z-index:2;height:15px!important;line-height:14px!important;font-size:11px!important;font-weight:800!important;color:#9aa6bb!important;background:#0c1018!important;border-radius:0;box-shadow:0 1px 0 #2a3242,0 -3px 0 #0c1018!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-r.sbx-dsb-av{position:sticky;top:15px;z-index:2;font-weight:800!important;background:#22304d!important;border-radius:0;box-shadow:0 1px 0 #ffd27a!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-av>.sbx-dsb-nm{color:#ffd27a!important}#sbx-dsb .sbx-dsb-av>.sbx-dsb-wk{text-decoration:underline 2px #ff7a6e!important;text-underline-offset:2px}
+#sbx-dsb .sbx-dsb-bd.sbx-dsb-hasav{scroll-padding-top:33.6px}
 #sbx-dsb .sbx-dsb-h>[data-sbxs]{cursor:pointer}
 #sbx-dsb .sbx-dsb-h>.sbx-on{color:#ffd27a!important}
 #sbx-dsb .sbx-dsb-sup{font-size:10px!important;font-weight:800!important;margin-left:1px;vertical-align:top;line-height:11px!important}
@@ -505,6 +508,16 @@
       const tp = Math.round(typeof t.fitPct === "function" ? t.fitPct(m) : 0);
       return { m, i: t.men.indexOf(m), n: i + 1, name: String(m.name || "").replace(/^\d+\s+/, ""), pos: m.pos || "", s, d, tp, tpUsed: b ? Math.max(0, b.tp - Math.round(+t.srv.fitLeft(m.pid) || 0)) : 0, mood: Math.round(+c.mood || 0) }; });
   }
+  // 📊 Team average under the headings (Slip, Dec 23: "skill board up top needs team averages for each skill"): stays put while
+  // the men scroll. Pitching counts only the pitchers kit.js names (html data-sbx-dt-pit, pids); with none known, every man.
+  function dsbAvg(R) {
+    const ids = new Set((document.documentElement.dataset.sbxDtPit || "").split(",").filter(Boolean)), P = R.filter((r) => ids.has(String(r.m.pid)));
+    const mean = (L, get) => L.length ? L.reduce((x, r) => x + get(r), 0) / L.length : 0, a = DSB_SK.map((_, j) => mean(j === 0 && P.length ? P : R, (r) => r.s[j]));
+    let w = 1; for (let j = 2; j < 7; j++) if (a[j] < a[w]) w = j;   // weakest, Pitching left out (only pitchers train it)
+    return `<div class="sbx-dsb-r sbx-dsb-av" title="Average of all ${R.length} men"><span class="sbx-dsb-nm">Team average</span>` + a.map((v, j) => { const n = Math.round(v);
+      const tt = `${DSB_SKN[j]}: average of ${j === 0 && P.length ? `your ${P.length} pitcher${P.length > 1 ? "s" : ""}` : `all ${R.length} men`}${j === w ? " · the team's weakest skill" : ""}`;
+      return `<span title="${tt}" style="color:${dsbCol(n)}!important"${j === w ? ' class="sbx-dsb-wk"' : ""}>${n}</span>`; }).join("") + `<span class="sbx-dsb-tp">${Math.round(mean(R, (r) => r.tp))}%</span></div>`;
+  }
   function dsbTable(t, R, kind) {
     const act = t.men[t.active], sk = DSB.sort === "" ? -1 : +DSB.sort;
     let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : kind === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]);
@@ -517,7 +530,7 @@
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
       `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span></div>`;
-    return head + L.map(row).join("");
+    return head + (kind === "skill" && R.length ? dsbAvg(R) : "") + L.map(row).join("");
   }
   // 🏋️ Training now + 🏆 Bests on the board (Slip, Dec 23: "Training Now and Session/team bests could be on the scoreboard too").
   // Same rules as the right column's boxes in kit.js (dtFeedHtml, dtStatsHtml); the club's best ever is the kit's sbx-dt-best, read only.
@@ -570,9 +583,10 @@
     const lim = bd.scrollTop + bd.clientHeight, n = [...bd.querySelectorAll("[data-sbxi],[data-sbxb]")].filter((r) => r.offsetTop + r.offsetHeight / 2 > lim).length;
     const tx = n ? "▼ " + n + " more" : "▲ Top"; mm.hidden = !(n || bd.scrollTop > 2); if (mm.textContent !== tx) mm.textContent = tx; DSB.top = !n;
   }
+  const dsbTop = (bd) => bd.querySelector(".sbx-dsb-av") ? 33.6 : 15;   // headings, plus the Team average row on 📊 Skills
   function dsbPage() {
     const bd = DSB.el.querySelector(".sbx-dsb-bd");   // h = the row height in DSB_CSS
-    const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - 15) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
+    const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - dsbTop(bd)) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
   }
   function dsbTick() { try {
     const t = dtNow(), cv = t && (t.cv || (t.root && t.root.querySelector("canvas")) || document.querySelector("#dt-cv"));
@@ -601,9 +615,9 @@
     if (sig !== DSB.sig && !kpHeld(el)) { DSB.sig = sig; const tb = el.firstChild, bd = el.lastChild;
       const tabs = DSB_TABS.map(([k2, l, tt]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}" title="${tt || ""}">${l}</span>`).join("");
       if (tb.dataset.sig !== tabs) { tb.dataset.sig = tabs; tb.innerHTML = tabs + '<span class="sbx-dsb-mm" data-sbxm="" title="Next page" hidden></span>'; }
-      bd.innerHTML = body;
+      bd.innerHTML = body; const top = dsbTop(bd); bd.classList.toggle("sbx-dsb-hasav", top > 15);
       if (DSB.act !== act) { DSB.act = act; const r = bd.querySelector(".sbx-act");   // picked somewhere else: bring his row into view
-        if (r && (r.offsetTop < bd.scrollTop + 14 || r.offsetTop + r.offsetHeight > bd.scrollTop + bd.clientHeight + 2)) bd.scrollTop = r.offsetTop - 15; }
+        if (r && (r.offsetTop < bd.scrollTop + top - 1 || r.offsetTop + r.offsetHeight > bd.scrollTop + bd.clientHeight + 2)) bd.scrollTop = r.offsetTop - top; }
       dsbMore(); }
   } catch (_) {} }
   setInterval(dsbTick, 250);

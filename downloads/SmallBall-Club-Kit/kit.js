@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.341.2";   // filled in by the build
+  const KIT_VERSION = "1.342.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3944,6 +3944,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.342.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages on the Deluxe Trainer scoreboard:</b> the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked."] },
     { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
     { v: "1.341.1", d: "Dec 23", k: "fix", mob: [], items: ["⚾ On the Deluxe Trainer's man card, the ✕ that takes a skill's baseballs off is now smaller and sits to the right of ALL."] },
     { v: "1.341.0", d: "Dec 23", mob: [], items: ["⚾ <b>One-tap baseballs in the Deluxe Trainer:</b> on the picked man's card at the top right, every skill now has <b>ALL</b> (all 10 balls on it) and <b>✕</b> (take its balls off). − and + still move one at a time. On a narrow window, tap the ball count instead."] },
@@ -7661,6 +7662,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     try { dkSlim(); } catch (_) {}
     try { labHdr(); } catch (_) {}
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
+    // ⚾ who the club's pitchers are, for the Team average row on the scoreboard (dsbAvg in trainer-bridge.js)
+    try { const r = PROF[D.team] && PROF[D.team].data && PROF[D.team].data.roster, v = Object.keys(pitchMap(String(D.team), r && r.length ? r : D.men.map((m) => ({ player_id: String(m.pid), name: m.name, pitch_skill: (m.s || [])[0] || 0, pass_power: (m.s || [])[2] || 0 })))).join(",");
+      if (document.documentElement.dataset.sbxDtPit !== v) document.documentElement.dataset.sbxDtPit = v; } catch (_) {}
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss();
