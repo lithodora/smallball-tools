@@ -44,6 +44,12 @@
      POST /trade { key, do:'switch', off? } or { key, do:'mdel', id, r? }   admin key: pause or open trading; take down a post
      POST /trade { do:'me'|'name'|'up'|'down'|'post'|'reply'|'del'|'offer'|'accept'|'no'|'cancel', e, k, ... }   (e + k = SB Alerts sign-in)
                                          { mk, do:'del', id, r } = Slip's mod key: remove any post or reply.
+     GET  /rips                          🃏 Rip Party feed (Dec 23): the latest finished packs, big pulls, cards people show off, party
+                                         totals, the Pull of the Party vote (cached 4 s)
+     POST /rips { do:'pull', b, cards:[card ids], src }   a pack is all flipped: checked against that binder before it shows
+     POST /rips { do:'rx', v, id, e }    🔥 / 😱 on a pull     POST /rips { do:'vote', v, id }   Pull of the Party
+     POST /rips { do:'me'|'set'|'show', e, k, on, x, c, line }   show my pulls on SBSN or not, my name, show off one card
+     POST /rips { mk, do:'hide'|'pause', id, off }   Slip's mod key: take one pull off the air, or pause the whole feed
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
@@ -94,6 +100,15 @@ const WANT_NO = ['npro', 'nhill'];   // nudges that can also be answered No
 const WANT_PICKS = ['mine', 'hill', 'tourney', 'pro', 'tonight', 'dingers', 'chat', 'sched'];   // the choices on the page (their names: WP_ in docs/sbsn/want/ and WANT_PICK_ in Tournament Central)
 const ET_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' });
 function etSlot(t) { const p = {}; for (const x of ET_FMT.formatToParts(new Date(t))) p[x.type] = x.value; return { w: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), h: Number(p.hour) % 24, d: p.year + '-' + p.month + '-' + p.day }; }
+// 🃏 Rip Party (Benton, Dec 23: "Build it", on the SBSN Rip Party plan). RIP_LINES are the only words a person can put next to a
+// card they show off (nothing is typed), so nothing on the broadcast needs a moderator.
+const RIP_BIG = (c) => (c.par === 'hawt' ? 4 : c.kind === 'gift' ? 3 : c.par === 'one' || c.one ? 2 : 0);
+const RIP_RANK = (c) => RIP_BIG(c) * 100 + (c.par === 'star' ? 60 : c.par === 'gold' ? 40 : c.par === 'holo' ? 30 : c.kind === 'tour' ? 28 : c.kind === 'leg' ? 25 : c.kind === 'bat' ? 22 : c.vis ? 20 : c.par === 'sweater' ? 14 : c.par === 'dog' ? 12 : c.par === 'ref' ? 10 : 0);
+const RIP_LINES = ['Look what I pulled!', 'Best card in my binder', 'Not for trade. Ever.', 'Make me an offer', 'My favorite player', 'Merry Christmas, SmallBall!'];
+const RIP_RX = ['🔥', '😱'];
+const RIP_RETRY = [0, 12, 35, 70, 110, 170, 240].map((x) => x * 1000);   // the bot's binder can take a minute to show a new pack everywhere
+const RIP_VOTE = [Date.parse('2026-12-25T17:00:00Z'), Date.parse('2026-12-26T03:00:00Z')];   // Pull of the Party: Christmas Day, noon to 10 PM Eastern
+const RIP_WATCH = [Date.parse('2026-12-24T04:00:00Z'), Date.parse('2026-12-26T05:00:00Z')];   // tell Slip if the stream drops (test night + the party)
 const vDay = (t) => new Date(t).toISOString().slice(0, 10);
 
 export class SbsnLive extends DurableObject {
@@ -181,6 +196,7 @@ export class SbsnLive extends DurableObject {
     await S.put('vbest', best);
     // forget points older than 40 days
     if (!this.vSwept || now - this.vSwept > 864e5) { this.vSwept = now; const all = await S.list({ prefix: 'vp:', limit: 500 }), cut = vDay(now - 40 * 864e5), old = [...all.keys()].filter((k) => k.slice(3) < cut); for (let j = 0; j < old.length; j += 128) await S.delete(old.slice(j, j + 128)); }
+    if (now >= RIP_WATCH[0] && now < RIP_WATCH[1]) await this.ripWatch(now, tw).catch(() => {});
     this.vLast = { t: now, ch, tw: tn, fol: tw ? tw.fol : null, live: tw ? tw.live : null, title: tw ? tw.title : '' };
   }
   async views(req) {
@@ -1056,7 +1072,148 @@ export class SbsnLive extends DurableObject {
     }
     return no('Unknown action.');
   }
+  // 🃏 /rips (its own object, "rips"). The Rip page says "this pack is all flipped" (never earlier, so nobody's pull is spoiled);
+  // the cards themselves are read from the bot's binder, never from the page, so nobody can put a made-up card on the air.
+  //   p:<time>:<id> = a finished pack (id = binder + its lowest serial)     id:<id> = its key     q:<id> = waiting for the binder to catch up
+  //   s:<binder> = { off, name, at }     h:<time>:<binder> = a card shown off     b:<time>:<id> = big pulls     tot = party totals
+  //   v:<viewer> = their vote     vc = the vote's cards     off = 1 while paused
+  ripSlim(c) { const x = Object.assign({}, c); for (const k of ['b', 'best', 's', 'raw', 'box']) delete x[k]; return x; }
+  ripStub(n) { return relay(this.env, n); }
+  async ripNames() {   // the names people picked on the trade forum, for anyone who hasn't set one here (asked at most once a minute)
+    const now = Date.now();
+    if (!this.ripNm || now - this.ripNm.t > 60000) {
+      const N = { t: now, n: (this.ripNm && this.ripNm.n) || {} }; this.ripNm = N;
+      try { const st = this.ripStub('trade'), j = st ? await (await st.fetch('https://relay/trade')).json() : null; if (j && j.names) for (const [k, v] of Object.entries(j.names)) if (v && v !== 'Collector') N.n[k] = v; } catch (_) {}
+    }
+    return this.ripNm.n;
+  }
+  async ripFlush() {   // put waiting packs on the air once the bot's binder has their cards
+    if (this.ripFl) return; this.ripFl = true; const S = this.ctx.storage;
+    try {
+      const t0 = Date.now(), due = [...await S.list({ prefix: 'q:' })].filter(([, q]) => t0 >= q.next).sort((x, y) => x[1].next - y[1].next).slice(0, 40);
+      const bases = await Promise.all(due.map(([, q]) => this.tBase(q.b)));
+      for (let i = 0; i < due.length; i++) {
+        const [k, q] = due[i], B = bases[i], M = new Map((B ? B.cards : []).map((c) => [this.tCid(c), c])), C = q.cards.map((x) => M.get(x)).filter(Boolean);
+        if (C.length < q.cards.length) {
+          q.n++; if (q.n >= RIP_RETRY.length) await S.delete(k); else { q.next = q.at + RIP_RETRY[q.n]; await S.put(k, q); }
+          continue;
+        }
+        await S.delete(k); if (await S.get('id:' + q.id)) continue;
+        const set = (await S.get('s:' + q.b)) || {}, T = (await S.get('tot')) || { packs: 0, cards: 0, santa: 0, hawt: 0, one: 0, gold: 0, holo: 0, star: 0, people: 0 };
+        T.packs++; T.cards += C.length; if (!(await S.get('w:' + q.b))) { await S.put('w:' + q.b, 1); T.people++; }
+        for (const c of C) { if (c.kind === 'gift') T.santa = Math.max(T.santa + 1, Number(c.santaNo) || 0); else if (c.par === 'hawt') T.hawt = Math.max(T.hawt + 1, Number(c.hawtNo) || 0); else if (c.par === 'one') T.one++; else if (c.par === 'gold') T.gold++; else if (c.par === 'holo') T.holo++; else if (c.par === 'star') T.star++; }
+        await S.put('tot', T);
+        const key = 'p:' + String(q.at).padStart(14, '0') + ':' + q.id; await S.put('id:' + q.id, key);
+        if (set.off) continue;   // counted, never shown
+        const cards = C.filter((c) => c.kind !== 'tph').sort((a, b) => RIP_RANK(b) - RIP_RANK(a)).map((c) => this.ripSlim(c)); if (!cards.length) continue;
+        const club = (C.find((c) => c.club && c.club.n) || {}).club || {};
+        await S.put(key, { id: q.id, b: q.b, at: q.at, src: q.src, n: C.length, no: Number(q.no) || 0, club: { t: club.t || 0, n: club.n || '' }, cards, rx: {} });
+        if (RIP_BIG(cards[0])) await S.put('b:' + key.slice(2), { id: q.id, b: q.b, at: q.at, card: cards[0] });
+        this.ripV = null;
+      }
+      if (!this.ripSw || Date.now() - this.ripSw > 3600e3) {   // keep the last 300 packs and a day of shown-off cards
+        this.ripSw = Date.now(); const P = [...(await S.list({ prefix: 'p:' })).keys()]; for (const k of P.slice(0, Math.max(0, P.length - 300))) await S.delete(k);
+        const H = await S.list({ prefix: 'h:', end: 'h:' + String(Date.now() - 864e5).padStart(14, '0') }); for (const k of H.keys()) await S.delete(k);
+      }
+    } catch (_) {}
+    this.ripFl = false;
+  }
+  async ripCands() {   // the vote's cards are picked once, when it opens: the rarest pulls of the party, earliest first among equals
+    const S = this.ctx.storage, had = await S.get('vc'); if (had) return had;
+    let L = [...(await S.list({ prefix: 'b:' })).values()].sort((a, b) => RIP_BIG(b.card) - RIP_BIG(a.card) || a.at - b.at).slice(0, 6);
+    if (L.length < 3) L = L.concat([...(await S.list({ prefix: 'p:' })).values()].filter((p) => !L.some((x) => x.id === p.id)).sort((a, b) => RIP_RANK(b.cards[0]) - RIP_RANK(a.cards[0]) || a.at - b.at).slice(0, 6 - L.length).map((p) => ({ id: p.id, b: p.b, at: p.at, card: p.cards[0] })));
+    if (L.length >= 2) await S.put('vc', L); return L;
+  }
+  async ripOut() {
+    const S = this.ctx.storage, now = Date.now(); if (this.ripV && now - this.ripV.now < 3000) return this.ripV;
+    if (await S.get('off')) return { ok: true, off: true, now, packs: [], big: [], show: [], tot: null, vote: null };
+    const F = await this.ripNames(), names = {}, off = {};
+    const who = async (b) => { if (!(b in names)) { const s = (await S.get('s:' + b)) || {}; off[b] = !!s.off; names[b] = s.name || F[b] || 'A collector'; } return names[b]; };
+    const tidy = async (L) => { const out = []; for (const x of L) { const n = await who(x.b); if (!off[x.b]) out.push(Object.assign({}, x, { who: n })); } return out; };
+    const packs = await tidy([...(await S.list({ prefix: 'p:', reverse: true, limit: 12 })).values()]), big = await tidy([...(await S.list({ prefix: 'b:', reverse: true, limit: 12 })).values()]);
+    const show = await tidy([...(await S.list({ prefix: 'h:', reverse: true, limit: 8 })).values()]);
+    let vote = null;
+    if (now >= RIP_VOTE[0] && now < RIP_VOTE[1] + 6 * 3600e3) { const c = {}; let n = 0; for (const x of (await S.list({ prefix: 'v:' })).values()) { c[x] = (c[x] || 0) + 1; n++; } const L = await tidy(await this.ripCands()); vote = { open: now < RIP_VOTE[1], ends: RIP_VOTE[1], n, opts: L.map((x) => Object.assign({}, x, { votes: c[x.id] || 0 })) }; }
+    return (this.ripV = { ok: true, now, packs, big, show, lines: RIP_LINES, tot: (await S.get('tot')) || null, vote });
+  }
+  async rips(req) {
+    const S = this.ctx.storage, now = Date.now(), ip = req.headers.get('x-ip') || '?', J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } }), no = (error, st) => J({ ok: false, error }, st || 200);
+    if (req.method !== 'POST') { await this.ripFlush(); return J(await this.ripOut()); }
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || typeof o !== 'object') return no('Bad request.', 400);
+    if (!this.limit('ri:' + ip, 90, 60000)) return no('Slow down a little.', 429);
+    const pid = String(o.id || '').replace(/[^0-9a-f-]/g, '').slice(0, 40);
+    if (o.mk) {
+      if (!(await modOk(o.mk))) return no('Not a mod.', 403);
+      if (o.do === 'pause') { if (o.off) await S.put('off', 1); else await S.delete('off'); this.ripV = null; return J({ ok: true, off: !!o.off }); }
+      if (o.do === 'hide') { const k = await S.get('id:' + pid); if (k) { await S.delete(k); await S.delete('b:' + k.slice(2)); } for (const [hk, h] of await S.list({ prefix: 'h:' })) if (h.id === pid) await S.delete(hk); const V = await S.get('vc'); if (V) await S.put('vc', V.filter((x) => x.id !== pid)); this.ripV = null; return J({ ok: true }); }
+      return no('Unknown action.', 400);
+    }
+    if (o.do === 'pull') {
+      const b = String(o.b || ''), cards = [...new Set((Array.isArray(o.cards) ? o.cards : []).map(String).filter((x) => /^\d{1,9}-[0-9a-z]{6,10}$/.test(x)))].slice(0, 14);
+      if (!/^[0-9a-f]{12}$/.test(b) || !cards.length) return no('Bad request.', 400);
+      if (cards.some((x) => Math.abs(now - parseInt(x.split('-')[1], 36)) > 2 * 864e5)) return no('That pack is old news.');
+      const id = b + '-' + Math.min(...cards.map((x) => Number(x.split('-')[0])));
+      if (await S.get('id:' + id) || await S.get('q:' + id)) return J({ ok: true, id });
+      if (!this.limit('rp:' + b, 20, 3600e3) || !this.limit('rq:' + ip, 40, 60000)) return no('Slow down a little.', 429);
+      if ((await S.list({ prefix: 'q:', limit: 2000 })).size >= 2000) return no('Busy.', 429);
+      await S.put('q:' + id, { id, b, cards, at: now, next: now, n: 0, src: ['xmas', 'leg', 'hill', 'mini', 'turnin'].includes(o.src) ? o.src : 'xmas', no: Math.min(12, Math.max(0, Math.floor(Number(o.no)) || 0)) });
+      await this.ripFlush(); return J({ ok: true, id });
+    }
+    if (o.do === 'rx') {
+      if (!VID.test(o.v || '') || !RIP_RX.includes(o.e)) return no('Bad reaction.', 400);
+      if (!this.limit('rr:' + o.v, 12, 60000)) return no('Slow down a little.', 429);
+      const k = await S.get('id:' + pid), P = k ? await S.get(k) : null; if (!P) return no('That pull is gone.');
+      const mk = o.v + '|' + pid + '|' + o.e; this.ripRx = this.ripRx || new Set(); if (this.ripRx.size > 20000) this.ripRx.clear(); if (this.ripRx.has(mk)) return J({ ok: true, rx: P.rx }); this.ripRx.add(mk);
+      P.rx[o.e] = (P.rx[o.e] || 0) + 1; await S.put(k, P); this.ripV = null; return J({ ok: true, rx: P.rx });
+    }
+    if (o.do === 'vote') {
+      if (!VID.test(o.v || '')) return no('Bad request.', 400); if (now < RIP_VOTE[0] || now >= RIP_VOTE[1]) return no('Voting isn\'t open.');
+      if (!(await this.ripCands()).some((x) => x.id === pid)) return no('That card isn\'t in the vote.');
+      if (!(await S.get('v:' + o.v)) && !this.limit('rv:' + ip, 6, 12 * 3600e3)) return no('That\'s a lot of votes from one place.', 429);
+      await S.put('v:' + o.v, pid); this.ripV = null; return J({ ok: true });
+    }
+    if (!['me', 'set', 'show'].includes(o.do)) return no('Unknown action.', 400);
+    const A = await this.pmAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out });
+    const me = (await sha('cards|' + A.e)).slice(0, 12), s = (await S.get('s:' + me)) || {}, mine = async () => J({ ok: true, on: !s.off, name: s.name || (await this.ripNames())[me] || '', lines: RIP_LINES });
+    if (o.do === 'me') return mine();
+    if (!this.limit('rw:' + me, 30, 10 * 60000)) return no('That\'s a lot of taps. Wait a few minutes.');
+    if (o.do === 'set') {
+      if (typeof o.on === 'boolean') { s.off = !o.on; s.at = now; await S.put('s:' + me, s); this.ripV = null; }
+      if (o.x != null) {   // the name is the trade forum's own (word check, first-name rule, nobody can pose as someone else)
+        let r = null; try { const st = this.ripStub('trade'); r = st ? await (await st.fetch('https://relay/trade', { method: 'POST', headers: { 'x-ip': ip }, body: JSON.stringify({ do: 'name', e: o.e, k: o.k, x: String(o.x).slice(0, 60) }) })).json() : null; } catch (_) {}
+        if (!r || !r.ok) return no((r && r.error) || 'Couldn\'t save the name just now. Try again in a minute.');
+        s.name = String(r.name || '').slice(0, 24); await S.put('s:' + me, s); this.ripV = null;
+      }
+      return mine();
+    }
+    // 🙌 show off one card you own right now (trades counted), with one of the ready-made lines, at most every 5 minutes
+    const cid = String(o.c || ''), line = Number(o.line); if (!/^\d{1,9}-[0-9a-z]{6,10}$/.test(cid) || !RIP_LINES[line]) return no('Pick a card and a line.');
+    if (s.off) return no('You turned SBSN off for your cards. Turn it on first.');
+    if (s.sh && now - s.sh < 5 * 60000) return no('One card every 5 minutes. Yours was just on its way.');
+    const B = await this.tBase(me); let mv = null; try { mv = await (await this.ripStub('trade').fetch('https://relay/trade?b=' + me)).json(); } catch (_) {}
+    if (!B || !mv || !mv.ok) return no('Couldn\'t open your binder just now. Try again in a few seconds.');
+    const c = (mv.in || []).find((x) => this.tCid(x) === cid) || (!(mv.out || []).includes(cid) && B.cards.find((x) => this.tCid(x) === cid));
+    if (!c || c.kind === 'tph') return no('That card isn\'t in your binder.');
+    s.sh = now; await S.put('s:' + me, s); await S.put('h:' + String(now).padStart(14, '0') + ':' + me, { id: me + '-s' + Number(cid.split('-')[0]), b: me, at: now, line, card: this.ripSlim(c) });
+    this.ripV = null; return J({ ok: true });
+  }
+  // 🚨 the party runs with nobody at the desk: if Twitch goes off, or On Air stops sending while Twitch is on, the bot tells Slip
+  async ripWatch(now, tw) {
+    const S = this.ctx.storage, W = (await S.get('ripw')) || { live: 0, off: 0, told: {}, mute: 0 }; if (!tw) return;
+    let why = '';
+    if (tw.live) {
+      W.live = now; W.off = 0; let st = null; try { st = await (await this.ripStub('sbsn').fetch('https://relay/state')).json(); } catch (_) {}
+      if (st && st.live !== false) { W.oa = now; W.mute = 0; } else if (st && W.oa) { W.mute++; if (W.mute >= 2) why = 'onair'; }
+    } else if (W.live) { W.off++; if (W.off >= 2) why = 'twitch'; }
+    if (why && now - (W.told[why] || 0) > 30 * 60000) {
+      let r = null; try { r = await Promise.race([this.env.BOT.fetch('https://smallball-bot/sbsn/want', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ down: why }) }), new Promise((ok) => setTimeout(ok, 3000))]); } catch (_) {}
+      if (r && r.ok) { W.told[why] = now; if (why === 'twitch') { W.live = 0; W.oa = 0; } }   // said once per drop; armed again when it's back
+    }
+    await S.put('ripw', W);
+  }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/rips') return this.rips(req);
     if (new URL(req.url).pathname === '/trade') return this.trade(req);
     if (new URL(req.url).pathname === '/want') return this.want(req);
     if (new URL(req.url).pathname === '/sbrx') return this.sbrx(req);
@@ -1126,6 +1283,18 @@ export default {
       if (b) { const r = await stub.fetch('https://relay/trade?b=' + b + (url.searchParams.get('held') ? '&held=1' : '')); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
       const cache = caches.default, ck = new Request(url.origin + '/trade'), hit = await cache.match(ck); if (hit && !url.searchParams.has('now')) return hit;
       const r = await stub.fetch('https://relay/trade'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=10' });
+      if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
+    }
+    if (url.pathname === '/rips') {   // 🃏 Rip Party feed: its own object ("rips"); the feed is cached 4 s per Cloudflare location
+      const stub = relay(env, 'rips'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST') {
+        if (Number(req.headers.get('content-length') || 0) > 2048) return out({ error: 'Too big.' }, 413);
+        const r = await stub.fetch('https://relay/rips', { method: 'POST', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: (await req.text()).slice(0, 2048) });
+        return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+      }
+      const cache = caches.default, ck = new Request(url.origin + '/rips'), hit = await cache.match(ck); if (hit) return hit;
+      const r = await stub.fetch('https://relay/rips'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=4' });
       if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));
       return res;
     }

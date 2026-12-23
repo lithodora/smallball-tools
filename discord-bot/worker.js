@@ -2787,8 +2787,13 @@ async function sbsnWantRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   if (req.method !== 'POST' || new URL(req.url).hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
   const o = await req.json().catch(() => ({})), n = Math.floor(Number(o.now)) || 0, today = Math.max(n, Math.floor(Number(o.today)) || 0), ch = env.SBSN_CHANNEL || env.LOGO_CHANNEL;
-  if (n < 2 || n > 9999) return out({ ok: false, error: 'bad count' }, 400);
+  const DOWN = { twitch: ['🚨 The SBSN stream on Twitch just went off', 'Check the StreamYard tab on the streaming computer. If you ended it on purpose, ignore this.'], onair: ['🚨 On Air stopped sending while Twitch is still live', 'The On Air tab may be frozen or closed. Reload it on the streaming computer.'] }[o.down];   // 🃏 the Rip Party runs with nobody at the desk (Dec 23)
+  if (!DOWN && (n < 2 || n > 9999)) return out({ ok: false, error: 'bad count' }, 400);
   if (!ch || !env.BOT_TOKEN) return out({ ok: false, error: 'no channel' }, 503);
+  if (DOWN) {
+    const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({ embeds: [{ title: DOWN[0], url: 'https://www.twitch.tv/smallballsportsnetwork', color: 0xc8102e, description: DOWN[1] }], allowed_mentions: { parse: [] } }) }).catch(() => null);
+    return out({ ok: !!(r && r.ok) }, r && r.ok ? 200 : 502);
+  }
   const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
     embeds: [{ title: '📣 ' + n + ' people want a live SBSN broadcast right now', url: 'https://smallball.club/sbsn/want/', color: 0x9146ff,
       description: 'They pressed the button in the last 2 hours, and Twitch is off. ' + today + ' asked today.\n[See when people ask](https://smallball.club/sbsn/want/)' }], allowed_mentions: { parse: [] } }) }).catch(() => null);

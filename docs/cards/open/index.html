@@ -136,6 +136,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=3";
 import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
+import { PARTY, send as sbsn } from "../party/feed.mjs?v=1";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
@@ -219,14 +220,24 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
+    b.addEventListener("click", async (e) => {   // 📺 pick a line, and the card goes on the broadcast
+      const tip = b.querySelector(".tip"), sho = e.target.closest("[data-sho]"), ln = e.target.closest("[data-ln]"); if (!sho && !ln && !e.target.closest(".sbl")) return; e.stopImmediatePropagation();
+      if (sho) { tip.classList.add("sbl"); tip.style.pointerEvents = "auto"; tip.innerHTML = `<b>Pick what to say:</b><br>${SB_LINES.map((x, i) => `<button class="btn alt" type="button" data-ln="${i}" style="margin:6px 3px 0;padding:8px 12px;font-size:13px">${esc(x)}</button>`).join("")}`; return; }
+      if (ln) { tip.querySelectorAll("button").forEach((x) => { x.disabled = true; }); const o = await sbsn({ do: "show", e: ME && ME.e, k: ME && ME.k, c: tradeId(m), line: Number(ln.dataset.ln) }); tip.innerHTML = o.ok ? "📺 It's on its way! Watch SBSN in the next minute or so." : "❌ " + esc(o.error || "That didn't work. Try again in a minute."); }
+    });
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
 }
 const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
 addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
+// 📺 the SBSN Rip Party (Dec 23): once the last card is flipped, tell SBSN which pack it was. SBSN reads the cards from the binder
+// itself, shows nothing for people who turned it off, and the pack never waits on it.
+let SRC = null;
+function tellSbsn() { const s = SRC; SRC = null; if (!s || !GIVEN || !MINE || !MINE.id || Date.now() > PARTY.end) return; const cards = GIVEN.map(tradeId).filter(Boolean), go = (n) => sbsn({ do: "pull", b: MINE.id, cards, src: s.src, no: s.no }).then((o) => { if (!o.ok && n) setTimeout(() => go(n - 1), 20000); }); if (cards.length) go(2); }
 function finish() {
+  tellSbsn();
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards` + (PULLS.some((m) => m.par === "holo" || m.par === "star" || m.par === "hawt" || m.kind === "leg") ? " · 1 holo" : "") + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
@@ -287,6 +298,21 @@ async function loadMine() {
   if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else MINE = o;
   drawMine();
 }
+// 📺 "Show my pulls on SBSN": on unless you switch it off. The switch and your name are only read when you open the box.
+let SB = null, sbMsg = "", sbOpen = false;
+function sbsnBox() {
+  if (Date.now() > PARTY.end) return "";
+  if (!sbOpen) return '<div class="sq">📺 <b>Be on SBSN!</b> Through Christmas Day, the best card from each pack you rip shows on the live broadcast, right after your last card. <button class="btn alt" type="button" id="sbOp" style="padding:6px 12px;font-size:13px;margin-top:6px">My name, or leave me out</button></div>';
+  if (!SB) return `<div class="sq">📺 <b>Be on SBSN!</b> ${sbMsg ? esc(sbMsg) : "One moment…"}</div>`;
+  return `<div class="sq">📺 <b>Be on SBSN!</b> <label style="display:block;margin:6px 0;cursor:pointer"><input type="checkbox" id="sbOn"${SB.on ? " checked" : ""}> Show my pulls on SBSN</label>${SB.on ? `<div>What should SBSN call you?</div><input id="sbNm" maxlength="20" value="${esc(SB.name)}" placeholder="A collector" style="background:#120b26;color:#fff;border:1.5px solid #5a46a8;border-radius:8px;padding:8px 10px;font:16px Inter,sans-serif;margin:6px 6px 0 0;max-width:100%"><button class="btn" type="button" id="sbSv">Save name</button><div class="sm" style="color:#fff">It's the same name as on the trade page. Leave it blank and you're "A collector".</div>` : '<div class="sm" style="color:#fff">Your packs won\'t be shown. You can turn this back on any time.</div>'}${sbMsg ? `<div><b>${esc(sbMsg)}</b></div>` : ""}</div>`;
+}
+function wireSbsn(box) {
+  const me = () => ({ e: ME && ME.e, k: ME && ME.k }), $b = (s) => box.querySelector(s), say = async (b, okMsg) => { const o = await sbsn(Object.assign(me(), b)); if (o.ok) { SB = o; sbMsg = okMsg || ""; } else sbMsg = o.error || "That didn't work. Try again in a minute."; drawMine(); };
+  if ($b("#sbOp")) $b("#sbOp").onclick = () => { sbOpen = true; sbMsg = ""; drawMine(); say({ do: "me" }); };
+  if ($b("#sbOn")) $b("#sbOn").onchange = (e) => say({ do: "set", on: e.target.checked }, e.target.checked ? "✓ You're on." : "✓ You're off the broadcast.");
+  if ($b("#sbSv")) $b("#sbSv").onclick = () => { const x = $b("#sbNm").value.trim(); if (!x) { sbMsg = "Type a name first."; drawMine(); return; } $b("#sbSv").disabled = true; say({ do: "set", x }, "✓ Saved."); };
+}
+const SB_LINES = ["Look what I pulled!", "Best card in my binder", "Not for trade. Ever.", "Make me an offer", "My favorite player", "Merry Christmas, SmallBall!"];   // same list and order as RIP_LINES in sbsn-live/worker.js
 const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t)); return c ? c[1] : "Club " + t; };
 function santaBox() {
   const S = MINE && MINE.santa; if (!S) return "";
@@ -367,12 +393,13 @@ function drawMine() {
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. Want more of your own men? Trade for them. ${star}${legNote}
-    <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
-  wireRoom(box);
+    <div class="xm">${xm}</div>${sbsnBox()}${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
+  wireRoom(box); wireSbsn(box);
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill],button[data-mini]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
+    SRC = { src: b.hasAttribute("data-leg") ? "leg" : b.hasAttribute("data-hill") ? "hill" : b.dataset.mini ? "mini" : "xmas", no: b.dataset.x || b.hasAttribute("data-lg") ? Object.keys(o.xmas || {}).length : 0 };
     MINE = o; CUR = { club: o.team ? (o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : o.pack[0].club, men: o.pack }; drawMine();
     showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
