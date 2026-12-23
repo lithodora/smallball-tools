@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.333.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.333.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.333.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.333.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.334.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.334.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.334.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.334.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
@@ -18,6 +18,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 📖 Collector Cards: My binder on the Rip page now looks like a real binder: a padded cover in your club's colours with stickers you earned, 9-pocket pages on rings you swipe or tap to turn (with a soft page sound you can mute), a glare across the sleeves, and faint outlines for the men you're still missing. ▦ Grid view keeps the old list.
 - ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
+
+## December 23, 2026 (Club Kit 1.334.0: fixes from a player's feedback)
+- ⛶ **Full screen in the Deluxe Trainer works again:** the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.
+- 🔢 **Your squad in numbers:** beside The Squad, pick ★ for stars, 74 for whole skill numbers or 74.3 for one decimal. It starts on stars. Your own clubs only.
+- 🔎 **Scouting report on this season:** another club's Scouting report opens on this season's hitting and pitching. Press Career for the old view.
+- 📰 **PL Scout games open the box score:** click a game for its box score, or the 📺 beside it to watch. 📜 All their games takes you to the full list in Pro League HQ.
+- ⭐ **ProLeague games aren't "due":** the bar on the Games page now says how many PL games you can start. Play them in any order.
+- 📅 **Last 10 games on club pages:** the last 10 show under the season summary. If you picked another view before, it stays.
 
 ## December 22, 2026 (Club Kit 1.333.0: 👤 new ST++ Man card)
 - 👤 **New Man card in ST++** (Club Kit 1.333.0, a player's idea via Slip): on the computer, pick a man in the Standard Trainer and the top board's Man card shows his seven skills as big tiles in their star colours, each number with this session's green gain beside it, and a big TP left ring on the right.

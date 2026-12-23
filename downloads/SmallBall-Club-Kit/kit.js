@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.333.0";   // filled in by the build
+  const KIT_VERSION = "1.334.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1170,6 +1170,10 @@
       h2 .sbx-seg button.on { background: #2563eb; color: #fff; opacity: 1; }
       h2 .sbx-sqro { font: inherit; font-size: 12px; font-weight: 700; margin-left: 8px; padding: 3px 10px; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; vertical-align: middle; opacity: .8; }
       h2 .sbx-sqro[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; opacity: 1; }
+      h2 .sbx-sqn { display: inline-flex; margin-left: 8px; vertical-align: middle; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; overflow: hidden; }
+      h2 .sbx-sqn button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 0; background: transparent; color: inherit; cursor: pointer; opacity: .8; }
+      h2 .sbx-sqn button + button { border-left: 1px solid rgba(127,127,127,.35); } h2 .sbx-sqn button[aria-pressed="true"] { background: #2563eb; color: #fff; opacity: 1; }
+      html.sbx-m main h2 .sbx-sqn button { min-height: 36px; padding: 6px 14px; }
       .sbx-rn { font-style: normal; }
       .sbx-rn::before { content: attr(data-n); display: inline-block; min-width: 1.5em; margin-right: 6px; padding: 0 4px; border-radius: 6px; background: #1f2937; color: #fde68a; font: 700 11px/1.6 system-ui, sans-serif; text-align: center; vertical-align: 1px; }
       .sbx-opps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; padding-top: 8px; margin-top: 2px; border-top: 1px solid rgba(127,127,127,.2); }
@@ -1598,27 +1602,12 @@
       #sbx-pcards .pc-sk span { display: flex; flex-direction: column; align-items: center; border-radius: 8px; padding: 3px 0; background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
       #sbx-pcards .pc-sk i { font: 700 10px/1.1 system-ui, sans-serif; font-style: normal; opacity: .8; }
       #sbx-pcards .pc-sk b { font: 900 14px/1.15 system-ui, sans-serif; }
-      #sbx-pcards .pc-sk .pc-100 i { display: flex; gap: 2px; align-items: baseline; }
-      #sbx-pcards .pc-sk .pc-100 em { font: 800 9px/1 system-ui, sans-serif; font-style: normal; }
-      #sbx-pcards .pc-sk .pc-100 small { font: 700 8.5px/1.1 system-ui, sans-serif; letter-spacing: -.3px; white-space: nowrap; }
-      #sbx-pcards .pc-sk .pc-100 u { text-decoration: none; }
-      #sbx-pcards .pc-sk :is(em, u).up { color: #16a34a; } #sbx-pcards .pc-sk :is(em, u).dn { color: #dc2626; }
-      #sbx-sqrng, #sbx-sqrng * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-      #sbx-sqrng { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px !important; font-size: 13px; }
-      #sbx-sqrng .sqr-l { color: var(--ink-2, inherit); } #sbx-sqrng .up { color: #16a34a; font-weight: 800; } #sbx-sqrng .dn { color: #dc2626; font-weight: 800; }
-      #sbx-sqrng .sqr-b { display: inline-flex; border: 1px solid #94a3b8 !important; border-radius: 999px; overflow: hidden; }
-      #sbx-sqrng button { padding: 4px 11px !important; font-weight: 700; cursor: pointer; }
-      #sbx-sqrng button + button { border-left: 1px solid #94a3b8 !important; }
-      #sbx-sqrng button[aria-pressed="true"] { background: #2563eb !important; color: #fff !important; }
-      #sbx-sqrng .sqr-n { font-size: 11px; opacity: .7; }
       table.squad.sbx-sqab th[data-sbx-ab] { font-size: 0 !important; }
       table.squad.sbx-sqab th[data-sbx-ab] > * { display: none !important; }
       table.squad.sbx-sqab th[data-sbx-ab]::before { content: attr(data-sbx-ab); font-size: 13px; }
       table.squad.sbx-sq100 td[data-sbx-v] { font-size: 0 !important; white-space: nowrap; }
       table.squad.sbx-sq100 td[data-sbx-v] > * { display: none !important; }
-      table.squad.sbx-sq100 td[data-sbx-v]::before { content: attr(data-sbx-v); font-size: 13px; font-weight: 800; }
-      table.squad.sbx-sq100 td[data-sbx-v]::after { content: attr(data-sbx-d); font-size: 10px; font-weight: 700; margin-left: 3px; vertical-align: 3px; color: #94a3b8; }
-      table.squad.sbx-sq100 td[data-sbx-n="up"]::after { color: #16a34a; } table.squad.sbx-sq100 td[data-sbx-n="dn"]::after { color: #dc2626; }
+      table.squad.sbx-sq100 td[data-sbx-v]::before { content: attr(data-sbx-v); font-size: 13px; font-weight: 800; color: var(--sbx-sqc, inherit); }
       #sbx-pcards .pc-st { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
       #sbx-pcards .pc-st.full { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 8px; font-weight: 700; }
       #sbx-pcards .pc-st i { font-style: normal; color: var(--ink-3, #94a3b8); font-size: 11px; }
@@ -2447,7 +2436,7 @@
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-opp { display: flex; align-items: center; gap: 10px; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-opp > span { display: flex; flex-direction: column; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-opp b { font: 400 20px/1.1 Impact, Anton, sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-st { display: flex; align-items: center; gap: 8px; margin-top: 3px; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-st small { font-size: 12px; color: var(--muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .sc-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: contain; flex: none; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .sc-logo.nl { display: inline-grid; place-items: center; font: 400 14px Impact, sans-serif; background: rgba(127,127,127,.2); }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .sbx-sc-stars { font-size: 13px; white-space: nowrap; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .sbx-sc-stars i { font-style: normal; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .sbx-sc-stars i.off { color: color-mix(in srgb, var(--ink, #e5e7eb) 18%, transparent); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-rec { display: flex; flex-direction: column; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-rec b { font-size: 15px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-rec small { font-size: 12px; color: var(--muted, #94a3b8); }
-      :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form { display: inline-flex; gap: 2px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i, :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g i { font: 800 10px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 4px; color: #fff; background: #64748b; display: inline-block; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i.W, :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g.W i { background: #15803d; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i.L, :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g.L i { background: #b91c1c; }
+      :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form { display: inline-flex; gap: 2px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i { font: 800 10px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 4px; color: #fff; background: #64748b; display: inline-block; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i.W { background: #15803d; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-form i.L { background: #b91c1c; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-r a, :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-r > span { font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-res.W { color: #4ade80; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-res.L { color: #f87171; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-res.T { color: var(--muted, #94a3b8); }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-next { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #e03131; color: #fff !important; font-size: 12px !important; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-tbp { color: var(--muted, #94a3b8); font-weight: 600 !important; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-live { color: #f87171 !important; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-r .scg-chev { font-size: 12px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; }
@@ -2456,7 +2445,14 @@
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-head h3 { margin: 0 0 4px; font: 400 24px/1 Impact, Anton, sans-serif; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-meta { display: block; font-size: 12.5px; color: var(--muted, #94a3b8); margin-top: 4px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-tp { font-weight: 700; font-size: 13px; white-space: nowrap; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 12px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-fact { padding: 10px 12px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.15)); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-fact b { display: block; font: 400 18px/1.15 Impact, Anton, sans-serif; margin-top: 4px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-fact small { display: block; font-size: 12px; color: var(--muted, #94a3b8); margin-top: 2px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-pkimg { display: block; width: 100%; height: 64px; object-fit: cover; border-radius: 8px; margin: 0 0 8px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: rgba(0,0,0,.25); }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-lab { margin: 12px 0 6px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-trend { display: flex; flex-wrap: wrap; gap: 6px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-trend span { display: flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 10px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.15)); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-trend b { font: 400 18px/1 Impact, Anton, sans-serif; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-trend small { font-size: 11px; color: var(--muted, #94a3b8); }
-      :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-l10 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g:hover { background: var(--panel, #2e3644); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-g small { color: var(--muted, #94a3b8); font-size: 11px; }
+      :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-l10 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-allg { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 13px; }
+      /* 📰 one played game in a list: the row opens the box score, 📺 watches it (PL Scout and Pro League HQ) */
+      .sbx-gmr { display: flex; align-items: center; min-width: 0; border-radius: 8px; font-size: 13px; } .sbx-gmr:hover { background: var(--panel, #2e3644); } .sbx-plhq-rep .sbx-gmr:hover, .pq-log .sbx-gmr:hover { background: var(--ground, rgba(0,0,0,.2)); }
+      .sbx-gmr .sbx-gmb { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 4px 0 4px 8px; cursor: pointer; } .sbx-gmr :is(.sbx-gmb, .sbx-gmw):focus-visible { outline: 2px solid var(--blue, #7cb2e6); border-radius: 8px; }
+      .sbx-gmr i { flex: none; font: 800 10px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 4px; color: #fff; background: #64748b; } .sbx-gmr.W i { background: #15803d; } .sbx-gmr.L i { background: #b91c1c; }
+      .sbx-gmr b { text-decoration: underline dotted; text-underline-offset: 3px; } .sbx-gmr .sbx-gmb:hover b { text-decoration-style: solid; }
+      .sbx-gmr .sbx-gmt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sbx-gmr em { font-style: normal; font-size: 11px; color: var(--gold, #f0a500); } .sbx-gmr small { color: var(--muted, #94a3b8); font-size: 11px; white-space: nowrap; }
+      .sbx-gmr a.sbx-gmw { flex: none; padding: 4px 8px; text-decoration: none; opacity: .8; } .sbx-gmr a.sbx-gmw:hover { opacity: 1; } html.sbx-m .sbx-gmr .sbx-gmb { padding: 9px 0 9px 8px; } html.sbx-m .sbx-gmr a.sbx-gmw { padding: 9px 12px; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-lu { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 4px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.15)); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man.p { border-color: var(--gold, #f0a500); }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man .pl-spr { width: 44px; height: 44px; flex: none; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man small { display: block; font-size: 12px; color: var(--muted, #94a3b8); } :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-man small.ln { color: var(--ink, #e5e7eb); opacity: .85; }
       :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-note, :is(#sbx-plscout, #sbx-fxrep, .sbx-plhq-rep) .scg-wait { font-size: 12px; color: var(--muted, #94a3b8); margin-top: 8px; }
@@ -3931,6 +3927,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.334.0", d: "Dec 23", k: "small", items: ["⛶ <b>Full screen in the Deluxe Trainer works again:</b> the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.", "🔢 <b>Your squad in numbers:</b> beside The Squad, pick ★ for stars, 74 for whole skill numbers or 74.3 for one decimal. It starts on stars. Your own clubs only.", "🔎 <b>Scouting report on this season:</b> another club's Scouting report opens on this season's hitting and pitching. Press Career for the old view.", "📰 <b>PL Scout games open the box score:</b> click a game for its box score, or the 📺 beside it to watch. 📜 All their games takes you to the full list in Pro League HQ.", "⭐ <b>ProLeague games aren't \"due\":</b> the bar on the Games page now says how many PL games you can start. Play them in any order.", "📅 <b>Last 10 games on club pages:</b> the last 10 show under the season summary. If you picked another view before, it stays."] },
     { v: "1.333.0", d: "Dec 23", k: "small", mob: [], items: ["👤 <b>New Man card in ST++ (computer):</b> pick a man and the top board's Man card shows his seven skills as big tiles in their star colours, each number with this session's green gain beside it, and a big TP left ring on the right."] },
     { v: "1.332.4", d: "Dec 22", k: "small", items: ["🖍 <b>Chalk lines switch:</b> ⚙ Settings → 🏋️ Trainer → 🖍 Chalk lines turns off just the chalk lines for hits in the Standard Trainer and keeps the rest of ST++. On by default."] },
     { v: "1.332.3", d: "Dec 22", k: "fix", mob: [], items: ["🎟 <b>Tickets in ST++:</b> the Inventory box under the Standard Trainer field shows its tickets at their normal size again (one ticket could blow up to fill the whole page)."] },
@@ -6336,9 +6333,11 @@
     // sat fixed over the kit's right-hand card. On computer/iPad it is hidden and this bar button presses it for you.
     { const fs = document.querySelector("#dt #dt-bigfs"); let fb2 = el.querySelector("[data-dtfs]");
       if (!fs || fs.hidden) { fb2?.remove(); } else {
-        if (!fb2) { fb2 = document.createElement("button"); fb2.type = "button"; fb2.dataset.dtfs = "1"; fb2.addEventListener("click", (e) => { e.stopPropagation(); const f = document.querySelector("#dt #dt-bigfs"); if (f) f.click(); setTimeout(dtBar, 300); }); }
+        if (!fb2) { fb2 = document.createElement("button"); fb2.type = "button"; fb2.dataset.dtfs = "1"; fb2.addEventListener("click", (e) => { e.stopPropagation(); const f = document.querySelector("#dt #dt-bigfs"), isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement), going = !isFs(); if (f) f.click(); setTimeout(dtBar, 300);
+          // the browser can still refuse (a work PC's rules, a small pop-out window): say so on the button for 6 seconds instead of doing nothing
+          setTimeout(() => { if (going && !isFs() && fb2.isConnected) { fb2.dataset.noUntil = Date.now() + 6000; dtBar(); setTimeout(dtBar, 6100); } }, 700); }); }
         const cb = el.querySelector("[data-dtcp]"); if (cb && fb2.nextElementSibling !== cb) cb.insertAdjacentElement("beforebegin", fb2);
-        const pr = fs.getAttribute("aria-pressed") === "true", tx = pr ? "⛶ Exit full screen" : "⛶ Full screen"; if (fb2.textContent !== tx) fb2.textContent = tx; if (fb2.getAttribute("aria-pressed") !== String(pr)) fb2.setAttribute("aria-pressed", String(pr)); fb2.title = pr ? "Leave full screen" : "Fill the whole screen with the trainer"; } }
+        const pr = fs.getAttribute("aria-pressed") === "true", no = !pr && Date.now() < (+fb2.dataset.noUntil || 0), tx = pr ? "⛶ Exit full screen" : no ? "Your browser said no. Try F11" : "⛶ Full screen"; if (fb2.textContent !== tx) fb2.textContent = tx; if (fb2.getAttribute("aria-pressed") !== String(pr)) fb2.setAttribute("aria-pressed", String(pr)); fb2.title = pr ? "Leave full screen" : "Fill the whole screen with the trainer"; } }
     if (!MOBILE) { try { dtBanner(el); } catch (_) {} try { dtSpeedFF(el); } catch (_) {} }
   }
   // 🏋️ Train → straight into the Deluxe Trainer (Slip, Dec 5: "train straight to DT where teams are DT"). Every kit Train
@@ -12706,17 +12705,37 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     } catch (_) { S.at = Date.now() - 8 * 60000; }
     finally { S.busy = false; setTimeout(tick, 0); }
   }
-  function scoutHtml(team, S) {
-    // A baseball scouting report: what they've done, not advice. Career lines come from the club page;
-    // recent form and pitching come from their last 25 box scores. Other clubs' skill numbers aren't public.
+  // 📅 This season | Career (a player's ask, Slip OK'd Dec 22: "in season stats, not career"). Starts on this season; the pick is
+  // remembered. Season lines come from Real Stats (docs/realstats/, every BigLeague and ProLeague game, no exhibitions).
+  const SCOUT_RS = "sbx-scout-rs", SCZ = {};
+  const scoutRs = () => { try { return localStorage.getItem(SCOUT_RS) === "car" ? "car" : "cur"; } catch (_) { return "cur"; } };
+  function scoutSeason(team, roster) {   // undefined = still loading, null = Real Stats can't be read
+    const I = plrsIdx(), cur = I && (I.seasons || [])[0]; if (!I) return PLRS.at ? null : undefined; if (!cur) return null;
+    const ids = roster.map((p) => +p.player_id).filter(Boolean), files = [...new Set(ids.map((id) => id % 128))].map((k) => plrsGet("docs/realstats/" + cur.n + "/players/" + k + ".json"));
+    if (files.some((f) => f === undefined)) return undefined;
+    if (!files.some(Boolean)) return null;
+    const z = SCZ[team]; if (z && z.files.length === files.length && z.files.every((f, i) => f === files[i])) return z.out;
+    const C = PLRS_C, KS = ["ab", "h", "b2", "b3", "hr", "bb", "k", "rbi", "po", "a", "e", "ip", "ha", "ra", "bba", "ka", "hra"], men = new Map(); let g = 0;
+    for (const id of ids) for (const f of files) { const M = f && f.p && f.p[id]; if (!M || !Array.isArray(M.gl)) continue;
+      const m = { g: 0, gs: 0 }; KS.forEach((k) => { m[k] = 0; });
+      for (const r of M.gl) { if (!plrsIn(r[C.f], "plbl")) continue; m.g++; g++; if (r[C.ip] > 0) m.gs++; KS.forEach((k) => { m[k] += +r[C[k]] || 0; }); }
+      if (m.g) men.set(String(id), m); }
+    const out = { n: cur.n, id: cur.id, men, g }; SCZ[team] = { files, out }; return out;
+  }
+  function scoutHtml(team, S, Z) {
+    // A baseball scouting report: what they've done, not advice. Season lines come from Real Stats, career lines from the club
+    // page; recent form comes from their last 25 box scores. Other clubs' skill numbers aren't public.
     const P = S.prof, roster = (P && P.roster) || [], st = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 9) - (+b.bats || 9));
     if (!st.length) return '<div class="muted">No lineup to read yet.</div>';
     const f3 = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(3).replace(/^0/, "")), f1 = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(1)), f2 = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(2));
     const slash = (ab, h, b2, b3, hr, bb) => (ab ? { avg: h / ab, obp: (h + bb) / (ab + bb), slg: (h + b2 + 2 * b3 + 3 * hr) / ab } : null);
+    const want = scoutRs(), sea = want === "cur" && !!(Z && Z.men.size), wait = want === "cur" && Z === undefined, sT = sea ? "Season" : "Career";
+    const seg = '<div class="sc-row"><span class="sbx-scseg" role="group" aria-label="Which numbers">' + [["cur", "This season"], ["car", "Career"]].map(([k, l]) => '<button type="button" data-scrs="' + k + '" aria-pressed="' + (want === k) + '">' + l + "</button>").join("") + "</span>" +
+      (want === "cur" && !sea && !wait ? '<span class="muted" style="font-size:12px">' + (Z ? "No games this season yet" : "This season's numbers can't be read right now") + ", so this shows career numbers.</span>" : "") + "</div>";
     const HT = HOT[team] || {}, hot = HT.map || {}, l10 = HT.last10 || {}, arms = HT.arms || {};
     const tag = (p) => { const h = hot[p.player_id]; return h ? '<span title="' + esc(h.tip) + '">' + (h.tag === "hot" ? "🔥" : "🧊") + "</span> " : ""; };
     // Team form, from their recent games
-    const G = (S.games || []).slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)));
+    const G = (S.games || []).slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at))).filter((g) => !sea || !Z.id || g.season_id == null || String(g.season_id) === String(Z.id));
     let form = "";
     if (G.length) {
       const t = [0, 0, 0]; let rf = 0, ra = 0; const res = G.map((g) => resultOf(g, team));
@@ -12731,7 +12750,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     }
     // Lineup card
     const rows = st.map((p, i) => {
-      const c = p.career || {}, ab = c.at_bats || 0, sl = slash(ab, c.hits || 0, c.doubles || 0, c.triples || 0, c.home_runs || 0, c.walks || 0);
+      const q = sea ? Z.men.get(String(p.player_id)) || {} : null;
+      const c = q ? { at_bats: q.ab, hits: q.h, doubles: q.b2, triples: q.b3, home_runs: q.hr, walks: q.bb, strikeouts: q.k, runs_batted_in: q.rbi || 0, putouts: q.po, assists: q.a, errors: q.e } : p.career || {}, ab = c.at_bats || 0, sl = slash(ab, c.hits || 0, c.doubles || 0, c.triples || 0, c.home_runs || 0, c.walks || 0);
       const ch = (c.putouts || 0) + (c.assists || 0) + (c.errors || 0), fp = ch >= 20 ? ((c.putouts || 0) + (c.assists || 0)) / ch : null;
       const r = l10[String(p.player_id)], rs = r && r.ab ? slash(r.ab, r.h, r.b2, r.b3, r.hr, r.bb) : null;
       return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.position) + '</td><td class="sc-nm">' + tag(p) + esc(p.name) + "</td>" +
@@ -12739,19 +12759,20 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
         "<td>" + (fp != null ? f3(fp) : "–") + "</td><td>" + (c.errors || 0) + "</td>" +
         "<td>" + (r ? r.h + "-" + r.ab + (r.hr ? ", " + r.hr + " HR" : "") + (rs ? ' <span class="muted">' + f3(rs.avg) + "</span>" : "") : "–") + "</td></tr>";
     }).join("");
-    const card = '<div class="sc-h">Lineup</div><div class="sc-scroll"><table class="sc-t"><thead><tr><th>#</th><th>Pos</th><th>Name</th><th title="Career batting average / on-base / slugging">Career AVG/OBP/SLG</th><th title="Career home runs">HR</th><th title="Career runs batted in">RBI</th><th title="Career strikeouts per at-bat">K%</th><th title="Career fielding percentage">Fld%</th><th title="Career errors">E</th><th title="Hits-at-bats over their last 10 games">Last 10</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+    const card = wait ? '<div class="sc-h">Lineup</div><div class="sc-row muted">⏳ Reading this season\'s numbers…</div>' : '<div class="sc-h">Lineup · ' + (sea ? "this season" : "career") + '</div><div class="sc-scroll"><table class="sc-t"><thead><tr><th>#</th><th>Pos</th><th>Name</th><th title="' + sT + ' batting average / on-base / slugging">AVG/OBP/SLG</th><th title="' + sT + ' home runs">HR</th><th title="' + sT + ' runs batted in">RBI</th><th title="' + sT + ' strikeouts per at-bat">K%</th><th title="' + sT + ' fielding percentage">Fld%</th><th title="' + sT + ' errors">E</th><th title="Hits-at-bats over their last 10 games">Last 10</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     // Hot and cold
     const hc = st.filter((p) => hot[p.player_id]).concat(roster.filter((p) => !p.position && hot[p.player_id]));
     const hcHtml = hc.length ? '<div class="sc-h">Hot and cold</div>' + hc.map((p) => { const h = hot[p.player_id], n = h.num || {}; return '<div class="sc-row"><span>' + (h.tag === "hot" ? "🔥" : "🧊") + " <b>" + esc(p.name) + "</b> " + esc(p.position || "bench") + '</span><span class="muted">last ' + n.g + " games: " + n.h + "-for-" + n.ab + (n.hr ? ", " + n.hr + " HR" : "") + (n.bb ? ", " + n.bb + " BB" : "") + " · OPS " + f3(n.now) + " (" + esc(n.vs || "before") + " " + f3(n.base) + ")</span></div>"; }).join("")
       : HT.at ? '<div class="sc-h">Hot and cold</div><div class="sc-row muted">Nobody running hot or cold: every regular is within 20% of his usual OPS.</div>' : "";
     // Pitching staff
     const byId = new Map(roster.map((p) => [String(p.player_id), p]));
-    const staff = Object.entries(arms).map(([id, a]) => ({ id, a, p: byId.get(id) })).filter((x) => x.a.ip >= 3).sort((x, y) => y.a.ip - x.a.ip).slice(0, 4);
-    const pitHtml = staff.length ? '<div class="sc-h">Pitching</div><div class="sc-scroll"><table class="sc-t"><thead><tr><th>Pitcher</th><th>G</th><th>IP</th><th title="Runs allowed per 9 innings">RA/9</th><th title="Walks plus hits per inning">WHIP</th><th title="Strikeouts per 9">K/9</th><th title="Walks per 9">BB/9</th><th title="Home runs per 9">HR/9</th></tr></thead><tbody>' +
+    const armsOf = sea ? Object.fromEntries([...Z.men].filter(([, q]) => q.ip > 0).map(([id, q]) => [id, { g: q.gs, ip: q.ip, r: q.ra, h: q.ha, bb: q.bba, k: q.ka, hr: q.hra }])) : arms;
+    const staff = wait ? [] : Object.entries(armsOf).map(([id, a]) => ({ id, a, p: byId.get(id) })).filter((x) => x.a.ip >= 3).sort((x, y) => y.a.ip - x.a.ip).slice(0, 4);
+    const pitHtml = staff.length ? '<div class="sc-h">Pitching · ' + (sea ? "this season" : "last " + (HT.n || 25) + " box scores") + '</div><div class="sc-scroll"><table class="sc-t"><thead><tr><th>Pitcher</th><th>G</th><th>IP</th><th title="Runs allowed per 9 innings">RA/9</th><th title="Walks plus hits per inning">WHIP</th><th title="Strikeouts per 9">K/9</th><th title="Walks per 9">BB/9</th><th title="Home runs per 9">HR/9</th></tr></thead><tbody>' +
       staff.map((x) => { const a = x.a, n9 = 9 / a.ip; return '<tr><td class="sc-nm">' + esc(x.p ? x.p.name : "#" + x.id) + (x.p && x.p.position === "P" ? ' <span class="muted">starter</span>' : "") + "</td><td>" + a.g + "</td><td>" + Math.round(a.ip) + "</td><td>" + f2(a.r * n9) + "</td><td>" + f2((a.h + a.bb) / a.ip) + "</td><td>" + f1(a.k * n9) + "</td><td>" + f1(a.bb * n9) + "</td><td>" + f1(a.hr * n9) + "</td></tr>"; }).join("") + "</tbody></table></div>"
       : HT.at ? "" : '<div class="sc-row muted">Reading their box scores for form and pitching…</div>';
-    return form + card + hcHtml + pitHtml +
-      '<div class="sc-row muted" style="font-size:12px">Career lines from their club page. Last 10, hot and cold (last 10 games vs the 15 before) and pitching from their last ' + (HT.n || 25) + " box scores.</div>";
+    return seg + form + card + hcHtml + pitHtml +
+      '<div class="sc-row muted" style="font-size:12px">' + (sea ? 'Season ' + esc(String(Z.n)) + ' lineup and pitching from <a href="https://smallball.club/realstats/#/c/' + team + '" target="_blank" rel="noopener">Real Stats ›</a> (BigLeague and ProLeague games, no exhibitions, updated every half hour). Last 10, hot and cold (last 10 games vs the 15 before) from their last ' + (HT.n || 25) + " box scores." : "Career lines from their club page. Last 10, hot and cold (last 10 games vs the 15 before) and pitching from their last " + (HT.n || 25) + " box scores.") + "</div>";
   }
 
   function h2hHtml(S) {
@@ -12778,13 +12799,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let open = true; try { open = localStorage.getItem(SCOUT_OPEN) !== "0"; } catch (_) {}
     if (!document.getElementById("sbx-scout-css")) {
       const st = document.createElement("style"); st.id = "sbx-scout-css";
-      st.textContent = "#sbx-scout{margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid rgba(127,127,127,.3);font:14px/1.45 system-ui,sans-serif}#sbx-scout summary{cursor:pointer;font-weight:800;font-size:15px}#sbx-scout .sc-row{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}#sbx-scout .sc-man{white-space:nowrap}#sbx-scout .sc-man i{opacity:.6;font-style:normal;font-size:12px}#sbx-scout .it{display:inline-flex;gap:5px;align-items:baseline;background:rgba(127,127,127,.15);border-radius:999px;padding:2px 9px}#sbx-scout .it .k{opacity:.7;font-size:12px}#sbx-scout .sc-h{margin-top:12px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}#sbx-scout .sc-scroll{overflow-x:auto;margin-top:4px}#sbx-scout .sc-t{border-collapse:collapse;font-size:12.5px;width:100%;white-space:nowrap}#sbx-scout .sc-t th{text-align:left;font-weight:700;opacity:.7;padding:3px 8px;border-bottom:1px solid rgba(127,127,127,.35)}#sbx-scout .sc-t td{padding:3px 8px;border-bottom:1px solid rgba(127,127,127,.15);font-variant-numeric:tabular-nums}#sbx-scout .sc-t td.sc-nm{font-weight:700}#sbx-scout .sc-tips{display:block;padding:6px 10px;border-radius:10px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4)}#sbx-scout .chips i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:800;font-size:11px;border-radius:4px;margin-left:2px}#sbx-scout .chips i.w{background:#16a34a;color:#fff}#sbx-scout .chips i.l{background:#dc2626;color:#fff}#sbx-scout .chips i.t{background:#64748b;color:#fff}";
+      st.textContent = "#sbx-scout{margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid rgba(127,127,127,.3);font:14px/1.45 system-ui,sans-serif}#sbx-scout summary{cursor:pointer;font-weight:800;font-size:15px}#sbx-scout .sc-row{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}#sbx-scout .sc-man{white-space:nowrap}#sbx-scout .sc-man i{opacity:.6;font-style:normal;font-size:12px}#sbx-scout .it{display:inline-flex;gap:5px;align-items:baseline;background:rgba(127,127,127,.15);border-radius:999px;padding:2px 9px}#sbx-scout .it .k{opacity:.7;font-size:12px}#sbx-scout .sc-h{margin-top:12px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}#sbx-scout .sc-scroll{overflow-x:auto;margin-top:4px}#sbx-scout .sc-t{border-collapse:collapse;font-size:12.5px;width:100%;white-space:nowrap}#sbx-scout .sc-t th{text-align:left;font-weight:700;opacity:.7;padding:3px 8px;border-bottom:1px solid rgba(127,127,127,.35)}#sbx-scout .sc-t td{padding:3px 8px;border-bottom:1px solid rgba(127,127,127,.15);font-variant-numeric:tabular-nums}#sbx-scout .sc-t td.sc-nm{font-weight:700}#sbx-scout .sc-tips{display:block;padding:6px 10px;border-radius:10px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4)}#sbx-scout .chips i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:800;font-size:11px;border-radius:4px;margin-left:2px}#sbx-scout .chips i.w{background:#16a34a;color:#fff}#sbx-scout .chips i.l{background:#dc2626;color:#fff}#sbx-scout .chips i.t{background:#64748b;color:#fff}#sbx-scout .sbx-scseg{display:inline-flex;border:1px solid rgba(127,127,127,.45);border-radius:999px;overflow:hidden}#sbx-scout .sbx-scseg button{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 12px;font:700 12px/1.4 system-ui,sans-serif;opacity:.8}#sbx-scout .sbx-scseg button+button{border-left:1px solid rgba(127,127,127,.35)}#sbx-scout .sbx-scseg button[aria-pressed=true]{background:#2563eb;color:#fff;opacity:1}#sbx-scout .sbx-scseg button:focus-visible{outline:2px solid #7cb2e6;outline-offset:-2px}html.sbx-m #sbx-scout .sbx-scseg button{padding:9px 16px}";
       document.head.appendChild(st);
     }
-    const body = !S || !S.prof ? '<div class="sc-row muted">Reading their roster and your games against them…</div>' : scoutHtml(team, S) + '<div class="sc-h">Head to head</div>' + h2hHtml(S);
-    const key = team + "|" + (S ? S.at : 0) + "|" + ((HOT[team] || {}).at || 0) + "|" + open + "|" + (PROF[Number((document.getElementById("who-team") || {}).value || 0)] ? 1 : 0);
+    const Z = open && S && S.prof && scoutRs() === "cur" ? scoutSeason(team, S.prof.roster || []) : undefined;
+    const body = !S || !S.prof ? '<div class="sc-row muted">Reading their roster and your games against them…</div>' : scoutHtml(team, S, Z) + '<div class="sc-h">Head to head</div>' + h2hHtml(S);
+    const key = team + "|" + (S ? S.at : 0) + "|" + ((HOT[team] || {}).at || 0) + "|" + open + "|" + (PROF[Number((document.getElementById("who-team") || {}).value || 0)] ? 1 : 0) + "|" + scoutRs() + (Z === undefined ? "w" : Z ? Z.n + ":" + Z.g : "x");
     if (el && el.dataset.k === key && el.isConnected) return;
-    if (!el) { el = document.createElement("details"); el.id = "sbx-scout"; el.addEventListener("toggle", () => { try { localStorage.setItem(SCOUT_OPEN, el.open ? "1" : "0"); } catch (_) {} }); }
+    if (!el) { el = document.createElement("details"); el.id = "sbx-scout"; el.addEventListener("toggle", () => { try { localStorage.setItem(SCOUT_OPEN, el.open ? "1" : "0"); } catch (_) {} if (el.open) mountScout(); });
+      el.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-scrs]"); if (!b) return; try { localStorage.setItem(SCOUT_RS, b.dataset.scrs); } catch (_) {} mountScout(); }); }
     el.dataset.k = key; el.open = open;
     el.innerHTML = "<summary>🔎 Scouting report</summary>" + body;
     const after = document.getElementById("sbx-hillbar") || head;
@@ -13009,7 +13032,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (!tidy) bs_untidy();
     if (!on("box")) return;
     const now = srvNow();
-    for (const a of document.querySelectorAll('tr a[href^="/training?watch="]')) {
+    for (const a of document.querySelectorAll('tr a[href^="/training?watch="]:not(.sbx-gmw)')) {   // PL Scout's own game rows already have both
       const gid = Number((a.getAttribute("href").match(/watch=(\d+)/) || [])[1]); if (!gid) continue;
       let cell = a.parentElement.querySelector(":scope > .sbx-bxcell");
       if (!cell) {
@@ -15290,10 +15313,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (on1 && t.dataset.sbxRoSort !== "1") { t.dataset.sbxRoSort = "1"; const body = t.tBodies[0], sorted = rows.slice().sort((a, b2) => ids.indexOf(a.dataset.pid) - ids.indexOf(b2.dataset.pid));
       if (body && sorted.some((r, k) => r !== rows[k])) body.append(...sorted); }
   }
-  // 🔢 Squad list skills as 0–100 numbers with 7-day gains, losses and net (Slip, Dec 19: "incorporated to the squad list
-  // not an additional feature … 0-100 skill number for each skill and then a + and - for skill gain loss over last 7 days and
-  // a net number"). Own clubs only (needs the profile). The cell's own text stays (other parts read it); CSS shows our numbers.
-  const SQ_SK = { P: 0, C: 1, T: 2, R: 3, BS: 4, BP: 5, BC: 6 }, SQGL = { k: "", v: null }, SQ_LIST_100 = false;
+  // 🔢 Skill gains and losses live in the tap window (Slip, Dec 20: "When you click on them show their cumulative gains and losses").
+  const SQ_SK = { P: 0, C: 1, T: 2, R: 3, BS: 4, BP: 5, BC: 6 }, SQGL = { k: "", v: null };
   // the Lineup builder's 3-letter skill names (Slip, Dec 19: "same 3 letter abbreviation for skills that we use on lineup builder")
   const SQ_AB = { P: "PIT", C: "GLV", T: "THR", R: "SPD", BS: "SKL", BP: "POW", BC: "CON" }, SQ_AB_ON = false;   // off again (Slip, Dec 20: old P/C/T on the squad list)
   function skillGL(team, d, days) {   // every rise and drop between the kit's snapshots (tplog skh) over the last `days`, plus now
@@ -15307,37 +15328,33 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       for (let q = 0; q < 7; q++) { const dl = (+p1[q] || 0) - (+p0[q] || 0); if (dl > 0) (GG[id] || (GG[id] = z7()))[q] += dl; else if (dl < 0) (LL[id] || (LL[id] = z7()))[q] -= dl; } } }
     SQGL.k = key; SQGL.v = { GG, LL, from: pts.length > 1 ? pts[0].at : null }; return SQGL.v;
   }
+  // 🔢 The squad's skills as numbers, off to start (a player's ask; Slip, Dec 22: "offer the option for decimals"): ★ = SmallBall's
+  // stars, 74 = the whole number, 74.3 = with the first decimal. The decimal is real: SmallBall's club profile carries each skill's
+  // progress toward the next point. It is cut, never rounded up. Own clubs only. The cell's own text stays (other parts read it);
+  // CSS shows the number, and data-v follows it so a click on the header sorts by what you see.
+  const SQNUM = "sbx-sq-num", sqNum = () => { try { const v = localStorage.getItem(SQNUM); return v === "n" || v === "d" ? v : ""; } catch (_) { return ""; } };
+  const sqSkillTxt = (p, k, dec) => { const n = Math.floor(+p[k] || 0), f = p.progress ? +p.progress[k] : NaN; return dec && n < 100 && f >= 0 && f < 1 ? n + "." + Math.floor(f * 10 + 1e-9) : String(n); };
   function squadSkills(t, team, byId) {
     if (!SQ_AB_ON) { t.classList.remove("sbx-sqab"); } else { t.classList.add("sbx-sqab"); } if (SQ_AB_ON) for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
-    const d = team != null && PROF[team] && PROF[team].data;
-    const clear = () => { t.classList.remove("sbx-sq100"); t.querySelectorAll("td[data-sbx-v]").forEach((td) => { delete td.dataset.sbxV; delete td.dataset.sbxD; delete td.dataset.sbxN; delete td.dataset.sbxNet; delete td.dataset.sbxGl; td.removeAttribute("title"); }); };
-    const rowEl = document.getElementById("sbx-sqrng");
-    // Rolled back (Slip, Dec 20: "Roll the squad skill displays back in cards and table style. When you click on them show their
-    // cumulative gains and losses"): the list shows SmallBall's star levels again; 0–100 and + − net live in the tap window.
-    if (!SQ_LIST_100 || !d || !Array.isArray(d.roster) || !byId) { clear(); rowEl?.remove(); return; }
-    const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
-    const cols = heads.map((h) => (h in SQ_SK ? SQ_SK[h] : -1)); if (!cols.some((q) => q >= 0)) { clear(); return; }
-    // 📅 the range toggle under the squad label (Slip, Dec 19: "make it obvious it's showing gains/loss/net for last X Days")
-    const RNG = (() => { try { const v = +localStorage.getItem("sbx-sq-rng"); return [1, 3, 7, 14].includes(v) ? v : 7; } catch (_) { return 7; } })();
-    const RNGW = RNG === 1 ? "24 hours" : RNG + " days";
-    const { GG, LL, from } = skillGL(team, d, RNG), since = from ? (Date.now() - from < RNG * 864e5 - 36e5 ? "since " + new Date(from).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "in the last " + RNGW) : "";
+    const d = team != null && PROF[team] && PROF[team].data, own = !!(d && Array.isArray(d.roster) && d.roster.length && byId), mode = own ? sqNum() : "";
     const h2 = Array.from(document.querySelectorAll("main h2")).find((x) => /^\s*the squad/i.test(x.textContent));
     let sqv = "skills"; try { sqv = localStorage.getItem(SQUAD_VIEW) || "skills"; } catch (_) {}
-    if (!/^(skills|all)$/.test(sqv)) rowEl?.remove();
-    else if (h2) { let row = rowEl; if (!row) { row = document.createElement("div"); row.id = "sbx-sqrng";
-        row.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sqrng]"); if (!b) return; e.stopPropagation(); try { localStorage.setItem("sbx-sq-rng", b.dataset.sqrng); } catch (_) {} squadSkills(t, team, byId); if (MOBILE) { try { playerCards(t); } catch (_) {} } }); }
-      if (row.previousElementSibling !== h2) h2.insertAdjacentElement("afterend", row);
-      const rh = '<span class="sqr-l">Skills: 0–100 with <b class="up">+gained</b> <b class="dn">−lost</b> and <b>net</b> over the last</span><span class="sqr-b">' + [[1, "24 h"], [3, "3 days"], [7, "7 days"], [14, "14 days"]].map(([v, l]) => '<button type="button" data-sqrng="' + v + '" aria-pressed="' + (v === RNG) + '">' + l + "</button>").join("") + "</span>" + (from && Date.now() - from < RNG * 864e5 - 36e5 ? '<span class="sqr-n">kit records start ' + esc(new Date(from).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + "</span>" : "");
-      if (row.dataset.h !== rh) { row.dataset.h = rh; row.innerHTML = rh; } }
+    let sw = h2 && h2.querySelector(".sbx-sqn");
+    if (!h2 || !own || !/^(skills|all)$/.test(sqv)) { if (sw) sw.remove(); }
+    else { if (!sw) { sw = document.createElement("span"); sw.className = "sbx-sqn"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Show skills as");
+        sw.innerHTML = [["", "★", "Skills as SmallBall's stars"], ["n", "74", "Skills as whole numbers, 0 to 100"], ["d", "74.3", "Skills as numbers with a decimal"]].map(([k, l, ti]) => '<button type="button" data-sqn="' + k + '" title="' + ti + '">' + l + "</button>").join("");
+        sw.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sqn]"); if (!b) return; e.stopPropagation(); try { localStorage.setItem(SQNUM, b.dataset.sqn); } catch (_) {} const tb = document.querySelector("main table.squad"); if (tb) mountSquad(); });
+        h2.appendChild(sw); }
+      for (const b of sw.querySelectorAll("button")) { const o = String(b.dataset.sqn === mode); if (b.getAttribute("aria-pressed") !== o) b.setAttribute("aria-pressed", o); } }
+    const cols = mode ? Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => { const h = th.textContent.replace(/\?/g, "").trim(); return h in SQ_SK ? SQ_SK[h] : -1; }) : [];
+    if (!cols.some((q) => q >= 0)) { if (t.classList.contains("sbx-sq100")) { t.classList.remove("sbx-sq100"); t.querySelectorAll("td[data-sbx-v]").forEach((td) => { delete td.dataset.sbxV; if (td.dataset.sbxV0 != null) { td.dataset.v = td.dataset.sbxV0; delete td.dataset.sbxV0; } }); } return; }
     t.classList.add("sbx-sq100");
     for (const tr of t.querySelectorAll("tbody tr.man[data-pid]")) {
       const p = byId[tr.dataset.pid]; if (!p) continue;
       Array.from(tr.children).forEach((td, i) => { const q = cols[i]; if (q == null || q < 0) return;
-        const v = String(Math.round(+p[SITE_SK[q]] || 0)), g = GG[p.player_id] ? GG[p.player_id][q] : 0, l = LL[p.player_id] ? LL[p.player_id][q] : 0, n = g - l;
-        const ns = n > 0 ? "+" + n : n < 0 ? "−" + -n : "0", dd = g && l ? "+" + g + " −" + l + " =" + ns : g ? "+" + g : l ? "−" + l : "", nn = n > 0 ? "up" : n < 0 ? "dn" : "";
-        if (td.dataset.sbxV !== v) td.dataset.sbxV = v; if ((td.dataset.sbxD || "") !== dd) td.dataset.sbxD = dd; if ((td.dataset.sbxN || "") !== nn) td.dataset.sbxN = nn; const nt = g || l ? ns : ""; if ((td.dataset.sbxNet || "") !== nt) td.dataset.sbxNet = nt; td.dataset.sbxGl = g || l ? (g ? "+" + g : "") + (l ? (g ? " " : "") + "−" + l : "") : "";
-        const ti = heads[i] + " " + v + (since ? (g || l ? ` · +${g} gained, −${l} lost, net ${n > 0 ? "+" : ""}${n} ${since}` : ` · no change ${since}`) : "");
-        if (td.title !== ti) td.title = ti; });
+        const v = sqSkillTxt(p, SITE_SK[q], mode === "d"); if (td.dataset.sbxV0 == null) td.dataset.sbxV0 = td.dataset.v || "";
+        if (td.dataset.sbxV !== v) { td.dataset.sbxV = v; td.dataset.v = v; }
+        const c = td.dataset.sbxG || ""; if (td.style.getPropertyValue("--sbx-sqc") !== c) td.style.setProperty("--sbx-sqc", c); });
     }
   }
   // 👤 Tap a man in the squad list: Skills view opens his skills window, Stats view his stats window (Slip, Dec 19).
@@ -15404,7 +15421,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
     const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
     if (!rows.length) return;
-    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent + (((r.querySelector(".sbx-rn") || {}).dataset || {}).n || "") + Array.from(r.querySelectorAll("td[data-sbx-v]")).map((c) => c.dataset.sbxV + (c.dataset.sbxD || "")).join(",")).join("|");
+    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent + (((r.querySelector(".sbx-rn") || {}).dataset || {}).n || "") + Array.from(r.querySelectorAll("td[data-sbx-v]")).map((c) => c.dataset.sbxV).join(",")).join("|");
     if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
     if (box.dataset.sig === sig) return; box.dataset.sig = sig;
     const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
@@ -15416,9 +15433,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     box.innerHTML = rows.map((r, i) => {
       const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
       const sk = sv === "stats" ? "" : SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
-        if (c && c.dataset.sbxV) { const gl = c.dataset.sbxGl || "", net = c.dataset.sbxNet || "";   // 🔢 0–100 + 7-day gains/losses/net
-          return '<span class="pc-100" title="' + esc(c.title || nm) + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + ((SQ_AB_ON && SQ_AB[h]) || h) + (net && net !== "0" ? '<em class="' + (c.dataset.sbxN || "") + '">' + esc(net) + "</em>" : "") + "</i><b>" + esc(c.dataset.sbxV) + "</b>" + (gl ? '<small>' + esc(gl).replace(/(\+\d+)/, '<u class="up">$1</u>').replace(/(−\d+)/, '<u class="dn">$1</u>') + "</small>" : "") + "</span>"; }
-        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + ((SQ_AB_ON && SQ_AB[h]) || h) + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
+        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + ((SQ_AB_ON && SQ_AB[h]) || h) + "</i><b>" + ((c && c.dataset.sbxV) || (isNaN(n) ? "–" : n)) + "</b></span>"; }).join("");
       const st = ST.map((h) => "<span" + stc(r, h) + "><i>" + esc(h) + "</i> " + esc(txt(r, h)) + "</span>").join("");
       const mood = txt(r, "Mood");
       return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +
@@ -19056,8 +19071,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let k = GSEC.k; if (k === "big" || k === "ex" || (k === "live" && wide) || !GNEW.some(([x]) => x === k)) k = GSEC.k = "quick";
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== gp) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; gp.insertAdjacentElement("beforebegin", bar); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gsec]"); if (b) gnewGo(b.dataset.gsec); }); }
-    const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + 1; });
-    const h = GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? " due" : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + ' due"' : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });
+    const h = GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
     if (bar.dataset.h !== h) { bar.dataset.h = h; bar.innerHTML = h; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
     if (k === "hist") {
@@ -19077,6 +19092,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // SmallBall's own look (its panels, Impact headings, gold stars). Only when the club you're playing as is in a
   // ProLeague. Uses the same cached reads as above.
   const scSrow = (n) => '<span class="stars sbx-sc-stars" title="' + (n || 0) + '-star club"><span class="srow">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < (n || 0) ? "on" : "off") + '">★</i>').join("") + "</span></span>";
+  // One played game in a list (a player's ask, Slip OK'd Dec 22: "have it open the box score, not the watch page"): the row opens
+  // the box score pop-up, the small 📺 beside it watches the game.
+  const gameRow = (g, r, tail, st) => '<div class="sbx-gmr ' + r.w + '"><button type="button" class="sbx-gmb" data-boxg="' + esc(String(g.game_id)) + '" title="Box score · ' + esc((r.h ? "vs " : "at ") + honClub(r.opp) + (g.finished_at ? " · " + honDay(g.finished_at) : "")) + '"><i>' + r.w + "</i><b>" + r.a + "–" + r.b + '</b><span class="sbx-gmt">' + (r.h ? "vs " : "@ ") + esc(honClub(r.opp)) + (st != null ? " <em>" + st + "★</em>" : "") + "</span>" + (tail ? "<small>" + tail + "</small>" : "") + '</button><a class="sbx-gmw" href="/training?watch=' + esc(String(g.game_id)) + '" title="Watch this game" aria-label="Watch this game">📺</a></div>';
   function scReport(fx, me, oid, row, lgName) {
     const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), MP = scGet("p" + me, "/teams/" + me + "/profile", 600000);
     if (!P || P._fail) return '<div class="scg-wait">' + (P && P._fail ? "Couldn't load this club right now." : "⏳ Scouting…") + "</div>";
@@ -19101,7 +19119,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       tile("🔥", "Form", G.length ? G.filter((g) => scRes(g, oid).w === "W").length + "–" + G.filter((g) => scRes(g, oid).w === "L").length : "–", "Last " + G.length + " games") +
       "</div>";
     const trends = tc && tc.l10 ? '<div class="scg-trend">' + ST_STATS.filter((x) => ["avg", "ops", "rpg", "hrpg", "ra9", "k9", "epg"].includes(x[0])).map(([k, ic, lab, f, dp]) => '<span title="' + esc(lab) + " · season " + stFmt(f(tc.season), dp) + '">' + ic + " <b>" + stFmt(f(tc.l10), dp) + "</b><small>" + esc(lab) + "</small></span>").join("") + "</div>" : "";
-    const l10 = G.length ? '<div class="scg-l10">' + G.map((g) => { const r = scRes(g, oid); return '<a class="scg-g ' + r.w + '" href="/training?watch=' + esc(String(g.game_id)) + '" title="' + esc((r.h ? "vs " : "at ") + honClub(r.opp) + " · " + honDay(g.finished_at)) + '"><i>' + r.w + "</i><b>" + r.a + "–" + r.b + "</b><span>" + (r.h ? "vs " : "@ ") + esc(honClub(r.opp)) + "</span><small>" + (g.kind === "pro" ? "⭐ PL" : g.kind === "big" ? (g.good_match ? "Good" : "Big") : "Exh") + "</small></a>"; }).join("") + "</div>" : '<div class="scg-wait">No games yet this season.</div>';
+    const l10 = (G.length ? '<div class="scg-l10">' + G.map((g) => gameRow(g, scRes(g, oid), g.kind === "pro" ? "⭐ PL" : g.kind === "big" ? (g.good_match ? "Good" : "Big") : "Exh")).join("") + "</div>" : '<div class="scg-wait">No games yet this season.</div>') +
+      (G.length && on("plhq") ? '<a class="scg-allg" href="#/plhq/' + esc(String(me)) + "?o=" + esc(String(oid)) + '&amp;log=1" title="Opens this club in your Pro League HQ, at their Game log">📜 All their games ›</a>' : "");
     // batting_order points into field_pos, and field_pos holds roster slots (field_pos[0] is the pitcher)
     const R = P.roster || [], bo = P.batting_order || [], fp = P.field_pos || [], order = bo.length && fp.length ? bo.map((k) => R.find((x) => x.slot === +fp[k])).filter(Boolean) : R;
     const pit = (fp.length && R.find((x) => x.slot === +fp[0])) || R.find((x) => x.position === "P"), avg = (c) => c && c.at_bats ? (c.hits / c.at_bats).toFixed(3).replace(/^0/, "") : "–";
@@ -19230,7 +19249,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   const PLHQ_SETS = [["plbl", "⭐ PL + BigLeague", "ProLeague and BigLeague games"], ["pl", "⭐ ProLeague only", "ProLeague games only"], ["good", "🤝 Good matches", "good matches only (ProLeague or BigLeague)"]];
   const plhqSet = () => { let v = ""; try { v = localStorage.getItem("sbx-plhq-set") || ""; } catch (_) {} return PLHQ_SETS.some((s) => s[0] === v) ? v : "plbl"; };
   const plhqIn = (g, set) => !!g.finished_at && g.home_runs != null && (g.kind === "pro" || g.kind === "big") && (set === "pl" ? g.kind === "pro" : set === "good" ? !!g.good_match : true);
-  function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} try { if (/^#\/games\b/.test(location.hash)) mountGamesDue(); } catch (_) {} }, 60); }
+  function plhqPaint() { clearTimeout(PLHQ.pt); PLHQ.pt = setTimeout(() => { try { plhqRender(); } catch (_) {} try { mountPlTeam(); } catch (_) {} try { if (/^#\/team\//.test(location.hash)) mountScout(); } catch (_) {} try { if (/^#\/games\b/.test(location.hash)) mountGamesDue(); } catch (_) {} }, 60); }
   async function plhqLoad(force) {
     if (PLHQ.busy || (!force && Date.now() - PLHQ.at < 120000)) return;
     const ids = [...awakeIds()]; if (!ids.length) return;
@@ -19363,7 +19382,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const when = W ? '<div class="pq-when">Last game <b>' + esc(plhqAgo(W.last)) + "</b> · usually plays <b>" + plhqHr(W.from) + "–" + plhqHr(W.to) + " Eastern</b> <small>(" + W.share + "% of their last " + W.n + " games ended then)</small></div>" : '<div class="pq-wait">No games yet.</div>';
     const hist = P && !P._fail && (P.history || []).length ? '<div class="pq-hist">' + P.history.slice(0, 6).map((h) => "<span><b>" + esc(h.league_name ? h.league_name : "BigLeague") + (h.rank != null ? " #" + h.rank : "") + "</b><small>" + (h.season_name ? esc(h.season_name) + " · " : "") + (h.wins != null ? h.wins + "–" + h.losses : "") + (h.moved === "in" ? " · ▲ came up" : h.moved === "up" ? " · ▲ moved up" : h.moved === "down" ? " · ▼ dropped" : "") + "</small></span>").join("") + "</div>" : '<div class="pq-wait">' + (P ? "No past seasons on record." : "Loading…") + "</div>";
     const all = PLHQ.logAll === o.k, LG = them.R.slice(0, all ? 200 : 12);
-    const log = LG.length ? '<div class="pq-log">' + LG.map((g) => { const r = scRes(g, o.oid); return '<a class="' + r.w + '" href="/training?watch=' + esc(String(g.game_id)) + '" title="Watch"><i>' + r.w + "</i><b class=\"pq-bx\" role=\"button\" tabindex=\"0\" data-boxg=\"" + esc(String(g.game_id)) + "\" title=\"Box score\">" + r.a + "–" + r.b + "</b><span>" + (r.h ? "vs " : "@ ") + esc(honClub(r.opp)) + (hc(r.oid) && hc(r.oid).st != null ? " <em>" + hc(r.oid).st + "★</em>" : "") + "</span><small>" + (g.kind === "pro" ? "⭐ PL" : "BL") + (g.good_match ? " · good" : "") + " · " + honDay(g.finished_at) + "</small></a>"; }).join("") + "</div>" +
+    const log = LG.length ? '<div class="pq-log">' + LG.map((g) => { const r = scRes(g, o.oid), k = hc(r.oid); return gameRow(g, r, (g.kind === "pro" ? "⭐ PL" : "BL") + (g.good_match ? " · good" : "") + " · " + honDay(g.finished_at), k && k.st != null ? k.st : null); }).join("") + "</div>" +
       (them.R.length > 12 ? '<button type="button" class="pq-more" data-pqlog="' + esc(o.k) + '">' + (all ? "Show fewer" : "Show all " + them.R.length) + "</button>" : "") : '<div class="pq-wait">No games of this kind yet.</div>';
     const fx = (o.fx.find((x) => x.st === "mine" || x.st === "theirs") || o.fx[0]).x;
     let sc = ""; try { sc = scReport(fx, o.me, o.oid, rT, o.lgName).replace(/<div class="gp-label scg-lab">📅 Last 10 games<\/div>[\s\S]*?(?=<div class="gp-label scg-lab">🧢)/, ""); } catch (_) {}
@@ -19371,7 +19390,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     return '<div class="pq-rep">' + sec("🥊 Tale of the tape <small>" + esc(setTxt) + ", this season</small>", tape) +
       sec("⭐ Against other clubs by stars <small>" + esc(setTxt) + " · Honor List stars</small>", tier) + sec("🕒 When they play", when) + sec("📚 Their seasons", hist) +
       sec("📊 Their players <small>" + esc(setTxt) + " · from Real Stats</small>", plhqPlayers(o, set)) +
-      sec("📜 Game log <small>" + esc(setTxt) + ", newest first</small>", log) + (sc ? '<div class="sbx-plhq-rep">' + sc + "</div>" : "") + "</div>";
+      sec("<span data-pqgl>📜 Game log</span> <small>" + esc(setTxt) + ", newest first</small>", log) + (sc ? '<div class="sbx-plhq-rep">' + sc + "</div>" : "") + "</div>";
   }
   function plhqOppView(L, set, multi) {
     const O = plhqOpps(L);
@@ -19485,7 +19504,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       tile("left", String(c.mine + c.theirs + c.live), "ProLeague games left", c.mine + " you start · " + c.theirs + " they start") + "</div>";
     const sec = (t, b) => '<div class="pq-sec">' + "<h4>" + t + "</h4>" + b + "</div>";
     const done = L.filter((x) => x.st === "done");
-    const res = done.length ? '<div class="pq-log">' + done.map((it) => { const g = scRes(it.x, me); return '<a class="' + g.w + '" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch"><i>' + g.w + "</i><b class=\"pq-bx\" role=\"button\" tabindex=\"0\" data-boxg=\"" + esc(String(it.x.game_id)) + "\" title=\"Box score\">" + g.a + "–" + g.b + "</b><span>" + (it.away ? "@ " : "vs ") + esc(honClub(it.oname)) + "</span></a>"; }).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
+    const res = done.length ? '<div class="pq-log">' + done.map((it) => gameRow(it.x, scRes(it.x, me), "")).join("") + "</div>" : '<div class="pq-wait">No ProLeague games played yet this season.</div>';
     h += sec("⭐ ProLeague results <small>" + done.length + " played · " + (c.mine + c.theirs + c.live) + " to go</small>", res);
     if (us) {
       const T = plhqTier(us, me), f = plhqForm(me, set);
@@ -19578,13 +19597,6 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-hpage[data-kind="plhq"] :is(.pq-tiles,.pq-hist) small{font-weight:500;color:var(--muted,#94a3b8)}
 #sbx-hpage[data-kind="plhq"] .pq-when small{color:var(--muted,#94a3b8)}
 #sbx-hpage[data-kind="plhq"] .pq-log{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 10px}
-#sbx-hpage[data-kind="plhq"] .pq-log a{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:8px;text-decoration:none;color:inherit;font-size:13px}
-#sbx-hpage[data-kind="plhq"] .pq-log a:hover{background:var(--ground,rgba(0,0,0,.2))}
-#sbx-hpage[data-kind="plhq"] .pq-log i{font:800 10px/15px system-ui;font-style:normal;width:13px;text-align:center;border-radius:4px;color:#fff;background:#64748b}
-#sbx-hpage[data-kind="plhq"] .pq-log a.W i{background:#15803d}#sbx-hpage[data-kind="plhq"] .pq-log a.L i{background:#b91c1c}
-#sbx-hpage[data-kind="plhq"] .pq-log span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sbx-hpage[data-kind="plhq"] .pq-log em{font-style:normal;font-size:11px;color:var(--gold,#f0a500)}
-#sbx-hpage[data-kind="plhq"] .pq-log small{color:var(--muted,#94a3b8);font-size:11px}
 #sbx-hpage[data-kind="plhq"] .pq-more{margin-top:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.2));background:var(--panel-2,#1e293b);color:var(--ink,#e5e7eb);font-weight:700;cursor:pointer}
 #sbx-hpage[data-kind="plhq"] .pq-wait{font-size:12.5px;color:var(--muted,#94a3b8)}
 #sbx-hpage[data-kind="plhq"] .pq-rsseg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line,#2b3654);border-radius:999px;background:var(--panel,#111a2e);margin:0 0 8px}
@@ -19745,7 +19757,10 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     }
     if (clubs.length) h += '<div class="pq-k">In the ProLeague the visiting club starts the game (<b>@</b> = you visit, so you press Play; <b>vs</b> = they visit you). <b>▶ Play as</b> switches to that club and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined; you press it. Form counts this season\'s ' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + "; exhibitions never count.</div>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+    // 📜 "All their games" from PL Scout: hold the Game log in view while the parts above it are still loading
+    if (Date.now() < (PLHQ.toLog || 0)) { const gl = el.querySelector(".pq-oc.op [data-pqgl]"); if (gl) { gl.style.scrollMarginTop = "120px"; gl.scrollIntoView({ block: "start" }); } }
     if (!el.dataset.pqb) {
+      ["wheel", "touchstart", "keydown", "mousedown"].forEach((t) => el.addEventListener(t, () => { PLHQ.toLog = 0; }, { passive: true }));
       el.dataset.pqb = "1";
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "plhq") return;
@@ -20693,8 +20708,9 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     try {
       const m = localStorage.getItem(GAMES_MODE);
       if (m === "sum" || m === "ten" || m === "all") return m;
-      return localStorage.getItem(GAMES_OPEN) === "1" ? "all" : "sum";
-    } catch (_) { return "sum"; }
+      const o = localStorage.getItem(GAMES_OPEN);   // the old Show/Hide choice still counts
+      return o === "1" ? "all" : o === "0" ? "sum" : "ten";   // starts on the last 10 under the summary (a player's ask, Slip OK'd Dec 22)
+    } catch (_) { return "ten"; }
   }
   function mountGamesFold() {
     const h = Array.from(document.querySelectorAll("main h2")).find((x) => /season.s games|official games/i.test(x.textContent));
@@ -23301,7 +23317,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
     } else if (r.kind === "plhq") {
-      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; { const qo = /[?&]o=(\d+)/.exec(location.hash || ""); if (qo && r.arg) { PLHQ.tab = "opp"; PLHQ.open = r.arg + "|" + qo[1]; } } plhqRender(); plhqLoad(false);
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; { const qo = /[?&]o=(\d+)/.exec(location.hash || ""); if (qo && r.arg) { PLHQ.tab = "opp"; PLHQ.open = r.arg + "|" + qo[1]; if (/[?&]log=1/.test(location.hash)) { PLHQ.logAll = PLHQ.open; PLHQ.toLog = Date.now() + 5000; } } } plhqRender(); plhqLoad(false);
     } else if (r.kind === "clubs") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); acRender(); if (kindChanged || !AC.t) { acLoad(false); clearInterval(AC.t); AC.t = setInterval(() => { if (!document.hidden && SBXR.kind === "clubs") acLoad(false); }, 300000); }
     } else if (r.kind === "sbtc") {
@@ -23593,10 +23609,10 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     h += "</div>";
     if (tab === "due") {
       const icon = (d) => /^\p{Extended_Pictographic}/u.test(d.what) ? "" : d.tab === "lg" ? (/CFB/.test(d.what) ? "🏈" : "⚾") : /Hill|Farm/i.test(d.what) ? "⛰️" : /Pro ?League/i.test(d.what) ? "⭐" : "🏆";
-      h += '<div class="ac-wrap"><table class="my-due"><thead><tr>' + ["Club", "", "Game", "Why it's due"].map((t) => '<th><button type="button" tabindex="-1" style="cursor:default">' + t + "</button></th>").join("") + "</tr></thead><tbody>";
+      h += '<div class="ac-wrap"><table class="my-due"><thead><tr>' + ["Club", "", "Game", "Details"].map((t) => '<th><button type="button" tabindex="-1" style="cursor:default">' + t + "</button></th>").join("") + "</tr></thead><tbody>";
       h += due.map((d) => { const id = String(d.me); return '<tr><td class="c"><a href="#/team/' + id + '">' + (logoImg(id, "ac-lg") || "") + "<span>" + esc(dueNm(id)) + "<small>#" + id + "</small></span></a></td>" +
         '<td class="ac-ac">' + duePlay(d.me, d.opp, "▶ Go to game") + "</td><td class=\"my-gm\"><b>" + (icon(d) + " " + esc(d.what)).trim() + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
-      if (!due.length) h += '<tr><td colspan="4" class="ac-empty">✅ Nothing due right now. Hill charges, tournament matches, Pro League, Lockout League and playoff games show up here when you can start one.</td></tr>';
+      if (!due.length) h += '<tr><td colspan="4" class="ac-empty">✅ Nothing to start right now. Hill charges, tournament matches, Pro League, Lockout League and playoff games show up here when you can start one.</td></tr>';
       h += "</tbody></table></div>";
     } else {
       const keep = { ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close" }[f] || (() => true);
@@ -23789,7 +23805,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       plhqClubs().filter((me) => mine.has(me)).forEach((me) => {
         const A = plhqItems(me), L = A.filter((x) => x.st === "mine"); if (!L.length) return;
         const it = L[0], th = A.filter((x) => x.st === "theirs").length;
-        add({ tab: "pro", me, opp: it.oid, fid: String(it.x.fixture_id), what: "⭐ " + it.lgName + " ProLeague", line: "<b>" + esc(dueNm(me)) + "</b> @ " + esc(honClub(it.oname)) + " · " + L.length + " to start" + (th ? ", " + th + " coming at you" : "") + ' · <a class="sbx-k-link" href="#/plhq/' + esc(me) + '">Pro League HQ ›</a>' });
+        add({ tab: "pro", me, opp: it.oid, fid: String(it.x.fixture_id), n: L.length, what: "⭐ " + it.lgName + " ProLeague", line: "<b>" + esc(dueNm(me)) + "</b> @ " + esc(honClub(it.oname)) + " · " + L.length + " to start" + (th ? ", " + th + " coming at you" : "") + ' · <a class="sbx-k-link" href="#/plhq/' + esc(me) + '">Pro League HQ ›</a>' });
       });
     }
     out.forEach((x) => { if (x.tab === "hill") x.tab = on("newgm") ? "lg" : "tour"; });   // Hill cards live on the 🏆 Tournaments tab
@@ -23819,6 +23835,8 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     const st = document.createElement("style"); st.id = "sbx-gdue-css";
     st.textContent = `
 #sbx-gdue{box-sizing:border-box;max-width:820px;margin:0 0 10px;padding:8px 10px 8px 12px;border-radius:var(--sbx-r-card);border:1px solid color-mix(in srgb,var(--sbx-c-warn) 55%,transparent);border-left:4px solid var(--sbx-c-warn);background:color-mix(in srgb,var(--sbx-c-warn) 9%,transparent);color:var(--ink,inherit);font:500 var(--sbx-fs-2)/1.35 var(--f-body,system-ui,sans-serif);text-align:left}
+#sbx-gdue.sbx-gd-calm{border-color:color-mix(in srgb,var(--sbx-c-act) 45%,transparent);border-left-color:var(--sbx-c-act);background:color-mix(in srgb,var(--sbx-c-act) 8%,transparent)}
+#sbx-gdue .gd-h small{font-weight:500;font-size:var(--sbx-fs-2);opacity:.8}
 #sbx-gdue .gd-h{display:flex;align-items:center;gap:10px;font-size:var(--sbx-fs-3)}
 #sbx-gdue .gd-h>b{margin-right:auto}
 #sbx-gdue .gd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sbx-c-warn);animation:sbxCmDot 1.6s infinite}
@@ -23833,6 +23851,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
 html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
 #sbx-gsec button .sbx-gdn{display:inline-grid;place-items:center;box-sizing:border-box;min-width:17px;height:17px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--sbx-c-warn);color:#fff;font:800 11px/1 system-ui,sans-serif;font-style:normal;vertical-align:1px}
 #sbx-gsec button.due:not(.on){box-shadow:inset 0 0 0 1.5px var(--sbx-c-warn)}
+#sbx-gsec button.sbx-gd-can:not(.on){box-shadow:none}#sbx-gsec button.sbx-gd-can .sbx-gdn{background:var(--sbx-c-act)}
 #sbx-glg{margin:4px 0 14px}
 #sbx-glg .gl-h{font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:0 2px 8px}
 #sbx-glg .gl-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
@@ -23888,9 +23907,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!el) { el = document.createElement("div"); el.id = "sbx-gdue"; el.setAttribute("role", "status"); el.addEventListener("click", dueClick); }
     if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
     const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + (x.fid ? '<a class="sbx-k-btn sm" href="#/games" data-pqgo="' + esc(x.me) + ":" + esc(x.fid) + '" title="Switches to ' + esc(dueNm(x.me)) + ' and outlines that fixture\'s Play on the ⭐ ProLeague tab. You press Play.">▶ Play as ' + esc(dueNm(x.me)) + "</a>" : duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me)))) + "</div>";
-    const h = '<div class="gd-h"><span class="gd-dot"></span><b>⚡ ' + L.length + (L.length === 1 ? " game due" : " games due") + "</b>" +
+    // "Due" is only for games somebody is waiting on; ProLeague games are ones you can start in any order (Slip, Dec 22)
+    const nd = L.filter((x) => x.tab !== "pro").length, np = L.reduce((t, x) => t + (x.tab === "pro" ? x.n || 1 : 0), 0), T = [];
+    if (nd) T.push("⚡ " + nd + (nd === 1 ? " game due" : " games due")); if (np) T.push("⭐ " + np + (np === 1 ? " PL game" : " PL games") + " you can start");
+    if (el.classList.contains("sbx-gd-calm") !== !nd) el.classList.toggle("sbx-gd-calm", !nd);
+    const h = '<div class="gd-h">' + (nd ? '<span class="gd-dot"></span>' : "") + "<b>" + T.join(" · ") + (!nd ? " <small>any time this season" + (np > 1 ? ", in any order" : "") + "</small>" : "") + "</b>" +
       (L.length > 1 ? '<button type="button" class="gd-more" data-gdm>' + (DUE.open ? "Show less ▴" : "Show all " + L.length + " ▾") + "</button>" : "") +
-      '<button type="button" class="gd-x" data-gdx title="Hide until a new game is due">✕</button></div>' + (DUE.open ? L : L.slice(0, 1)).map(row).join("");
+      '<button type="button" class="gd-x" data-gdx title="Hide until there is a new game">✕</button></div>' + (DUE.open ? L : L.slice(0, 1)).map(row).join("");
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; paintCdn(); }
   }
 
@@ -25043,8 +25066,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     let k = GSEC.k; if (k !== "all" && !have.has(k)) k = "big";
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
-    const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + 1; });   // ⚡ games due: a count on the Tournaments / Leagues tab
-    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? " due" : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + ' due"' : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });   // ⚡ games due (⭐ ProLeague: games you can start): a count on that tab
+    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }
