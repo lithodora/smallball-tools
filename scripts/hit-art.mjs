@@ -9,7 +9,7 @@ const j = /^https:/.test(src) ? await (await fetch(src)).json() : JSON.parse(fs.
 const un = (b) => zlib.gunzipSync(Buffer.from(b, "base64")), meta = JSON.parse(un(j.meta)), pix = un(j.pix);
 const reel = (n, d, e = 1) => meta.reels.find((r) => r.name === n).dirs.find((f) => f.d === d).f.filter((_, i) => i % e === 0);
 // [our name, SmallBall's move, its direction, keep every Nth picture]
-const MOVES = [["swing", "offense.swing", 0], ["idle", "offense.swing.idle", 0], ["swingL", "offense.swing", 1], ["idleL", "offense.swing.idle", 1], ["pitch", "defense.pitch.throw", 0], ["high", "defense.catch.high", 4], ["stand", "defense.stand", 4, 3], ["diveR", "defense.run.catch", 2], ["diveL", "defense.run.catch", 6],
+const MOVES = [["swing", "offense.swing", 0], ["idle", "offense.swing.idle", 0], ["swingL", "offense.swing", 1], ["idleL", "offense.swing.idle", 1], ["pitch", "defense.pitch.throw", 0], ["catcher", "defense.catcher", 0], ["high", "defense.catch.high", 4], ["stand", "defense.stand", 4, 3], ["diveR", "defense.run.catch", 2], ["diveL", "defense.run.catch", 6],
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => ["run" + d, "defense.run", d, 2])];   // 0 = running away from us, then clockwise
 const at = {}; let H = 0, W = 0;
 for (const [k, n, d, e] of MOVES) {

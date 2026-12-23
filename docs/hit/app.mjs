@@ -1,4 +1,4 @@
-// ⚾ Hit! (smallball.club/hit/): SmallBall mini games (Hit and Catch) with SmallBall's own men, for kids and grown-ups.
+// ⚾ Hit! (smallball.club/hit/): SmallBall mini games (Hit, Catch and Pitch) with SmallBall's own men, for kids and grown-ups.
 // It never talks to SmallBall and saves nothing on a server: team, guy, look, level, TP, the PIN and best scores stay in this browser (hit-*).
 // Teams come from the site's own files: docs/realstats/ (club names, men, hands.json) and docs/cards/club-colors.json.
 // The men are SmallBall's sprites as color numbers (men.bin, made by scripts/hit-art.mjs), painted here in the club's colors.
@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id), cl = (v, a, b) => Math.max(a, Mat
 const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 
 // The games. what = the word on the scoreboard, go/again = the green button
-const GAMES = { hit: { name: "Hit", title: "Hit!", one: "homer", many: "homers", again: "Hit again!" }, catch: { name: "Catch", title: "Catch!", one: "catch", many: "catches", again: "More fly balls!" } };
+const GAMES = { hit: { name: "Hit", title: "Hit!", one: "homer", many: "homers", again: "Hit again!" }, catch: { name: "Catch", title: "Catch!", one: "catch", many: "catches", again: "More fly balls!" }, pitch: { name: "Pitch", title: "Pitch!", one: "strike", many: "strikes", again: "Pitch again!" } };
 // T = seconds from the pitcher's hand to the plate (0 = a ball on a tee), win = how far off a swing can be and still hit, perf = a sure homer
 const LEVELS = [
   { name: "T-Ball", age: "3 to 6", T: 0, win: 9, perf: 9, text: "The ball sits on a tee. Every swing is a hit." },
@@ -16,11 +16,18 @@ const LEVELS = [
 ];
 // Catch: D = seconds the ball is in the air, run = how far he may have to go (park pixels), r = how close is close enough, ring = show where it lands
 const FLIES = [
-  { D: 4.4, run: 80, r: 30, ring: 1, text: "Big slow fly balls. Touch the ring and he runs there." },
-  { D: 3.5, run: 120, r: 21, ring: 1, text: "Slide him under the ball before the ring closes." },
+  { D: 4.4, run: 80, r: 30, ring: 1, text: "Big slow fly balls. Touch the ring to run there." },
+  { D: 3.5, run: 120, r: 21, ring: 1, text: "Slide under the ball before the ring closes." },
   { D: 2.9, run: 150, r: 16, ring: 1, text: "Quicker balls, and some try to leave the park." },
   { D: 2.35, run: 165, r: 12, ring: 0, text: "No ring. Read the ball and its shadow." }
 ], RUN = 100;   // park pixels a second
+// Pitch: r = how close to the mitt is a strike (park pixels), out = how far from the middle the mitt sets up, bat = he hits mistakes, call = the catcher asks for a pitch, clock = seconds to throw it
+const PITCHES = [
+  { r: 99, out: 0, text: "Flick the ball to the mitt. Every one's a strike!" },
+  { r: 9, out: 5, text: "Draw a line down to the mitt." },
+  { r: 6.5, out: 10, bat: 1, text: "Hit the mitt. Draw a bend to fool the batter." },
+  { r: 5, out: 9, bat: 1, call: 1, clock: 6, text: "Throw what the catcher calls, before time runs out." }
+], CURVE = 7;   // a bend this wide is a curve
 const SWINGS = 10, LAG = .07;   // LAG = from the tap to the bat meeting the ball
 const HOUSE = { t: 0, n: "", hat: 249, uni: 56, men: ["Abe", "Bo", "Cy", "Dutch", "Eli", "Gus"].map((n, i) => ({ id: "h" + i, n, L: i === 2 || i === 4 ? 1 : 0, skin: [1, 3, 0, 2, 3, 0][i] })) };
 // The parks: Modern and kid-friendly skins from the Skin Gallery (parks.json + parks/, picked and measured by scripts/hit-parks.mjs).
@@ -65,6 +72,11 @@ function paint(hat, uni, skin) {
   x.putImageData(im, 0, 0); if (sprites.size > 5) sprites.delete(sprites.keys().next().value); sprites.set(k, c); return c;
 }
 const looks = mem.get("looks", {}), skinOf = (m) => (m.id in looks ? looks[m.id] : m.skin == null ? 1 : m.skin) & 3;
+// "That's me!": a player the kid makes up, with a name, colors and a side to bat from. Kept in this browser only.
+const HATS = [[249, "Blue"], [240, "Red"], [241, "Orange"], [242, "Yellow"], [245, "Green"], [247, "Teal"], [251, "Purple"], [253, "Pink"], [9, "Silver"]];
+const SHIRTS = [[56, "White"], [24, "Gray"], [232, "Red"], [233, "Yellow"], [234, "Green"], [235, "Teal"], [236, "Blue"], [237, "Purple"], [238, "Pink"]];
+let me = mem.get("me", null);
+const crew = () => (me ? [me, ...club.men] : club.men), colors = (m) => (m.me ? m : club), kit = (m) => paint(colors(m).hat, colors(m).uni, skinOf(m));
 const cell = (k, n) => { const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); return [a, (n % a.c) * a.w, a.y + Math.floor(n / a.c) * a.h]; };
 
 // ── teams ──
@@ -82,15 +94,16 @@ async function loadClub(t) {
   if (!men.length) throw new Error("no men");
   return { t: +t, n: (row && row[1]) || "Club " + t, hat: k[0], uni: k[1], men, at: Date.now() };
 }
-function useClub(c, id) { club = c; man = c.men.find((m) => String(m.id) === String(id)) || c.men[0]; if (c.t) mem.set("club", c); mem.set("man", man.id); }
+function useClub(c, id) { club = c; man = id === "me" && me ? me : c.men.find((m) => String(m.id) === String(id)) || c.men[0]; if (c.t) mem.set("club", c); mem.set("man", man.id); }
 
 // ── TP, the guardrail (Slip, Dec 23): every swing uses some, a man at 0 naps, and grown-ups set the speed and refills ──
-// Pretend TP: it has nothing to do with the club's real TP. It's kept by spot in the lineup, so switching teams doesn't refill it.
+// Pretend TP: it has nothing to do with the club's real TP. It's kept by spot in the lineup, so switching teams doesn't refill it (60 = the kid's own player).
 const SPEED = [["Slow", 4], ["Regular", 2], ["Fast", 1], ["No limit", 0]];   // rounds of 10 swings on a full tank
 const FILL = [["hour", "After an hour"], ["day", "Every morning"], ["me", "Only when I do it"]];
-const PAR0 = { pin: "", speed: 1, fill: "day", games: { hit: true, catch: true }, lvls: [true, true, true, true], team: true, ask: true };
+const PAR0 = { pin: "", speed: 1, fill: "day", games: { hit: true, catch: true, pitch: true }, lvls: [true, true, true, true], team: true, ask: true };
 let par = Object.assign({ ...PAR0 }, mem.get("par", {})), tank = mem.get("tp", { at: 0, v: [] });
-const rounds = () => SPEED[par.speed][1], spot = (m) => club.men.indexOf(m), day = (t) => new Date(t - 5 * 36e5).toDateString();   // a new day starts at 5 AM
+for (const k in GAMES) if (!(k in par.games)) par.games = { ...par.games, [k]: Object.values(par.games).every(Boolean) };   // a game added later starts on, unless a grown-up has turned some off
+const rounds = () => SPEED[par.speed][1], spot = (m) => (m.me ? 60 : club.men.indexOf(m)), day = (t) => new Date(t - 5 * 36e5).toDateString();   // a new day starts at 5 AM
 const saveTank = () => mem.set("tp", tank);
 function fillUp() { tank = { at: 0, v: [] }; saveTank(); }
 function tp(m) {
@@ -102,7 +115,7 @@ function tire(m) { if (!rounds()) return; const left = tp(m) - 100 / (rounds() *
 // what was played today, for the grown-ups' screen
 let log = mem.get("log", { d: "", n: {}, s: 0 });
 function jot(sec) { const d = day(Date.now()); if (log.d !== d) log = { d, n: {}, s: 0 }; log.n[game] = (log.n[game] || 0) + 1; log.s += sec; mem.set("log", log); }
-const awake = () => club.men.filter((m) => tp(m) > 0);
+const awake = () => crew().filter((m) => tp(m) > 0);
 const WAKE = { hour: "They'll be ready in an hour.", day: "They'll be ready in the morning.", me: "Ask a grown-up to fill them up." };
 function bar(m) { const o = document.createElement("span"), i = document.createElement("i"), v = Math.ceil(tp(m)); o.className = "tp" + (v > 50 ? "" : v > 20 ? " mid" : " low"); o.setAttribute("role", "img"); o.setAttribute("aria-label", v + " TP left"); i.style.width = v + "%"; o.append(i); return o; }
 
@@ -128,13 +141,14 @@ const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = gam
 const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l, bests = mem.get("best", {});
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("score").hidden = $("stop").hidden = s !== "hit"; $("swing").textContent = set.swing === "swipe" ? "SWIPE!" : "SWING!"; full(); }
 function score() { $("dots").replaceChildren(...Array.from({ length: SWINGS }, (_, i) => { const d = document.createElement("i"); d.className = dots[i] || ""; return d; })); $("hrs").textContent = plural(points()); $("tpp").replaceChildren(...(rounds() ? [bar(man)] : [])); }
-let began = 0;
+let began = 0, count = 0;   // count = strikes on this batter
 function play() {
   if (tp(man) <= 0) { const m = awake()[0]; if (m) { man = m; mem.set("man", m.id); start(); } return; }
-  dots = []; far = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
+  dots = []; far = count = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
 }
 function next() {
   if (game === "catch") return nextFly();
+  if (game === "pitch") return nextPitch();
   const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) }; say();
 }
 const buzz = (p) => { try { set.buzz && navigator.vibrate && navigator.vibrate(p); } catch (_) {} };   // Android only: iPhones have no buzz on web pages
@@ -206,7 +220,7 @@ function stepFly(dt) {
 const inPark = (x, y) => { const dx = x - HX, dy = y - HY, n = Math.hypot(dx, dy / .86) || 1; return y < HY - 40 && Math.abs(dx) < -dy * 1.2 && n < wall(K.foot, dx / n, dy / n) * .985; };
 const runTo = (e) => { if (scr !== "hit" || game !== "catch" || !g.me || !cam) return; const r = cv.getBoundingClientRect(); g.go = [((e.clientX - r.left) * U - cam.ox) / cam.z + cam.x, ((e.clientY - r.top) * U - cam.oy) / cam.z + cam.y]; };
 function drawFly(tick) {
-  const m = g.me, L = FLIES[lvl], im = paint(club.hat, club.uni, skinOf(man)); if (!m) return;
+  const m = g.me, L = FLIES[lvl], im = kit(man); if (!m) return;
   const u = g.ph === "fly" ? Math.min(1, g.t / g.D) : g.ph === "done" ? 1 : 0, [tx, ty] = g.to, bx = HX + (tx - HX) * u, by = HY + (ty - HY) * u, h = 11 * (1 - u) + (g.ph === "fly" ? 210 * 4 * u * (1 - u) : 0) + 22 * u;
   const ring = set.ring === "on" || (set.ring === "level" && L.ring);
   if (g.ph === "fly" && ring) { const [X, Y] = P(tx, ty), z = cam.z, near = Math.hypot(m.x - tx, m.y - ty) <= L.r; c.lineWidth = 2.2 * z; c.strokeStyle = near ? "#6fd08c" : "#ffc629"; c.beginPath(); c.ellipse(X, Y, L.r * z, L.r * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = .75; c.lineWidth = 1.4 * z; c.strokeStyle = "#fff"; c.beginPath(); c.ellipse(X, Y, (L.r + 55 * (1 - u)) * z, (L.r + 55 * (1 - u)) * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
@@ -219,6 +233,69 @@ function drawFly(tick) {
   if (g.ph === "fly") ball(bx, by, h, 1.3, true);
 }
 function shade(x, y, k) { const [X, Y] = P(x, y), r = 4.5 * cam.z * set.ball; c.fillStyle = `rgba(0,0,0,${.25 + .35 * k})`; c.beginPath(); c.ellipse(X, Y, r, r * .55, 0, 0, 7); c.fill(); }
+
+// ── Pitch ──
+// Press and he winds up, draw the pitch, let go and he throws it. The ball follows the line that was drawn.
+const hand = () => [K.mound[0], K.mound[1] - 10], spotOf = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) * U - cam.ox) / cam.z + cam.x, ((e.clientY - r.top) * U - cam.oy) / cam.z + cam.y]; };
+function nextPitch() {
+  const L = PITCHES[lvl], side = Math.random() < .5 ? -1 : 1;
+  g = { ph: "aim", t: 0, sw: -1, fx: [], to: L.out ? side * L.out * (lvl > 1 ? .75 + Math.random() * .25 : 1) : 0, call: L.call ? (Math.random() < .5 ? "curve" : "fast") : "", pts: [], aim: 0, side };
+  say(g.call === "curve" ? "Curve!" : g.call ? "Fastball!" : "");
+}
+function throwPitch(pts, ms) {
+  const L = PITCHES[lvl], [mx, my] = hand(), a = pts[0], z = pts[pts.length - 1];
+  if (z[1] - a[1] < 12) { g.ph = "aim"; g.pts = []; return say("", "Draw it down to the mitt"); }
+  const far = Math.hypot(a[0] - mx, a[1] - my) > 25, sx = far ? mx - a[0] : 0, ex = z[0] + sx, short = HY - z[1] > 8 && !far ? (ex - mx) / Math.max(12, z[1] - my) * (HY - z[1]) : 0;   // a flick keeps going the way it was headed
+  const slope = far ? (z[0] - a[0]) / (z[1] - a[1]) * Math.max(0, HY - my - (z[1] - a[1])) : 0; let end = cl(ex + short + slope, HX - 45, HX + 45);
+  // how far the line bows away from straight, in 12 steps down
+  const dev = Array.from({ length: 13 }, (_, i) => { const y = a[1] + (z[1] - a[1]) * i / 12, k = Math.max(1, pts.findIndex((p) => p[1] >= y)), p = pts[k - 1], q = pts[k] || p, u = q[1] > p[1] ? cl((y - p[1]) / (q[1] - p[1]), 0, 1) : 0; return p[0] + (q[0] - p[0]) * u - (a[0] + (z[0] - a[0]) * i / 12); });
+  dev[0] = dev[12] = 0; const bend = Math.max(...dev.map(Math.abs)), curve = bend >= CURVE;
+  if (!lvl) end = HX + g.to + cl(end - HX, -8, 8) * .5;
+  const miss = Math.abs(end - HX - g.to), right = !g.call || (g.call === "curve") === curve, good = miss <= L.r / (lvl ? quick() : 1) && right, over = Math.abs(end - HX) < 11;
+  const res = good ? "strike" : L.bat && over && (!curve || !right) ? "hit" : "ball";
+  Object.assign(g, { ph: "windup", t: 0, n0: g.held || 0, end, dev, curve, right, res, star: good && (curve || (lvl > 0 && miss < L.r * .35)), D: cl(ms / 1000, .38, .8), whiff: good && L.bat && (curve || Math.random() < .5) }); say();
+}
+const pitchAt = (u) => { const [mx, my] = hand(), i = Math.min(11, Math.floor(u * 12)), d = g.dev[i] + (g.dev[i + 1] - g.dev[i]) * (u * 12 - i); return [mx + (HX + (g.end - HX) - mx) * u + d, my + (HY + 6 - my) * u]; };
+function stepPitch(dt) {
+  const L = PITCHES[lvl];
+  if (g.ph === "aim" || g.ph === "hold") {
+    if (g.ph === "hold") g.held = Math.min(32, (g.held || 0) + dt * 75);
+    if (g.call && g.t0 == null) g.t0 = clock;
+    if (L.clock && clock - g.t0 > L.clock / quick()) { drag = null; g.res = "late"; arrive(); }
+  }
+  if (g.ph === "windup") { g.n0 = Math.min(50, g.n0 + dt * 110); if (g.n0 >= 50) { g.ph = "fly"; g.t = 0; noise("swish"); } }
+  if (g.ph === "fly") { if ((g.res === "hit" || g.whiff) && g.sw < 0 && g.D - g.t < LAG) { g.sw = 0; } if (g.t >= g.D) arrive(); }
+  if (g.ph === "done" && g.t > (count === 0 && g.res === "strike" ? 1.5 : 1.15)) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
+}
+function arrive() {
+  const k = g.res === "strike"; g.ph = "done"; g.t = 0; tire(man); dots.push(k ? (g.star ? "hr" : "hit") : "miss"); score();
+  if (k) {
+    count++; noise("pop"); buzz(25); const out = count > 2; if (out) { noise("cheer"); g.jolt = .5; }
+    say(out ? "He's out!" : count === 2 ? "Strike two!" : "Strike one!", withStreak(g.curve ? "What a curve!" : g.star ? "Right on the mitt" : "")); if (out) count = 0;
+  } else if (g.res === "hit") {
+    noise("crack"); buzz(15); count = 0; const a = (Math.random() - .5) * 1.1; g.bat = [Math.sin(a) * 150, -Math.cos(a) * 130];
+    say("He hit it!", !g.right ? (g.call === "curve" ? "The catcher wanted a curve" : "The catcher wanted it straight") : "Stay on the mitt, or bend it");
+  } else { noise(g.res === "late" ? "thud" : "pop"); say(g.res === "late" ? "Too slow!" : "Ball!", g.res === "late" ? "Throw before the clock runs out" : !g.right ? (g.call === "curve" ? "The catcher wanted a curve" : "The catcher wanted it straight") : "Aim for the mitt"); }
+}
+function drawPitch(tick) {
+  const z = cam.z, [mx, my] = hand(), L = PITCHES[lvl], im = kit(man), gray = paint(0xf5, 8, 2), wait = g.ph === "aim" || g.ph === "hold", tx = HX + g.to;
+  sprite(im, "pitch", wait ? g.held || 0 : g.ph === "windup" ? g.n0 : g.res === "late" ? g.held || 0 : Math.min(91, 50 + (g.ph === "fly" ? g.t : g.D + g.t) * 60), ...K.mound);
+  const got = g.ph === "done" && (g.res === "strike" || g.res === "ball");
+  sprite(im, "catcher", got ? 14 + g.t * 25 : (tick * 5) % 8, g.ph === "done" && g.res === "ball" ? (tx + g.end) / 2 : tx, HY + 20);
+  sprite(gray, g.sw >= 0 ? "swing" : "idle", g.sw >= 0 ? swingAt(g.sw) : (tick * 14) % ART.at.idle.n, HX - 13, HY + 5);
+  // the mitt to aim at, and how much room there is around it
+  if (g.ph !== "done") { const [X, Y] = P(tx, HY + 6), r = (lvl ? L.r / quick() : 13) * z; c.fillStyle = "rgba(255,198,41,.25)"; c.strokeStyle = "#ffc629"; c.lineWidth = 1.1 * z; c.beginPath(); c.arc(X, Y, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#8a4b22"; c.strokeStyle = "#3d1f0c"; c.lineWidth = .7 * z; c.beginPath(); c.arc(X, Y, 3.6 * z, 0, 7); c.fill(); c.stroke(); }
+  const line = (pts, col, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = 1.5 * z; c.lineCap = "round"; c.setLineDash(dash ? [3 * z, 3.5 * z] : []); c.beginPath(); pts.forEach((p, i) => { const [X, Y] = P(...p); c[i ? "lineTo" : "moveTo"](X, Y); }); c.stroke(); c.restore(); };
+  if (g.ph === "aim" && !g.pts.length && (set.ring === "on" || (set.ring === "level" && (lvl < 2 || g.call)))) {   // show the move first
+    const b = g.call === "curve" ? 13 * g.side : 0, path = Array.from({ length: 17 }, (_, i) => { const u = i / 16; return [mx + (tx - mx) * u + b * Math.sin(u * Math.PI), my + (HY + 6 - my) * u]; }); line(path, "rgba(255,255,255,.75)", true);
+    const p = path[Math.floor((still.matches ? 0 : (clock * .8) % 1) * 16)]; ball(...p, 0, 1);
+  }
+  if (g.ph === "aim" && g.aimed) line([[mx, my], [HX + g.aim, HY + 6]], "#ffc629", true);
+  if (g.ph === "hold" && g.pts.length > 1) line(g.pts, "#ffc629");
+  if (L.clock && wait && g.t0 != null) { const u = cl(1 - (clock - g.t0) / (L.clock / quick()), 0, 1), [X, Y] = P(K.mound[0] + 24, K.mound[1] - 12); c.lineWidth = 2.4 * z; c.strokeStyle = "rgba(14,27,51,.7)"; c.beginPath(); c.arc(X, Y, 6 * z, 0, 7); c.stroke(); c.strokeStyle = u < .3 ? "#ff6b57" : "#fff"; c.beginPath(); c.arc(X, Y, 6 * z, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); c.stroke(); }
+  if (g.ph === "fly") { const u = Math.min(1, g.t / g.D); if (!still.matches) line(Array.from({ length: 9 }, (_, i) => pitchAt(Math.max(0, u - .3 + i * .3 / 8))), "rgba(255,255,255,.55)"); ball(...pitchAt(u), 16 * (1 - u) + 2, 1); }
+  if (g.bat && g.t < 1) { const u = g.t; ball(HX + g.bat[0] * u, HY + g.bat[1] * u, 10 + 160 * u * (1 - u), 1.2); }
+}
 
 function land(kind) {
   const F = g.fly; dots.push(kind); tire(man); g.ph = "done"; g.t = 0; score();
@@ -233,7 +310,7 @@ function land(kind) {
 function over() {
   const n = points(), k = bestKey(), was = bests[k] || 0;
   if (n > was) { bests[k] = n; mem.set("best", bests); }
-  jot(Math.min(300, (Date.now() - began) / 1000)); noise("win"); g = { ph: "idle", t: 0, sw: -1, fx: [] }; say(); start(plural(n) + "!", n > was ? "New best for " + man.n + "!" : (far ? "Longest hit: " + far + " feet." : n ? "Nice glove!" : "Next time!"));
+  jot(Math.min(300, (Date.now() - began) / 1000)); noise("win"); g = { ph: "idle", t: 0, sw: -1, fx: [] }; say(); start(plural(n) + "!", n > was ? (man.me ? "Your new best!" : "New best for " + man.n + "!") : (far ? "Longest hit: " + far + " feet." : n ? (game === "pitch" ? "Nice arm!" : "Nice glove!") : "Next time!"));
   ask(); $("play").focus({ preventScroll: true });
 }
 function step(dt) {
@@ -241,7 +318,8 @@ function step(dt) {
   if (scr === "hit" && game === "catch" && g.me && (g.dive ? g.ph === "fly" : canDive())) dt *= SLOW;
   g.t += dt; if (g.jolt > 0) g.jolt = Math.max(0, g.jolt - dt * 4);
   if (g.sw >= 0) { const was = g.sw; g.sw += dt; if (was < LAG && g.sw >= LAG && (g.ph === "pitch" || g.ph === "tee")) contact(); }
-  if (scr === "hit" && game === "catch") stepFly(dt);
+  if (scr === "hit" && game === "pitch") stepPitch(dt);
+  else if (scr === "hit" && game === "catch") stepFly(dt);
   else if (scr === "hit") {
     if (g.ph === "wind" && g.t > 1.05) { g.ph = "pitch"; g.t = 0; }
     else if (g.ph === "pitch" && g.t > g.T + .34) land("miss");
@@ -269,6 +347,7 @@ function draw(dt) {
   if (up) { const F = g.fly, u = calm || g.ph === "done" ? 1 : Math.min(1, g.t / F.D); Object.assign(to, { x: HX + (F.x - HX) * u, y: HY + (F.y - HY) * u - F.h * 3 * u * (1 - u), z: Math.min(W / 300, H / 270) }); }
   else Object.assign(to, hit ? frame(wide ? 62 : 108, K.mound[1] - 37, HY + 14, 108) : frame(wide ? 20 : 56, HY - 42, HY + 14, 80));
   function frame(top, y1, y2, w) { const t = top * U, z = Math.min(W / w, (H - t) / (y2 - y1)); return { x: HX, y: (y1 + y2) / 2, z, oy: t + (H - t) / 2 }; }   // keep y1 to y2 below the score and above the controls
+  if (hit && game === "pitch") to = { ...frame(wide ? 62 : 108, K.mound[1] - 34, HY + 26, 84), ox: W / 2 };
   if (hit && game === "catch" && g.me) {   // the outfield: him and the spot the ball is headed for, with the wall in sight
     const [tx, ty] = g.ph === "coming" ? [g.me.x, g.me.y] : g.to; to = { x: (g.me.x + tx) / 2, y: (g.me.y + ty) / 2 - 16, z: Math.min(W / 230, H / 230), ox: W / 2, oy: H * .55 };
   }
@@ -293,6 +372,7 @@ function paintAll(hit, L, tick) {
   if (!ART) return;
   c.imageSmoothingEnabled = false;
   if (hit && game === "catch") return drawFly(tick);
+  if (hit && game === "pitch") return g.to == null ? undefined : drawPitch(tick);
   if (hit && L.T) sprite(paint(0xf5, 8, 2), "pitch", g.ph === "wind" ? g.t / 1.05 * 50 : Math.min(91, 50 + (g.ph === "pitch" ? g.t * 60 : 41)), ...K.mound);
   if (hit && !L.T) { const [X, Y] = P(HX + 2, HY), z = cam.z; c.fillStyle = "#12294d"; c.fillRect(X - z * .9, Y - z * 13, z * 1.8, z * 13); c.fillRect(X - z * 4, Y - z, z * 8, z * 1.6); }
   // the ring that says when (T-Ball and Rookie)
@@ -303,8 +383,8 @@ function paintAll(hit, L, tick) {
   }
   const sw = g.sw >= 0, S = man.L ? "L" : "", idle = ART.at["idle" + S].n;
   if (sw && !calm) batTrail(swingAt(g.sw));
-  if (game === "catch") return sprite(paint(club.hat, club.uni, skinOf(man)), "stand", (tick * 8) % 17, HX, HY + 2);
-  sprite(paint(club.hat, club.uni, skinOf(man)), sw ? "swing" + S : "idle" + S, sw ? swingAt(g.sw) : (tick * 14) % idle, HX + (man.L ? 11 : -12), HY + 5);
+  if (game !== "hit" && !hit) return sprite(kit(man), "stand", (tick * 8) % 17, HX, HY + 2);
+  sprite(kit(man), sw ? "swing" + S : "idle" + S, sw ? swingAt(g.sw) : (tick * 14) % idle, HX + (man.L ? 11 : -12), HY + 5);
   if (!hit) return;
   if (g.jolt > 0 && g.ph === "fly") {   // the flash where bat meets ball
     const [X, Y] = P(HX + 2, HY - 12), q = (g.stop > 0 ? 1 : g.jolt * g.jolt * .8) * cam.z; c.fillStyle = "#fff"; c.strokeStyle = "#ffc629"; c.lineWidth = q * .9; c.beginPath();
@@ -323,14 +403,15 @@ function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last =
 
 // ── the screens ──
 // "How was that?" after the first rounds of a new game or level, until they say Just right (3 rounds at most)
+const pace = (k) => (k === "pitch" ? ["harder", "easier"] : ["faster", "slower"]);
 function ask() {
   const k = modeKey(), a = asks[k] || []; if (!par.ask || a.length >= 3 || a[a.length - 1] === 0) return;
   $("ask").hidden = false; $("game").dataset.ask = "1";
   $("askb").onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return; const v = +b.dataset.v, was = tune(); asks[k] = [...a, v]; mem.set("asks", asks);
     tunes[k] = cl(was + v, -3, 3); mem.set("tune", tunes); $("ask").hidden = true; delete $("game").dataset.ask;
-    const tee = game === "hit" && !lvl, up = lvl < 3 && par.lvls[lvl + 1] ? LEVELS[lvl + 1].name : "", down = lvl && par.lvls[lvl - 1] ? LEVELS[lvl - 1].name : "";
-    $("lvt").textContent = !v ? "Great! We'll keep it like this." : v > 0 ? ((tee || was > 1) && up ? `Too easy? Try ${up}!` : "OK! A little faster next time.") : was < -1 && down ? `Try ${down} for a while.` : tee ? "OK! Take your time." : "OK! A little slower next time.";
+    const tee = game !== "catch" && !lvl, [more, less] = pace(game), up = lvl < 3 && par.lvls[lvl + 1] ? LEVELS[lvl + 1].name : "", down = lvl && par.lvls[lvl - 1] ? LEVELS[lvl - 1].name : "";
+    $("lvt").textContent = !v ? "Great! We'll keep it like this." : v > 0 ? ((tee || was > 1) && up ? `Too easy? Try ${up}!` : `OK! A little ${more} next time.`) : was < -1 && down ? `Try ${down} for a while.` : tee ? "OK! Take your time." : `OK! A little ${less} next time.`;
     $("play").focus({ preventScroll: true });
   };
 }
@@ -342,23 +423,35 @@ function start(title, note) {
   $("modes").hidden = $("modes").children.length < 2;
   show("start"); $("title").textContent = title || GAMES[game].title; $("title").classList.toggle("same", !title && !$("modes").hidden); $("play").textContent = title ? GAMES[game].again : "Play ball!";
   const b = bests[bestKey()], nap = tp(man) <= 0, any = awake().length;
-  if (nap) { if (!title) $("title").classList.remove("same"); if (!title) $("title").textContent = any ? "Nap time!" : "All tired out!"; $("play").textContent = any ? "Next guy up!" : "Good night!"; note = (title && note ? note + " " : "") + (any ? "He's out of TP." : "Great job today! " + WAKE[par.fill]); }
+  if (nap) { if (!title) $("title").classList.remove("same"); if (!title) $("title").textContent = any ? "Nap time!" : "All tired out!"; $("play").textContent = any ? "Next guy up!" : "Good night!"; note = (title && note ? note + " " : "") + (any ? (man.me ? "You're out of TP." : "He's out of TP.") : "Great job today! " + WAKE[par.fill]); }
   $("play").disabled = nap && !any; $("tps").replaceChildren(...(rounds() ? [bar(man)] : [])); $("game").classList.toggle("nap", nap);
-  $("who").textContent = man.n; $("whobest").textContent = note || (b ? "Best: " + plural(b) : club.t ? club.n : "");
+  $("who").textContent = man.n || "Me"; $("whobest").textContent = note || (b ? "Best: " + plural(b) : club.t && !man.me ? club.n : "");
   $("lv").replaceChildren(...LEVELS.map((L, i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(L.name, s); s.textContent = L.age; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; x.hidden = !par.lvls[i]; return x; }));
   $("lv").style.gridTemplateColumns = `repeat(${par.lvls.filter(Boolean).length},1fr)`;
-  $("lvt").textContent = game === "catch" ? FLIES[lvl].text : LEVELS[lvl].text;
+  $("lvt").textContent = { hit: LEVELS, catch: FLIES, pitch: PITCHES }[game][lvl].text;
 }
+function face(p, m) { p.width = p.height = 48; if (!ART) return; const [a, x, y] = cell("idle" + (m.L ? "L" : ""), 0), k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(m), x, y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
+const topOf = (m) => { const top = Math.max(0, ...LEVELS.map((_, i) => bests[bestKey(m, i)] || 0)); return tp(m) <= 0 ? "Napping" : top ? "Best: " + plural(top) : "New!"; };
+const saveMe = () => { mem.set("me", me); guys(); };
 function guys() {
   $("gh").textContent = club.n || "Who's up?";
+  const ghost = me || { id: "me", me: 1, n: "", hat: 249, uni: 56, L: 0, skin: 1 };
+  { const p = document.createElement("canvas"), t = document.createElement("span"), b = document.createElement("b"), s = document.createElement("small"); face(p, ghost); b.textContent = me && me.n ? me.n : "That's me!"; s.textContent = me ? topOf(me) : "Make your own player"; t.append(b, ...(me && rounds() ? [bar(me)] : []), s); $("mebtn").replaceChildren(p, t); $("mebtn").setAttribute("aria-pressed", !!me && man === me); }
+  $("mebtn").onclick = () => { const first = !me; if (first) me = ghost; man = me; mem.set("man", "me"); saveMe(); if (first) $("mename").focus(); };
+  $("mebox").hidden = !(me && man === me); $(man.me ? "meskin" : "manskin").append($("look").parentNode);
+  if (me) {
+    if (document.activeElement !== $("mename")) $("mename").value = me.n;
+    const dots = (id, L, k, shade) => $(id).replaceChildren(...L.map(([v, t], i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = `rgb(${shade(v)})`; b.setAttribute("aria-label", t); b.setAttribute("aria-pressed", me[k] === v); b.onclick = () => { me[k] = v; saveMe(); $(id).children[i].focus(); }; return b; }));
+    dots("mehat", HATS, "hat", (v) => rgb((v & 15) / 15, (v >> 4) / 15, .8)); dots("meuni", SHIRTS, "uni", (v) => rgb((v & 7) / 7, (v >> 6) / 3, .3 + (v >> 3 & 7) / 7 * .65));
+    choose("mebat", [[1, "Left"], [0, "Right"]], me.L, (v) => { me.L = v; saveMe(); });
+  }
   $("grid").replaceChildren(...club.men.map((m) => {
-    const b = document.createElement("button"), p = document.createElement("canvas"), s = document.createElement("small"), top = Math.max(0, ...LEVELS.map((_, i) => bests[bestKey(m, i)] || 0));
-    b.type = "button"; b.setAttribute("aria-pressed", m === man); p.width = p.height = 48; s.textContent = tp(m) <= 0 ? "Napping" : top ? "Best: " + plural(top) : "New!";
-    if (ART) { const [a, x, y] = cell("idle" + (m.L ? "L" : ""), 0), k = p.getContext("2d"); k.drawImage(paint(club.hat, club.uni, skinOf(m)), x, y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
+    const b = document.createElement("button"), p = document.createElement("canvas"), s = document.createElement("small");
+    b.type = "button"; b.setAttribute("aria-pressed", m === man); s.textContent = topOf(m); face(p, m);
     b.append(p, m.n, ...(rounds() ? [bar(m)] : []), s); b.onclick = () => { man = m; mem.set("man", m.id); guys(); $("grid").children[club.men.indexOf(m)].focus(); }; return b;
   }));
   $("find").hidden = !par.team;
-  $("lookn").textContent = man.n + "'s look";
+  $("lookn").textContent = man.me ? "My look" : man.n + "'s look";
   $("look").replaceChildren(...[0, 1, 2, 3].map((i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = ["#6b4a34", "#a06f4e", "#cf9468", "#f3bd92"][i]; b.setAttribute("aria-label", "Skin " + (i + 1)); b.setAttribute("aria-pressed", skinOf(man) === i); b.onclick = () => { looks[man.id] = i; mem.set("looks", looks); guys(); $("look").children[i].focus(); }; return b; }));
 }
 function parks() {
@@ -388,8 +481,8 @@ function settings() {
   row("sswing", [["tap", "Tap"], ["swipe", "Swipe"]], "swing"); $("sswingt").textContent = set.swing === "swipe" ? "Swipe as the ball gets there. The way you swipe is the way it goes, and a fast rip makes homers easier." : "Tap when the ball gets there.";
   row("sball", [[1, "Regular"], [1.5, "Big"], [2.1, "Huge"]], "ball"); row("sring", [["level", "Easy levels"], ["on", "Always"], ["off", "Never"]], "ring");
   row("scalm", [[false, "Full show"], [true, "Calm"]], "calm"); row("sbuzz", [[true, "On"], [false, "Off"]], "buzz"); row("sside", [["left", "Left"], ["right", "Right"]], "side");
-  const t = tune(); choose("sspeed", [[-1, "Slower"], [0, "Regular"], [1, "Faster"]], Math.sign(t), (v) => { tunes[modeKey()] = v ? cl(t + v, -3, 3) : 0; mem.set("tune", tunes); settings(); });
-  $("sspeedt").textContent = `${GAMES[game].name}, ${LEVELS[lvl].name}: ${t ? Math.abs(Math.round((Math.pow(1.12, t) - 1) * 100)) + "% " + (t > 0 ? "faster" : "slower") + " than usual" : "regular speed"}.`;
+  const t = tune(); choose("sspeed", [[-1, pace(game)[1]], [0, "regular"], [1, pace(game)[0]]].map(([v, t]) => [v, t[0].toUpperCase() + t.slice(1)]), Math.sign(t), (v) => { tunes[modeKey()] = v ? cl(t + v, -3, 3) : 0; mem.set("tune", tunes); settings(); });
+  $("sspeedt").textContent = `${GAMES[game].name}, ${LEVELS[lvl].name}: ${t ? Math.abs(Math.round((Math.pow(1.12, t) - 1) * 100)) + "% " + pace(game)[t > 0 ? 0 : 1] + " than usual" : "regular"}.`;
 }
 // the grown-ups' screen: a 4-digit PIN they make up the first time, then the TP settings. It keeps kids out of the settings; it isn't a real lock.
 let pin = "", pinMsg = "";
@@ -403,7 +496,7 @@ function grown(open) {
   const save = () => { mem.set("par", par); grown(true); }, opts = (id, L, on, go) => choose(id, L, on, (v) => { go(v); save(); });
   opts("gspeed", SPEED.map((x, i) => [i, x[0]]), par.speed, (v) => { par.speed = v; });
   opts("gfill", FILL, par.fill, (v) => { par.fill = v; });
-  const n = club.men.length, R = rounds();
+  const n = crew().length, R = rounds();
   $("gsay").textContent = R ? `Each guy gets ${R * SWINGS} turns. With ${n} guys, that's about ${Math.round(n * R * .75)} minutes of play.` : "Turns don't use any TP. They can play as long as they like.";
   // switches: at least one game and one level stay on
   const flip = (id, L, get, put) => $(id).replaceChildren(...L.map(([k, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", !!get(k)); b.disabled = !!get(k) && L.filter(([q]) => get(q)).length < 2; b.onclick = () => { put(k, !get(k)); save(); }; return b; }));
@@ -414,7 +507,7 @@ function grown(open) {
   const T = log.d === day(Date.now()) ? log : { n: {}, s: 0 }, tot = Object.values(T.n).reduce((a, b) => a + b, 0);
   $("gtoday").textContent = tot ? `Today: ${tot} round${tot === 1 ? "" : "s"}, about ${Math.max(1, Math.round(T.s / 60))} minute${T.s < 90 ? "" : "s"}.` : "Nobody has played yet today.";
   const W = { 1: "too easy", 0: "just right", "-1": "too hard" }, said = Object.entries(asks).filter(([, a]) => a.length);
-  $("gsaid").replaceChildren(...said.map(([k, a]) => { const p = document.createElement("p"), t = tunes[k] || 0; p.textContent = `${GAMES[k.slice(0, -1)].name}, ${LEVELS[k.slice(-1)].name}: ${a.map((v) => W[v]).join(", ")}.${t ? ` Now ${Math.abs(Math.round((Math.pow(1.12, t) - 1) * 100))}% ${t > 0 ? "faster" : "slower"}.` : ""}`; return p; }));
+  $("gsaid").replaceChildren(...said.map(([k, a]) => { const p = document.createElement("p"), t = tunes[k] || 0; p.textContent = `${GAMES[k.slice(0, -1)].name}, ${LEVELS[k.slice(-1)].name}: ${a.map((v) => W[v]).join(", ")}.${t ? ` Now ${Math.abs(Math.round((Math.pow(1.12, t) - 1) * 100))}% ${pace(k.slice(0, -1))[t > 0 ? 0 : 1]}.` : ""}`; return p; }));
   $("gredo").hidden = !said.length;
   $("gleft").textContent = R ? `${awake().length} of ${n} guys still have TP.` : "";
 }
@@ -435,15 +528,27 @@ function big(on) { wantFull = on; full(); }
 $("play").onclick = play;
 // Tap: the swing goes on touch. Swipe: it goes once the finger has really moved; the way it moved aims the ball, and a quick flick is a rip.
 let drag = null;
-const down = (e) => { e.preventDefault(); if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe") drag = { x: e.clientX, y: e.clientY, t: performance.now() }; else swing(); };
+const down = (e) => {
+  e.preventDefault(); if (scr === "hit" && game === "pitch") { if (g.ph === "aim" && cam) { g.ph = "hold"; g.pts = [spotOf(e)]; g.held = 0; drag = { pitch: g, id: e.pointerId, t: performance.now() }; } return; }
+  if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe") drag = { x: e.clientX, y: e.clientY, t: performance.now() }; else swing();
+};
 $("swing").addEventListener("pointerdown", down); cv.addEventListener("pointerdown", down);
 addEventListener("pointermove", (e) => {
   if (!drag) return;
+  if (drag.pitch) { if (drag.pitch === g && e.pointerId === drag.id) { if (g.pts.length === 1 && Math.hypot(...spotOf(e).map((v, i) => v - g.pts[0][i])) < 2) drag.t = performance.now(); else g.pts.push(spotOf(e)); } return; }
   if (drag.run) { const n = performance.now(), v = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (v > 26 && n - drag.t < 90) dive(); if (n - drag.t > 60) Object.assign(drag, { x: e.clientX, y: e.clientY, t: n }); return runTo(e); }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy), ms = performance.now() - drag.t; if (d < 26) { if (ms > 250) drag = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }
   drag = null; swing({ a: cl(dx / d, -1, 1), fast: d / Math.max(1, ms) > 1 });
 });
-for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { drag = null; });
+for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
+  const d = drag; if (d && d.pitch && e.pointerId !== d.id) return; drag = null;
+  if (d && d.pitch === g && g.ph === "hold") { if (n === "pointerup") throwPitch(g.pts, performance.now() - d.t); else { g.ph = "aim"; g.pts = []; } }
+});
+addEventListener("keydown", (e) => {   // Pitch by keyboard: left and right aim, space throws it straight, C throws a curve
+  if (scr !== "hit" || game !== "pitch" || g.ph !== "aim" || (e.target.closest && e.target.closest("button,a,input,dialog"))) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { g.aimed = true; g.aim = cl(g.aim + (e.key === "ArrowLeft" ? -2 : 2), -20, 20); e.preventDefault(); }
+  else if (!e.repeat && (e.key === " " || e.key === "Enter" || /^c$/i.test(e.key))) { e.preventDefault(); const [x, y] = hand(), b = /^c$/i.test(e.key) ? 13 : 0; throwPitch(Array.from({ length: 13 }, (_, i) => [x + (HX + g.aim - x) * i / 12 + b * Math.sin(i / 12 * Math.PI), y + (HY - y) * i / 12]), 420); }
+});
 addEventListener("keydown", (e) => { if (scr === "hit" && game === "catch" && /^Arrow/.test(e.key) && g.keys) { g.keys[e.key] = 1; e.preventDefault(); } });
 addEventListener("keyup", (e) => { if (g.keys) delete g.keys[e.key]; });
 addEventListener("keydown", (e) => { if (scr !== "hit" || e.repeat || (e.key !== " " && e.key !== "Enter")) return; const t = e.target; if (t.closest && t.closest("button,a,input,dialog") && t !== $("swing")) return; e.preventDefault(); swing(); });
@@ -458,6 +563,8 @@ $("gdlg").addEventListener("close", () => start());
 $("ppick").onclick = () => { parks(); $("parks").showModal(); };
 $("pdone").onclick = () => $("parks").close();
 $("parks").addEventListener("close", () => start());
+$("mename").addEventListener("input", () => { if (!me) return; me.n = $("mename").value.replace(/\s+/g, " ").trim(); mem.set("me", me); $("mebtn").querySelector("b").textContent = me.n || "That's me!"; });
+$("mename").addEventListener("keydown", (e) => { if (e.key === "Enter") $("guys").close(); });
 $("done").onclick = () => $("guys").close();
 $("guys").addEventListener("close", () => { cam = null; start(); });
 $("find").onsubmit = find;
@@ -469,7 +576,7 @@ $("gnew").onclick = () => { par.pin = ""; pin = ""; pinMsg = ""; grown(false); }
 $("snd").onclick = () => { sound = !sound; mem.set("sound", sound); snd(); };
 $("big").onclick = () => { const on = !wantFull; big(on); try { if (on) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) big(false); });
-$("forget").onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith("hit-")).forEach((k) => localStorage.removeItem(k)); } catch (_) {} for (const o of [looks, bests]) for (const k in o) delete o[k]; par = { ...PAR0 }; Object.assign(set, SET0); tunes = {}; asks = {}; log = { d: "", n: {}, s: 0 }; game = "hit"; $("game").dataset.side = set.side; tank = { at: 0, v: [] }; club = HOUSE; man = HOUSE.men[0]; lvl = 1; sound = true; usePark(); snd(); $("gdlg").close(); };
+$("forget").onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith("hit-")).forEach((k) => localStorage.removeItem(k)); } catch (_) {} for (const o of [looks, bests]) for (const k in o) delete o[k]; par = { ...PAR0 }; Object.assign(set, SET0); tunes = {}; asks = {}; log = { d: "", n: {}, s: 0 }; game = "hit"; $("game").dataset.side = set.side; tank = { at: 0, v: [] }; me = null; club = HOUSE; man = HOUSE.men[0]; lvl = 1; sound = true; usePark(); snd(); $("gdlg").close(); };
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); if ("ResizeObserver" in window) new ResizeObserver(size).observe($("view"));
 
@@ -477,13 +584,13 @@ async function boot() {
   $("game").dataset.side = set.side; snd(); fit(); requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search), t = Number(q.get("club")) || 0, kept = mem.get("club", null), id = mem.get("man", "");
   const art = (async () => {
-    const [a, p, b] = await Promise.all([J("men.json?v=2"), J("parks.json?v=2"), fetch("men.bin?v=2").then((r) => { if (!r.ok) throw new Error("men.bin " + r.status); return r.blob(); })]);
+    const [a, p, b] = await Promise.all([J("men.json?v=3"), J("parks.json?v=2"), fetch("men.bin?v=3").then((r) => { if (!r.ok) throw new Error("men.bin " + r.status); return r.blob(); })]);
     PARKS = p.parks; if (q.get("game") in GAMES) game = q.get("game"); usePark(q.get("park") || mem.get("park", ""));
     SHEET = new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); ART = a;
   })();
   // the kept team is up right away; its men are looked up again after three days
   const mine = kept && kept.men && kept.men.length && (!t || t === kept.t) ? kept : null;
-  if (mine) useClub(mine, id); else man = HOUSE.men.find((m) => m.id === id) || man;
+  if (mine) useClub(mine, id); else man = (id === "me" && me) || HOUSE.men.find((m) => m.id === id) || man;
   const get = t || (mine && mine.t), team = get && !(mine && Date.now() - mine.at < 2592e5) ? loadClub(get).then((x) => { if (scr === "load") useClub(x, id); else mem.set("club", x); }).catch(() => {}) : null;
   try { await art; } catch (e) { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); return; }
   await Promise.race([team, new Promise((r) => setTimeout(r, 4000))]);
