@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎅 Collector Cards: 3 Lefty Santa Smalls (a rarer Santa, good for a Quick Train ticket) and 5 Stadium cards (good for a real SmallBall stadium item) in the Christmas packs. Every prize card can now be redeemed, regifted to a random owner or someone you name, or doubled with a donation.
 - 🏆 Collector Cards: three Golden Deluxe Trainer cards, Christmas gifts from Slip. Each one comes in its owner's first Christmas pack and redeems on the Rip page for a real Deluxe Trainer, or can be regifted to a random owner or someone they name.
 - 👑 **Hold the Hill 4.69** (Slip, Dec 23): each open charge on the Hill board now says how many runs it has to win by, so SBSN can celebrate a live takeover at the last out. Nothing changes for players.
 - 🃏 **The Card Ripping Party on SBSN** (Slip, Dec 23: "a whole SBSN frame for the ripping packs event"; website, bot, relay): from Christmas Eve through Christmas Day, the best card of each pack you rip shows on the live broadcast, right after your last card. On the Rip page you pick the name SBSN uses or leave yourself out, and "📺 Show it off on SBSN" puts one of your cards on air with a ready-made line. The SBSN Live Companion gets a 🃏 Party tab: the newest pack, 🔥 and 😱, biggest pulls, trades, and Pull of the Party voting on Christmas Day.

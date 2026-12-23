@@ -44,7 +44,7 @@
 .cc.par-star .cc-par{background:linear-gradient(90deg,#ffe066,#fff6c2);color:#1a1030}
 /* 🎅 Santa's Gift, 🍪 Cookies & Milk, 🧶 Ugly Sweater (Christmas edition) */
 .cc.gift{background:linear-gradient(135deg,#ffe066,#d62828 30%,#fff 50%,#0f5132 70%,#ffe066);box-shadow:0 0 30px rgba(214,40,40,.6),0 14px 34px rgba(0,0,0,.55)}
-.gf-in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d5c3c,#0a2416 75%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 14px 10px;font-family:Inter,sans-serif}
+.gf-in{position:relative;box-sizing:border-box;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d5c3c,#0a2416 75%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 14px 10px;font-family:Inter,sans-serif}
 .gf-top{background:#d62828;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #7a1020}
 .gf-santa{width:120px;height:156px;margin:8px 0 2px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));image-rendering:pixelated}
 .gf-nm{font:900 26px/1 Archivo,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #7a1020}
@@ -161,4 +161,15 @@
 .dt-tk{margin:8px 0 6px;background:#ffe066;color:#3a2200;border:2px dashed #7a5a00;border-radius:8px;padding:4px 12px;font:900 14px Archivo,sans-serif}
 .dt-big{margin:auto 0 0;font:900 40px/1 Archivo,sans-serif;color:#ffe066;text-shadow:0 3px 0 #3a2200,0 0 18px rgba(255,214,90,.6)}.dt-big small{font-size:15px;margin-left:6px;color:#fff3d0}
 .dt-line{font-size:12px;line-height:1.35;color:#fff3d0;margin:0 14px}.dt-ft{margin-top:8px;font-size:8.5px;color:#f3e2b8;padding:0 8px 9px}
+/* 🎅 Lefty Santa (3) + 🏟 Stadium (5), Benton Dec 23 */
+.cc.gift.lefty{background:linear-gradient(135deg,#e8f4ff,#1d4e89 30%,#fff 50%,#d62828 70%,#e8f4ff);box-shadow:0 0 30px rgba(120,190,255,.65),0 14px 34px rgba(0,0,0,.55)}
+.cc.gift.lefty .gf-in{background:radial-gradient(circle at 50% 35%,#1d4e89,#0b2340 75%)}.cc.gift.lefty .gf-top{background:#1d4e89;box-shadow:0 3px 0 #0b2340}
+.gf-lefty{transform:scaleX(-1)}
+.cc.gift.pk{background:linear-gradient(135deg,#d8ffd0,#2f6b2f 35%,#ffe066 55%,#2f6b2f 75%,#d8ffd0);box-shadow:0 0 30px rgba(140,255,140,.5),0 14px 34px rgba(0,0,0,.55)}
+.pk-in{position:relative;box-sizing:border-box;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#0d1f0d;color:#fff;font-family:Inter,sans-serif;text-align:center}
+.pk-img{position:absolute;inset:0 0 35% 0;background-size:cover;background-position:center}
+.pk-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),transparent 30%,rgba(13,31,13,.9) 60%,#0d1f0d 70%)}
+.pk-top{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#2f6b2f;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #143314;z-index:2}
+.pk-bot{position:absolute;left:0;right:0;bottom:0;top:52%;display:flex;flex-direction:column;align-items:center;z-index:2}
+.pk-nm{font:900 30px/1 Archivo,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #143314}
 
