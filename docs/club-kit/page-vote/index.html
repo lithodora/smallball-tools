@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <title>🗳 Leagues and Games vote · admin</title><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-<!-- 🗳 Results of the Club Kit's new Leagues and Games page trial (Dec 26 to Jan 1): counts for anyone (bot GET /pagevote), and the
+<!-- 🗳 Results of the Club Kit's new Leagues and Games page trial (Dec 22 to Jan 1): counts for anyone (bot GET /pagevote), and the
      players' comments with the admin key (POST do:'all', the bot's shared secret, same as Clan HQ; kept only in this tab). -->
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -41,7 +41,7 @@ input{font:15px Barlow,sans-serif;padding:9px 12px;border-radius:10px;border:1px
       var a = d.t[p[0]].new, b = d.t[p[0]].old, n = a + b, pc = n ? Math.round(a / n * 100) : 0;
       return '<div class="b"><span>' + p[1] + ': <b>' + a + '</b> for the new page, <b>' + b + '</b> for the old page</span><b style="text-align:right">' + pc + '%</b><div class="bar"><i style="width:' + pc + '%"></i></div></div>' +
         '<p class="muted">' + (n < 20 ? 20 - n + ' more vote' + (n === 19 ? '' : 's') + ' to reach the 20 the plan asks for.' : a > b ? 'More than half want the new page.' : 'The new page does not have more than half.') + '</p>';
-    }).join('') + '<p class="muted">Voting ' + (Date.now() < d.starts ? 'opens Dec 26 at 11 AM Eastern.' : Date.now() > d.ends ? 'is over.' : 'ends Jan 1 at 2 PM Eastern.') + '</p>';
+    }).join('') + '<p class="muted">Voting ' + (Date.now() < d.starts ? 'is not open yet.' : Date.now() > d.ends ? 'is over.' : 'ends Jan 1 at 2 PM Eastern.') + '</p>';
   }).catch(function () { $('tally').innerHTML = '<p class="err">Couldn\'t load the votes. Try again in a minute.</p>'; });
   $('go').onclick = function () {
     var k = $('k').value.trim(); if (!k) { $('msg').textContent = 'Type the admin key first.'; return; } $('msg').textContent = 'Loading…';

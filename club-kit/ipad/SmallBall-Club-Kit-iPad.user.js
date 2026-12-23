@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.334.0
+// @version      1.335.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.334.0";   // filled in by the build
+  const KIT_VERSION = "1.335.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -610,7 +610,7 @@ const SBX_TABLET = true;
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   // 🗳 The new Leagues and Games pages are a trial until Slip picks (pgtPicker below): the switches show up when it opens.
-  const PGT_START = Date.parse("2026-12-26T16:00:00Z"), PGT_END = Date.parse("2027-01-01T19:00:00Z");
+  const PGT_START = Date.parse("2026-12-23T03:00:00Z"), PGT_END = Date.parse("2027-01-01T19:00:00Z");
   const pgtOpen = () => { try { return Date.now() >= PGT_START || localStorage.getItem("sbx-pgt-preview") === "1"; } catch (_) { return Date.now() >= PGT_START; } };   // sbx-pgt-preview = look early, for testing
   const pgtLive = () => pgtOpen() && Date.now() < PGT_END;
   const FEATURES = [
@@ -4411,6 +4411,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.335.0", d: "Dec 22", k: "small", items: ["🗳 <b>Open now: try the new Leagues and Games pages.</b> Press Try &amp; vote on the pop-up, or 🧰 Club Kit → 🗳. You choose whether to use them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern."] },
     { v: "1.334.0", d: "Dec 23", k: "small", items: ["⛶ <b>Full screen in the Deluxe Trainer works again:</b> the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.", "🔢 <b>Your squad in numbers:</b> beside The Squad, pick ★ for stars, 74 for whole skill numbers or 74.3 for one decimal. It starts on stars. Your own clubs only.", "🔎 <b>Scouting report on this season:</b> another club's Scouting report opens on this season's hitting and pitching. Press Career for the old view.", "📰 <b>PL Scout games open the box score:</b> click a game for its box score, or the 📺 beside it to watch. 📜 All their games takes you to the full list in Pro League HQ.", "⭐ <b>ProLeague games aren't \"due\":</b> the bar on the Games page now says how many PL games you can start. Play them in any order.", "📅 <b>Last 10 games on club pages:</b> the last 10 show under the season summary. If you picked another view before, it stays."] },
     { v: "1.333.0", d: "Dec 23", k: "small", mob: [], items: ["👤 <b>New Man card in ST++ (computer):</b> pick a man and the top board's Man card shows his seven skills as big tiles in their star colours, each number with this session's green gain beside it, and a big TP left ring on the right."] },
     { v: "1.332.4", d: "Dec 22", k: "small", items: ["🖍 <b>Chalk lines switch:</b> ⚙ Settings → 🏋️ Trainer → 🖍 Chalk lines turns off just the chalk lines for hits in the Standard Trainer and keeps the rest of ST++. On by default."] },
@@ -4434,7 +4435,7 @@ const SBX_TABLET = true;
     { v: "1.325.0", d: "Dec 22", k: "small", mob: [], items: ["🏆 <b>Station bests in the Deluxe Trainer:</b> the bottom-right panel lists each station's best reading this session by anyone on the club and who did it, plus your club's best ever (kept on this computer). 🏆 club best ever! lights up when one falls. The picked man's own best shows under each row."] },
     { v: "1.324.0", d: "Dec 22", k: "big", mob: [], t: "👕 HOME AND AWAY UNIFORMS", items: ["👕 <b>Home and away uniforms:</b> in games, the home club wears its own colours and the away club wears them flipped. A red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes: your club's saved colours stay as you set them. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms."] },
     { v: "1.323.1", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Club numbers on every club button:</b> they were hidden when you had 7 or more clubs in the row. The blue line under the header no longer touches the ⏳ Season chip."] },
-    { v: "1.323.0", d: "Dec 22", k: "small", items: ["🗳 <b>Coming Saturday, Dec 26: try the new Leagues and Games pages.</b> BigLeague, ProLeague and User Leagues get their own doors, and the Games page gets a quick challenge and your full game history. You choose whether to try them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern.", "⭐ <b>Pro League HQ</b> is in the Season menu at the top."] },
+    { v: "1.323.0", d: "Dec 22", k: "small", items: ["🗳 <b>Coming soon: try the new Leagues and Games pages.</b> BigLeague, ProLeague and User Leagues get their own doors, and the Games page gets a quick challenge and your full game history. You choose whether to try them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern.", "⭐ <b>Pro League HQ</b> is in the Season menu at the top."] },
     { v: "1.322.3", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Full club names on your club buttons:</b> the whole name always shows, up to SmallBall\u2019s 32 characters. With long names, the club number, star chip and countdown sit under the name.", "⚙ With more than 12 clubs, no club gets squeezed into the ⚙ column any more."] },
     { v: "1.322.2", d: "Dec 22", k: "fix", mob: [], items: ["🧢 <b>Tidy club buttons:</b> the star chip on your club buttons no longer covers the club number or sticks out of the button. With many clubs or a small window, the number, chip and marks sit on a second line so the name still fits."] },
     { v: "1.322.1", d: "Dec 22", k: "fix", items: ["🎯 <b>ProLeague rule fixed:</b> a BigLeague club goes up with a winning good-match record at 4★ or better. The kit said 5★."] },
@@ -14378,7 +14379,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     sstyLs(SSTY_SEEN, String(Date.now()));   // once a day, even if it's left alone
     popLite({ k: "ssty", ms: 20000, art: '<span style="font-size:26px;line-height:1">⭐</span>', t: "Star Style Trial", s: "Try the new stars, then vote", b: "🗳 Try & vote", go: () => sstyPicker() });
   }
-  // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 26 to noon
+  // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 22 (Slip: "Push this now", moved up from Dec 26) to noon
   // Mountain on Jan 1 players can turn each one on, go back any time, and vote New or Old on each (bot /pagevote, one row per
   // kit). It pops up once a day until both votes are in; 😤 Grumpy Mode and 🔕 stop it. A page can be voted on once it was opened.
   const PGT_API = "https://smallball-bot.bamafan425.workers.dev/pagevote", PGT_KEY = "sbx-pgt";
