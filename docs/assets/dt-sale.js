@@ -18,9 +18,9 @@
     var L = document.querySelectorAll('[data-dtsale]'), over = Date.now() >= END;
     for (var i = 0; i < L.length; i++) {
       if (over) { L[i].innerHTML = ''; continue; }
-      if (!L[i].firstChild) L[i].innerHTML = '<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#ffe066;color:#1a1030"><b style="display:block;font-size:20px;line-height:1.25">🏋️ Deluxe Trainers are $10 right now, half price</b>' +
-        '<div style="margin:4px 0 10px">SmallBall\'s flash sale ends <b>Thu, Dec 24, 6:11 PM Eastern</b> (4:11 PM Mountain): <span data-left></span>. Got one to spare, or want to buy one to give? Gift it to <b>club 1552</b>. It goes to an owner who needs it, now or as new owners come in.</div>' +
-        '<a href="' + SHOP + '" target="_blank" rel="noopener" style="display:inline-block;background:#1a1030;color:#ffe066;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px">Open SmallBall\'s Ticket Shop</a>' +
+      if (!L[i].firstChild) L[i].innerHTML = '<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#fff8ea;color:#0b3a29;border:4px solid #ffe066"><b style="display:block;font-size:22px;line-height:1.25;color:#b3202c">🏋️ Flash sale: Deluxe Trainers are $10, half price</b>' +
+        '<div style="margin:4px 0 10px">SmallBall\'s flash sale ends <b>Thu, Dec 24, 6:11 PM Eastern</b> (4:11 PM Mountain): <span data-left></span>. Stock up for your own club, and gift one to <b>club 1552</b> for the future of the game. It goes to an owner who needs it, now or as new owners come in.</div>' +
+        '<a href="' + SHOP + '" target="_blank" rel="noopener" style="display:inline-block;background:#b3202c;color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px">Open SmallBall\'s Ticket Shop</a>' +
         '<div style="margin-top:8px;font-size:14px">You buy from SmallBall itself. No purchase is needed for the card packs or the draw.</div></div>';
       var s = L[i].querySelector('[data-left]'); if (s) s.textContent = left();
     }
@@ -39,10 +39,10 @@
     var de = document.documentElement, host = document.createElement('div'); host.id = 'sbc-dtsale';
     var sh = host.attachShadow({ mode: 'open' }), tm = 0;
     sh.innerHTML = '<style>@keyframes i{from{transform:translateX(calc(-100% - 30px));opacity:0}to{transform:none;opacity:1}}*{box-sizing:border-box}' +
-      '.p{position:fixed;left:14px;bottom:calc(16px + var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;width:min(320px,calc(100vw - 28px));padding:12px 30px 12px 14px;border-radius:14px;background:#111a2e;color:#f4ebd9;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 2px #facc15;font:14px/1.4 Barlow,system-ui,sans-serif;animation:i .45s ease-out;transition:transform .45s,opacity .45s}' +
+      '.p{position:fixed;left:14px;bottom:calc(16px + var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;width:min(320px,calc(100vw - 28px));padding:12px 30px 12px 14px;border-radius:14px;background:#0b3a29;color:#fff8ea;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 2px #ffe066;font:14px/1.4 Barlow,system-ui,sans-serif;animation:i .45s ease-out;transition:transform .45s,opacity .45s}' +
       '.p.out{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}b{display:block;font-size:16px;color:#fde68a}a{display:inline-block;margin-top:8px;background:#facc15;color:#1b1300;font-weight:800;text-decoration:none;border-radius:999px;padding:8px 14px}' +
       '.x{all:unset;position:absolute;right:6px;top:5px;cursor:pointer;color:#94a3b8;font-size:16px;line-height:1;padding:5px}.x:focus-visible,a:focus-visible{outline:2px solid #fff}@media (prefers-reduced-motion:reduce){.p{animation:none;transition:none}}</style>' +
-      '<div class="p" role="status"><b>🏋️ Deluxe Trainers are $10</b>Half price until Thu 6:11 PM Eastern. Give one to help a new owner get started.<br><a href="' + root + 'cards/gifts/">🎁 How to give one</a><button type="button" class="x" title="Close" aria-label="Close">✕</button></div>';
+      '<div class="p" role="status"><b>🏋️ Deluxe Trainers are $10</b>Half price until Thu 6:11 PM Eastern. Season of Giving: grab one for you, give one to a new owner.<br><a href="' + root + 'cards/gifts/">🎁 How to give one</a><button type="button" class="x" title="Close" aria-label="Close">✕</button></div>';
     var p = sh.querySelector('.p');
     function gone() { clearTimeout(tm); host.remove(); de.classList.remove('sb-floatcard'); }
     function later(ms) { clearTimeout(tm); tm = setTimeout(function () { p.classList.add('out'); setTimeout(gone, 500); }, ms); }

@@ -4,51 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
-<title>🎁 Christmas ticket cards · Donate a ticket</title>
-<meta property="og:title" content="🎁 Give a ticket for Christmas"><meta property="og:description" content="Gift any SmallBall ticket to club 1552 by Christmas morning. It goes to another owner now, or helps a new one get started, with your name on it.">
+<title>🎄 Season of Giving · Give a SmallBall ticket</title>
+<meta property="og:title" content="🎄 Season of Giving: give a SmallBall ticket"><meta property="og:description" content="Gift any SmallBall ticket to club 1552 by Christmas morning. It goes to another owner now, or helps a new one get started, with your name on it.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
 <!-- 🎁 Christmas ticket cards (Benton, Dec 23: "Link and ask for folks to donate ticket cards for the rip party. DTs to QTs.
      Random draws and merit base DT (suggest a player who needs one or wait for a new owner in the new year)" and "Any tickets to
      1552 now to christmas morning to go to the Christmas card ticket project"). A donation = a ticket in docs/vault/vault.json
      (read from club 1552's tray hourly by Tournament Central) that arrived from GIFT_FROM up to GIFT_TO. Suggestions go to Slip's list
-     (bot POST /cards/fix, set 'DT'), at smallball.club/cards/fixes/. Nothing here moves a ticket: Slip sends each one by hand. -->
+     (bot POST /cards/fix, set 'DT'), at smallball.club/cards/fixes/.
+     Season of Giving look (Benton, Dec 23: "Incorporate the sale into that pages. Show off some cards that contain the DT and Santa
+     Small character more visible … Keep tabs on how manys been donated from this point on. Presents under the tree and some sort of
+     giving meter", "Christmas colors instead of card colors"): the meter and presents count docs/vault/log.json from METER_FROM. Nothing here moves a ticket: Slip sends each one by hand. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=6">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
-a{color:#ffe066}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px}
-.hero{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:26px 0 24px;border-bottom:3px solid #ffe066}
-.kick{font:15px Bungee;letter-spacing:2px;color:#ffe066}
-h1{font:clamp(32px,6vw,52px)/1.05 Bungee;margin:6px 0 10px;text-shadow:0 4px 0 #a24fff}
-h2{font:22px/1.2 Bungee;margin:28px 0 10px}
-.hero p{max-width:60ch;margin:6px 0;color:#d9d0ff}
-.when{display:inline-block;background:#ffe066;color:#1a1030;font-weight:700;padding:7px 13px;border-radius:10px;margin:8px 0 0}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.bx{background:#1c1240;border:1.5px solid #4a3a8a;border-radius:14px;padding:14px 16px}
-.bx b.t{display:block;font:16px Bungee;color:#ffe066;margin-bottom:4px}
-.id{font:24px Bungee;background:#ffe066;color:#1a1030;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;margin:6px 0 2px}
-.sm{font-size:14px;color:#c9bff5}
+body{margin:0;background:#0b3a29;color:#fff8ea;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+a{color:#ffe08a}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#8f1420,#b3202c 70%,#8f1420);border-bottom:8px solid #fff8ea;padding:26px 0 0}
+.hero::before,.scene::before{content:"";position:absolute;inset:-120px 0 0;pointer-events:none;background:radial-gradient(circle,#fff 0 2.2px,transparent 2.8px) 0 0/120px 120px,radial-gradient(circle,#ffffffb0 0 1.5px,transparent 2px) 40px 70px/90px 120px;opacity:.5;animation:fall 14s linear infinite}
+@keyframes fall{to{transform:translateY(120px)}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:end}
+.txt{padding-bottom:26px}
+.kick{font:15px Bungee;letter-spacing:1.5px;color:#ffe08a}
+h1{font:clamp(36px,7vw,62px)/1.02 Bungee;margin:6px 0 12px;text-shadow:0 4px 0 #5c0b14}
+h2{font:24px/1.2 Bungee;margin:34px 0 10px}
+.hero p{max-width:56ch;margin:6px 0}
+.when{display:inline-block;background:#fff8ea;color:#8f1420;font-weight:700;padding:7px 13px;border-radius:10px;margin:10px 0 0}
+.santa{display:block;width:230px;height:299px;margin:0 auto -4px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.scene{position:relative;overflow:hidden;background:linear-gradient(180deg,#0e2a4a,#17456b 62%,#fff8ea 62.5%);border:3px solid #ffe08a;border-radius:18px;padding:10px 10px 14px;text-align:center}
+.scene>*{position:relative}.tree{display:block;height:290px;max-width:100%;margin:0 auto}
+.tree .l{animation:tw 1.6s infinite}.tree .l:nth-child(3n){animation-delay:.5s}.tree .l:nth-child(3n+1){animation-delay:1s}
+@keyframes tw{50%{opacity:.35}}
+.gifts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px 10px;margin-top:-34px;min-height:78px}
+.pr{width:74px;font-size:12px;line-height:1.2;color:#4a0a12;font-weight:700}.pr i{display:block;position:relative;width:46px;height:40px;margin:14px auto 4px;border-radius:5px;background:linear-gradient(90deg,transparent 42%,var(--r) 42% 58%,transparent 58%),linear-gradient(transparent 40%,var(--r) 40% 58%,transparent 58%),var(--b);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pr i::before{content:"";position:absolute;left:50%;top:-12px;width:26px;height:12px;margin-left:-13px;background:radial-gradient(ellipse at 25% 60%,var(--r) 0 6px,transparent 6.5px),radial-gradient(ellipse at 75% 60%,var(--r) 0 6px,transparent 6.5px)}
+.pr.dt{width:96px}.pr.dt i{width:70px;height:58px;box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 18px #ffcf4a}
+.pr span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr.none{width:auto;max-width:280px;font-size:16px;padding-top:44px}
+.meter{background:#fff8ea;color:#0b3a29;border-radius:18px;padding:16px 18px;margin-top:14px}
+.meter .n{font:clamp(24px,5vw,34px)/1.1 Bungee;color:#b3202c}
+.bar{position:relative;height:30px;border-radius:999px;background:#d9e6da;overflow:hidden;margin:12px 0 6px;border:3px solid #0b3a29}
+.bar b{display:block;height:100%;width:0;min-width:0;border-radius:999px;background:repeating-linear-gradient(120deg,#b3202c 0 14px,#fff 14px 28px);transition:width 1s}
+.ends{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.two,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bx{background:#0f4d37;border:1.5px solid #3f8a68;border-radius:14px;padding:14px 16px}
+.bx b.t{display:block;font:17px/1.25 Bungee;color:#ffe08a;margin-bottom:4px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 26px;padding:10px 0}
+.cards .c{width:280px;height:402px}.cards .c:first-child{transform:rotate(-2deg)}.cards .c:last-child{transform:rotate(2deg)}
+.id{font:24px Bungee;background:#fff8ea;color:#8f1420;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;margin:6px 0 2px}
+.sm{font-size:14px;color:#cfe6d8}
 label{display:block;margin:10px 0 0;font-weight:700}
-input,textarea{display:block;width:100%;margin-top:4px;background:#120b26;border:1.5px solid #4a3a8a;border-radius:10px;color:#fff;padding:10px 12px;font:inherit}
+input,textarea{display:block;width:100%;margin-top:4px;background:#07271c;border:1.5px solid #3f8a68;border-radius:10px;color:#fff;padding:10px 12px;font:inherit}
 textarea{min-height:84px;resize:vertical}
-.go{margin-top:12px;border:0;border-radius:12px;background:#ffe066;color:#1a1030;font:16px Bungee;padding:12px 20px;cursor:pointer}
+.go{margin-top:12px;border:0;border-radius:12px;background:#ffe066;color:#3a0810;font:16px Bungee;padding:12px 20px;cursor:pointer}
 .go:disabled{opacity:.6}
-.tk{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 0;border-top:1px solid #4a3a8a}
+.tk{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 0;border-top:1px solid #3f8a68}
 .tk:first-child{border-top:0}
 #msg{margin:10px 0 0;font-weight:700}
 footer{padding:28px 0 40px;font-size:14px}
+@media (max-width:640px){.hero .wrap{grid-template-columns:1fr}.txt{padding-bottom:0}.santa{width:154px;height:200px}.cards .c{zoom:.9}}
+@media (prefers-reduced-motion:reduce){.hero::before,.scene::before,.santa,.tree .l{animation:none}.bar b{transition:none}}
 </style><script src="../../assets/sitebar.js?v=20261223h" defer></script>
 </head><body>
 <div class="hero"><div class="wrap">
-  <div class="kick">SmallBall.club Collector Cards</div>
-  <h1>🎁 Give a ticket for Christmas</h1>
-  <p>Gift any SmallBall ticket, from a Quick Train up to a Deluxe Trainer. Each one goes out as a ticket card with your name on it, now or later, to grow the game as new owners come in.</p>
-  <div class="when" id="when">🎄 Open now until Christmas morning: Fri, Dec 25, noon Eastern (10 AM Mountain)</div>
+  <div class="txt"><div class="kick">SmallBall.club</div>
+  <h1>🎄 Season of Giving</h1>
+  <p>Stock up for your own club, and put some toward the future of the game. Gift any SmallBall ticket, from a Quick Train up to a Deluxe Trainer. It goes to another owner now, or helps a new one get started later, with your name on it.</p>
+  <div class="when" id="when">🎁 Open until Christmas Day: Fri, Dec 25, noon Eastern (10 AM Mountain)</div></div>
+  <img class="santa" src="../img/santa-small.svg" alt="Santa Small, with a bat on his shoulder">
 </div></div>
 <div class="wrap">
-  <div data-dtsale></div><script src="../../assets/dt-sale.js?v=1"></script>
+  <div data-dtsale></div><script src="../../assets/dt-sale.js?v=2"></script>
+
+  <h2>🎁 Under the tree</h2>
+  <div class="scene"><svg class="tree" viewBox="0 0 260 290" role="img" aria-label="A Christmas tree with lights"><rect x="114" y="238" width="32" height="44" fill="#6b3f1d"/><path d="M130 28 L186 112 H74Z" fill="#2f8f5b"/><path d="M130 72 L206 172 H54Z" fill="#267a4d"/><path d="M130 122 L232 246 H28Z" fill="#1d6640"/><circle class="l" cx="100" cy="92" r="5" fill="#ffe066"/><circle class="l" cx="120" cy="100" r="5" fill="#ff5a5a"/><circle class="l" cx="140" cy="100" r="5" fill="#7fd4ff"/><circle class="l" cx="160" cy="92" r="5" fill="#ffffff"/><circle class="l" cx="84" cy="132" r="5" fill="#ffe066"/><circle class="l" cx="107" cy="138" r="5" fill="#ff5a5a"/><circle class="l" cx="130" cy="141" r="5" fill="#7fd4ff"/><circle class="l" cx="153" cy="138" r="5" fill="#ffffff"/><circle class="l" cx="176" cy="132" r="5" fill="#ffe066"/><circle class="l" cx="68" cy="176" r="5" fill="#ff5a5a"/><circle class="l" cx="93" cy="181" r="5" fill="#7fd4ff"/><circle class="l" cx="118" cy="185" r="5" fill="#ffffff"/><circle class="l" cx="142" cy="185" r="5" fill="#ffe066"/><circle class="l" cx="167" cy="181" r="5" fill="#ff5a5a"/><circle class="l" cx="192" cy="176" r="5" fill="#7fd4ff"/><circle class="l" cx="48" cy="222" r="5" fill="#ffffff"/><circle class="l" cx="71" cy="226" r="5" fill="#ffe066"/><circle class="l" cx="95" cy="229" r="5" fill="#ff5a5a"/><circle class="l" cx="118" cy="231" r="5" fill="#7fd4ff"/><circle class="l" cx="142" cy="231" r="5" fill="#ffffff"/><circle class="l" cx="165" cy="229" r="5" fill="#ffe066"/><circle class="l" cx="189" cy="226" r="5" fill="#ff5a5a"/><circle class="l" cx="212" cy="222" r="5" fill="#7fd4ff"/><path d="M130 4 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2Z" fill="#ffd84a"/></svg><div class="gifts" id="gifts"></div></div>
+  <div class="meter" role="status"><div class="n" id="mn">Counting the presents…</div>
+    <div class="bar" id="bar" role="progressbar" aria-label="Tickets given" aria-valuemin="0"><b id="fill"></b></div>
+    <div class="ends"><span id="mdt"></span><span id="goal"></span></div>
+    <div>Every ticket given since Wed, Dec 23, 6:28 PM Eastern. New ones show up in 10 to 20 minutes.</div></div>
+
+  <h2>What your ticket turns into</h2>
+  <div class="cards" id="cards"></div>
+  <p>A ticket you give can go out as a card like these, good for the real thing. <b>Santa Small</b> hides in the Christmas packs, and he's good for a real Quick Train.</p>
+
   <h2>How to give one</h2>
   <div class="steps">
     <div class="bx"><b class="t">1 · Pick a ticket</b>Use one from any of your clubs, or buy one in SmallBall's <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener">Ticket Shop</a>.</div>
@@ -58,7 +100,7 @@ footer{padding:28px 0 40px;font-size:14px}
 
   <h2>Who gets them</h2>
   <div class="steps">
-    <div class="bx"><b class="t">🎲 Random draws</b>Quick Trains, stadiums and other tickets are drawn at random after the window closes. Everyone who has <a href="../open/">ripped a pack</a> by then has one entry.</div>
+    <div class="bx"><b class="t">🎲 Random draws</b>Quick Trains, stadiums and other tickets are drawn at random once the Christmas packs are out. Everyone who has <a href="../open/">ripped a pack</a> by the draw has one entry.</div>
     <div class="bx"><b class="t">🏆 Deluxe Trainers</b>Not random. Slip picks an owner who could really use one, with your suggestions below, or saves it for a new owner in the new year.</div>
     <div class="bx"><b class="t">🌱 New owners</b>Any ticket can also be saved for someone new. It stays in the Prize Vault until they join.</div>
   </div>
@@ -81,18 +123,28 @@ footer{padding:28px 0 40px;font-size:14px}
 <script>
 (function () {
   var GIFT_FROM = Date.parse('2026-12-23T19:15:00Z'), GIFT_TO = Date.parse('2026-12-25T17:00:00Z');   // Benton's "now to Christmas morning" (noon Eastern)
-  var P = 'docs/vault/vault.json', R = 'slipnsliders/smallball-tools';
-  var SRC = ['https://api.github.com/repos/' + R + '/contents/' + P + '?ref=main', 'https://raw.githubusercontent.com/' + R + '/main/' + P + '?t=' + Date.now(), '../../vault/vault.json'];
+  var METER_FROM = Date.parse('2026-12-23T23:28:00Z'), GOALS = [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000];   // Benton, Dec 23, 4:28 PM MT: "from this point on"
+  var P = 'docs/vault/log.json', R = 'slipnsliders/smallball-tools';   // every ticket the Vault has seen, also the ones already given out
+  var SRC = ['https://api.github.com/repos/' + R + '/contents/' + P + '?ref=main', 'https://raw.githubusercontent.com/' + R + '/main/' + P + '?t=' + Date.now(), '../../vault/log.json'];
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   function get(i) { if (i >= SRC.length) return Promise.reject(); return fetch(SRC[i], { cache: 'no-store', headers: i ? {} : { Accept: 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function () { return get(i + 1); }); }
+  var WRAP = [['#b3202c', '#ffe066'], ['#1d6640', '#fff'], ['#fff', '#b3202c'], ['#2f6fb0', '#fff']], isDt = function (t) { return /^deluxe trainer/i.test(t.label || ''); };
+  function meter(L) {
+    var n = L.length, d = L.filter(isDt).length, g = GOALS.filter(function (x) { return x > n; })[0] || n, show = L.slice().sort(function (a, b) { return isDt(b) - isDt(a) || b.at - a.at; }).slice(0, 36);
+    $('mn').textContent = n ? n + (n === 1 ? ' present' : ' presents') + ' under the tree' : 'The tree is waiting for its first present';
+    $('fill').style.width = Math.round(100 * n / g) + '%'; $('bar').setAttribute('aria-valuemax', g); $('bar').setAttribute('aria-valuenow', n);
+    $('mdt').textContent = d ? '🏋️ ' + d + (d === 1 ? ' Deluxe Trainer' : ' Deluxe Trainers') : ''; $('goal').textContent = 'Next goal: ' + g;
+    $('gifts').innerHTML = n ? show.map(function (t) { var w = isDt(t) ? ['#ffcf4a', '#b3202c'] : WRAP[(Number(t.id) || 0) % WRAP.length], who = t.owner || t.team; return '<div class="pr' + (isDt(t) ? ' dt' : '') + '" style="--b:' + w[0] + ';--r:' + w[1] + '" title="' + esc(t.label + ' from ' + who) + '"><i></i><span>' + esc(who) + '</span></div>'; }).join('') + (n > show.length ? '<div class="pr"><span>+' + (n - show.length) + ' more</span></div>' : '') : '<div class="pr none">🎁 Yours could be the first one here!</div>';
+  }
   function load() {
     get(0).then(function (v) {
-      var L = (v.tickets || []).filter(function (t) { return t.at >= GIFT_FROM && t.at < GIFT_TO; }).sort(function (a, b) { return b.at - a.at; });
+      var L = (v.log || []).filter(function (t) { return t.at >= GIFT_FROM; }).sort(function (a, b) { return b.at - a.at; });
+      meter(L.filter(function (t) { return t.at >= METER_FROM; }));
       $('list').innerHTML = L.length ? L.map(function (t) { return '<div class="tk"><b>🎟 ' + esc(t.label) + '</b><span>from <b>' + esc(t.owner || t.team) + '</b>' + (t.owner && t.team ? ' <span class="sm">' + esc(t.team) + '</span>' : '') + '</span></div>'; }).join('') : 'None yet. Yours could be the first!';
-    }).catch(function () { $('list').textContent = 'The list could not load just now. Your ticket still counts.'; });
+    }).catch(function () { if (/^Count/.test($('mn').textContent)) $('mn').textContent = 'The count could not load just now'; if (!$('list').querySelector('.tk')) $('list').textContent = 'The list could not load just now. Your ticket still counts.'; });
   }
-  function clock() { if (Date.now() >= GIFT_TO) $('when').textContent = '🎄 The Christmas window has closed. Thank you! Tickets sent now go to the regular Prize Vault.'; }
+  function clock() { if (Date.now() >= GIFT_TO) $('when').textContent = '🎄 The Christmas collection has closed. Thank you! Tickets sent now go to the regular Prize Vault.'; }
   clock(); load(); setInterval(function () { if (!document.hidden) { clock(); load(); } }, 180000);
   $('vid').onclick = function () { var b = this; try { navigator.clipboard.writeText('1552').then(function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = '1552'; }, 1500); }, function () { }); } catch (e) { } };
   $('f').onsubmit = function (e) {
@@ -102,4 +154,11 @@ footer{padding:28px 0 40px;font-size:14px}
       .catch(function () { $('send').disabled = false; $('msg').textContent = 'That did not go through. Try again.'; });
   };
 })();
+</script>
+<script type="module">
+import { cardHtml, smoothIn } from "../card-view.mjs?v=6";
+const tk = (n, by, why) => ({ kind: "gift", g: "tk", src: "xmas", n, by, why, club: { t: "", n: "a new owner" } });
+const box = document.getElementById("cards");
+box.innerHTML = [tk("Deluxe Trainer", "You", "Season of Giving"), { kind: "gift", santaNo: 1, of: 10, club: {} }, tk("Quick Train", "You", "Season of Giving")].map((m) => '<div class="c">' + cardHtml(m) + "</div>").join("");
+smoothIn(box);
 </script></body></html>
