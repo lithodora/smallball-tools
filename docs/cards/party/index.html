@@ -10,7 +10,7 @@
      (private kit, stream.js "Rip Party") puts it between its top bar and ticker, with the game playing in the empty spot top right.
      ?v=side is the small Just Ripped window; ?demo=1 is a rehearsal with made-up packs. -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=3">
+<link rel="stylesheet" href="../card-view.css?v=4">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent;color:#F4EBD9;font-family:Oswald,'Arial Narrow',sans-serif}
 #fit{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
@@ -43,8 +43,8 @@
 <body>
 <div id="fit"></div>
 <script type="module">
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=3";
-import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=1";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=4";
+import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=2";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);
@@ -74,7 +74,7 @@ const S = {
       ${rest.length ? `<div class="pb-rest"><div class="pb-k">The rest of the pack</div><div>${rest.slice(0, 11).map((m, i) => card(m, i * 98.5, 0, .335)).join("")}</div></div>` : ""}`; },
   big({ p }) { const h = p.cards[0], C = ["#ffe27a", "#fff", "#3be36a", "#4aa8ff", "#ff5a5a"];
     return Array.from({ length: 34 }, (_, i) => `<i class="pb-cf" style="left:${(i * 37) % 100}%;background:${C[i % 5]};animation-delay:-${(i * 0.61) % 4.5}s"></i>`).join("") + head("Big pull!", "", "🔥 Right now") + card(h, 60, 110, 1.78, -2, "pb-in") +
-      `<div class="pb-who" style="left:624px;top:150px;width:488px"><div class="pb-k">${esc(p.who)} pulled</div><div class="pb-n pb-bb" style="font-size:104px;margin-top:8px">${esc(kindOf(h) || h.n)}</div><div class="pb-v pb-bb" style="color:#ffe27a;margin-top:10px">${h.kind === "gift" ? "" : esc(h.n)}</div><div class="pb-box"><div class="pb-s" style="font-size:32px;color:#fff">${esc(whyBig(h))}</div></div>${h.club && h.club.n ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">From</div><div class="pb-s" style="font-size:30px">${esc(h.club.n)}</div></div>` : ""}</div>`; },
+      `<div class="pb-who" style="left:624px;top:150px;width:488px"><div class="pb-k">${esc(p.who)} pulled</div><div class="pb-n pb-bb" style="font-size:${String(kindOf(h) || h.n).length > 14 ? 78 : 104}px;margin-top:8px">${esc(kindOf(h) || h.n)}</div><div class="pb-v pb-bb" style="color:#ffe27a;margin-top:10px">${h.kind === "gift" ? "" : esc(h.n)}</div><div class="pb-box"><div class="pb-s" style="font-size:32px;color:#fff">${esc(whyBig(h))}</div></div>${h.club && h.club.n ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">From</div><div class="pb-s" style="font-size:30px">${esc(h.club.n)}</div></div>` : ""}</div>`; },
   show({ s }) { return head("Show and tell", "From the binder") + card(s.card, 60, 100, 1.78, -2, "pb-in") + `<div class="pb-who" style="left:624px;top:190px;width:488px"><div class="pb-n pb-bb" style="${nz(s.who, 80)}">${esc(s.who)}</div><div class="pb-bub pb-bb">${esc((R.lines || [])[s.line] || "Look what I pulled!")}</div><div class="pb-box" style="margin-top:34px"><div class="pb-v pb-bb">${esc(cardLine(s.card))}</div><div class="pb-s">${esc((s.card.club || {}).n || "")}</div></div><div class="pb-w" style="margin-top:28px">Show yours: open My binder at SmallBall.club/cards and tap a card</div></div>`; },
   tops() { const L = R.big.length >= 3 ? R.big.map((x) => ({ who: x.who, card: x.card })) : R.packs.map((p) => ({ who: p.who, card: p.cards[0] })).sort((a, b) => best(b.card) - best(a.card)); return head("Best of the party", "", "🔥 So far") + grid(L.slice(0, 6).map((x) => [x.card, x.who, cardLine(x.card)])); },
   market() { return head("On the trade block", T.up.length + " up for trade", "🔁 SmallBall.club/cards/trade") + grid(T.up.slice().sort((a, b) => best(b.card) - best(a.card)).slice(0, 18).sort((a, b) => hash(a.at) - hash(b.at)).slice(0, 6).map((x) => [x.card, x.who, x.x ? "Wants: " + x.x : cardLine(x.card)])); },

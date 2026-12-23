@@ -1,7 +1,7 @@
 // 🃏 The Party tab of the SBSN Live Companion (docs/sbsnlive/): rip and trade buttons, the newest pack with 🔥 / 😱, Pull of the
 // Party voting, big pulls, trades. mount(el) draws into el and keeps it fresh until el leaves the page.
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=3";
-import { PARTY, ripFeed, tradeFeed, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=1";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=4";
+import { PARTY, ripFeed, tradeFeed, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=2";
 const CSS = `.pt-go{display:flex;gap:8px;margin-bottom:10px}.pt-go a{flex:1;text-align:center;text-decoration:none;color:#fff;font:600 18px/1.2 'Barlow Condensed',Barlow,sans-serif;border-radius:10px;padding:14px 6px;background:#C8102E}.pt-go a+a{background:#16733a}
 .pt-one{display:flex;gap:14px;align-items:flex-start}.pt-cd{position:relative;flex:none;overflow:hidden}.pt-cd>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0}
 .pt-one h2{margin:2px 0 4px;overflow-wrap:anywhere}.pt-k{font:600 13px/1.2 Barlow,sans-serif;color:#ffe27a;text-transform:uppercase;letter-spacing:.06em}.pt-t{min-width:0;flex:1}.pt-rx{display:flex;gap:8px;margin-top:10px}.pt-rx button,.pt-vt button{min-height:40px;border-radius:20px;padding:4px 14px}
@@ -12,7 +12,7 @@ const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test
 const card = (m, w) => `<div class="pt-cd" style="width:${w}px;height:${Math.round(w * 402 / 280)}px"><div style="transform:scale(${w / 280})">${cardHtml(m, m.club || { n: "", t: 0 })}</div></div>`;
 let R = null, T = null; const did = new Set();
 export function mount(el, demo) {
-  const doc = el.ownerDocument; if (!doc.getElementById("pt-css")) { const s = doc.createElement("style"); s.id = "pt-css"; s.textContent = CSS; doc.head.appendChild(s); const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = new URL("../card-view.css?v=3", import.meta.url); doc.head.appendChild(l); }
+  const doc = el.ownerDocument; if (!doc.getElementById("pt-css")) { const s = doc.createElement("style"); s.id = "pt-css"; s.textContent = CSS; doc.head.appendChild(s); const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = new URL("../card-view.css?v=4", import.meta.url); doc.head.appendChild(l); }
   let sig = "", msg = "";
   const paint = (force) => {
     const now = R ? R.now : Date.now(), p = R && R.packs[0], h = p && p.cards[0], V = R && R.vote, mine = LS.get("sbsn-party-vote"), row = (a, b, at) => `<div class="pt-rw"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><em>${ago(at, now)}</em></div>`;
