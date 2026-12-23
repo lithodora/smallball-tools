@@ -890,6 +890,10 @@ export class SbsnLive extends DurableObject {
     for (const x of (await S.list({ prefix: 'o:' })).values()) if (live(x)) { if (x.a === id) x.give.forEach((c) => H.add(c.cid)); if (x.b === id) x.get.forEach((c) => H.add(c.cid)); }
     return H;
   }
+  async tTell(id) {   // the bot can't ask this relay, so it's told what trades changed in a binder: { b, out: [card ids], in: [cards], at }
+    const S = this.ctx.storage, k = 'mq:' + id; await S.delete(k); const at = Date.now(), m = await this.tMoves(id, S), r = await this.tBot('/cards/trade', { do: 'moves', b: id, out: m.out, in: m.in, at });
+    if (r && r.ok) return true; await S.put(k, 1); return false;
+  }
   async tFlush() {   // hand finished trades to the bot's permanent card record; anything it misses is sent again next time
     if (this.tFl) return; this.tFl = true;
     try {
@@ -897,11 +901,8 @@ export class SbsnLive extends DurableObject {
         const L = [...await this.ctx.storage.list({ prefix: 'log:', limit: 10 })]; if (!L.length) break;
         for (const [k, v] of L) { const r = await this.tBot('/cards/trade', { do: 'log', rows: v }); if (!r || !r.ok) { go = false; break; } await this.ctx.storage.delete(k); }
       }
+      for (const k of (await this.ctx.storage.list({ prefix: 'mq:', limit: 20 })).keys()) if (!(await this.tTell(k.slice(3)))) break;
       for (const [k, v] of await this.ctx.storage.list({ prefix: 'rq:', limit: 10 })) { const r = await this.tBot('/cards/trade', Object.assign({ do: 'turnin' }, v)); if (!r || !r.ok) break; await this.ctx.storage.delete(k); }
-      for (const k of (await this.ctx.storage.list({ prefix: 'mq:', limit: 20 })).keys()) {   // the bot can't ask this relay, so it's told: { b, out: [card ids], in: [cards], at }
-        const id = k.slice(3); await this.ctx.storage.delete(k); const at = Date.now(), m = await this.tMoves(id, this.ctx.storage), r = await this.tBot('/cards/trade', { do: 'moves', b: id, out: m.out, in: m.in, at });
-        if (!r || !r.ok) { await this.ctx.storage.put(k, 1); break; }
-      }
     } catch (_) {}
     try { for (const [k, x] of await this.ctx.storage.list({ prefix: 'o:' })) if (Date.now() - x.at > 30 * 864e5) await this.ctx.storage.delete(k); } catch (_) {}   // old offers; finished trades stay under t:
     this.tFl = false;
@@ -1015,6 +1016,7 @@ export class SbsnLive extends DurableObject {
         const q = { id, who: me, at, cards: C }; await T.put('rq:' + id, q); await T.put('mq:' + me, 1); return { ok: true, q };
       });
       if (!r.ok) return no(r.error);
+      await this.tTell(me);   // first, so the bot counts the 10 free slots before the new cards arrive
       const a = await this.tBot('/cards/trade', Object.assign({ do: 'turnin' }, r.q)); if (a && a.ok) await S.delete('rq:' + r.q.id);   // the bot answers the same id with the same pack, so asking twice is safe
       await this.tFlush(); return J({ ok: true, id: r.q.id, pack: (a && a.ok && a.pack) || null });   // null = the pack is on its way
     }

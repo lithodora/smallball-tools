@@ -67,7 +67,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await w.as("bob", { do: "up", c: T(1) }); o = await w.as("ann", { do: "offer", to: w.id.bob, give: [T(11)], get: [T(1)] }); ok((await w.as("bob", { do: "accept", id: o.id })).ok && (await w.binder("ann")).join() === "1" && (await w.binder("bob")).join() === "11" && ![...w.st.keys()].some((k) => /^(in|out):/.test(k)), "and swapped back home, nothing left over"); }
   // full binder
   { const w = await world({ ann: { cards: mk(1, 3) }, bob: { cards: mk(11, 3).concat(mk(14, 1, { par: "one" })) } }); for (const k of ["ann", "bob"]) await w.as(k, { do: "name", x: k + "y" });
-    const tb = w.obj.tBase.bind(w.obj); w.obj.tBase = async (id) => Object.assign(await tb(id), { cap: 3 });
+    const tb = w.obj.tBase.bind(w.obj); w.obj.tBase = async (id) => Object.assign(await tb(id), { cap: 3, capAt: 0 });
     await w.as("ann", { do: "up", c: T(1) }); let o = await w.as("bob", { do: "offer", to: w.id.ann, give: [T(11), T(12)], get: [T(1)] }); r = await w.as("ann", { do: "accept", id: o.id }); ok(!r.ok && /room/.test(r.error), "a full binder can't take 2 for 1: " + r.error);
     o = await w.as("bob", { do: "offer", to: w.id.ann, give: [T(11), T(14)], get: [T(1)] }); ok((await w.as("ann", { do: "accept", id: o.id })).ok, "an even swap plus a 1 of 1 (no slot) is fine"); }
   // the bot misses the record once: it is sent again
