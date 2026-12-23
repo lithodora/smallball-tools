@@ -1,7 +1,7 @@
 // 🃏 The Rip Party's data, shared by the SBSN party board (cards/party/), the Just Ripped side window and the 🃏 Party tab in
 // the SBSN Live Companion: finished packs from the sbsn-live relay (/rips) and trades from the trade forum (/trade).
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
-import { RANK, PRETTY } from "../card-view.mjs?v=4";
+import { RANK, PRETTY } from "../card-view.mjs?v=5";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
 export const PARTY = { open: Date.parse("2026-12-25T00:00:00Z"), end: Date.parse("2026-12-26T05:00:00Z") };   // packs open Dec 24, 7 PM Eastern; the broadcast ends when Christmas Day does
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -14,7 +14,7 @@ const isDT = (m) => m.kind === "gift" && m.g === "dt";   // 🏆 the Golden Delu
 const KIND = (m) => isDT(m) ? "Golden Deluxe Trainer" : m.par === "hawt" ? "HAWT DOG" : m.kind === "gift" ? (m.g === "park" ? "Stadium card" : m.g === "lefty" ? "Lefty Santa Small" : m.g ? m.n || "Gift card" : "Santa Small") : m.par === "one" || m.one ? "1 of 1" : m.par === "star" ? "Christmas Star" : m.par === "gold" ? "Gold " + (m.serial || "") + "/50" : m.par === "holo" ? "Holo" : m.par === "ref" ? "Refractor" : m.par === "dog" ? "Hot Dog" : m.par === "sweater" ? "Ugly Sweater" : m.kind === "leg" ? "Legend" : m.kind === "bat" ? "Cookies & Milk" : m.kind === "tour" ? "Tournament card" : "";
 export const kindOf = KIND;
 export const cardLine = (m) => { const k = KIND(m); return m.kind === "gift" ? k : m.kind === "bat" ? "Cookies & Milk" : m.kind === "tour" ? PRETTY(m).replace(/^🎟 /, "") : m.n + (k && m.kind !== "leg" ? " · " + k : ""); };
-export const whyBig = (m) => isDT(m) ? `No. ${m.dtNo || "?"} of ${m.of || 3}, a Christmas gift from Slip, good for a real Deluxe Trainer` : m.par === "hawt" ? `No. ${m.hawtNo || "?"} of ${m.hawtOf || 12}, one of the rarest cards in the set` : m.g === "park" ? `No. ${m.parkNo || "?"} of ${m.of || 5}, good for a real SmallBall stadium` : m.g === "lefty" ? `No. ${m.leftyNo || "?"} of ${m.of || 3}, a rarer Santa, good for a real Quick Train ticket` : m.kind === "gift" && m.g ? "A Christmas gift card" : m.kind === "gift" ? `No. ${m.santaNo || "?"} of ${m.of || 10}, good for a real Quick Train ticket` : m.par === "one" || m.one ? "The only one that will ever exist" : m.par === "star" ? "For ripping all five Christmas packs" : (m.club && m.club.n) || "";
+export const whyBig = (m) => isDT(m) ? `No. ${m.dtNo || "?"} of ${m.of || 3}, a Christmas gift from Slip, good for a real Deluxe Trainer` : m.par === "hawt" ? `No. ${m.hawtNo || "?"} of ${m.hawtOf || 12}, one of the rarest cards in the set` : m.g === "park" ? `No. ${m.parkNo || "?"} of ${m.of || 5}, good for a real SmallBall stadium item` : m.g === "lefty" ? `No. ${m.leftyNo || "?"} of ${m.of || 3}, a rarer Santa, good for a real Quick Train ticket` : m.kind === "gift" && m.g ? "A Christmas gift card" : m.kind === "gift" ? `No. ${m.santaNo || "?"} of ${m.of || 10}, good for a real Quick Train ticket` : m.par === "one" || m.one ? "The only one that will ever exist" : m.par === "star" ? "For ripping all five Christmas packs" : (m.club && m.club.n) || "";
 // the other specials in a pack, in words: "Ugly Sweater, Hot Dog and 2 Refractors"
 export function also(cards) {
   const c = {}; for (const m of cards) { const k = KIND(m); if (k) c[k] = (c[k] || 0) + 1; }
