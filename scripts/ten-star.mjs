@@ -1,21 +1,22 @@
 // 🔟 10★ watch robot (Slip, Dec 23: "Start tracking information around that 10* threshold").
 // SmallBall gives every club 1 to 100 club stars and rounds up, so 10★ is 91–100 (the Club Kit shows 91 as 10.0, 92 as 10.1).
-// Every Season snapshot run (every 20 minutes) this reads SmallBall's 10★ and 9★ lists (two page reads) and keeps a dated
-// history of every club that has been at 88 or more, with each time a club crosses the 10★ line.
+// The 10★ watch workflow (.github/workflows/ten-star.yml) runs this about every 5 minutes, around the clock. It reads SmallBall's
+// 10★ and 9★ lists (two page reads) and keeps a dated history of every club that has been at 85 or more, with each time a club
+// crosses the 10★ line. (Slip, Dec 23: "Take frequent snap shots of at the top teams".)
 // Writes docs/seasons/ten-star.json, only when something changed. It is the only record of this: don't hand-edit or reset it.
-//   { v: 1, line: 91, from: 88, since, updated_at,
+//   { v: 1, line: 91, from: 85, since, updated_at,
 //     clubs: { "<team id>": { n: name, now: stars or null (not on SmallBall's lists), best: [stars, when], log: [[when, stars or null], …] } },
 //     crossings: [[when, "<team id>", "up" | "down", stars before or null, stars after], …] }   oldest first
-// A club's log starts the first time it is seen at 88+; after that every change is kept, below 88 too, for as long as it is on
+// A club's log starts the first time it is seen at 85+; after that every change is kept, below 85 too, for as long as it is on
 // the lists. SmallBall sends each list's top 100 clubs, so a club can drop off the 9★ list: that is saved as null (unknown), never as
-// a crossing. `when` is when the robot saw it, so a real change can be up to about 20 minutes older (6 hours before Dec 23, 2026,
-// when the history came from the Season snapshots). Club names and stars only: no owner names, no skills.
+// a crossing. `when` is when the robot saw it, so a real change can be about 5 minutes older. Up to Dec 23, 2026 the readings
+// were 1 to 6 hours apart (from the Season snapshots; 85–87 clubs were added that day from the same snapshots). Club names and stars only: no owner names, no skills.
 //
 //   node scripts/ten-star.mjs [--base https://play.smallball.com] [--out docs/seasons/ten-star.json] [--pause 600]
 import fs from "fs";
 import { pathToFileURL } from "url";
 
-export const LINE = 91, FROM = 88;
+export const LINE = 91, FROM = 85;
 export const fresh = () => ({ v: 1, line: LINE, from: FROM, since: "", updated_at: "", clubs: {}, crossings: [] });
 
 // Adds one reading to the history. rows = [{ team_id, name, stars }]; full = rows are SmallBall's whole 9★ and 10★ lists,
@@ -56,9 +57,10 @@ async function main() {
   };
   const ten = await list(10); await new Promise((r) => setTimeout(r, PAUSE)); const nine = await list(9);
   if (!nine.length) { console.log("10★ watch: SmallBall's 9★ list is empty (between seasons?). Nothing saved."); return; }
+  H.from = FROM;
   const n = H.crossings.length, changed = addReading(H, ten.concat(nine), new Date().toISOString());
   if (changed) fs.writeFileSync(OUT, JSON.stringify(H));
   const now = Object.values(H.clubs).filter((c) => c.now >= FROM).sort((a, b) => b.now - a.now);
-  console.log(`10★ watch: ${changed ? "updated" : "no change"} · ${now.filter((c) => c.now >= LINE).length} club(s) at 10★ · ${H.crossings.length - n} new crossing(s) · 88+: ${now.map((c) => c.n + " " + c.now).join(", ") || "none"}`);
+  console.log(`10★ watch: ${changed ? "updated" : "no change"} · ${now.filter((c) => c.now >= LINE).length} club(s) at 10★ · ${H.crossings.length - n} new crossing(s) · ${FROM}+: ${now.map((c) => c.n + " " + c.now).join(", ") || "none"}`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

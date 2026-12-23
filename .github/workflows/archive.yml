@@ -34,6 +34,8 @@ jobs:
           node scripts/archive.mjs --max 1500 --pause 350
       - name: List the lefties (Club Kit L badges and Collector Cards)
         run: node scripts/hands.mjs || echo "The lefty list failed; Real Stats still commits."
+      - name: Match each top club's games to its stars at the time (At the Top tracker pages, docs/realstats/top/)
+        run: node scripts/ten-star-games.mjs || echo "The At the Top games failed; Real Stats still commits."
       - name: Pick the Stats Booth's numbers
         run: node scripts/booth.mjs || echo "The Stats Booth numbers failed; Real Stats still commits."
       - name: Score SmallBall Fantasy (test board)
