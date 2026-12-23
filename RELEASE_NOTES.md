@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.347.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.347.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.347.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.347.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.348.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.348.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.348.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -22,6 +22,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.348.0: 👍 👎 quick votes)
+- 👍 👎 **Vote on the features you use:** on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next. Press the same thumb again to take a vote back.
+- 📝 **Rate more features** in the Feedback form lists everything else, with a search box. On a phone, open ☰ → 📝 Feedback and the page you're on is right at the top.
+- 🌐 smallball.club has the thumbs too, just above the 📝 Feedback tab (computers) or in the form. The first vote asks for your owner name.
+- 🙈 Don't want the thumbs? ⚙ → 🔘 Chips turns them off.
 
 ## December 23, 2026 (Club Kit 1.347.0: 🔎 feedback checks your settings)
 - 🔎 **Feedback checks your settings while you type:** say something is missing and it looks at your own switches. "Check this first: your 📈 Stat trends switch is off", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.

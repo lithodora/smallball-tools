@@ -2,7 +2,7 @@
 <title>📝 Feedback log · admin</title><meta name="robots" content="noindex">
 <!-- 📝 Slip's feedback log: every report from ../ with who sent it, in three lists (broken / ideas / liked it before). Admin key =
      the bot's shared secret, kept only in this tab. Player-written prompts are suggestions to read: nothing runs them. -->
-<link rel="stylesheet" href="../feedback.css?v=2">
+<link rel="stylesheet" href="../feedback.css?v=3">
 <style>
 main,.hd .in{max-width:1180px}
 .lg{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start}
@@ -12,6 +12,8 @@ main,.hd .in{max-width:1180px}
 .one{position:sticky;top:12px;background:var(--card);border-radius:16px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}.one h2{margin:0;font-size:24px;color:#fff}
 .one .pics{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}.one .pics a{display:block}.one .pics img{width:100%;max-height:300px;object-fit:contain;background:#081021;border-radius:10px;display:block}
 .one blockquote{margin:10px 0;padding:10px 14px;background:var(--navy);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.one .pr{border:2px solid #6b4fc4}
+.sb{display:grid;gap:7px}.sb details{background:var(--card);border-radius:12px;padding:10px 12px}.sb summary{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,58px) minmax(80px,1fr);gap:8px;align-items:center;font-weight:700;font-size:16px}.sb summary span{white-space:nowrap}.sb i{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--navy)}.sb i u{background:#4ade80}.sb i s{background:#ff5a6e}.sb p{margin:8px 0 0;font-size:15px}
+@media(max-width:620px){.sb summary{grid-template-columns:repeat(4,auto);justify-content:start}.sb summary b,.sb summary i{grid-column:1/-1}}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.muted{color:var(--soft);font-size:14px}
 @media(max-width:860px){.lg{grid-template-columns:1fr}.one{position:static;max-height:none}}
 </style>
@@ -23,9 +25,10 @@ main,.hd .in{max-width:1180px}
   <div class="err" id="err" role="alert"></div>
   <div id="app" hidden>
     <div class="tabs" id="ty"></div><div class="tabs" id="st"></div>
-    <div class="row"><input type="text" id="q" placeholder="Search names, words, places" aria-label="Search" style="max-width:340px"><button class="big g" id="csv">⬇ Log for Google Sheets</button><button class="big g" id="tpb">🦸 Super Suggester questions</button></div>
+    <div id="sb" hidden></div>
+    <div class="row" id="tools"><input type="text" id="q" placeholder="Search names, words, places" aria-label="Search" style="max-width:340px"><button class="big g" id="csv">⬇ Log for Google Sheets</button><button class="big g" id="tpb">🦸 Super Suggester questions</button></div>
     <section class="c" id="tp" hidden></section>
-    <div class="lg"><div id="list"></div><div id="one"></div></div>
+    <div class="lg" id="lg"><div id="list"></div><div id="one"></div></div>
   </div>
 </main>
 <script>
@@ -49,8 +52,9 @@ main,.hd .in{max-width:1180px}
   function paint() {
     var n = function (f) { return ROWS.filter(f).length; };
     $('sum').textContent = ROWS.length + ' reports · ' + n(function (r) { return r.st === 'new'; }) + ' new · ' + n(function (r) { return r.w; }) + ' waiting on you';
-    tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log']]), F.ty, function (v) { F.ty = v; if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
+    tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log'], ['rates', '📊 Scoreboard']]), F.ty, function (v) { F.ty = v; if (v === 'rates') { paint(); return rates(); } if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
     tabs($('st'), [['open', 'Open'], ['all', 'All']].concat(Object.keys(ST).map(function (k) { return [k, ST[k]]; })), F.st, function (v) { F.st = v; paint(); });
+    var sbd = F.ty === 'rates'; $('sb').hidden = !sbd; $('st').hidden = $('tools').hidden = $('lg').hidden = sbd; if (sbd) return;
     var L = seen(); $('list').innerHTML = L.map(function (r) { return '<button type="button" class="it' + (CUR === r.id ? ' on' : '') + '" data-id="' + r.id + '" data-ty="' + esc(r.ty) + '"><b>' + esc(r.n) + '</b>' + (r.ss ? ' 🦸' : '') + (r.p ? ' 📸' : '') + (r.pr ? ' ✨' : '') + (r.w ? ' 💬' : '') + '<span class="s">' + esc(r.s) + '</span><small>' + ST[r.st] + ' · ' + esc(r.area) + ' · ' + when(r.at) + '</small></button>'; }).join('') || '<p class="muted">Nothing here.</p>';
   }
   $('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); };
@@ -80,11 +84,24 @@ main,.hd .in{max-width:1180px}
     $('cp').onclick = function () { navigator.clipboard.writeText(forClaude(r)).then(function () { $('cp').textContent = '✓ Copied'; }, function () { $('cp').textContent = 'Couldn\'t copy'; }); };
     $('dr').onclick = function () { var b = $('dr'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Delete for good?'; return; } api({ do: 'drop', id: r.id }).then(function () { ROWS = ROWS.filter(function (x) { return x.id !== r.id; }); CUR = null; $('one').innerHTML = ''; history.replaceState(null, '', location.pathname); paint(); }).catch(function () { }); };
   }
-  $('csv').onclick = function () {
+  // 👍 Scoreboard: one line per feature. One person on two devices (same owner name) counts once, newest vote first.
+  var VOT = [], SORT = 'up', SORTS = { up: 'Most liked', u: 'Used most', f: 'Favorites', dn: 'Needs work' };
+  function rates() { VOT = []; $('sb').innerHTML = '<p>Loading…</p>'; (function more(cur) { return api({ do: 'rates', cur: cur }).then(function (o) { VOT = VOT.concat(o.rows); if (o.cur) return more(o.cur); }); })('').then(board).catch(function () { $('sb').innerHTML = ''; }); }
+  function tally() {
+    var B = {}, who = {}; VOT.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (p) { var w = p.n.trim().toLowerCase(); who[w] = 1; Object.keys(p.r).forEach(function (k) { var x = p.r[k], b = B[k] = B[k] || { k: k, n: x.n, by: {}, up: [], dn: [], u: [], f: [] }; if (b.by[w]) return; b.by[w] = 1; if (x.v === 1) b.up.push(p.n); if (x.v === -1) b.dn.push(p.n); if (x.u) b.u.push(p.n); if (x.f) b.f.push(p.n); }); });
+    var L = Object.keys(B).map(function (k) { return B[k]; }).sort(function (a, b) { return b[SORT].length - a[SORT].length || (b.up.length - b.dn.length) - (a.up.length - a.dn.length) || b.f.length - a.f.length || b.u.length - a.u.length || (a.n < b.n ? -1 : 1); }); L.who = Object.keys(who).length; return L;
+  }
+  function board() {
+    var L = tally(); $('sb').innerHTML = '<p>' + L.who + (L.who === 1 ? ' person has' : ' people have') + ' voted on ' + L.length + (L.length === 1 ? ' feature' : ' features') + '. Press one to see who.</p><div class="tabs" id="so"></div><div class="row"><button class="big g" id="sbc">⬇ Scoreboard for Google Sheets</button><button class="big g" id="sbp">📋 Copy for Claude</button></div><div class="sb">' + L.map(function (b) { var t = b.up.length + b.dn.length || 1; return '<details><summary><b>' + esc(b.n) + '</b><span>👍 ' + b.up.length + '</span><span>👎 ' + b.dn.length + '</span><span>🔁 ' + b.u.length + '</span><span>⭐ ' + b.f.length + '</span><i><u style="width:' + b.up.length / t * 100 + '%"></u><s style="width:' + b.dn.length / t * 100 + '%"></s></i></summary>' + [['👍 Likes it', b.up], ['👎 Not for them', b.dn], ['🔁 Uses it a lot', b.u], ['⭐ Favorite', b.f]].map(function (x) { return x[1].length ? '<p><b>' + x[0] + ':</b> ' + esc(x[1].join(', ')) + '</p>' : ''; }).join('') + '</details>'; }).join('') + '</div>';
+    tabs($('so'), Object.keys(SORTS).map(function (k) { return [k, SORTS[k]]; }), SORT, function (v) { SORT = v; board(); });
+    $('sbc').onclick = function () { csv('feature-scoreboard.csv', [['Feature', 'Thumbs up', 'Thumbs down', 'Use it a lot', 'Favorite', 'Who likes it', 'Who doesn\'t', 'Who uses it a lot', 'Whose favorite']].concat(tally().map(function (b) { return [b.n, b.up.length, b.dn.length, b.u.length, b.f.length, b.up.join(', '), b.dn.join(', '), b.u.join(', '), b.f.join(', ')]; }))); };
+    $('sbp').onclick = function () { var L = tally(); navigator.clipboard.writeText('SmallBall feature scoreboard, ' + when(Date.now()) + ', ' + L.who + ' voters (👍 / 👎 / uses it a lot / favorite):\n' + L.map(function (b) { return '- ' + b.n + ': ' + [b.up.length, b.dn.length, b.u.length, b.f.length].join(' / '); }).join('\n')).then(function () { $('sbp').textContent = '✓ Copied'; }, function () { $('sbp').textContent = 'Couldn\'t copy'; }); };
+  }
+  function csv(file, rows) {
     var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var t = [['Ticket', 'When (ET)', 'Name', 'Club', 'Kind', 'Where', 'Status', 'Pictures', 'Using', 'What they said']].concat(ROWS.map(function (r) { return [tick(r.id), when(r.at), r.n, r.c, TY[r.ty], r.area, ST[r.st], r.p, r.ed || 'website', r.s]; })).map(function (x) { return x.map(c).join(','); }).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' })); a.download = 'feedback-log.csv'; a.click();
-  };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (x) { return x.map(c).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = file; a.click();
+  }
+  $('csv').onclick = function () { csv('feedback-log.csv', [['Ticket', 'When (ET)', 'Name', 'Club', 'Kind', 'Where', 'Status', 'Pictures', 'Using', 'What they said']].concat(ROWS.map(function (r) { return [tick(r.id), when(r.at), r.n, r.c, TY[r.ty], r.area, ST[r.st], r.p, r.ed || 'website', r.s]; }))); };
   $('tpb').onclick = function () { var T = $('tp'); T.hidden = !T.hidden; T.innerHTML = '<h2>🦸 What do you want opinions on?</h2><div class="muted">One question a line. Super Suggesters get asked each one once. To change who sees it where, start a line with a place and a colon, like <b>trainer:</b> (club, games, watch, trainer, hill, league, stats, chat, cards, sbsn, alerts, look, phone).</div><textarea id="tx" rows="8" style="margin-top:8px">' + esc(TOP.map(function (x) { return x.area + ': ' + x.q; }).join('\n')) + '</textarea><div class="row"><button class="big one-main" id="ts">Save questions</button></div>';
     $('ts').onclick = function () { var L = $('tx').value.split('\n').map(function (l) { var m = /^\s*(club|games|watch|trainer|hill|league|stats|chat|cards|sbsn|alerts|look|site|phone|other)\s*:\s*(.+)$/i.exec(l), q = (m ? m[2] : l).trim(), was = TOP.filter(function (x) { return x.q === q; })[0]; return { q: q, area: m ? m[1].toLowerCase() : 'other', id: was ? was.id : '' }; }).filter(function (x) { return x.q; }); api({ do: 'topics', topics: L }).then(function (o) { TOP = o.topics; $('ts').textContent = '✓ Saved'; }).catch(function () { }); }; };
   $('q').oninput = paint; $('go').onclick = load; $('k').onkeydown = function (e) { if (e.key === 'Enter') load(); };

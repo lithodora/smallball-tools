@@ -56,7 +56,7 @@
     var Q = $('quick'); Q.innerHTML = '';
     T.rows.forEach(function (r) { var l = document.createElement('label'), c = document.createElement('div'); l.textContent = r[1]; c.className = 'chips'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', r[1]); Q.appendChild(l); Q.appendChild(c);
       (function draw() { chips(c, r[2].map(function (x) { return [x, x]; }), S[r[0]], function (v) { S[r[0]] = S[r[0]] === v ? '' : v; if (ty === 'close' && r[0] === 'often') $('t').placeholder = CLOSE[S.often] || T.ph; draw(); }); })(); });
-    prompt(); hint(); if (!matchMedia('(pointer:coarse)').matches) $('t').focus({ preventScroll: true });
+    rate(); prompt(); hint(); if (!matchMedia('(pointer:coarse)').matches) $('t').focus({ preventScroll: true });
   }
   $('pick').onclick = function (e) { var b = e.target.closest('[data-ty]'); if (b) setType(b.dataset.ty); };
 
@@ -168,6 +168,39 @@
     }).catch(function () { pix(); fail('No picture taken. You can paste or add one instead.'); });
   }
 
+  // ── 👍 👎 Quick votes (rate.js): the page you're on first, everything else under Rate more ──
+  // In the kit's panel the kit keeps and sends the votes (S.kitR); on the website this page does.
+  var R = window.SBRate, RT = { here: null, r: {}, q: '', open: false };
+  var GA = { clubpage: 'club', squad: 'club', lists: 'games', games: 'games', trainer: 'trainer', player: 'watch', hill: 'hill', look: 'look', badges: 'look' }, NOVOTE = ['grumpy', 'supsug'], NAME = { phdt: '📱 Phone Deluxe Trainer', phst: '📱 Phone Standard Trainer' };
+  function rrow(x, top) {
+    var o = RT.r[x.id] || {}, b = function (k, on, t, l, c) { return '<button type="button" class="rb' + (c || '') + (on ? ' on' : '') + '" data-r="' + k + '" aria-pressed="' + !!on + '" aria-label="' + l + '" title="' + l + '">' + t + '</button>'; };
+    return '<div class="rr' + (top ? ' top' : '') + '" data-id="' + esc(x.id) + '" data-n="' + esc(x.name) + '"><b>' + esc(x.name) + '</b>' + b('up', o.v === 1, '👍', 'Thumbs up', ' th') + b('down', o.v === -1, '👎', 'Thumbs down', ' th') +
+      (top || o.v || o.u || o.f ? '<div class="rx">' + b('use', o.u, (o.u ? '✓' : '🔁') + ' I use it a lot', 'I use it a lot') + (o.v === -1 ? '<button type="button" class="rb" data-why>📝 Say why</button>' : b('fav', o.f, (o.f ? '✓' : '⭐') + ' My favorite', 'My favorite')) + '</div>' : '') + '</div>';
+  }
+  function rlist() {
+    var h = RT.here, seen = {}, A = [], K = [], W = [], q = RT.q.toLowerCase(); if (h) seen[h.id] = 1;
+    var add = function (L, x) { if (seen[x.id] || (q && x.name.toLowerCase().indexOf(q) < 0)) return; seen[x.id] = 1; L.push(x); };
+    var all = S.set.filter(function (x) { return x[2] && x[4] !== 'na' && NOVOTE.indexOf(x[0]) < 0; }).map(function (x) { return { id: x[0], name: NAME[x[0]] || nm(x[1]), area: GA[x[5]] || '' }; }), pg = R.pages.filter(function (p) { return S.set.length || p[4]; }).map(function (p) { return { id: p[0], name: p[1], area: p[2], web: !p[3] }; });
+    pg.concat(all).forEach(function (x) { if (S.area && x.area === S.area) add(A, x); }); pg.forEach(function (x) { add(x.web || !S.set.length ? W : K, x); }); all.forEach(function (x) { add(K, x); });
+    return [['Close to this page', A], ['In the Club Kit', K], ['On SmallBall.Club', W]].map(function (g) { return g[1].length ? '<h3>' + g[0] + '</h3>' + g[1].map(function (x) { return rrow(x); }).join('') : ''; }).join('') || '<p>Nothing by that name.</p>';
+  }
+  function rate() {
+    var B = $('rate'); B.hidden = !R || $('pick').hidden || !!S.ty; if (B.hidden) return; var h = RT.here, noName = $('name').value.trim().length < 2, any = Object.keys(RT.r).length;
+    B.innerHTML = '<h2>' + (h ? 'Quick vote' : '👍 or 👎') + '<small>' + (h ? 'One tap. It helps us pick what to work on.' : 'Vote on any feature. It helps us pick what to work on.') + '</small></h2>' + (h ? rrow(h, true) : '') +
+      (noName && any ? '<label for="rname">Your owner name, so it counts</label><input type="text" id="rname" maxlength="40" autocomplete="nickname">' : '') + '<details' + (RT.open ? ' open' : '') + '><summary>Rate more features</summary><input type="text" id="rq" placeholder="Find a feature" aria-label="Find a feature" value="' + esc(RT.q) + '"><div id="rl">' + (RT.open ? rlist() : '') + '</div></details>';
+    B.querySelector('details').ontoggle = function (e) { if (e.target.open === RT.open) return; RT.open = e.target.open; $('rl').innerHTML = RT.open ? rlist() : ''; };
+    $('rq').oninput = function () { RT.q = $('rq').value.trim(); $('rl').innerHTML = rlist(); };
+    if ($('rname')) $('rname').onchange = function () { var v = $('rname').value.trim(); if (v.length < 2) return; $('name').value = v; ls('sbc-fb-name', v); rsend(); rate(); };
+  }
+  function rsend() { if (!S.kitR) R.send($('name').value, { ed: 'website' }); }
+  $('rate').onclick = function (e) {
+    var b = e.target.closest('button'), c = e.target.closest('.rr'); if (!b || !c) return; var id = c.dataset.id, n = c.dataset.n;
+    if ('why' in b.dataset) { S.topic = 'What would make ' + n + ' better?'; setType('idea'); return; }
+    var o = R.tap(RT.r[id], b.dataset.r, n), had = Object.keys(RT.r).length; if (o) RT.r[id] = o; else delete RT.r[id];
+    if (S.kitR) tell({ do: 'rate', id: id, rec: o, name: $('name').value.trim() }); else { R.set(id, o); rsend(); }
+    if (!!had !== !!Object.keys(RT.r).length && $('name').value.trim().length < 2) rate(); else { c.outerHTML = rrow({ id: id, name: n }, c.classList.contains('top')); var k = $('rate').querySelector('.rr[data-id="' + id + '"] [data-r="' + b.dataset.r + '"]'); if (k) k.focus(); }
+  };
+
   // ── Send ──
   function keepMine(m) { S.mine = [m].concat(S.mine.filter(function (x) { return x.id !== m.id; })).slice(0, 12); ls('sbc-fb-mine', JSON.stringify(S.mine)); }
   $('f').onsubmit = function (e) {
@@ -184,14 +217,14 @@
   function sent(id, name) {
     $('f').hidden = $('pick').hidden = true; var D = $('done'); D.hidden = false; delete document.body.dataset.ty;
     D.innerHTML = '<div class="fly">⚾</div><h2>Got it, ' + esc(name.split(' ')[0]) + '!</h2><p><span class="tk">' + esc(tick(id)) + '</span></p><p>' + (EMB ? 'We\'ll tell you right here when Slip answers.' : 'Slip\'s answer shows under 📬 Mine on this device.') + '</p><div class="bs"><button type="button" class="big one-main" data-d="again">Send another</button><button type="button" class="big g" data-d="mine">📬 My feedback</button></div>' + (S.ss === false ? '<div class="hero"><i>🦸</i><div><b>Super Suggester</b><span>We ask you quick questions while you play. Turn it off any time.</span></div><button type="button" class="big one-main" data-d="ss">I\'m in</button></div>' : '');
-    $('mineb').hidden = false; scrollTo(0, 0);
+    $('mineb').hidden = false; rate(); scrollTo(0, 0);
   }
   $('done').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'again') home(); else if (b.dataset.d === 'mine') mine(); else { S.ss = true; tell({ do: 'ss', on: true }); b.closest('.hero').innerHTML = '<i>🦸</i><div><b>You\'re a Super Suggester!</b><span>Turn it off in ⚙ Settings → Pop-ups.</span></div>'; } };
-  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; pix(); prompt(); fail(''); }
+  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; pix(); prompt(); fail(''); rate(); }
 
   // ── 📬 My feedback: where each one stands, and the talk with Slip ──
   function mine() {
-    var M = $('mine'); $('pick').hidden = $('f').hidden = $('done').hidden = true; M.hidden = false; $('mined').hidden = true;
+    var M = $('mine'); $('pick').hidden = $('f').hidden = $('done').hidden = true; M.hidden = false; $('mined').hidden = true; rate();
     M.innerHTML = '<h2>📬 My feedback</h2><p>Loading…</p>'; tell({ do: 'seen' });
     post({ do: 'mine', list: S.mine }).then(function (o) {
       var L = o.list || []; ls('sbc-fb-seen', String(Date.now()));
@@ -211,7 +244,7 @@
   // ── Start: in a panel, wait for the page around it to say what you're looking at ──
   S.from = device(); try { S.mine = (JSON.parse(ls('sbc-fb-mine') || '[]') || []).filter(function (x) { return x && x.id && x.tok; }); } catch (e) { }
   $('name').value = ls('sbc-fb-name') || ''; $('disc').value = ls('sbc-fb-disc') || '';
-  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); $('mineb').hidden = !S.mine.length; if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
+  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); $('mineb').hidden = !S.mine.length; if (R) { RT.here = RT.here || R.here(S.from.page || ''); if (!S.kitR) RT.r = R.get().r; } rate(); if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
   if (!EMB) {
     var P = new URLSearchParams(location.search), rf = document.referrer; S.from.page = page(P.get('from') || (rf && rf.indexOf(location.origin + location.pathname) !== 0 ? rf : ''));
     start(); if (TY[P.get('ty')]) setType(P.get('ty')); if (location.hash === '#mine') mine();
@@ -224,6 +257,7 @@
         var ok2 = function (x) { return Array.isArray(x) && typeof x[0] === 'string'; }; S.set = (Array.isArray(d.set) ? d.set : []).filter(ok2); S.pops = (Array.isArray(d.pops) ? d.pops : []).filter(ok2); if (S.set.length) settings();
         if (/^1\.\d{3}\./.test(S.from.ver || '') && !/store/.test(S.from.ed || '')) fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/version.json').then(function (r) { return r.json(); }).then(function (v) { LATEST = String(v.version || ''); hint(); }).catch(function () { });
         if (d.name) $('name').value = d.name; S.club = String(d.club || ''); S.area = d.area || ''; S.topic = String(d.topic || '').slice(0, 140); S.ss = typeof d.ss === 'boolean' ? d.ss : null; S.snap = !!d.snap;
+        if (d.rates && typeof d.rates === 'object') { S.kitR = true; RT.r = d.rates; }
         (d.mine || []).forEach(function (m) { if (m && m.id && m.tok && !S.mine.some(function (x) { return x.id === m.id; })) S.mine.push(m); }); S.mine = S.mine.slice(0, 12);
         start(); if (d.back) undraft(d.back); else if (TY[d.ty] && !S.topic) setType(d.ty); $('mined').hidden = !d.dot; if (d.open === 'mine') mine();
       } else if (d.do === 'shot') { if (d.data) addUrl(d.data); else fail(d.why || 'No picture taken. You can paste or add one instead.'); }

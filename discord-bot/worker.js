@@ -2407,6 +2407,8 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { do:'mine', list:[{id,tok}] }    the sender's own reports: status and the talk with Slip
 //   POST /feedback { do:'say', id, tok, t }          the sender answers
 //   POST /feedback { do:'pic', id, n, tok | key }    one picture
+//   POST /feedback { do:'rate', tok, name, club, ed, r:{feature:{v,u,f,n}} }   👍 👎 one device's whole set of votes (fb:v:<tok>; docs/feedback/rate.js)
+//   POST /feedback { key, do:'rates', cur? } · { key, do:'unrate', id }          everyone's votes, for the log's scoreboard
 //   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
 //   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
 // Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
@@ -2467,6 +2469,18 @@ async function feedbackRoute(req, env, ctx) {
       embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : ty === 'close' ? 0x4ade80 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
     return out({ ok: true, id, tok: r.tok });
   }
+  if (o.do === 'rate') {
+    const tok = /^[a-f0-9]{32}$/.test(String(o.tok || '')) ? String(o.tok) : '', name = line(o.name, 40), r = {};
+    if (!tok) return out({ error: 'That vote didn\'t come through. Try again.' }, 400);
+    if (name.length < 2) return out({ error: 'Put your owner name on it first.' }, 400);
+    if (!(await clanLimit(env, req, 'feedbackrate', 120))) return out({ error: 'That\'s a lot of votes for one hour. Try again a little later.' }, 429);
+    for (const [k, x] of Object.entries(o.r && typeof o.r === 'object' ? o.r : {}).slice(0, 200)) {
+      if (!/^[a-z0-9]{2,24}$/.test(k) || !x || typeof x !== 'object') continue;
+      const v = x.v === 1 || x.v === -1 ? x.v : 0, u = x.u ? 1 : 0, f = x.f && v === 1 ? 1 : 0, n = line(x.n, 60); if (n && (v || u || f)) r[k] = { v, u, f, n };
+    }
+    if (Object.keys(r).length) await kv.put('fb:v:' + tok, JSON.stringify({ n: name, c: String(o.club || '').replace(/\D/g, '').slice(0, 9), ed: line(o.ed, 30), at: Date.now(), r })); else await kv.delete('fb:v:' + tok);
+    return out({ ok: true });
+  }
   if (o.do === 'mine') {
     const L = (Array.isArray(o.list) ? o.list : []).slice(0, 12), res = [];
     for (const x of L) { const r = await load(okId(x && x.id)); if (r && x.tok && r.tok === x.tok) res.push(pub(r)); }
@@ -2492,6 +2506,12 @@ async function feedbackRoute(req, env, ctx) {
     const l = await kv.list({ prefix: 'fb:r:', limit: 500, cursor: o.cur || undefined });
     return out({ ok: true, rows: l.keys.map((k) => Object.assign({ id: k.name.slice(5) }, k.metadata || {})), cur: l.list_complete ? '' : l.cursor || '', topics: o.cur ? undefined : await topics(), channel: !!env.FEEDBACK_CHANNEL });
   }
+  if (o.do === 'rates') {
+    const l = await kv.list({ prefix: 'fb:v:', limit: 100, cursor: o.cur || undefined });
+    const rows = await Promise.all(l.keys.map(async (k) => { try { return Object.assign({ id: k.name.slice(5) }, JSON.parse(await kv.get(k.name))); } catch (e) { return null; } }));
+    return out({ ok: true, rows: rows.filter((x) => x && x.r), cur: l.list_complete ? '' : l.cursor || '' });
+  }
+  if (o.do === 'unrate') { if (/^[a-f0-9]{32}$/.test(String(o.id || ''))) await kv.delete('fb:v:' + o.id); return out({ ok: true }); }
   if (o.do === 'topics') {
     const T = (Array.isArray(o.topics) ? o.topics : []).slice(0, 30).map((x) => ({ id: line(x && x.id, 24).replace(/[^\w-]/g, '') || 't' + Math.random().toString(36).slice(2, 9), q: line(x && x.q, 140), area: line(x && x.area, 20).replace(/[^\w-]/g, '') || 'other' })).filter((x) => x.q.length > 5);
     await kv.put('fb:topics', JSON.stringify(T)); return out({ ok: true, topics: T });

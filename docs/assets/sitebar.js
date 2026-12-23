@@ -70,6 +70,6 @@
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=4'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=3'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
-  var fb = document.createElement('script'); fb.src = root + 'assets/feedback.js?v=1'; fb.defer = true; document.head.appendChild(fb);   // 📝 Feedback tab (right edge)
+  var fb = document.createElement('script'); fb.src = root + 'assets/feedback.js?v=2'; fb.defer = true; document.head.appendChild(fb);   // 📝 Feedback tab (right edge)
   var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=4'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up
 })();

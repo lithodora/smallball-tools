@@ -7,7 +7,7 @@
      you're looking at (do:'ctx') and takes the screenshot (do:'snap' → do:'shot'); on its own the form works it out itself.
      Reports go to the bot (POST /feedback); each sender keeps a private token for their own reports (localStorage sbc-fb-mine,
      and the kit's sbx-fb). Slip's log is admin/. Every message has sbfb:1. -->
-<link rel="stylesheet" href="feedback.css?v=2">
+<link rel="stylesheet" href="feedback.css?v=3">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <header class="hd">
@@ -15,6 +15,7 @@
   <button type="button" class="mineb" id="mineb" hidden>📬 Mine<b id="mined" hidden></b></button><button type="button" class="x" id="x" aria-label="Close" hidden>✕</button></div>
 </header>
 <main id="m">
+  <section class="c rt" id="rate" hidden aria-label="Quick votes"></section>
   <section class="pick" id="pick" aria-label="What kind of feedback?">
     <button type="button" data-ty="bug"><i>🐞</i><b>Something's broken</b><em>Broken</em><span>Wrong, stuck or missing</span></button>
     <button type="button" data-ty="idea"><i>💡</i><b>I have an idea</b><em>Idea</em><span>It would look or work better like…</span></button>
@@ -41,6 +42,6 @@
 </main>
 <div id="ed" class="ed" hidden role="dialog" aria-label="Mark the spot"></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="hints.js?v=1"></script><script src="feedback.js?v=2"></script>
+<script src="hints.js?v=1"></script><script src="rate.js?v=1"></script><script src="feedback.js?v=3"></script>
 <script>if(window.parent===window){var s=document.createElement('script');s.src='../assets/sitebar.js';s.defer=true;document.head.appendChild(s)}</script>
 </body></html>

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.347.0
+// @version      1.348.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.347.0";   // filled in by the build
+  const KIT_VERSION = "1.348.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4489,6 +4489,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.348.0", d: "Dec 23", items: ["👍 👎 <b>Quick votes:</b> on a page like 🎟 Ticket inventory or ⛰️ Hold the Hill, tap a thumb beside 📝 Feedback, bottom left. Then add 🔁 Use it a lot or ⭐ Favorite if it fits. Your votes help pick what gets worked on next.", "📝 <b>Rate more features</b> in the Feedback form lists everything else, with a search box. Press the same thumb again to take a vote back."], mob: ["👍 👎 <b>Quick votes:</b> open ☰ → 📝 Feedback on any page and tap a thumb, plus 🔁 I use it a lot or ⭐ My favorite. Rate more features lists everything else."] },
     { v: "1.347.0", d: "Dec 23", items: ["🔎 <b>Feedback checks your settings while you type:</b> say something is missing and it looks at your own switches. \"Check this first: your 📈 Stat trends switch is off\", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.", "🎯 <b>So close!</b> is a new kind of feedback: really close, one tweak · good direction, but… · right idea, wrong spot.", "⚙ Your kit settings now go along with a report, so we can find the trouble faster. You see them before you send; notes and names are never in there."] },
     { v: "1.346.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages in the Standard Trainer too:</b> the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top."] },
     { v: "1.345.0", d: "Dec 23", k: "big", mob: ["📝 <b>Tell us what you think, in about a minute:</b> ☰ menu → 📝 Feedback. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "🖼 <b>Show, don't tell:</b> add a screenshot, then circle the spot. You can cover anything private.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you.", "🦸 <b>Super Suggester (off to start):</b> turn it on in the kit's settings to get asked often about new things. 📬 Mine shows what Slip answered."], items: ["📝 <b>Tell us what you think, in about a minute:</b> the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "📸 <b>Show, don't tell:</b> one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you. Change any word you like.", "🦸 <b>Super Suggester (off to start):</b> turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered."] },
@@ -25547,7 +25548,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const c = chipsCfg(), st = sbsnState(), lk = sbsnKey(st);
     const pos = [["br", "↘ Bottom right"]].concat(MOBILE || TABLET ? [["bl", "↙ Bottom left"]] : [], [["tr", "↗ Top right"], ["tl", "↖ Top left"]]);
     const list = [["live", "🔴 SBSN LIVE", lk ? "Shows while SBSN is live on Twitch. Hiding it lasts for this show only." : "Shows while SBSN is live on Twitch (it isn't right now). Hiding it lasts for one show."],
-      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]].concat(MOBILE ? [] : [["fb", "📝 Feedback", "Beside 🧰 Club Kit, bottom left. It stays in the 🧰 menu either way"]]);
+      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]].concat(MOBILE ? [] : [["fb", "📝 Feedback", "Beside 🧰 Club Kit, bottom left. It stays in the 🧰 menu either way"], ["rate", "👍 👎 Quick vote", "Beside 📝 Feedback, on pages you can rate. You can always vote in the 📝 form"]]);
     return '<section id="ss-chips"><h3>🔘 Chips</h3><p>The round buttons at the bottom of the page: pick the ones you want and where they sit. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">📺 Watch SBSN on</b><select data-sbsndest><option value="comp"' + (sbsnToTw() ? "" : " selected") + '>The SBSN Companion (watch, chat and bet Dingers)</option><option value="tw"' + (sbsnToTw() ? " selected" : "") + ">Twitch</option></select></div>" +
       '<div class="s-row"><b style="min-width:140px">📍 Where</b><select data-chippos>' + pos.map(([v, l]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
@@ -27083,6 +27084,8 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       "#sbx-fb-launch:hover{transform:translateY(-2px) rotate(-1.5deg)}#sbx-fb-launch[hidden],html.sbx-onair #sbx-fb-launch,html.sbx-focus #sbx-fb-launch{display:none!important}" +
       ".sbx-fb-dot{position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:999px;background:#facc15;box-shadow:0 0 0 2px #111a2e}" +
       "@media (max-width:1180px) and (hover:hover){#sbx-fb-launch .sbx-fb-w{display:none}}" +
+      "#sbx-rate{position:fixed;left:270px;bottom:16px;z-index:2147482998;box-sizing:border-box;display:flex;align-items:center;gap:4px;height:38px;margin:0;padding:3px 5px;border-radius:999px;background:#111a2e;color:#f4ebd9;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px #facc15;font:700 13px/1 system-ui,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap}#sbx-rate[hidden],html.sbx-onair #sbx-rate,html.sbx-focus #sbx-rate{display:none!important}" +
+      "#sbx-rate .sbx-rate-n{padding:0 4px 0 9px}#sbx-rate.sbx-rate-s .sbx-rate-n{display:none}#sbx-rate button{all:unset;box-sizing:border-box;cursor:pointer;min-width:34px;height:30px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 system-ui,sans-serif;color:#f4ebd9;transition:transform .12s ease}#sbx-rate button:hover{background:#1e293b}#sbx-rate button:active{transform:scale(.88)}#sbx-rate button:focus-visible{outline:2px solid #facc15}#sbx-rate button.sbx-rate-on{background:#facc15;color:#1b1300}#sbx-rate button.sbx-rate-on[data-r=up]{background:#16a34a}#sbx-rate button.sbx-rate-on[data-r=down]{background:#dc2626}#sbx-rate button:is([data-r=up],[data-r=down],[data-r=show]){font-size:16px}" +
       "#sbx-fbp{position:fixed;right:0;top:0;bottom:0;z-index:2147483600;box-sizing:border-box;width:min(500px,100vw);background:#0e1b33;box-shadow:-12px 0 40px rgba(0,0,0,.5);transform:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}#sbx-fbp.sbx-fbp-out{transform:translateX(105%)}#sbx-fbp.sbx-fbp-snap{visibility:hidden!important;transition:none}" +
       "#sbx-fbp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}#sbx-fbp .sbx-fbp-w{position:absolute;left:0;right:0;top:40%;text-align:center;color:#f4ebd9;font:700 14px/1.6 system-ui,sans-serif}#sbx-fbp .sbx-fbp-w i{display:block;font-style:normal;font-size:40px;line-height:1.2;animation:sbx-fbp-r 1s linear infinite}#sbx-fbp .sbx-fbp-w a{color:#fde68a}@keyframes sbx-fbp-r{to{transform:rotate(360deg)}}" +
       "@media (prefers-reduced-motion:reduce){#sbx-fbp,#sbx-fb-launch{transition:none}#sbx-fbp .sbx-fbp-w i{animation:none}}";
@@ -27110,9 +27113,9 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     try { if (ms) ms.getTracks().forEach((t) => t.stop()); } catch (_) {}
     el.classList.remove("sbx-fbp-snap");
   }
-  // ⚙ The settings snapshot that goes with a report (the sender sees it first): every switch as [key, name, on, normal, flag],
+  // ⚙ The settings snapshot that goes with a report (the sender sees it first): every switch as [key, name, on, normal, flag, settings group],
   // flag "g" = held back by Grumpy Mode, "na" = not in this edition. The form uses it for its live "Check this first".
-  const fbSet = () => FEATURES.map(([k, d]) => [k, featSplit(d)[0], on(k) ? 1 : 0, OFF_TO_START.includes(k) ? 0 : 1, !featAvail(k) ? "na" : grumpy() && GRUMPY_OFF.includes(k) && FEAT[k] !== false ? "g" : ""]);
+  const fbSet = () => FEATURES.map(([k, d]) => [k, featSplit(d)[0], on(k) ? 1 : 0, OFF_TO_START.includes(k) ? 0 : 1, !featAvail(k) ? "na" : grumpy() && GRUMPY_OFF.includes(k) && FEAT[k] !== false ? "g" : "", (SET_GROUPS.find((x) => x[3].includes(k)) || [""])[0]]);
   // the kit's other small choices (sort orders, sizes, views): short plain values only, never a name, a note or a code
   const fbOpts = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (/^sbx-[a-z0-9-]{1,24}$/.test(k) && !/tok|key|mail|code|auth|secret|pass|name|who|owner|user|seen|tour|-ad$|-at$/.test(k) && /^(true|false|\d{1,3}|[a-z]{1,10})$/.test(v || "")) L.push(k.slice(4) + " " + v); } } catch (_) {} return L.sort().join(", ").slice(0, 1200); };
   // the form's "Turn it on": flip that one switch, reload like ⚙ Settings does, then ask if that fixed it (their words are kept for "Still broken")
@@ -27133,11 +27136,57 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (!b || Date.now() - b.at > 3e5) return;
     popLite({ id: "sbx-fb-line", ms: 90000, art: '<span style="font-size:26px;line-height:1">🔎</span>', t: (b.did === "unmuted" ? "Unmuted: " : "Switched " + b.did + ": ") + b.name, s: "Did that fix it? If so, you're all set.", b: "Still broken", go: () => fbOpen({ back: b.draft }) });
   }
+  // ───────── 👍 👎 Quick votes (Slip, Dec 23: "easy thumbs up or thumbs down on features that they go to. (I use this freq or this
+  // is my favorite for decision making)") ─────────
+  // Beside 📝 Feedback, only on a page that is a feature: name 👍 👎. After a thumb: 🔁 Use it a lot, ⭐ Favorite (or 📝 Say why). A page
+  // you've voted on shows just your vote. Every other feature is in the form (Rate more features). localStorage "sbx-rate" {tok,
+  // r: {feature: {v 1/-1/0, u, f, n name}}}; the whole set goes to the bot each time (do:'rate'). Same page list and rules as
+  // docs/feedback/rate.js: change them together (tools/feedback-rate-test.mjs). Off in ⚙ → 🔘 Chips, and under 😤 Grumpy Mode.
+  const RT_PAGES = [["watch", "📺 Watching a game", /[?&]watch=/], ["trainerpage", "🏋️ Trainer’s Assistant", /^\/training/], ["sbsnch", "📺 Community Channel", /#\/sbsn/], ["cchat", "💬 Chat", /#\/chat/], ["hillpage", "⛰️ Hold the Hill", /#\/hill/], ["tourpage", "🏆 Tournaments", /#\/(tourneys|sbtc)/], ["allclubs", "📋 Master Team List", /#\/myclubs/], ["tixinv", "🎟 Ticket inventory", /#\/tickets/], ["plhq", "⭐ Pro League HQ", /#\/plhq/], ["leagues", "🗂️ Season page", /#\/season/], ["gamespage", "📋 Games page", /#\/games/], ["mysb", "🏠 My SmallBall", /#\/my\b/], ["clubpage", "🧢 Club page", /#\/team\/|^\/(#\/?)?$/]];
+  const RT_KEY = "sbx-rate", RT = { open: "", key: "", tm: 0, st: 0 };
+  function rtGet() { const o = fbLs(RT_KEY); if (!o.r || typeof o.r !== "object") o.r = {}; if (!/^[a-f0-9]{32}$/.test(o.tok || "")) o.tok = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); return o; }
+  function rtTap(o, what, name) {
+    const r = { v: (o && o.v) || 0, u: (o && o.u) || 0, f: (o && o.f) || 0, n: name || (o && o.n) || "" };
+    if (what === "up") { r.v = r.v === 1 ? 0 : 1; if (!r.v) r.f = 0; } else if (what === "down") { r.v = r.v === -1 ? 0 : -1; r.f = 0; } else if (what === "use") r.u = r.u ? 0 : 1; else if (what === "fav") { r.f = r.f ? 0 : 1; if (r.f) r.v = 1; }
+    return r.v || r.u || r.f ? r : null;
+  }
+  const rtName = () => myOwner() || fbLs(FB_KEY).name || "";
+  function rtSet(id, rec) { const o = rtGet(); if (rec) o.r[id] = rec; else delete o.r[id]; o.dirty = 1; fbLs(RT_KEY, o); rtSend(); }
+  function rtSend() {   // a moment after the last press; what didn't get through goes with the next visit
+    clearTimeout(RT.st); RT.st = setTimeout(async () => {
+      const o = rtGet(), name = rtName(), sig = JSON.stringify(o.r); if (!o.dirty || name.length < 2) return;
+      try { const j = await (await fetch(FB_API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "rate", tok: o.tok, name, club: [...ownIds()][0] || "", ed: kitEdition(), r: o.r }) })).json(); const n = rtGet(); if (j.ok && JSON.stringify(n.r) === sig) { delete n.dirty; fbLs(RT_KEY, n); } } catch (_) {}
+    }, 1200);
+  }
+  function rtPlace() {
+    const fb = document.getElementById("sbx-fb-launch"); let el = document.getElementById("sbx-rate"); const u = location.pathname + location.search + location.hash, pg = RT_PAGES.find((x) => x[2].test(u));
+    if (!fb || fb.hidden || !pg || !chipOn("rate") || grumpy() || rtName().length < 2) { if (el) el.hidden = true; if (!pg) RT.open = ""; return; }
+    const [id, name] = pg; if (RT.open && RT.open !== id) RT.open = "";
+    const o = rtGet().r[id] || {}, open = RT.open === id, voted = o.v || o.u || o.f, key = [id, o.v, o.u, o.f, open].join();
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-rate"; el.setAttribute("role", "group"); document.body.appendChild(el);
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("button"), me = el.dataset.id, nm = el.dataset.n; if (!b) return; const w = b.dataset.r;
+        if (w === "why") { RT.open = ""; fbOpen({ topic: "What would make " + nm + " better?" }); }
+        else if (w === "show") RT.open = me; else { rtSet(me, rtTap(rtGet().r[me], w, nm)); RT.open = me; }
+        clearTimeout(RT.tm); RT.tm = setTimeout(() => { RT.open = ""; rtPlace(); }, 9000); rtPlace(); el.querySelector('[data-r="' + w + '"]')?.focus({ preventScroll: true });
+      });
+    }
+    if (RT.key !== key) {
+      RT.key = key; el.dataset.id = id; el.dataset.n = name; el.setAttribute("aria-label", "Rate " + name); const b = (k, on, t, l) => '<button type="button" data-r="' + k + '" class="' + (on ? "sbx-rate-on" : "") + '" aria-pressed="' + !!on + '" title="' + esc(l) + '" aria-label="' + esc(l) + '">' + t + "</button>";
+      el.innerHTML = voted && !open ? '<button type="button" data-r="show" title="Your vote on ' + esc(name) + '. Press to change it" aria-label="Your vote on ' + esc(name) + '">' + (o.v === 1 ? "👍" : o.v === -1 ? "👎" : "") + (o.u ? "🔁" : "") + (o.f ? "⭐" : "") + "</button>"
+        : (open ? "" : '<span class="sbx-rate-n">' + esc(name) + "</span>") + b("up", o.v === 1, "👍", "I like " + name) + b("down", o.v === -1, "👎", "Not for me: " + name) + (open ? b("use", o.u, (o.u ? "✓" : "🔁") + " Use it a lot", "I use it a lot") + (o.v === -1 ? b("why", 0, "📝 Say why", "Tell us why") : b("fav", o.f, (o.f ? "✓" : "⭐") + " Favorite", "My favorite")) : "");
+    }
+    // right after 📝, and never on the field, the watch bar or the chips on the right: without the name first, then not at all
+    el.hidden = false; el.classList.remove("sbx-rate-s"); const f = fb.getBoundingClientRect(), L = Math.round(f.right + 8) + "px", B = fb.style.bottom || "16px"; if (el.style.left !== L) el.style.left = L; if (el.style.bottom !== B) el.style.bottom = B;
+    const bad = () => { const q = el.getBoundingClientRect(), hit = (r) => r && r.width && q.left < r.right + 6 && q.right > r.left - 6 && q.top < r.bottom && q.bottom > r.top; let F = null; try { F = spotField(); } catch (_) {} const wb = document.getElementById("sbx-wbar"), row = document.querySelectorAll("#sbx-live>div:last-child>*"); return q.right > innerWidth - 6 || hit(F) || (wb && hit(wb.getBoundingClientRect())) || [...row].some((x) => hit(x.getBoundingClientRect())); };
+    if (bad()) { el.classList.add("sbx-rate-s"); if (bad()) el.hidden = true; }
+  }
   function fbCtx() {
     const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;
     let store = false; try { store = !MOBILE && !TABLET && !DEFAULT_CLUBS.length && !(chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) {}
     if (nm && nm !== S.name) { S.name = nm; fbLs(FB_KEY, S); }
-    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
+    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, rates: rtGet().r, set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
       from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), opts: fbOpts() } });
   }
   const fbVer = () => { try { return chrome.runtime.getManifest().version; } catch (_) { return KIT_VERSION; } };
@@ -27151,6 +27200,10 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     else if (d.do === "seen") { const S = fbLs(FB_KEY); S.seen = Date.now(); S.dot = false; fbLs(FB_KEY, S); fbDot(); }
     else if (d.do === "ss") ssSet(d.on !== false);
     else if (d.do === "flip") fbFlip(d);
+    else if (d.do === "rate" && /^[a-z0-9]{2,24}$/.test(d.id || "")) {
+      const x = d.rec, nm = String(d.name || "").trim().slice(0, 40), S = fbLs(FB_KEY); if (nm.length > 1 && !S.name) { S.name = nm; fbLs(FB_KEY, S); }
+      rtSet(d.id, x && typeof x === "object" ? { v: x.v === 1 || x.v === -1 ? x.v : 0, u: x.u ? 1 : 0, f: x.f ? 1 : 0, n: String(x.n || "").slice(0, 60) } : null); if (!MOBILE) rtPlace();
+    }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fbClose(); });
   function fbDot() { const b = document.getElementById("sbx-fb-launch"), want = !!fbLs(FB_KEY).dot, d = b && b.querySelector(".sbx-fb-dot"); if (b && want && !d) b.insertAdjacentHTML("beforeend", '<i class="sbx-fb-dot" title="Slip answered"></i>'); else if (d && !want) d.remove(); }
@@ -27165,7 +27218,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (!b) { fbCss(); b = document.createElement("button"); b.id = "sbx-fb-launch"; b.type = "button"; b.title = "📝 Feedback: something broken, an idea, or liked it better before"; b.setAttribute("aria-label", "Feedback"); b.innerHTML = '📝<span class="sbx-fb-w">&nbsp;Feedback</span>'; b.onclick = () => fbOpen(); document.body.appendChild(b); try { new ResizeObserver(() => fbPlace()).observe(kb); } catch (_) {} fbDot(); }
     const r = kb.getBoundingClientRect(), L = Math.round(r.right + 8) + "px", B = kb.style.bottom || "16px"; if (b.style.left !== L) b.style.left = L; if (b.style.bottom !== B) b.style.bottom = B;
     b.hidden = false; const q = b.getBoundingClientRect(); let F = null; try { F = spotField(); } catch (_) {}
-    b.hidden = !r.width || !chipOn("fb") || !!(F && q.left < F.right && q.right > F.left && q.top < F.bottom && q.bottom > F.top);
+    b.hidden = !r.width || !chipOn("fb") || !!(F && q.left < F.right && q.right > F.left && q.top < F.bottom && q.bottom > F.top); rtPlace();
   }
   function ssSet(v) {
     FEAT.supsug = !!v; const all = fbLs("sbx-features"); if (v) all.supsug = true; else delete all.supsug; fbLs("sbx-features", all);
@@ -27186,7 +27239,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   }
   if (window.top === window) {
     if (!MOBILE) { fbPlace(); setInterval(fbPlace, 2000); addEventListener("scroll", fbPlace, { passive: true }); addEventListener("resize", fbPlace); }
-    setTimeout(fbBack, 2500); setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
+    if (rtGet().dirty) setTimeout(rtSend, 8000); if (!MOBILE) addEventListener("hashchange", () => setTimeout(fbPlace, 300)); setTimeout(fbBack, 2500); setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
   }
 
   setTimeout(() => liveRefresh(true), 3000);
