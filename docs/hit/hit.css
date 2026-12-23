@@ -101,3 +101,18 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 @keyframes bat{0%{transform:rotate(-5deg) scale(1.03)}35%{transform:rotate(4deg) translateX(10px) scale(.97)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.swing.kick{animation:none}}
 @media (max-width:374px){.score{gap:8px;padding:7px 10px}.dots{gap:3px}.dots i{width:11px;height:11px}#tpp{width:40px}}
+.modes{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.modes button{flex:1;max-width:170px;background:var(--panel);border:2px solid var(--edge);border-radius:999px;padding:6px 10px}
+.modes [aria-pressed=true]{background:var(--ink);color:#12294d;border-color:var(--ink)}
+.ask{background:var(--panel);border-radius:14px;padding:8px;margin:6px 0}
+.ask div{display:flex;gap:6px;margin-top:6px}
+.ask button{flex:1;padding:8px 4px;background:var(--bg);border:2px solid var(--gold);border-radius:12px;font-size:16px}
+#game[data-scr=hit][data-game=catch] .ctl{display:none}
+#game[data-game=catch] #cv{touch-action:none}
+.opts button:disabled{cursor:default;opacity:1}
+#game[data-scr=hit] #gear{display:none}
+@media (min-aspect-ratio:1/1){#game[data-scr=hit][data-side=left] .ctl{right:auto;left:max(24px,3vw)}}
+@media (max-width:374px){.tools{gap:4px}.tools button{padding:6px 10px;font-size:14px}}
+#game[data-ask] .modes,#game[data-ask] .lv{display:none}
+.box h1.same{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.view{min-height:130px}.play{min-height:56px;margin:4px 0 12px}.box h1{font-size:30px}.ctl{padding:8px 12px}}

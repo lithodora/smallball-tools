@@ -1,10 +1,10 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder]
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch new parks
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
 if (!pw) { console.log("No playwright here."); process.exit(1); }
-const shots = process.argv[2]; let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
+const shots = process.argv[2], only = process.argv[3], part = (n) => !only || only === n; let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
 const TY = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg" };
 const srv = http.createServer((q, r) => { let f = path.join("docs", decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": TY[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); }); });
 await new Promise((r) => srv.listen(0, r)); const U = `http://localhost:${srv.address().port}/hit/`;
@@ -14,7 +14,7 @@ const snap = (p, n) => shots && p.screenshot({ path: `${shots}/${n}.png` });
 const over = (p, a, z) => p.evaluate(([a, z]) => { const r = (s) => document.querySelector(s).getBoundingClientRect(), A = r(a), Z = r(z); return A.left < Z.right && Z.left < A.right && A.top < Z.bottom && Z.top < A.bottom; }, [a, z]);
 const waitFor = (p, s) => p.waitForFunction((s) => document.querySelector("#say b").textContent.match(new RegExp(s)), s, { timeout: 9000, polling: 30 });
 
-await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sideways", 760, 360, 2], ["ipad", 820, 1180, 2], ["computer", 1366, 768, 1]].map(async ([n, w, h, d]) => {
+if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sideways", 760, 360, 2], ["ipad", 820, 1180, 2], ["computer", 1366, 768, 1]].map(async ([n, w, h, d]) => {
   const p = await open(w, h, d); await snap(p, n + "-start");
   const inside = await p.evaluate(() => { const g = document.querySelector("#game").getBoundingClientRect(), r = document.querySelector("#play").getBoundingClientRect(); return r.top >= g.top && r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth && r.height >= 44; });
   ok(inside, n + ": Play is on the screen, nothing hangs off the side");
@@ -27,7 +27,7 @@ await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sidew
   await p.context().close();
 }));
 
-{ // a whole round, a team, and what gets remembered
+if (part("round")) { // a whole round, a team, and what gets remembered
   const p = await open(390, 760, 1);
   await p.click("#lv button:nth-child(1)"); await p.click("#play");
   for (let i = 0; i < 10; i++) { await p.waitForFunction((n) => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent, i, { timeout: 9000, polling: 30 }); await p.keyboard.press("Space"); }
@@ -41,7 +41,7 @@ await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sidew
   await p.click("#grown"); for (const k of "1234") await p.click(`#gkeys [data-k="${k}"]`); await p.click("#forget"); ok(await p.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith("hit-"))), "Start over clears this device");
   ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
 }
-{ // timing: good, early and never, at every pitched level
+if (part("timing")) { // timing: good, early and never, at every pitched level
   await Promise.all([[1, 1700], [2, 1200], [3, 850]].map(async ([l, T]) => {
     const p = await open(390, 760, 1, "", { reducedMotion: l === 2 ? "reduce" : "no-preference" }); await p.click(`#lv button:nth-child(${l + 1})`);
     await p.click("#play"); await p.waitForTimeout(1150); await p.keyboard.press("Space"); await waitFor(p, "Whoosh"); ok(/later/.test(await p.innerText("#say span")), `level ${l + 1}: way too early misses and says so`);
@@ -49,8 +49,8 @@ await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sidew
     ok(!p.errs.length, `level ${l + 1}: no errors ${p.errs}`); await p.context().close();
   }));
 }
-{ const p = await open(1366, 768, 1, "?club=999999999"); ok(await p.innerText("#who") === "Abe", "a bad club in the link still plays"); await p.click("#play"); await p.click("#stop"); ok(await p.isVisible("#start"), "Stop goes back to the start"); await p.click("#big"); await p.waitForTimeout(300); ok(await p.evaluate(() => document.querySelector("#game").getBoundingClientRect().top === 0), "Full screen fills the screen"); await p.context().close(); }
-{ // TP: swings use it up, tired men nap, and only a grown-up can change it
+if (part("timing")) { const p = await open(1366, 768, 1, "?club=999999999"); ok(await p.innerText("#who") === "Abe", "a bad club in the link still plays"); await p.click("#play"); await p.click("#stop"); ok(await p.isVisible("#start"), "Stop goes back to the start"); await p.click("#big"); await p.waitForTimeout(300); ok(await p.evaluate(() => document.querySelector("#game").getBoundingClientRect().top === 0), "Full screen fills the screen"); await p.context().close(); }
+if (part("tp")) { // TP: swings use it up, tired men nap, and only a grown-up can change it
   const p = await open(390, 760, 1), pinIn = async (n) => { await p.click("#grown"); for (const k of n) await p.click(`#gkeys [data-k="${k}"]`); };
   await p.click("#lv button"); await p.click("#play"); await p.waitForTimeout(500); await p.click("#swing"); await p.waitForSelector("#dots .hr,#dots .hit", { timeout: 6000 }); await p.click("#stop");
   const v = () => p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v); ok((await v())[0] === 95, "one swing on Regular uses 5 TP");
@@ -64,7 +64,35 @@ await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sidew
   await pinIn("2468"); await p.click("#gfull"); await p.click("#gdone"); ok(!(await p.isDisabled("#play")), "Fill everybody up works");
   await p.evaluate(() => localStorage.setItem("hit-tp", JSON.stringify({ at: Date.now() - 864e5, v: [0, 0, 0, 0, 0, 0] }))); await p.reload(); await p.waitForSelector("#start:not([hidden])"); ok(!(await p.isDisabled("#play")), "the next morning they're all full"); ok(!p.errs.length, "TP: no errors " + p.errs); await p.context().close();
 }
-{ // every park: a homer clears the wall, and it draws
+// Catch: find the gold ring on the picture, like a player does. Gives page spots: the middle and how wide it is.
+const ring = (p) => p.evaluate(() => { const v = document.querySelector("#cv"), r = v.getBoundingClientRect(), d = v.getContext("2d").getImageData(0, 0, v.width, v.height).data; let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 198 && d[i + 2] === 41) { const x = i / 4 % v.width, y = i / 4 / v.width | 0; n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const k = r.width / v.width; return n > 40 ? { x: r.left + (x0 + x1) / 2 * k, y: r.top + (y0 + y1) / 2 * k, w: (x1 - x0) * k } : null; });
+const ringUp = async (p) => { for (let i = 0; i < 80; i++) { const r = await ring(p); if (r) return r; await p.waitForTimeout(50); } return null; };
+const doneN = (p, n) => p.waitForFunction((n) => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length >= n, n, { timeout: 12000, polling: 30 });
+if (part("catch")) await Promise.all([0, 1, 2].map(async (l) => {
+  const p = await open(390, 760, 1, "?game=catch"); await p.click(`#lv button:nth-child(${l + 1})`); await p.click("#play"); if (l === 1) await snap(p, "catch-wait");
+  for (let i = 1; i <= 3; i++) { await ringUp(p); const until = Date.now() + 5000; while (Date.now() < until && await p.locator("#dots .hr,#dots .hit,#dots .miss").count() < i) { const r = await ring(p); if (r) { await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.mouse.up(); } await p.waitForTimeout(120); } await snap(p, `catch-${l}-${i}`); await p.waitForTimeout(1300); }
+  ok(await p.locator("#dots .hr,#dots .hit").count() >= 3, `catch level ${l + 1}: touching the ring makes the catch`);
+  if (l !== 1) { ok(!p.errs.length, `catch level ${l + 1}: no errors ${p.errs}`); return p.context().close(); }
+  await doneN(p, 4); ok(await p.locator("#dots .miss").count() === 1, "standing still drops one in"); await p.click("#stop"); ok(await p.isVisible("#start") && !p.errs.length, "Stop works in Catch " + p.errs); await p.context().close();
+}));
+if (part("catch")) { // a dive: stop just short of the ring, then tap when it says so
+  const p = await open(390, 760, 1, "?game=catch"); await p.click("#lv button:nth-child(2)"); await p.click("#play"); let dove = false;
+  for (let i = 1; i <= 6 && !dove; i++) { await p.waitForTimeout(700); let r = await ringUp(p), t = Date.now(); while (r && Date.now() - t < 5000 && await p.locator("#dots .hr,#dots .hit,#dots .miss").count() < i) { r = await ring(p); if (await p.innerText("#say b") === "DIVE!") { await p.mouse.down(); await p.mouse.up(); await snap(p, "catch-dive"); await p.waitForTimeout(400); } else if (r) { await p.mouse.move(r.x + r.w * .8, r.y); await p.mouse.down(); await p.mouse.up(); } if (/DIVING/.test(await p.innerText("#say b"))) { dove = true; await snap(p, "catch-dove"); break; } await p.waitForTimeout(40); } }
+  ok(dove && !p.errs.length, "just short of it, a tap dives for it " + p.errs); await p.context().close();
+}
+if (part("new")) { // the check-in, settings, swipe and the grown-ups' new switches
+  const p = await open(390, 760, 1), round = async () => { for (let i = 0; i < 10; i++) { await p.waitForFunction((n) => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent, i, { timeout: 9000, polling: 30 }); await p.keyboard.press("Space"); } await p.waitForSelector("#start:not([hidden])", { timeout: 9000 }); };
+  await p.click("#lv button:nth-child(3)"); await p.click("#play"); await round(); ok(await p.isVisible("#ask"), "a round of a new level asks how it was"); await snap(p, "ask");
+  await p.click("#askb [data-v='-1']"); ok(!(await p.isVisible("#ask")) && /slower/.test(await p.innerText("#lvt")), "Too hard makes it slower"); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("hit-tune")).hit2) === -1, "for that game and level only");
+  await p.click("#gear"); ok(/11% slower/.test(await p.innerText("#sspeedt")), "Settings shows the speed: " + await p.innerText("#sspeedt")); await p.click("#sswing button:nth-child(2)"); await snap(p, "settings"); await p.click("#sdone");
+  await p.click("#lv button:nth-child(1)"); await p.click("#play"); ok(await p.innerText("#swing") === "SWIPE!", "swipe to swing changes the button"); await p.waitForTimeout(500); const r = await p.locator("#swing").boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await p.mouse.click(x, y); await p.waitForTimeout(700); ok(await p.locator("#dots .hr,#dots .hit").count() === 0, "a tap alone doesn't swing then"); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y - 40, { steps: 3 }); await p.mouse.up(); await doneN(p, 1); ok(true, "a swipe does"); await p.click("#stop");
+  const pinIn = async () => { await p.click("#grown"); for (const k of "1357") await p.click(`#gkeys [data-k="${k}"]`); };
+  await pinIn(); ok(/1 round/.test(await p.innerText("#gtoday")) && /All-Star: too hard/.test(await p.innerText("#gsaid")), "grown-ups see today's play and the answers"); await p.locator("#gsaid").scrollIntoViewIfNeeded(); await snap(p, "grown-new");
+  await p.click("#ggames button:nth-child(2)"); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
+  ok(!(await p.isVisible("#modes")) && await p.locator("#lv button:visible").count() === 3, "games and levels a grown-up turned off are gone"); await p.click("#pick"); ok(!(await p.isVisible("#find")), "no switching teams either"); await p.click("#done"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
+}
+if (part("parks")) { // every park: a homer clears the wall, and it draws
   const L = JSON.parse(fs.readFileSync("docs/hit/parks.json")).parks, p = await open(390, 760, 1);
   await p.click("#ppick"); await p.waitForTimeout(500); await snap(p, "parks"); ok(await p.locator("#pgrid button").count() === L.length + 1, L.length + " parks and Surprise me"); await p.click("#pgrid button:nth-child(3)"); await p.reload(); await p.waitForSelector("#start:not([hidden])"); await p.click("#ppick"); ok(await p.locator("#pgrid button:nth-child(3)[aria-pressed=true]").count() === 1, "the park is remembered"); await p.context().close();
   for (let i = 0; i < L.length; i += 5) await Promise.all(L.slice(i, i + 5).map(async (k) => {

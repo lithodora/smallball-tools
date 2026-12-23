@@ -2,18 +2,19 @@
 <html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <title>⚾ Hit! · SmallBall.Club</title>
-<meta name="description" content="Step up and hit: a one-button SmallBall hitting game for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
-<meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="One button. Ten swings. Your own men. A SmallBall hitting game for kids and grown-ups.">
+<meta name="description" content="Hit homers and run down fly balls: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
+<meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers and run down fly balls with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=2">
+<link rel="stylesheet" href="hit.css?v=3">
 <script src="../assets/sitebar.js?v=20261223h" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <main id="game" data-scr="load">
 <div class="view" id="view">
-  <canvas id="cv" aria-label="The batter at home plate"></canvas>
+  <canvas id="cv" tabindex="-1" aria-label="The batter at home plate"></canvas>
   <div class="tools">
     <button type="button" id="stop" hidden>Stop</button>
+    <button type="button" id="gear">Settings</button>
     <button type="button" id="snd" aria-pressed="true">Sound on</button>
     <button type="button" id="big" aria-pressed="false">Full screen</button>
   </div>
@@ -22,9 +23,11 @@
 </div>
 <div class="ctl">
   <section class="box start" id="start" hidden>
+    <div class="modes" id="modes" role="group" aria-label="Which game"></div>
     <h1 id="title">Hit!</h1>
     <p class="who"><b id="who"></b><span id="whobest"></span></p>
     <div class="tpr" id="tps"></div>
+    <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
@@ -53,12 +56,29 @@
     <div class="keys" id="gkeys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="back" aria-label="Erase">⌫</button></div>
     <p class="fine" id="gforgot">Forgot it? Clearing this site's data in your browser starts the game over.</p></div>
   <div id="gset" hidden>
-    <p>Every swing uses up TP. When a guy runs out, he naps. When the whole team is napping, hitting is done.</p>
+    <p id="gtoday"></p>
+    <h3>Games they can play</h3><div class="opts" id="ggames" role="group" aria-label="Games they can play"></div>
+    <h3>Levels they can pick</h3><div class="opts" id="glvls" role="group" aria-label="Levels they can pick"></div>
+    <h3>TP</h3><p>Every swing or fly ball uses up TP. When a guy runs out, he naps. When the whole team is napping, playtime is done.</p>
     <h3>How fast do they use TP?</h3><div class="opts" id="gspeed" role="group" aria-label="How fast do they use TP?"></div><p id="gsay" role="status"></p>
     <h3>When does it refill?</h3><div class="opts" id="gfill" role="group" aria-label="When does it refill?"></div>
     <button type="button" class="one-main" id="gfull">Fill everybody up now</button><p id="gleft" role="status"></p>
+    <h3>Which team?</h3><div class="opts" id="gteam" role="group" aria-label="Which team?"></div>
+    <h3>"How was that?" after new rounds</h3><div class="opts" id="gasks" role="group" aria-label="Check-in questions"></div><div id="gsaid"></div><button type="button" class="ln" id="gredo">Clear the answers and go back to regular speed</button>
+    <p><button type="button" class="ln" id="gnew">Change the PIN</button></p>
     <p class="fine">It's pretend TP, so your club's real TP is never touched. Your PIN, these settings, your team and best scores are kept only on this device. The PIN keeps kids out of this screen, but it isn't a real lock. <button type="button" id="forget">Start the whole game over</button></p>
   </div>
+</div></dialog>
+<dialog id="sdlg" aria-labelledby="sdh"><div class="in">
+  <div class="gtop"><h2 id="sdh">Settings</h2><button type="button" class="one-alt" id="sdone">Done</button></div>
+  <h3>How do you swing?</h3><div class="opts" id="sswing" role="group" aria-label="How do you swing?"></div><p id="sswingt" role="status"></p>
+  <h3>Speed</h3><div class="opts" id="sspeed" role="group" aria-label="Speed"></div><p id="sspeedt" role="status"></p>
+  <h3>Ball size</h3><div class="opts" id="sball" role="group" aria-label="Ball size"></div>
+  <h3>Helper ring</h3><div class="opts" id="sring" role="group" aria-label="Helper ring"></div>
+  <h3>Shakes and flashes</h3><div class="opts" id="scalm" role="group" aria-label="Shakes and flashes"></div>
+  <h3>Sound</h3><div class="opts" id="sound" role="group" aria-label="Sound"></div>
+  <h3>Buzz (Android phones)</h3><div class="opts" id="sbuzz" role="group" aria-label="Buzz"></div>
+  <h3>Swing button side (wide screens)</h3><div class="opts" id="sside" role="group" aria-label="Swing button side"></div>
 </div></dialog>
 <dialog id="parks" aria-labelledby="ph"><div class="in">
   <div class="gtop"><h2 id="ph">Where to?</h2><button type="button" class="one-alt" id="pdone">Done</button></div>
@@ -66,5 +86,5 @@
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=2"></script>
+<script type="module" src="app.mjs?v=3"></script>
 </body></html>
