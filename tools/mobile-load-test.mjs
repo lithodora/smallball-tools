@@ -5,7 +5,7 @@
 import { createRequire } from "module";
 import fs from "fs";
 const require = createRequire(import.meta.url);
-let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
+let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
 if (!pw) { console.error("playwright-core not found"); process.exit(2); }
 const { chromium, devices } = pw;
 

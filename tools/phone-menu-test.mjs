@@ -45,7 +45,7 @@ ok(s && s.rows.join(",") === "My SmallBall,Teams,Games,Season,Training,Community
 ok(s && s.open === "games", "the section you're in (Games) starts open", s && s.open);
 ok(s && /BigLeague|Leagues/.test(s.lines.join(",")) && s.lines[0] === "Open Games", "Games lists its tabs under an Open Games line", s && s.lines);
 ok(s && s.site.length === 6 && /Play/.test(s.site[0]) && /Club Kit/.test(s.site[4]) && /Support/.test(s.site[5]), "SmallBall.club = six buttons ending Club Kit, Support", s && s.site);
-ok(s && /Kit settings/.test(s.ft[0]) && s.ft.includes("Account") && s.ft.includes("Log out"), "footer: Kit settings … Account, Log out", s && s.ft);
+ok(s && /Feedback/.test(s.ft[0]) && /Kit settings/.test(s.ft[1]) && s.ft.includes("Account") && s.ft.includes("Log out"), "footer: Feedback, Kit settings … Account, Log out", s && s.ft);
 await p.evaluate(() => document.querySelector('#sbx-menu [data-pk="teams"] .pm-h').click()); await p.waitForTimeout(1500); s = await st();
 ok(s && s.open === "teams" && s.q && s.lines.includes("Sliders") && s.lines.includes("Master Team List") && s.lines.includes("Team Explorer"), "Teams opens (one at a time): search, your clubs, Master Team List, Team Explorer", s && [s.open, s.q, s.lines]);
 const look = await p.evaluate(() => { const n = document.querySelector("#sbx-menu .pm-open .tq-nm"), cs = getComputedStyle(n); return [cs.paddingTop, cs.borderTopWidth, cs.letterSpacing]; });

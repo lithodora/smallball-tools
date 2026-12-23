@@ -93,6 +93,7 @@
         ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
         ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
         ['📜', 'Lore', 'The stories, the characters, the Commish', 'lore/'],
+        ['📝', 'Feedback', 'Tell us what to fix or make better', 'feedback/'],
         ['🧭', 'Find the community', 'Where everything is', 'guides/community.html']]]] },
     'club-kit/': { label: 'Club Kit', groups: [
       ['The Club Kit', [
@@ -108,6 +109,7 @@
         ['🏋️', 'Pocket Trainer', 'Your clubs by TP, one tap to train each · Home Screen app', 'pocket/'],
         ['📱', 'iPhone widgets', 'Games due and scores on your Home Screen', 'guides/widgets.html']]],
       ['Help', [
+        ['📝', 'Feedback', 'Broken, an idea, or liked it better before', 'feedback/'],
         ['📚', 'All guides', 'Start here', 'guides/']]]] }
   };
 

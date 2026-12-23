@@ -163,6 +163,7 @@ export default {
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
+    if (url.pathname === '/feedback') return feedbackRoute(req, env, ctx);   // 📝 the official feedback form (website + Club Kit) and Slip's log
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
@@ -2325,6 +2326,120 @@ async function rsMissRoute(req, env) {
   all.sort((a, b) => a.last - b.last);
   await kv.put('rsmiss', JSON.stringify(all.slice(-500)));
   return out({ ok: true });
+}
+
+// 📝 Feedback (Slip, Dec 23: "an official give feedback form and procedure that logs what they're viewing from … screenshots",
+// "a difference between bugs and I think this would look better like X", "or I like previous version better", "names need to be
+// on all reports and a log"). The form is smallball.club/feedback/ (the Club Kit opens the same page in a side panel); Slip
+// reads the log on feedback/admin/. One KV record per report (fb:r:<id>, newest first by key; its summary sits in the key's
+// metadata so the log needs no index), pictures in R2 (CLIPVIDS, feedback/<id>-<n>) or KV when R2 isn't bound. Pictures can
+// show private things, so they are only handed out to the admin key or the sender's own token, never by a public address.
+//   GET  /feedback                                   { topics }  what we'd love opinions on (🦸 Super Suggester)
+//   POST /feedback { do:'send', ty, area, t, name, … pics:[{k,b64}] }   → { id, tok }   (10 an hour per address)
+//   POST /feedback { do:'mine', list:[{id,tok}] }    the sender's own reports: status and the talk with Slip
+//   POST /feedback { do:'say', id, tok, t }          the sender answers
+//   POST /feedback { do:'pic', id, n, tok | key }    one picture
+//   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
+//   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
+// Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
+const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', old: '⏪ Liked it better before' };
+const FB_ST = ['new', 'look', 'plan', 'done', 'no'], FB_PIC_MAX = 1600 * 1024, FB_PICS = 4;
+const FB_TOPICS = [
+  { id: 'dt-board', q: 'How is the Deluxe Trainer scoreboard working for you?', area: 'trainer' },
+  { id: 'games-page', q: 'Is the Games page easy to read? What would you move?', area: 'games' },
+  { id: 'channel', q: 'What would make the Community Channel more fun?', area: 'sbsn' },
+  { id: 'club-page', q: 'What do you look for first on your club page?', area: 'club' },
+  { id: 'phone', q: 'What is the most annoying thing on a phone?', area: 'phone' },
+];
+const fbUrl = (s) => String(s == null ? '' : s).replace(/[<>\s]/g, '').replace(/([?&#])(k|key|e|em|email|tok|token|code|auth|secret|pass|password)=[^&#]*/gi, '$1').slice(0, 300);   // never keep a sign-in key or an address out of a link
+async function feedbackRoute(req, env, ctx) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env), R2 = env.CLIPVIDS; if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const topics = async () => { try { const t = JSON.parse(await kv.get('fb:topics')); return Array.isArray(t) ? t : FB_TOPICS; } catch (e) { return FB_TOPICS; } };
+  if (req.method === 'GET') return out({ topics: await topics() }, 200, { 'cache-control': 'public, max-age=300' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  if (Number(req.headers.get('content-length')) > 9.5e6) return out({ error: 'Those pictures are too big together. Take one off and try again.' }, 413);
+  const o = await req.json().catch(() => null) || {};
+  const txt = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/@(everyone|here)/gi, '@\u200b$1').replace(/\r/g, '').trim().slice(0, n);
+  const line = (v, n) => txt(v, n * 2).replace(/\s+/g, ' ').slice(0, n), okId = (v) => (/^[a-z0-9]{10,16}$/.test(String(v || '')) ? String(v) : '');
+  const load = async (id) => { try { return id ? JSON.parse(await kv.get('fb:r:' + id)) : null; } catch (e) { return null; } };
+  const save = (r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: { ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) } });
+  const admin = !!env.SHARED_SECRET && o.key === env.SHARED_SECRET, mine = (r) => !!r && !!o.tok && r.tok === o.tok;
+  const pub = (r) => ({ id: r.id, ty: r.ty, at: r.at, st: r.st, t: r.t.slice(0, 140), talk: r.talk, up: r.up || r.at });
+
+  if (o.do === 'send') {
+    if (String(o.hp || '')) return out({ ok: true, id: 'thanks', tok: '' });   // a form robot filled the hidden box
+    const ty = FB_TYPES[o.ty] ? o.ty : '', t = txt(o.t, 3000), name = line(o.name, 40);
+    if (!ty) return out({ error: 'Pick what kind of feedback it is first.' }, 400);
+    if (name.length < 2) return out({ error: 'Put your owner name on it, so we know who to thank.' }, 400);
+    if (t.length < 8) return out({ error: 'Tell us a little more first.' }, 400);
+    const pics = [];
+    for (const p of (Array.isArray(o.pics) ? o.pics : []).slice(0, FB_PICS)) {
+      let b; try { b = skinB64(p.b64, /^data:image\/\w+;base64,/); } catch (e) { return out({ error: 'One of the pictures didn\'t come through. Take it off and add it again.' }, 400); }
+      const z = b.length > 24 ? imgSize(b) : null;
+      if (!z || !z.w || !z.h || z.w > 4000 || z.h > 6000) return out({ error: 'Screenshots need to be a normal PNG or JPG picture.' }, 400);
+      if (b.length > FB_PIC_MAX) return out({ error: 'One of the pictures is too big.' }, 413);
+      pics.push({ b, k: p.k === 'spot' ? 'spot' : 'full', ct: z.type === 'png' ? 'image/png' : 'image/jpeg', w: z.w, h: z.h });
+    }
+    if (!(await clanLimit(env, req, 'feedback', 10))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again a little later.' }, 429);
+    const rnd = crypto.getRandomValues(new Uint8Array(20)), hex = [...rnd].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const id = (9e12 - Date.now()).toString(36) + hex.slice(0, 4), f = o.from && typeof o.from === 'object' ? o.from : {}, from = {};
+    ['ed', 'ver', 'os', 'br', 'dev', 'scr', 'win', 'zoom', 'look', 'lang', 'tz', 'title', 'sw'].forEach((k) => { const v = line(f[k], k === 'sw' ? 400 : 90); if (v) from[k] = v; });
+    from.page = fbUrl(f.page);
+    const r = { id, tok: hex.slice(4, 36), at: Date.now(), ty, area: line(o.area, 20).replace(/[^\w-]/g, '') || 'other', t, name, club: String(o.club || '').replace(/\D/g, '').slice(0, 9),
+      disc: line(o.disc, 40), often: line(o.often, 20), sev: line(o.sev, 20), better: txt(o.better, 1200), prompt: txt(o.prompt, 2500), topic: line(o.topic, 140), ss: !!o.ss,
+      from, pics: pics.map((p) => ({ k: p.k, ct: p.ct, w: p.w, h: p.h })), st: 'new', note: '', talk: [], log: [{ at: Date.now(), x: 'sent' }] };
+    for (let n = 0; n < pics.length; n++) { const key = 'feedback/' + id + '-' + n; if (R2) await R2.put(key, pics[n].b, { httpMetadata: { contentType: pics[n].ct } }); else await kv.put('fbp:' + key, pics[n].b); }
+    await save(r);
+    if (env.FEEDBACK_CHANNEL && env.BOT_TOKEN) ctx.waitUntil(fetch(`${API}/channels/${env.FEEDBACK_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+      embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+    return out({ ok: true, id, tok: r.tok });
+  }
+  if (o.do === 'mine') {
+    const L = (Array.isArray(o.list) ? o.list : []).slice(0, 12), res = [];
+    for (const x of L) { const r = await load(okId(x && x.id)); if (r && x.tok && r.tok === x.tok) res.push(pub(r)); }
+    return out({ ok: true, list: res });
+  }
+  if (o.do === 'pic') {
+    const r = await load(okId(o.id)), n = Math.floor(Number(o.n)) || 0;
+    if (!r || !(admin || mine(r)) || !r.pics[n]) return out({ error: 'No picture there.' }, 404);
+    const key = 'feedback/' + r.id + '-' + n; let b = null;
+    if (R2) { const g = await R2.get(key); if (g) b = await g.arrayBuffer(); }
+    if (!b) b = await kv.get('fbp:' + key, 'arrayBuffer');
+    if (!b) return out({ error: 'That picture is gone.' }, 404);
+    return new Response(b, { headers: { ...LOGO_CORS, 'content-type': r.pics[n].ct, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
+  }
+  if (o.do === 'say') {
+    const r = await load(okId(o.id)); if (!mine(r)) return out({ error: 'That report isn\'t on this device.' }, 404);
+    if (!(await clanLimit(env, req, 'feedbacksay', 20))) return out({ error: 'Slow down a little. Try again later.' }, 429);
+    const t = txt(o.t, 1000); if (t.length < 2) return out({ error: 'Write something first.' }, 400);
+    r.talk = r.talk.concat([{ w: 'me', t, at: Date.now() }]).slice(-40); await save(r); return out({ ok: true, r: pub(r) });
+  }
+  if (!admin) return out({ error: (await clanLimit(env, req, 'feedbackadm', 20)) ? 'Wrong admin key.' : 'Too many tries. Wait an hour.' }, 403);
+  if (o.do === 'all') {
+    const l = await kv.list({ prefix: 'fb:r:', limit: 500, cursor: o.cur || undefined });
+    return out({ ok: true, rows: l.keys.map((k) => Object.assign({ id: k.name.slice(5) }, k.metadata || {})), cur: l.list_complete ? '' : l.cursor || '', topics: o.cur ? undefined : await topics(), channel: !!env.FEEDBACK_CHANNEL });
+  }
+  if (o.do === 'topics') {
+    const T = (Array.isArray(o.topics) ? o.topics : []).slice(0, 30).map((x) => ({ id: line(x && x.id, 24).replace(/[^\w-]/g, '') || 't' + Math.random().toString(36).slice(2, 9), q: line(x && x.q, 140), area: line(x && x.area, 20).replace(/[^\w-]/g, '') || 'other' })).filter((x) => x.q.length > 5);
+    await kv.put('fb:topics', JSON.stringify(T)); return out({ ok: true, topics: T });
+  }
+  const r = await load(okId(o.id)); if (!r) return out({ error: 'No report with that ID.' }, 404);
+  if (o.do === 'get') { const c = Object.assign({}, r); delete c.tok; return out({ ok: true, r: c }); }
+  if (o.do === 'drop') {
+    for (let n = 0; n < r.pics.length; n++) { const key = 'feedback/' + r.id + '-' + n; if (R2) await R2.delete(key); else await kv.delete('fbp:' + key); }
+    await kv.delete('fb:r:' + r.id); return out({ ok: true });
+  }
+  if (o.do === 'set') {
+    if (FB_ST.includes(o.st) && o.st !== r.st) { r.st = o.st; r.up = Date.now(); r.log = r.log.concat([{ at: Date.now(), x: o.st }]).slice(-40); }
+    if (FB_TYPES[o.ty]) r.ty = o.ty;
+    if (o.note != null) r.note = txt(o.note, 1500);
+    if (o.reply != null) { const t = txt(o.reply, 1000); if (t) { r.talk = r.talk.concat([{ w: 'slip', t, at: Date.now() }]).slice(-40); r.up = Date.now(); r.log = r.log.concat([{ at: Date.now(), x: 'reply' }]).slice(-40); } }
+    await save(r); const c = Object.assign({}, r); delete c.tok; return out({ ok: true, r: c });
+  }
+  return out({ error: 'Unknown action.' }, 400);
 }
 
 // 🔥 SmallBall Hot Takes (Slip, Dec 16: "a SmallBall hot take form" whose takes go to the booth, radio and segments; each

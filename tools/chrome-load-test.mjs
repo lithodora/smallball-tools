@@ -3,7 +3,9 @@
 // usage: node chrome-load-test.mjs /path/to/extension
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
-const { chromium } = require("/opt/npm-tools/node_modules/playwright-core");
+let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
+if (!pw) { console.error("playwright-core not found"); process.exit(2); }
+const { chromium } = pw;
 import fs from "fs"; import os from "os"; import path from "path";
 
 const ext = path.resolve(process.argv[2]);

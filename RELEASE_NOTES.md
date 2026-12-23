@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.344.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.344.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.344.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.344.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.345.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.345.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.345.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.345.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -16,6 +16,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.345.0: 📝 the feedback form)
+- 📝 **Tell us what you think, in about a minute:** the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.
+- 📸 **Show, don't tell:** one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.
+- ✨ **If I could write a prompt to Claude…** tap a few choices and it writes the prompt for you. Change any word you like.
+- 🦸 **Super Suggester (off to start):** turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered.
+- 🌐 On smallball.club the same form is at smallball.club/feedback/, with a 📝 Feedback tab on the right edge of every page (computers) and a line in the Community and Club Kit menus.
 
 ## December 23, 2026 (Club Kit 1.344.0: 🔎 bigger text, chunky gold scroll bars)
 - 🔎 **Bigger text and chunky gold scroll bars** across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar.

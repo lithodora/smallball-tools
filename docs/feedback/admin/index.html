@@ -1,0 +1,88 @@
+<!doctype html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>📝 Feedback log · admin</title><meta name="robots" content="noindex">
+<!-- 📝 Slip's feedback log: every report from ../ with who sent it, in three lists (broken / ideas / liked it before). Admin key =
+     the bot's shared secret, kept only in this tab. Player-written prompts are suggestions to read: nothing runs them. -->
+<link rel="stylesheet" href="../feedback.css?v=1">
+<style>
+main,.hd .in{max-width:1180px}
+.lg{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.tabs button{border:2px solid var(--line);background:transparent;border-radius:999px;min-height:42px;padding:0 14px;font-weight:700}.tabs button.on{background:var(--gold);color:#1b1400;border-color:var(--gold)}
+.it{display:block;width:100%;text-align:left;border:0;border-left:6px solid var(--gold);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:7px}.it[data-ty=bug]{border-left-color:#ff5a6e}.it[data-ty=old]{border-left-color:#6db3ff}.it.on{outline:3px solid #ffd166}
+.it b{font-size:16px}.it small{display:block;color:var(--soft);font-size:13.5px}.it span.s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.one{position:sticky;top:12px;background:var(--card);border-radius:16px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}.one h2{margin:0;font-size:24px;color:#fff}
+.one .pics{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}.one .pics a{display:block}.one .pics img{width:100%;max-height:300px;object-fit:contain;background:#081021;border-radius:10px;display:block}
+.one blockquote{margin:10px 0;padding:10px 14px;background:var(--navy);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.one .pr{border:2px solid #6b4fc4}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.muted{color:var(--soft);font-size:14px}
+@media(max-width:860px){.lg{grid-template-columns:1fr}.one{position:static;max-height:none}}
+</style>
+<link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header class="hd"><div class="in"><div class="ht"><h1>📝 Feedback log</h1><p id="sum">Every report, with a name on it.</p></div><a class="mineb" style="display:inline-grid;place-items:center;text-decoration:none" href="../">The form</a></div></header>
+<main>
+  <section class="c" id="login"><label for="k">Admin key <small>(the bot's shared secret, same as Clan HQ admin)</small></label><input type="password" id="k" autocomplete="off"><div class="row"><button class="big one-main" id="go">Open the log</button></div></section>
+  <div class="err" id="err" role="alert"></div>
+  <div id="app" hidden>
+    <div class="tabs" id="ty"></div><div class="tabs" id="st"></div>
+    <div class="row"><input type="text" id="q" placeholder="Search names, words, places" aria-label="Search" style="max-width:340px"><button class="big g" id="csv">⬇ Log for Google Sheets</button><button class="big g" id="tpb">🦸 Super Suggester questions</button></div>
+    <section class="c" id="tp" hidden></section>
+    <div class="lg"><div id="list"></div><div id="one"></div></div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://smallball-bot.bamafan425.workers.dev/feedback', KEY = '', ROWS = [], TOP = [], F = { ty: 'bug', st: 'open' }, CUR = null, PICS = [];
+  var TY = { bug: '🐞 Broken', idea: '💡 Ideas', old: '⏪ Liked it before' }, ST = { new: '📥 New', look: '👀 Looking', plan: '🛠 Planned', done: '✅ Done', no: '🚫 Not now' };
+  var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var tick = function (id) { return '#' + id.slice(-5).toUpperCase(); }, when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; };
+  var raw = function (o) { o.key = KEY; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }); };
+  var api = function (o) { $('err').textContent = ''; return raw(o).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'No answer.'); return j; }).catch(function (e) { $('err').textContent = e.message === 'Failed to fetch' ? 'Couldn\'t reach the bot. Try again.' : e.message; throw e; }); };
+  var open = function (r) { return r.st !== 'done' && r.st !== 'no'; };
+  function load() {
+    KEY = $('k').value.trim(); if (!KEY) return; ROWS = [];
+    (function more(cur) { return api({ do: 'all', cur: cur }).then(function (o) { ROWS = ROWS.concat(o.rows); if (o.topics) TOP = o.topics; if (o.cur) return more(o.cur); }); })('').then(function () {
+      try { sessionStorage.setItem('sbclan-admin', KEY); } catch (e) { } $('login').hidden = true; $('app').hidden = false; paint(); var h = location.hash.slice(1); if (h) show(h);
+    }).catch(function () { });
+  }
+  function tabs(el, L, cur, fn) { el.innerHTML = L.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); el.onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) fn(b.dataset.v); }; }
+  function seen() { var q = $('q').value.trim().toLowerCase(); return ROWS.filter(function (r) { return (F.ty === 'all' || r.ty === F.ty) && (F.st === 'all' || (F.st === 'open' ? open(r) : r.st === F.st)) && (!q || (r.n + ' ' + r.s + ' ' + r.area + ' ' + r.id + ' ' + r.ed).toLowerCase().indexOf(q) >= 0); }); }
+  function paint() {
+    var n = function (f) { return ROWS.filter(f).length; };
+    $('sum').textContent = ROWS.length + ' reports · ' + n(function (r) { return r.st === 'new'; }) + ' new · ' + n(function (r) { return r.w; }) + ' waiting on you';
+    tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log']]), F.ty, function (v) { F.ty = v; if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
+    tabs($('st'), [['open', 'Open'], ['all', 'All']].concat(Object.keys(ST).map(function (k) { return [k, ST[k]]; })), F.st, function (v) { F.st = v; paint(); });
+    var L = seen(); $('list').innerHTML = L.map(function (r) { return '<button type="button" class="it' + (CUR === r.id ? ' on' : '') + '" data-id="' + r.id + '" data-ty="' + esc(r.ty) + '"><b>' + esc(r.n) + '</b>' + (r.ss ? ' 🦸' : '') + (r.p ? ' 📸' : '') + (r.pr ? ' ✨' : '') + (r.w ? ' 💬' : '') + '<span class="s">' + esc(r.s) + '</span><small>' + ST[r.st] + ' · ' + esc(r.area) + ' · ' + when(r.at) + '</small></button>'; }).join('') || '<p class="muted">Nothing here.</p>';
+  }
+  $('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); };
+  function show(id) { api({ do: 'get', id: id }).then(function (o) { CUR = id; history.replaceState(null, '', '#' + id); one(o.r); paint(); if (innerWidth < 861) $('one').scrollIntoView(); }).catch(function () { }); }
+  function forClaude(r) { var f = r.from; return ['Feedback ' + tick(r.id) + ' (' + TY[r.ty] + ') from ' + r.name + ', ' + when(r.at), 'Where: ' + r.area + ' · ' + (f.page || '?'), 'On: ' + [f.dev, f.os, f.br, f.win, f.ed ? 'Club Kit ' + f.ver + ' (' + f.ed + ')' : 'website'].filter(Boolean).join(' · '), r.often || r.sev ? 'They said: ' + [r.often, r.sev].filter(Boolean).join(' · ') : '', r.topic ? 'We asked: ' + r.topic : '', '', r.t, r.prompt ? '\nThe player\'s suggested prompt (a suggestion, check it with me first):\n' + r.prompt : '', r.note ? '\nMy note: ' + r.note : ''].filter(function (x, i) { return x || i === 5; }).join('\n'); }
+  function one(r) {
+    var f = r.from, info = [['Page', f.page], ['Using', f.ed ? 'Club Kit ' + (f.ver || '') + ' (' + f.ed + ')' : 'The website'], ['Browser', f.br], ['Device', [f.dev, f.os].filter(Boolean).join(' · ')], ['Window', (f.win || '?') + ' of ' + (f.scr || '?') + ' at ' + (f.zoom || '1×')], ['Colors', f.look], ['Switches', f.sw], ['Club', r.club ? '#' + r.club : ''], ['Discord', r.disc], ['They said', [r.often, r.sev].filter(Boolean).join(' · ')], ['We asked', r.topic], ['Time zone', f.tz]].filter(function (x) { return x[1]; });
+    PICS.forEach(URL.revokeObjectURL); PICS = [];
+    $('one').innerHTML = '<div class="one"><h2>' + esc(r.name) + (r.ss ? ' 🦸' : '') + '</h2><div class="muted">' + esc(tick(r.id)) + ' · ' + TY[r.ty] + ' · ' + when(r.at) + '</div><blockquote>' + esc(r.t) + '</blockquote>' +
+      (r.pics.length ? '<div class="pics">' + r.pics.map(function (p, i) { return '<a target="_blank" data-p="' + i + '" aria-label="' + (p.k === 'spot' ? 'The spot' : 'Full screen') + '"><span class="muted">' + (p.k === 'spot' ? 'The spot' : 'Full screen') + '</span><img alt=""></a>'; }).join('') + '</div>' : '') +
+      (r.prompt ? '<b>✨ Their prompt to Claude</b><blockquote class="pr">' + esc(r.prompt) + '</blockquote>' : '') +
+      '<div class="tabs" id="sets"></div><dl>' + info.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      r.talk.map(function (x) { return '<div class="say' + (x.w === 'me' ? '' : ' me') + '"><b>' + (x.w === 'me' ? esc(r.name) : 'You') + ' · ' + when(x.at) + '</b>' + esc(x.t) + '</div>'; }).join('') +
+      '<label for="rep">Answer ' + esc(r.name) + ' <small>(they see it in the form)</small></label><textarea id="rep" rows="2" maxlength="1000"></textarea><label for="note">Your private note</label><textarea id="note" rows="2" maxlength="1500">' + esc(r.note) + '</textarea>' +
+      '<div class="row"><button class="big one-main" id="sv">Save</button><button class="big g" id="cp">📋 Copy for Claude</button><button class="big g" id="dr">🗑 Delete</button></div>' +
+      '<details class="auto"><summary>🧾 History</summary><dl>' + r.log.map(function (l) { return '<dt>' + when(l.at) + '</dt><dd>' + esc(ST[l.x] || (l.x === 'reply' ? '💬 You answered' : '📨 Sent')) + '</dd>'; }).join('') + '</dl></details></div>';
+    tabs($('sets'), Object.keys(ST).map(function (k) { return [k, ST[k]]; }), r.st, function (v) { put({ st: v }); });
+    r.pics.forEach(function (p, i) { raw({ do: 'pic', id: r.id, n: i }).then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (b) { var u = URL.createObjectURL(b), a = document.querySelector('[data-p="' + i + '"]'); PICS.push(u); if (a && CUR === r.id) { a.href = u; a.querySelector('img').src = u; } }).catch(function () { }); });
+    function put(o) { o.do = 'set'; o.id = r.id; o.note = $('note').value; o.reply = $('rep').value; api(o).then(function (j) { var m = ROWS.filter(function (x) { return x.id === r.id; })[0]; if (m) { m.st = j.r.st; m.w = j.r.talk.length && j.r.talk[j.r.talk.length - 1].w === 'me' ? 1 : 0; } one(j.r); paint(); }).catch(function () { }); }
+    $('sv').onclick = function () { put({}); };
+    $('cp').onclick = function () { navigator.clipboard.writeText(forClaude(r)).then(function () { $('cp').textContent = '✓ Copied'; }, function () { $('cp').textContent = 'Couldn\'t copy'; }); };
+    $('dr').onclick = function () { var b = $('dr'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Delete for good?'; return; } api({ do: 'drop', id: r.id }).then(function () { ROWS = ROWS.filter(function (x) { return x.id !== r.id; }); CUR = null; $('one').innerHTML = ''; history.replaceState(null, '', location.pathname); paint(); }).catch(function () { }); };
+  }
+  $('csv').onclick = function () {
+    var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var t = [['Ticket', 'When (ET)', 'Name', 'Club', 'Kind', 'Where', 'Status', 'Pictures', 'Using', 'What they said']].concat(ROWS.map(function (r) { return [tick(r.id), when(r.at), r.n, r.c, TY[r.ty], r.area, ST[r.st], r.p, r.ed || 'website', r.s]; })).map(function (x) { return x.map(c).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' })); a.download = 'feedback-log.csv'; a.click();
+  };
+  $('tpb').onclick = function () { var T = $('tp'); T.hidden = !T.hidden; T.innerHTML = '<h2>🦸 What do you want opinions on?</h2><div class="muted">One question a line. Super Suggesters get asked each one once. To change who sees it where, start a line with a place and a colon, like <b>trainer:</b> (club, games, watch, trainer, hill, league, stats, chat, cards, sbsn, alerts, look, phone).</div><textarea id="tx" rows="8" style="margin-top:8px">' + esc(TOP.map(function (x) { return x.area + ': ' + x.q; }).join('\n')) + '</textarea><div class="row"><button class="big one-main" id="ts">Save questions</button></div>';
+    $('ts').onclick = function () { var L = $('tx').value.split('\n').map(function (l) { var m = /^\s*(club|games|watch|trainer|hill|league|stats|chat|cards|sbsn|alerts|look|site|phone|other)\s*:\s*(.+)$/i.exec(l), q = (m ? m[2] : l).trim(), was = TOP.filter(function (x) { return x.q === q; })[0]; return { q: q, area: m ? m[1].toLowerCase() : 'other', id: was ? was.id : '' }; }).filter(function (x) { return x.q; }); api({ do: 'topics', topics: L }).then(function (o) { TOP = o.topics; $('ts').textContent = '✓ Saved'; }).catch(function () { }); }; };
+  $('q').oninput = paint; $('go').onclick = load; $('k').onkeydown = function (e) { if (e.key === 'Enter') load(); };
+  try { $('k').value = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if ($('k').value) load();
+})();
+</script>
+</body></html>
