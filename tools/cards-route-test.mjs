@@ -147,6 +147,19 @@ if (xmasOpen) {
   const ds = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "sent", dt: 1, id: dl.dts[0].id, key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
   ok(ds.ok && ds.dts[0].sent && !ds.santas.some((x) => x.id === dl.dts[0].id && x.sent && !sn.santas.some((y) => y.id === x.id && y.sent)), "✓ Sent marks the Golden DT");
 }
+// 🎅🏟 Lefty Santa + Stadium: redeem with Double it, regift, and the old Santa route still works
+{ const B = JSON.parse(store["cards:" + id]); B.lefty = { no: 2, at: Date.now() }; B.park = { no: 4, at: Date.now() }; store["cards:" + id] = JSON.stringify(B); }
+{ const a = await go({ do: "giftredeem", email: "x", k: "good", g: "lefty", to: "33472" });
+  ok(!a.ok, "Lefty Santa needs a skill");
+  const b = await go({ do: "giftredeem", email: "x", k: "good", g: "lefty", to: "33472", skill: "Pitching", dbl: 1 });
+  ok(b.ok && b.lefty.red.skill === "Pitching" && b.lefty.red.dbl === 1, "Lefty Santa redeemed, doubled");
+  const c = await go({ do: "giftredeem", email: "x", k: "good", g: "park", regift: "random" });
+  ok(c.ok && c.park.red.regift === "random" && !(await go({ do: "giftredeem", email: "x", k: "good", g: "park", to: "33472" })).ok, "Stadium regifted to a random owner, once");
+  ok(!(await go({ do: "giftredeem", email: "x", k: "good", g: "nope", to: "33472" })).ok, "unknown prize refused");
+  const l = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+  ok(l.ok && l.more.lefty.list.length === 1 && l.more.park.list.length === 1 && l.more.park.max === 5 && l.more.lefty.max === 3, "Slip's send list has the Lefty Santa and the Stadium");
+  const m = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "sent", g: "park", id: l.more.park.list[0].id, key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+  ok(m.ok && m.more.park.list[0].sent && !m.more.lefty.list[0].sent, "✓ Sent marks only the Stadium"); }
 // 🎁 the Walk Season 1 of 1 holo goes to Mo's binder once, nobody else's
 ok(!(await go({ do: "me", email: "x", k: "good" })).cards.some((c) => c.id === "LR-15-HOLO"), "no Walk Season holo for others");
 const mo1 = await go({ do: "me", email: "x", k: "mo" }), mo2 = await go({ do: "me", email: "x", k: "mo" });
@@ -159,7 +172,7 @@ if (xmasOpen) {
   const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
   const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
-  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && c.g !== "dt").map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
+  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && !c.g).map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
   const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
   const uniq = (a) => new Set(a).size === a.length;
   ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
@@ -167,6 +180,8 @@ if (xmasOpen) {
   { const dts = cards.filter((c) => c.g === "dt").map((c) => c.dtNo);
   const dtClubs = cards.filter((c) => c.g === "dt").map((c) => String(c.club.t));
   ok(uniq(dts) && dts.every((n) => n >= 1 && n <= 3) && dtClubs.every((t) => DTC.flat().includes(t)), "rush: " + dts.length + " Golden Deluxe Trainers, only to the gift owners' clubs, numbers " + (dts.sort().join(",") || "none")); }
+  { const L = cards.filter((c) => c.g === "lefty").map((c) => c.leftyNo), P = cards.filter((c) => c.g === "park").map((c) => c.parkNo);
+  ok(L.length <= 3 && uniq(L) && P.length <= 5 && uniq(P), "rush: " + L.length + " Lefty Santas (max 3), " + P.length + " Stadium cards (max 5), no repeats"); }
   ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
   { const withStar = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).filter((k) => JSON.parse(store[k]).star).length;
   ok(uniq(stars) && stars.length === withStar && withStar >= 150, "rush: " + stars.length + " Christmas Stars, one per person who ripped all 5, each its own number"); }
