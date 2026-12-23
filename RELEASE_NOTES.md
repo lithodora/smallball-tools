@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.335.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.335.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.335.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.335.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.336.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.336.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.336.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.336.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -17,6 +17,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).
+
+## December 22, 2026 (Club Kit 1.336.0: 👕 uniforms only change on a clash)
+- 👕 **Home and away uniforms are gone for now** (Club Kit 1.336.0, Slip, Dec 22: "Lets take away home and away uniforms for now and create a rule where if there are clashing uniforms you only switch the other teams uni"). Every club wears its own colours in the games you watch on a computer. Only when two clubs look alike does one of them change, and it's the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player → 👕 No look-alike uniforms.
+
 ## December 23, 2026 (Tournament Central 4.47 and Hold the Hill 4.67: tournament scoreboards and team cards)
 - 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.67): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
