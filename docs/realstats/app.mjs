@@ -43,6 +43,7 @@ async function boot() {
   PARKS = IDX.parks || {};
   OWN = ((await J("owners.json")) || {}).c || {};
   await useSeason(sea);
+  if (SOLO) return soloTracker();
   route();
   addEventListener("hashchange", route);
 }
@@ -896,6 +897,41 @@ async function atTheTop(id) {
   $("#topme").addEventListener("change", (e) => { if (e.target.value) { topToggle(e.target.value); atTheTop(); } });
 }
 
+// One club's own page (Slip, Dec 23: "Give me a Phenomenon Tracker for iSo I can share"): a page elsewhere sets window.RS_SOLO to a
+// club ID before loading this script, and gets that club's tracker alone, reading the stars again every 5 minutes and when reopened.
+const SOLO = String(window.RS_SOLO || "").replace(/\D/g, "");
+async function soloTracker() {
+  let seen = "", at = 0;
+  const draw = async () => {
+    at = Date.now(); const files = ["../seasons/ten-star.json", "top/" + SOLO + ".json"], old = files.map((f) => cache[f]); files.forEach((f) => { delete cache[f]; });
+    const D = await topData(); if (!D) { files.forEach((f, i) => { if (old[i]) cache[f] = old[i]; }); if (!seen) view.innerHTML = topNone; return; }
+    const g = await J(files[1]), key = D.T.updated_at + "|" + ((g && g.g.length) || 0); if (key === seen) return;
+    seen = key; const y = scrollY; await topTracker(SOLO, D); addShareIcons(); if (y) scrollTo(0, y);
+  };
+  await draw();
+  setInterval(() => { if (!document.hidden) draw(); }, 3e5);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - at > 6e4) draw(); });
+}
+// 📸 A picture of the tracker to keep or post: the rating now, the main numbers and the last 7 days
+async function topPicture(c, D, stats) {
+  try { await Promise.all(['400 80px "Alfa Slab One"', "700 30px Barlow", "500 24px Barlow"].map((f) => document.fonts.load(f))); } catch (_) {}
+  const W = 1200, Hh = 675, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const x = cv.getContext("2d");
+  const t = (s, X, Y, font, col, al = "left", max) => { x.font = font; x.fillStyle = col; x.textAlign = al; x.fillText(s, X, Y, max); };
+  x.fillStyle = "#0E2A5C"; x.fillRect(0, 0, W, Hh); x.fillStyle = "#F2B84B"; x.fillRect(0, 0, W, 10);
+  t("AT THE TOP · CLUB #" + c.id, 60, 66, "700 24px Barlow", "#F2B84B"); t(c.n, 60, 128, '400 54px "Alfa Slab One"', "#F6F3EA", "left", 1080);
+  t(c.now == null ? "—" : topKit(c.now), 60, 262, '400 112px "Alfa Slab One"', "#F2B84B"); t(c.now == null ? "off the 9★ and 10★ lists" : c.now + " club stars · " + topToGo(c, D.LN), 60, 306, "500 26px Barlow", "#DCE5F5");
+  stats.forEach(([v, l], i) => { const X = 560 + (i % 3) * 205, Y = 212 + Math.floor(i / 3) * 92; t(String(v), X, Y, "700 38px Barlow", "#fff", "left", 190); t(l, X, Y + 30, "500 21px Barlow", "#B9C8E6", "left", 190); });
+  const from = Math.max(c.log[0][0], D.now - 7 * 864e5), L = 110, R = 1140, T = 380, B = 585, sp = c.spells.filter((s) => s[1] > from && s[2] != null), v = sp.map((s) => s[2]), lo = Math.min(88, ...v) - 1, hi = Math.max(92, ...v) + 1;
+  const px = (a) => L + (R - L) * (Math.max(a, from) - from) / (D.now - from), py = (a) => B - (B - T) * (a - lo) / (hi - lo);
+  x.fillStyle = "#0A1F46"; x.fillRect(40, 345, 1120, 270);
+  for (let y = lo + 1; y < hi; y++) { x.strokeStyle = "#26416F"; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(y)); x.lineTo(R, py(y)); x.stroke(); t(String(y), L - 14, py(y) + 7, "500 20px Barlow", "#B9C8E6", "right"); }
+  x.strokeStyle = "#F2B84B"; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(L, py(D.LN)); x.lineTo(R, py(D.LN)); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = "#8FB8F5"; x.lineWidth = 4; x.lineJoin = "round"; x.beginPath(); let end = null; sp.forEach(([a, b, s]) => { if (end === a) x.lineTo(px(a), py(s)); else x.moveTo(px(a), py(s)); x.lineTo(px(b), py(s)); end = b; }); x.stroke();
+  t(topDay(from), L, 607, "500 20px Barlow", "#B9C8E6"); t("Dashed line = 10★", (L + R) / 2, 607, "500 20px Barlow", "#F2B84B", "center"); t("now", R, 607, "500 20px Barlow", "#B9C8E6", "right");
+  t("SmallBall Real Stats · smallball.club", 60, 650, "700 22px Barlow", "#F6F3EA"); t(topWhen(D.now, 1), 1140, 650, "500 22px Barlow", "#B9C8E6", "right");
+  return cv;
+}
+
 // One club's tracker page
 let topRange = "7", topVs = "";
 async function topTracker(id, D) {
@@ -911,7 +947,7 @@ async function topTracker(id, D) {
   const moves = c.spells.map((s, i) => ({ t: s[0], to: s[2], from: i ? c.spells[i - 1][2] : null, held: s[1] - s[0], first: !i, live: i === c.spells.length - 1 })), steps = moves.filter((m) => m.from != null && m.to != null), ups = steps.filter((m) => m.to > m.from), dns = steps.filter((m) => m.to < m.from), avg = (l) => (l.length ? n1(l.reduce((a, m) => a + Math.abs(m.to - m.from), 0) / l.length) : "—");
   const last = steps[steps.length - 1], arrow = (a, b) => (b > a ? "▲ +" + (b - a) : "▼ −" + (a - b));
   const nums = (x) => { const tot = x.spells.reduce((a, s) => a + (s[2] != null ? s[1] - s[0] : 0), 0) || 1; return [["Now", x.now == null ? "—" : `${topKit(x.now)} (${x.now})`], ["Best", `${topKit(x.best[0])} (${x.best[0]})`], ["Average club stars", n1(x.spells.reduce((a, s) => a + (s[2] != null ? s[2] * (s[1] - s[0]) : 0), 0) / tot)], ["Trips to 10★", x.stays.length], ["Total time at 10★", x.stays.length ? topLong(x.time) : "—"], ["Longest stay", x.stays.length ? topLong(x.longest) : "—"], ["Followed since", topDay(x.log[0][0])]]; };
-  view.innerHTML = `<div class="attop"><section class="hero"><div><p class="sub"><a href="#/top">🔝 At the Top</a> · ${topWho(id)}</p><h1>${esc(c.n)}</h1><p class="ttbtns"><button type="button" class="sharebtn${mine ? "" : " one-main"}" id="ttme" aria-pressed="${mine}">${mine ? "✓ My team (click to undo)" : "This is my team"}</button> <a class="sharebtn" href="#/c/${id}">📊 Games and players</a> <a class="sharebtn" href="https://play.smallball.com/#/team/${id}">SmallBall page ↗</a></p></div><div class="vsp topick"><label>Look at another club<select id="ttgo">${topPick(L, id)}</select></label></div></section>
+  view.innerHTML = `<div class="attop"><section class="hero"><div><p class="sub"><a href="#/top">🔝 At the Top</a> · ${topWho(id)}</p><h1>${esc(c.n)}</h1><p class="ttbtns">${SOLO ? "" : `<button type="button" class="sharebtn${mine ? "" : " one-main"}" id="ttme" aria-pressed="${mine}">${mine ? "✓ My team (click to undo)" : "This is my team"}</button>`} <button type="button" class="sharebtn${SOLO ? " one-main" : ""}" id="ttpic">📸 Save a picture</button> <a class="sharebtn" href="#/c/${id}">📊 Games and players</a> <a class="sharebtn" href="https://play.smallball.com/#/team/${id}">SmallBall page ↗</a></p></div>${SOLO ? "" : `<div class="vsp topick"><label>Look at another club<select id="ttgo">${topPick(L, id)}</select></label></div>`}</section>
   <section class="tiles tttiles">${[["clap", c.now == null ? "—" : topKit(c.now), c.now == null ? "not on the lists now" : c.now + " club stars · " + topToGo(c, LN)], ["cap", topKit(c.best[0]), `best (${c.best[0]} club stars), first seen ${esc(topDay(c.best[1]))}`], ["sprint", share(c.time, span), "of the time at 10★ (" + (c.stays.length ? topLong(c.time) : "none yet") + ")"], ["swing", at10.length ? rec(at10) : "—", at10.length ? "record while at 10★" : "no games at 10★ yet"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
   <section class="card"><h2>Trend</h2><p class="sub">Dashed line = 10★. Tap or point at the line for the numbers.</p><div class="seg" id="ttr" role="group" aria-label="How far back">${[["1", "24 hours"], ["3", "3 days"], ["7", "7 days"], ["30", "30 days"], ["all", "All"]].map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === topRange}">${l}</button>`).join("")}</div><div id="topchart"></div><div class="ptiles ttsum" id="ttsum"></div></section>
   <section class="card"><h2>Every rating</h2><p class="sub">Since ${esc(topDay(start))}. "Usually lasts" is the average of each finished stay at that number. The record counts games by the club stars it had when the game ended; exhibitions are left out.</p><div class="scroll"><table class="ttlv" data-sortable="off"><thead><tr><th class="l">Rating</th><th class="l">Time there</th><th>Usually lasts</th><th>Stays</th><th>Record</th><th>Runs a game</th><th>Allowed</th></tr></thead><tbody>${lv.map((x) => `<tr${x.v === c.now ? ' class="tot"' : ""}><td class="l"><b>${topKit(x.v)}</b> <span class="who">${x.v}</span></td><td class="l"><div class="ttb"><i class="${x.v >= LN ? "in" : ""}" style="width:${Math.max(1, 100 * x.time / mx).toFixed(1)}%"></i></div><span class="who">${share(x.time, span)} · ${topLong(x.time)}</span></td><td>${x.hold == null ? "—" : topLong(x.hold)}</td><td>${x.done}</td><td>${x.g.length ? rec(x.g) : "—"}</td><td>${x.g.length ? n1(x.g.reduce((a, g) => a + g[5], 0) / x.g.length) : "—"}</td><td>${x.g.length ? n1(x.g.reduce((a, g) => a + g[6], 0) / x.g.length) : "—"}</td></tr>`).join("")}</tbody></table></div></section>
@@ -933,6 +969,8 @@ async function topTracker(id, D) {
   trend(); cmp();
   view.querySelectorAll("#ttr button").forEach((b) => b.addEventListener("click", () => { topRange = b.dataset.r; trend(); }));
   $("#ttvs").addEventListener("change", (e) => { topVs = e.target.value; cmp(); });
+  $("#ttpic").addEventListener("click", async () => shareCard({ canvas: await topPicture(c, D, [[topKit(c.best[0]), "best (" + c.best[0] + ")"], [c.stays.length, "trips to 10★"], [share(c.time, span), "of the time at 10★"], [c.stays.length ? topLong(c.longest) : "—", "longest stay"], [at10.length ? rec(at10) : "—", "record at 10★"], [games.length ? rec(games) : "—", games.length ? "record since " + topDay(games[0][1]) : "no games yet"]]), title: c.n + " · At the Top", file: "at-the-top-" + id }));
+  if (SOLO) return;
   $("#ttgo").addEventListener("change", (e) => { location.hash = "#/top/" + e.target.value; });
   $("#ttme").addEventListener("click", (e) => { topToggle(id); const on = topMine().includes(id), b = e.currentTarget; b.textContent = on ? "✓ My team (click to undo)" : "This is my team"; b.setAttribute("aria-pressed", on); b.classList.toggle("one-main", !on); });
 }
