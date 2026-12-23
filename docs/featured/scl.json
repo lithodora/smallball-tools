@@ -1,5 +1,5 @@
 {
- "updated": 1797916380505,
+ "updated": 1798023325360,
  "source": "https://scl.smallball.fans/",
  "clubs": [
   {
@@ -36,6 +36,11 @@
    "id": "189501",
    "school": "California",
    "conf": "Atlantic Coast (ACC)"
+  },
+  {
+   "id": "947",
+   "school": "Cincinnati",
+   "conf": "Big 12"
   },
   {
    "id": "85523",
