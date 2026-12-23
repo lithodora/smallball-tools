@@ -1,6 +1,6 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
 import { cardName } from "../cards/card-names.mjs";
 import { RANK_PA, RANK_IP, RANK_BAT, RANK_PIT, HOT_G, HOT_ST, rankOf, streak, hitGame, hrGame, winChance, turningPoint } from "./deep.mjs";
 import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs";
@@ -88,10 +88,11 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: atTheTop, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
+  [".filters", "#readbar"].forEach((x) => { $(x).style.display = k === "top" ? "none" : ""; });   // 🔝 At the Top counts stars, not games: the switches don't apply
   view.innerHTML = '<p class="loading">Loading…</p>';
   Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; });
   scrollTo(0, 0);
@@ -474,12 +475,12 @@ function lineChart(box, o) {
     ${o.ticks.map((t) => `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${esc(o.fmt(t))}</text>`).join("")}
     <line class="ref" x1="${L}" x2="${W - R}" y1="${y(o.ref)}" y2="${y(o.ref)}"/>
     ${(o.xt || []).filter((t, i, a) => W > 520 || a.length < 7 || i % 2 === 0).map(([i, t]) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${esc(t)}</text>`).join("")}
-    <path class="ln" d="${o.pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.y).toFixed(1)).join("")}"/>
+    <path class="ln" d="${o.pts.map((p, i) => p.y == null ? "" : (i && o.pts[i - 1].y != null ? "L" : "M") + x(i).toFixed(1) + " " + y(p.y).toFixed(1)).join("")}"/>
     ${marks.map((i) => `<circle class="mk" cx="${x(i)}" cy="${y(o.pts[i].y)}" r="6"/>`).join("")}
     <g class="cur" visibility="hidden"><line x1="0" x2="0" y1="${T}" y2="${H - B}"/><circle r="5"/></g></svg><div class="lctip" hidden></div>`;
     const sv = box.querySelector("svg"), cur = box.querySelector(".cur"), tip = box.querySelector(".lctip"); let at = -1;
-    const show = (i) => { at = Math.max(0, Math.min(n - 1, i)); const p = o.pts[at]; cur.setAttribute("visibility", "visible"); cur.querySelector("line").setAttribute("transform", `translate(${x(at)} 0)`); cur.querySelector("circle").setAttribute("cx", x(at)); cur.querySelector("circle").setAttribute("cy", y(p.y));
-      tip.hidden = false; tip.innerHTML = p.tip; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(at) - tip.offsetWidth / 2)) + "px"; const up = y(p.y) - tip.offsetHeight - 14; tip.style.top = (up > 0 ? up : y(p.y) + 14) + "px"; };
+    const show = (i) => { at = Math.max(0, Math.min(n - 1, i)); const p = o.pts[at]; cur.setAttribute("visibility", "visible"); cur.querySelector("line").setAttribute("transform", `translate(${x(at)} 0)`); cur.querySelector("circle").setAttribute("cx", x(at)); cur.querySelector("circle").setAttribute("cy", y(p.y ?? o.min));
+      tip.hidden = false; tip.innerHTML = p.tip; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(at) - tip.offsetWidth / 2)) + "px"; const up = y(p.y ?? o.min) - tip.offsetHeight - 14; tip.style.top = (up > 0 ? up : y(p.y ?? o.min) + 14) + "px"; };
     const hide = () => { cur.setAttribute("visibility", "hidden"); tip.hidden = true; };
     const near = (e) => show(Math.round((e.clientX - sv.getBoundingClientRect().left - L) / Math.max(1, W - L - R) * (n - 1)));
     sv.addEventListener("pointermove", near); sv.addEventListener("pointerdown", near); sv.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); }); sv.addEventListener("blur", hide);
@@ -783,6 +784,49 @@ async function classics() {
   ${pick.slice(0, 150).map((r, i) => { const [wt, wr, ws, lt, lr, ls] = win(r); return `<tr><td>${i + 1}</td><td class="${r[2] >= CLASSIC ? "hi" : ""}"><a href="#/g/${r[0]}">${r[2]}</a></td><td class="l"><a href="#/g/${r[0]}">${day(r[1])}</a></td><td class="l">${club(wt)} <span class="who">${ws ? ws + "★" : ""}</span></td><td class="hi">${wr}</td><td class="l">${club(lt)} <span class="who">${ls ? ls + "★" : ""}</span></td><td>${lr}</td><td>${r[12]}</td><td class="l">${esc(r[4] || "")}</td><td class="l">${(r[3] ? r[3].split("|") : []).map(esc).join(" · ")}</td></tr>`; }).join("") || '<tr><td colspan="10" class="l">No games match these switches.</td></tr>'}
   </tbody></table></div>${pick.length > 150 ? `<p class="sub">Top 150 of ${n0(pick.length)}.</p>` : ""}<p class="sub">The best Hold the Hill and PL1–3 classics are also <a href="../cards/">SmallBall.club Collector Cards</a>.</p></div>`;
   view.querySelectorAll(".clk button").forEach((b) => b.addEventListener("click", () => { clKind = b.dataset.k; classics().then(addShareIcons); }));
+}
+
+// 🔝 At the Top (Slip, Dec 23: "Build a 'At the Top' page on real stats"): the clubs at 10★ and right under it. The 10★ watch
+// robot (scripts/ten-star.mjs, about every 20 minutes) writes ../seasons/ten-star.json: every star change of each club that has
+// been at 88+ club stars, and each crossing of the line (91). Stars only: the page's season, games and league switches don't apply.
+// A rating shows the Club Kit's way (91 = 10.0★, 92 = 10.1★), always with the club stars beside it.
+let topClub = "";
+async function atTheTop() {
+  const T = await J("../seasons/ten-star.json");
+  if (!T || !T.clubs) { view.innerHTML = '<div class="card"><h2>🔝 At the Top</h2><p class="sub">Couldn\'t load the star history just now. Try again in a minute.</p></div>'; return; }
+  const now = Date.now(), H = 36e5, LN = T.line;
+  const kit = (s) => { const t = Math.ceil(s / 10); return t + "." + (s - (t - 1) * 10 - 1) + "★"; };
+  const when = (t, yr) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (yr ? " ET" : "");
+  const day = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+  const long = (ms) => { const h = Math.round(ms / H); return h < 1 ? "under an hour" : h < 48 ? h + (h === 1 ? " hour" : " hours") : (h / 24).toFixed(1).replace(/\.0$/, "") + " days"; };
+  const L = Object.entries(T.clubs).map(([id, c]) => {
+    const log = c.log.map(([t, s]) => [Date.parse(t), s]), stays = [];
+    log.forEach(([t, s], i) => { if (s == null || s < LN) return; const end = i + 1 < log.length ? log[i + 1][0] : now, last = stays[stays.length - 1]; if (last && last[1] === t) last[1] = end; else stays.push([t, end]); });
+    return { id, n: c.n, now: c.now, best: c.best, log, stays, time: stays.reduce((a, x) => a + x[1] - x[0], 0), longest: Math.max(0, ...stays.map((x) => x[1] - x[0])) };
+  });
+  const by = Object.fromEntries(L.map((c) => [c.id, c]));
+  const near = L.filter((c) => c.now >= T.from).sort((a, b) => b.now - a.now || b.best[0] - a.best[0] || a.n.localeCompare(b.n));
+  const made = L.filter((c) => c.stays.length).sort((a, b) => b.time - a.time), in10 = near.filter((c) => c.now >= LN), high = Math.max(...L.map((c) => c.best[0]));
+  const who = (id) => { const o = (OWN[id] && OWN[id].o) || (CLUBS[id] && CLUBS[id][1]) || ""; return (o ? esc(o) + " · " : "") + "#" + id; };
+  const name = (c) => (CLUBS[c.id] ? `<a href="#/c/${c.id}">${esc(c.n)}</a>` : `<b>${esc(c.n)}</b>`);
+  if (!by[topClub]) topClub = (made.find((c) => c.now >= LN) || made[0] || near[0] || L[0]).id;
+  const cross = T.crossings.slice().reverse();
+  view.innerHTML = `<div class="attop"><section class="hero"><div><h1>🔝 At the Top</h1><p class="sub">The clubs at 10★ and right below it. SmallBall gives every club 1 to 100 club stars, and 10★ starts at ${LN}. The Club Kit shows 91 as 10.0★ and 92 as 10.1★. Tracked since ${esc(day(T.since))}; last change seen ${esc(when(T.updated_at, 1))}.</p></div></section>
+  <section class="tiles">${[["clap", n0(in10.length), in10.length === 1 ? "club at 10★ right now" : "clubs at 10★ right now"], ["cap", n0(made.length), "clubs have made 10★ since " + esc(day(T.since))], ["sprint", kit(high), "highest rating seen (" + high + " club stars)"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <section class="card"><h2>Who's up there now</h2><p class="sub">Every club at ${T.from} club stars or more. The line on each bar is 10★.</p><ol class="toplist">${near.map((c) => `<li class="${c.now >= LN ? "in" : ""}"><div class="tn">${name(c)}<span class="who">${who(c.id)}</span></div><div class="tb" aria-hidden="true"><i style="width:${Math.max(4, (c.now - 80) * 5)}%"></i><em style="left:${(LN - 80) * 5}%"></em></div><div class="tv"><b>${kit(c.now)}</b><span>${c.now} club stars</span></div><div class="tg">${c.now >= LN ? "At 10★ for " + long(now - c.stays[c.stays.length - 1][0]) : (LN - c.now) + " to go"}</div></li>`).join("") || '<li><div class="tn">Nobody is that high right now.</div></li>'}</ol></section>
+  <section class="card"><h2>The climb</h2><p class="sub">One club's stars over the last 30 days. Dashed line = 10★. Tap or point at the line for the numbers.</p><div class="vsp topick"><label>Club<select id="topsel">${[["Have made 10★", made], ["Have been close", L.filter((c) => !c.stays.length).sort((a, b) => b.best[0] - a.best[0] || a.n.localeCompare(b.n))]].map(([g, l]) => (l.length ? `<optgroup label="${g}">${l.map((c) => `<option value="${c.id}"${c.id === topClub ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</optgroup>` : "")).join("")}</select></label></div><div id="topchart"></div></section>
+  <section class="card"><h2>Clubs that made 10★</h2><p class="sub">Since ${esc(day(T.since))}. Times are approximate: until Dec 23 stars were read about every 6 hours, now about every 20 minutes.</p><div class="topclubs">${made.map((c) => `<div class="topc${c.now >= LN ? " in" : ""}"><h3>${name(c)}</h3><p class="who">${who(c.id)}</p><dl><div><dt>Best</dt><dd>${kit(c.best[0])}</dd></div><div><dt>Trips to 10★</dt><dd>${c.stays.length}</dd></div><div><dt>Total time</dt><dd>${long(c.time)}</dd></div><div><dt>Longest stay</dt><dd>${long(c.longest)}</dd></div></dl><p class="now">${c.now >= LN ? "At 10★ now" : "Last there " + esc(day(c.stays[c.stays.length - 1][1])) + (c.now != null ? ", now " + kit(c.now) : "")}</p></div>`).join("") || '<p class="sub">Nobody yet.</p>'}</div></section>
+  <section class="card"><h2>In and out of 10★</h2><p class="sub">Every time a club crossed the line, newest first. Times are when we saw it (ET).</p><ol class="topx" tabindex="0" aria-label="Every crossing, newest first">${cross.map(([t, id, d, a, b]) => `<li class="${d}"><span class="dir">${d === "up" ? "▲ In" : "▼ Out"}</span><span class="tn">${by[id] ? name(by[id]) : "#" + esc(id)}<span class="who">${esc(when(t))}</span></span><span class="tv"><b>${a} → ${b}</b></span></li>`).join("") || "<li>No crossings yet.</li>"}</ol></section></div>`;
+  const chart = () => {
+    const c = by[topClub], from = Math.max(Date.parse(T.since), now - 30 * 864e5), n = Math.max(1, Math.floor((now - from) / H)), pts = []; let k = 0;
+    for (let i = 0; i <= n; i++) { const t = from + (now - from) * i / n; while (k < c.log.length && c.log[k][0] <= t) k++; const s = k ? c.log[k - 1][1] : null; pts.push({ y: s, tip: (s == null ? "Not seen that high yet" : `<b>${kit(s)}</b> ${s} club stars`) + `<br><small>${esc(when(t, 1))}</small>` }); }
+    const v = pts.map((p) => p.y).filter((y) => y != null), lo = Math.min(86, ...v) - 1, hi = Math.max(93, ...v) + 1, step = hi - lo > 14 ? 4 : 2;
+    const ticks = []; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
+    const xt = []; for (let i = 0; i < 4; i++) xt.push([Math.round(n * i / 3), day(from + (now - from) * i / 3)]);
+    const box = document.createElement("div"); $("#topchart").replaceChildren(box);
+    lineChart(box, { pts, min: lo, max: hi, ref: LN, ticks, fmt: String, xt, label: `${c.n}: club stars over the last 30 days, best ${c.best[0]}, now ${c.now ?? "not on the lists"}` });
+  };
+  chart(); $("#topsel").addEventListener("change", (e) => { topClub = e.target.value; chart(); });
 }
 
 // 😱 Big upsets (Slip, Dec 21: "Real Stats needs to start tracking games with over 1.5* difference where underdog wins" … "broken
