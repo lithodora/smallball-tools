@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏋️ **$10 Deluxe Trainers, today's heads-up (website):** SmallBall's flash sale runs until Thu, Dec 24, 6:11 PM Eastern. The donate page and a small card on smallball.club say so and show how to give one to an owner who needs it. It all goes away by itself when the sale ends. smallball.club/cards/gifts/
 - 📧 **Phone only means phone only (Tournament Central 4.49):** if you turned off all emails in SB Alerts, the Lockout League stops emailing you too. Your phone alerts carry on. smallball.club/alerts/
 - 🎁 **The ticket collection joins the Card Ripping Party (website):** the party board on SBSN asks for spare tickets, shows who gave and thanks each new giver. The Party tab in the SBSN Live Companion has a button that shows you how to give one.
 - 📖 **Every Prize Vault ticket is public, in and out (website, Tournament Central 4.48):** smallball.club/vault/ lists each ticket with who gave it, when, who got it and what for. Donated tickets can also be saved for new owners, and the Vault is now read about every 10 minutes.
