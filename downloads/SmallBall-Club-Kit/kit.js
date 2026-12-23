@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.332.4";   // filled in by the build
+  const KIT_VERSION = "1.333.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3931,6 +3931,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.333.0", d: "Dec 23", k: "small", mob: [], items: ["👤 <b>New Man card in ST++ (computer):</b> pick a man and the top board's Man card shows his seven skills as big tiles in their star colours, each number with this session's green gain beside it, and a big TP left ring on the right."] },
     { v: "1.332.4", d: "Dec 22", k: "small", items: ["🖍 <b>Chalk lines switch:</b> ⚙ Settings → 🏋️ Trainer → 🖍 Chalk lines turns off just the chalk lines for hits in the Standard Trainer and keeps the rest of ST++. On by default."] },
     { v: "1.332.3", d: "Dec 22", k: "fix", mob: [], items: ["🎟 <b>Tickets in ST++:</b> the Inventory box under the Standard Trainer field shows its tickets at their normal size again (one ticket could blow up to fill the whole page)."] },
     { v: "1.332.2", d: "Dec 22", k: "small", items: ["🎄 <b>Rip party packs:</b> your 5 free Christmas packs are 1 of your own club and 4 of other clubs, mostly the ones you play the most. Want more of your own men? Trade for them on the Rip page."] },
@@ -12251,10 +12252,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const pm = pitchMap(team, roster)[selP.player_id];
         const isP = !!pm, ptb = '<button type="button" class="pt' + (isP ? " on" : "") + '" data-tb="ptag" data-v="' + (isP ? 0 : 1) + '" title="' + (isP ? "Untag him as a pitcher" : "Tag him as a pitcher (the P chip shows wherever he's listed)") + '">⚾ ' + (isP ? "Pitcher ✓" : "Tag pitcher") + "</button>";
         const weak = mine.filter((x) => x.v === low)[0], plan1 = f.length ? f.map((k) => (SKL.find((x) => x[0] === k) || [0, 0, k])[2]).join(", ") : "";
-        const nx = '<div class="nx">' + (plan1 ? "🎯 Plan: " + esc(plan1) : weak ? "Next up: <b>" + esc(weak.nm) + "</b> (his weakest for " + esc(selP.position || "his spot") + ")" : "") + (pm ? "<br>⚾ " + esc(pm.tip) : "") + "</div>";
+        const nx = '<div class="nx">' + (plan1 ? "🎯 Plan: " + esc(plan1) : "") + (pm ? "<br>⚾ " + esc(pm.tip) : "") + "</div>";
         M = '<div class="z"><div class="sn">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + "</div>" + G +
           '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "none spent") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + tpBar(tp) + rows + atBatLine(selP.player_id) +
           nx + (tip ? '<div class="tip">' + esc(tip) + "</div>" : "") + "</div>";
+        if (stbS) M = stbMan(selP, S, plan, ptb, G, atBatLine(selP.player_id) + (nx.length > 22 ? nx : "") + (tip ? '<div class="tip">' + esc(tip) + "</div>" : ""));
       }
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const nm = selP ? atShort(tidyNm(selP.name)) : "him";
@@ -12323,8 +12325,40 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-r s { color: #7f8aa0; text-decoration: none; font-size: .85em; margin-right: .25em; }
 #sbx-tb .sbx-stb-up { color: #7ee081; } #sbx-tb .sbx-stb-dn { color: #ff7a6e; } #sbx-tb .sbx-stb-z { color: #3c4556; } #sbx-tb .sbx-stb-tp { color: #9fd3ff; }
 #sbx-tb .sbx-stb-sup { font-size: .75em; vertical-align: top; margin-left: 1px; }
-#sbx-tb .sbx-stb-none { color: #7f8aa0; padding: 1.2em 0 0; text-align: center; }`;
+#sbx-tb .sbx-stb-none { color: #7f8aa0; padding: 1.2em 0 0; text-align: center; }
+#sbx-tb .sbx-stm, #sbx-tb .sbx-stm * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
+#sbx-tb .sbx-stm { display: flex; gap: 10px; align-items: stretch; min-height: 100%; color: #e7ebf5; font: 600 13px/1.25 system-ui, "Segoe UI", sans-serif; }
+#sbx-tb .sbx-stm-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+#sbx-tb .sbx-stm-h { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; line-height: 1; }
+#sbx-tb .sbx-stm-h small { font-weight: 700; font-size: 12px; color: #9fb0c8; }
+#sbx-tb .sbx-stm-h .pt { margin-left: auto; font-weight: 700; font-size: 11px; background: #22304d; color: #cbd5e1; padding: 3px 7px; border-radius: 999px; cursor: pointer; }
+#sbx-tb .sbx-stm-h .pt.on { background: #1d4ed8; color: #fff; }
+#sbx-tb .sbx-stm-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+#sbx-tb .sbx-stm-s { --c: #cbd5e1; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #0b1222), #0b1222); border: 1.5px solid color-mix(in srgb, var(--c) 70%, #0b1222); border-top: 4px solid var(--c); border-radius: 8px; padding: 6px 1px 9px; text-align: center; }
+#sbx-tb .sbx-stm-s.sbx-stm-pl { box-shadow: 0 0 0 1.5px #ffd27a; }
+#sbx-tb .sbx-stm-n { font-weight: 800; font-size: 9.5px; line-height: 1.1; color: #fff; height: 2.2em; display: flex; align-items: center; justify-content: center; overflow: hidden; text-transform: uppercase; }
+#sbx-tb .sbx-stm-v { margin-top: 3px; display: flex; justify-content: center; align-items: baseline; gap: 1px; }
+#sbx-tb .sbx-stm-v b { font-weight: 800; font-size: 28px; line-height: 1; color: color-mix(in srgb, var(--c) 80%, #fff); text-shadow: 0 1px 2px #000a; font-variant-numeric: tabular-nums; }
+#sbx-tb .sbx-stm-v em { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; color: #4ade80; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+#sbx-tb .sbx-stm-f { font-size: 12.5px; color: #9fb0c8; } #sbx-tb .sbx-stm-f b { color: #fde68a; }
+#sbx-tb .sbx-stm-l > .sbx-cbg, #sbx-tb .sbx-stm-l > .sbx-bat, #sbx-tb .sbx-stm-l > .nx, #sbx-tb .sbx-stm-l > .tip { font-size: 12px; color: #cbd5e1; margin: 0; }
+#sbx-tb .sbx-stm-tp { flex: none; align-self: center; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#3fbf5a calc(var(--p) * 1%), #22304d 0); position: relative; }
+#sbx-tb .sbx-stm-tp::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #0b1222; }
+#sbx-tb .sbx-stm-tp > div { position: relative; text-align: center; }
+#sbx-tb .sbx-stm-tp b { display: block; font-weight: 800; font-size: 40px; line-height: 1; color: #fff; }
+#sbx-tb .sbx-stm-tp small { font-weight: 800; font-size: 10px; letter-spacing: .14em; color: #a7f3d0; }`;
     document.head.appendChild(st);
+  }
+  // 👤 ST++ Man card on the computer's top board (a player's idea via Slip, Dec 22): 7 skill tiles in star colours, gain beside each number, big TP-left ring
+  function stbMan(selP, S, plan, ptb, G, tail) {
+    const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, f = (plan[selP.player_id] || {}).focus || [];
+    const tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
+    let gsum = 0;
+    const tiles = SKL.map(([k, key, nm], i) => { const v = Math.round(+selP[key] || 0), g = Math.max(0, v - Math.round(+b.s[i] || 0)); gsum += g;
+      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '" title="' + esc(nm) + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : "") + '"><div class="sbx-stm-n">' + (f.includes(k) ? "🎯 " : "") + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
+    const pct = Math.max(0, Math.min(100, tp));
+    return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail +
+      '</div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + "</b><small>TP LEFT</small></div></div></div>";
   }
   function stbHtml(roster, S, selP, manHtml) {
     stbCss();
