@@ -1431,6 +1431,52 @@ async function cardsTourList() {
   }
   cardsTours = { at: now, list }; return list;
 }
+// 🎟 Tournament mini packs (Benton, Dec 22: "Tournament card opens when you start, 1 Holo 2 regular placeholder for your best
+// players that tournament. 2 opposing player cards. 3 hot dog variants every tournament."): a 6-card pack the moment the tournament
+// starts: the entrants-only tournament card (kind 'tour') and 5 fill-in cards (kind 'tph'): your 3 best men of the tournament (the
+// first is the holo) and 2 men from clubs you played, picked from their best game against you. The Player leaders robot works those
+// out from the tournament's games (scripts/cards-tourney.mjs → docs/cards/tourney/<slug>.json); every time the binder is read, fill-in
+// cards become those men (with their tournament line, tl) and change as better games come in, until the club's run is over
+// (tf.lock): only then can they be traded or turned in. Only 3 Hot Dogs exist per tournament (KV/TC counter tdog:<slug>).
+const CARDS_TDOGS = 3;
+const tourJson = (slug) => getJson('cards/tourney/' + slug + '.json');
+async function cardsTourFill(kv, id, B) {
+  const open = (B.cards || []).filter((c) => c && c.tf && !c.tf.lock); if (!open.length) return false;
+  const T = {}, PK = {}, pack = async (t) => (t in PK ? PK[t] : (PK[t] = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json')));
+  let changed = false; const locked = [];
+  for (const c of open) {
+    const sl = c.tf.slug, own = String(c.tf.club); if (!(sl in T)) T[sl] = await tourJson(sl); const TJ = T[sl]; if (!TJ || !TJ.clubs) continue;
+    const C = TJ.clubs[own]; if (!C) continue; const done = !!C.done;
+    if (c.kind === 'tour') {
+      const nx = { w: C.w, l: C.l, fin: C.fin || '', path: (C.path || []).slice(-6), place: C.place || null, nClubs: TJ.n || 0 };
+      if (JSON.stringify(nx) !== JSON.stringify(c.tr || {})) { c.tr = nx; changed = true; }
+      if (done) { c.tf.lock = 1; changed = true; } continue;
+    }
+    // which man this card is: best i (own club), or opp i (a club you played)
+    const pick = c.tf.k === 'best' ? (C.best || [])[c.tf.i] : (C.opp || [])[c.tf.i];
+    let t = c.tf.k === 'best' ? own : pick && String(pick.t), man = null, line = pick ? pick.line : '', vs = pick && pick.vs ? pick.vs : '';
+    if (pick && t) { const P = await pack(t); man = P && P.men && P.men.find((m) => String(m.id) === String(pick.id)); }
+    // not found (a man no longer on the roster) or no games: once the run is over, a regular man of the club (own, or the
+    // first club you played; any other entrant if you played nobody) so no card stays blank
+    if (!man && done) {
+      if (c.tf.k !== 'best') { const used = new Set((B.cards || []).filter((x) => x !== c && x.tf && x.tf.slug === sl && String(x.tf.club) === own && x.tf.k === 'opp' && x.club).map((x) => String(x.club.t)));
+        t = [...(C.opp || []).map((o) => String(o.t)), ...Object.keys(TJ.clubs)].find((x) => x !== own && !used.has(x)) || own; }
+      const P = await pack(t), taken = new Set((B.cards || []).filter((x) => x !== c && x.tf && x.tf.slug === sl && String(x.tf.club) === own && x.id).map((x) => String(x.id)));
+      const pool = ((P && P.men) || []).filter((m) => !taken.has(String(m.id))); if (pool.length) { man = pool[(c.mint || 0) % pool.length]; line = ''; vs = ''; }
+    }
+    if (man) {
+      const P = await pack(t), cl = P && P.club ? { t: P.club.t, n: P.club.n, st: P.club.st } : { t: +t, n: '' }; if (P && P.club && P.club.hat != null) { cl.hat = P.club.hat; cl.uni = P.club.uni; }
+      if (String(c.id) !== String(man.id) || c.tl !== line || c.kind) {
+        const keep = { mint: c.mint, at: c.at, par: c.par || '', tf: c.tf, box: c.box, ed: 'mini', tour: c.tour, season: c.season, dogNo: c.dogNo };
+        for (const k of Object.keys(c)) delete c[k];
+        Object.assign(c, man, keep, { club: cl, tl: line, tvs: vs }); if (!c.box) delete c.box; if (!c.dogNo) delete c.dogNo; changed = true;
+      }
+    }
+    if (done && !c.kind) { c.tf.lock = 1; locked.push(c); changed = true; }
+  }
+  if (locked.length) await kv.put(CARDS_REG + CARDS_SEASON + ':' + locked[0].mint + ':fill:' + id, JSON.stringify({ at: Date.now(), who: id, name: B.name || '', src: 'mini filled: ' + locked[0].tf.slug, cards: locked.map(cardSlim) })).catch(() => {});
+  return changed;
+}
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
 const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k];
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
@@ -1442,7 +1488,7 @@ async function cardsRoute(req, env) {
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
   const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, qt: CARDS_QT });
   const url = new URL(req.url);
-  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
+  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
   // 600 an hour per address (was 120): phones on the same carrier can share one address, and a party night is ~15 taps each
@@ -1474,6 +1520,7 @@ async function cardsRoute(req, env) {
   // cards saved before the record started are written once per binder, the first time its owner signs in again
   if (!B.reg0 && B.cards && B.cards.length) { await kv.put(CARDS_REG + CARDS_SEASON + ':fill:' + id, JSON.stringify({ at: now, who: id, name: B.name || '', src: 'before the record', cards: B.cards.map(cardSlim) })).catch(() => {}); B.reg0 = now; await save().catch(() => {}); }
   else if (!B.reg0) B.reg0 = now;
+  if (await cardsTourFill(kv, id, B).catch(() => false)) await save().catch(() => {});
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) are taken
   // one at a time under Tournament Central's lock (cardTake_). KV alone can lag up to a minute between Cloudflare locations, so in a
@@ -1587,9 +1634,16 @@ async function cardsRoute(req, env) {
     const MP = await getJson('cards/packs/' + CARDS_SEASON + '/' + mc + '.json'); if (!MP || !MP.men || !MP.men.length) return out({ ok: false, error: 'Couldn\'t read your club\'s cards. Try again in a minute.' });
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     const at = new Date(now).toISOString(), club = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { club.hat = MP.club.hat; club.uni = MP.club.uni; }
-    // 4 of the club's men: about 1 in 4 mini packs ends with a holo, and any card can come out a Refractor (5%)
-    const pack = shuf(MP.men).slice(0, 4).map((m, i, a) => Object.assign({}, m, { par: i === a.length - 1 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'mini', tour: T.name, club, season: CARDS_SEASON, at }));
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
+    // the tournament card + 5 fill-in cards (best man = the holo, 2nd and 3rd best, 2 opponents); about 3 packs a tournament get
+    // one of its 3 Hot Dogs (never on the holo)
+    const tf = (k, i) => ({ slug: T.slug, club: mc, k, i, lock: 0 });
+    // in the order they flip: 2nd and 3rd best, the 2 opponents, the holo, and the tournament card last
+    const pack = [...[['best', 1, ''], ['best', 2, ''], ['opp', 0, ''], ['opp', 1, ''], ['best', 0, 'holo']].map(([k, i, par]) => ({ kind: 'tph', n: k === 'best' ? ['Your best man', 'Your 2nd best', 'Your 3rd best'][i] : 'Opponent card', par, ed: 'mini', tour: T.name, club, season: CARDS_SEASON, at, tf: tf(k, i) })),
+      { kind: 'tour', n: club.n, tour: T.name, ed: 'mini', club, season: CARDS_SEASON, at, tf: tf('tour', 0), tr: { w: 0, l: 0, fin: '', path: [], nClubs: T.clubs.length } }];
+    const dogTake = rnd() < CARDS_TDOGS / Math.max(CARDS_TDOGS, T.clubs.length) ? [{ k: 'tdog:' + T.slug, n: 1, max: CARDS_TDOGS }] : [];
+    const [m0, dg] = await takeMany([{ k: 'mint:' + CARDS_SEASON, n: pack.length }, ...dogTake]); pack.forEach((c, i) => { c.mint = m0 + i; });
+    if (dg) { const c = pack[Math.floor(rnd() * 4)]; c.par = 'dog'; c.dogNo = dg; }
+    await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)

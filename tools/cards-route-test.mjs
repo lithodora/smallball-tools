@@ -85,7 +85,14 @@ else {
   if (TI) { const tv = await go({ do: "me", email: "x", k: "tour" }), T = (tv.minis || []).find((x) => x.slug === TI.slug);
     ok(T && T.club === TOUR_CLUB, "🎟 mini pack offered for " + TI.name + " (club " + TOUR_CLUB + ", " + (tv.minis || []).length + " in all)");
     const M1 = await go({ do: "mini", email: "x", k: "tour", t: TI.slug });
-    ok(M1.ok && M1.pack.length === 4 && M1.pack.every((c) => c.mint && c.ed === "mini" && c.club.t === +TOUR_CLUB) && !(M1.minis || []).some((x) => x.slug === TI.slug), "🎟 mini pack: 4 of the club's men (" + M1.pack.map((c) => c.n + (c.par ? " " + c.par : "")).join(", ") + ")");
+    const TJ = JSON.parse(fs.readFileSync("docs/cards/tourney/" + TI.slug + ".json")), TC0 = TJ.clubs[TOUR_CLUB];
+    ok(M1.ok && M1.pack.length === 6 && M1.pack.every((c) => c.mint && c.ed === "mini" && c.tf && c.tf.slug === TI.slug) && M1.pack.at(-1).kind === "tour" && !(M1.minis || []).some((x) => x.slug === TI.slug),
+      "🎟 mini pack: tournament card + 5 fill-in cards (" + M1.pack.map((c) => (c.kind || c.n) + (c.par ? " " + c.par : "")).join(", ") + ")");
+    ok(M1.pack.at(-2).par === "holo" && M1.pack.at(-2).tf.k === "best" && M1.pack.at(-2).tf.i === 0 && M1.pack.filter((c) => c.par === "holo").length === 1 && M1.pack.filter((c) => c.par === "dog").length <= 1 , "one holo (your best man), at most one Hot Dog, never on the holo");
+    const bestIds = (TC0.best || []).map((x) => String(x.id)), filled = [0, 1, 2].map((i) => M1.pack.find((c) => c.tf.k === "best" && c.tf.i === i)).filter((c) => !c.kind);
+    ok(filled.every((c, i) => String(c.id) === bestIds[i] && c.tl && c.club.t === +TOUR_CLUB), "best men filled from the tournament's games (" + filled.map((c) => c.n + ": " + c.tl).join(" | ") + ")");
+    ok(M1.pack.every((c) => !!c.tf.lock === !!TC0.done), "fill-in cards " + (TC0.done ? "locked (run over)" : "stay open while the run goes on"));
+    const opp = M1.pack.filter((c) => c.tf.k === "opp" && !c.kind); ok(opp.every((c) => c.club.t !== +TOUR_CLUB) && new Set(opp.map((c) => c.club.t)).size === opp.length && opp.filter((c) => c.tvs).every((c) => c.tl), "opponent cards: men from two other clubs, from their best game against you when there is one (" + opp.map((c) => c.n + " · " + c.club.n + " · " + c.tvs).join(" | ") + ")");
     ok(!(await go({ do: "mini", email: "x", k: "tour", t: TI.slug })).ok, "one mini pack per tournament");
     ok(!(await go({ do: "mini", email: "x", k: "tour2", t: TI.slug })).ok, "a second email can't rip the same club's mini pack");
     ok(!(await go({ do: "mini", email: "x", k: "good", t: TI.slug })).ok, "no mini pack for a club that isn't entered"); }
@@ -163,7 +170,7 @@ if (xmasOpen) {
   } else {
     const mp = me.minis && me.minis[0];
     if (mp) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); const bx = o.pack.filter((c) => c.box).length;
-      ok(o.ok && bx === 3 && o.used === 100, "full binder: the mini pack's 4 cards, 1 fits and 3 wait in the extras box, none lost (" + o.cards.length + " cards)"); }
+      ok(o.ok && bx === 5 && o.used === 100, "full binder: the mini pack's 6 cards, 1 fits and 5 wait in the extras box, none lost (" + o.cards.length + " cards)"); }
     const full = await go({ do: "me", email: "x", k: "tour" }), boxed = full.cards.find((c) => c.box), first = full.cards.find((c) => !c.box && !c.par && !c.kind);
     if (boxed) ok(!(await go({ do: "unbox", email: "x", k: "tour", card: tid(boxed) })).ok, "can't move a card in while the binder is full");
     const b1 = await go({ do: "box", email: "x", k: "tour", card: tid(first) });

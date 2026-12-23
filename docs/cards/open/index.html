@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the Christmas Eve rip party, Dec 24 to Jan 1).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=2">
+<link rel="stylesheet" href="../card-view.css?v=3">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -134,7 +134,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=2";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=3";
 import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -199,6 +199,8 @@ function deal(given) {
       else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
       else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
+      else if (m.kind === "tour") { $("#rays").classList.add("on"); $("#msg").textContent = "🎟 ENTRANTS ONLY!"; $("#sub2").textContent = "Your " + (m.tour || "tournament") + " card: one per entered club. Your run fills in on it."; }
+      else if (m.kind === "tph") { $("#msg").textContent = m.par === "holo" ? "✨ HOLO! ✨ (fills in)" : m.par === "dog" ? "🌭 Hot Dog! (fills in)" : "🎟 " + m.n; $("#sub2").textContent = "Fills in with a real player as your games come in"; }
       else if (last && m.ed === "mini" && m.par !== "holo") { $("#msg").textContent = m.par === "ref" ? "🌈 Refractor!" : "🎟 " + m.n; $("#sub2").textContent = "From your " + (m.tour || "tournament") + " mini pack"; }
       else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : m.par === "sweater" ? "🧶 Ugly Sweater!" : "🌈 Refractor!"; }
@@ -217,7 +219,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
@@ -296,9 +298,9 @@ function santaBox() {
 }
 // 📚 binder room (Benton, Dec 23: "I like it", on the binder plan): from January 2 a binder holds 100 cards free, with more
 // pages for Club Bucks from the Hill wallet. 1 of 1s and gift cards take no slot. A full binder never costs a card: new ones
-// wait in the 📦 extras box. 10 regular cards turn in for a 4-card mini pack (the trade relay retires them, all or nothing).
+// wait in the 📦 extras box. 10 regular cards turn in for a 4-card turn-in pack (the trade relay retires them, all or nothing).
 const NOSLOT = (c) => c.kind === "gift" || c.par === "one" || !!c.one;
-const REGULAR = (c) => !c.kind && !c.par && !c.one;
+const REGULAR = (c) => !c.kind && !c.par && !c.one && !(c.tf && !c.tf.lock);   // 🎟 a tournament card still filling in isn't yours to turn in yet
 let MODE = "", PICK = new Set(), HELD = null, BUYING = 0;
 const heldIds = (id) => fetch(RELAY + "?b=" + id + "&held=1", { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).then((o) => new Set((o && o.held) || [])).catch(() => new Set());
 const retire = (cards) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "retire", cards, e: ME && ME.e, k: ME && ME.k }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the trade desk. Nothing was turned in. Try again in a minute." }));

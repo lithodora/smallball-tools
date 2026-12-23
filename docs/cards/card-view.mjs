@@ -133,6 +133,9 @@ const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a p
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
 function backHtml(m, club) {
+  if (m.kind === "tour" || m.kind === "tph") return `<div class="cb" style="--f1:#c8901c;--f2:#132a52"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.kind === "tour" ? (m.club || {}).n || m.n : m.n)}</div><div class="cb-sub">${esc(m.tour || "")}</div></div></div>
+    <div class="cb-bd"><div class="cb-best">${m.kind === "tour" ? "Only clubs entered in this tournament get this card. Its record and path fill in as the matches are decided." : "This card becomes a real player once the tournament's games are in, and keeps changing to the best one until your run is over. It can be traded after that."}</div>
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎟 Tournament edition</div></div></div></div>`;
   if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
@@ -209,7 +212,28 @@ function batHtml(m, club) {
       <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div>
     <div class="cc-shine"></div>${LIGHTS}</div></div>`;
 }
+// 🎟 the tournament mini pack's own cards (Benton, Dec 22): the entrants-only tournament card, and the fill-in cards that become your
+// best men / a man who played you once the games are in
+function tourHtml(m) {
+  const c = m.club || {}, R = m.tr || {}, won = R.place === 1, fin = R.fin || (R.w + R.l ? "Still in it" : "Entered"), P = R.path || [];
+  return `<div class="cc tx${won ? " won" : ""}" data-ct="${c.t || ""}"><div class="tx-in"><div class="tx-top">🎟 SBTC TOURNAMENT · ENTRANTS ONLY</div>
+    <div class="lz${won ? " glow" : ""}"><i class="lz-lt a"></i><i class="lz-lt b"></i><img class="lz-man" src="../../realstats/img/s/${won ? "high" : R.w + R.l ? "clap" : "ready"}.png"${c.t ? ` data-club="${esc(c.t)}"` : ""} alt="" draggable="false"></div>
+    ${won ? '<div class="tx-tr">🏆</div>' : ""}<div class="tx-tk">${R.w || 0}–${R.l || 0}<small>${R.fin ? "RUN" : "SO FAR"}</small></div>
+    <div class="tx-fin">${esc(fin)}</div><div class="tx-nm">${esc(c.n || m.n)}</div>
+    <div class="tx-path">${P.length ? P.map((x) => `<i class="${x[0] ? "w" : "l"}">${x[0] ? "W" : "L"}</i> ${x[1] ?? ""}–${x[2] ?? ""} ${esc(String(x[4] || "").replace(/^(Winners|Losers) /, "").replace(/^round of /, "R"))}`).join(" · ") : "Your run fills in here, match by match."}</div>
+    <div class="tx-ex">One per entered club${R.nClubs ? " · " + R.nClubs + " clubs" : ""}</div>
+    <div class="tx-ft">${esc(m.tour || "")}<br>SmallBall.club Collector Cards · 🎟 Tournament edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div><div class="cc-shine"></div></div></div>`;
+}
+const PH_POSE = { best: ["swing", "windup", "set"], opp: ["ready", "stance"] };
+function phHtml(m) {
+  const k = (m.tf || {}).k, i = (m.tf || {}).i || 0;
+  return `<div class="cc tph${m.par === "holo" ? " holo" : ""}"><div class="tph-in"><img class="tph-man" src="../../realstats/img/s/${(PH_POSE[k] || PH_POSE.best)[i] || "ready"}.png" alt="" draggable="false"><div class="tph-q">?</div>
+    ${m.par === "holo" ? '<span class="tph-pill">HOLO</span>' : ""}<div class="tph-t">${esc(m.n)}</div><div class="tph-s">${k === "opp" ? "A man from a club you play, from his best game against you" : "Fills in with your " + (i ? ["", "2nd", "3rd"][i] + " best" : "top") + " man of " + esc(m.tour || "the tournament") + ", with his line"}</div>
+    <div class="tph-ft">Fills in as your games come in · 🎟 ${esc(m.tour || "")}</div></div></div>`;
+}
 function cardHtml(m, club) {
+  if (m.kind === "tour") return tourHtml(m);
+  if (m.kind === "tph") return phHtml(m);
   if (m.kind === "leg") return legHtml(m);
   if (m.kind === "gift") return giftHtml(m);
   if (m.kind === "bat") return batHtml(m, club);
@@ -219,11 +243,11 @@ function cardHtml(m, club) {
     <div class="cc-park at-${m.pose}" style="background-image:url(../../realstats/img/p/${m.park}.jpg)"></div><div class="cc-lights"></div>${X ? '<div class="cc-snow"></div><div class="cc-drift"></div>' : ""}${m.par === "hawt" ? '<div class="cc-dogs"></div>' : m.par === "dog" ? '<div class="cc-dogs still"></div>' : ""}<div class="cc-fade"></div><div class="cc-gnd"></div>${m.vis ? `<img class="cc-vis" data-v="${m.vis}" alt="${VIS_NAME[m.vis] || ""}">` : ""}
     <div class="cc-star">★${club.st || "?"}</div>${m.rc ? '<div class="cc-rc">RC</div>' : ""}${m.par ? `<div class="cc-par">${PAR[m.par]}</div>` : ""}
     <img class="cc-spr" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
-    <div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
+    ${m.tl ? `<div class="cc-tl">🎟 ${m.tvs ? "Vs you · " + esc(m.tvs) + ": " : ""}${esc(m.tl)}${m.tf && !m.tf.lock ? " · so far" : ""}</div>` : ""}<div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
       <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
-const PRETTY = (m) => `${m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
+const PRETTY = (m) => `${m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
 const RANK = (m) => (m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
 export { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, VIS_NAME, PAR, clubCol, initials, fitBack, backHtml, cardHtml, PRETTY, RANK };
