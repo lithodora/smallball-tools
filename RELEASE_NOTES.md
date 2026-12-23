@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.348.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.48 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.67 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📖 **Every Prize Vault ticket is public, in and out (website, Tournament Central 4.48):** smallball.club/vault/ lists each ticket with who gave it, when, who got it and what for. Donated tickets can also be saved for new owners, and the Vault is now read about every 10 minutes.
 - ⚾ **Hit! A hitting game for kids and grown-ups (website):** one button, ten swings, and home runs that splash down behind Ocean Park. Bat with your own club's men in your own colors. Four levels, from a ball on a tee to Big League heat with change-ups. No sign-in, and nothing on your real team changes. smallball.club/hit/
 - 🏆 **Tournament prizes are cards now (website):** win a prize and it shows up in your Collector Cards binder as a gift card good for the real SmallBall ticket. Open it, then redeem it for your club or regift it. smallball.club/cards/open/
 - 🎁 **Give a ticket for Christmas (website):** gift any ticket to club 1552 by noon Eastern on Christmas Day and it becomes a ticket card for another owner. You can also suggest who should get a donated Deluxe Trainer. smallball.club/cards/gifts/

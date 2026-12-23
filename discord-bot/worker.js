@@ -160,6 +160,7 @@ export default {
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
+    if (url.pathname === '/vault') return vaultRoute(req, env);   // 📖 the Prize Vault's public record: who each ticket went to
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
@@ -2176,6 +2177,41 @@ async function grownRoute(req, env) {
   all.sort((a, b) => a.last - b.last);
   await kv.put('grownup', JSON.stringify(all.slice(-1000)));
   return out({ ok: true });
+}
+// 📖 The Prize Vault's public record (Slip, Dec 23: "Prize vault transactions fully transparent on going in and out"). Tournament Central
+// writes every ticket in and out to docs/vault/log.json but can't see who a ticket was gifted to. This adds the "who": from the ticket
+// cards (they carry the Vault ticket id) and from what Slip types at smallball.club/vault/admin/. KV 'vault:rec' = { <ticket id>: … }.
+//   GET  /vault                                             { to: { <ticket id>: { s: 'card' | 'promised' | 'sent', club, name, who, why, hold } } }
+//   POST { key, do: 'all' } | { key, do: 'to', tid, club, name, who, why } | { key, do: 'hold', tid, on } | { key, do: 'clear', tid }   admin key = SHARED_SECRET
+// A card nobody has opened yet says only that the ticket is on a card, so the surprise holds.
+async function vaultRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' }, out = (o, status = 200, x) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, x || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const cache = typeof caches !== 'undefined' ? caches.default : null, ck = new Request(new URL(req.url).origin + '/vault'), rec = async () => (await tkJson(kv, 'vault:rec')) || {};
+  if (req.method === 'GET') {
+    const hit = cache && (await cache.match(ck)); if (hit) return hit;
+    const to = {}, R = await rec();
+    await Promise.all((await tkAll(kv)).filter((T) => T.tid && !T.void).map(async (T) => {
+      const got = await kv.get('cards:tkg:' + T.id), red = got && await tkJson(kv, 'cards:tkr:' + T.id), why = [T.why, T.tour].filter(Boolean).join(' · ');
+      const E = to[T.tid] = { s: T.sent ? 'sent' : red ? 'promised' : 'card', src: T.src }; if (!got) return;
+      E.why = why; if (!red) { E.club = T.club; E.name = T.clubName; } else if (red.regift) E.regift = 1;   // what they typed isn't shown: Slip adds the name once it's sent
+      else { E.club = red.to; E.name = red.to === T.club ? T.clubName : ''; }
+    }));
+    for (const id of Object.keys(R)) to[id] = R[id].hold ? Object.assign({}, to[id], { hold: 1 }) : Object.assign({ s: 'sent' }, R[id]);
+    const res = out({ ok: true, to }, 200, { 'cache-control': 'public, max-age=60' }); if (cache) await cache.put(ck, res.clone()).catch(() => {}); return res;
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null) || {}, clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  const R = await rec(); if (o.do === 'all') return out({ ok: true, rec: R });
+  const tid = String(o.tid || '').replace(/\D/g, '').slice(0, 12); if (!tid) return out({ error: 'Which ticket?' }, 400);
+  if (o.do === 'to') {
+    const E = { club: String(o.club || '').replace(/\D/g, '').slice(0, 9), name: clean(o.name, 60), who: histName(clean(o.who, 60)), why: clean(o.why, 80), at: Date.now() };
+    if (!E.club && !E.who) return out({ error: 'Who got it?' }, 400); R[tid] = E;
+  } else if (o.do === 'hold') { if (o.on) R[tid] = { hold: 1, at: Date.now() }; else if (R[tid] && R[tid].hold) delete R[tid]; } else if (o.do === 'clear') delete R[tid]; else return out({ error: 'Unknown action.' }, 400);
+  await kv.put('vault:rec', JSON.stringify(R)); if (cache) await cache.delete(ck).catch(() => {});
+  return out({ ok: true, rec: R });
 }
 // ✏️ Collector Cards change requests (Slip, Dec 22: "Add an option to request changes and correction for owner cards").
 // Anyone can ask from smallball.club/cards/ (✏️ under an owner card): what's wrong, what it should say, and a name or

@@ -38,6 +38,7 @@ json(D + "/league/league.json", (d) => { (d.cities || []).forEach((c) => (c.reps
 json(D + "/playoff/cfb.json", (d) => each(d, (o) => cut(o, "o")));
 json(D + "/playoff/fans.json", (d) => (d.schools || []).forEach((s) => (s.fans || []).forEach((x) => cut(x, "n"))));
 json(D + "/vault/vault.json", (d) => { each(d, (o) => cut(o, "owner")); });
+json(D + "/vault/log.json", (d) => { each(d, (o) => cut(o, "owner")); });
 // Brackets ("o" = owner; a Scramble team is named "Team <owner> & <owner>"), the tournaments page, Hill boards that quote them.
 // t/practice is left out: its teams are named after clubs
 const br = (d) => each(d, (o) => { cut(o, "o"); cut(o, "teen"); if (o.clubs && /^Team /.test(o.n || "")) { const t = { x: o.n.slice(5) }; cut(t, "x"); o.n = "Team " + t.x; } });

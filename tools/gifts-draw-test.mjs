@@ -21,6 +21,7 @@ async function open(now, w = 1100) {
     if (o.do === 'tkgive') { if (S.cards.some((c) => c.tid === o.tid)) return r.fulfill({ json: { error: 'dup' } }); S.cards = [...S.cards, { ...o, id: 'i' + o.tid }]; }
     if (o.do === 'tkdrop') S.cards = S.cards.map((c) => c.id === o.id ? { ...c, void: 1 } : c);
     list(); });
+  S.rec = {}; await p.route(/workers\.dev\/vault$/, (r) => { const o = r.request().postDataJSON(); if (o.do === 'hold') { if (o.on) S.rec[o.tid] = { hold: 1 }; else delete S.rec[o.tid]; } r.fulfill(o.key === 'good' ? { json: { ok: true, rec: S.rec } } : { status: 403, json: { error: 'Wrong admin key.' } }); });
   await p.goto('http://localhost:' + srv.address().port + '/cards/gifts/admin/'); return [p, S];
 }
 let [p] = await open('2026-12-25T17:30:00Z'); await p.fill('#k', 'bad'); await p.click('#go'); await p.waitForSelector('#msg .err'); ok((await p.textContent('#msg')).includes('Wrong admin key'), 'wrong key is refused');
@@ -28,6 +29,7 @@ await p.fill('#k', 'good'); await p.click('#go'); await p.waitForSelector('#dr')
 const wins = {};
 for (let i = 0; i < 12; i++) {
   const [p, S] = await open('2026-12-25T18:16:00Z', i ? 1100 : 390); await p.fill('#k', 'good'); await p.click('#go'); await p.waitForSelector('#dr');
+  if (!i) { await p.click('[data-h="7"]'); await p.waitForFunction(() => /Notebox/.test(document.querySelector('#dts').textContent) && !/Notebox/.test(document.querySelector('#draw').textContent)); ok(S.rec[7].hold === 1, 'a ticket saved for a new owner leaves the draw'); await p.click('#dts [data-h="7"]'); await p.waitForFunction(() => /Notebox/.test(document.querySelector('#draw').textContent)); ok(!S.rec[7], 'and can be put back'); }
   if (!i) { const t = await p.textContent('#draw'); if (!/Pitching/.test(t)) console.log(t, await p.textContent('#msg')); ok(/Pitching/.test(t) && /Notebox/.test(t) && !/Old one|Too late|Deluxe/.test(t), 'only tickets from the window, no Deluxe Trainers'); ok((await p.innerHTML('#sug')).includes('Newbie &lt;b&gt;') && !(await p.textContent('#sug')).includes('Other'), 'suggestions listed, safely'); }
   await p.click('#dr'); await p.waitForSelector('#ok'); if (!i) { ok(S.cards.length === 0, 'winners are shown before any card goes out'); await p.screenshot({ path: '/tmp/ga.png', fullPage: true }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), 'fits a phone'); }
   await p.click('#ok'); await p.waitForFunction(() => /cards given/.test(document.querySelector('#msg').textContent));

@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📖 Prize Vault record · admin</title><meta name="robots" content="noindex">
+<!-- 📖 Slip fills in who got a ticket when it didn't go out on a ticket card (SmallBall doesn't show who a gift went to). Tickets come
+     from docs/vault/log.json, names go to the bot's POST /vault { key, do: 'to' | 'clear' } and show on smallball.club/vault/#record. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:#22A35A}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}
+header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}
+main{max-width:1000px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(360px,100%)}
+.btn{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:6px 6px 0 0}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;min-height:32px}
+.muted{color:var(--mute);font-size:13px}.err{color:#f87171}
+.row{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.row:first-child{border-top:0}.row.done{opacity:.55}
+.q{font-size:17px;font-weight:700}.n{text-align:right;white-space:nowrap}.n b{font-size:18px}
+.notes{grid-column:1/-1;margin:0;padding-left:18px}.notes li{margin:2px 0}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.acts input{width:min(320px,100%);padding:5px 10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good);color:#fff;margin-left:6px}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+<style>.tk{border-top:1px solid var(--line);padding:10px 0}.tk:first-child{border-top:0}h2{margin:0 0 6px}</style>
+</head><body>
+<header><a href="../#record">← The public record</a> <a href="../../cards/fixes/">Send list →</a><h1>📖 Who got each ticket</h1></header>
+<main>
+  <div class="box"><label>Admin key <span class="muted">(same key as the send list)</span><br><input type="password" id="k" autocomplete="off"></label><br><button class="btn" id="go">Open</button> <span id="msg" class="muted" role="status"></span>
+    <p class="muted">Tickets sent through a ticket card fill themselves in. These are the ones that left the Vault another way. What you type here is public.</p></div>
+  <div class="box" id="todo" hidden></div>
+  <div class="box" id="ok" hidden></div>
+</main>
+<datalist id="own"></datalist>
+<script>
+(function () {
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev', LOG = [], TO = {}, rec = {}, HINT = {}, prizes = [], owners = [], byClub = {};
+  var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var day = function (t) { return t ? new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''; };
+  try { $('k').value = sessionStorage.getItem('sbclan-admin') || ''; } catch (x) { }
+  function post(p, o) { o.key = $('k').value.trim(); return fetch(BOT + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw new Error(o.error || 'That did not work.'); return o; }); }
+  function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('The record isn\'t there yet. Try again in a few minutes.'); return r.json(); }); }
+  function say(t, bad) { $('msg').innerHTML = bad ? '<span class="err">' + esc(t) + '</span>' : esc(t); }
+  function load() {
+    if (!$('k').value.trim()) return; say('Loading…');
+    Promise.all([post('/vault', { do: 'all' }), post('/cards/fix', { do: 'santas' }), post('/cards/fix', { do: 'tkall' }), get('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/vault/log.json?t=' + Date.now()).catch(function () { return get('../log.json'); }), get('../../owners/owners.json'), get(BOT + '/vault')]).then(function (a) {
+      try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
+      rec = a[0].rec; LOG = a[3].log || []; owners = a[4].owners || []; TO = a[5].to || {}; HINT = {}; a[2].list.forEach(function (c) { if (!c.void && c.tid && c.red && c.red.regift) HINT[c.tid] = c.red.regift === 'pick' ? 'Regifted, they asked for: ' + c.red.who : 'Regifted to a random owner you picked'; }); byClub = {}; owners.forEach(function (o) { (o.teams || []).forEach(function (t) { byClub[t.id] = { o: o, t: t }; }); });
+      $('own').innerHTML = owners.map(function (o) { return '<option value="' + esc(o.n) + '">'; }).join('');
+      // prize cards from the packs (Santa, Lefty Santa, Golden DT, Stadium) marked ✓ Sent: they carry no Vault ticket id, so offer them as a match
+      var P = function (L, re, n) { (L || []).forEach(function (r) { if (r.sent && !r.regift) prizes.push({ re: re(r), club: String(r.to), why: n, at: r.sent }); }); }, qt = function (r) { return 'Quick Train: ' + r.skill; }, M = a[1].more || {}; prizes = [];
+      P(a[1].santas, qt, 'Santa Small card'); P((M.lefty || {}).list, qt, 'Lefty Santa Small card'); P(a[1].dts, function () { return 'Deluxe Trainer'; }, 'Golden Deluxe Trainer card'); P((M.park || {}).list, function () { return 'Stadium'; }, 'Stadium card');
+      say(''); paint();
+    }).catch(function (e) { say(e.message || 'Could not load.', 1); });
+  }
+  function find(q) {
+    q = String(q || '').trim(); if (/^#?\d+$/.test(q)) return { club: q.replace('#', '') }; if (!q) return { err: 'Type who got it.' };
+    var L = owners.filter(function (o) { return String(o.n).toLowerCase() === q.toLowerCase(); }); return L.length === 1 && (L[0].teams || []).length === 1 ? { club: String(L[0].teams[0].id) } : { who: q };   // an owner with several clubs is saved by name
+  }
+  function nm(E) { return E.who ? E.who : (byClub[E.club] ? byClub[E.club].o.n + ' · ' + byClub[E.club].t.n + ' ' : E.name ? E.name + ' ' : '') + '#' + E.club; }
+  function save(tid, f, why, b) { b.disabled = true; post('/vault', { do: 'to', tid: tid, club: f.club || '', name: f.club && byClub[f.club] ? byClub[f.club].t.n : '', who: f.who || '', why: why }).then(function (o) { rec = o.rec; say('Saved. The public page shows it within a minute.'); paint(); }).catch(function (e) { b.disabled = false; say(e.message, 1); }); }
+  function paint() {
+    var filled = function (x) { return rec[x.id] && !rec[x.id].hold; }, card = function (x) { var t = TO[x.id]; return t && (t.club || t.who) && !filled(x); };
+    var L = LOG.filter(function (x) { return x.out && !filled(x) && !card(x); }).sort(function (a, b) { return b.out - a.out; }), F = LOG.filter(filled);
+    var used = F.map(function (x) { return rec[x.id].club + '|' + rec[x.id].why; });
+    $('todo').hidden = $('ok').hidden = false;
+    $('todo').innerHTML = '<h2>To fill in <span class="muted">' + L.length + '</span></h2>' + (L.length ? L.map(function (x) {
+      var S = prizes.filter(function (p) { return x.label.indexOf(p.re) === 0 && used.indexOf(p.club + '|' + p.why) < 0 && Math.abs(p.at - x.out) < 2 * 864e5; }).slice(0, 3);
+      return '<div class="tk"><b>' + esc(x.label) + '</b> <span class="muted">from ' + esc(x.owner || x.team) + ' · left ' + day(x.out) + '</span>' + (HINT[x.id] ? '<br>🎁 ' + esc(HINT[x.id]) : '') + '<br><input list="own" data-w="' + esc(x.id) + '" placeholder="Owner name or club ID" aria-label="Who got it"> <input data-y="' + esc(x.id) + '" maxlength="80" placeholder="What for? (Slow Pitch champion)" aria-label="What for"> <button class="btn s" data-g="' + esc(x.id) + '">Save</button>' +
+        S.map(function (p) { return ' <button class="btn s" data-p="' + esc(x.id) + '" data-c="' + esc(p.club) + '" data-n="' + esc(p.why) + '">' + esc(p.why) + ' → ' + esc(nm({ club: p.club })) + '?</button>'; }).join('') + '</div>'; }).join('') : '<p class="muted">All filled in. 🎉</p>');
+    $('ok').innerHTML = '<h2>Filled in by you <span class="muted">' + F.length + '</span></h2>' + F.map(function (x) { return '<div class="tk"><b>' + esc(x.label) + '</b> → ' + esc(nm(rec[x.id])) + ' <span class="muted">' + esc(rec[x.id].why) + '</span> <button class="btn s" data-u="' + esc(x.id) + '">Change</button></div>'; }).join('');
+    document.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { var i = b.dataset.g, f = find(document.querySelector('[data-w="' + i + '"]').value); if (f.err) { say(f.err, 1); return; } save(i, f, document.querySelector('[data-y="' + i + '"]').value, b); }; });
+    document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { save(b.dataset.p, { club: b.dataset.c }, b.dataset.n, b); }; });
+    document.querySelectorAll('[data-u]').forEach(function (b) { b.onclick = function () { b.disabled = true; post('/vault', { do: 'clear', tid: b.dataset.u }).then(function (o) { rec = o.rec; paint(); }).catch(function (e) { b.disabled = false; say(e.message, 1); }); }; });
+  }
+  $('go').onclick = load;
+})();
+</script></body></html>
