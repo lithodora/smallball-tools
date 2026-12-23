@@ -14,7 +14,7 @@
   var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
-    'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
+    'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
@@ -49,6 +49,7 @@
         ['🎰', 'Bet Board', 'Club Bucks in one tap', 'hill/bets/'],
         ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
       ['Just for fun', [
+        ['⚾', 'Hit!', 'One button, ten swings, your own men', 'hit/'],
         ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']], 1],
       ['How to play', [
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Club Bucks', 'guides/hill.html', 'hub'],

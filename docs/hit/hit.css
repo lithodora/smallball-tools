@@ -1,0 +1,74 @@
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--green:#15803d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:700 17px/1.2 Barlow,system-ui,sans-serif;cursor:pointer;min-height:44px;padding:9px 18px;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#game{position:relative;overflow:hidden;height:calc(100vh - var(--bar,80px));height:calc(100dvh - var(--bar,80px));min-height:300px;display:flex;flex-direction:column;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#game.big{position:fixed;inset:0;z-index:60;height:auto}
+.view{position:relative;flex:1 1 0;min-height:170px;overflow:hidden;background:#2a6f9e}
+.ctl{flex:none;padding:12px;border-top:4px solid var(--gold);background:var(--bg)}
+.ctl:empty{display:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+.tools button{background:rgba(14,27,51,.86);color:var(--ink);border:2px solid var(--edge);border-radius:999px;padding:6px 14px;font-size:15px}
+.score{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:rgba(14,27,51,.9);border:2px solid var(--gold);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#33496f}
+.dots .hr{background:var(--gold)}.dots .hit{background:#6fd08c}.dots .miss{background:#8ea0ba}
+.say{position:absolute;left:0;right:0;top:112px;text-align:center;pointer-events:none;text-shadow:0 3px 0 #0e1b33,0 0 14px #0e1b33}
+.say b{display:block;font:400 clamp(38px,9vw,72px)/1.05 "Alfa Slab One",Rockwell,Georgia,serif;color:var(--gold)}
+.say span{font-size:22px;font-weight:700}
+.box{width:min(460px,100%);margin:0 auto;text-align:center}
+.box h1{margin:0;font-size:38px;line-height:1.05;color:var(--gold)}
+.box p{margin:4px 0}
+.who b{font-size:20px}
+.who span,.lvt{color:var(--muted);font-size:15px}
+.play,.swing{display:block;border:0;border-radius:18px;font:400 30px/1 "Alfa Slab One",Rockwell,Georgia,serif!important;color:#fff;background:var(--green);box-shadow:0 7px 0 #0b4d24}
+.play{width:100%;min-height:70px;margin:8px 0 16px}
+.play:active,.swing:active{transform:translateY(5px);box-shadow:0 2px 0 #0b4d24}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lv button{padding:6px 2px;border:2px solid var(--edge);border-radius:12px;background:var(--panel);font-size:15px}
+.lv small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+.lv [aria-pressed=true]{background:var(--ink);color:#12294d;border-color:var(--ink)}
+.lv [aria-pressed=true] small{color:#3b4d6d}
+.swing{width:min(520px,100%);margin:4px auto 10px;min-height:96px;font-size:38px!important;touch-action:none}
+/* Wide screens: the park fills the page and the controls float on the right, clear of the batter */
+@media (min-aspect-ratio:1/1){
+  .view{position:absolute;inset:0}
+  .ctl{position:absolute;right:max(56px,3vw);padding:0;border:0;background:none}
+  #game[data-scr=start] .ctl{top:50%;transform:translateY(-50%);width:min(430px,44vw);max-height:calc(100% - 16px);overflow:auto;background:rgba(14,27,51,.94);border:3px solid var(--gold);border-radius:18px;padding:14px 16px}
+  #game[data-scr=hit] .ctl{bottom:8vh}
+  .swing{width:min(300px,30vw)}
+  .score{top:10px}.say{top:64px}
+}
+/* A phone held sideways */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  #sbk-bar{display:none!important}
+  .score{left:8px;transform:none}.say{right:34vw}.say b{font-size:36px}
+  .ctl{right:8px}.box h1{font-size:26px}.play{min-height:54px;margin:4px 0 12px;font-size:24px!important}
+  #game[data-scr=start] .ctl{padding:8px 14px}
+  #game[data-scr=start] .tools{right:auto;left:8px}
+}
+dialog{width:min(640px,calc(100% - 20px));max-height:calc(100% - 20px);padding:0;border:3px solid var(--gold);border-radius:18px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,26,.75)}
+.in{padding:16px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.gtop h2{margin:0;font-size:26px;color:var(--gold);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.grid button{display:block;padding:8px 6px;background:var(--panel);border:3px solid var(--edge);border-radius:14px;overflow-wrap:anywhere}
+.grid [aria-pressed=true]{border-color:var(--gold);background:#24407c}
+.grid canvas{display:block;margin:0 auto 4px;width:96px;height:96px;image-rendering:pixelated;border-radius:10px;background:#3f8f4c}
+.grid small{display:block;color:var(--muted);font-size:14px;font-weight:600}
+.look{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0;font-weight:700}
+.look div{display:flex;gap:8px}
+.look button{width:44px;padding:0;border-radius:50%;border:3px solid var(--edge)}
+.look [aria-pressed=true]{border-color:var(--gold)}
+form{background:var(--panel);border-radius:14px;padding:12px}
+label{font-weight:700;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;min-height:46px;border-radius:10px;border:2px solid var(--edge);background:#fff;color:#12294d;padding:8px 12px;font-size:17px}
+#hits button{display:block;width:100%;margin-top:8px;text-align:left;background:var(--bg);border:2px solid var(--edge);border-radius:10px;overflow-wrap:anywhere}
+#hits p{margin:8px 0 0}
+.fine{color:var(--muted);font-size:15px}
+.fine button{background:none;border:0;padding:0 4px;min-height:32px;color:#8fc1ff;text-decoration:underline;font-size:15px}

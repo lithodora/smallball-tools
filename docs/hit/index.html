@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<title>⚾ Hit! · SmallBall.Club</title>
+<meta name="description" content="Step up and hit: a one-button SmallBall hitting game for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
+<meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="One button. Ten swings. Your own men. A SmallBall hitting game for kids and grown-ups.">
+<meta property="og:image" content="https://smallball.club/hit/ocean.jpg">
+<link rel="stylesheet" href="hit.css?v=1">
+<script src="../assets/sitebar.js?v=20261223h" defer></script>
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<main id="game" data-scr="load">
+<div class="view" id="view">
+  <canvas id="cv" aria-label="The batter at home plate in Ocean Park, with the ocean behind the wall"></canvas>
+  <div class="tools">
+    <button type="button" id="stop" hidden>Stop</button>
+    <button type="button" id="snd" aria-pressed="true">Sound on</button>
+    <button type="button" id="big" aria-pressed="false">Full screen</button>
+  </div>
+  <div class="score" id="score" hidden><div class="dots" id="dots"></div><b id="hrs">0 homers</b></div>
+  <div class="say" id="say" role="status" aria-live="polite"><b></b><span></span></div>
+</div>
+<div class="ctl">
+  <section class="box start" id="start" hidden>
+    <h1 id="title">Hit!</h1>
+    <p class="who"><b id="who"></b> <span id="whobest"></span></p>
+    <button type="button" class="play one-play" id="play">Play ball!</button>
+    <div class="lv" id="lv" role="group" aria-label="How hard"></div>
+    <p class="lvt" id="lvt"></p>
+    <button type="button" class="one-alt" id="pick">Pick your guy</button>
+  </section>
+
+  <button type="button" class="swing" id="swing" hidden>SWING!</button>
+</div>
+</main>
+
+<dialog id="guys" aria-labelledby="gh"><div class="in">
+  <div class="gtop"><h2 id="gh">Who's up?</h2><button type="button" class="one-alt" id="done">Done</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="look"><span id="lookn"></span><div id="look" role="group" aria-label="His look"></div></div>
+  <form id="find" autocomplete="off">
+    <label for="q">Use my own team</label>
+    <div class="row"><input id="q" type="search" placeholder="Club name or number" maxlength="40" enterkeyhint="search"><button class="one-main">Find it</button></div>
+    <div id="hits" role="status"></div>
+  </form>
+  <p class="fine">For grown-ups: this is just a game. It never signs in to SmallBall, and nothing on your real team changes. Your team, your guy and best scores are kept only on this device. <button type="button" id="forget">Forget them</button></p>
+</div></dialog>
+<noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
+<script type="module" src="app.mjs?v=1"></script>
+</body></html>

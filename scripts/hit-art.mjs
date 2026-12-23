@@ -1,0 +1,29 @@
+// ⚾ Hit! (smallball.club/hit/): packs SmallBall's own batting and pitching sprites into docs/hit/men.bin + men.json.
+// Run by hand only when SmallBall changes its sprites:
+//   node scripts/hit-art.mjs https://play.smallball.com/game/reels.<hash>.json     (or a saved copy of that file)
+// men.bin = one gzipped sheet, a byte per pixel = SmallBall's color number, so the page can paint any club's cap, uniform and
+// skin by itself (kitPal in docs/hit/app.mjs, the same recolor as scripts/sky.mjs). men.json = where each move sits + the colors.
+import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
+const src = process.argv[2]; if (!src) { console.error("Which reels file? See the top of this script."); process.exit(1); }
+const j = /^https:/.test(src) ? await (await fetch(src)).json() : JSON.parse(fs.readFileSync(src, "utf8"));
+const un = (b) => zlib.gunzipSync(Buffer.from(b, "base64")), meta = JSON.parse(un(j.meta)), pix = un(j.pix);
+const reel = (n, d) => meta.reels.find((r) => r.name === n).dirs.find((f) => f.d === d).f;
+// [our name, SmallBall's move, its direction]
+const MOVES = [["swing", "offense.swing", 0], ["idle", "offense.swing.idle", 0], ["swingL", "offense.swing", 1], ["idleL", "offense.swing.idle", 1], ["pitch", "defense.pitch.throw", 0], ["clap", "defense.idles.clap", 4]];
+const at = {}; let H = 0, W = 0;
+for (const [k, n, d] of MOVES) {
+  const F = reel(n, d); let l = 0, t = 0, r = 0, b = 0;
+  for (const [w, h, hx, hy] of F) { l = Math.min(l, -hx); t = Math.min(t, -hy); r = Math.max(r, w - hx); b = Math.max(b, h - hy); }
+  l = Math.max(l, -44); r = Math.min(r, 46); t = Math.max(t, -46); b = Math.min(b, 10);   // a few frames have far-off stray pixels
+  const w = r - l, h = b - t, c = Math.min(F.length, Math.floor(1600 / w));
+  at[k] = { y: H, w, h, ax: -l, ay: -t, n: F.length, c }; H += h * Math.ceil(F.length / c); W = Math.max(W, w * c);
+}
+const sheet = Buffer.alloc(W * H);
+for (const [k, n, d] of MOVES) reel(n, d).forEach(([w, h, hx, hy, o], i) => {
+  const a = at[k], X = (i % a.c) * a.w, Y = a.y + Math.floor(i / a.c) * a.h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const cx = a.ax - hx + x, cy = a.ay - hy + y; if (cx >= 0 && cy >= 0 && cx < a.w && cy < a.h) sheet[(Y + cy) * W + X + cx] = pix[o + y * w + x]; }
+});
+const out = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../docs/hit");
+fs.writeFileSync(path.join(out, "men.bin"), zlib.gzipSync(sheet, { level: 9 }));
+fs.writeFileSync(path.join(out, "men.json"), JSON.stringify({ v: 1, w: W, h: H, at, pal: meta.palette }) + "\n");
+console.log(`men.bin: ${W}x${H}, ${fs.statSync(path.join(out, "men.bin")).size} bytes`);
