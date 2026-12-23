@@ -68,7 +68,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   // 🎅 Santa Small redemptions: send each one a Quick Train ticket from the Prize Vault (club 1552), then press ✓ Sent
   // 🎁 regifted (to a named person, or a random owner Slip picks with 🎲) and ➕ Double it (they said they'd donate one more)
   function rgTxt(r) { return r.regift === 'pick' ? '🎁 regifted to <b>' + esc(r.who) + '</b> (their pick)' : '🎁 regifted to a random owner <button class="btn s" data-dtr="1">🎲 Pick one</button> <span class="dtr"></span>'; }
-  function dblTxt(r) { return r.dbl ? ' · <b>➕ Double it:</b> they said they\'d donate, so send one more to a random owner once it comes in' : ''; }
+  function dblTxt(r) { return r.dbl ? ' · <b>➕ Double it:</b> they\'re donating one of their own to the Vault: once it arrives, send it to a random owner' : ''; }
   function santas() {
     call({ do: 'santas' }).then(function (o) {
       if (!o.ok) return; var L = (o.santas || []).slice().sort(function (a, b) { return (a.sent ? 1 : 0) - (b.sent ? 1 : 0) || a.at - b.at; });
