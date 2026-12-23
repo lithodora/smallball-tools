@@ -319,7 +319,7 @@ const SB_LINES = ["Look what I pulled!", "Best card in my binder", "Not for trad
 const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t)); return c ? c[1] : "Club " + t; };
 // 🎁 prize cards (Santa, Lefty Santa, Golden DT, Stadium): redeem to your club, regift (Benton, Dec 23: "Offer to regift it to
 // someone random or suggest someone"), and ➕ Double it ("a Double it option with another donation"; Benton: "Doubling meaning they donate one"): they
-// donate one of their own to the Prize Vault so another owner gets one too. Slip sends everything by hand from his list on /cards/fixes/.
+// donate one (a ticket to the Prize Vault, or money on the Support page: "Money or a ticket") so another owner gets one too. Slip sends everything by hand from his list on /cards/fixes/.
 const PRIZES = [
   { g: "dt", ic: "🏆", n: "Golden Deluxe Trainer", what: "a real Deluxe Trainer", gift: 1 },
   { g: "lefty", ic: "🎅", n: "Lefty Santa Small", what: "a real Quick Train ticket", skill: 1 },
@@ -327,7 +327,7 @@ const PRIZES = [
   { g: "park", ic: "🏟", n: "Stadium", what: "a real SmallBall stadium item" }];
 function prizeBox(P) {
   const S = MINE && MINE[P.g]; if (!S) return "";
-  const dbl = S.red && S.red.dbl ? ` ➕ And you're doubling it: gift one of your own to the Prize Vault (club 1552) and Slip sends it to another owner. Thank you!` : "";
+  const dbl = S.red && S.red.dbl ? ` ➕ And you're doubling it: gift a ticket to the Prize Vault (club 1552) or donate on the <a href="../../support/" style="color:#ffe066">Support page</a>, and Slip sends one more to another owner. Thank you!` : "";
   if (S.red && S.red.regift) return `<div class="sq">🎁 <b>${P.n} No. ${S.no}</b> regifted${S.red.who ? ` to <b>${esc(S.red.who)}</b>` : " to a random owner"}. That's the Christmas spirit! Slip will send it on.${dbl}</div>`;
   if (S.red) return `<div class="sq">${P.ic} <b>${P.n} No. ${S.no}</b> redeemed: ${S.red.skill ? `a <b>${esc(S.red.skill)}</b> Quick Train ticket` : P.what} is on its way to <b>${esc(clubName(S.red.to))}</b>. Slip sends it by hand, so give it a little time.${dbl}</div>`;
   const g = P.g;
@@ -336,7 +336,7 @@ function prizeBox(P) {
     ${P.skill ? `<select id="pz-sk-${g}">${(MINE.qt || []).map((k) => `<option>${esc(k)}</option>`).join("")}</select>` : ""}
     <button class="btn" type="button" data-pz="${g}" data-how="">${P.ic} Redeem</button>
     <div class="sm" style="color:#fff;margin-top:8px">🎁 Or pass it on: <button class="btn" type="button" data-pz="${g}" data-how="random">🎲 Regift to a random owner</button> or <input id="pz-who-${g}" maxlength="60" placeholder="Owner or club to give it to" style="padding:5px 8px;border-radius:8px;border:1px solid #ccc;font:inherit"> <button class="btn" type="button" data-pz="${g}" data-how="pick">🎁 Regift to them</button></div>
-    <label class="sm" style="color:#fff;display:block;margin-top:8px"><input type="checkbox" id="pz-dbl-${g}"> ➕ <b>Double it:</b> I'll donate one of my own (gift it to the Prize Vault, <a href="https://play.smallball.com/#/team/1552" target="_blank" rel="noopener" style="color:#ffe066">club 1552</a>) so another owner gets one too.</label>
+    <label class="sm" style="color:#fff;display:block;margin-top:8px"><input type="checkbox" id="pz-dbl-${g}"> ➕ <b>Double it:</b> I'll donate one so another owner gets one too: a ticket gifted to the Prize Vault (<a href="https://play.smallball.com/#/team/1552" target="_blank" rel="noopener" style="color:#ffe066">club 1552</a>) or money on the <a href="../../support/" target="_blank" rel="noopener" style="color:#ffe066">Support page</a>.</label>
     <div class="sm" style="color:#fff">One per person. Slip sends it by hand.${P.skill ? " If the Vault is out of that skill, he'll pick the closest one." : ""}</div></div>`;
 }
 // 📚 binder room (Benton, Dec 23: "I like it", on the binder plan): from January 2 a binder holds 100 cards free, with more
