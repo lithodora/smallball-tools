@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **The ticket collection joins the Card Ripping Party (website):** the party board on SBSN asks for spare tickets, shows who gave and thanks each new giver. The Party tab in the SBSN Live Companion has a button that shows you how to give one.
 - 📖 **Every Prize Vault ticket is public, in and out (website, Tournament Central 4.48):** smallball.club/vault/ lists each ticket with who gave it, when, who got it and what for. Donated tickets can also be saved for new owners, and the Vault is now read about every 10 minutes.
 - ⚾ **Hit! A hitting game for kids and grown-ups (website):** one button, ten swings, and home runs that splash down behind Ocean Park. Bat with your own club's men in your own colors. Four levels, from a ball on a tee to Big League heat with change-ups. No sign-in, and nothing on your real team changes. smallball.club/hit/
 - 🏆 **Tournament prizes are cards now (website):** win a prize and it shows up in your Collector Cards binder as a gift card good for the real SmallBall ticket. Open it, then redeem it for your club or regift it. smallball.club/cards/open/
