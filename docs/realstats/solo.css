@@ -1,0 +1,34 @@
+/* The night-game look for a club's own tracker page (solo.mjs). Always dark, whatever the device is set to. */
+:root{color-scheme:dark;--bg:#081022;--card:#101A30;--line:#24345A;--tint:#1A2947}
+body{background:var(--bg)}
+.attop .card{border:1px solid var(--line);border-top:4px solid var(--gold);background:linear-gradient(#14213D,#0F182C 220px)}
+.so-hero{position:relative;margin:-22px calc(50% - 50vw) 0;padding:30px 20px 0;isolation:isolate;overflow:hidden}
+.so-sky{position:absolute;inset:0;z-index:-1}.so-sky svg{display:block}
+.so-board{max-width:980px;margin:0 auto;background:#0A1428;border:4px solid var(--gold);border-radius:18px;padding:20px 28px 18px;color:#F6F3EA;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(62,111,196,.18)}
+.so-who{margin:0;color:#B9C8E6;font-weight:600}html .so-board h1{font-size:clamp(28px,4.6vw,48px);color:#F6F3EA;margin:4px 0 0;overflow-wrap:anywhere}
+.so-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 44px;align-items:center;margin:14px 0 18px}
+.so-now{display:flex;flex-direction:column;align-items:center;gap:12px}.so-now b{font:400 clamp(84px,12vw,136px)/.95 "Alfa Slab One",Rockwell,Georgia,serif;color:var(--gold);text-shadow:0 0 34px rgba(242,184,75,.45),0 4px 0 #7A5312}
+.so-pill{background:#26416F;border-radius:99px;padding:6px 20px;font-weight:700;font-size:18px}.so-pill.in{background:var(--gold);color:#1A1300}
+.so-gauge p{margin:0;font-weight:700;font-size:20px;text-align:left}.so-gauge .so-key{color:var(--gold);font-size:16px;font-weight:600}
+.so-lamps{display:flex;gap:4px;margin:14px 0 10px}.so-lamps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#B9C8E6}.so-lamps .gold{color:var(--gold)}
+.so-lamps i{width:min(34px,100%);aspect-ratio:1;border-radius:50%;background:#1A2947;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}.so-lamps .gold i{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}
+.so-lamps .on i{background:radial-gradient(circle at 35% 30%,#fff,#8FB8F5 55%);box-shadow:0 0 16px rgba(143,184,245,.7)}.so-lamps .on.gold i{background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 55%);box-shadow:0 0 20px rgba(242,184,75,.9)}
+.so-line{display:grid;grid-template-columns:repeat(6,1fr);margin:0;border-top:2px solid #26416F}.so-line div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:12px 6px 0;border-left:2px solid #26416F}.so-line div:first-child{border-left:0}
+.so-line dd{margin:0;font:800 26px/1.1 Archivo,sans-serif;color:#fff}.so-line dt{color:#B9C8E6;font-size:16px;margin-top:4px}
+.so-field{max-width:1120px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 0 18px}.so-field img{image-rendering:pixelated;flex:none}.so-field .ttbtns{margin:0 0 14px;justify-content:center}
+.so-chart{position:relative;margin-top:6px}.so-chart svg{display:block;touch-action:pan-y}.so-chart text{fill:#B9C8E6;font:500 15px Barlow,sans-serif}.so-chart text.ln{fill:var(--gold);font-weight:700}
+.so-chart .g{stroke:rgba(185,200,230,.16)}.so-chart .g.ln{stroke:var(--gold);stroke-width:2;stroke-dasharray:8 7}.so-chart .p{fill:none;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}.so-chart .hit{fill:#fff;opacity:.16}
+.so-chart .dot{fill:var(--gold);stroke:#fff;stroke-width:2}.so-chart .pulse{fill:var(--gold);opacity:0}
+.so-chart .lctip{position:absolute;pointer-events:none;background:#050D22;color:#fff;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;max-width:min(290px,100%);z-index:2}
+.so-days{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.so-days li{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--gold) var(--m,0%),#1A2947);color:#F6F3EA;font-size:16px;line-height:1.2;white-space:nowrap}
+.so-days b{font:800 24px/1.1 Archivo,sans-serif}.so-days .hot{color:#1A1300}.so-days .hd{background:none;color:#B9C8E6;font-weight:600;padding:0}.so-days .no{background:none}
+.so-form-top{display:flex;align-items:baseline;gap:14px;margin:8px 0 0}.so-form-top b{font:800 34px/1 Archivo,sans-serif;color:var(--gold)}.so-form-top span{font-weight:700}
+.so-form{display:flex;gap:5px;height:190px;margin-top:14px;background:linear-gradient(transparent 84px,#3A4E7C 84px 86px,transparent 86px)}.so-form a{flex:1;position:relative;border-radius:6px}.so-form a:hover{background:rgba(255,255,255,.1)}
+.so-form i{position:absolute;left:10%;right:10%;border-radius:4px}.so-form .w i{bottom:108px;background:#3FBF77}.so-form .l i{top:88px;background:#F0665C}.so-form .at::after{content:"";position:absolute;bottom:4px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--gold)}
+.so-ends{display:flex;justify-content:space-between;margin:6px 0 0;color:var(--mute);font-size:16px}
+.so-trip{display:block;height:10px;margin-top:8px;border-radius:99px;background:linear-gradient(90deg,#B97F1E,var(--gold));min-width:6px}
+@media(prefers-reduced-motion:no-preference){.so-lamps .on i{animation:so-on .35s calc(var(--i)*70ms) backwards}.so-chart .pulse{animation:so-pulse 2s infinite ease-out}}
+@keyframes so-on{from{background:#1A2947;box-shadow:none;transform:scale(.8)}}@keyframes so-pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3)}}.so-chart .pulse{transform-box:fill-box;transform-origin:center}
+@media(max-width:760px){.so-hero{padding:58px 12px 0}.so-board{padding:16px 14px}.so-main{grid-template-columns:minmax(0,1fr);gap:18px}.so-gauge p{text-align:center;font-size:18px}.so-lamps{gap:2px}.so-lamps span{font-size:14px}.so-gauge .so-key{font-size:16px}.so-line{grid-template-columns:repeat(3,1fr)}.so-line div:nth-child(4){border-left:0}.so-line dd{font-size:22px}
+.so-field{flex-wrap:wrap;justify-content:space-around;gap:0 12px}.so-field .ttbtns{order:-1;flex-basis:100%;margin:0 0 4px}.so-field .ttbtns .sharebtn{padding-inline:12px}.so-field #ttpic{flex-basis:100%}.so-field img{height:104px;width:auto}
+.so-days{gap:4px}.so-days li{padding:8px 0;font-size:14px;border-radius:9px}.so-days b{font-size:14px}.so-form{gap:2px}.attop .topx li{gap:8px;font-size:17px}}
