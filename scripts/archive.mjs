@@ -268,7 +268,7 @@ export function fillStars(games, now = {}) {
 }
 
 // 🏁 A season's last games finish after the robot's last look at it, so once the next season is open go back for them
-// (Dec 23: Season 485 was missing its last 43 games, 15 of them Pro League). Runs once a season: x.closed marks it done.
+// (Dec 23: Season 485 was missing its last 42 games, 15 of them Pro League). Runs once a season: x.closed marks it done.
 // Reads back from the new season's first game to 400 games before the last one saved. Star ratings have moved on by
 // then, so each club keeps the rating from its latest saved game that season.
 async function finishSeason(x, newer, owners) {
