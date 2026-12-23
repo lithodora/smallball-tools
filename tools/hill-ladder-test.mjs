@@ -30,7 +30,7 @@ for (const v of pics.values()) assert.ok(Buffer.from(v).readUInt32BE(16) >= Buff
 assert.equal((await draw({ pics: [{ k: "zone" }, { k: "zone", z: "zzz", clubs: "x", tags: 5 }, { k: "zone", z: "ace", clubs: [] }, { k: "zone", farm: 1, z: "near", title: "<&>", clubs: [{ id: "1", owner: "🔥" }] }] })).ok, true);
 
 // the Farm: its own words, sent by the bot to its own channel
-sent = []; G.withLad_("farm", () => G.post_(news + "\n\n" + G.standingsText_())); assert.deepEqual([...asks.at(-1)].flatMap((p) => [p, p.under].filter(Boolean)).map((p) => p.title), ["TOP DOG", "AT THE BARN DOOR", "ON THE FENCE", "OUT IN THE PASTURE"]); assert.equal(sent.length, 1); assert.equal(sent[0].embeds.length, 4); assert.equal(sent[0].embeds[1].color, 0xD29A2C); assert.doesNotMatch(JSON.stringify(sent), /⟦/);
+sent = []; G.withLad_("farm", () => G.post_(news + "\n\n" + G.standingsText_())); assert.deepEqual([...asks.at(-1)].flatMap((p) => [p, p.under].filter(Boolean)).map((p) => p.title), ["TOP DOG", "AT THE BARN DOOR", "ON THE FENCE", "OUT IN THE PASTURE"]); assert.equal(sent.length, 1); assert.equal(sent[0].embeds.length, 4); assert.equal(sent[0].embeds[1].color, 0xC9A040); assert.doesNotMatch(JSON.stringify(sent), /⟦/);
 const farm = await draw({ pics: asks.at(-1) }); assert.equal(farm.ok, true, farm.error);
 
 // a long post keeps its pictures, a blocked one still has them when it is sent again, and nobody on the mound is fine

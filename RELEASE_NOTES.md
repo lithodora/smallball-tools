@@ -9,12 +9,17 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.63 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.64 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 22, 2026 (Hold the Hill: calmer pictures)
+- 🌫️ **The Hill's everyday pictures now share one calm look:** a dark board, owner names in gold and everything else in white or grey. Results, charges, games found, the ladder and the Hill's news all match.
+- 🎨 The look you picked for your card is the color stripe at the left of your row. Your own card keeps its full look, and the Drama pictures stay big and bold.
+- A thin gold edge marks the big ones: the Ace, a title shot, an Ace's Revenge and a Hill Classic.
 
 ## December 22, 2026 (Hold the Hill: one matchup card per game)
 - ⚾ **A Hill result is now one big picture:** both clubs with their logos, a huge score, the game number, where each club sits on the ladder now, the Club Bucks each side earned and what happened.
