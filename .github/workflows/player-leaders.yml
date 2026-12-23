@@ -122,6 +122,7 @@ jobs:
           node scripts/phenomena.mjs
           node scripts/cards-sets.mjs
           node scripts/cards-packs.mjs
+          node scripts/cards-colors.mjs      # 🎨 each card club's real cap/uniform colours (docs/cards/club-colors.json)
           node scripts/cards-opponents.mjs   # 🤝 who each club plays most: the Christmas packs' 4 other-club packs
       # 🧬 Team History: any awake club that changed owners since the last run, and the page's data (docs/history/).
       - name: Team History

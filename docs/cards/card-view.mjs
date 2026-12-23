@@ -67,7 +67,8 @@ function smooth(src, hu) {
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
   SM.set(K, pr); return pr;
 }
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr,img.lz-man").forEach((im) => { const s = im.getAttribute("src"); if (!/^data:/.test(s)) smooth(s, im.dataset.hu).then((u) => { if (im.isConnected) im.src = u; }); });
+const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr,img.lz-man").forEach((im) => { const s = im.getAttribute("src"); if (/^data:/.test(s)) return;
+  (im.dataset.club ? CCOL.then((C) => (C[im.dataset.club] || []).join(",") || undefined) : Promise.resolve(im.dataset.hu)).then((hu) => smooth(s, hu)).then((u) => { if (im.isConnected) im.src = u; }); });
 
 // Card numbers (players' feedback, Dec 22): real season totals while a man has under 10 games, per game from 10 on, and
 // always from ONE pool of games: Good matches+ only once he has 5 of them (pack gm: 1), else all games. Never mixed.
@@ -162,15 +163,18 @@ function backHtml(m, club) {
 // (same scenes as the checklist at /cards/).
 const LORE_Z = { "LR-01": ["swing", "⚾"], "LR-02": ["clap", "🎉"], "LR-03": ["sprint", "📈"], "LR-04": ["stretch", "⏱️"], "LR-05": ["cap", "💵"], "LR-06": ["ready", "🚩"], "LR-07": ["scoop", "🌱"], "LR-08": ["breather", "🪶"],
   "LR-09": ["high", "💯"], "LR-10": ["windup", "🏆"], "LR-11": ["clap", "📣"], "LR-12": ["loosen", "💡", "dark"], "LR-13": ["flyball", "💡", "glow"], "LR-14": ["set", "🗽"], "LR-16": ["breather", "💬"] };
-const LORE_HU = ["240,156", "201,56", "0,168", "194,162", "194,165", "201,169", "201,163", "201,32"];
+// each club's real cap/uniform numbers (scripts/cards-colors.mjs); Lore stories about a club use its colours,
+// the rest wear SmallBall's own plain uniform
+const CCOL = fetch(new URL("./club-colors.json", import.meta.url)).then((r) => r.json()).then((o) => (o && o.c) || {}).catch(() => ({}));
+const LORE_CLUB = { "LR-10": 7258, "LR-14": 1 };
 const ZPOSE = ["swing", "windup", "set", "ready", "high", "sprint", "slide", "flyball", "gun", "stance", "catcher", "clap", "cap", "stretch"];
 const zh = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
 function legZz(m) {
   const c = m.club || {}, S = "../../realstats/img/s/", lights = '<i class="lz-lt a"></i><i class="lz-lt b"></i>';
   if (m.set === "SmallBall Lore") { const z = LORE_Z[m.no] || [ZPOSE[zh(m.no) % ZPOSE.length], "⚾"];
-    return `<div class="lz ${z[2] || ""}">${lights}<img class="lz-man" src="${S}${z[0]}.png" data-hu="${LORE_HU[zh(m.no) % LORE_HU.length]}" alt="" draggable="false"><span class="lz-prop">${z[1]}</span></div>`; }
+    return `<div class="lz ${z[2] || ""}">${lights}<img class="lz-man" src="${S}${z[0]}.png"${LORE_CLUB[m.no] ? ` data-club="${LORE_CLUB[m.no]}"` : ""} alt="" draggable="false"><span class="lz-prop">${z[1]}</span></div>`; }
   const pose = m.set === "PL1 Champions" ? ["high", "clap", "cap"][zh(m.no) % 3] : ["cap", "clap", "stance"][zh(m.no) % 3];
-  return `<div class="lz${m.set === "PL1 Champions" ? " glow" : ""}">${lights}<img class="lz-man" src="${S}${pose}.png" alt="" draggable="false"><span class="lz-ball" style="left:${44 + zh(m.no + "b") % 8}%;top:${12 + zh(m.no + "t") % 14}%"></span><div class="lg-em lz-em mono">${esc(initials(c.n || m.n))}</div></div>`;
+  return `<div class="lz${m.set === "PL1 Champions" ? " glow" : ""}">${lights}<img class="lz-man" src="${S}${pose}.png"${c.t ? ` data-club="${esc(c.t)}"` : ""} alt="" draggable="false"><span class="lz-ball" style="left:${44 + zh(m.no + "b") % 8}%;top:${12 + zh(m.no + "t") % 14}%"></span><div class="lg-em lz-em mono">${esc(initials(c.n || m.n))}</div></div>`;
 }
 const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
 function legHtml(m) {

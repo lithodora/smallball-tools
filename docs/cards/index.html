@@ -136,21 +136,23 @@ const SPR='../realstats/img/s/';
 const LORE_Z={'LR-01':['swing','⚾','r:14%;top:20%'],'LR-02':['clap','🎉','r:12%;top:18%'],'LR-03':['sprint','📈','r:10%;top:16%'],'LR-04':['stretch','⏱️','r:12%;top:18%'],'LR-05':['cap','💵','r:12%;top:20%'],'LR-06':['ready','🚩','r:12%;top:16%'],
  'LR-07':['scoop','🌱','r:14%;top:52%'],'LR-08':['breather','🪶','r:12%;top:18%'],'LR-09':['high','💯','r:12%;top:16%'],'LR-10':['windup','🏆','r:10%;top:16%'],'LR-11':['clap','📣','r:12%;top:18%'],'LR-12':['loosen','💡','r:12%;top:18%','dark'],
  'LR-13':['flyball','💡','r:12%;top:16%','glow'],'LR-14':['set','🗽','r:10%;top:16%'],'LR-16':['breather','💬','r:12%;top:18%']};
-const LORE_HU=['240,156','201,56','0,168','194,162','194,165','201,169','201,163','201,32'];
+const LORE_CLUB={'LR-10':7258,'LR-14':1}; // Lore stories about one club wear its colours; the rest wear SmallBall's own plain uniform
+let CCOL={}; fetch('club-colors.json',{cache:'no-cache'}).then(r=>r.json()).then(o=>{CCOL=(o&&o.c)||{}; if(D) draw();}).catch(()=>{});
+const huOf=t=>t&&CCOL[t]?` data-hu="${CCOL[t].join(',')}"`:'';
 const POSES=['swing','windup','set','ready','high','sprint','slide','flyball','gun','stance','catcher','clap','cap','stretch'];
 const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
 function zz(c,set){
  if(c.img||set==='booth'||set==='classics') return '';
  const pos=(css)=>css.replace(/r:/,'right:').replace(/l:/,'left:');
  if(set==='lore'){ const z=LORE_Z[c.no]||[POSES[hsh(c.no)%POSES.length],'⚾','r:12%;top:18%'];
-  return `<div class="zz ${z[3]||''}"><i class="lt a"></i><i class="lt b"></i><img class="man" src="${SPR}${z[0]}.png" data-hu="${LORE_HU[hsh(c.no)%LORE_HU.length]}" alt=""><span class="prop" style="${pos(z[2])}">${z[1]}</span><span class="tk">${esc(c.when)}</span></div>`; }
+  return `<div class="zz ${z[3]||''}"><i class="lt a"></i><i class="lt b"></i><img class="man" src="${SPR}${z[0]}.png"${huOf(LORE_CLUB[c.no])} alt=""><span class="prop" style="${pos(z[2])}">${z[1]}</span><span class="tk">${esc(c.when)}</span></div>`; }
  const pose=set==='champs'?['high','clap','cap'][hsh(c.no)%3]:set==='owners'||set==='classic'||set==='duo'?['cap','clap','stance'][hsh(c.no)%3]:POSES[hsh(c.no)%POSES.length];
  const lg=c.club&&logos.has(String(c.club))?`<div class="lg" style="background-image:url('${BOT}/logos/${c.club}.png')"></div>`:`<div class="lg mono">${esc(ini(set==='champs'?(c.clubName||c.name):c.name))}</div>`;
- return `<div class="zz${set==='champs'?' glow':''}"><i class="lt a"></i><i class="lt b"></i><img class="man l" src="${SPR}${pose}.png" alt="">${lg}<span class="ball" style="left:${44+hsh(c.no+'b')%8}%;top:${10+hsh(c.no+'t')%14}%"></span></div>`;
+ return `<div class="zz${set==='champs'?' glow':''}"><i class="lt a"></i><i class="lt b"></i><img class="man l" src="${SPR}${pose}.png"${huOf(c.club)} alt="">${lg}<span class="ball" style="left:${44+hsh(c.no+'b')%8}%;top:${10+hsh(c.no+'t')%14}%"></span></div>`;
 }
 // smooth the men the same way as on the cards themselves (shrink the 4× sprite, Scale2x, drop the ground shadow, club colours)
 let SMOOTH=null; import('./card-view.mjs?v=2').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
-function smoothMen(){ if(!SMOOTH) return; document.querySelectorAll('.zz img.man:not([data-ok])').forEach((im)=>{ im.dataset.ok=1; SMOOTH(im.getAttribute('src'), im.dataset.hu).then((u)=>{ if(im.isConnected) im.src=u; }); }); }
+function smoothMen(){ if(!SMOOTH) return; document.querySelectorAll('.zz img.man:not([data-ok])').forEach((im)=>{ im.dataset.ok=1; SMOOTH(im.getAttribute('src'), im.dataset.hu||undefined).then((u)=>{ if(im.isConnected) im.src=u; }); }); }
 function em(c,set){
  if(c.img) return '';
  if(set!=='booth'&&set!=='classics') return zz(c,set);
