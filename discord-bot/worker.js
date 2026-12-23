@@ -158,6 +158,7 @@ export default {
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
     if (url.pathname === '/pagevote') return pageVoteRoute(req, env);
     if (url.pathname === '/cards/trade') return cardsTradeRoute(req, env);   // 🔁 the card trading ledger (sbsn-live /trade): word check + the permanent card record (service binding only)
+    if (url.pathname === '/cards/party') return cardsPartyRoute(req, env);   // 🎄 has Slip started the rip party?
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
@@ -1377,11 +1378,18 @@ async function ownersGoalsRoute(req, env) {
 // for when it all goes live. Gonna shoot for Christmas and give everyone cards for Christmas"). POST /cards with the SB Alerts
 // sign-in (same as Fantasy). The server picks every card itself from the robot's pack files (docs/cards/packs/<season>/<club>.json),
 // so the page can't invent a card: do:'keep' saves a club's holo (CARDS_KEEP rule), do:'xmas' opens a 🎄 Christmas pack for one
-// of your alert clubs from CARDS_XMAS on (once per club), do:'me' lists your cards. Each card is saved as a frozen copy of the
+// of your alert clubs once the rip party has started (once per club), do:'me' lists your cards. Each card is saved as a frozen copy of the
 // man's card that day. KV clanKV key cards:<id> (id = sha256 of the email, first 6 bytes). GET /cards?id=<id> = that binder, no email.
 const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
-const CARDS_XMAS = Date.parse('2026-12-24T00:00:00Z');   // 🎄 the rip party: Dec 23, 7 PM Eastern (Benton moved it up a day as a surprise, Dec 23; was Dec 24)
+// 🎄 the rip party starts by hand (Benton, Dec 23: "until I turn it on manually"): nothing opens until Slip presses ▶ Start on
+// smallball.club/cards/fixes/. KV cards:party = { at } once started, missing = not started. GET /cards/party = { on, at }, public.
+const CARDS_GO = 'cards:party', CARDS_HELD = Date.parse('2099-01-01T00:00:00Z');
+const cardsGoAt = async (kv) => { try { const p = JSON.parse((await kv.get(CARDS_GO)) || 'null'); return p && p.at > 0 ? Number(p.at) : CARDS_HELD; } catch (e) { return CARDS_HELD; } };
+async function cardsPartyRoute(req, env) {
+  const kv = clanKV(env), at = kv ? await cardsGoAt(kv) : CARDS_HELD, now = Date.now(), on = now >= at && now < CARDS_XMAS_END;
+  return new Response(JSON.stringify({ ok: !!kv, on, at: on ? at : 0, end: CARDS_XMAS_END, now }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=15' } });
+}
 const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');   // 🎄 "Christmas Edition runs from Christmas eve to NY day" (Slip, Dec 22): through Jan 1, Eastern
 // 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
 // turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.
@@ -1549,7 +1557,7 @@ async function cardsRoute(req, env) {
   }
   const id = who.id;
   const mine = who.clubs.slice(0, CARDS_MAX_CLUBS);
-  const B = await read(id), now = Date.now();
+  const B = await read(id), now = Date.now(), CARDS_XMAS = await cardsGoAt(kv);   // when the rip party started (2099 = not yet)
   // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
   const save = async () => { const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } };
   // 📜 the card record (Benton, Dec 22: "Need a record of every card ever in circulation"): every pack or card handed out is
@@ -1647,7 +1655,7 @@ async function cardsRoute(req, env) {
   if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
     // A legendary club (3+ PL1 titles in hogziller's Record Book, docs/cards/sets.json) picked by the server: up to 4 of its title
     // seasons, its Great Owner card if it has one, and a SmallBall Lore card. The last card is its Legends holo (its best title).
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Legends pack opens at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Legends pack opens when the rip party starts. Slip will turn it on live.' });
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (B.legends) return out({ ok: false, error: 'You already ripped your Legends pack.' });
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
@@ -1669,7 +1677,7 @@ async function cardsRoute(req, env) {
   if (String(b.do) === 'hill') {   // ⛰ one Hill bonus pack per person for playing on the Hill or the Farm (Benton, Dec 22: "Bonus pack for hill players. And when you signup on the hill")
     // 8 cards: 6 men from your Hill club (the last one its holo), one 👑 Hill King owner card and one ⛰ Hill/Farm classic game.
     // Once per person (B.hill) and once per Hill club ever (KV cards:hill:<club>), so a second email can't rip the same club again.
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Hill pack opens at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Hill pack opens when the rip party starts. Slip will turn it on live.' });
     if (B.hill) return out({ ok: false, error: 'You already ripped your Hill pack.' });
     const hc = await hillMine(); if (!hc) return out({ ok: false, error: 'Hill packs are for clubs on the Hill or the Farm. Sign a club up at smallball.club/hill/, add it to your SB Alerts clubs, and come back.', needHill: true });
     const kH = 'cards:hill:' + hc, gotH = await kv.get(kH); if (gotH && gotH !== id) return out({ ok: false, error: 'That club\'s Hill pack has already been ripped.' });
@@ -1688,7 +1696,7 @@ async function cardsRoute(req, env) {
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'mini') {   // 🎟 a 4-card mini pack for a tournament you're entered in (one per person per tournament, and per club)
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Mini packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Mini packs open when the rip party starts. Slip will turn it on live.' });
     const T = (await cardsTourList()).find((x) => x.slug === String(b.t || '')); if (!T) return out({ ok: false, error: 'That tournament hasn\'t started yet (or ended a while ago).' });
     if ((B.mini || {})[T.slug]) return out({ ok: false, error: 'You already ripped your ' + T.name + ' mini pack.' });
     const mc = mine.find((x) => T.clubs.includes(x)); if (!mc) return out({ ok: false, error: 'None of your SB Alerts clubs is entered in ' + T.name + '.' });
@@ -1731,7 +1739,7 @@ async function cardsRoute(req, env) {
   let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
   const opened = Object.keys(B.xmas || {}).length, ownDone = mine.filter((c) => B.xmas[c] > 0).length, ownLeft = mine.length ? Math.max(0, CARDS_XMAS_OWN - ownDone) : 0;
   if (String(b.do) === 'xmas' && b.league) {   // a 🎁 pack of another club, picked by the server: mostly the clubs you play the most
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (opened + ownLeft >= CARDS_XMAS_N) return out({ ok: false, error: ownLeft ? 'Rip your own club\'s pack too: pick one of your clubs.' : 'You\'ve had all your Christmas packs.' });
     // docs/cards/opponents.json (scripts/cards-opponents.mjs): each club's most-played opponents + clubs active in the last 7 days
@@ -1777,7 +1785,7 @@ async function cardsRoute(req, env) {
     const c = freeze(m, '', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c], now); B.cards.push(c); B.keptm[k] = 1; await save(); await reg([c], 'keepman:' + t); return view();
   }
   if (String(b.do) === 'xmas') {
-    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (!b.lg && !mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (!b.lg && ownDone >= CARDS_XMAS_OWN) return out({ ok: false, error: 'You already ripped your own club\'s Christmas pack. The rest come from other clubs: trade for more of your own men!' });
@@ -2228,6 +2236,13 @@ async function cardsFixRoute(req, env) {
   const o = await req.json().catch(() => ({}));
   const read = async () => { try { return JSON.parse((await kv.get('cardfix')) || '[]'); } catch (e) { return []; } };
   const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (o.do === 'party') {   // 🎄 the rip party's start switch: { key, do: 'party' } reads it, on: true starts it, on: false stops it (opened packs stay)
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    let at = await cardsGoAt(kv); const was = at < CARDS_HELD;
+    if (o.on === true && !was) { at = Date.now(); await kv.put(CARDS_GO, JSON.stringify({ at })); }
+    if (o.on === false && was) { at = CARDS_HELD; await kv.delete(CARDS_GO); }
+    return out({ ok: true, on: at < CARDS_HELD, at: at < CARDS_HELD ? at : 0 });
+  }
   if (o.do === 'record') {   // 📜 the card record: every entry, oldest first (admin key); fill:1 also writes binders not in it yet
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     const R = []; let cur; do { const pg = await kv.list({ prefix: CARDS_REG, cursor: cur }); for (const k of pg.keys) { try { const r = JSON.parse((await kv.get(k.name)) || 'null'); if (r) { r.key = k.name; R.push(r); } } catch (e) { } } cur = pg.list_complete ? null : pg.cursor; } while (cur);

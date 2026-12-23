@@ -108,7 +108,7 @@ footer a{color:#ffe066}
  <div class="txt">
   <div class="kick">SMALLBALL.CLUB</div>
   <h1>COLLECTOR CARDS</h1>
-  <div class="when">🎄 Christmas Eve rip party · Dec 24, 7 PM Eastern · Christmas Edition runs through New Year's Day</div>
+  <div class="when">🎄 The rip party is coming · Slip will start it live · Christmas Edition runs through New Year's Day</div>
   <p>🎁 <a href="gifts/" style="color:#ffe066;font-weight:700">Give a ticket for Christmas</a>: gift one to club 1552 for another owner now, or for new owners as they join.</p>
   <p><a href="open/" style="display:inline-block;background:#ffe066;color:#1a1030;font:17px Bungee;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 #a24fff">🃏 Rip your club's pack (preview)</a> <a href="trade/" style="display:inline-block;background:#24184a;color:#efeaff;font:700 17px 'Space Grotesk';padding:10px 16px;border-radius:12px;text-decoration:none">🔁 Trade cards</a></p>
   <p>Rip a pack for your club every season. Chase PL1 champions, all-time great owners and SmallBall lore. Trade your extras with other owners.</p>
@@ -208,8 +208,8 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script>/* 🎄 Benton moved the rip party up as a surprise (Dec 23, 7 PM Eastern): the line keeps saying Dec 24 until it starts */
-(function () { var w = document.querySelector(".when"), t = Date.now(); if (w && t >= Date.parse("2026-12-24T00:00:00Z") && t < Date.parse("2027-01-02T05:00:00Z")) w.textContent = "🎄 The rip party is on! · Christmas Edition runs through New Year's Day"; })();</script>
+<script>/* 🎄 the rip party starts when Slip presses ▶ Start (cards/fixes/) */
+fetch("https://smallball-bot.bamafan425.workers.dev/cards/party").then(function (r) { return r.json(); }).then(function (o) { var w = document.querySelector(".when"); if (w && o && o.on) w.textContent = "🎄 The rip party is on! · Christmas Edition runs through New Year's Day"; }).catch(function () {});</script>
 <script src="../assets/sitebar.js?v=20261223h" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>

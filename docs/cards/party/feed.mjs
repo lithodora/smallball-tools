@@ -3,7 +3,7 @@
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
 import { RANK, PRETTY } from "../card-view.mjs?v=6";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
-export const PARTY = { open: Date.parse("2026-12-24T00:00:00Z"), end: Date.parse("2026-12-26T05:00:00Z") };   // when packs open; the broadcast ends when Christmas Day does
+export const PARTY = { open: Infinity, end: Date.parse("2027-01-02T05:00:00Z") };   // open = when Slip pressed ▶ Start (cards/fixes/), Infinity until then; the Christmas Edition ends after New Year's Day
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 // 🎁 The Christmas ticket collection (cards/gifts/, Benton: "Announce the collection a bunch on rip party. Used now or to grow the game as
 // new owners come in"): tickets that reached club 1552 inside the window, from the Prize Vault's own list (filled hourly).
@@ -17,6 +17,8 @@ export async function giftFeed(demo) {
 }
 // one line per giver, newest first: { who, n, what: "Quick Train: Pitching" or "3 tickets", at }
 export const givers = (L) => { const m = new Map(); for (const t of L) { const g = m.get(t.who) || { who: t.who, n: 0, what: t.what, at: t.at }; g.n++; if (g.n > 1) g.what = g.n + " tickets"; m.set(t.who, g); } return [...m.values()]; };
+// has Slip started the party? Asks the bot and sets PARTY.open; a failed look changes nothing
+export async function partyGo() { const o = await get("https://smallball-bot.bamafan425.workers.dev/cards/party"); if (o && o.ok) { PARTY.open = o.on ? o.at : Infinity; if (o.end) PARTY.end = o.end; } return Date.now() >= PARTY.open && Date.now() < PARTY.end; }
 export const send = (b) => fetch(RELAY + "/rips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SBSN just now. Try again in a minute." }));
 export const best = (m) => (m.kind === "gift" ? (m.g === "dt" ? 120 : m.g ? 85 : 80) : m.kind === "leg" ? 19 : 0) + (m.par === "star" ? 40 : m.par === "sweater" ? 14 : 0) + RANK(m);
 export const isBig = (m) => !!m && (m.par === "hawt" || m.kind === "gift" || m.par === "one" || !!m.one);

@@ -29,6 +29,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
+  <div class="box" id="party" hidden></div>
   <div class="box" id="trade" hidden></div>
   <div class="box">🎁 <a href="../gifts/admin/">Donated tickets</a>: draw the winners and pick who gets the Deluxe Trainers. 📖 <a href="../../vault/admin/">Prize Vault record</a>: fill in who got a ticket.</div>
   <div class="box" id="tk" hidden></div>
@@ -48,8 +49,17 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); tickets(); santas(); trading(); $('record').hidden = false;
+      all = o.all || []; paint(); tickets(); santas(); trading(); party(); $('record').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
+  }
+  // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
+  function party(o) {
+    if (!o) return call({ do: 'party' }).then(function (r) { if (r) party(r); }).catch(function () { party({ error: 'Could not reach the bot.' }); });
+    var box = $('party'); box.hidden = false;
+    if (!o.ok) { box.innerHTML = '<h2 style="margin:0 0 6px">🎄 Rip Party</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p>'; return; }
+    box.innerHTML = '<h2 style="margin:0 0 6px">🎄 The Rip Party is ' + (o.on ? 'ON' : 'NOT STARTED') + '</h2><p class="muted">' + (o.on ? 'Started ' + when(o.at) + '. Everyone can open their Christmas packs, and SBSN shows the party board. Stopping closes the packs again; cards already pulled stay.' : 'Nothing opens by itself. Starting it opens everyone\'s Christmas packs, and brings up the party board on SBSN and the Party tabs. It takes up to a minute or two to reach everybody.') + '</p>' +
+      '<button class="btn" id="psw">' + (o.on ? '⏹ Stop the Rip Party' : '▶ Start the Rip Party') + '</button> <span id="pmsg" class="muted"></span>';
+    var sure = false; $('psw').onclick = function () { var b = $('psw'); if (!sure) { sure = true; b.textContent = o.on ? 'Tap again to stop it' : 'Tap again to start it for everyone'; setTimeout(function () { if (sure && $('psw') === b) party(o); }, 6000); return; } sure = false; b.disabled = true; $('pmsg').textContent = 'Working…'; call({ do: 'party', on: !o.on }).then(party).catch(function () { party({ error: 'Could not reach the bot. Load the page again to see the switch.' }); }); };
   }
   // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
   var TR = 'https://sbsn-live.bamafan425.workers.dev/trade';

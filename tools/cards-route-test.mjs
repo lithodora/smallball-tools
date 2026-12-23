@@ -30,7 +30,7 @@ const TI = JSON.parse(fs.readFileSync("docs/tournaments/index.json")).list.find(
 const TOUR_CLUB = TI ? String(JSON.parse(fs.readFileSync("docs/t/" + TI.slug + "/bracket.json")).entrants.find((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")).id) : "0";
 const { default: W } = await import("../discord-bot/worker.js");
 const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));   // every KV call takes a moment, so a rush interleaves like the real thing
-const store = {}, KV = { get: async (k) => { await tick(); return store[k] ?? null; }, put: async (k, v) => { await tick(); store[k] = v; },
+const store = {}, KV = { delete: async (k) => { delete store[k]; }, get: async (k) => { await tick(); return store[k] ?? null; }, put: async (k, v) => { await tick(); store[k] = v; },
   list: async ({ prefix }) => ({ keys: Object.keys(store).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", HILL_URL: "https://hill.test/", SHARED_SECRET: "s" };
 const go = async (body, q) => (await W.fetch(new Request("https://bot.test/cards" + (q || ""), body ? { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } } : {}), env, { waitUntil() {} })).json();
@@ -57,8 +57,15 @@ const km = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: 
 ok(km.ok && km.cards.at(-1).id === reg.id && km.cards.at(-1).par === "", "kept a regular, always the plain version (" + reg.n + ")");
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id })).ok, "can't keep the same regular twice");
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id })).ok, "can't keep from another club");
+// 🎄 nothing opens until Slip presses ▶ Start (POST /cards/fix do:'party'); stopping closes the packs again
+const fixP = async (b) => (await W.fetch(new Request("https://b.test/cards/fix", { method: "POST", body: JSON.stringify(b) }), env, { waitUntil() {} })).json(), partyIs = async () => (await W.fetch(new Request("https://b.test/cards/party"), env, { waitUntil() {} })).json();
+{ const h = await go({ do: "xmas", email: "x", k: "good", club: "33472" }), l = await go({ do: "legends", email: "x", k: "good" }), v = await go({ do: "me", email: "x", k: "good" });
+  ok(!h.ok && !l.ok && /when the rip party starts/.test(h.error) && v.xmasAt > Date.parse("2090-01-01") && (await partyIs()).on === false, "party not started: no pack opens, whatever the clock says");
+  ok(!(await fixP({ key: "wrong", do: "party", on: true })).ok && (await partyIs()).on === false, "the start switch needs the admin key");
+  const a = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }), b = await fixP({ key: env.SHARED_SECRET, do: "party", on: false }); ok(a.ok && a.on && b.ok && !b.on && !(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "start, then stop: packs are closed again");
+  const c = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }), d = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }); ok(c.on && d.at === c.at && (await partyIs()).at === c.at, "started: everybody is told, and a second press changes nothing"); }
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
-const xmasOpen = Date.now() >= Date.parse("2026-12-24T00:00:00Z") && Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
+const xmasOpen = Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
 if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed after New Year's Day (" + x1.error + ")");
 else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {

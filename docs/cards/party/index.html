@@ -44,7 +44,7 @@
 <div id="fit"></div>
 <script type="module">
 import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=6";
-import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, givers, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=7";
+import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=8";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);
@@ -152,7 +152,8 @@ function side() {
 // ---------- go ----------
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!SIDE) { fit.innerHTML = `<div class="pb-stage" id="stage"><div class="pb-rays"></div></div><div class="pb-pn" id="tw" style="--c:#16733a;top:558px;height:270px"></div><div class="pb-pn" id="bp" style="--c:#f5b301;--ci:#1a1300;top:844px;height:148px"></div>${DEMO ? '<div class="pb-demo">Rehearsal · made-up packs</div>' : ""}`; stage = document.getElementById("stage"); }
-(async () => { for (;;) { const o = await ripFeed(DEMO); if (o) take(o); if (SIDE) side(); else if (o) { rails(); tell({ t: "beat", packs: o.packs.length, big: o.big.length, off: !!o.off }); } await wait(SIDE ? 9000 : 5000); } })();
+let GO = DEMO;   // the frame only comes up on SBSN once Slip has started the party: until then On Air hears "off"
+(async () => { for (;;) { const o = await ripFeed(DEMO); if (!DEMO) GO = await partyGo(); if (o) take(o); if (SIDE) side(); else if (o) { rails(); tell({ t: "beat", packs: o.packs.length, big: o.big.length, off: !!o.off || !GO }); } await wait(SIDE ? 9000 : 5000); } })();
 if (!SIDE) {
   (async () => { for (;;) { const o = await tradeFeed(DEMO); if (o) T = o; rails(); await wait(12000); } })();
   (async () => { for (;;) { const L = await giftFeed(DEMO); if (L) takeGifts(L); await wait(DEMO ? 30000 : 120000); } })();
