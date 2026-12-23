@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.337.2
+// @version      1.338.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.337.2";   // filled in by the build
+  const KIT_VERSION = "1.338.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4409,6 +4409,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.338.0", d: "Dec 23", k: "major", mob: [], items: ["⚙️ <b>New Trainer settings panel in ST++ (computer):</b> ⋯ More and the gold ⚙️ Trainer settings button now open one clear panel: Do it now buttons, then The field, Trainer’s Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF.", "📊 <b>Bigger Skill board:</b> bigger tabs and rows on the top board, the column names stay put while you scroll, a gold scroll bar and a ▼ N more men tag you can press."] },
     { v: "1.337.2", d: "Dec 23", k: "fix", mob: [], items: ["⚙️ <b>Trainer Options in ST++ ⋯ More:</b> pressing ⚙️ Trainer Options inside the ⋯ More window opens its switches right there again (they were hidden behind the window)."] },
     { v: "1.337.1", d: "Dec 23", k: "fix", items: ["🏷️ <b>One name per man in the Standard Trainer:</b> the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag now sits above the man's head at every player size (S to XL), so none covers a player."] },
     { v: "1.337.0", d: "Dec 23", k: "small", mob: [], items: ["⬆ <b>ST++ buttons on top (computer):</b> the big button row (Cleats, Horn, speed, Rest all, More, Full width, Finish) now sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom."] },
@@ -12768,7 +12769,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster ? stLive(c.data.roster) : roster, srt) + tbLists(team, roster, S);
-      el.innerHTML = (stbS ? stbHtml(roster, S, selP, M) : M) + F;
+      el.innerHTML = (stbS ? stbHtml(roster, S, selP, M) : M) + F; if (stbS) requestAnimationFrame(stbPillAll);
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
     }
     placeTB();
@@ -12812,6 +12813,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-up { color: #7ee081; } #sbx-tb .sbx-stb-dn { color: #ff7a6e; } #sbx-tb .sbx-stb-z { color: #3c4556; } #sbx-tb .sbx-stb-tp { color: #9fd3ff; }
 #sbx-tb .sbx-stb-sup { font-size: .75em; vertical-align: top; margin-left: 1px; }
 #sbx-tb .sbx-stb-none { color: #7f8aa0; padding: 1.2em 0 0; text-align: center; }
+#sbx-tb .sbx-stb { height: 100%; position: relative; }
+#sbx-tb .sbx-stb-tab { font-size: 14px; padding: .3em .95em; border-radius: 999px; }
+#sbx-tb .sbx-stb-bd { overflow-y: auto; scrollbar-width: auto; scrollbar-color: #ffd27a #1b2230; padding-right: 4px; }
+#sbx-tb .sbx-stb-bd::-webkit-scrollbar { width: 14px; } #sbx-tb .sbx-stb-bd::-webkit-scrollbar-track { background: #1b2230; border-radius: 8px; } #sbx-tb .sbx-stb-bd::-webkit-scrollbar-thumb { background: #ffd27a; border-radius: 8px; border: 3px solid #1b2230; }
+#sbx-tb .sbx-stb-r { font-size: 15px; line-height: 1.55; grid-template-columns: minmax(7em, 1.8fr) repeat(7, minmax(2em, 1fr)) minmax(2.6em, 1fr); }
+#sbx-tb .sbx-stb-r:nth-child(even):not(.sbx-stb-h):not(.sbx-act) { background: #ffffff08; }
+#sbx-tb .sbx-stb-r.sbx-stb-h { font-size: 12px; position: sticky; top: 0; z-index: 2; background: #0c1018; box-shadow: 0 2px 0 #2a3242; }
+#sbx-tb .sbx-stb-mm { position: absolute; left: 45%; bottom: 5px; transform: translateX(-50%); z-index: 3; font: 800 12px/1 system-ui, sans-serif; color: #1b1300; background: #ffd27a; padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 8px #000c; cursor: pointer; white-space: nowrap; }
+#sbx-tb .sbx-stb-mm[hidden] { display: none; }
 #sbx-tb .sbx-stm, #sbx-tb .sbx-stm * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
 #sbx-tb .sbx-stm { display: flex; gap: 10px; align-items: stretch; min-height: 100%; color: #e7ebf5; font: 600 13px/1.25 system-ui, "Segoe UI", sans-serif; }
 #sbx-tb .sbx-stm-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
@@ -12867,8 +12877,19 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
           return d < 0 ? '<span class="sbx-stb-dn">' + d + "</span>" : '<span class="sbx-stb-z">·</span>'; }).join("") +
         '<span class="sbx-stb-tp">' + (tab === "skill" ? r.tp : r.used) + "</span></div>").join("");
     }
-    return '<div class="sbx-stb">' + tabs + '<div class="sbx-stb-bd">' + body + "</div></div>";
+    return '<div class="sbx-stb">' + tabs + '<div class="sbx-stb-bd">' + body + '</div><button type="button" class="sbx-stb-mm" data-stbmm hidden></button></div>';
   }
+  // ▼ "N more men · scroll" (Slip, Dec 23: bigger board, "Obvious scroll bar for bigger font"): counts the rows hidden under the box's bottom edge
+  function stbPill(bd) {
+    const pill = bd && bd.parentElement && bd.parentElement.querySelector(".sbx-stb-mm"); if (!pill) return;
+    const lim = bd.getBoundingClientRect().bottom - 4, n = [...bd.querySelectorAll(".sbx-stb-r:not(.sbx-stb-h)")].filter((r) => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2 > lim; }).length;
+    const t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (pill.textContent !== t) pill.textContent = t;
+    if (pill.hidden !== !n) pill.hidden = !n;
+  }
+  const stbPillAll = () => document.querySelectorAll("#sbx-tb .sbx-stb-bd").forEach(stbPill);
+  document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("sbx-stb-bd")) stbPill(t); }, true);
+  addEventListener("resize", () => setTimeout(stbPillAll, 120));
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-stbmm]"); if (!b) return; const bd = b.parentElement.querySelector(".sbx-stb-bd"); if (bd) bd.scrollBy({ top: bd.clientHeight * 0.8, behavior: "smooth" }); }, true);
   function tbRemove() { ["sbx-tb", "sbx-tbl", "sbx-tbr"].forEach((id) => document.getElementById(id)?.remove()); }
   function mountTBTab() {
     tbCss(); tbRemove();
@@ -26223,8 +26244,110 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // exactly as before, and lights up with it); 😴 Rest all turns into 🏃 Send all to field once everyone is resting;
   // ⛔ Not training shows as one chip per skill; resting men spread out (the bridge's 🛋 spread rest, html data-sbx-strest="W").
   const STPP_P = [["sbx-glovearm", "👟", "Cleats"], ["sbx-drill", "📯", "Horn"], ["sbx-drillreps", "", ""], ["sbx-bpcoach", "🧑‍🏫", "BP coach"], ["sbx-inhole", "", ""], ["sbx-speed", "", ""]];
-  function stppMore(open) {
-    const H = document.documentElement; H.classList.toggle("sbx-stpp-more", !!open);
+  // ⚙️ Trainer settings (Slip, Dec 23: "This isn't a great Trainer Settings or More Buttons" → "Go"): one panel for ⋯ More and the
+  // gold ⚙️ button. Every row presses the real button in SmallBall's toolbar (hidden in ST++), so it works and lights up exactly
+  // as before: green = on, grey = off, faded = locked right now. Buttons it doesn't know yet land in The field.
+  const SPS = { t: 0 };
+  const SPS_IC = { "pr-abat": "🏏", "pr-balls": "⚾", "pr-fb": "➕", "pr-rr": "🔁", "snd-all": "🔊", "snd-crowd": "📣", "pr-pos": "📍", "pr-restall": "😴", "pr-team-btn": "🧢", "pr-dt": "🏋️", "pr-colors": "🎨" };
+  const SPS_NM = { "pr-fb": "Extra field balls", "snd-all": "Sound", "snd-crowd": "Crowd sound", "sbx-atsw": "Trainer’s Assistant", "pr-team-btn": "Team", "pr-dt": "Deluxe Trainer", "pr-restall": "Rest all" };
+  const SPS_PICK = ["sbx-speed", "sbx-drillreps", "sbx-inhole", "sbx-stsz"];
+  const spsSplit = (t) => { const m = /^([\p{Extended_Pictographic}\u2600-\u27BF][\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u.exec(t); return m ? [m[1], t.slice(m[0].length)] : ["", t]; };
+  const SPS_DS = { "sbx-drill": "Fielders throw the ball around the bases (opens its setup)", "sbx-fun": "Turns the batting cage into a game for your club" };
+  function spsDesc(b) {
+    if (SPS_DS[b.id]) return SPS_DS[b.id];
+    let t = String(b.title || "").replace(/\s+/g, " ").trim(); t = spsSplit(t)[1];
+    const c = t.indexOf(":"); if (c > 0 && c < 48) t = t.slice(c + 1).trim();
+    const ss = t.split(/(?<=[.!?])\s/), k = ss.findIndex((x) => !/\bis (on|off)\b[^.]*\.?$/i.test(x) && !/^click to/i.test(x)); t = (ss[k < 0 ? 0 : k] || "").replace(/\.$/, ""); if (t.length > 84) t = t.slice(0, 82).replace(/\s+\S*$/, "") + "…";
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+  }
+  function spsRow(b) {
+    const id = b.id, [ic0, nm0] = spsSplit(String(b.textContent || "").replace(/\s*▾\s*$/, "").trim()), ic = id === "sbx-drill" ? "📯" : ic0 || SPS_IC[id] || "•";
+    const pick = SPS_PICK.includes(id), tog = !pick && b.hasAttribute("aria-pressed"), on = b.getAttribute("aria-pressed") === "true", na = !!b.disabled;
+    const nm = SPS_NM[id] || (pick && id !== "sbx-inhole" ? ({ "sbx-speed": "Speed", "sbx-drillreps": "Reps for drills", "sbx-stsz": "Player size" })[id] : id === "sbx-inhole" ? "In the hole" : nm0.replace(/^TA:.*$/, "Trainer’s Assistant"));
+    const right = tog ? '<span class="sbx-sps-t' + (on ? " sbx-on" : "") + '"></span><span class="sbx-sps-st">' + (on ? "ON" : "OFF") + "</span>" : '<span class="sbx-sps-pk">' + esc(pick ? (id === "sbx-inhole" && !on ? "Pick a man" : nm0 || "Change") : "Open") + (pick ? " ▾" : "") + "</span>";
+    return '<button type="button" class="sbx-sps-r' + (na ? " sbx-sps-na" : "") + '" data-sps="' + esc(id) + '" title="' + esc(b.title || nm) + '"><i>' + esc(ic) + "</i><span class=\"sbx-sps-tx\"><b>" + esc(nm) + "</b><small>" + esc(spsDesc(b)) + (na ? " · locked right now" : "") + "</small></span>" + right + "</button>";
+  }
+  function spsHtml() {
+    const bar = document.getElementById("pr-bar"); if (!bar) return "";
+    const all = [...bar.querySelectorAll("button[id]")].filter((b) => !/^(pr-help)$/.test(b.id) && !b.closest("#sbx-stppmh"));
+    const used = new Set(), take = (ids) => ids.map((id) => document.getElementById(id)).filter((b) => b && all.includes(b) && !used.has(b.id) && used.add(b.id));
+    const now = take(["pr-pos", "pr-restall"]), go = take(["pr-team-btn", "pr-dt", "pr-colors"]), size = take(["sbx-stsz"]);
+    const ta = take(["sbx-atsw", "sbx-fun"]);
+    const opt = all.filter((b) => b.closest(".sbx-koptpanel") && !used.has(b.id) && used.add(b.id));
+    const drills = all.filter((b) => b.closest("#sbx-trnkit") && !used.has(b.id) && used.add(b.id));
+    const field = take(["pr-abat", "pr-balls", "pr-fb", "pr-rr", "snd-all", "snd-crowd"]).concat(all.filter((b) => !used.has(b.id) && b.offsetParent !== undefined && !/koptbtn/.test(b.className) && used.add(b.id)));
+    const act = (b, alt) => '<button type="button" class="sbx-sps-act' + (alt ? " sbx-sps-alt" : "") + '" data-sps="' + esc(b.id) + '" title="' + esc(b.title || "") + '"' + (b.disabled ? " disabled" : "") + ">" + esc((SPS_IC[b.id] || "") + " " + (SPS_NM[b.id] || spsSplit(b.textContent.trim())[1])) + "</button>";
+    const grp = (h, list, cls) => (list.length ? '<div class="sbx-sps-g' + (cls ? " " + cls : "") + '"><h3>' + h + "</h3>" + list.map(spsRow).join("") + "</div>" : "");
+    return '<div class="sbx-sps-hd"><h2>⚙️ Trainer settings</h2><button type="button" class="sbx-sps-x" data-spsx>✕ Close</button></div>' +
+      '<div class="sbx-sps-now"><b>Do it now</b>' + now.map((b, i) => act(b, i > 0)).join("") + (go.length ? '<b class="sbx-sps-go">Go to</b>' + go.map((b) => act(b, true)).join("") : "") + (size.length ? '<span class="sbx-sps-sz"><button type="button" class="sbx-sps-act sbx-sps-alt" data-sps="sbx-stsz" title="' + esc(size[0].title || "") + '">🧍 Player size: ' + esc(spsSplit(size[0].textContent.trim())[1]) + "</button></span>" : "") + "</div>" +
+      '<div class="sbx-sps-cols"><div>' + grp("🏟 The field", field) + grp("🧰 Trainer’s Assistant", ta) + "</div><div>" + grp("🎯 Drills (Club Kit)", drills) + "</div></div>" +
+      grp("⚙️ Trainer options", opt, "sbx-sps-wide") +
+      '<div class="sbx-sps-ft">Green = on · grey = off · faded = locked right now. <button type="button" data-spsold>Show SmallBall’s own buttons</button></div>';
+  }
+  function spsPaint() {
+    const p = document.getElementById("sbx-stppset"); if (!p) { clearInterval(SPS.t); return; }
+    const h = spsHtml(); if (p.dataset.h !== h && !kitPressed()) { p.dataset.h = h; const y = p.scrollTop; p.innerHTML = h; p.scrollTop = y; }
+  }
+  function spsCss() {
+    if (document.getElementById("sbx-sps-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-sps-css";
+    st.textContent = `
+      #sbx-stppset, #sbx-stppset * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; text-shadow: none; }
+      #sbx-stppset { position: fixed; z-index: 2147483001; left: 50%; top: 40px; transform: translateX(-50%); width: min(1060px, 94vw); max-height: calc(100vh - 70px); overflow-y: auto; scrollbar-color: #ffd27a #1b2230; background: #0b1222; border: 1px solid #2a3242; border-radius: 16px; box-shadow: 0 20px 60px #000c; color: #e7ebf5; font: 600 14px/1.3 Barlow, system-ui, sans-serif; padding: 16px 18px 18px; }
+      #sbx-stppset button { cursor: pointer; }
+      #sbx-stppset .sbx-sps-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      #sbx-stppset .sbx-sps-hd h2 { flex: 1; font: 400 24px/1 "Alfa Slab One", Georgia, serif; color: #ffd27a; }
+      #sbx-stppset .sbx-sps-x { background: #1c2740; color: #fff; font: 800 14px/1 system-ui, sans-serif; padding: 9px 14px; border-radius: 10px; }
+      #sbx-stppset .sbx-sps-now { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #0c1018; border: 1px solid #22304d; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+      #sbx-stppset .sbx-sps-now > b { font: 800 11px/1 system-ui, sans-serif; letter-spacing: .1em; color: #9fb0c8; text-transform: uppercase; margin-right: 4px; }
+      #sbx-stppset .sbx-sps-now > b.sbx-sps-go { margin-left: 10px; }
+      #sbx-stppset .sbx-sps-act { background: #ffd27a; color: #1b1300; font: 800 14px/1 system-ui, sans-serif; padding: 10px 14px; border-radius: 10px; }
+      #sbx-stppset .sbx-sps-act.sbx-sps-alt { background: #233150; color: #e7ebf5; border: 1px solid #2d3b5e; }
+      #sbx-stppset .sbx-sps-act:disabled { opacity: .45; cursor: default; }
+      #sbx-stppset .sbx-sps-sz { margin-left: auto; }
+      #sbx-stppset .sbx-sps-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+      #sbx-stppset .sbx-sps-g { background: #0c1018; border: 1px solid #22304d; border-radius: 12px; padding: 10px 12px 6px; margin-bottom: 12px; }
+      #sbx-stppset .sbx-sps-g h3 { font: 800 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ffd27a; margin-bottom: 6px; }
+      #sbx-stppset .sbx-sps-wide { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+      #sbx-stppset .sbx-sps-wide h3 { grid-column: 1 / -1; }
+      #sbx-stppset .sbx-sps-r { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #1b2230; text-align: left; }
+      #sbx-stppset .sbx-sps-r:hover .sbx-sps-tx b { color: #ffd27a; }
+      #sbx-stppset .sbx-sps-r > i { font-style: normal; font-size: 19px; width: 26px; text-align: center; flex: none; }
+      #sbx-stppset .sbx-sps-tx { flex: 1; min-width: 0; display: block; }
+      #sbx-stppset .sbx-sps-tx b { display: block; font: 700 15px/1.25 Barlow, system-ui, sans-serif; }
+      #sbx-stppset .sbx-sps-tx small { display: block; font: 500 12.5px/1.3 Barlow, system-ui, sans-serif; color: #9fb0c8; }
+      #sbx-stppset .sbx-sps-t { flex: none; width: 46px; height: 26px; border-radius: 999px; background: #3c4556; position: relative; }
+      #sbx-stppset .sbx-sps-t::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+      #sbx-stppset .sbx-sps-t.sbx-on { background: #16a34a; } #sbx-stppset .sbx-sps-t.sbx-on::after { left: 23px; }
+      #sbx-stppset .sbx-sps-st { flex: none; width: 30px; text-align: right; font: 800 11px/1 system-ui, sans-serif; color: #7f8aa0; }
+      #sbx-stppset .sbx-sps-t.sbx-on + .sbx-sps-st { color: #4ade80; }
+      #sbx-stppset .sbx-sps-na { opacity: .45; }
+      #sbx-stppset .sbx-sps-pk { flex: none; background: #233150; border: 1px solid #2d3b5e; color: #e7ebf5; font: 800 12px/1 system-ui, sans-serif; padding: 7px 10px; border-radius: 8px; white-space: nowrap; }
+      #sbx-stppset .sbx-sps-ft { font: 500 12.5px/1.3 Barlow, system-ui, sans-serif; color: #9fb0c8; }
+      #sbx-stppset .sbx-sps-ft button { color: #93c5fd; text-decoration: underline; margin-left: 6px; }
+      @media (max-width: 760px) { #sbx-stppset .sbx-sps-cols, #sbx-stppset .sbx-sps-wide { grid-template-columns: 1fr; } }
+    `;
+    document.head.appendChild(st);
+  }
+  function stppSet(open) {
+    let p = document.getElementById("sbx-stppset");
+    if (!open) { p?.remove(); clearInterval(SPS.t); return; }
+    spsCss();
+    if (!p) { p = document.createElement("div"); p.id = "sbx-stppset"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Trainer settings");
+      p.addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.spsx != null) { stppMore(false); return; }
+        if (b.dataset.spsold != null) { stppMore(true, true); return; }
+        const o = b.dataset.sps && document.getElementById(b.dataset.sps); if (!o || o.disabled) return;
+        o.click(); setTimeout(spsPaint, 120); setTimeout(spsPaint, 500); setTimeout(() => { try { mountStpp(); } catch (_) {} }, 150);
+      });
+      document.body.appendChild(p); }
+    spsPaint(); clearInterval(SPS.t); SPS.t = setInterval(spsPaint, 500);
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (document.getElementById("sbx-stppset") || document.documentElement.classList.contains("sbx-stpp-more"))) stppMore(false); });
+  const stppMoreOn = () => !!document.getElementById("sbx-stppset") || document.documentElement.classList.contains("sbx-stpp-more");
+  function stppMore(open, old) {
+    const H = document.documentElement; H.classList.toggle("sbx-stpp-more", !!open && !!old); stppSet(!!open && !old);
     let bk = document.getElementById("sbx-stppback");
     if (open && !bk) { bk = document.createElement("div"); bk.id = "sbx-stppback"; bk.onclick = () => stppMore(false); document.body.appendChild(bk); }
     if (!open) bk?.remove();
@@ -26430,7 +26553,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.stppp) { const o = document.getElementById(b.dataset.stppp); if (o && !o.disabled) o.click(); setTimeout(mountStpp, 80); return; }
         if (b.dataset.stpprest != null) { const o = document.getElementById(H.dataset.sbxStAllRest === "1" ? "pr-pos" : "pr-restall"); if (o && !o.disabled) o.click(); setTimeout(mountStpp, 120); return; }
-        if (b.dataset.stppmore != null) { stppMore(!H.classList.contains("sbx-stpp-more")); return; }
+        if (b.dataset.stppmore != null) { stppMore(!stppMoreOn()); return; }
         if (b.dataset.stppfs != null) { stppFs(!stppFsOn()); return; }
         if (b.dataset.stpptrue != null) { stppTrue(); return; }
         if (b.dataset.stppfin != null) { const t = tplanTeam(); if (t) atWrapUp(t); }
@@ -26445,7 +26568,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return btn('data-stppp="' + id + '"', o.getAttribute("aria-pressed") === "true", ic || oi, nm || rest.slice(0, 16), o.title || o.textContent); }).join("") +
       '<span class="sbx-stpp-gap"></span>' +
       btn("data-stpprest", null, allRest ? "🏃" : "😴", allRest ? "Send all to field" : "Rest all", allRest ? "Everyone is resting: send every man back to his place (SmallBall's Positions)" : "Send the men on the field to rest (SmallBall's Rest All)", allRest ? "sbx-stpp-fld" : "") +
-      (stppFsOn() ? "" : btn("data-stppmore", H.classList.contains("sbx-stpp-more"), "⋯", "More", "Every other trainer button (SmallBall's and the kit's)")) +
+      (stppFsOn() ? "" : btn("data-stppmore", stppMoreOn(), "⋯", "More", "⚙️ Trainer settings: every other trainer button and switch (SmallBall's and the kit's)")) +
       (stppFsOn() ? btn("data-stpptrue", !!document.fullscreenElement, "⛶", document.fullscreenElement ? "Leave full screen" : "Full screen", document.fullscreenElement ? "Back to full width in the browser window (Esc does this too)" : "True full screen: hide the browser's own tabs and bars too") +
         btn("data-stppfs", null, "↩", "Exit wide", "Back to the normal page") :
         H.classList.contains("sbx-stpp-low") ? "" : btn("data-stppfs", false, "↔", "Full width", "Full width: the field in the middle, your lineup on the left, every option and switch on the right (then ⛶ for true full screen)")) +
