@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.336.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.336.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.336.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.336.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.337.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.337.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.337.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.337.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,13 +15,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ⚙️ Club Kit 1.337.2: ⚙️ Trainer Options inside ST++'s ⋯ More window opens again (its switches were hidden behind the window).
-- 🏷️ Club Kit 1.337.1: Standard Trainer name tags: one name per man (the kit's tag steps aside while SmallBall shows its own), and tags sit above heads at every player size.
-- ⬆ Club Kit 1.337.0: on the computer, the ST++ button row sits above the field and top board (like the DT's bar); phones keep theirs at the bottom.
 - ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.
 
 - 🎭 Collector Cards: every Classic Games card shows its Drama score (the same one the Hill and Real Stats use), the set runs from the most drama down, and the winner's man stands on the card in club colours.
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).
+
+## December 23, 2026 (Club Kit 1.337.2: ⬆ ST++ buttons on top, one name per man)
+- ⬆ **ST++ buttons on top** (Club Kit 1.337.0, Slip: "ST++ bottom tool bar should live on top on desktop"): on the computer, the big button row sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom.
+- 🏷️ **One name per man** (1.337.1, Slip: "Seeing double names in ST++ and the ones in yellow are blocking the players"): the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag sits above the man's head at every player size.
+- ⚙️ **Trainer Options in ⋯ More works again** (1.337.2): its switches open right inside the ⋯ More window instead of hiding behind it.
 
 ## December 22, 2026 (Club Kit 1.336.0: 👕 uniforms only change on a clash)
 - 👕 **Home and away uniforms are gone for now** (Club Kit 1.336.0, Slip, Dec 22: "Lets take away home and away uniforms for now and create a rule where if there are clashing uniforms you only switch the other teams uni"). Every club wears its own colours in the games you watch on a computer. Only when two clubs look alike does one of them change, and it's the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player → 👕 No look-alike uniforms.

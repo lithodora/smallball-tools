@@ -896,7 +896,11 @@
     const r = st.getBoundingClientRect(), OW = (ov && ov.width) || 1160, OH = (ov && ov.height) || 730, seen = new Set();
     for (const m of D.field.men || []) {
       if (m.gone || !isFinite(m.x)) continue;
-      let q; try { q = V.project(m.x, m.y, 6.5); } catch (_) { continue; }
+      // Slip, Dec 23 ("Seeing double names … the ones in yellow are blocking the players"): the tag sits where SmallBall puts
+      // its own name (38 px × the S/M/L/XL player size over his feet, so it clears his head at every size), and while
+      // SmallBall shows its own name for a man (picked, dragged, under the mouse) the kit's tag steps aside: one name each.
+      let q; try { const hv = D.host && D.host.view, ss = D.host && typeof D.host.spriteScale === "function" ? +D.host.spriteScale() || 1 : 1;
+        if (hv && typeof hv.ground === "function") { const g = hv.ground(m.x, m.y); q = g && { x: g.x, y: g.y - 38 * ss + 4 }; } else q = V.project(m.x, m.y, 6.5); } catch (_) { continue; }
       if (!q || !isFinite(q.x)) continue;
       const x = r.left + q.x / OW * r.width, y = r.top + q.y / OH * r.height - 6;
       if (x < r.left - 20 || x > r.right + 20 || y < r.top - 20 || y > r.bottom + 20) continue;
@@ -911,7 +915,8 @@
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
       // Slip's phone (Dec 21): resting men's tags piled on top of each other; the spot numbers on the grass already say who's
       // who (roster order), so a resting man's tag only shows while he's the picked man.
-      const hideRo = (!!ln || rw) && D.field.focus !== m; if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
+      const sbName = D.nameAlpha && typeof D.nameAlpha.get === "function" && (D.nameAlpha.get(m.pid) || 0) > 0.05;
+      const hideRo = sbName || ((!!ln || rw) && D.field.focus !== m); if (el.style.display !== (hideRo ? "none" : "")) el.style.display = hideRo ? "none" : "";
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
