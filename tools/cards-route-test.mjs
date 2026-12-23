@@ -4,6 +4,7 @@ import fs from "fs";
 const real = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
   u = String(u);
+  if (u === "https://hill.test/") return new Response(JSON.stringify(hillMock(JSON.parse(o.body))));
   if (u === "https://tc.test/" && JSON.parse(o.body).via === "cardtake") return new Response(JSON.stringify(cardTake(JSON.parse(o.body))));
   if (u === "https://tc.test/" && JSON.parse(o.body).do === "me") { ME_CALLS++; if (ME_DOWN) return new Response("<html>Service invoked too many times</html>"); }
   if (u === "https://tc.test/" && /^u\d+$/.test(JSON.parse(o.body).k)) { const n = +JSON.parse(o.body).k.slice(1); return new Response(JSON.stringify({ ok: true, email: "u" + n + "@example.com", clubs: [String(RUSH[n % RUSH.length])] })); }
@@ -16,6 +17,12 @@ globalThis.fetch = async (u, o) => {
 const TC = {}; let TC_DOWN = false, TC_CALLS = 0, ME_CALLS = 0, ME_DOWN = false;
 function cardTake(p) { if (TC_DOWN) return { ok: false }; if (Array.isArray(p.takes)) { TC_CALLS++; return { ok: true, starts: p.takes.map((x) => cardTake(x).start) }; } const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
 let RUSH = [];
+// 📚 the Hill's binderbuy / binderme (HoldTheHill.gs v4.64): one wallet, each purchase id charged once
+const HILLW = { bank: 12000, paid: new Set() };
+function hillMock(p) { const prices = { 100: 5000, 250: 10000, 500: 18000 }, me = () => ({ hill: true, bank: HILLW.bank, prices, open: true });
+  if (p.action === "binderme") return { content: "✅", data: me() };
+  if (p.action === "binderbuy") { const pr = prices[p.n]; if (HILLW.paid.has(p.rid)) return { content: "✅ Already paid: +" + p.n + " slots.", data: me() }; if (HILLW.bank < pr) return { content: "❌ +" + p.n + " slots cost ₵" + pr + " and you have ₵" + HILLW.bank + ".", data: me() }; HILLW.bank -= pr; HILLW.paid.add(p.rid); return { content: "✅ +" + p.n + " slots for ₵" + pr + ".", data: me() }; }
+  return { content: "❌ Not allowed." }; }
 // 🎟 a club entered in a tournament that has started (for the mini pack tests)
 const TI = JSON.parse(fs.readFileSync("docs/tournaments/index.json")).list.find((t) => +t.start <= Date.now() && fs.existsSync("docs/t/" + t.slug + "/bracket.json") && JSON.parse(fs.readFileSync("docs/t/" + t.slug + "/bracket.json")).entrants.some((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")));
 const TOUR_CLUB = TI ? String(JSON.parse(fs.readFileSync("docs/t/" + TI.slug + "/bracket.json")).entrants.find((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")).id) : "0";
@@ -23,7 +30,7 @@ const { default: W } = await import("../discord-bot/worker.js");
 const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));   // every KV call takes a moment, so a rush interleaves like the real thing
 const store = {}, KV = { get: async (k) => { await tick(); return store[k] ?? null; }, put: async (k, v) => { await tick(); store[k] = v; },
   list: async ({ prefix }) => ({ keys: Object.keys(store).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
-const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s" };
+const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", HILL_URL: "https://hill.test/", SHARED_SECRET: "s" };
 const go = async (body, q) => (await W.fetch(new Request("https://bot.test/cards" + (q || ""), body ? { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } } : {}), env, { waitUntil() {} })).json();
 let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
 const idx = JSON.parse(fs.readFileSync("docs/cards/packs/486/index.json")), other = idx.c.find((c) => String(c[0]) !== "33472")[0];
@@ -46,8 +53,9 @@ ok(km.ok && km.cards.at(-1).id === reg.id && km.cards.at(-1).par === "", "kept a
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id })).ok, "can't keep the same regular twice");
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id })).ok, "can't keep from another club");
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
-const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z");
-if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
+const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z") && Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
+if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed after New Year's Day (" + x1.error + ")");
+else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
   { const men = x1.pack.filter((c) => !c.kind); ok(x1.ok && men.length === 12 && men[11].par === "holo" && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: 12 men saved, holo last" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
@@ -134,5 +142,52 @@ if (xmasOpen) {
   // the script can't be reached: packs still open (the old KV way)
   TC_DOWN = true; const D = await rush(150, 160); TC_DOWN = false;
   ok(D.every((o) => o.ok), "packs still open if Tournament Central can't be reached");
+}
+// 📚 binder room: free 100 from Jan 2 (CARDS_CAP_AT), extras box, Club Bucks pages, trades counted, turn-in mini pack
+{
+  const capOn = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
+  const trade = async (o) => (await W.fetch(new Request("https://smallball-bot/cards/trade", { method: "POST", body: JSON.stringify(o), headers: { "content-type": "application/json" } }), env, { waitUntil() {} })).json();
+  const me = await go({ do: "me", email: "x", k: "tour" }), id = me.id, tid = (c) => c.mint + "-" + Date.parse(c.at).toString(36);
+  ok(me.ok && me.cap === 100 && me.capAt === Date.parse("2027-01-02T05:00:00Z") && me.turnin === capOn, "binder room: 100 free slots, starts Jan 2" + (capOn ? " (on)" : " (not yet)"));
+  // fill this binder to 99 regular cards + a 1 of 1 and a gift (which take no slot)
+  const B = JSON.parse(store["cards:" + id] || JSON.stringify({ cards: [], kept: {}, xmas: {} })); const men = JSON.parse(fs.readFileSync("docs/cards/packs/486/" + TOUR_CLUB + ".json")).men, at = new Date().toISOString();
+  B.cards = Array.from({ length: 99 }, (_, i) => Object.assign({}, men[i % men.length], { par: "", ed: "xmas", mint: 900000 + i, at, club: { t: +TOUR_CLUB, n: "T", st: 5 } }));
+  B.cards.push(Object.assign({}, men[0], { par: "one", mint: 900200, at }), { kind: "gift", id: "SQ-1", n: "Santa Small", mint: 900201, at });
+  store["cards:" + id] = JSON.stringify(B);
+  const g0 = await go(null, "?id=" + id);
+  ok(g0.used === 99 && g0.cap === 100, "1 of 1s and gift cards take no slot (99 of 100 used)");
+  if (!capOn) {
+    const t0 = await trade({ do: "turnin", id: "early", who: id, at: Date.now(), cards: B.cards.slice(0, 10) });
+    ok(!t0.ok, "no turn-ins before Jan 2 (" + t0.error + ")");
+    const mp = xmasOpen && me.minis && me.minis[0]; if (mp) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); ok(o.ok && !o.pack.some((c) => c.box), "before Jan 2 nothing goes to the extras box"); }
+  } else {
+    const mp = me.minis && me.minis[0];
+    if (mp) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); const bx = o.pack.filter((c) => c.box).length;
+      ok(o.ok && bx === 3 && o.used === 100, "full binder: the mini pack's 4 cards, 1 fits and 3 wait in the extras box, none lost (" + o.cards.length + " cards)"); }
+    const full = await go({ do: "me", email: "x", k: "tour" }), boxed = full.cards.find((c) => c.box), first = full.cards.find((c) => !c.box && !c.par && !c.kind);
+    if (boxed) ok(!(await go({ do: "unbox", email: "x", k: "tour", card: tid(boxed) })).ok, "can't move a card in while the binder is full");
+    const b1 = await go({ do: "box", email: "x", k: "tour", card: tid(first) });
+    ok(b1.ok && b1.used === 99, "📦 a card moved to the extras box frees a slot");
+    if (boxed) { const u1 = await go({ do: "unbox", email: "x", k: "tour", card: tid(boxed) }); ok(u1.ok && u1.used === 100 && !u1.cards.find((c) => tid(c) === tid(boxed)).box, "⬆ and a waiting card moves in"); }
+    // the relay's counts: 5 traded away, 2 traded in
+    ok((await trade({ do: "moves", b: id, out: B.cards.slice(1, 6).map(tid), in: [{ mint: 1, at, par: "" }, { mint: 2, at, par: "one" }], at: Date.now() })).ok, "relay sends its trade counts");
+    ok((await trade({ do: "moves", b: id, out: [], in: [], at: Date.now() - 60000 })).old, "an older count is ignored");
+    const g1 = await go(null, "?id=" + id); ok(g1.used === 100 - 5 + 1, "room counts trades: −5 away, +1 in (a 1 of 1 traded in takes no slot): " + g1.used);
+    // ➕ Club Bucks pages
+    const w = await go({ do: "capme", email: "x", k: "tour" }); ok(w.ok && w.wallet.bank === 12000, "wallet read from the Hill (₵" + w.wallet.bank + ")");
+    const c1 = await go({ do: "buycap", email: "x", k: "tour", n: 100 }); ok(c1.ok && c1.cap === 200 && HILLW.bank === 7000, "+100 slots for ₵5,000: cap 200");
+    const c2 = await go({ do: "buycap", email: "x", k: "tour", n: 250 }); ok(!c2.ok && c2.cap === undefined && /cost/.test(c2.error), "not enough Club Bucks: nothing added (" + c2.error + ")");
+    ok(!(await go({ do: "buycap", email: "x", k: "tour", n: 99 })).ok, "only +100/+250/+500");
+    // a lost answer: the Hill charged rid …-1 but the bot never saved; the retry is "Already paid" and adds the room, not charged again
+    HILLW.paid.add(id + "-1"); const c3 = await go({ do: "buycap", email: "x", k: "tour", n: 100 }); ok(c3.ok && c3.cap === 300 && HILLW.bank === 7000, "a resend after a lost answer isn't charged twice");
+    // 🎟 turn-in: the relay retired 10 and asks for the pack; a resend gives the same pack
+    const ten = B.cards.slice(10, 20), n0 = JSON.parse(store["cards:" + id]).cards.length;
+    const t1 = await trade({ do: "turnin", id: "tin-1", who: id, at: Date.now(), cards: ten }), t2 = await trade({ do: "turnin", id: "tin-1", who: id, at: Date.now(), cards: ten });
+    ok(t1.ok && t1.pack.length === 4 && t1.pack.every((c) => c.mint && c.ed === "turnin") && JSON.stringify(t1.pack) === JSON.stringify(t2.pack), "turn-in gives one 4-card mini pack, the same one on a resend");
+    ok(JSON.parse(store["cards:" + id]).cards.length === n0 + 4, "the pack is in the binder once");
+    const rr = Object.keys(store).filter((k) => k.startsWith("cards:reg:486:r:")).map((k) => JSON.parse(store[k]));
+    ok(rr.length === 1 && rr[0].retired && rr[0].cards.length === 10 && rr[0].who === id && !JSON.stringify(rr[0]).includes("@"), "the 10 retired cards are in the card record");
+    ok(!(await trade({ do: "turnin", id: "tin-2", who: id, at: Date.now(), cards: ten.slice(0, 9) })).ok, "a turn-in needs exactly 10 cards");
+  }
 }
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

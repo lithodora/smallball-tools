@@ -80,6 +80,8 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .mine{background:#1c1240;border:2px solid #a24fff;border-radius:16px;padding:14px 16px;margin:18px 0 10px}
 .mine h2{font:22px Bungee;color:#ffe066;margin:0 0 4px}.mine .sm{color:#cfc4ff;font-size:13.5px}
 .xm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.xm .btn{font-size:13px}
+.room{background:#1d1440;border:2px solid #5a46a8;border-radius:12px;padding:10px 14px;margin:10px 0;color:#efeaff}.room .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}.room .bar i{display:block;height:100%;background:#7cffcb}.room .bar i.full{background:#ff8fa0}
+.binder .slot.pick{outline:3px solid #ffe066;outline-offset:-3px}.binder .slot.held{opacity:.45}
 .xmas{background:linear-gradient(135deg,#0f5132,#7a1020);border-radius:12px;padding:10px 14px;margin:10px 0;color:#fff}
 .sq{margin-top:10px;background:rgba(0,0,0,.25);border:1.5px dashed #ffe066;border-radius:10px;padding:8px 10px}.sq select{background:#120b26;color:#fff;border:1.5px solid #5a46a8;border-radius:8px;padding:6px 8px;margin:6px 4px 0 0;font:inherit}
 @media (prefers-reduced-motion: reduce){.cc-snow,.cc-xl .bl{animation:none}}
@@ -102,12 +104,12 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div></section>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div class="binder" id="mineB"></div><h2 id="boxH" hidden>📦 Extras box</h2><div class="sm" id="boxSm" hidden>Cards waiting for room in your binder. They're still yours, and you can trade them or turn them in. Make room, then tap ⬆ to move one in.</div><div class="binder" id="mineBox"></div></section>
   <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK } from "../card-view.mjs?v=1";
-import { moves, withTrades, tradeId } from "../trades.mjs?v=1";
+import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
@@ -189,7 +191,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && where.id === "mineB" && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox") && m.kind !== "gift" && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
     b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
@@ -266,8 +268,57 @@ function santaBox() {
     <select id="sqSk">${(MINE.qt || []).map((k) => `<option>${esc(k)}</option>`).join("")}</select>
     <button class="btn" type="button" id="sqGo">🎁 Redeem</button><div class="sm" style="color:#fff">One per person. If the Vault is out of that skill, Slip will pick the closest one.</div></div>`;
 }
+// 📚 binder room (Benton, Dec 23: "I like it", on the binder plan): from January 2 a binder holds 100 cards free, with more
+// pages for Club Bucks from the Hill wallet. 1 of 1s and gift cards take no slot. A full binder never costs a card: new ones
+// wait in the 📦 extras box. 10 regular cards turn in for a 4-card mini pack (the trade relay retires them, all or nothing).
+const NOSLOT = (c) => c.kind === "gift" || c.par === "one" || !!c.one;
+const REGULAR = (c) => !c.kind && !c.par && !c.one;
+let MODE = "", PICK = new Set(), HELD = null, BUYING = 0;
+const heldIds = (id) => fetch(RELAY + "?b=" + id + "&held=1", { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).then((o) => new Set((o && o.held) || [])).catch(() => new Set());
+const retire = (cards) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "retire", cards, e: ME && ME.e, k: ME && ME.k }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the trade desk. Nothing was turned in. Try again in a minute." }));
+function roomHtml() {
+  if (!MINE || !MINE.cap) return "";
+  const used = MINE.cards.filter((c) => !c.box && !NOSLOT(c)).length, boxed = MINE.cards.filter((c) => c.box).length, cap = MINE.cap, cb = (p) => "₵" + Number(p).toLocaleString("en-US");
+  if (MINE.now < MINE.capAt) return `<div class="room">📚 <b>Binder room starts January 2:</b> every binder holds ${cap} cards free, and you can add pages with Club Bucks from your Hill wallet. 1 of 1s and gift cards take no slot, and a full binder never costs you a card. Right now ${used} of your cards count.</div>`;
+  return `<div class="room">📚 <b>Binder room:</b> ${used} of ${cap} slots used${boxed ? ` · 📦 ${boxed} in the extras box` : ""}.
+    <div class="bar"><i class="${used >= cap ? "full" : ""}" style="width:${Math.min(100, Math.round(used / cap * 100))}%"></i></div>
+    <div class="xm">${(MINE.capUps || []).map(([n, p]) => `<button class="btn alt" type="button" data-cap="${n}">${BUYING === n ? `Tap again to spend ${cb(p)}` : `➕ ${n} slots · ${cb(p)}`}</button>`).join("")}
+      <button class="btn alt" type="button" data-mode="box">${MODE === "box" ? "✓ Done" : "📦 Make room"}</button>
+      ${MINE.turnin ? `<button class="btn" type="button" data-mode="turnin">${MODE === "turnin" ? "✕ Cancel turn-in" : "🎟 Turn in 10 for a mini pack"}</button>` : ""}</div>
+    ${MODE === "turnin" ? `<div class="sm" style="color:#fff">Pick 10 regular cards (no shinies, specials or Legends). They're retired for good, and you get a 4-card mini pack. <b>${PICK.size}/10 picked.</b> ${PICK.size === 10 ? '<button class="btn" type="button" id="tinGo" style="margin-top:6px">🎟 Turn in these 10</button>' : ""}</div>` : ""}
+    ${MODE === "box" ? '<div class="sm" style="color:#fff">Tap 📦 on a card to move it to the extras box. It\'s still yours, and you can still trade it.</div>' : ""}
+    <div class="sm">Club Bucks come from your <a href="../../hill/" style="color:#ffe066">Hill</a> wallet. 1 of 1s and gift cards take no slot. When the binder is full, new cards wait in the 📦 extras box, never lost.</div></div>`;
+}
+function wireRoom(box) {
+  box.querySelectorAll("button[data-cap]").forEach((b) => b.onclick = async () => {
+    const n = +b.dataset.cap; if (BUYING !== n) { BUYING = n; drawMine(); return; }
+    BUYING = 0; b.disabled = true; b.textContent = "…"; const o = await post({ do: "buycap", n });
+    if (!o.ok) { drawMine(); alertLine("❌ " + (o.error || "Nothing was bought.")); return; }
+    MINE = o; drawMine(); alertLine("📚 " + String(o.said || "More room!").replace(/^✅\s*/, "") + " Your binder just got thicker.");
+  });
+  box.querySelectorAll("button[data-mode]").forEach((b) => b.onclick = async () => { const m = b.dataset.mode; MODE = MODE === m ? "" : m; PICK.clear(); BUYING = 0; if (MODE === "turnin") HELD = await heldIds(MINE.id); drawMine(); });
+  const tg = box.querySelector("#tinGo"); if (tg) tg.onclick = async () => {
+    tg.disabled = true; tg.textContent = "…"; const o = await retire([...PICK]);
+    if (!o || !o.ok) { tg.disabled = false; tg.textContent = "🎟 Turn in these 10"; alertLine("❌ " + ((o && o.error) || "That didn't work. Nothing was turned in.")); return; }
+    MODE = ""; PICK.clear(); HELD = null; MV = null; await loadMine();
+    if (o.pack && o.pack.length) { CUR = { club: Object.assign({}, o.pack[0].club, { n: "🎟 Turn-in · " + o.pack[0].club.n }), men: o.pack }; showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" }); }
+  };
+}
+// the 📦 / ⬆ / pick button on a binder card, for the mode you're in
+function slotBtn(m, where) {
+  const s = where.lastElementChild, tid = tradeId(m); if (!s || !tid || !MINE || MINE.now < MINE.capAt) return;
+  const mk = (txt, fn, off) => { const kb = document.createElement("button"); kb.type = "button"; kb.className = "sbk"; kb.textContent = txt; kb.disabled = !!off; s.appendChild(kb); kb.addEventListener("click", (e) => { e.stopPropagation(); fn(kb); }); };
+  const move = (d) => async (kb) => { kb.disabled = true; kb.textContent = "…"; const o = await post({ do: d, card: tid }); if (!o.ok) { drawMine(); alertLine("❌ " + o.error); return; } MINE = o; drawMine(); };
+  if (MODE === "turnin") {
+    if (!REGULAR(m)) return;
+    if (HELD && HELD.has(tid)) { s.classList.add("held"); mk("🔁 On the trade desk", () => {}, true); return; }
+    if (PICK.has(tid)) s.classList.add("pick");
+    mk(PICK.has(tid) ? "✓ Picked" : "Pick", () => { if (PICK.has(tid)) PICK.delete(tid); else if (PICK.size < 10) PICK.add(tid); drawMine(); });
+  } else if (m.box) mk("⬆ Into binder", move("unbox"));
+  else if (MODE === "box" && !NOSLOT(m)) mk("📦 To extras box", move("box"));
+}
 function drawMine() {
-  const box = $("#mineX"), grid = $("#mineB"); grid.innerHTML = "";
+  const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; xbox.innerHTML = ""; $("#boxH").hidden = $("#boxSm").hidden = true;
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
   const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
@@ -288,7 +339,8 @@ function drawMine() {
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. Want more of your own men? Trade for them. ${star}${legNote}
-    <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>`;
+    <div class="xm">${xm}</div>${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
+  wireRoom(box);
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill],button[data-mini]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });
@@ -298,7 +350,8 @@ function drawMine() {
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
   });
   $("#mineS").hidden = !MINE.cards.length;
-  MINE.cards.slice().reverse().forEach((m) => addBinder(m, grid));
+  MINE.cards.slice().reverse().forEach((m) => { const w = m.box ? xbox : grid; addBinder(m, w); slotBtn(m, w); });
+  if (MINE.cards.some((m) => m.box)) $("#boxH").hidden = $("#boxSm").hidden = false;
 }
 // 💬 share your snags (Slip: "encourage folks to share their snags in chat"): copy a line with a link to your binder and
 // open SmallBall's chat to paste it (we never post for anyone)

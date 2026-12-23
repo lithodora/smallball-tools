@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
 
 ## December 22, 2026 (Hold the Hill: calmer pictures)
 - 🌫️ **The Hill's everyday pictures now share one calm look:** a dark board, owner names in gold and everything else in white or grey. Results, charges, games found, the ladder and the Hill's news all match.
