@@ -4,6 +4,7 @@
 // perfect games from docs/players/honors.json). Run: node scripts/cards-sets.mjs
 import fs from 'node:fs';
 import { cardName } from './card-names.mjs';
+import { drama } from '../docs/realstats/stats.mjs';
 
 const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const raw = (src, start) => { const i = src.indexOf('`', src.indexOf(start)); return src.slice(i + 1, src.indexOf('`', i + 1)); };
@@ -110,7 +111,8 @@ try {
   }));
 } catch (e) { console.log('No honors.json:', e.message); }
 
-// 🎞 Classic Games: the best Hill and PL1–3 games (scripts/classic-games.mjs picks them; 20+ drama points here).
+// 🎞 Classic Games: the best Hill and PL1–3 games by Drama score (scripts/classic-games.mjs: drama() + the Hill/PL stage
+// bonus, the same score the Hill and Real Stats show). 20+ (💀) makes the set, 25+ is gold; each card shows its score.
 const CLASSIC_MIN = 20;   // was 15; raised Dec 22 (Benton: "trim that list") so only the most dramatic games make it
 const cg = (J => J ? J.games : [])((() => { try { return JSON.parse(rd('docs/cards/classics.json')); } catch { return null; } })())
   .filter(g => g.score >= CLASSIC_MIN).sort((a, b) => a.at < b.at ? -1 : 1);
@@ -124,7 +126,8 @@ const headline = g => {
 const classicCards = cg.map((g, i) => ({
   no: 'CG-' + String(i + 1).padStart(3, '0'), name: headline(g), club: g.w.t, clubName: g.w.n, when: g.at.slice(0, 10), game: g.id,
   season: g.season, line: `${g.w.n} ${g.w.r}, ${g.l.n} ${g.l.r} · ${g.ctx}`, tags: g.tags,
-  tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 25 ? 'gold' : 'base'
+  tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 25 ? 'gold' : 'base',
+  drama: g.score   // 🎭 the game's Drama score (Hill + Real Stats scale, with the stage bonus): shown on the card (Benton, Dec 22)
 }));
 
 // 🚶 Centennial walk-fest box scores (Benton, Dec 22: "include a few from the Centennial walk season"), hand-picked from
@@ -136,7 +139,7 @@ try {
   WALK_GAMES.forEach(([id, name], i) => { const g = found[id]; if (!g) return;
     const bb = [g.a, g.h].reduce((n, s) => n + s.b.reduce((m, x) => m + (+x[9] || 0), 0), 0), [w, l] = g.a.r > g.h.r ? [g.a, g.h] : [g.h, g.a];
     classicCards.push({ no: 'CG-W' + (i + 1), name, club: w.t, clubName: w.n, when: g.at.slice(0, 10), game: g.id, season: 485,
-      line: `${w.n} ${w.r}, ${l.n} ${l.r} · ${bb} walks at Centennial Field${g.gm ? ' · good match' : ''}`, tags: [], tag: 'Walk Season', rare: i === 0 ? 'gold' : 'base' }); });
+      line: `${w.n} ${w.r}, ${l.n} ${l.r} · ${bb} walks at Centennial Field${g.gm ? ' · good match' : ''}`, tags: [], tag: 'Walk Season', rare: i === 0 ? 'gold' : 'base', drama: (drama(g) || {}).pts || 0 }); });
 } catch (e) { console.log('Walk-fest games:', e.message); }
 
 // 🌟 Legends of Today (Slip, Dec 22: "include all active owners cause anyone playing right now is a legend!"): one card for
@@ -222,7 +225,7 @@ const sets = [
   { id: 'champs', name: 'PL1 Champions', icon: '🏆', note: 'Every Pro League 1 title, Seasons ' + champs[0].s + '–' + champs.at(-1).s + '. From hogziller\'s Record Book.', cards: champCards },
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },
-  { id: 'classics', name: 'Classic Games', icon: '🎞', note: 'The wildest Hold the Hill and PL1–3 games: walk-offs, extra innings, big comebacks, lead changes. Picked from the line score, facts only.', cards: classicCards },
+  { id: 'classics', name: 'Classic Games', icon: '🎞', note: 'The wildest Hold the Hill and PL1–3 games by Drama score, the same score the Hill and Real Stats show: 20+ makes the set, 25+ is gold. Most drama first.', cards: classicCards },
   { id: 'classic', name: 'Classic Legends', icon: '🎖', note: 'More legends from the old days (Seasons 13–483): PL1 title kings and forum legends, from hogziller\'s Record Book. Gold, with signed autos /25.', cards: CLASSIC },
   { id: 'today', name: 'Legends of Today', icon: '🌟', note: 'Anyone playing right now is a legend: one card for every owner who started a game this season (the Active Owners list), with what they\'ve earned since the lights came back on. New owners get a card the day they show up. Gold, with signed autos /25.', cards: todayCards },
   { id: 'duo', name: 'Old School · New School', icon: '🤝', note: 'Legends from back in the day who are playing again: then and now on one card. Gold, with signed autos /25.', cards: duoCards },

@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎭 Collector Cards: every Classic Games card shows its Drama score (the same one the Hill and Real Stats use), the set runs from the most drama down, and the winner's man stands on the card in club colours.
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).
 
 ## December 22, 2026 (Club Kit 1.336.0: 👕 uniforms only change on a clash)
