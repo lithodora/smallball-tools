@@ -1271,7 +1271,7 @@
   // 🃏 the Rip Party (Christmas Eve and Christmas Day, 2026): its own tab, first in the row, and the one that opens the first time
   const PTY = [Date.parse("2026-12-24T05:00:00Z"), Date.parse("2026-12-26T05:00:00Z")], PDEMO = /[?&]party=demo\b/.test(location.search), partyOn = () => PDEMO || (Date.now() >= PTY[0] && Date.now() < PTY[1]);
   if (partyOn()) TABS.unshift(["party", "🃏 Party"]);
-  function partyPaint() { const el = $("party"); if (el) import("../cards/party/tab.mjs?v=2").then((m) => { if (el.isConnected) m.mount(el, PDEMO); }).catch(() => { el.innerHTML = '<section><p class="hint">The party tab couldn\'t load. Try again in a minute.</p></section>'; }); }
+  function partyPaint() { const el = $("party"); if (el) import("../cards/party/tab.mjs?v=3").then((m) => { if (el.isConnected) m.mount(el, PDEMO); }).catch(() => { el.innerHTML = '<section><p class="hint">The party tab couldn\'t load. Try again in a minute.</p></section>'; }); }
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
   const REMOTE = (() => { try { if (/[?&]remote=1\b/.test(location.search)) sessionStorage.setItem("sbsn-remote", "1"); else if (/[?&]remote=0\b/.test(location.search)) sessionStorage.removeItem("sbsn-remote"); return sessionStorage.getItem("sbsn-remote") === "1"; } catch (_) { return /[?&]remote=1\b/.test(location.search); } })();
