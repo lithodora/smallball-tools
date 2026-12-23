@@ -59,12 +59,18 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
 .tile{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;color:var(--ink);text-decoration:none;font-weight:700}.tile small{color:var(--muted);font-weight:400;margin-left:auto;white-space:nowrap}
 .tile.has{border-color:#3d5a99}
+.oc-sec{border-top:1px solid var(--edge);padding:10px 0 4px;margin-top:8px}.oc-lab{font:800 13px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffd23f;margin:0 0 8px}
+.oc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.oc-row button{background:#15264a;color:var(--ink);border:2px solid var(--edge);padding:7px 12px;font-size:14px}.oc-row button.oc-on{border-color:#ffd23f;color:#ffd23f}
+.oc-sg{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #22345c;font-size:15px}.oc-sg button{padding:5px 11px;font-size:13px}
+.oc-pot{height:14px;border-radius:7px;background:#22365f;overflow:hidden;margin:6px 0}.oc-pot b{display:block;height:100%;background:linear-gradient(90deg,#c9962e,#ffe08a)}
+.oc-in{display:flex;gap:6px;margin-top:8px}.oc-in input{flex:1;min-width:0;padding:8px 10px;font-size:15px}.oc-note{color:#9be36b;font-size:14px;margin:6px 0 0}.oc-err{color:#ffb3b3;font-size:14px;margin:6px 0 0}
 .capbar{display:flex;gap:6px;margin:0 0 8px}.capbar input{flex:1;padding:6px 10px;font-size:14px}.capbar button{padding:6px 12px;font-size:13px}
 </style><script src="../../assets/sitebar.js?v=20261222rm" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head>
 <body>
 <div class="wrap">
 <script src="../easy.js?v=1"></script>
+<script src="../teamcard.js?v=1"></script>
 <p class="kick"><a href="../">⚾ League Central</a> · Team Clubhouse</p>
 <div id="pickwrap" class="pick"><label for="pick">🏠 Clubhouse:</label><select id="pick"></select><span id="myteams" class="muted"></span></div>
 <div id="lobby" hidden><h2>🏠 Pick a clubhouse</h2><p class="muted">Every team has a home: its squad, its series, and a private chat just for its reps.</p><div class="tiles" id="tiles"></div></div>
@@ -75,6 +81,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
     <div class="card"><h2>💬 Team chat <span class="muted" id="chat-sub">· reps only</span></h2><div id="chatbox"></div></div>
   </div>
   <div>
+    <div class="card" id="oc-card"><h2>🃏 Our card</h2><div id="oc"></div></div>
     <div class="card" id="ser-card"><h2>⚾ This series</h2><div id="ser"></div></div>
     <div class="card"><h2>🧢 The squad</h2><div id="squad"></div></div>
     <div class="card"><h2>📅 Schedule</h2><div id="sched"></div></div>
@@ -174,8 +181,52 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
     picker();
     if (!CITY) { $('lobby').hidden = false; $('team').hidden = true; lobby(); document.documentElement.style.removeProperty('--t1'); return; }
     $('lobby').hidden = true; $('team').hidden = false;
-    hero(CITY); squad(CITY); series(CITY); sched(CITY); chatPaint();
+    hero(CITY); squad(CITY); series(CITY); sched(CITY); chatPaint(); ocPaint();
   }
+
+  // ---------- 🃏 Our card (Slip, Dec 22: "Clubhouses can trick out theirs together") ----------
+  // The team card everyone sees (docs/league/teamcard.js); the team's reps vote on its pattern, put up motto ideas (the 🧢 captain
+  // picks one, a mod approves it), and chip Club Bucks from the Hill into the squad pot, which makes the card shinier. Bot /mlbcard.
+  var OC = { city: '', v: null, note: '', err: '', busy: 0 };
+  function ocCall(o) { return fetch(SBTeamCard.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k, city: CITY }, o)) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'The card didn\'t answer. Try again in a minute.' }; }); }
+  function ocInfo(c) { var r = cityRec(c), S = (D && D.standings && D.standings[c]) || { w: 0, l: 0 }, cap = (r.reps || []).filter(function (x) { return x.cap; })[0];
+    return { rec: S.w + '–' + S.l + ' game days', reps: (r.reps || []).length, cap: cap ? cap.name : '', earned: D ? SBTeamCard.earned(D, c) : [] }; }
+  function ocName(id) { var hit = '#' + id; ((D && D.cities) || []).forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name; }); }); return hit; }
+  function ocPaint() {
+    if (!window.SBTeamCard || !$('oc')) return;
+    if (OC.city !== CITY) { OC = { city: CITY, v: null, note: '', err: '', busy: 0 }; if (ME) ocCall({ do: 'mine' }).then(function (o) { if (OC.city === CITY) { OC.v = o && o.ok ? o : null; OC.err = o && !o.ok && !o.notRep && !o.out ? o.error : ''; ocDraw(); } }); }
+    SBTeamCard.load(function () { ocDraw(); });
+  }
+  function ocDraw() {
+    var el = $('oc'); if (!el || !CITY) return; var V = OC.v, card = V ? V.card : null, h = SBTeamCard.html(CITY, TEAMS[CITY], ocInfo(CITY), card);
+    if (!V) { el.innerHTML = h + '<p class="muted">' + (ME ? 'Only this team\'s reps dress up its card.' : 'This team\'s reps dress up the card together: vote on the look, pick a motto, and chip in Club Bucks to make it shine. Sign in at the team chat to join in.') + '</p>' + (OC.err ? '<p class="oc-err">' + esc(OC.err) + '</p>' : ''); return; }
+    var L = V.levels || [], lv = card.lvl || 0, nx = L[lv + 1], pot = card.pot || 0, can = (V.chips || {}), cap = V.me && V.me.cap;
+    var looks = Object.keys(V.looks || {}).map(function (k) { return '<button type="button" data-ocl="' + k + '"' + (V.myVote === k ? ' class="oc-on" aria-pressed="true"' : '') + '>' + esc(V.looks[k]) + ' · ' + ((V.votes || {})[k] || 0) + (card.look === k ? ' ✓' : '') + '</button>'; }).join('');
+    var sugg = (V.sugg || []).map(function (x) { return '<div class="oc-sg"><span>“' + esc(x.t) + '” <small class="muted">· ' + esc(ocName(x.by)) + '</small></span><span class="oc-row"><button type="button" data-ocv="' + esc(x.id) + '"' + (x.mine ? ' class="oc-on"' : '') + '>👍 ' + x.n + '</button>' + (cap ? '<button type="button" data-ocp="' + esc(x.id) + '">Pick</button>' : '') + '</span></div>'; }).join('');
+    var chips = Object.keys(can).sort(function (a, b) { return can[b] - can[a]; }).map(function (id) { return esc(ocName(id)) + ' ' + can[id].toLocaleString('en-US'); }).join(' · ');
+    var stk = cap && L[lv] && L[lv].stk ? '<div class="oc-sec"><div class="oc-lab">Stickers (' + L[lv].stk + ' slot' + (L[lv].stk > 1 ? 's' : '') + ', captain places them)</div><div class="oc-row">' + Object.keys(V.stickers || {}).map(function (k) { return '<button type="button" data-ocs="' + k + '"' + ((card.stk || []).indexOf(k) >= 0 ? ' class="oc-on"' : '') + '><img src="' + SBTeamCard.api + '/stk/' + k + '.svg" alt="" style="width:20px;height:20px;vertical-align:middle"> ' + esc(V.stickers[k]) + '</button>'; }).join('') + '<button type="button" data-ocs="-">Clear</button></div></div>' : '';
+    el.innerHTML = h +
+      '<div class="oc-sec"><div class="oc-lab">1. The look (most votes wins)</div><div class="oc-row">' + looks + '</div></div>' +
+      '<div class="oc-sec"><div class="oc-lab">2. Team motto</div><p class="muted" style="margin:0 0 4px">Put up an idea, 👍 the ones you like. The 🧢 captain picks one, then a mod checks it before it shows.' + (V.pend ? ' <b>Waiting on a mod:</b> “' + esc(V.pend) + '”' : '') + '</p>' + (sugg || '<p class="muted">No ideas yet. Be the first.</p>') +
+        '<div class="oc-in"><input id="oc-t" maxlength="60" placeholder="Clean, friendly, no links (60 letters)"><button type="button" class="one-main" id="oc-go">Suggest</button></div></div>' +
+      '<div class="oc-sec"><div class="oc-lab">3. Squad pot (Club Bucks)</div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>' + (nx ? esc(nx.name) + ': ' + pot.toLocaleString('en-US') + ' / ' + nx.at.toLocaleString('en-US') : '🌈 ' + esc(L[lv].name) + ': the shiniest card') + '</span><span class="muted">' + (L[lv] ? esc(L[lv].name) + ' now' : '') + '</span></div>' +
+        (nx ? '<div class="oc-pot"><b style="width:' + Math.min(100, Math.round(100 * pot / nx.at)) + '%"></b></div>' : '') +
+        '<div class="oc-row">' + ((V.sizes || [100, 250, 500]).map(function (n) { return '<button type="button" data-occ="' + n + '">🪙 Chip in ' + n + '</button>'; }).join('')) + '<button type="button" id="oc-bank">My Club Bucks' + (V.bank ? ': ' + Number(V.bank.bank || 0).toLocaleString('en-US') : '') + '</button></div>' +
+        (chips ? '<p class="muted" style="margin:6px 0 0">Chipped in: ' + chips + '</p>' : '') + '<p class="muted" style="margin:4px 0 0">Club Bucks are earned on the Hill. Every rep can chip in; the pot only grows.</p></div>' + stk +
+      (OC.note ? '<p class="oc-note">' + esc(OC.note) + '</p>' : '') + (OC.err ? '<p class="oc-err">' + esc(OC.err) + '</p>' : '');
+    var act = function (o) { if (OC.busy) return; OC.busy = 1; OC.err = ''; var c0 = CITY; ocCall(o).then(function (r) { OC.busy = 0; if (c0 !== CITY) return; if (r && r.card) { var keep = OC.v && OC.v.bank; OC.v = r; if (!r.bank && keep) r.bank = keep; } OC.note = r && r.ok ? r.note || '' : ''; OC.err = r && !r.ok ? r.error || '' : (r && r.error) || '';
+      if (r && r.card && window.SBTeamCard) { SBTeamCard.load(function (Dd) { Dd.cards = Dd.cards || {}; Dd.cards[CITY] = r.card; SBTeamCard.fresh(Dd); }); } ocDraw(); }); };
+    [].forEach.call(el.querySelectorAll('[data-ocl]'), function (b) { b.onclick = function () { act({ do: 'vote', look: b.dataset.ocl }); }; });
+    [].forEach.call(el.querySelectorAll('[data-ocv]'), function (b) { b.onclick = function () { act({ do: 'like', sid: b.dataset.ocv }); }; });
+    [].forEach.call(el.querySelectorAll('[data-ocp]'), function (b) { b.onclick = function () { act({ do: 'pick', sid: b.dataset.ocp }); }; });
+    [].forEach.call(el.querySelectorAll('[data-ocs]'), function (b) { b.onclick = function () { act({ do: 'stk', k: b.dataset.ocs }); }; });
+    [].forEach.call(el.querySelectorAll('[data-occ]'), function (b) { b.onclick = function () { if (confirmChip(b.dataset.occ)) act({ do: 'chip', n: Number(b.dataset.occ), rid: CITY.replace(/\W/g, '') + Date.now().toString(36) }); }; });
+    $('oc-bank').onclick = function () { act({ do: 'bank' }); };
+    $('oc-go').onclick = function () { var t = $('oc-t').value.trim(); if (t) act({ do: 'suggest', t: t }); };
+  }
+  // a chip-in spends Club Bucks for good: a second tap on the same button within 5 seconds confirms (no pop-up box)
+  var CHIP_ASK = { n: 0, at: 0 };
+  function confirmChip(n) { if (CHIP_ASK.n === n && Date.now() - CHIP_ASK.at < 5000) { CHIP_ASK = { n: 0, at: 0 }; return true; } CHIP_ASK = { n: n, at: Date.now() }; OC.note = 'Tap 🪙 Chip in ' + n + ' again to put ' + n + ' Club Bucks in the pot. This can\'t be undone.'; OC.err = ''; ocDraw(); return false; }
 
   // ---------- 💬 the team chat ----------
   function call(o) { var b = Object.assign({ e: ME && ME.e, k: ME && ME.k, t: CITY }, o); return fetch(CLUB, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The chat didn\'t answer.' }; }); }); }

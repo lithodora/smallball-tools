@@ -59,15 +59,18 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
 .lob a{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none}.lob a:hover{border-color:var(--gold)}
 .lob .r{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:3px 0}.lob .r span{display:flex;gap:8px;align-items:center}
 .lob small{color:var(--muted)}
+.tcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0;align-items:start}@media (max-width:760px){.tcards{grid-template-columns:1fr}}
 </style><script src="../../assets/sitebar.js?v=20261222rm" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head>
 <body>
 <div class="wrap">
 <script src="../easy.js?v=1"></script>
+<script src="../teamcard.js?v=1"></script>
 <p class="kick"><a href="../">⚾ League Central</a> · Series HQ</p>
 <div id="lobby" hidden><h2>🗣 Series HQ</h2><p class="muted">Pick a series for the full scoreboard, both squads and the chirp board.</p><div class="lob" id="lob"></div></div>
 <div id="one" hidden>
   <div class="hero" id="hero"></div>
+  <div class="tcards" id="tcards"></div>
   <div class="days" id="days"></div>
   <div class="grid">
     <div><div class="card"><h2>🗣 Chirp board <span class="muted" id="cb-sub"></span> <a class="muted" style="float:right;font-size:13px;font-weight:600" href="../community/">💬 All league chat →</a></h2><div id="board"></div></div></div>
@@ -87,6 +90,10 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
   var LG = 'https://smallball-bot.bamafan425.workers.dev/league/web', CLUB = 'https://sbsn-live.bamafan425.workers.dev/club';
   var WATCH = 'https://play.smallball.com/training?watch=', DAY = 864e5, RX = ['🔥', '😂', '🧂', '👏'];
   var $ = function (id) { return document.getElementById(id); };
+  function tcards(s) { var el = document.getElementById('tcards'); if (!el || !window.SBTeamCard || !D) return;
+    var one = function (c) { var r = ((D.cities || []).filter(function (x) { return x.city === c; })[0]) || { reps: [] }, S = (D.standings || {})[c] || { w: 0, l: 0 }, cap = (r.reps || []).filter(function (x) { return x.cap; })[0];
+      return SBTeamCard.html(c, TEAMS[c], { rec: S.w + '–' + S.l + ' game days', reps: (r.reps || []).length, cap: cap ? cap.name : '', earned: SBTeamCard.earned(D, c), small: 1 }); };
+    el.innerHTML = one(s.away) + one(s.home); SBTeamCard.load(function () { var e2 = document.getElementById('tcards'); if (e2 && e2.dataset.sid === String(s.id)) e2.innerHTML = one(s.away) + one(s.home); }); el.dataset.sid = String(s.id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function T(c) { return TEAMS[c] || [c, '?', '#15264a', '#fff', '#f2b705']; }
   function badge(c) { var t = T(c); return '<span class="bdg" style="background:' + t[2] + ';color:' + t[3] + ';border-color:' + t[4] + '">' + t[1] + '</span>'; }
@@ -120,6 +127,7 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
     var side = function (c, k) { var t = T(c); return '<div class="side ' + k + '"><div class="big">' + esc(t[1]) + '</div><div class="nm">' + esc(t[0]) + '</div><a href="../club/#' + esc(clubHash(c)) + '">🏠 Clubhouse</a></div>'; };
     var n = nDays(s), need = Math.floor(n / 2) + 1, lead = w[0] === w[1] ? 'Series tied' : (w[0] > w[1] ? nick(s.away) : nick(s.home)) + (s.status === 'open' || s.status === 'drawn' ? ' lead' : ' win');
     $('hero').innerHTML = side(s.away, 'a') + '<div class="mid"><small>Series ' + ((s.w || 0) + 1) + ' · ' + n + ' games</small><div class="sc">' + w[0] + '–' + w[1] + '</div><small>' + esc(lead) + '</small>' + (open ? '<span class="st">LIVE · GAME ' + (di + 1) + '</span>' : s.status === 'drawn' ? '<small>starts ' + esc(when(s.start)) + '</small>' : '<span class="st" style="background:#15264a">FINAL</span>') + '</div>' + side(s.home, 'h');
+    tcards(s);   // ⚾🃏 both teams' cards (docs/league/teamcard.js)
     $('days').innerHTML = Array.apply(null, { length: n }).map(function (_, i) { var d = (s.days || [])[i] || {}, live = open && i === di;
       var ld = (d.a || 0) === (d.h || 0) ? '' : nick((d.a || 0) > (d.h || 0) ? s.away : s.home);
       var res = d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? nick(d.w === 'h' ? s.home : s.away) + ' won' : live ? (d.n ? (ld ? ld + ' lead today' : 'tied today') + ' · ' + (d.hg || 0) + ' played' : 'today · no games yet') : '–';

@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.
 
 - 🎭 Collector Cards: every Classic Games card shows its Drama score (the same one the Hill and Real Stats use), the set runs from the most drama down, and the winner's man stands on the card in club colours.
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).

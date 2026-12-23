@@ -146,6 +146,7 @@ export default {
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
+    if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/channel') return channelRoute(req, env, ctx);   // 📺 SBSN Community Channel: what's on when On Air is off
@@ -186,7 +187,8 @@ export default {
     if (i.type === 3) {
       const id = i.data.custom_id;
       if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
-      if (id.indexOf('cc_') === 0) return cardButton(i, env, ctx, id, base);   // 🃏 club cards: look, words, and the mods' Approve / Reject / Block
+      if (id.indexOf('cc_') === 0) return cardButton(i, env, ctx, id, base);
+      if (id.indexOf('mlb_') === 0) return mlbButton(i, env, id, base);   // ⚾🃏 team motto Approve / Reject   // 🃏 club cards: look, words, and the mods' Approve / Reject / Block
       if (id.indexOf('skin_') === 0) return skinButton(i, env, id);   // 🏟 community skin Feature / Remove
       if (id.indexOf('clan_') === 0) return clanButton(i, env, id);   // 🛡️ clan applications
       if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
@@ -4193,4 +4195,104 @@ async function cardWords(i, env, base, club, v) {
     components: [{ type: 1, components: [btn(3, 'Approve', 'cc_ok:' + uid + ':' + at), btn(4, 'Reject', 'cc_no:' + uid + ':' + at), btn(2, 'Block their words', 'cc_block:' + uid)] }], allowed_mentions: { parse: [] } }) }).catch(() => null);
   if (!r || !r.ok) { await env.LOGOS.delete('cc:pend:' + uid); return cardShow(env, base, me, c.id, '❌ New words can\'t be checked right now, so they weren\'t saved.'); }
   return cardShow(env, base, me, c.id, '✅ Sent. A mod checks new words before they show.');
+}
+
+// ⚾🃏 SBMLB team cards (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; he picked "Yes, all three").
+// One card per MLB team, shared by its squad: they vote on the pattern, suggest a motto (the captain picks one, a mod approves it in
+// CARD_CHANNEL, like battle cries), and chip Club Bucks into a squad pot that unlocks shinier levels and sticker slots. Kept in LOGOS:
+// mlb:<city> { look, votes: { <rep club>: look }, motto, mpend: { t, at, sid }, sugg: [{ id, t, by, likes: [club], at }], pot, chips: { club: n }, stk: [k] }
+// and mlb:all (the public part of every card, for the pages). Reps prove who they are with the League Central sign-in (Tournament Central do:'me').
+//   GET  /mlbcard                 → { ok, cards: { <city>: { look, lvl, pot, motto, stk } }, looks, levels, stickers }
+//   POST /mlbcard { do, email, k, city, … }  mine | vote {look} | suggest {t} | like {sid} | pick {sid} (captain) | stk {k} (captain) | bank | chip {n, rid}
+// The site draws the card itself (docs/league/teamcard.js); nothing here is a Discord picture, so the calm everyday Discord look is untouched.
+const MLB_LOOKS = { pin: 'Pinstripes', diag: 'Road stripes', tri: 'Pennants', net: 'Backstop net', scan: 'Scoreboard lights' };
+const MLB_LEVELS = [{ at: 0, name: 'Base', stk: 0 }, { at: 1000, name: 'Stitched', stk: 1 }, { at: 2500, name: 'Gold foil', stk: 2 }, { at: 5000, name: 'Holo', stk: 3 }];
+const MLB_STK = { ball: 'Baseball', bats: 'Crossed bats', fire: 'On fire', bolt: 'Lightning', crown: 'Crown', plate: 'Home plate' };
+const MLB_CHIPS = [100, 250, 500];
+const mlbLvl = (pot) => MLB_LEVELS.reduce((a, L, i) => (pot >= L.at ? i : a), 0);
+const mlbPub = (c) => ({ look: c.look || 'pin', lvl: mlbLvl(c.pot || 0), pot: c.pot || 0, motto: c.motto || '', stk: (c.stk || []).slice(0, MLB_LEVELS[mlbLvl(c.pot || 0)].stk) });
+async function mlbSave(env, city, c) {
+  await env.LOGOS.put('mlb:' + city, JSON.stringify(c));
+  const all = (await ccGet(env, 'mlb:all')) || {}; all[city] = mlbPub(c); await env.LOGOS.put('mlb:all', JSON.stringify(all));
+}
+async function mlbCardRoute(req, env) {
+  const H = Object.assign({ 'content-type': 'application/json' }, LOGO_CORS), out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
+  if (!env.LOGOS) return out({ ok: false, error: 'Team cards aren\'t set up yet.' });
+  const meta = { looks: MLB_LOOKS, levels: MLB_LEVELS, stickers: MLB_STK, sizes: MLB_CHIPS };
+  const sk = /^\/mlbcard\/stk\/(\w+)\.svg$/.exec(new URL(req.url).pathname);   // the stickers, drawn by the same kit as /card's
+  if (sk && MLB_STK[sk[1]]) { const kit = await artKit(env); return new Response(kit.D.stickerSvg(sk[1]), { headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } }); }
+  if (req.method === 'GET') return new Response(JSON.stringify(Object.assign({ ok: true, cards: (await ccGet(env, 'mlb:all')) || {} }, meta)), { headers: Object.assign({ 'cache-control': 'public, max-age=60' }, H) });
+  if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST' }, 405);
+  let b = {}; try { b = await req.json(); } catch (e) { }
+  if (!(await clanLimit(env, req, 'mlbcard', 120))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'me', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+  if (!me || !me.ok) return out({ ok: false, out: 1, error: (me && me.error) || 'Sign in again.' });
+  const city = String(b.city || '').slice(0, 40), rep = (me.reps || []).find((r) => r.city === city);
+  if (!rep) return out({ ok: false, notRep: 1, error: 'Only this team\'s reps can change its card.' });
+  const key = String(rep.id), cap = !!rep.cap, c = (await ccGet(env, 'mlb:' + city)) || { look: 'pin', votes: {}, sugg: [], pot: 0, chips: {}, stk: [] };
+  c.votes = c.votes || {}; c.sugg = c.sugg || []; c.chips = c.chips || {}; c.stk = c.stk || [];
+  const view = (note) => { const n = {}; Object.keys(c.votes).forEach((v) => { n[c.votes[v]] = (n[c.votes[v]] || 0) + 1; });
+    return out(Object.assign({ ok: true, note: note || '', me: { club: key, cap }, card: mlbPub(c), votes: n, myVote: c.votes[key] || '', pend: c.mpend ? c.mpend.t : '',
+      sugg: c.sugg.map((s) => ({ id: s.id, t: s.t, by: s.by, n: (s.likes || []).length, mine: (s.likes || []).indexOf(key) >= 0 })).sort((x, y) => y.n - x.n), chips: c.chips }, meta)); };
+  const d = String(b.do || 'mine');
+  if (d === 'mine') return view();
+  if (d === 'vote') {
+    const L = String(b.look || ''); if (!MLB_LOOKS[L]) return out({ ok: false, error: 'Pick a look.' });
+    c.votes[key] = L; const n = {}; Object.keys(c.votes).forEach((v) => { n[c.votes[v]] = (n[c.votes[v]] || 0) + 1; });
+    c.look = Object.keys(n).sort((x, y) => n[y] - n[x] || (x === c.look ? -1 : y === c.look ? 1 : 0))[0];   // most votes wins now; a tie keeps the current look
+    await mlbSave(env, city, c); return view('✅ Vote counted.');
+  }
+  if (d === 'suggest') {
+    const r = ccCheck(b.t, CC_MAX); if (r.why) return out({ ok: false, error: 'Nothing was sent: ' + r.why + '.' }); if (!r.t) return out({ ok: false, error: 'Type a motto first.' });
+    if (c.sugg.filter((s) => s.by === key).length >= 3) return out({ ok: false, error: 'You have 3 ideas up already. A new one can go up once the captain picks.' });
+    c.sugg = c.sugg.concat({ id: Date.now().toString(36), t: r.t, by: key, likes: [key], at: Date.now() }).slice(-12);
+    await env.LOGOS.put('mlb:' + city, JSON.stringify(c)); return view('✅ Your idea is up for the squad. The captain picks one, then a mod checks it.');
+  }
+  if (d === 'like') {
+    const s = c.sugg.find((x) => x.id === String(b.sid)); if (!s) return view('That idea is gone.');
+    s.likes = s.likes || []; const i = s.likes.indexOf(key); if (i >= 0) s.likes.splice(i, 1); else s.likes.push(key);
+    await env.LOGOS.put('mlb:' + city, JSON.stringify(c)); return view();
+  }
+  if (d === 'pick') {
+    if (!cap) return out({ ok: false, error: 'Only the captain (🧢) picks the motto.' });
+    const s = c.sugg.find((x) => x.id === String(b.sid)); if (!s) return view('That idea is gone.');
+    const ch = env.CARD_CHANNEL || env.LOGO_CHANNEL; if (!ch || !env.BOT_TOKEN) return out({ ok: false, error: 'Mottos can\'t be checked right now. Try later.' });
+    const at = Date.now(), btn = (style, label, k) => ({ type: 2, style, label, custom_id: k });
+    const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+      embeds: [{ title: ('⚾ New team motto: ' + city).slice(0, 250), url: 'https://smallball.club/league/club/', color: 0xf2b705, description: '“' + s.t + '”\n\nPicked by the captain (club ' + key + ') from the squad\'s ideas. Passed the automatic check. It shows on the team card only after you approve it.' }],
+      components: [{ type: 1, components: [btn(3, 'Approve', 'mlb_ok:' + at + ':' + city), btn(4, 'Reject', 'mlb_no:' + at + ':' + city)] }], allowed_mentions: { parse: [] } }) }).catch(() => null);
+    if (!r || !r.ok) return out({ ok: false, error: 'Mottos can\'t be checked right now. Try later.' });
+    c.mpend = { t: s.t, at, sid: s.id }; await env.LOGOS.put('mlb:' + city, JSON.stringify(c)); return view('✅ Sent. It shows on the card once a mod approves it.');
+  }
+  if (d === 'stk') {
+    if (!cap) return out({ ok: false, error: 'Only the captain (🧢) places stickers.' });
+    const k = String(b.k || ''), slots = MLB_LEVELS[mlbLvl(c.pot || 0)].stk;
+    if (k === '-') c.stk = []; else { if (!MLB_STK[k]) return out({ ok: false, error: 'Pick a sticker.' }); if (!slots) return out({ ok: false, error: 'Stickers start at the Stitched level.' });
+      c.stk = c.stk.filter((x) => x !== k).concat(k).slice(-slots); }
+    await mlbSave(env, city, c); return view('✅ Sticker placed.');
+  }
+  if (d === 'bank' || d === 'chip') {
+    const chip = d === 'chip', n = Number(b.n);
+    if (chip && MLB_CHIPS.indexOf(n) < 0) return out({ ok: false, error: 'Pick 100, 250 or 500.' });
+    const h = await call(env, 'hill', { via: 'alerts', action: chip ? 'mlbchip' : 'mlbme', email: me.email, n: String(n || ''), rid: String(b.rid || '').slice(0, 40), team: city, no_reply: true });
+    const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.'), bank = h && h.data ? h.data : null;
+    if (chip && /^✅/.test(content) && !/Already/.test(content)) { c.pot = (c.pot || 0) + n; c.chips[key] = (c.chips[key] || 0) + n; await mlbSave(env, city, c); }
+    const v = await view(/^✅/.test(content) ? content : ''); const o = JSON.parse(await v.text()); o.bank = bank; if (!/^✅/.test(content)) o.error = content.replace(/^❌\s*/, ''); return out(o);
+  }
+  return out({ ok: false, error: 'Unknown step.' });
+}
+// The mods' Approve / Reject on a team motto.
+async function mlbButton(i, env, id, base) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } });
+  let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can do that.');
+  const m = /^mlb_(ok|no):(\d+):(.+)$/.exec(id); if (!m || !env.LOGOS) return say('That button is out of date.');
+  const who = base.user.global_name || base.user.username || 'a mod', e = ((i.message && i.message.embeds) || [])[0] || {}, city = m[3];
+  const done = (line, color) => json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, color, footer: { text: line } }], components: [] } });
+  const c = await ccGet(env, 'mlb:' + city);
+  if (!c || !c.mpend || String(c.mpend.at) !== m[2]) return done('Out of date: the captain picked another motto since.', 0x64748b);
+  if (m[1] === 'ok') { c.motto = c.mpend.t; c.sugg = (c.sugg || []).filter((s) => s.id !== c.mpend.sid); }
+  delete c.mpend; await mlbSave(env, city, c);
+  return m[1] === 'ok' ? done('✅ Approved by ' + who + '. It shows on the ' + city + ' card now.', 0x16a34a) : done('✖️ Rejected by ' + who + '. The old motto, if any, stays.', 0x64748b);
 }

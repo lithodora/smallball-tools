@@ -146,6 +146,7 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
 <body>
 <div class="wrap">
 <script src="easy.js?v=1"></script>
+<script src="teamcard.js?v=1"></script>
 <p class="kick">SmallBall MLB Lockout League</p>
 <h1>⚾ League Central</h1>
 <div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">Up to 3 games per club a day</span></div>
@@ -341,7 +342,7 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
     if (!m) { box.innerHTML = ''; return; }
     var nc = $('nav-club'); if (nc) nc.href = 'club/#' + encodeURIComponent((TEAMS[m.c.city] || [0, m.c.city])[1].toLowerCase());
     var head = function (t) { return '<div class="mtop">' + badge(m.c.city) + '<span>' + t + '</span></div>'; };
-    var hi = '<h2 style="margin:0 0 6px">Hi ' + esc(m.r.name) + ' 👋</h2>' + teamTabs(D, m);
+    var hi = '<h2 style="margin:0 0 6px">Hi ' + esc(m.r.name) + ' 👋</h2>' + teamTabs(D, m) + lcCard(D, m.c.city);
     var links = function (s) { return '<div class="mlinks"><a href="club/#' + encodeURIComponent((TEAMS[m.c.city] || [0, m.c.city])[1].toLowerCase()) + '">🧢 Team chat (Clubhouse)</a>' + (s && s.id ? '<a href="series/#' + encodeURIComponent(s.id) + '">🗣 This matchup: every game + chirps</a>' : '') + '</div>'; };
     var s = (D.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === m.c.city || x.away === m.c.city); })[0];
     if (!s && D.opening > Date.now()) { box.innerHTML = hi + head(esc(m.c.team)) + '<p class="msub">You learn your first opponent at the draw, ' + esc(etWhen(D.opening - 12 * 36e5)) + '. Opening Day is ' + esc(etWhen(D.opening)) + ': come back then for your Play buttons.</p>' + links(); return; }
@@ -378,6 +379,14 @@ table.st td.bar{width:38%;padding-left:2px}table.st td.bar span{display:block;he
     var d = (s.days || [])[dayIdx(s)] || {}, cap = D.perDay || 3, left = Math.max(0, cap - ((d.used || {})[id] || 0));
     var opp = nick(nm(D, s.home === x.c.city ? s.away : s.home).team);
     return left ? { t: left + ' to play vs ' + opp, n: left } : { t: '✅ all ' + cap + ' played today' }; }
+  // ⚾🃏 your team's card (docs/league/teamcard.js); the squad dresses it up in its Clubhouse ("Our card"). Repaints once the squads' picks load.
+  var TC_ON = 0;
+  function lcCard(D, city) { if (!window.SBTeamCard) return '';
+    if (!TC_ON) { TC_ON = 1; SBTeamCard.load(function () { var el = $('lc-tcard'); if (el && LAST) { var mm = teamOf(LAST, ME); if (mm) el.innerHTML = lcCardHtml(LAST, mm.c.city); } }); }
+    return '<div id="lc-tcard">' + lcCardHtml(D, city) + '</div>'; }
+  function lcCardHtml(D, city) { var c = (D.cities || []).filter(function (x) { return x.city === city; })[0] || { reps: [] }, S = (D.standings || {})[city] || { w: 0, l: 0 }, cap = (c.reps || []).filter(function (r) { return r.cap; })[0];
+    return SBTeamCard.html(city, TEAMS[city], { rec: S.w + '–' + S.l + ' game days', reps: (c.reps || []).length, cap: cap ? cap.name : '', earned: SBTeamCard.earned(D, city) }) +
+      '<p class="msub" style="margin:-4px 0 10px;font-size:15px"><a href="club/#' + encodeURIComponent((TEAMS[city] || [0, city])[1].toLowerCase()) + '">🃏 Dress up your team card together in the Clubhouse ›</a></p>'; }
   function teamTabs(D, m) { var L = myClubs(D, m); if (L.length < 2) return '';
     var n = 0, html = L.map(function (x) { var on = String(x.r.id) === String(ME), st = clubToday(D, x); n += st.n || 0;
       return '<button type="button" class="mtab' + (on ? ' on' : '') + '" data-club="' + esc(x.r.id) + '" aria-pressed="' + on + '">' + badge(x.c.city) + '<span>' + esc(nick(x.c.team)) + ' <small>club ' + esc(x.r.id) + ' · <span class="' + (st.n ? 'due' : '') + '">' + esc(st.t) + '</span></small></span></button>'; }).join('');
