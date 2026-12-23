@@ -242,6 +242,23 @@ th[data-dir=d]::after{content:" ▼";opacity:1;color:var(--red)}th[data-dir=a]::
 .cc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 45%,transparent 60%);background-size:250% 100%;animation:cc-sweep 3.6s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
 @keyframes cc-sweep{from{background-position:150% 0}to{background-position:-50% 0}}@media (prefers-reduced-motion: reduce){.cc-shine{animation:none}}
 @media (max-width:520px){.ccrow{justify-content:center}.cc{width:280px;height:402px}}
+/* 🔝 At the Top: bigger text and the chunky gold scroll bar (Slip's Dec 23 standard) */
+.attop{display:flex;flex-direction:column;gap:26px;font-size:18px}.attop .sub,.attop .who{font-size:16px}.attop .kpi span{font-size:16px}
+.toplist,.topx{list-style:none;margin:14px 0 0;padding:0}
+.toplist li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 7.5em 10em;gap:6px 18px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line)}
+.toplist li.in{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:12px;border-bottom:0}
+.attop .tn{font-weight:700;overflow-wrap:anywhere}.attop .tn .who{display:block;font-weight:500}
+.tb{position:relative;height:16px;border-radius:99px;background:var(--tint)}.tb i{display:block;height:100%;border-radius:99px;background:var(--blue)}.toplist .in .tb i{background:var(--gold)}.tb em{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.attop .tv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.toplist .tv b{display:block;font:800 26px/1.1 Archivo,sans-serif}.toplist .tv span{font-size:15px;color:var(--mute)}.tg{text-align:right;font-weight:600}
+.topick{max-width:460px;margin-top:12px}.topick label{font-size:15px}.topick select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.attop .lchart text{font-size:14px}.attop .lctip{font-size:15px}.attop .lctip b{font-size:18px}
+.topclubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}.topc{border:1px solid var(--line);border-radius:14px;padding:16px}.topc.in{border:2px solid var(--gold)}
+.topc h3{font-size:21px;overflow-wrap:anywhere}.topc p{margin:4px 0 0}.topc dl{margin:12px 0;display:grid;gap:6px}.topc dl div{display:flex;justify-content:space-between;gap:12px}.topc dt{color:var(--mute)}.topc dd{margin:0;font-weight:700}.topc .now{font-weight:700}
+.topx{max-height:480px;overflow-y:auto;padding-right:10px}.topx li{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.topx .dir{font-weight:800;color:var(--mute)}.topx .up .dir{color:light-dark(#157A41,#4ADE80)}
+.topx::-webkit-scrollbar{width:14px}.topx::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}.topx::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}
+@supports (-moz-appearance:none){.topx{scrollbar-width:auto;scrollbar-color:#ffd27a #1b2230}}
+@media(max-width:760px){.toplist li{grid-template-columns:minmax(0,1fr) auto;padding:12px 6px}.toplist .tb{grid-column:1/-1;grid-row:2}.toplist .tg{grid-column:1/-1;text-align:left;font-size:16px}.topx li{grid-template-columns:4em minmax(0,1fr) auto;gap:10px}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head>
@@ -267,7 +284,7 @@ th[data-dir=d]::after{content:" ▼";opacity:1;color:var(--red)}th[data-dir=a]::
     </div>
   </div>
   <nav><div>
-    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/hot">🔥 Hot</a><a href="#/vs">⚖️ Compare</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/classics">🎞 Classics</a><a href="#/upsets">😱 Upsets</a><a href="watch/">🔭 On the Watch</a><a href="#/records">Records</a><a href="#/adv">🧪 Advanced</a><a href="#/glossary">❓ What stats mean</a><a href="../records/">Record Book 21–484</a>
+    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/hot">🔥 Hot</a><a href="#/vs">⚖️ Compare</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/classics">🎞 Classics</a><a href="#/upsets">😱 Upsets</a><a href="#/top">🔝 At the Top</a><a href="watch/">🔭 On the Watch</a><a href="#/records">Records</a><a href="#/adv">🧪 Advanced</a><a href="#/glossary">❓ What stats mean</a><a href="../records/">Record Book 21–484</a>
   </div></nav>
 </header>
 <div class="filters"><div class="fwrap">
