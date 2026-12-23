@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.336.0";   // filled in by the build
+  const KIT_VERSION = "1.337.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3926,6 +3926,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.337.0", d: "Dec 23", k: "small", mob: [], items: ["⬆ <b>ST++ buttons on top (computer):</b> the big button row (Cleats, Horn, speed, Rest all, More, Full width, Finish) now sits above the field and the top board, like the Deluxe Trainer's bar. Phones keep theirs at the bottom."] },
     { v: "1.336.0", d: "Dec 22", k: "small", items: ["👕 <b>Home and away uniforms are gone for now.</b> Every club wears its own colours in the games you watch. Only when two clubs look alike does one change, and it\u2019s the other club, never yours. If neither club is yours, the visitors change. The 👕 switch on club pages is gone too. Off switch: ⚙ → 📺 Game player."], mob: ["👕 <b>The 👕 uniforms switch on club pages is gone for now.</b> Every club shows its own colours."] },
     { v: "1.335.0", d: "Dec 22", k: "small", items: ["🗳 <b>Open now: try the new Leagues and Games pages.</b> Press Try &amp; vote on the pop-up, or 🧰 Club Kit → 🗳. You choose whether to use them, you can switch back any time, and your vote on each page helps decide. Voting ends Jan 1 at 2 PM Eastern."] },
     { v: "1.334.0", d: "Dec 23", k: "small", items: ["⛶ <b>Full screen in the Deluxe Trainer works again:</b> the button and the F key do their job even with Stay out of full screen on. If your browser refuses, the button tells you.", "🔢 <b>Your squad in numbers:</b> beside The Squad, pick ★ for stars, 74 for whole skill numbers or 74.3 for one decimal. It starts on stars. Your own clubs only.", "🔎 <b>Scouting report on this season:</b> another club's Scouting report opens on this season's hitting and pitching. Press Career for the old view.", "📰 <b>PL Scout games open the box score:</b> click a game for its box score, or the 📺 beside it to watch. 📜 All their games takes you to the full list in Pro League HQ.", "⭐ <b>ProLeague games aren't \"due\":</b> the bar on the Games page now says how many PL games you can start. Play them in any order.", "📅 <b>Last 10 games on club pages:</b> the last 10 show under the season summary. If you picked another view before, it stays."] },
@@ -12114,7 +12115,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!want) { if (box) { rails.forEach((e) => { if (e.parentElement === box) { document.body.appendChild(e); delete e.dataset.pos; } }); box.remove(); } return; }
     const row = document.getElementById("sbx-stpprow"); if (!row) return;
     if (!box) { box = document.createElement("div"); box.id = "sbx-stpplow"; }
-    const after = document.getElementById("sbx-stppblk") || row; if (after.nextElementSibling !== box) after.insertAdjacentElement("afterend", box);
+    const crop = document.querySelector(".stage-col > .st-crop") || row; if (crop.nextElementSibling !== box) crop.insertAdjacentElement("afterend", box);
     rails.forEach((e) => { if (e.parentElement !== box) box.appendChild(e); });
   }
   function placeTB() {
@@ -25733,7 +25734,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   // 🎯 ST++ Focus on the computer (Slip, Dec 21: "start porting the Mobile ST+++ changes to Desktop ST++ private kit, and we'll work on getting it to public"; public 1.315.0): the
   // phone Lab's Standard Trainer layout, sized for a computer. SmallBall's toolbar rows (and the kit's buttons in them) fold
-  // into a ⋯ More panel; one row of big icons sits right under the field (each presses the kit's own button, so they work
+  // into a ⋯ More panel; one row of big icons sits right above the field (each presses the kit's own button, so they work
   // exactly as before, and lights up with it); 😴 Rest all turns into 🏃 Send all to field once everyone is resting;
   // ⛔ Not training shows as one chip per skill; resting men spread out (the bridge's 🛋 spread rest, html data-sbx-strest="W").
   const STPP_P = [["sbx-glovearm", "👟", "Cleats"], ["sbx-drill", "📯", "Horn"], ["sbx-drillreps", "", ""], ["sbx-bpcoach", "🧑‍🏫", "BP coach"], ["sbx-inhole", "", ""], ["sbx-speed", "", ""]];
@@ -25946,7 +25947,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         if (b.dataset.stppfin != null) { const t = tplanTeam(); if (t) atWrapUp(t); }
       });
     }
-    if (crop.nextElementSibling !== row) crop.insertAdjacentElement("afterend", row);
+    // on top of the field, like the DT's bar (Slip, Dec 23: "ST++ bottom tool bar should live on top on desktop")
+    { const after = document.getElementById("sbx-stppblk"); if (crop.previousElementSibling !== (after && after.previousElementSibling === row ? after : row)) crop.insertAdjacentElement("beforebegin", row); }
     const split = (t) => { const m = /^(\S+)\s+(.*)$/.exec(String(t || "").trim()); return m ? [m[1], m[2]] : ["•", String(t || "")]; };
     const btn = (attr, pressed, ic, lb, tip, cls) => '<button type="button" ' + attr + (pressed != null ? ' aria-pressed="' + pressed + '"' : "") + (cls ? ' class="' + cls + '"' : "") + ' title="' + esc(tip || lb) + '"><i>' + esc(ic) + "</i><span>" + esc(lb) + "</span></button>";
     const allRest = H.dataset.sbxStAllRest === "1";
