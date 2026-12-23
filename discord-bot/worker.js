@@ -3741,10 +3741,18 @@ async function tourneyPic(env, p, idx) {
     got = await pack(p.clubs, 2); if (!got.length) throw new Error('no champion'); spec = { name: str(p.name), foot: str(p.foot, 120), clubs: got.map((g) => g.spec) };
     svg = async () => kit.D.champSvg(Object.assign({}, spec, { clubs: (await withLogos(spec.clubs)).map((c) => Object.assign(c, { man: kit.men.swing })) }));
   } else if (k === 'zone') {   // 🪜 one zone of the Hill's ladder
-    got = await pack(p.clubs, 16, true);
-    const rows = got.map((g, i) => { const c = p.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 3), wl: str(c.wl, 9), tag: str(c.tag, 40) }); delete r.seed; delete r.st; return r; });
-    spec = { z: str(p.z, 6), title: str(p.title, 30), sub: str(p.sub, 60), farm: p.farm ? 1 : 0, tags: (Array.isArray(p.tags) ? p.tags : []).slice(0, 3).map((x) => str(x, 24)), rows };
-    svg = async () => kit.D.zoneSvg(Object.assign({}, spec, { rows: await withLogos(rows), man: kit.men.windup }));
+    const zone = async (q) => { const g0 = await pack(q.clubs, 16, true); if (!got.length) got = g0;
+      const rows = g0.map((g, i) => { const c = q.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 3), wl: str(c.wl, 9), tag: str(c.tag, 40) }); delete r.seed; delete r.st; return r; });
+      return { z: str(q.z, 6), title: str(q.title, 30), sub: str(q.sub, 60), farm: q.farm ? 1 : 0, tags: (Array.isArray(q.tags) ? q.tags : []).slice(0, 3).map((x) => str(x, 24)), rows }; };
+    const full = async (z) => Object.assign({}, z, { rows: await withLogos(z.rows), man: kit.men.windup });
+    spec = await zone(p); if (p.under && typeof p.under === 'object') spec.under = await zone(p.under);   // the Ace, with whoever can charge underneath
+    svg = async () => (spec.under ? kit.D.zonesSvg([await full(spec), await full(spec.under)]) : kit.D.zoneSvg(await full(spec)));
+  } else if (k === 'result') {   // ⚾ one Hill game, all in one picture: a result, a game that was just found, or a new charge. Each club's own words come along.
+    got = await pack(p.clubs, 2, true); if (got.length !== 2) throw new Error('a result needs two clubs');
+    const rows = got.map((g, i) => { const c = p.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 4), score: str(c.score, 3), pay: str(c.pay, 10), odds: str(c.odds, 7), say: g.say }); delete r.seed; return r; });
+    spec = { kind: str(p.kind, 6), big: str(p.big, 4), title: str(p.title, 30), right: str(p.right, 24), chip: str(p.chip, 16), farm: p.farm ? 1 : 0, head: str(p.head, 60), note: str(p.note, 110), win: p.win === 0 ? 0 : -1, rows,
+      props: (Array.isArray(p.props) ? p.props : []).slice(0, 6).map((x) => ({ n: str(x && x.n, 40), k: str(x && x.k, 30), o: str(x && x.o, 7) })) };
+    svg = async () => kit.D.resultSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
   } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }
   else throw new Error('no such picture');
   return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };

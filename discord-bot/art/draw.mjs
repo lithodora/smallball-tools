@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 6;
+export const ART_V = 7;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -276,6 +276,42 @@ export function zoneSvg(o) {
   const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${f.tex.replace('id="t"', 'id="ft"')}${farm ? WOOD : `<linearGradient id="fg" x2="1" y2=".4"><stop offset="0" stop-color="${f.a}"/><stop offset=".55" stop-color="${f.b}"/><stop offset="1" stop-color="${f.c}"/></linearGradient>`}<clipPath id="fc"><rect x="9" y="9" width="1182" height="${H - 18}" rx="19"/></clipPath>${defs}</defs>
 <rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : f.edge}"/><g clip-path="url(#fc)">${farm ? '' : `<rect width="1200" height="${H}" fill="url(#fg)"/>`}<rect width="1200" height="${H}" fill="url(#ft)"/>${farm ? '' : shine}${s}</g></svg>`;
+}
+// ⚾ One game on the Hill, all in one picture (Slip, Dec 22: "a matchup card that gives all the info in one big graphic. Score obvious, game ID, etc.",
+// then "Combine elements to one graphic where possible and logical"): a result, a game that was just found, or a new charge with its odds and props.
+// { kind, big, title, right, chip, farm, rows: [{ …club, rank, score, pay, st (stars), odds, say }, { … }] (the winner or the challenger first),
+//   win: 0 | -1 (a tie, or not played yet), head, note, props: [{ n, k, o }] }
+// "Not everything has to be super flashy, some stuff is just info": a normal post is a quiet dark board, and `kind` only colors its edge and
+// title. `big` ('gold' or 'fire') is for a new Ace, a title shot, a revenge and a Hill Classic: the shiny frame, and both clubs in their own look.
+const RESULT = { takes: ['#2f9e63', '#8ff0b8'], holds: ['#b5653f', '#ffc79c'], ace: ['#c99a2e', '#ffe694'], short: ['#6f7a88', '#dbe3ee'], tie: ['#6f7a88', '#dbe3ee'], found: ['#3f7fc4', '#b5dcff'], charge: ['#b8862a', '#ffd98a'] };
+export function resultSvg(o) {
+  const big = { gold: 'F', fire: 'H' }[o.big], farm = !!o.farm, [edge, lit0] = RESULT[o.kind] || RESULT.short, lit = big ? FRAME[big].lit : lit0, rows = (o.rows || []).slice(0, 2), props = (o.props || []).slice(0, 6);
+  const h = props.length ? 136 : 162, m = h / 2, step = h + 10, foot = o.note ? (props.length ? 126 : 142) : 96, fy = 113 + 2 * step, py = fy + foot + 10, H = (props.length ? py + props.length * 56 - 6 : fy + foot) + 31;   // slimmer rows when there are props, so the picture stays wide
+  const cw = o.chip ? wid(o.chip, 36) + 40 : 0, rw = wid(o.right, 42), names = rows.map(nameOf).map((n) => clean(n, 'slab')), headC = clean(o.head, 'slab'), who = [0, 1].filter((i) => names[i] && headC.startsWith(names[i])).sort((a, b) => names[b].length - names[a].length)[0]; let defs = '';
+  let s = box(33, 27, 1134, 76, 14) + txt(o.title, { x: 58, y: 83, z: 50, min: 32, max: 1060 - rw - (cw ? cw + 40 : 20), f: 'slab', c: lit }) + txt(o.right, { x: 1142, y: 80, z: 42, max: 420, a: 'end' });
+  if (cw) s += `<rect x="${(1122 - rw - cw).toFixed(1)}" y="38" width="${cw.toFixed(1)}" height="54" rx="10" fill="#c8102e"/>` + txt(o.chip, { x: 1122 - rw - cw / 2, y: 78, z: 36, max: cw, a: 'middle' });
+  rows.forEach((c, i) => {
+    const y = 113 + i * step, B = bar(i, c, 33, y, 1134, h, 0.8), L = B.L, lost = o.win === 1 - i, won = o.win === i, val = (v) => String(v == null ? '' : v), sc = val(c.score), odds = val(c.odds), st = val(c.st), pay = val(c.pay), boxed = sc || odds;
+    const tx = 292, bz = h - 44, sx = boxed ? 960 : 1160, max = sx - tx - 24, rightW = pay ? wid(pay, 42, 'slab') + 24 : st ? wid(st, 44) + 56 : 0, ny = c.say ? m - 18 : m - 3, nz = props.length ? (c.say ? 50 : 54) : 60;
+    if (big) defs += B.defs;
+    s += big ? B.art : `<rect x="33" y="${y}" width="1134" height="${h}" rx="14" fill="#0b0e13" stroke="${won ? lit : '#39424f'}" stroke-width="${won ? 4 : 2}"/><path d="M47 ${y + 2}H52V${y + h - 2}H47Q35 ${y + h - 2} 35 ${y + h - 14}V${y + 14}Q35 ${y + 2} 47 ${y + 2}Z" fill="${L.edge}"/>`;
+    s += txt(c.rank, { x: 104, y: y + m + 16, z: 46, min: 26, max: 92, f: 'slab', plain: 1, a: 'middle' }) + badge(c, L, 158 + (118 - bz) / 2, y + 22, bz)
+      + txt(nameOf(c), { x: tx, y: y + ny, z: nz, min: 34, max: max - rightW, f: 'slab', c: nameC(L) }) + clubLine(c, { x: tx + 1, y: y + (c.say ? m + 21 : m + 46), z: c.say ? 36 : 42, min: 30, max }) + (c.say ? txt('“' + c.say + '”', { x: tx, y: y + m + 56, z: 33, min: 26, max }) : '')
+      + (pay ? txt(pay, { x: sx - 22, y: y + ny - 5, z: 42, max: 240, f: 'slab', c: GOLD, a: 'end' }) : st ? star(sx - 38, y + ny - 18, 17, '#fff') + txt(st, { x: sx - 62, y: y + ny - 3, z: 44, max: 90, a: 'end' }) : '');
+    if (lost) s += `<rect x="54" y="${y + 4}" width="${sx - 58}" height="${h - 8}" fill="#000" fill-opacity=".34"/>`;
+    if (boxed) s += `<rect x="${sx}" y="${y + 9}" width="198" height="${h - 18}" rx="12" fill="${won ? lit : '#1b212a'}"/>` + (sc ? txt(sc, { x: sx + 99, y: y + m + 44, z: 124, min: 60, max: 178, f: 'slab', plain: 1, c: won ? INK : lost ? '#b4bdc9' : '#fff', a: 'middle' })
+      : txt('ODDS', { x: sx + 99, y: y + m - 17, z: 34, max: 170, a: 'middle' }) + txt(odds, { x: sx + 99, y: y + m + 36, z: 58, min: 34, max: 176, f: 'slab', plain: 1, c: GOLD, a: 'middle' }));
+  });
+  s += box(33, fy, 1134, foot, 14) + txt(o.head, { x: 600, y: fy + (props.length && o.note ? 57 : 69), z: props.length && o.note ? 52 : 58, min: 34, max: 1080, f: 'slab', name: who == null ? '' : names[who], nc: who == null ? '' : nameC(themeOf(lookOf(rows[who].look, rows[who].id))), c: big ? lit : '#fff', a: 'middle' }) + (o.note ? txt(o.note, { x: 600, y: fy + foot - 21, z: 40, min: 27, max: 1080, a: 'middle' }) : '');
+  props.forEach((p, i) => { const y = py + i * 56; s += box(33, y, 1134, 50, 10) + txt(p.n, { x: 58, y: y + 39, z: 40, min: 28, max: 440 }) + txt(p.k, { x: 520, y: y + 39, z: 38, min: 28, max: 420 }) + txt(p.o, { x: 1142, y: y + 40, z: 40, max: 180, f: 'slab', c: GOLD, a: 'end' }); });
+  if (big && !farm) return frame(big, H, defs, s);
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${farm ? WOOD + BARN : ''}<pattern id="rt" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M1 0V22" stroke="#fff" stroke-opacity=".05" stroke-width="2"/></pattern>${defs}</defs>
+<rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : edge}"/><rect x="${farm ? 11 : 7}" y="${farm ? 11 : 7}" width="${farm ? 1178 : 1186}" height="${H - (farm ? 22 : 14)}" rx="20" fill="${farm ? (big ? 'url(#barn)' : '#3a2414') : '#1c232d'}"/><rect x="11" y="11" width="1178" height="${H - 22}" rx="18" fill="url(#rt)"/>${s}</svg>`;
+}
+// 🪜 Two zones in one picture, one under the other: the Ace and whoever can charge.
+export function zonesSvg(list) {
+  let y = 0; const art = list.map((z, i) => { const v = zoneSvg(z), h = Number(/viewBox="0 0 1200 (\d+)"/.exec(v)[1]), t = v.replace(/id="(\w+)"/g, `id="$1_z${i}"`).replace(/url\(#(\w+)\)/g, `url(#$1_z${i})`).replace(/width="1200" height="\d+">/, `x="0" y="${y}" width="1200" height="${h}">`); y += h + 10; return t; }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${y - 10}" width="1200" height="${y - 10}">${art}</svg>`;
 }
 // ⛳ The Scramble's two-man teams, in seed order: { title, sub, teams: [{ seed, clubs: [a, b] }] }
 export function teamsSvg(o) {
