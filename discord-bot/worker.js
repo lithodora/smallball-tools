@@ -3750,7 +3750,7 @@ async function tourneyPic(env, p, idx) {
   } else if (k === 'result') {   // ⚾ one Hill game, all in one picture: a result, a game that was just found, or a new charge. Each club's own words come along.
     got = await pack(p.clubs, 2, true); if (got.length !== 2) throw new Error('a result needs two clubs');
     const rows = got.map((g, i) => { const c = p.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 4), score: str(c.score, 3), pay: str(c.pay, 10), odds: str(c.odds, 7), say: g.say }); delete r.seed; return r; });
-    spec = { kind: str(p.kind, 6), big: str(p.big, 4), title: str(p.title, 30), right: str(p.right, 24), chip: str(p.chip, 16), farm: p.farm ? 1 : 0, head: str(p.head, 60), note: str(p.note, 110), win: p.win === 0 ? 0 : -1, rows,
+    spec = { gold: p.gold || p.big === 'gold' || p.big === 'fire' ? 1 : 0, title: str(p.title, 30), right: str(p.right, 24), chip: str(p.chip, 16), farm: p.farm ? 1 : 0, head: str(p.head, 60), note: str(p.note, 110), win: p.win === 0 ? 0 : -1, rows,
       props: (Array.isArray(p.props) ? p.props : []).slice(0, 6).map((x) => ({ n: str(x && x.n, 40), k: str(x && x.k, 30), o: str(x && x.o, 7) })) };
     svg = async () => kit.D.resultSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
   } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }

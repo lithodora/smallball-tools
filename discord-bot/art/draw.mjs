@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 7;
+export const ART_V = 8;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -209,6 +209,22 @@ export function miniSvg(u, c, x, y, w, h, o = {}) {
   const B = bar(u, c, x, y, w, h, o.dark || 0.6), z = h - 24, tx = x + z + 26, max = w - z - 40 - (o.right || 0), k = h / 104;
   return { defs: B.defs, art: B.art + badge(c, B.L, x + 13, y + 12, z) + txt(nameOf(c), { x: tx, y: y + 49 * k, z: 40 * k, min: 25, max, f: 'slab', c: nameC(B.L) }) + (o.sub ? txt(o.sub, { x: tx, y: y + 86 * k, z: 33 * k, min: 26, max }) : clubLine(c, { x: tx, y: y + 86 * k, z: 33 * k, min: 28, max })) };
 }
+// 🌫️ The one calm look of every everyday picture, the Hill's and the tournaments' (Slip, Dec 22: "Lets make the colors more uniform. ITs SO much
+// right now. Its all now too dramatic and bold. That was great for the drama scale"): a flat dark board, the same dark row for every club, owner names in
+// one gold, all other words white or grey, no outlined letters and no shine. The look an owner picked is the stripe at the left end of the row.
+// The bold look belongs to the Drama pictures (scripts/drama-strips.mjs), an owner's own card and a champion.
+export const CALM = { bg: '#161d27', edge: '#46515f', row: '#0b0f15', line: '#2c3643', name: '#ffcb52', word: '#eef1f5', soft: '#a9b3bf', win: '#f3eddd', gold: '#c9a040' };
+export function calmFrame(H, defs, body, o = {}) {   // o.accent: a thin edge in another color (gold = the Ace, a final); o.farm: a thin wood edge
+  const e = o.farm ? 10 : 6;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${o.farm ? WOOD : ''}${defs}</defs>
+<rect width="1200" height="${H}" rx="26" fill="${o.farm ? 'url(#wood)' : o.accent || CALM.edge}"/><rect x="${e}" y="${e}" width="${1200 - 2 * e}" height="${H - 2 * e}" rx="${26 - e}" fill="${CALM.bg}"/>${body}</svg>`;
+}
+export const calmBox = (x, y, w, h, r = 14) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${CALM.row}"/>`;
+export function calmRow(u, c, x, y, w, h, o = {}) {
+  const L = themeOf(lookOf(c.look, c.id)), k = 22;
+  return { L: Object.assign({}, L, { lit: CALM.word, edge: CALM.soft }), defs: (TEX[L.tex] || TEX.pin).replace('id="t"', `id="t${u}"`) + `<linearGradient id="g${u}" x2="0" y2="1"><stop offset="0" stop-color="${L.edge}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><clipPath id="r${u}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/></clipPath>`,
+    art: `<g clip-path="url(#r${u})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${CALM.row}"/><rect x="${x}" y="${y}" width="${k}" height="${h}" fill="url(#g${u})"/><rect x="${x}" y="${y}" width="${k}" height="${h}" fill="url(#t${u})"/></g><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="12" fill="none" stroke="${o.won ? CALM.win : CALM.line}" stroke-width="${o.won ? 3 : 2}"/>` };
+}
 const nameOf = (c) => (clean(c.owner, 'slab') ? c.owner : c.club || c.id);
 const CHIP = { OPEN: '#248046', LIVE: '#c8102e', IN: '#1f5fbf', DONE: INK };
 
@@ -243,70 +259,50 @@ export function fieldSvg(o) {
 }
 // 🪜 One zone of the Hill's (or the Farm's) ladder: { z: ace | shot | near | climb, title, sub, farm, tags: [words for the Ace's plates], rows: [{ …club, rank, wl, tag }], man }.
 // Each zone is its own wide picture, because Discord shrinks a tall one until nobody can read it.
-const ZONE = {
-  ace: { a: '#6d4606', b: '#e9bd45', c: '#8a5c0c', edge: '#ffe694', lit: '#ffe694', shine: 1, tex: TEX.pin },
-  shot: { a: '#4a0a10', b: '#b8142a', c: '#5c0a12', edge: '#ff8a7a', lit: '#ffd9a0', shine: 1, tex: TEX.diag },
-  near: { a: '#2a0e52', b: '#6b2fb8', c: '#391470', edge: '#b68bf0', lit: '#e3ccff', tex: TEX.net },
-  climb: { a: '#0b1c3d', b: '#1d4488', c: '#10264f', edge: '#8fb0ea', lit: '#cfe0ff', tex: TEX.tri },
-};
-const PLANK = (id, a, b, c) => `<pattern id="${id}" width="180" height="58" patternUnits="userSpaceOnUse"><rect width="180" height="58" fill="${a}"/><path d="M0 18H180M0 37H180" stroke="${b}" stroke-width="5"/><path d="M0 56H180M90 0V56" stroke="${c}" stroke-width="4"/></pattern>`;
-// 🌱 The Farm: the same four zones, built out of the farm (straw, the barn, a wood fence, the pasture), all in a wood frame.
-const FARM_ZONE = {
-  ace: { lit: '#ffe694', tex: '<pattern id="ft" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#d29a2c"/><path d="M2 30L20 4M14 33L34 9M30 32L45 12M5 8L26 20M24 2L44 26" stroke="#f0c95c" stroke-width="4"/><path d="M8 33L25 12M36 33L40 6" stroke="#9c6a14" stroke-width="3"/></pattern>' },
-  shot: { lit: '#ffd9a0', tex: BARN.replace('"barn"', '"ft"') },
-  near: { lit: '#ffd3a1', tex: PLANK('ft', '#7d5226', '#8e6132', '#4d3013') },
-  climb: { lit: '#d6f5b0', tex: '<pattern id="ft" width="120" height="40" patternUnits="userSpaceOnUse"><rect width="120" height="40" fill="#3f7a2a"/><rect width="60" height="40" fill="#4b8c33"/><path d="M14 30L18 18L22 30M74 14L78 3L82 14M96 36L100 25L104 36" fill="none" stroke="#a5d66a" stroke-width="3"/></pattern>' },
-};
+// The Farm's have a wood edge.
 export function zoneSvg(o) {
-  const farm = !!o.farm, k = ZONE[o.z] ? o.z : 'climb', f = (farm ? FARM_ZONE : ZONE)[k], rows = (o.rows || []).slice(0, 16); let defs = '', s, H;
-  const head = box(33, 31, 1134, 78, 14) + txt(o.title, { x: 58, y: 88, z: 50, min: 34, max: 610, f: 'slab', c: f.lit }), sub = txt(o.sub, { x: 1142, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), a: 'end' });
-  if (k === 'ace') {   // whoever is on the mound gets the whole width
-    const c = rows[0] || {}, B = bar(0, c, 33, 123, 1134, 176, 0.62), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
-    s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: nameC(B.L) }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
-      + (tags.length ? box(956, 139, 194, 144, 12, GOLD, 3) + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? '#fff' : GOLD, a: 'middle' })).join('') : '');
+  const ace = o.z === 'ace', rows = (o.rows || []).slice(0, 16), C = CALM; let defs = '', s, H;
+  const head = txt(o.title, { x: 40, y: 88, z: 50, min: 34, max: 610, f: 'slab', plain: 1, c: ace ? C.name : C.word }) + txt(o.sub, { x: 1160, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), c: C.soft, a: 'end' });
+  if (ace) {   // whoever is on the mound gets the whole width
+    const c = rows[0] || {}, B = calmRow(0, c, 33, 123, 1134, 176), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
+    s = head + B.art + badge(c, B.L, 72, 137, 148) + txt(nameOf(c), { x: 244, y: 199, z: 70, min: 40, max: 550, f: 'slab', plain: 1, c: C.name }) + clubLine(c, { x: 246, y: 258, z: 44, min: 32, max: 550, nc: C.soft, c: C.soft }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
+      + (tags.length ? `<rect x="956" y="139" width="194" height="144" rx="10" fill="#1c2530"/>` + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? C.soft : C.word, a: 'middle' })).join('') : '');
   } else {
     // One column, top to bottom (Slip, Dec 22: "Make them all one column. Less confusing"). A long list gets slimmer rows, so the picture stays wide.
-    const step = rows.length > 7 ? 84 : 104, h = step - 9, mid = h / 2; H = 123 + rows.length * step - 9 + 31; s = head + sub;
+    const step = rows.length > 7 ? 84 : 104, h = step - 9, mid = h / 2; H = 123 + rows.length * step - 9 + 31; s = head;
     rows.forEach((c, i) => {
-      const y = 123 + i * step, B = bar(i, c, 33, y, 1134, h, 0.9), L = B.L, wl = String(c.wl || ''), max = 1142 - 622 - (wl ? wid(wl, 42) + 24 : 0), at = { x: 622, y: y + mid + 14, z: 39, min: 28, max }; defs += B.defs;
-      s += B.art + txt('#' + c.rank, { x: 88, y: y + mid + 17, z: 46, max: 92, f: 'slab', c: '#fff', a: 'middle' }) + badge(c, L, 142, y + 8, h - 16) + txt(nameOf(c), { x: 240, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', c: nameC(L) })
-        + (c.tag ? txt(c.tag, at) : clubLine(c, at)) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, a: 'end' }) : '');
+      const y = 123 + i * step, B = calmRow(i, c, 33, y, 1134, h), wl = String(c.wl || ''), max = 1142 - 640 - (wl ? wid(wl, 42) + 24 : 0), at = { x: 640, y: y + mid + 14, z: 39, min: 28, max, nc: C.word, c: C.word }; defs += B.defs;
+      s += B.art + txt('#' + c.rank, { x: 104, y: y + mid + 17, z: 46, max: 92, f: 'slab', plain: 1, c: C.word, a: 'middle' }) + badge(c, B.L, 160, y + 8, h - 16) + txt(nameOf(c), { x: 258, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', plain: 1, c: C.name })
+        + (c.tag ? txt(c.tag, Object.assign({}, at, { c: C.soft })) : clubLine(c, Object.assign(at, { nc: C.soft, c: C.soft }))) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, c: C.soft, a: 'end' }) : '');
     });
   }
-  const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${f.tex.replace('id="t"', 'id="ft"')}${farm ? WOOD : `<linearGradient id="fg" x2="1" y2=".4"><stop offset="0" stop-color="${f.a}"/><stop offset=".55" stop-color="${f.b}"/><stop offset="1" stop-color="${f.c}"/></linearGradient>`}<clipPath id="fc"><rect x="9" y="9" width="1182" height="${H - 18}" rx="19"/></clipPath>${defs}</defs>
-<rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : f.edge}"/><g clip-path="url(#fc)">${farm ? '' : `<rect width="1200" height="${H}" fill="url(#fg)"/>`}<rect width="1200" height="${H}" fill="url(#ft)"/>${farm ? '' : shine}${s}</g></svg>`;
+  return calmFrame(H, defs, s, { farm: o.farm, accent: ace ? C.gold : '' });
 }
 // ⚾ One game on the Hill, all in one picture (Slip, Dec 22: "a matchup card that gives all the info in one big graphic. Score obvious, game ID, etc.",
 // then "Combine elements to one graphic where possible and logical"): a result, a game that was just found, or a new charge with its odds and props.
-// { kind, big, title, right, chip, farm, rows: [{ …club, rank, score, pay, st (stars), odds, say }, { … }] (the winner or the challenger first),
+// { gold, title, right, chip, farm, rows: [{ …club, rank, score, pay, st (stars), odds, say }, { … }] (the winner or the challenger first),
 //   win: 0 | -1 (a tie, or not played yet), head, note, props: [{ n, k, o }] }
-// "Not everything has to be super flashy, some stuff is just info": a normal post is a quiet dark board, and `kind` only colors its edge and
-// title. `big` ('gold' or 'fire') is for a new Ace, a title shot, a revenge and a Hill Classic: the shiny frame, and both clubs in their own look.
-const RESULT = { takes: ['#2f9e63', '#8ff0b8'], holds: ['#b5653f', '#ffc79c'], ace: ['#c99a2e', '#ffe694'], short: ['#6f7a88', '#dbe3ee'], tie: ['#6f7a88', '#dbe3ee'], found: ['#3f7fc4', '#b5dcff'], charge: ['#b8862a', '#ffd98a'] };
+// `gold` is a thin gold edge and title, for a new Ace, a title shot and a revenge. Everything else is the same quiet board (CALM).
 export function resultSvg(o) {
-  const big = { gold: 'F', fire: 'H' }[o.big], farm = !!o.farm, [edge, lit0] = RESULT[o.kind] || RESULT.short, lit = big ? FRAME[big].lit : lit0, rows = (o.rows || []).slice(0, 2), props = (o.props || []).slice(0, 6);
+  const lit = o.gold ? CALM.name : CALM.word, rows = (o.rows || []).slice(0, 2), props = (o.props || []).slice(0, 6);
   const h = props.length ? 136 : 162, m = h / 2, step = h + 10, foot = o.note ? (props.length ? 126 : 142) : 96, fy = 113 + 2 * step, py = fy + foot + 10, H = (props.length ? py + props.length * 56 - 6 : fy + foot) + 31;   // slimmer rows when there are props, so the picture stays wide
   const cw = o.chip ? wid(o.chip, 36) + 40 : 0, rw = wid(o.right, 42), names = rows.map(nameOf).map((n) => clean(n, 'slab')), headC = clean(o.head, 'slab'), who = [0, 1].filter((i) => names[i] && headC.startsWith(names[i])).sort((a, b) => names[b].length - names[a].length)[0]; let defs = '';
-  let s = box(33, 27, 1134, 76, 14) + txt(o.title, { x: 58, y: 83, z: 50, min: 32, max: 1060 - rw - (cw ? cw + 40 : 20), f: 'slab', c: lit }) + txt(o.right, { x: 1142, y: 80, z: 42, max: 420, a: 'end' });
-  if (cw) s += `<rect x="${(1122 - rw - cw).toFixed(1)}" y="38" width="${cw.toFixed(1)}" height="54" rx="10" fill="#c8102e"/>` + txt(o.chip, { x: 1122 - rw - cw / 2, y: 78, z: 36, max: cw, a: 'middle' });
+  let s = txt(o.title, { x: 40, y: 83, z: 50, min: 32, max: 1060 - rw - (cw ? cw + 40 : 20), f: 'slab', plain: 1, c: lit }) + txt(o.right, { x: 1160, y: 80, z: 42, max: 420, c: CALM.word, a: 'end' });
+  if (cw) s += `<rect x="${(1140 - rw - cw).toFixed(1)}" y="38" width="${cw.toFixed(1)}" height="54" rx="10" fill="#c8102e"/>` + txt(o.chip, { x: 1140 - rw - cw / 2, y: 78, z: 36, max: cw, a: 'middle' });
   rows.forEach((c, i) => {
-    const y = 113 + i * step, B = bar(i, c, 33, y, 1134, h, 0.8), L = B.L, lost = o.win === 1 - i, won = o.win === i, val = (v) => String(v == null ? '' : v), sc = val(c.score), odds = val(c.odds), st = val(c.st), pay = val(c.pay), boxed = sc || odds;
-    const tx = 292, bz = h - 44, sx = boxed ? 960 : 1160, max = sx - tx - 24, rightW = pay ? wid(pay, 42, 'slab') + 24 : st ? wid(st, 44) + 56 : 0, ny = c.say ? m - 18 : m - 3, nz = props.length ? (c.say ? 50 : 54) : 60;
-    if (big) defs += B.defs;
-    s += big ? B.art : `<rect x="33" y="${y}" width="1134" height="${h}" rx="14" fill="#0b0e13" stroke="${won ? lit : '#39424f'}" stroke-width="${won ? 4 : 2}"/><path d="M47 ${y + 2}H52V${y + h - 2}H47Q35 ${y + h - 2} 35 ${y + h - 14}V${y + 14}Q35 ${y + 2} 47 ${y + 2}Z" fill="${L.edge}"/>`;
-    s += txt(c.rank, { x: 104, y: y + m + 16, z: 46, min: 26, max: 92, f: 'slab', plain: 1, a: 'middle' }) + badge(c, L, 158 + (118 - bz) / 2, y + 22, bz)
-      + txt(nameOf(c), { x: tx, y: y + ny, z: nz, min: 34, max: max - rightW, f: 'slab', c: nameC(L) }) + clubLine(c, { x: tx + 1, y: y + (c.say ? m + 21 : m + 46), z: c.say ? 36 : 42, min: 30, max }) + (c.say ? txt('“' + c.say + '”', { x: tx, y: y + m + 56, z: 33, min: 26, max }) : '')
-      + (pay ? txt(pay, { x: sx - 22, y: y + ny - 5, z: 42, max: 240, f: 'slab', c: GOLD, a: 'end' }) : st ? star(sx - 38, y + ny - 18, 17, '#fff') + txt(st, { x: sx - 62, y: y + ny - 3, z: 44, max: 90, a: 'end' }) : '');
-    if (lost) s += `<rect x="54" y="${y + 4}" width="${sx - 58}" height="${h - 8}" fill="#000" fill-opacity=".34"/>`;
-    if (boxed) s += `<rect x="${sx}" y="${y + 9}" width="198" height="${h - 18}" rx="12" fill="${won ? lit : '#1b212a'}"/>` + (sc ? txt(sc, { x: sx + 99, y: y + m + 44, z: 124, min: 60, max: 178, f: 'slab', plain: 1, c: won ? INK : lost ? '#b4bdc9' : '#fff', a: 'middle' })
-      : txt('ODDS', { x: sx + 99, y: y + m - 17, z: 34, max: 170, a: 'middle' }) + txt(odds, { x: sx + 99, y: y + m + 36, z: 58, min: 34, max: 176, f: 'slab', plain: 1, c: GOLD, a: 'middle' }));
+    const y = 113 + i * step, lost = o.win === 1 - i, won = o.win === i, B = calmRow(i, c, 33, y, 1134, h, { won }), val = (v) => String(v == null ? '' : v), sc = val(c.score), odds = val(c.odds), st = val(c.st), pay = val(c.pay), boxed = sc || odds;
+    const tx = 304, bz = h - 44, sx = boxed ? 960 : 1160, max = sx - tx - 24, rightW = pay ? wid(pay, 42, 'slab') + 24 : st ? wid(st, 44) + 56 : 0, ny = c.say ? m - 18 : m - 3, nz = props.length ? (c.say ? 50 : 54) : 60;
+    defs += B.defs;
+    s += B.art + txt(c.rank, { x: 112, y: y + m + 16, z: 46, min: 26, max: 98, f: 'slab', plain: 1, c: CALM.word, a: 'middle' }) + badge(c, B.L, 170 + (118 - bz) / 2, y + 22, bz)
+      + txt(nameOf(c), { x: tx, y: y + ny, z: nz, min: 34, max: max - rightW, f: 'slab', plain: 1, c: CALM.name }) + clubLine(c, { x: tx + 1, y: y + (c.say ? m + 21 : m + 46), z: c.say ? 36 : 42, min: 30, max, nc: CALM.soft, c: CALM.soft }) + (c.say ? txt('“' + c.say + '”', { x: tx, y: y + m + 56, z: 33, min: 26, max, c: CALM.soft }) : '')
+      + (pay ? txt(pay, { x: sx - 22, y: y + ny - 5, z: 42, max: 240, f: 'slab', plain: 1, c: CALM.word, a: 'end' }) : st ? star(sx - 38, y + ny - 18, 17, CALM.word) + txt(st, { x: sx - 62, y: y + ny - 3, z: 44, max: 90, c: CALM.word, a: 'end' }) : '');
+    if (lost) s += `<rect x="57" y="${y + 4}" width="${sx - 61}" height="${h - 8}" fill="${CALM.row}" fill-opacity=".4"/>`;
+    if (boxed) s += `<rect x="${sx}" y="${y + 9}" width="198" height="${h - 18}" rx="10" fill="${won ? CALM.win : '#1c2530'}"/>` + (sc ? txt(sc, { x: sx + 99, y: y + m + 44, z: 124, min: 60, max: 178, f: 'slab', plain: 1, c: won ? CALM.row : lost ? CALM.soft : CALM.word, a: 'middle' })
+      : txt('ODDS', { x: sx + 99, y: y + m - 17, z: 34, max: 170, c: CALM.soft, a: 'middle' }) + txt(odds, { x: sx + 99, y: y + m + 36, z: 58, min: 34, max: 176, f: 'slab', plain: 1, c: CALM.word, a: 'middle' }));
   });
-  s += box(33, fy, 1134, foot, 14) + txt(o.head, { x: 600, y: fy + (props.length && o.note ? 57 : 69), z: props.length && o.note ? 52 : 58, min: 34, max: 1080, f: 'slab', name: who == null ? '' : names[who], nc: who == null ? '' : nameC(themeOf(lookOf(rows[who].look, rows[who].id))), c: big ? lit : '#fff', a: 'middle' }) + (o.note ? txt(o.note, { x: 600, y: fy + foot - 21, z: 40, min: 27, max: 1080, a: 'middle' }) : '');
-  props.forEach((p, i) => { const y = py + i * 56; s += box(33, y, 1134, 50, 10) + txt(p.n, { x: 58, y: y + 39, z: 40, min: 28, max: 440 }) + txt(p.k, { x: 520, y: y + 39, z: 38, min: 28, max: 420 }) + txt(p.o, { x: 1142, y: y + 40, z: 40, max: 180, f: 'slab', c: GOLD, a: 'end' }); });
-  if (big && !farm) return frame(big, H, defs, s);
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${farm ? WOOD + BARN : ''}<pattern id="rt" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M1 0V22" stroke="#fff" stroke-opacity=".05" stroke-width="2"/></pattern>${defs}</defs>
-<rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : edge}"/><rect x="${farm ? 11 : 7}" y="${farm ? 11 : 7}" width="${farm ? 1178 : 1186}" height="${H - (farm ? 22 : 14)}" rx="20" fill="${farm ? (big ? 'url(#barn)' : '#3a2414') : '#1c232d'}"/><rect x="11" y="11" width="1178" height="${H - 22}" rx="18" fill="url(#rt)"/>${s}</svg>`;
+  s += calmBox(33, fy, 1134, foot) + txt(o.head, { x: 600, y: fy + (props.length && o.note ? 57 : 69), z: props.length && o.note ? 52 : 58, min: 34, max: 1080, f: 'slab', plain: 1, name: who == null ? '' : names[who], nc: CALM.name, c: CALM.word, a: 'middle' }) + (o.note ? txt(o.note, { x: 600, y: fy + foot - 21, z: 40, min: 27, max: 1080, c: CALM.soft, a: 'middle' }) : '');
+  props.forEach((p, i) => { const y = py + i * 56; s += calmBox(33, y, 1134, 50, 10) + txt(p.n, { x: 58, y: y + 39, z: 40, min: 28, max: 440, c: CALM.word }) + txt(p.k, { x: 520, y: y + 39, z: 38, min: 28, max: 420, c: CALM.soft }) + txt(p.o, { x: 1142, y: y + 40, z: 40, max: 180, f: 'slab', plain: 1, c: CALM.word, a: 'end' }); });
+  return calmFrame(H, defs, s, { farm: o.farm, accent: o.gold ? CALM.gold : '' });
 }
 // 🪜 Two zones in one picture, one under the other: the Ace and whoever can charge.
 export function zonesSvg(list) {
@@ -316,7 +312,7 @@ export function zonesSvg(list) {
 // ⛳ The Scramble's two-man teams, in seed order: { title, sub, teams: [{ seed, clubs: [a, b] }] }
 export function teamsSvg(o) {
   const tm = (o.teams || []).slice(0, 24), H = 7 + 24 + 86 + 14 + tm.length * 137 - 10 + 31; let defs = '';
-  let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE TEAMS', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
+  let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE TEAMS', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1160, y: 88, z: 40, min: 26, max: 580, a: 'end' });
   tm.forEach((t, i) => {
     const y = 131 + i * 137; s += box(33, y, 80, 127, 12) + txt(String(t.seed || i + 1), { x: 73, y: y + 80, z: 50, max: 66, f: 'slab', c: GOLD, a: 'middle' });
     (t.clubs || []).slice(0, 2).forEach((c, k) => { const x = 125 + k * 527, B = bar(i + 'x' + k, c, x, y, 515, 127, 0.9), L = B.L; defs += B.defs;
