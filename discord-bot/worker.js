@@ -1391,6 +1391,10 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
     line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5;   // 🎁 everyone gets 5 Christmas packs (own clubs first, league packs fill up); rip all 5 → 🌟 Christmas Star (Slip, Dec 22)
+const CARDS_REG = 'cards:reg:';
+// what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
+const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k];
+  if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
 async function cardsRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1423,6 +1427,14 @@ async function cardsRoute(req, env) {
   const B = await read(id), now = Date.now();
   // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
   const save = async () => { const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } };
+  // 📜 the card record (Benton, Dec 22: "Need a record of every card ever in circulation"): every pack or card handed out is
+  // written once, as its own KV key (cards:reg:<season>:<first serial>:<binder>), never changed afterwards. Later trades can
+  // add new entries. Who = the binder id + the name on the binder (never an email). One write per pack, so a rush stays quick.
+  const reg = (cards, src) => kv.put(CARDS_REG + CARDS_SEASON + ':' + ((cards[0] && cards[0].mint) || 'x' + now) + ':' + id,
+    JSON.stringify({ at: now, who: id, name: B.name || '', src, cards: cards.map(cardSlim) })).catch(() => {});
+  // cards saved before the record started are written once per binder, the first time its owner signs in again
+  if (!B.reg0 && B.cards && B.cards.length) { await kv.put(CARDS_REG + CARDS_SEASON + ':fill:' + id, JSON.stringify({ at: now, who: id, name: B.name || '', src: 'before the record', cards: B.cards.map(cardSlim) })).catch(() => {}); B.reg0 = now; await save().catch(() => {}); }
+  else if (!B.reg0) B.reg0 = now;
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) are taken
   // one at a time under Tournament Central's lock (cardTake_). KV alone can lag up to a minute between Cloudflare locations, so in a
@@ -1451,7 +1463,7 @@ async function cardsRoute(req, env) {
     const kG = 'cards:gift:' + G.key, got = await kv.get(kG); if (got && got !== id) continue;
     if (!got && !(await take('giftn:' + G.key, 1, 1, 0, false))) continue;   // only ever one, even if two of Mo's sign-ins land at once
     const c = Object.assign({}, G.card, { at: new Date(now).toISOString() }); await mint([c]);
-    B.cards.push(c); B.gifts = Object.assign({}, B.gifts, { [G.key]: now }); await save(); await kv.put(kG, id);
+    B.cards.push(c); B.gifts = Object.assign({}, B.gifts, { [G.key]: now }); await save(); await kv.put(kG, id); await reg([c], 'gift:' + G.key);
   }
   if (String(b.do) === 'me') return view();
   if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
@@ -1473,7 +1485,7 @@ async function cardsRoute(req, env) {
     if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));
     const booth = set('booth'); if (booth.length) { const c = booth[Math.floor(rnd() * booth.length)]; pack.push(L(c, 'SBSN Booth', c.rare === 'gold' ? 'gold' : '')); }   // 🎙 one SBSN Booth card (Slip, Dec 22)
     pack.push(L(best, 'PL1 Champions', 'holo'));
-    await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save();
+    await mint(pack); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save(); await reg(pack, 'legends:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)
@@ -1518,7 +1530,7 @@ async function cardsRoute(req, env) {
     if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });
     if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
-    const c = freeze(holo, 'holo', 'preview'); await mint([c]); B.cards.push(c); B.kept[k] = holo.id; await save(); return view();
+    const c = freeze(holo, 'holo', 'preview'); await mint([c]); B.cards.push(c); B.kept[k] = holo.id; await save(); await reg([c], 'keep:' + t); return view();
   }
   if (String(b.do) === 'keepman') {   // ⭐ keep a regular from your own club's preview pack (Slip: "Let them keep any regulars they want too").
     // Always the plain version: the preview's Refractors and Golds are rolled in the page, so re-ripping can't farm shiny cards.
@@ -1526,7 +1538,7 @@ async function cardsRoute(req, env) {
     if (!mine.includes(t)) return out({ ok: false, error: 'You can keep cards from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     B.keptm = B.keptm || {}; const k = CARDS_SEASON + '|' + m.id;
     if (B.keptm[k]) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
-    const c = freeze(m, '', 'preview'); await mint([c]); B.cards.push(c); B.keptm[k] = 1; await save(); return view();
+    const c = freeze(m, '', 'preview'); await mint([c]); B.cards.push(c); B.keptm[k] = 1; await save(); await reg([c], 'keepman:' + t); return view();
   }
   if (String(b.do) === 'xmas') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open at the Christmas Eve rip party (7 PM Eastern).' });
@@ -1564,7 +1576,7 @@ async function cardsRoute(req, env) {
     // 🎅 Santa Small's gift: a Quick Train ticket card, one per person, CARDS_SANTA_MAX in all
     if (num('q')) { const nQ = num('q'); B.santa = { no: nQ, at: now }; pulled.push({ kind: 'gift', id: 'SQ-' + nQ, n: 'Santa Small', santaNo: nQ, of: CARDS_SANTA_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
-    B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save();
+    B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t);
     return out(Object.assign({ ok: true, pack: pulled, clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, now }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
@@ -1864,6 +1876,18 @@ async function cardsFixRoute(req, env) {
   const o = await req.json().catch(() => ({}));
   const read = async () => { try { return JSON.parse((await kv.get('cardfix')) || '[]'); } catch (e) { return []; } };
   const clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  if (o.do === 'record') {   // 📜 the card record: every entry, oldest first (admin key); fill:1 also writes binders not in it yet
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const R = []; let cur; do { const pg = await kv.list({ prefix: CARDS_REG, cursor: cur }); for (const k of pg.keys) { try { const r = JSON.parse((await kv.get(k.name)) || 'null'); if (r) { r.key = k.name; R.push(r); } } catch (e) { } } cur = pg.list_complete ? null : pg.cursor; } while (cur);
+    if (o.fill) {   // binders whose owner hasn't signed in since the record started
+      const have = new Set(R.map((r) => r.who)); let c2;
+      do { const pg = await kv.list({ prefix: 'cards:', cursor: c2 }); for (const k of pg.keys) { const m = /^cards:([0-9a-f]{12})$/.exec(k.name); if (!m || have.has(m[1])) continue;
+        try { const B = JSON.parse((await kv.get(k.name)) || 'null'); if (!B || !B.cards || !B.cards.length) continue; const r = { at: Date.now(), who: m[1], name: B.name || '', src: 'before the record', cards: B.cards.map(cardSlim) };
+          await kv.put(CARDS_REG + CARDS_SEASON + ':fill:' + m[1], JSON.stringify(r)); r.key = CARDS_REG + CARDS_SEASON + ':fill:' + m[1]; R.push(r); } catch (e) { } } c2 = pg.list_complete ? null : pg.cursor; } while (c2);
+    }
+    R.sort((a, b) => (a.at || 0) - (b.at || 0));
+    return out({ ok: true, entries: R.length, cards: R.reduce((a, r) => a + (r.cards || []).length, 0), record: R });
+  }
   if (o.do === 'santas' || o.do === 'sent') {   // 🎅 Santa Small redemptions: Slip's send list
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     const pre = 'cards:santa:' + CARDS_SEASON + ':r:', L = JSON.parse((await kv.get('cards:santa:' + CARDS_SEASON + ':list')) || '[]');   // old shared list, if any

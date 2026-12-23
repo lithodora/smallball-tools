@@ -27,6 +27,8 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Real Stats misses)</span><br><input type="password" id="k" autocomplete="off"></label><br>
     <button class="btn" id="go">Show requests</button><label class="muted"><input type="checkbox" id="showdone" style="width:auto"> show finished ones</label> <span id="msg" class="muted"></span>
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
+  <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
+    <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
   <div class="box" id="santa" hidden></div>
   <div class="box" id="out" hidden></div>
 </main>
@@ -43,7 +45,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas();
+      all = o.all || []; paint(); santas(); $('record').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🎅 Santa Small redemptions: send each one a Quick Train ticket from the Prize Vault (club 1552), then press ✓ Sent
@@ -73,6 +75,16 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     });
   }
   $('go').onclick = load; $('showdone').onchange = paint;
+  // 📜 the card record as a JSON file (also adds binders whose owner hasn't signed in since the record started)
+  $('recgo').onclick = function () {
+    $('recgo').disabled = true; $('recmsg').textContent = 'Reading every entry…';
+    call({ do: 'record', fill: 1 }).then(function (o) {
+      $('recgo').disabled = false; if (!o.ok) { $('recmsg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }));
+      a.download = 'card-record-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+      $('recmsg').textContent = o.cards + ' cards in ' + o.entries + ' entries.';
+    }).catch(function () { $('recgo').disabled = false; $('recmsg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
+  };
   $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
   if ($('k').value) load();
 })();

@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📜 Collector Cards keep a permanent record of every card handed out (which card, serial, pack, when, whose binder), written once and never changed. Cards saved before today are added the next time their owner signs in.
 - 🃏 Card backs show last season's numbers, like real cards: this season's packs (Christmas packs too) carry each man's Season 485 line, walk-season games at Centennial Field included. Men who didn't play in 485 keep their 486 numbers. The set is titled Season 485 on every card, cards already kept included.
 - 🃏 Rip party ready for a crowd: each Christmas pack gets all its card numbers in one quick call, sign-ins are remembered for 20 minutes instead of checked on every tap, many phones on one network aren't blocked anymore, and a busy moment says "try again in a few seconds" instead of signing you out.
 - 🃏 Collector Cards feel more like real packs: Gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (were 4/6/10/8%) and holiday visitors on about 1 card in 25 (was 1 in 12). A Christmas pack is now its holo plus one or two surprises. HAWT DOG, Santa Small, the Christmas Star and 1 of 1s are unchanged, and cards already kept stay as they are.

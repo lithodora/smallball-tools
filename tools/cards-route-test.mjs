@@ -96,6 +96,12 @@ if (xmasOpen) {
   ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
   ok(uniq(stars) && stars.length === 151, "rush: " + stars.length + " Christmas Stars, each its own number");
   ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
+  { // 📜 every card handed out is in the card record, once
+    const inBinders = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards), regs = Object.keys(store).filter((k) => k.startsWith("cards:reg:")).map((k) => JSON.parse(store[k]));
+    const recd = regs.flatMap((r) => r.cards), key = (c) => (c.mint || "") + "|" + (c.id || "") + "|" + (c.at || "");
+    const seen = new Set(recd.map(key)), missing = inBinders.filter((c) => !seen.has(key(c))).length;
+    ok(!missing && recd.length >= inBinders.length && regs.every((r) => r.who && !JSON.stringify(r).includes("@")), "card record: " + recd.length + " cards in " + regs.length + " entries, every binder card in it (" + missing + " missing), no emails");
+  }
   ok(TC_CALLS <= R.length, "rush: one Tournament Central number call per pack (" + TC_CALLS + " calls for " + R.length + " packs)");
   ok(ME_CALLS <= 150 + 40, "rush: sign-in checked about once per person (" + ME_CALLS + " checks for 150 people)");
   ME_DOWN = true; const busy = await go({ do: "me", email: "x", k: "u999" }); ME_DOWN = false;
