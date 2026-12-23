@@ -2447,6 +2447,8 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { do:'rate', tok, name, club, ed, r:{feature:{v,u,f,n}} }   👍 👎 one device's whole set of votes (fb:v:<tok>; docs/feedback/rate.js)
 //   POST /feedback { key, do:'rates', cur? } · { key, do:'unrate', id }          everyone's votes, for the log's scoreboard
 //   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
+//   POST /feedback { do:'kit', tok, name, club, s:{…}|null }   🧰 My Club Kit answers, only from players who said yes (fb:k:<tok>; null deletes)
+//   POST /feedback { key, do:'kits', cur? }           everyone's answers, for the log's 🧰 Setups tab
 //   POST /feedback { do:'digest', gh:<GitHub pass> }  the daily summary for Slip's private repo (fbRobot, fbDigest)
 //   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
 // Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
@@ -2461,6 +2463,12 @@ const FB_TOPICS = [
   { id: 'phone', q: 'What is the most annoying thing on a phone?', area: 'phone' },
 ];
 const fbUrl = (s) => String(s == null ? '' : s).replace(/[<>\s]/g, '').replace(/([?&#])(k|key|e|em|email|tok|token|code|auth|secret|pass|password)=[^&#]*/gi, '$1').slice(0, 300);   // never keep a sign-in key or an address out of a link
+// 🧰 one player's My Club Kit answers (docs/my-kit/), kept to known shapes and short plain values
+function fbKit(s, line) {
+  const id = (v) => (/^[a-z0-9]{1,24}$/.test(String(v == null ? '' : v)) ? String(v) : ''), ids = (v, n) => (Array.isArray(v) ? v : []).map(id).filter(Boolean).slice(0, n), obj = (v) => (v && typeof v === 'object' ? v : {});
+  const few = (v, f, n) => { const R = {}; for (const [k, x] of Object.entries(obj(v)).slice(0, n)) { const y = f(x); if (id(k) && y !== '' && y != null) R[k] = y; } return R; }, num = (x) => (Number.isInteger(x) && x >= 0 && x < 4 ? x : null), a = obj(s.a), al = obj(s.al);
+  return { ed: line(s.ed, 30), dev: line(s.dev, 50), devok: s.devok ? 1 : 0, types: ids(s.types, 2), own: line(s.own, 60), pre: id(s.pre), look: id(s.look), a: { use: few(a.use, num, 12), lg: ids(a.lg, 12), num: id(a.num), sp: id(a.sp), clubs: num(a.clubs), nudge: id(a.nudge) }, fav: ids(s.fav, 60), on: ids(s.on, 220), why: few(s.why, num, 200), use: few(s.use, num, 8), set: few(s.set, id, 8), al: { want: ids(al.want, 8), way: id(al.way) } };
+}
 // 🗞 The daily feedback summary (Slip, Dec 23: "How do we automate some of this feed back to then share with you"). Read only.
 // No key is shared: GitHub signs a short-lived pass for the robot in Slip's private repo, and the bot checks that signature and that
 // the pass names that one workflow on its main branch. The numbers are GitHub's own ids, so a renamed or copied repo can't pass.
@@ -2482,12 +2490,18 @@ async function fbRobot(jwt) {
 async function fbDigest(kv) {
   const now = Date.now(), keys = async (prefix, max) => { const L = []; let cursor; do { const l = await kv.list({ prefix, limit: 500, cursor }); L.push(...l.keys); cursor = l.list_complete ? '' : l.cursor; } while (cursor && L.length < max); return L; };
   const read = async (names) => { const L = []; for (let i = 0; i < names.length; i += 25) L.push(...await Promise.all(names.slice(i, i + 25).map(async (k) => { try { return JSON.parse(await kv.get(k)); } catch (e) { return null; } }))); return L.filter(Boolean); };
-  const rk = await keys('fb:r:', 2000), pick = rk.filter((k) => { const m = k.metadata || {}; return !m.at || m.at > now - 30 * 864e5 || !['done', 'no'].includes(m.st); }), vk = await keys('fb:v:', 2000);
+  const rk = await keys('fb:r:', 2000), pick = rk.filter((k) => { const m = k.metadata || {}; return !m.at || m.at > now - 30 * 864e5 || !['done', 'no'].includes(m.st); }), vk = await keys('fb:v:', 2000), kk = await keys('fb:k:', 1000);
   const reports = (await read(pick.slice(0, 250).map((k) => k.name))).map((r) => { const f = r.from || {}, last = r.talk.length ? r.talk[r.talk.length - 1] : null;
     return { id: r.id, ty: r.ty, area: r.area, at: r.at, st: r.st, up: r.up || r.at, name: ownFirst(r.name), t: r.t, better: r.better, prompt: r.prompt, often: r.often, sev: r.sev, topic: r.topic, pics: r.pics.length, hints: r.hints || [], waiting: last && last.w === 'me' ? { t: last.t, at: last.at } : null,
       from: { ed: f.ed, ver: f.ver, os: f.os, br: f.br, dev: f.dev, look: f.look, page: f.page, sw: f.sw } }; });
   const votes = await read(vk.slice(0, 500).map((k) => k.name)), sum = (L) => { const S = {}; for (const v of L) for (const [id, x] of Object.entries(v.r || {})) { const q = S[id] || (S[id] = { n: x.n, up: 0, down: 0, use: 0, fav: 0 }); if (x.v === 1) q.up++; if (x.v === -1) q.down++; if (x.u) q.use++; if (x.f) q.fav++; } return S; };
-  return { ok: true, at: now, reports, left: { reports: Math.max(0, pick.length - 250), votes: Math.max(0, vk.length - 500) }, voters: votes.length, votes: sum(votes), changed: { voters: votes.filter((v) => v.at > now - 864e5).length, votes: sum(votes.filter((v) => v.at > now - 864e5)) } };
+  // 🧰 My Club Kit answers, added up without names: types, setup per device, looks, alerts, stars, what's on, and why things get put away
+  const kits = await read(kk.slice(0, 200).map((k) => k.name)), K = { players: kits.length, day: kits.filter((k) => k.at > now - 864e5).length, types: {}, own: [], device: {}, look: {}, way: {}, fav: {}, on: {}, why: {}, use: {} }, add = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
+  for (const k of kits) {
+    k.types.forEach((t) => add(K.types, t)); if (k.own && K.own.length < 40) K.own.push(k.own); add(K.device[k.dev] || (K.device[k.dev] = {}), k.pre || 'own mix'); add(K.look, k.look); add(K.way, k.al.way); k.fav.forEach((f) => add(K.fav, f)); k.on.forEach((f) => add(K.on, f));
+    for (const [f, w] of Object.entries(k.why)) add(K.why[f] || (K.why[f] = {}), ['', 'no need', 'too busy', 'did not work'][w]); for (const [d, u] of Object.entries(k.use)) if (u) add(K.use, d);
+  }
+  return { ok: true, at: now, kits: K, reports, left: { reports: Math.max(0, pick.length - 250), votes: Math.max(0, vk.length - 500) }, voters: votes.length, votes: sum(votes), changed: { voters: votes.filter((v) => v.at > now - 864e5).length, votes: sum(votes.filter((v) => v.at > now - 864e5)) } };
 }
 async function feedbackRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -2547,6 +2561,14 @@ async function feedbackRoute(req, env, ctx) {
     if (Object.keys(r).length) await kv.put('fb:v:' + tok, JSON.stringify({ n: name, c: String(o.club || '').replace(/\D/g, '').slice(0, 9), ed: line(o.ed, 30), at: Date.now(), r })); else await kv.delete('fb:v:' + tok);
     return out({ ok: true });
   }
+  if (o.do === 'kit') {
+    const tok = /^[a-f0-9]{32}$/.test(String(o.tok || '')) ? String(o.tok) : '', name = line(o.name, 40);
+    if (!tok) return out({ error: 'Those answers didn\'t come through. Try again.' }, 400);
+    if (!(await clanLimit(env, req, 'feedbackkit', 60))) return out({ error: 'That\'s a lot of changes for one hour. Try again a little later.' }, 429);
+    if (o.s === null) { await kv.delete('fb:k:' + tok); return out({ ok: true }); }
+    if (name.length < 2 || !o.s || typeof o.s !== 'object') return out({ error: 'Those answers need an owner name.' }, 400);
+    await kv.put('fb:k:' + tok, JSON.stringify(Object.assign({ n: name, c: String(o.club || '').replace(/\D/g, '').slice(0, 9), at: Date.now() }, fbKit(o.s, line)))); return out({ ok: true });
+  }
   if (o.do === 'mine') {
     const L = (Array.isArray(o.list) ? o.list : []).slice(0, 12), res = [];
     for (const x of L) { const r = await load(okId(x && x.id)); if (r && x.tok && r.tok === x.tok) res.push(pub(r)); }
@@ -2580,6 +2602,11 @@ async function feedbackRoute(req, env, ctx) {
     const l = await kv.list({ prefix: 'fb:v:', limit: 100, cursor: o.cur || undefined });
     const rows = await Promise.all(l.keys.map(async (k) => { try { return Object.assign({ id: k.name.slice(5) }, JSON.parse(await kv.get(k.name))); } catch (e) { return null; } }));
     return out({ ok: true, rows: rows.filter((x) => x && x.r), cur: l.list_complete ? '' : l.cursor || '' });
+  }
+  if (o.do === 'kits') {
+    const l = await kv.list({ prefix: 'fb:k:', limit: 100, cursor: o.cur || undefined });
+    const rows = await Promise.all(l.keys.map(async (k) => { try { return JSON.parse(await kv.get(k.name)); } catch (e) { return null; } }));
+    return out({ ok: true, rows: rows.filter(Boolean), cur: l.list_complete ? '' : l.cursor || '' });
   }
   if (o.do === 'unrate') { if (/^[a-f0-9]{32}$/.test(String(o.id || ''))) await kv.delete('fb:v:' + o.id); return out({ ok: true }); }
   if (o.do === 'topics') {

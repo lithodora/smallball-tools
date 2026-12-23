@@ -1,0 +1,19 @@
+<!doctype html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */;if(window.parent!==window)document.documentElement.classList.add('emb')</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+<title>My Club Kit · SmallBall.Club</title>
+<meta name="description" content="Set up the SmallBall Club Kit your way: pick a ready-made setup or answer a few quick questions, and see what would change before anything does.">
+<!-- 🧰 My Club Kit (Slip, Dec 23, 2026): the one front door for setting up the kit. The kit opens this page in its side panel
+     (kit.js myKit → fbOpen) and sends its switches (do:'ctx'); this page only shows a preview until "Use this setup"
+     (do:'apply'), and the kit makes the change, keeps an undo and reloads. Opened on its own it is a try-out with no kit behind
+     it. Answers are kept by the kit on the player's device (localStorage sbx-mykit). Every message has sbfb:1.
+     setups.js = which switch belongs to which setup. my-kit.js = the page. -->
+<link rel="stylesheet" href="../feedback/feedback.css?v=3">
+<link rel="stylesheet" href="my-kit.css?v=1">
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<header class="hd"><div class="in"><div class="ball" aria-hidden="true">🧰</div><div class="ht"><h1>My Club Kit</h1><p>Your kit, set up your way.</p></div><button type="button" class="x" id="x" aria-label="Close" hidden>✕</button></div></header>
+<main id="m"><nav class="mk-nav" id="nav" aria-label="My Club Kit"></nav><div id="ban"></div><div id="v" class="mk-v"></div></main>
+<div class="mk-why" id="why" hidden role="group" aria-label="Why did you put it away?"></div><div class="mk-toast" id="toast" role="status"></div>
+<script src="setups.js?v=1"></script><script src="my-kit.js?v=1"></script>
+<script>if(window.parent===window){var s=document.createElement('script');s.src='../assets/sitebar.js';s.defer=true;document.head.appendChild(s)}</script>
+</body></html>

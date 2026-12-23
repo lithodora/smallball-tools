@@ -13,6 +13,7 @@ main,.hd .in{max-width:1180px}
 .one .pics{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}.one .pics a{display:block}.one .pics img{width:100%;max-height:300px;object-fit:contain;background:#081021;border-radius:10px;display:block}
 .one blockquote{margin:10px 0;padding:10px 14px;background:var(--navy);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.one .pr{border:2px solid #6b4fc4}
 .sb{display:grid;gap:7px}.sb details{background:var(--card);border-radius:12px;padding:10px 12px}.sb summary{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,58px) minmax(80px,1fr);gap:8px;align-items:center;font-weight:700;font-size:16px}.sb summary span{white-space:nowrap}.sb i{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--navy)}.sb i u{background:#4ade80}.sb i s{background:#ff5a6e}.sb p{margin:8px 0 0;font-size:15px}
+.kb{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(70px,2fr) 60px;gap:10px;align-items:center;font-size:16px}.kb em{font-style:normal}.kb i{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--card)}.kb i u{background:var(--gold,#facc15)}
 @media(max-width:620px){.sb summary{grid-template-columns:repeat(4,auto);justify-content:start}.sb summary b,.sb summary i{grid-column:1/-1}}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.muted{color:var(--soft);font-size:14px}
 @media(max-width:860px){.lg{grid-template-columns:1fr}.one{position:static;max-height:none}}
@@ -31,6 +32,7 @@ main,.hd .in{max-width:1180px}
     <div class="lg" id="lg"><div id="list"></div><div id="one"></div></div>
   </div>
 </main>
+<script src="../../my-kit/setups.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -52,9 +54,9 @@ main,.hd .in{max-width:1180px}
   function paint() {
     var n = function (f) { return ROWS.filter(f).length; };
     $('sum').textContent = ROWS.length + ' reports · ' + n(function (r) { return r.st === 'new'; }) + ' new · ' + n(function (r) { return r.w; }) + ' waiting on you';
-    tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log'], ['rates', '📊 Scoreboard']]), F.ty, function (v) { F.ty = v; if (v === 'rates') { paint(); return rates(); } if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
+    tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log'], ['rates', '📊 Scoreboard'], ['kits', '🧰 Setups']]), F.ty, function (v) { F.ty = v; if (v === 'rates') { paint(); return rates(); } if (v === 'kits') { paint(); return kits(); } if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
     tabs($('st'), [['open', 'Open'], ['all', 'All']].concat(Object.keys(ST).map(function (k) { return [k, ST[k]]; })), F.st, function (v) { F.st = v; paint(); });
-    var sbd = F.ty === 'rates'; $('sb').hidden = !sbd; $('st').hidden = $('tools').hidden = $('lg').hidden = sbd; if (sbd) return;
+    var sbd = F.ty === 'rates' || F.ty === 'kits'; $('sb').hidden = !sbd; $('st').hidden = $('tools').hidden = $('lg').hidden = sbd; if (sbd) return;
     var L = seen(); $('list').innerHTML = L.map(function (r) { return '<button type="button" class="it' + (CUR === r.id ? ' on' : '') + '" data-id="' + r.id + '" data-ty="' + esc(r.ty) + '"><b>' + esc(r.n) + '</b>' + (r.ss ? ' 🦸' : '') + (r.p ? ' 📸' : '') + (r.pr ? ' ✨' : '') + (r.w ? ' 💬' : '') + '<span class="s">' + esc(r.s) + '</span><small>' + ST[r.st] + ' · ' + esc(r.area) + ' · ' + when(r.at) + '</small></button>'; }).join('') || '<p class="muted">Nothing here.</p>';
   }
   $('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); };
@@ -96,6 +98,25 @@ main,.hd .in{max-width:1180px}
     tabs($('so'), Object.keys(SORTS).map(function (k) { return [k, SORTS[k]]; }), SORT, function (v) { SORT = v; board(); });
     $('sbc').onclick = function () { csv('feature-scoreboard.csv', [['Feature', 'Thumbs up', 'Thumbs down', 'Use it a lot', 'Favorite', 'Who likes it', 'Who doesn\'t', 'Who uses it a lot', 'Whose favorite']].concat(tally().map(function (b) { return [b.n, b.up.length, b.dn.length, b.u.length, b.f.length, b.up.join(', '), b.dn.join(', '), b.u.join(', '), b.f.join(', ')]; }))); };
     $('sbp').onclick = function () { var L = tally(); navigator.clipboard.writeText('SmallBall feature scoreboard, ' + when(Date.now()) + ', ' + L.who + ' voters (👍 / 👎 / uses it a lot / favorite):\n' + L.map(function (b) { return '- ' + b.n + ': ' + [b.up.length, b.dn.length, b.u.length, b.f.length].join(' / '); }).join('\n')).then(function () { $('sbp').textContent = '✓ Copied'; }, function () { $('sbp').textContent = 'Couldn\'t copy'; }); };
+  }
+  // 🧰 My Club Kit answers (../../my-kit/): what players call themselves, their setup on each device, and the best starting kit
+  function kits() {
+    var L = [], K = window.SBKit; $('sb').innerHTML = '<p>Loading…</p>';
+    (function more(cur) { return api({ do: 'kits', cur: cur }).then(function (o) { L = L.concat(o.rows); if (o.cur) return more(o.cur); }); })('').then(function () { $('sb').innerHTML = L.length ? kitsHtml(L, K) : '<p>No answers yet. They show up here when a player sets up My Club Kit and says yes to sending.</p>'; }).catch(function () { $('sb').innerHTML = ''; });
+  }
+  function kitsHtml(L, K) {
+    var nm = function (k) { return K.by[k] ? K.by[k].n : k; }, pick = function (T, k) { var t = T.filter(function (x) { return x[0] === k; })[0]; return t ? t[1] : ''; }, ty = function (k) { return pick(K.TYPES, k) || 'Their own mix'; }, WHY = ['', 'don’t need it', 'too busy', 'didn’t work'];
+    var tal = function (f) { var B = {}; L.forEach(function (p) { [].concat(f(p)).forEach(function (k) { if (k) B[k] = (B[k] || 0) + 1; }); }); return Object.keys(B).map(function (k) { return [k, B[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
+    var bars = function (t, R, f) { return R.length ? '<h2>' + t + '</h2>' + R.slice(0, 15).map(function (x) { return '<div class="kb"><b>' + esc(f(x[0])) + '</b><i><u style="width:' + x[1] / R[0][1] * 100 + '%"></u></i><span>' + x[1] + '</span></div>'; }).join('') : ''; };
+    var on = tal(function (p) { return p.on; }).filter(function (x) { return K.by[x[0]] && x[1] * 2 >= L.length; }).map(function (x) { return x[0]; }), was = K.list.filter(function (x) { return x.t !== 'fix' && x.d; }).map(function (x) { return x.k; }), names = function (A) { return esc(A.map(nm).join(', ')) || 'none'; };
+    var dev = {}; L.forEach(function (p) { (dev[p.dev || '?'] = dev[p.dev || '?'] || []).push(p); });
+    return '<p>' + L.length + (L.length === 1 ? ' device has' : ' devices have') + ' sent answers.' + (L.length < 20 ? ' Wait for about 20 before changing how the kit starts.' : '') + '</p>' + bars('What they call themselves', tal(function (p) { return p.types; }), ty) +
+      (L.some(function (p) { return p.own; }) ? '<p><b>In their own words:</b> ' + esc(L.map(function (p) { return p.own; }).filter(Boolean).join(' · ')) + '</p>' : '') +
+      '<h2>Setup used most on each device</h2>' + Object.keys(dev).sort(function (a, b) { return dev[b].length - dev[a].length; }).map(function (d) { var B = {}, k; dev[d].forEach(function (p) { B[p.pre || '-'] = (B[p.pre || '-'] || 0) + 1; }); k = Object.keys(B).sort(function (a, b) { return B[b] - B[a]; })[0]; return '<div class="kb"><b>' + esc(d) + '</b><em>' + esc(ty(k)) + '</em><span>' + B[k] + ' of ' + dev[d].length + '</span></div>'; }).join('') +
+      '<h2>Best starting kit</h2><p>' + on.length + ' features are on for at least half of them.</p><p><b>Starts on today, but under half keep it:</b> ' + names(was.filter(function (k) { return on.indexOf(k) < 0; })) + '</p><p><b>Starts off today, but at least half have it on:</b> ' + names(on.filter(function (k) { return was.indexOf(k) < 0; })) + '</p>' +
+      bars('⭐ Favorites', tal(function (p) { return p.fav; }), nm) + bars('Why they put things away', tal(function (p) { return Object.keys(p.why).map(function (k) { return k + '|' + p.why[k]; }); }), function (k) { var x = k.split('|'); return nm(x[0]) + ': ' + WHY[x[1]]; }) +
+      bars('How to reach them', tal(function (p) { return p.al.way; }), function (k) { return { p: '📱 Phone', e: '📧 Email', b: 'Both', x: 'Neither' }[k] || k; }) + bars('Numbers', tal(function (p) { return p.a.num; }), function (k) { return pick(K.NUM, k); }) + bars('Scores', tal(function (p) { return p.a.sp; }), function (k) { return pick(K.SP, k); }) + bars('Looks', tal(function (p) { return p.look; }), function (k) { return { classic: '🕰️ 2005 Classic', classicnight: '🌙 2005 Night', smallball: 'SmallBall' }[k] || k; }) +
+      '<h2>One by one</h2>' + L.slice().sort(function (a, b) { return b.at - a.at; }).map(function (p) { return '<details><summary style="display:block">' + esc(p.n + ' · ' + (p.types.map(ty).join(' + ') || p.own || 'no type')) + '</summary><p>' + [when(p.at) + (p.c ? ', club #' + p.c : ''), p.dev + (p.devok ? ' (confirmed)' : '') + ', ' + p.on.length + ' features on', p.a.lg.length ? 'In: ' + p.a.lg.map(function (k) { return pick(K.LG, k); }).join(', ') : '', K.USE.map(function (u) { return u[1] + ': ' + (K.HOW[p.a.use[u[0]]] || '?').toLowerCase(); }).join(' · '), p.fav.length ? 'Favorites: ' + p.fav.map(nm).join(', ') : '', 'Uses: ' + (K.DEV.filter(function (d) { return p.use[d[0]]; }).map(function (d) { return d[1] + ' ' + K.HOW[p.use[d[0]]].toLowerCase() + (p.set[d[0]] ? ' (' + ty(p.set[d[0]]) + ')' : ''); }).join(', ') || 'none said')].filter(Boolean).map(esc).join('<br>') + '</p></details>'; }).join('');
   }
   function csv(file, rows) {
     var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };

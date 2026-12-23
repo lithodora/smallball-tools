@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.350.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.350.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.350.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.350.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.351.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.351.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.351.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.351.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -33,6 +33,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.351.0: 🧰 My Club Kit)
+- 🧰 **My Club Kit:** one place to set up the kit your way. On a computer or iPad press 🧰 **Club Kit → My Club Kit**. On a phone tap **☰ → My Club Kit**. It is also at the top of ⚙ Club Kit settings.
+- **Eight ready-made setups:** Keep it simple, 2005 purist, 2005 purist with a modern twist, Data hound, Trainer, Competitor, Fan and Everything. Or answer 9 quick questions about how you play.
+- **You see what would change first.** Nothing changes until you press **Use this setup**. **Undo** and **Back to before My Club Kit** put everything back.
+- ⭐ **Favorites** stay on in every setup, and you can save your own setups under a name.
+- **Alerts:** say what you want to hear about and how (phone, email or both), and your picks come along to SB Alerts.
+- Each device keeps its own setup, and your answers stay on that device.
 
 ## December 23, 2026 (Club Kit 1.350.0: 😌 Easy watching)
 - 😌 **Easy watching:** press **Easy** beside the speed buttons under any game. The waiting between pitches and innings flies by, and every pitch, hit and pickoff throw plays at normal speed. You see the whole game in about half the time, and the score never changes. Computer, phone and iPad.

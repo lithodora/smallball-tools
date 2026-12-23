@@ -65,8 +65,11 @@ review, so the banner would nag store users about a version they can't get yet).
 - **Host access play.smallball.com (content scripts):** the kit adds its tools to SmallBall's own pages.
 - **Host access raw.githubusercontent.com:** reads the public Hold the Hill board for alerts.
 - **Host access www.twitch.tv (content script, since 1.137.0):** shows a small bet and game-request panel on the SmallBallSportsNetwork channel page only (`twitch.js`). It reads the stream's public live feed and, when the user taps a bet, types the chat command into Twitch's chat box for them. It reads no Twitch data, sign-ins or other pages.
-- **Remote code:** No. **Data collected:** none (the only things sent are a logo the player chooses to share and
-  chat messages the player sends; see the privacy page).
+- **Remote code:** No. **Data collected:** only what a player chooses to send: a logo, a chat message, a 👍 👎 vote (with
+  their owner name) or a 📝 Feedback report (what they wrote, a name, screenshots, the page and kit settings). See the privacy page.
+- **Data usage boxes (Privacy practices tab):** tick Personally identifiable information, Personal communications, Website content and
+  User activity. 🧰 My Club Kit keeps its answers on the device; sending them stays off (`SEND` in `docs/my-kit/my-kit.js`) until these
+  boxes are ticked, the Firefox data notice is agreed with Lithodora, and the privacy page's "What it sends" table has a line for it.
 
 ### Reviewer test notes
 Reviewers need a SmallBall account to see anything (the kit only works on play.smallball.com). SmallBall accounts
