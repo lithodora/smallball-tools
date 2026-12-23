@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # today's main, not main as it was when this run was queued (up to 100 minutes ago): an old copy of the file can never be pushed
       - uses: actions/setup-node@v4
         with:
           node-version: 20
