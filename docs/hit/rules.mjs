@@ -44,3 +44,13 @@ export function dayDone(S, you, them, box, rnd = Math.random) {   // your score 
 export const pct = (t) => (t.w + t.d / 2) / Math.max(1, t.w + t.l + t.d);
 export const table = (S) => S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => pct(b) - pct(a) || (b.rs - b.ra) - (a.rs - a.ra) || a.i - b.i);
 export const place1 = (S) => table(S).findIndex((t) => !t.i) + 1;
+
+// ── what a swing turns into, in a game ──
+// q = how far off the timing was (0 = perfect, 1 = barely touched it), power 0 to 9, rip = a hard swipe. Tuned to real SmallBall box scores
+// (Seasons 485 and 486: 3.6 of 100 balls in play are homers, and 52 of 100 others fall in for hits). Even a perfect swing is only a homer some of the time.
+export function batted(q, power, lvl, rip, rnd = Math.random) {
+  if (!lvl) { const x = rnd(); return x < .08 ? "hr" : x < .45 ? "ground" : x < .6 ? "fly" : "line"; }
+  if (q > .55 && rnd() < .55 * (q - .55) / .45) return "foul";
+  if (rnd() < Math.max(0, 1 - q / .5) * [0, .1, .085, .075][lvl] * (.35 + 1.3 * power / 9) * (rip ? 1.25 : 1)) return "hr";
+  const x = rnd(), pop = .06 + .3 * q, ground = .27 + .18 * q, fly = .22; return x < pop ? "pop" : x < pop + ground ? "ground" : x < pop + ground + fly ? "fly" : "line";
+}

@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -117,6 +117,16 @@ if (part("game")) { // when the whole lineup is out of TP the game waits for the
 if (part("game")) { // a real club's men bring their ratings, and those come from box scores, not skills
   const p = await open(390, 760, 1, "?game=inning&club=748"); await p.waitForFunction(() => /^vs/.test(document.querySelector("#mfoe").textContent), null, { timeout: 9000 }); await p.click("#play"); await p.waitForTimeout(300); const r = await p.evaluate(() => { const { M } = hitTest.now; return { a: M.club.men.slice(0, 9).map((m) => m.r), b: M.foe.men.map((m) => m.r) }; });
   ok([...r.a, ...r.b].every((x) => /^\d{4}$/.test(x)) && new Set(r.a).size > 2 && !p.errs.length, "both clubs have ratings: " + r.a.join(" ") + " vs " + r.b.join(" ") + p.errs); await p.context().close();
+}
+if (part("real")) await Promise.all([1, 2, 3].flatMap((l) => ["ocean", "last"].map((k) => [l, k])).map(async ([l, k]) => { // a full game gives about what real SmallBall does: 3.6 homers and 50 hits for every 100 balls in play (timing off by 80 ms, like a person's)
+  const f = k === "last" ? JSON.parse(fs.readFileSync("docs/hit/parks.json")).parks.at(-1).f : k, p = await open(390, 760, 1, "?game=inning&park=" + f); await p.click(`#lv button:nth-child(${l + 1})`); await p.waitForFunction(() => /^vs/.test(document.querySelector("#mfoe").textContent), null, { timeout: 9000 }); await p.click("#play"); await p.waitForTimeout(400);
+  const t = await p.evaluate(() => { hitTest.fast = 0; const N = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283 * Math.random()), t = { n: 0, hr: 0, out: 0, pop: 0, ground: 0, foul: 0 }; for (let i = 0; i < 5000; i++) { const r = hitTest.meet(N() * .08, 5); if (r === "foul") t.foul++; else if (r !== "miss") { t.n++; if (r === "hr") t.hr++; if (/out/.test(r)) { t.out++; t[r.split(" ")[0]]++; } } } return t; });
+  const hr = 100 * t.hr / t.n, in1 = 100 * (t.n - t.out - t.hr) / (t.n - t.hr); ok(hr > 1.5 && hr < 9 && in1 > 37 && in1 < 72 && t.pop > t.n * .06 && t.ground > t.n * .04 && t.foul, `real, level ${l + 1}, ${f} (${(await p.evaluate(() => hitTest.now.K.ft)).toFixed(3)}): ${hr.toFixed(1)} homers and ${in1.toFixed(0)} other hits per 100, pop-ups ${(100 * t.pop / t.n).toFixed(0)}`); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
+}));
+if (part("real")) { // what each one looks like
+  const p = await open(390, 760, 1, "?game=inning"), seen = {}; await p.click("#lv button:nth-child(3)"); await p.click("#play"); await waitFor(p, "is up"); 
+  for (let i = 0; i < 400 && Object.keys(seen).length < 4; i++) { const outs = await p.evaluate(() => (hitTest.now.M.outs = 0)), r = await p.evaluate(() => { hitTest.fast = 0; return hitTest.meet((Math.random() - .5) * .34, 5); }); if (!/^(pop out|foul|fly out|ground out)$/.test(r) || seen[r]) continue; seen[r] = await p.innerText("#say b"); await p.evaluate(() => { hitTest.fast = 1; }); await p.waitForTimeout(850); await snap(p, "real-" + r.split(" ")[0]); if (r === "foul") { await p.waitForFunction(() => hitTest.now.g.ph !== "fly", null, { timeout: 9000, polling: 30 }); ok(await p.evaluate((o) => hitTest.now.M.strikes > 0 && hitTest.now.M.outs === o, outs), "a foul is a strike, not an out"); } await p.waitForFunction(() => /is up|Your turn|Take/.test(document.querySelector("#say b").textContent) || hitTest.now.g.ph === "wind", null, { timeout: 9000 }); }
+  ok(Object.keys(seen).length > 2 && !p.errs.length, "pop-ups, flies, grounders and fouls all show: " + Object.values(seen).join(", ") + p.errs); await p.context().close();
 }
 // Run, Steal and Mitt: a good player, then a bad one, at every level
 const tally3 = (p) => p.evaluate(() => [...document.querySelectorAll("#dots i")].map((d) => d.className).filter(Boolean));
