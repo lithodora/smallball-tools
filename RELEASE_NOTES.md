@@ -9,12 +9,19 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.45 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.62 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.63 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 22, 2026 (Hold the Hill: one matchup card per game)
+- ⚾ **A Hill result is now one big picture:** both clubs with their logos, a huge score, the game number, where each club sits on the ladder now, the Club Bucks each side earned and what happened.
+- Everyday results are calm and easy to read. The shiny version is saved for a new Ace, a title shot, an Ace's Revenge and a Hill Classic. The Farm Hill keeps its wood frame.
+- 🥊 New charges are one picture too: both clubs, their stars, the odds, what it takes to win the charge, and the props. 📡 Games found get the same card before the score is in.
+- 🪜 The Ace and the clubs with a title shot now share one ladder picture.
+- 🚪 The next title shot shows a time instead of a countdown that ran past zero.
 
 ## December 22, 2026 (Club Kit 1.332.2: 🃏 trade for your own men)
 

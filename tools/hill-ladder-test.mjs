@@ -17,25 +17,25 @@ const man = (r, o) => ({ Email: "p" + r, Discord: "Owner " + r, Club: "Club " + 
 let P = Array.from({ length: 14 }, (_, r) => man(r)), hook = "https://discord.com/api/webhooks/123456789012345678/t";
 const cfg = { SEASON: 5, CHALLENGE_REACH: 5, LADDER_POST_SIZE: 15, BASE_REWARD: 10, DOUBLE_UNTIL: 5, DISCORD_WEBHOOK_URL: hook, FARM_WEBHOOK_URL: "111111111111111111", BOARD_LINK: "https://smallball.club/hill/" };
 Object.assign(G, { cfg_: () => cfg, now_: () => clock, log_: () => {}, players_: () => ({ rows: P }), readTable_: () => ({ rows: [{ Reign: 53, Defenses: 4, End: "" }] }), moundOpenTo_: () => to, moundNextAt_: () => new Date(+clock + 36e5), heavy_: (p) => p.Rank === 4, snapshotBoard_: () => {}, cardButtons_: () => null });
-const zones = () => asks.at(-1).map((p) => [p.z, p.clubs.map((c) => c.rank).join()]), news = "✅ **Result** · Owner 3 over Owner 2, 9–4";
+const zones = () => asks.at(-1).flatMap((p) => [p, p.under].filter(Boolean)).map((p) => [p.z, p.clubs.map((c) => c.rank).join()]), news = "✅ **Result** · Owner 3 over Owner 2, 9–4";
 
 // the zones follow the rules
 G.post_(news + "\n\n" + G.standingsText_()); assert.deepEqual(zones(), [["ace", "0"], ["shot", "1"], ["near", "2,3,4,5,6"], ["climb", "7,8,9,10,11,12,13"]]);
-assert.equal(sent.length, 1); let E = sent[0].embeds; assert.equal(E.length, 5); assert.deepEqual(E.slice(1).map((x) => x.image.url), asks.at(-1).map((p, i) => `https://b.test/art/${p.z}${i}.png`));
-assert.match(E[0].description, /13 contenders\n🚪 #2 gets a title shot <t:\d+:R>/); assert.doesNotMatch(JSON.stringify(sent), /⟦|Contenders\*\*/); assert.deepEqual([...asks.at(-1)[0].tags], ["REIGN 53", "4 DEFENSES", "NEXT +160"]); assert.match(asks.at(-1)[2].clubs[2].tag, /Heavy/);
+assert.equal(sent.length, 1); let E = sent[0].embeds; assert.equal(E.length, 4, "the Ace and the title shots share a picture"); assert.deepEqual(E.slice(1).map((x) => x.image.url), asks.at(-1).map((p, i) => `https://b.test/art/${p.z}${i}.png`));
+assert.match(E[0].description, /13 contenders\n🚪 #2 gets a title shot at <t:\d+:t> if/); assert.doesNotMatch(JSON.stringify(sent), /⟦|Contenders\*\*/); assert.deepEqual([...asks.at(-1)[0].tags], ["REIGN 53", "4 DEFENSES", "NEXT +160"]); assert.match(asks.at(-1)[1].clubs[2].tag, /Heavy/);
 to = 5; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5", "6,7,8,9,10", "11,12,13"]); to = 999; G.standingsText_(); assert.deepEqual(zones().map((z) => z[1]), ["0", "1,2,3,4,5,6,7", "8,9,10,11,12,13"]); to = 1;
 const real = asks.at(-3); // the pictures themselves, from the bot
-const a = await draw({ pics: real }); assert.equal(a.ok, true, a.error); assert.equal(new Set(a.pics.map((x) => x.url)).size, 4); const n = pics.size; await draw({ pics: real }); assert.equal(pics.size, n, "the same ladder is drawn once");
+const a = await draw({ pics: real }); assert.equal(a.ok, true, a.error); assert.equal(new Set(a.pics.map((x) => x.url)).size, 3); const n = pics.size; await draw({ pics: real }); assert.equal(pics.size, n, "the same ladder is drawn once");
 for (const v of pics.values()) assert.ok(Buffer.from(v).readUInt32BE(16) >= Buffer.from(v).readUInt32BE(20) * 1.3, "wide enough to stay readable in Discord");
 assert.equal((await draw({ pics: [{ k: "zone" }, { k: "zone", z: "zzz", clubs: "x", tags: 5 }, { k: "zone", z: "ace", clubs: [] }, { k: "zone", farm: 1, z: "near", title: "<&>", clubs: [{ id: "1", owner: "🔥" }] }] })).ok, true);
 
 // the Farm: its own words, sent by the bot to its own channel
-sent = []; G.withLad_("farm", () => G.post_(news + "\n\n" + G.standingsText_())); assert.deepEqual([...asks.at(-1)].map((p) => p.title), ["TOP DOG", "AT THE BARN DOOR", "ON THE FENCE", "OUT IN THE PASTURE"]); assert.equal(sent.length, 1); assert.equal(sent[0].embeds.length, 5); assert.equal(sent[0].embeds[1].color, 0xD29A2C); assert.doesNotMatch(JSON.stringify(sent), /⟦/);
+sent = []; G.withLad_("farm", () => G.post_(news + "\n\n" + G.standingsText_())); assert.deepEqual([...asks.at(-1)].flatMap((p) => [p, p.under].filter(Boolean)).map((p) => p.title), ["TOP DOG", "AT THE BARN DOOR", "ON THE FENCE", "OUT IN THE PASTURE"]); assert.equal(sent.length, 1); assert.equal(sent[0].embeds.length, 4); assert.equal(sent[0].embeds[1].color, 0xD29A2C); assert.doesNotMatch(JSON.stringify(sent), /⟦/);
 const farm = await draw({ pics: asks.at(-1) }); assert.equal(farm.ok, true, farm.error);
 
 // a long post keeps its pictures, a blocked one still has them when it is sent again, and nobody on the mound is fine
-sent = []; G.post_("📰 News\n" + ("word ".repeat(30) + "\n").repeat(18) + G.standingsText_()); assert.ok(sent.length > 1); assert.equal(sent.at(-1).embeds.length, 5); assert.equal(sent[0].embeds.length, 1);
-let kept = ""; const was = G.sendChunk_, q = G.queueRetry_; G.sendChunk_ = () => 0; G.queueRetry_ = (c) => { kept = c; }; G.post_(news + "\n\n" + G.standingsText_()); G.sendChunk_ = was; G.queueRetry_ = q; sent = []; G.sendChunk_(hook, "Hold the Hill", kept); assert.equal(sent[0].embeds.length, 5);
+sent = []; G.post_("📰 News\n" + ("word ".repeat(30) + "\n").repeat(18) + G.standingsText_()); assert.ok(sent.length > 1); assert.equal(sent.at(-1).embeds.length, 4); assert.equal(sent[0].embeds.length, 1);
+let kept = ""; const was = G.sendChunk_, q = G.queueRetry_; G.sendChunk_ = () => 0; G.queueRetry_ = (c) => { kept = c; }; G.post_(news + "\n\n" + G.standingsText_()); G.sendChunk_ = was; G.queueRetry_ = q; sent = []; G.sendChunk_(hook, "Hold the Hill", kept); assert.equal(sent[0].embeds.length, 4);
 P = P.slice(1); assert.match(G.standingsText_(), /vacant/); assert.equal(asks.at(-1)[0].z, "shot"); P.unshift(man(0));
 
 // no pictures = the text ladder, whole
