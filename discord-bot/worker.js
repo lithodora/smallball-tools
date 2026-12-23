@@ -1208,6 +1208,7 @@ SBSN house style (Slip, Dec 13: one style for every writer and every package):
 - Players: by name only. Never put a uniform number in front of a name.
 - Clubs: the plain club name. Drop clan tags and anything in brackets or between dashes (e.g. "-XsT-", "[TAG]", "(DaM)"), emoji and odd capitals.
 - Scores: the winner's runs first, said in words ("nine to eight"). Only facts on the card.
+- Numbers (Slip, Dec 23): the screen does the talking. Out loud, say only scores, simple records ("three and one") and small counts of twenty or less. Never read out totals, averages, percents, votes, season numbers or any bigger number, even when it's on the card or in the current line. At most one result per line.
 - SmallBall's simulator: say what the numbers show ("we're seeing more homers this week"). Never say the game is broken, unfair or rigged, and never blame the developers.`;
 async function tnAiRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
