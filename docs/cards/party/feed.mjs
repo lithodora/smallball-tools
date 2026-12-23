@@ -1,10 +1,20 @@
 // 🃏 The Rip Party's data, shared by the SBSN party board (cards/party/), the Just Ripped side window and the 🃏 Party tab in
 // the SBSN Live Companion: finished packs from the sbsn-live relay (/rips) and trades from the trade forum (/trade).
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
-import { RANK, PRETTY } from "../card-view.mjs?v=5";
+import { RANK, PRETTY } from "../card-view.mjs?v=6";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
 export const PARTY = { open: Date.parse("2026-12-24T00:00:00Z"), end: Date.parse("2026-12-26T05:00:00Z") };   // when packs open; the broadcast ends when Christmas Day does
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// 🎁 The Christmas ticket collection (cards/gifts/, Benton: "Announce the collection a bunch on rip party. Used now or to grow the game as
+// new owners come in"): tickets that reached club 1552 inside the window, from the Prize Vault's own list (filled hourly).
+export const GIFTS = { from: Date.parse("2026-12-23T19:15:00Z"), to: Date.parse("2026-12-25T17:00:00Z") };
+export async function giftFeed(demo) {
+  if (demo) return (await demo_()).gifts();
+  const v = await get(new URL("../../vault/vault.json?t=" + Math.floor(Date.now() / 3e5), import.meta.url)); if (!v || !Array.isArray(v.tickets)) return null;
+  return v.tickets.filter((t) => t.at >= GIFTS.from && t.at < GIFTS.to).map((t) => ({ id: String(t.id), who: t.owner || t.team || "A friend of SmallBall", what: t.label || "A ticket", at: t.at })).sort((a, b) => b.at - a.at);
+}
+// one line per giver, newest first: { who, n, what: "Quick Train: Pitching" or "3 tickets", at }
+export const givers = (L) => { const m = new Map(); for (const t of L) { const g = m.get(t.who) || { who: t.who, n: 0, what: t.what, at: t.at }; g.n++; if (g.n > 1) g.what = g.n + " tickets"; m.set(t.who, g); } return [...m.values()]; };
 export const send = (b) => fetch(RELAY + "/rips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SBSN just now. Try again in a minute." }));
 export const best = (m) => (m.kind === "gift" ? (m.g === "dt" ? 120 : m.g ? 85 : 80) : m.kind === "leg" ? 19 : 0) + (m.par === "star" ? 40 : m.par === "sweater" ? 14 : 0) + RANK(m);
 export const isBig = (m) => !!m && (m.par === "hawt" || m.kind === "gift" || m.par === "one" || !!m.one);
@@ -43,5 +53,6 @@ async function demoStart() {
   const t0 = Date.now(); for (let i = 0; i < 5; i++) make(t0 - (5 - i) * 60000);
   const LINES = ["Look what I pulled!", "Best card in my binder", "Not for trade. Ever.", "Make me an offer", "My favorite player", "Merry Christmas, SmallBall!"];
   return { rips: () => { const now = Date.now(); if (now > next && !globalThis.__quiet) { if (next) make(now); next = now + 25000; } const v = globalThis.__vote ? { open: true, ends: now + 36e5, n: 14, opts: S.big.slice(0, 5).map((x, i) => Object.assign({ votes: 6 - i }, x)) } : null; return { ok: true, now, packs: S.packs.slice(), big: S.big.slice(0, 12), show: S.show.slice(0, 8), lines: LINES, tot: Object.assign({}, S.tot), vote: v }; },
+    gifts: () => { const now = Date.now(), W = ["Quick Train: Pitching", "Quick Train: Batting", "Stadium: Sample Park", "Quick Train: Running"]; return Array.from({ length: Math.min(9, 3 + Math.floor((now - t0) / 60000)) }, (_, i) => ({ id: "g" + i, who: who[(i * 2) % 5], what: W[i % 4], at: t0 - 6e5 + i * 6e4 })).reverse(); },
     trade: () => { const now = Date.now(), c = (i, j, x) => slim(card(P[i % P.length], j, x)); return { off: false, up: Array.from({ length: 14 }, (_, i) => ({ who: who[i % 5], card: c(i, i, i % 3 ? {} : { par: "holo" }), x: i % 2 ? "" : "any Christmas Star", at: now - 360000 - i * 9e5 })), done: [{ a: who[1], b: who[2], give: [c(1, 1, { par: "holo" })], get: [c(2, 2, { par: "gold", serial: 12 })], at: now - 120000 }] }; } };
 }

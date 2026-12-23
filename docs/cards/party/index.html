@@ -10,7 +10,7 @@
      (private kit, stream.js "Rip Party") puts it between its top bar and ticker, with the game playing in the empty spot top right.
      ?v=side is the small Just Ripped window; ?demo=1 is a rehearsal with made-up packs. -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=5">
+<link rel="stylesheet" href="../card-view.css?v=6">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent;color:#F4EBD9;font-family:Oswald,'Arial Narrow',sans-serif}
 #fit{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
@@ -43,15 +43,15 @@
 <body>
 <div id="fit"></div>
 <script type="module">
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=5";
-import { PARTY, ripFeed, tradeFeed, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=5";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=6";
+import { PARTY, GIFTS, ripFeed, tradeFeed, giftFeed, givers, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=6";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);
 const card = (m, x, y, s, r = 0, cls = "") => `<div class="pb-cd" style="left:${x}px;top:${y}px;transform:scale(${s}) rotate(${r}deg)"><div class="${cls}">${cardHtml(m, m.club || { n: "", t: 0 })}</div></div>`;
 const tell = (o) => { try { if (parent !== window) parent.postMessage(Object.assign({ sbxParty: 1 }, o), "https://play.smallball.com"); } catch (_) {} };   // On Air listens: a beat (the feed is alive) and moments Brock can call
 const nz = (s, a = 88) => `font-size:${Math.max(40, Math.min(a, Math.floor(1270 / Math.max(8, String(s).length)))) }px`;
-let R = null, T = null, okAt = 0, skew = 0; const now = () => Date.now() + skew, seen = new Set(), queue = []; let first = true;
+let R = null, T = null, G = null, okAt = 0, skew = 0; const now = () => Date.now() + skew, seen = new Set(), queue = []; let first = true;
 
 function take(o) {   // new things since the last look go in the queue: big pulls first
   if (o.now) skew = o.now - Date.now();
@@ -62,6 +62,16 @@ function take(o) {   // new things since the last look go in the queue: big pull
   else { queue.push(...L); queue.sort((a, b) => (b.k === "big") - (a.k === "big")); if (queue.length > 14) { const keep = queue.filter((x) => x.k !== "pack"), rest = queue.filter((x) => x.k === "pack").slice(-8); queue.length = 0; queue.push(...keep.slice(0, 10), ...rest); } }   // a rush: the newest packs win, nothing waits long
   R = o; okAt = Date.now();
 }
+
+// 🎁 the ticket collection: every ticket that arrives gets a thank-you once, even when On Air reloads the board between two games
+const SEEN = "sbsn-party-gifts", seenG = (() => { try { const L = JSON.parse(localStorage.getItem(SEEN) || "null"); return Array.isArray(L) ? new Set(L) : null; } catch (_) { return null; } })();
+let giftSeen = DEMO ? null : seenG, giftAt = Date.now() - 420000; const giftsOpen = () => now() < GIFTS.to;
+function takeGifts(L) {
+  G = L; const fresh = giftSeen ? L.filter((t) => !giftSeen.has(t.id)) : []; giftSeen = new Set(L.map((t) => t.id).concat(giftSeen ? [...giftSeen] : []).slice(0, 400));
+  if (!DEMO) try { localStorage.setItem(SEEN, JSON.stringify([...giftSeen])); } catch (_) {}
+  for (const g of givers(fresh).slice(0, 6)) queue.push({ k: "thanks", g });
+}
+const ticket = (what, by) => ({ kind: "gift", g: "tk", src: "xmas", ed: "xmas", n: what, by, club: { n: "another SmallBall owner", t: 0 } });
 
 // ---------- the scenes ----------
 const tots = () => { const t = (R && R.tot) || {}; return `<div class="pb-cnt"><div><b>${(t.packs || 0).toLocaleString("en-US")}</b>Packs ripped</div><div><b>${(t.cards || 0).toLocaleString("en-US")}</b>Cards pulled</div><div><b>${t.santa || 0}/10</b>Santas found</div><div><b>${t.hawt || 0}/12</b>Hawt Dogs found</div></div>`; };
@@ -83,6 +93,12 @@ const S = {
   chase() { const it = (e, a, b) => `<div class="pb-box" style="display:flex;gap:22px;align-items:center;margin-top:12px;padding:8px 20px"><span style="font-size:48px;width:62px;text-align:center">${e}</span><div><div class="pb-v pb-bb">${a}</div><div class="pb-s">${b}</div></div></div>`, t = R.tot || {}; return head("What to chase", "The rare ones") + `<div class="pb-mid"><div class="pb-big pb-bb">Keep an eye out for these</div>${it("🌭", "Hawt Dog", `Only 12 will ever exist this season. ${t.hawt || 0} found so far`)}${it("🎅", "Santa Small", `Only 10, each good for a real Quick Train ticket. ${t.santa || 0} found so far`)}${it("🏟️", "Stadium card and Lefty Santa", "Five stadium cards, each good for a real stadium item, and three Lefty Santas")}${it("🖤", "1 of 1", "One per club, and never another")}${it("🌟", "Christmas Star", "Yours for ripping all five Christmas packs")}${it("🥇", "Gold", "Numbered out of 50")}</div>`; },
   total() { const t = R.tot || {}; const c = (n, l) => `<div class="pb-box" style="border:0;border-radius:14px;margin:0;text-align:center;padding:22px 10px"><div class="pb-bb" style="font-size:120px;line-height:.95;color:#ffe27a">${(n || 0).toLocaleString("en-US")}</div><div class="pb-s" style="font-size:28px">${l}</div></div>`; return head("Party scoreboard", "", "🎄 Since the doors opened") + `<div class="pb-mid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-content:center">${c(t.packs, "packs ripped")}${c(t.cards, "cards pulled")}${c(t.people, "collectors")}${c(t.holo, "holos")}${c(t.gold, "golds")}${c(t.one, "1 of 1s")}${c(t.santa, "Santas of 10")}${c(t.hawt, "Hawt Dogs of 12")}${c(T ? T.done.length : 0, T && T.done.length >= 30 ? "latest trades" : "trades made")}</div>`; },
   vote() { const v = R.vote, m = Math.max(1, ...v.opts.map((x) => x.votes)), L = v.opts.slice().sort((a, b) => b.votes - a.votes).slice(0, 5); return head(v.open ? "Vote now" : "The winner", "Pull of the Party", v.n + " votes") + `<div class="pb-mid">${L.map((x, i) => `<div style="position:relative;height:148px">${card(x.card, 0, 4, .34)}<div style="position:absolute;left:124px;right:0;top:20px"><div class="pb-v pb-bb">${esc(x.who)}: ${esc(cardLine(x.card))}${!v.open && !i ? " 🏆" : ""}</div><div style="display:flex;gap:18px;align-items:center"><div class="pb-bar" style="flex:1"><u style="width:${Math.round(x.votes / m * 100)}%"></u></div><div class="pb-bb" style="font-size:40px;color:#ffe27a;width:60px">${x.votes}</div></div></div></div>`).join("")}<div class="pb-sub" style="margin-top:4px">${v.open ? "Vote on your phone: SmallBall.club/sbsnlive, Party tab" : "Thanks for voting!"}</div></div>`; },
+  gifts() { const L = givers(G || []), n = (G || []).length, open = giftsOpen();
+    return head(open ? "Give a ticket" : "Thank you!", "Christmas tickets", "🎁 SmallBall.club/cards/gifts") + card(ticket("Any ticket", "You"), 60, 112, 1.42, -2, "pb-in") + `<div class="pb-who" style="top:104px"><div class="pb-n pb-bb" style="font-size:76px">${open ? "Got a spare ticket?" : "The collection is closed"}</div>
+      <div class="pb-box" style="margin-top:14px"><div class="pb-k">${open ? "Gift it in your trainer to" : "Collected at"}</div><div class="pb-bb" style="font-size:104px;line-height:.95;color:#ffe27a">Club 1552</div><div class="pb-s">${open ? "Any kind counts. Open until noon Eastern on Christmas Day" : "Thank you to everyone who gave one"}</div></div>
+      <div class="pb-box" style="--k:#7cffcb"><div class="pb-k">Where they go</div><div class="pb-s" style="font-size:28px;color:#fff">To SmallBall owners as Christmas ticket cards with your name on them. Used now, or saved to grow the game as new owners come in</div></div></div>
+      <div class="pb-rest" style="bottom:22px"><div class="pb-k" style="color:#ffe27a">${n ? `${n} ticket${n === 1 ? "" : "s"} given so far. Thank you!` : "Be the first to give one"}</div><div style="height:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${L.slice(0, 6).map((g) => `<div style="background:rgba(0,0,0,.34);border-radius:10px;padding:7px 14px;min-width:0"><div style="font:600 25px/1.2 Oswald;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.who)}</div><div style="font:500 20px/1.2 Oswald;color:#d6ecd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.what)}</div></div>`).join("")}</div></div>`; },
+  thanks({ g }) { return head("Ticket given!", "Thank you", "🎁 SmallBall.club/cards/gifts") + card(ticket(g.what, g.who), 60, 100, 1.78, -2, "pb-in") + `<div class="pb-who" style="left:624px;top:170px;width:488px"><div class="pb-k">Merry Christmas from</div><div class="pb-n pb-bb" style="${nz(g.who, 92)};margin-top:8px">${esc(g.who)}</div><div class="pb-box"><div class="pb-k">Gave</div><div class="pb-v pb-bb">${esc(g.what)}</div></div>${giftsOpen() ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">Want to give one too?</div><div class="pb-s" style="font-size:30px;color:#fff">Gift any ticket to club 1552</div></div>` : ""}</div>`; },
   soon() { return head("Almost time", "Christmas Eve") + `<div class="pb-mid" style="text-align:center;top:150px"><div class="pb-big pb-bb">Packs open in</div><div class="pb-bb" id="cd" style="font-size:290px;line-height:.95;color:#ffe27a;font-variant-numeric:tabular-nums"></div><div class="pb-sub" style="font-size:38px">7 PM Eastern · 5 PM Mountain</div><div class="pb-box" style="border:0;border-radius:14px;margin:50px 60px 0"><div class="pb-v pb-bb">Five free packs for everyone</div><div class="pb-s" style="font-size:30px">Sign in early at SmallBall.club/cards so you're ready to rip</div></div></div>`; },
 };
 const hash = (x) => ((x * 2654435761 + Math.floor(Date.now() / 6e5) * 97) >>> 0) % 1000;
@@ -94,15 +110,18 @@ function put(k, x) {
   const h = S[k](x || {}); stage.querySelectorAll(".pb-scene").forEach((e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 500); });
   const d = document.createElement("div"); d.className = "pb-scene"; d.innerHTML = h; stage.appendChild(d); stage.classList.toggle("pb-hot", k === "big"); smoothIn(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cur = k; fit.dataset.scene = k; clock();
 }
-const can = { tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, soon: () => false && now() < PARTY.open && !DEMO };
+const can = { tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, gifts: () => G && (giftsOpen() || G.length > 0), soon: () => false && now() < PARTY.open && !DEMO };
 function next() {
   const t = Date.now(); if (!R || t < until) return;
+  if (can.gifts() && giftsOpen() && t - giftAt > 600000 && !(queue[0] && queue[0].k === "big")) { giftAt = t; put("gifts"); until = t + (queue.length > 6 ? 12000 : 20000); tell({ t: "seg", k: "gifts" }); return; }   // however busy it gets, the ask comes round every 10 minutes
   const x = queue.shift();
+  if (x && x.k === "thanks") { put("thanks", x); until = t + 12000; tell({ t: "gift", who: x.g.who, what: x.g.what, n: x.g.n }); return; }
   if (x) { put(x.k, x); if (!x.calm) { lastNew = t; const m = x.k === "show" ? x.s.card : x.p.cards[0]; tell({ t: "call", k: x.k, who: x.k === "show" ? x.s.who : x.p.who, kind: kindOf(m), man: m.kind === "gift" || m.kind === "bat" ? "" : m.n, club: (m.club || {}).n || "" }); } else lastNew = (R.packs[0] ? R.packs[0].at : 0) - skew;
     until = t + (x.k === "big" ? 16000 : queue.length > 6 ? 7000 : queue.length ? 10000 : 14000); return; }
+  if ((cur === "gifts" || cur === "thanks") && R.packs[0] && t - lastNew < 180000) { put("pack", { p: R.packs[0] }); return; }   // back to the newest pack
   if (cur === "pack" && t - lastNew < 180000) return;   // the newest pack stays up; after 3 quiet minutes the segments take over
-  const before = can.soon(), order = before ? ["soon", "how", "soon", "chase", "soon", "market", "soon", "deals"] : ["tops", "how", "market", "vote", "total", "deals", "chase", "pack"];
-  for (let i = 0; i < order.length * 2; i++) { if (!rot.length) rot = order.slice(); const k = rot.shift(); if (!can[k]()) continue; if (k === "pack") { const L = R.packs, p = L[Math.floor(Date.now() / 6e5) % L.length]; put("pack", { p }); cur = "again"; } else put(k); until = t + (k === "soon" ? 45000 : 24000); tell({ t: "seg", k }); return; }
+  const before = can.soon(), order = before ? ["soon", "how", "soon", "chase", "soon", "market", "soon", "deals"] : ["tops", "how", "gifts", "market", "vote", "total", "deals", "gifts", "chase", "pack"];
+  for (let i = 0; i < order.length * 2; i++) { if (!rot.length) rot = order.slice(); const k = rot.shift(); if (!can[k]()) continue; if (k === "pack") { const L = R.packs, p = L[Math.floor(Date.now() / 6e5) % L.length]; put("pack", { p }); cur = "again"; } else put(k); if (k === "gifts") giftAt = t; until = t + (k === "soon" ? 45000 : 24000); tell({ t: "seg", k }); return; }
 }
 function clock() { const e = document.getElementById("cd"); if (!e) return; const s = Math.max(0, Math.ceil((PARTY.open - now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = (n) => String(n).padStart(2, "0"); e.textContent = h ? h + ":" + p(m) + ":" + p(s % 60) : p(m) + ":" + p(s % 60); if (!s) until = 0; }
 // 🎰 On Air says when its slim bet strip is up (under the game): the trade wire gives it the room, and takes it back after
@@ -114,7 +133,8 @@ function rails() {
   rows.sort((a, b) => b[0] - a[0]); const rw = (at, a, b) => `<div class="pb-rw"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><span class="pb-g">${ago(at, n)}</span></div>`;
   const h1 = `<div class="pb-ph pb-bb"><span>🔁 Trade wire</span>${T && T.up.length ? `<em>${T.up.length} up for trade</em>` : ""}</div>` + (rows.length ? rows.slice(0, HOSTBETS ? 2 : 3).map((x) => rw(...x)).join("") : rwNote("No trades yet. Be the first!", "SmallBall.club/cards/trade"));
   if (nb.dataset.h !== h1) { nb.dataset.h = h1; nb.innerHTML = h1; }
-  const bb = fit.querySelector("#bp"), B = (R && R.big) || [], h2 = `<div class="pb-ph pb-bb"><span>🔥 Biggest pulls</span><em>${B.length ? "The whole party" : "Waiting"}</em></div>` + (B.length ? [B[Math.floor(Date.now() / 20000) % Math.min(B.length, 6)]].map((x) => rw(x.at, `${x.who}: ${cardLine(x.card)}`, whyBig(x.card))).join("") : rwNote("The first big one is still out there", "Hawt Dogs, Santas and 1 of 1s land here"));
+  const bb = fit.querySelector("#bp"), B = (R && R.big) || [], ask = can.gifts() && giftsOpen() && Math.floor(Date.now() / 20000) % 3 === 2, gv = ask ? givers(G)[0] : null; bb.style.setProperty("--c", ask ? "#C8102E" : "#f5b301"); bb.style.setProperty("--ci", ask ? "#fff" : "#1a1300");
+  const h2 = ask ? `<div class="pb-ph pb-bb"><span>🎁 Give a ticket: gift it to club 1552</span><em>${G.length ? G.length + " given" : "Any kind"}</em></div>` + rwNote(gv ? `Thank you, ${esc(gv.who)}!` : "Used now, or saved for new owners", "Until noon Eastern Christmas Day · SmallBall.club/cards/gifts") : `<div class="pb-ph pb-bb"><span>🔥 Biggest pulls</span><em>${B.length ? "The whole party" : "Waiting"}</em></div>` + (B.length ? [B[Math.floor(Date.now() / 20000) % Math.min(B.length, 6)]].map((x) => rw(x.at, `${x.who}: ${cardLine(x.card)}`, whyBig(x.card))).join("") : rwNote("The first big one is still out there", "Hawt Dogs, Santas and 1 of 1s land here"));
   if (bb.dataset.h !== h2) { bb.dataset.h = h2; bb.innerHTML = h2; }
 }
 const rwNote = (a, b) => `<div class="pb-rw"><div><b>${a}</b><small>${b}</small></div></div>`;
@@ -131,9 +151,10 @@ if (!SIDE) { fit.innerHTML = `<div class="pb-stage" id="stage"><div class="pb-ra
 (async () => { for (;;) { const o = await ripFeed(DEMO); if (o) take(o); if (SIDE) side(); else if (o) { rails(); tell({ t: "beat", packs: o.packs.length, big: o.big.length, off: !!o.off }); } await wait(SIDE ? 9000 : 5000); } })();
 if (!SIDE) {
   (async () => { for (;;) { const o = await tradeFeed(DEMO); if (o) T = o; rails(); await wait(12000); } })();
+  (async () => { for (;;) { const L = await giftFeed(DEMO); if (L) takeGifts(L); await wait(DEMO ? 30000 : 120000); } })();
   setInterval(() => { try { next(); clock(); } catch (e) { until = 0; console.error(e); } }, 500); setInterval(rails, 20000);
 }
-if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { if (R && T) { clearInterval(f); const k = Q.get("scene"), b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0] }); rails(); } }, 300); }   // one scene held still, for pictures
+if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { if (R && T && G) { clearInterval(f); const k = Q.get("scene"), b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0], g: givers(G)[0] }); rails(); } }, 300); }   // one scene held still, for pictures
 </script>
 </body>
 </html>
