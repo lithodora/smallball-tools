@@ -1387,6 +1387,15 @@ const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
 // it lands on Slip's list (smallball.club/cards/fixes/) and he sends the Quick Train ticket from the Prize Vault by hand.
 const CARDS_SANTA_P = 1 / 60, CARDS_SANTA_MAX = 10;
 const CARDS_QT = ['Pitching', 'Throwing', 'Running', 'Catching', 'Bat Power', 'Bat Contact', 'Bat Skill'];
+// 🏆 Golden Deluxe Trainer (Benton, Dec 23: "3 golden deluxe trainer cards in the Christmas packs"): gifts from Slip to the
+// owners he picked. Each comes in that owner's first Christmas pack (clubs matched by fingerprint, so the surprise holds) and
+// stays reserved until they rip one. No random ones for now: to add some, set CARDS_DT_RANDOM (they'd come from 15 minutes
+// after the party starts, about 1 Christmas pack in 250, numbered after the gifts). One per person. Numbers come from the same
+// safe counters as Santa (TC cardTake): each gift has its own counter (max 1), the random ones share one.
+// Redeem on the Rip page (pick a club): it lands on Slip's list (smallball.club/cards/fixes/) and he sends it by hand.
+const CARDS_DT_P = 1 / 250, CARDS_DT_RANDOM = 0, CARDS_DT_AFTER = 15 * 60e3;
+const CARDS_DT_FOR = [['5f696016570c', '917fe505b82f', '97c1fd89379d', '509585668025', 'f83a424f7247', '0c0d38a157dd'], ['85c95d963f6f'], ['c175e2ffe49e']];   // No. 1, 2, 3: sha256('dtgift|' + club id), first 12, of each owner's clubs
+const CARDS_DT_OF = CARDS_DT_FOR.length + CARDS_DT_RANDOM;
 // 🍪 Cookies & Milk battery card (Slip picked it, Dec 22): your club's pitcher and catcher on one card, about 1 Christmas pack in 4.
 const CARDS_BAT_P = 1 / 4;
 const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   // Mo's clubs (docs/owners/owners.json)
@@ -1478,7 +1487,7 @@ async function cardsTourFill(kv, id, B) {
   return changed;
 }
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
-const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k];
+const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'dtNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k]; if (c && c.g === 'dt') o.g = 'dt';
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
 async function cardsRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -1486,7 +1495,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, qt: CARDS_QT });
+  const pub = (B, id) => ({ id, name: B.name || '', cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1646,6 +1655,18 @@ async function cardsRoute(req, env) {
     await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
+  if (String(b.do) === 'dtredeem') {   // 🏆 redeem your Golden Deluxe Trainer card (once): pick the club it goes to
+    if (!B.dt) return out({ ok: false, error: 'You don\'t have a Golden Deluxe Trainer card.' });
+    if (B.dt.red) return out({ ok: false, error: 'Already redeemed. Slip will send your Deluxe Trainer.' });
+    // 🎁 or pass it on (Benton, Dec 23: "Offer to regift it to someone random or suggest someone"): regift 'random' or 'pick' + who
+    const rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60);
+    if (rg === 'pick' && !who) return out({ ok: false, error: 'Type who should get it.' });
+    const rc = String(b.to || ''); if (!rg && !mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    const kR = 'cards:dt:' + CARDS_SEASON + ':r:' + id; if (await kv.get(kR)) return out({ ok: false, error: 'Already redeemed.' });
+    B.dt.red = rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : { to: rc, at: now }; await save();
+    await kv.put(kR, JSON.stringify(Object.assign({ id, no: B.dt.no, name: B.name || '', at: now }, B.dt.red)));
+    return view();
+  }
   if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)
     if (!B.santa) return out({ ok: false, error: 'You don\'t have a Santa Small card.' });
     if (B.santa.red) return out({ ok: false, error: 'Already redeemed. Slip will send your Quick Train ticket.' });
@@ -1724,11 +1745,14 @@ async function cardsRoute(req, env) {
     // the limited cards this pack might get, then every number in one Tournament Central call
     const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
     const wantH = rnd() < CARDS_HAWT_P, want1 = rnd() < CARDS_ONE_P && !(await kv.get(ok1)), wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < CARDS_SANTA_P;
-    const asks = [{ k: 'mint:' + CARDS_SEASON, n: pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) }];
+    let dtFor = 0; if (!B.dt) for (const c of mine) { const h = (await hx('dtgift|' + c)).slice(0, 12), i = CARDS_DT_FOR.findIndex((L) => L.includes(h)); if (i >= 0) { dtFor = i + 1; break; } }
+    const wantD = !B.dt && (dtFor || (CARDS_DT_RANDOM > 0 && now >= CARDS_XMAS + CARDS_DT_AFTER && rnd() < CARDS_DT_P));
+    const asks = [{ k: 'mint:' + CARDS_SEASON, n: pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) + (wantD ? 1 : 0) }];
     if (wantH) asks.push({ k: 'hawt:' + CARDS_SEASON, n: 1, max: CARDS_HAWT_MAX, w: 'h' });
     if (want1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' });
     if (wantS) asks.push({ k: 'star:' + CARDS_SEASON, n: 1, w: 's' });
     if (wantQ) asks.push({ k: 'santa:' + CARDS_SEASON, n: 1, max: CARDS_SANTA_MAX, w: 'q' });
+    if (wantD) asks.push(dtFor ? { k: 'dtc' + dtFor + ':' + CARDS_SEASON, n: 1, max: 1, w: 'd' } : { k: 'dtr:' + CARDS_SEASON, n: 1, max: CARDS_DT_RANDOM, w: 'd' });
     const got = await takeMany(asks), num = (w) => got[asks.findIndex((x) => x.w === w)] || 0;
     const holoCard = pulled.find((c) => c.par === 'holo');
     if (num('h')) Object.assign(holoCard, { par: 'hawt', hawtNo: num('h'), hawtOf: CARDS_HAWT_MAX });
@@ -1743,6 +1767,8 @@ async function cardsRoute(req, env) {
     }
     // 🎅 Santa Small's gift: a Quick Train ticket card, one per person, CARDS_SANTA_MAX in all
     if (num('q')) { const nQ = num('q'); B.santa = { no: nQ, at: now }; pulled.push({ kind: 'gift', id: 'SQ-' + nQ, n: 'Santa Small', santaNo: nQ, of: CARDS_SANTA_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
+    // 🏆 a Golden Deluxe Trainer: the gifts are No. 1 to 3, any random ones come after
+    if (num('d')) { const nD = dtFor || CARDS_DT_FOR.length + num('d'); B.dt = { no: nD, at: now }; pulled.push({ kind: 'gift', g: 'dt', id: 'DT-' + nD, n: 'Golden Deluxe Trainer', dtNo: nD, of: CARDS_DT_OF, club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t);
     return out(Object.assign({ ok: true, pack: pulled, opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
@@ -2130,8 +2156,12 @@ async function cardsFixRoute(req, env) {
     const pre = 'cards:santa:' + CARDS_SEASON + ':r:', L = JSON.parse((await kv.get('cards:santa:' + CARDS_SEASON + ':list')) || '[]');   // old shared list, if any
     let cur; do { const pg = await kv.list({ prefix: pre, cursor: cur }); for (const k of pg.keys) { try { const r = JSON.parse((await kv.get(k.name)) || 'null'); if (r && !L.some((x) => x.id === r.id)) L.push(r); } catch (e) { } } cur = pg.list_complete ? null : pg.cursor; } while (cur);
     L.sort((a, b) => (a.at || 0) - (b.at || 0));
-    if (o.do === 'sent') { const r = L.find((x) => x.id === String(o.id)); if (!r) return out({ error: 'Not found.' }, 404); r.sent = Date.now(); await kv.put(pre + r.id, JSON.stringify(r)); }
-    return out({ ok: true, santas: L, pulled: Number(await kv.get('cards:santa:' + CARDS_SEASON)) || 0, max: CARDS_SANTA_MAX });
+    if (o.do === 'sent' && !o.dt) { const r = L.find((x) => x.id === String(o.id)); if (!r) return out({ error: 'Not found.' }, 404); r.sent = Date.now(); await kv.put(pre + r.id, JSON.stringify(r)); }
+    // 🏆 Golden Deluxe Trainers ride along on the same list (dt: 1); 'sent' with dt marks one of those
+    const preD = 'cards:dt:' + CARDS_SEASON + ':r:', D = []; let cd; do { const pg = await kv.list({ prefix: preD, cursor: cd }); for (const k of pg.keys) { try { const r = JSON.parse((await kv.get(k.name)) || 'null'); if (r) D.push(r); } catch (e) { } } cd = pg.list_complete ? null : pg.cursor; } while (cd);
+    if (o.do === 'sent' && o.dt) { const r = D.find((x) => x.id === String(o.id)); if (!r) return out({ error: 'Not found.' }, 404); r.sent = Date.now(); await kv.put(preD + r.id, JSON.stringify(r)); }
+    D.sort((a, b) => (a.at || 0) - (b.at || 0));
+    return out({ ok: true, santas: L, pulled: Number(await kv.get('cards:santa:' + CARDS_SEASON)) || 0, max: CARDS_SANTA_MAX, dts: D, dtSet: await Promise.all(CARDS_DT_FOR.map(async (x, i) => ({ no: i + 1, pulled: (Number(await kv.get('cards:dtc' + (i + 1) + ':' + CARDS_SEASON)) || 0) > 0 }))), dtRand: Number(await kv.get('cards:dtr:' + CARDS_SEASON)) || 0, dtMax: CARDS_DT_OF });
   }
   if (o.do === 'all' || o.do === 'done' || o.do === 'drop') {
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }

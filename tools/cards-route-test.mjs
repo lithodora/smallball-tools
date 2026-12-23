@@ -8,7 +8,7 @@ globalThis.fetch = async (u, o) => {
   if (u === "https://tc.test/" && JSON.parse(o.body).via === "cardtake") return new Response(JSON.stringify(cardTake(JSON.parse(o.body))));
   if (u === "https://tc.test/" && JSON.parse(o.body).do === "me") { ME_CALLS++; if (ME_DOWN) return new Response("<html>Service invoked too many times</html>"); }
   if (u === "https://tc.test/" && /^u\d+$/.test(JSON.parse(o.body).k)) { const n = +JSON.parse(o.body).k.slice(1); return new Response(JSON.stringify({ ok: true, email: "u" + n + "@example.com", clubs: [String(RUSH[n % RUSH.length])] })); }
-  if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "hill" ? { ok: true, email: "hill@example.com", clubs: ["33472", "8897"] } : JSON.parse(o.body).k === "hill2" ? { ok: true, email: "hill2@example.com", clubs: ["8897"] } : JSON.parse(o.body).k === "tour" ? { ok: true, email: "tour@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "tour2" ? { ok: true, email: "tour2@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : { ok: false, error: "Sign in again: your link ran out." }));
+  if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "hill" ? { ok: true, email: "hill@example.com", clubs: ["33472", "8897"] } : JSON.parse(o.body).k === "hill2" ? { ok: true, email: "hill2@example.com", clubs: ["8897"] } : JSON.parse(o.body).k === "tour" ? { ok: true, email: "tour@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "tour2" ? { ok: true, email: "tour2@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : JSON.parse(o.body).k === "dtc" ? { ok: true, email: "dtc@example.com", clubs: [DTC[0][0]] } : JSON.parse(o.body).k === "dtc2" ? { ok: true, email: "dtc2@example.com", clubs: [DTC[0][1]] } : JSON.parse(o.body).k === "dts" ? { ok: true, email: "dts@example.com", clubs: [DTC[1][0]] } : JSON.parse(o.body).k === "dtk" ? { ok: true, email: "dtk@example.com", clubs: [DTC[2][0]] } : { ok: false, error: "Sign in again: your link ran out." }));
   const m = u.match(/docs\/((?:cards|hill|tournaments|t)\/[^?]+)/) || u.match(/smallball-tools\/((?:cards|hill|tournaments|t)\/[^?]+)/);
   if (m) { try { return new Response(fs.readFileSync("docs/" + m[1])); } catch { return new Response("", { status: 404 }); } }
   return real(u, o);
@@ -17,6 +17,8 @@ globalThis.fetch = async (u, o) => {
 const TC = {}; let TC_DOWN = false, TC_CALLS = 0, ME_CALLS = 0, ME_DOWN = false;
 function cardTake(p) { if (TC_DOWN) return { ok: false }; if (Array.isArray(p.takes)) { TC_CALLS++; return { ok: true, starts: p.takes.map((x) => cardTake(x).start) }; } const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
 let RUSH = [];
+// 🏆 the gift owners' clubs, found the way the bot finds them (by fingerprint), so no club number is written here
+let DTC = [];
 // 📚 the Hill's binderbuy / binderme (HoldTheHill.gs v4.64): one wallet, each purchase id charged once
 const HILLW = { bank: 12000, paid: new Set() };
 function hillMock(p) { const prices = { 100: 5000, 250: 10000, 500: 18000 }, me = () => ({ hill: true, bank: HILLW.bank, prices, open: true });
@@ -34,6 +36,9 @@ const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", HILL_URL: "https://hil
 const go = async (body, q) => (await W.fetch(new Request("https://bot.test/cards" + (q || ""), body ? { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } } : {}), env, { waitUntil() {} })).json();
 let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
 const idx = JSON.parse(fs.readFileSync("docs/cards/packs/486/index.json")), other = idx.c.find((c) => String(c[0]) !== "33472")[0];
+{ const { createHash } = await import("node:crypto"), FOR = JSON.parse(fs.readFileSync("discord-bot/worker.js", "utf8").match(/const CARDS_DT_FOR = (\[.*?\]\]);/)[1].replace(/'/g, '"'));
+  const fp = (t) => createHash("sha256").update("dtgift|" + t).digest("hex").slice(0, 12);
+  DTC = FOR.map((L) => idx.c.map((c) => String(c[0])).filter((t) => L.includes(fp(t)))); }
 const holo = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")).men.find((m) => m.holo);
 ok(!(await go({ do: "me", email: "x", k: "bad" })).ok, "bad sign-in refused");
 const m0 = await go({ do: "me", email: "x", k: "good" });
@@ -115,6 +120,33 @@ const sn = await (await W.fetch(new Request("https://bot.test/cards/fix", { meth
 ok(sn.ok && sn.santas[0].sent, "✓ Sent marks it");
 ok(!(await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "nope" }), headers: { "content-type": "application/json" } }), env)).json()).ok, "send list needs the admin key");
 ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && !JSON.stringify(store).includes("example.com"), "public binder by id, no email anywhere");
+// 🏆 Golden Deluxe Trainer: the set-aside No. 1 comes in that owner's first Christmas pack, once ever; redeem once, own club only
+if (xmasOpen) {
+  const d1 = await go({ do: "xmas", email: "x", k: "dtc", club: DTC[0][0] }), dc = (d1.pack || []).filter((c) => c.g === "dt");
+  ok(d1.ok && dc.length === 1 && dc[0].dtNo === 1 && dc[0].of === 3 && d1.dt && d1.dt.no === 1, "the set-aside Golden Deluxe Trainer No. 1 comes in the first Christmas pack " + JSON.stringify(dc[0] || d1.error || "").slice(0, 160));
+  const d2 = await go({ do: "xmas", email: "x", k: "dtc", league: 1 });
+  ok(d2.ok && !(d2.pack || []).some((c) => c.g === "dt"), "and only once");
+  const d3 = await go({ do: "xmas", email: "x", k: "dtc2", club: DTC[0][1] });
+  ok(d3.ok && !(d3.pack || []).some((c) => c.g === "dt" && c.dtNo === 1), "a second sign-in with the same owner's clubs can't make another No. 1");
+  const d4 = await go({ do: "xmas", email: "x", k: "dts", club: DTC[1][0] }), d4c = (d4.pack || []).filter((c) => c.g === "dt");
+  ok(d4.ok && d4c.length === 1 && d4c[0].dtNo === 2, "the second set-aside Golden DT (No. 2) goes to its owner's first pack");
+  const d5 = await go({ do: "xmas", email: "x", k: "dtk", club: DTC[2][0] });
+  ok(d5.ok && (d5.pack || []).filter((c) => c.g === "dt" && c.dtNo === 3 && c.of === 3).length === 1, "the third gift (No. 3) goes to its owner's first pack");
+  ok(!(await go({ do: "dtredeem", email: "x", k: "dtc", to: other })).ok, "Golden DT can't go to someone else's club");
+  ok(!(await go({ do: "dtredeem", email: "x", k: "dts", regift: "pick", who: "" })).ok, "regift to someone needs a name");
+  const rg = await go({ do: "dtredeem", email: "x", k: "dts", regift: "pick", who: "Somebody <b>" });
+  ok(rg.ok && rg.dt.red.regift === "pick" && rg.dt.red.who === "Somebody b", "the gift can be regifted to someone they name");
+  const rr = await go({ do: "dtredeem", email: "x", k: "dtk", regift: "random" });
+  ok(rr.ok && rr.dt.red.regift === "random" && !(await go({ do: "dtredeem", email: "x", k: "dtk", to: DTC[2][0] })).ok, "or to a random owner, and then it can't be redeemed too");
+  const dr = await go({ do: "dtredeem", email: "x", k: "dtc", to: DTC[0][0] });
+  ok(dr.ok && dr.dt.red && dr.dt.red.to === DTC[0][0], "Golden DT redeemed to the owner's club");
+  ok(!(await go({ do: "dtredeem", email: "x", k: "dtc", to: DTC[0][0] })).ok, "a Golden DT redeems only once");
+  ok(!(await go({ do: "dtredeem", email: "x", k: "good", to: "33472" })).ok, "no Golden DT, no redeem");
+  const dl = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+  ok(dl.ok && dl.dts.length === 3 && dl.dts.some((r) => r.no === 1 && r.to === DTC[0][0]) && dl.dts.some((r) => r.regift === "random") && dl.dtSet.length === 3 && dl.dtSet.every((x) => x.pulled) && !JSON.stringify(dl).includes("example.com"), "Slip's send list shows the Golden DT, no email");
+  const ds = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "sent", dt: 1, id: dl.dts[0].id, key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
+  ok(ds.ok && ds.dts[0].sent && !ds.santas.some((x) => x.id === dl.dts[0].id && x.sent && !sn.santas.some((y) => y.id === x.id && y.sent)), "✓ Sent marks the Golden DT");
+}
 // 🎁 the Walk Season 1 of 1 holo goes to Mo's binder once, nobody else's
 ok(!(await go({ do: "me", email: "x", k: "good" })).cards.some((c) => c.id === "LR-15-HOLO"), "no Walk Season holo for others");
 const mo1 = await go({ do: "me", email: "x", k: "mo" }), mo2 = await go({ do: "me", email: "x", k: "mo" });
@@ -127,11 +159,14 @@ if (xmasOpen) {
   const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
   const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
-  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift").map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
+  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && c.g !== "dt").map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
   const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
   const uniq = (a) => new Set(a).size === a.length;
   ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
   ok(santas.length <= 10 && uniq(santas), "rush: " + santas.length + " Santa cards (max 10), numbers " + santas.sort((a, b) => a - b).join(","));
+  { const dts = cards.filter((c) => c.g === "dt").map((c) => c.dtNo);
+  const dtClubs = cards.filter((c) => c.g === "dt").map((c) => String(c.club.t));
+  ok(uniq(dts) && dts.every((n) => n >= 1 && n <= 3) && dtClubs.every((t) => DTC.flat().includes(t)), "rush: " + dts.length + " Golden Deluxe Trainers, only to the gift owners' clubs, numbers " + (dts.sort().join(",") || "none")); }
   ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
   { const withStar = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).filter((k) => JSON.parse(store[k]).star).length;
   ok(uniq(stars) && stars.length === withStar && withStar >= 150, "rush: " + stars.length + " Christmas Stars, one per person who ripped all 5, each its own number"); }

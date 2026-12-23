@@ -151,4 +151,14 @@
 .tph-t{font:900 19px Archivo,sans-serif;color:#ffe066;text-transform:uppercase}.tph-s{font-size:12.5px;color:#d9d0ff;line-height:1.35}.tph-pill{background:#ffe066;color:#1a1030;border-radius:999px;padding:3px 10px;font:800 11px Inter,sans-serif}
 .tph-ft{position:absolute;bottom:10px;left:10px;right:10px;font-size:9px;color:#b9aee8}
 .cc-tl{position:absolute;left:8px;right:8px;bottom:118px;z-index:3;background:rgba(19,42,82,.92);border:1.5px solid #ffe066;color:#fff;border-radius:8px;padding:4px 8px;font:800 11px/1.25 Inter,sans-serif;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+/* 🏆 Golden Deluxe Trainer (Benton, Dec 23) */
+.cc.gift.dt{background:linear-gradient(135deg,#fff6c8,#c8901c 30%,#fff3b0 50%,#a06a00 70%,#ffe066);background-size:300% 300%;animation:holo 5s linear infinite;box-shadow:0 0 36px rgba(255,214,90,.75),0 14px 34px rgba(0,0,0,.55)}
+.dt-in{position:relative;z-index:1;box-sizing:border-box;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#5a3a00,#1e1200 78%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:Inter,sans-serif}
+.dt-top{margin-top:12px;background:linear-gradient(90deg,#ffe066,#fff6c8,#ffe066);color:#3a2200;border-radius:999px;padding:3px 12px;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 3px 0 #7a5a00}
+.dt-lz{margin:10px 0 6px;width:100%}.dt-man{filter:drop-shadow(0 0 6px #ffe066) drop-shadow(0 0 14px rgba(255,210,58,.7))}
+.dt-gear{position:absolute;left:12%;top:20%;z-index:3;font-size:30px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}.dt-gear.b{left:auto;right:12%;top:26%}
+.dt-nm{font:900 28px/1 Archivo,sans-serif;text-transform:uppercase;background:linear-gradient(180deg,#fff6c8,#ffd23a 55%,#c8901c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2200)}
+.dt-tk{margin:8px 0 6px;background:#ffe066;color:#3a2200;border:2px dashed #7a5a00;border-radius:8px;padding:4px 12px;font:900 14px Archivo,sans-serif}
+.dt-big{margin:auto 0 0;font:900 40px/1 Archivo,sans-serif;color:#ffe066;text-shadow:0 3px 0 #3a2200,0 0 18px rgba(255,214,90,.6)}.dt-big small{font-size:15px;margin-left:6px;color:#fff3d0}
+.dt-line{font-size:12px;line-height:1.35;color:#fff3d0;margin:0 14px}.dt-ft{margin-top:8px;font-size:8.5px;color:#f3e2b8;padding:0 8px 9px}
 

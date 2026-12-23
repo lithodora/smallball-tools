@@ -136,6 +136,9 @@ function backHtml(m, club) {
   if (m.kind === "tour" || m.kind === "tph") return `<div class="cb" style="--f1:#c8901c;--f2:#132a52"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.kind === "tour" ? (m.club || {}).n || m.n : m.n)}</div><div class="cb-sub">${esc(m.tour || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "tour" ? "Only clubs entered in this tournament get this card. Its record and path fill in as the matches are decided." : "This card becomes a real player once the tournament's games are in, and keeps changing to the best one until your run is over. It can be traded after that."}</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎟 Tournament edition</div></div></div></div>`;
+  if (m.kind === "gift" && m.g === "dt") return `<div class="cb" style="--f1:#c8901c;--f2:#5a3a00"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🏆</div><div><div class="cb-nm">Golden Deluxe Trainer</div><div class="cb-sub">No. ${m.dtNo} of ${m.of || 3} · Christmas edition</div></div></div>
+    <div class="cb-bd"><div class="cb-best">🎁 A Christmas gift from Slip. Redeem it under <b>My binder</b> on the Rip page: pick your club, and Slip sends a real SmallBall Deluxe Trainer to it by hand. Only ${m.of || 3} of these exist.</div>
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
   if (m.kind === "gift" || m.kind === "bat") return `<div class="cb" style="--f1:#d62828;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.kind === "gift" ? m.id : "🍪")}</div><div><div class="cb-nm">${esc(m.kind === "gift" ? "Santa's Gift" : "Cookies & Milk")}</div><div class="cb-sub">${esc((m.club || club || {}).n || "")} · Christmas edition</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "gift" ? "Redeem it under <b>My binder</b> on this page: pick your club and the skill you'd like, and Slip sends a real Quick Train ticket from the Prize Vault. One per person, " + (m.of || 10) + " in all." : "The club's battery: <b>" + esc((m.p || {}).n) + "</b> pitching and <b>" + esc((m.c || {}).n) + "</b> catching. Cookies and milk: better together."}</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
@@ -191,7 +194,18 @@ function legHtml(m) {
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
 const svgUrl = (k) => "data:image/svg+xml," + encodeURIComponent(VIS_SVG[k]);
+// 🏆 Golden Deluxe Trainer (Benton, Dec 23): only 3 exist, each redeems for a real Deluxe Trainer
+function dtHtml(m) {
+  const c = m.club || {};
+  return `<div class="cc gift dt"><div class="dt-in"><div class="cc-snow"></div><div class="dt-top">🏆 Golden Deluxe Trainer · ${m.dtNo} of ${m.of || 3}</div>
+    <div class="lz glow dt-lz"><i class="lz-lt a"></i><i class="lz-lt b"></i><img class="lz-man dt-man" src="../../realstats/img/s/high.png" alt="" draggable="false"><span class="dt-gear">⭐</span><span class="dt-gear b">🏆</span></div>
+    <div class="dt-nm">Deluxe Trainer</div><div class="dt-tk">🎟 A REAL Deluxe Trainer</div>
+    <div class="dt-line">🎁 A gift from Slip. Redeem this card and a real SmallBall Deluxe Trainer goes to your club. Only ${m.of || 3} exist.</div>
+    <div class="dt-big">No. ${m.dtNo}<small>of ${m.of || 3}</small></div>
+    <div class="dt-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div><div class="cc-shine"></div></div></div>`;
+}
 function giftHtml(m) {
+  if (m.g === "dt") return dtHtml(m);
   return `<div class="cc gift" data-ct="${(m.club || {}).t || ""}"><div class="gf-in"><div class="cc-snow"></div>
     <div class="gf-top">🎅 Santa's Gift · ${m.santaNo} of ${m.of || 10}</div>
     <img class="gf-santa" src="${svgUrl("santa")}" alt="Santa Small">
@@ -248,6 +262,6 @@ function cardHtml(m, club) {
       <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
-const PRETTY = (m) => `${m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
-const RANK = (m) => (m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
+const PRETTY = (m) => `${m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
+const RANK = (m) => (m.g === "dt" ? 95 : m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
 export { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, VIS_NAME, PAR, clubCol, initials, fitBack, backHtml, cardHtml, PRETTY, RANK };

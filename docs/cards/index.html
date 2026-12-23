@@ -155,7 +155,7 @@ function zz(c,set){
  return `<div class="zz${set==='champs'?' glow':''}"><i class="lt a"></i><i class="lt b"></i><img class="man l" src="${SPR}${pose}.png"${huOf(c.club)} alt="">${lg}<span class="ball" style="left:${44+hsh(c.no+'b')%8}%;top:${10+hsh(c.no+'t')%14}%"></span></div>`;
 }
 // smooth the men the same way as on the cards themselves (shrink the 4× sprite, Scale2x, drop the ground shadow, club colours)
-let SMOOTH=null; import('./card-view.mjs?v=3').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
+let SMOOTH=null; import('./card-view.mjs?v=4').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
 function smoothMen(){ if(!SMOOTH) return; document.querySelectorAll('.zz img.man:not([data-ok])').forEach((im)=>{ im.dataset.ok=1; SMOOTH(im.getAttribute('src'), im.dataset.hu||undefined).then((u)=>{ if(im.isConnected) im.src=u; }); }); }
 function em(c,set){
  if(c.img) return '';

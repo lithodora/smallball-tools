@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the Christmas Eve rip party, Dec 24 to Jan 1).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=3">
+<link rel="stylesheet" href="../card-view.css?v=4">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -134,7 +134,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="how"><b>How packs work:</b> 🎄 at the Christmas Eve rip party (Dec 24, 7 PM Eastern) everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=3";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=4";
 import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
 import { PARTY, send as sbsn } from "../party/feed.mjs?v=1";
 const $ = (s) => document.querySelector(s);
@@ -196,7 +196,8 @@ function deal(given) {
     $("#msg").textContent = last ? "Something shiny…" : `Card ${i + 1} of ${cards.length}`;
     $("#sub2").textContent = last ? "" : "Tap to flip";
     const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
-      if (m.kind === "gift") { $("#rays").classList.add("on"); $("#msg").textContent = "🎅 SANTA SMALL!!! 🎁"; $("#sub2").textContent = "A real Quick Train ticket: redeem it in My binder below (" + m.santaNo + " of " + (m.of || 10) + ")"; }
+      if (m.kind === "gift" && m.g === "dt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🏆 GOLDEN DELUXE TRAINER!!! 🏆"; $("#sub2").textContent = "🎁 A gift from Slip: a real Deluxe Trainer. Redeem it in My binder below (No. " + m.dtNo + " of " + (m.of || 3) + ")"; }
+      else if (m.kind === "gift") { $("#rays").classList.add("on"); $("#msg").textContent = "🎅 SANTA SMALL!!! 🎁"; $("#sub2").textContent = "A real Quick Train ticket: redeem it in My binder below (" + m.santaNo + " of " + (m.of || 10) + ")"; }
       else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
       else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
@@ -314,6 +315,16 @@ function wireSbsn(box) {
 }
 const SB_LINES = ["Look what I pulled!", "Best card in my binder", "Not for trade. Ever.", "Make me an offer", "My favorite player", "Merry Christmas, SmallBall!"];   // same list and order as RIP_LINES in sbsn-live/worker.js
 const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t)); return c ? c[1] : "Club " + t; };
+// 🏆 Golden Deluxe Trainer: redeem it for a real one (Benton sends it by hand)
+function dtBox() {
+  const D = MINE && MINE.dt; if (!D) return "";
+  if (D.red && D.red.regift) return `<div class="sq">🎁 <b>Golden Deluxe Trainer No. ${D.no}</b> regifted${D.red.who ? ` to <b>${esc(D.red.who)}</b>` : " to a random owner"}. That's the Christmas spirit! Slip will send it on.</div>`;
+  if (D.red) return `<div class="sq">🏆 <b>Golden Deluxe Trainer No. ${D.no}</b> redeemed: a real Deluxe Trainer is on its way to <b>${esc(clubName(D.red.to))}</b>. Slip sends it by hand, so give it a little time.</div>`;
+  return `<div class="sq">🏆 <b>Golden Deluxe Trainer No. ${D.no}: a Christmas gift from Slip!</b> Redeem it for a real Deluxe Trainer:
+    <select id="dtTo">${(MINE.clubs || []).map((t) => `<option value="${t}">${esc(clubName(t))}</option>`).join("")}</select>
+    <button class="btn" type="button" id="dtGo">🏆 Redeem</button><div class="sm" style="color:#fff">Pick the club it goes to. Slip sends it by hand.</div>
+    <div class="sm" style="color:#fff;margin-top:8px">🎁 Or pass the gift on: <button class="btn" type="button" id="dtRand">🎲 Regift to a random owner</button> or <input id="dtWho" maxlength="60" placeholder="Owner or club to give it to" style="padding:5px 8px;border-radius:8px;border:1px solid #ccc;font:inherit"> <button class="btn" type="button" id="dtPick">🎁 Regift to them</button></div></div>`;
+}
 function santaBox() {
   const S = MINE && MINE.santa; if (!S) return "";
   if (S.red) return `<div class="sq">🎅 <b>Santa Small No. ${S.no}</b> redeemed: a <b>${esc(S.red.skill)}</b> Quick Train ticket is on its way to <b>${esc(clubName(S.red.to))}</b>. Slip sends it by hand, so give it a little time.</div>`;
@@ -393,8 +404,13 @@ function drawMine() {
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran from Christmas Eve to New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open at the <b>Christmas Eve rip party, Dec 24 at 7 PM Eastern</b>, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. Want more of your own men? Trade for them. ${star}${legNote}
-    <div class="xm">${xm}</div>${sbsnBox()}${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
+    <div class="xm">${xm}</div>${sbsnBox()}${dtBox()}${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
   wireRoom(box); wireSbsn(box);
+  const dg = box.querySelector("#dtGo"); if (dg) dg.onclick = async () => { dg.disabled = true; const o = await post({ do: "dtredeem", to: $("#dtTo").value }); if (!o.ok) { alertLine(o.error); dg.disabled = false; return; } MINE = o; drawMine(); };
+  const dtRg = async (b, how) => { const who = how === "pick" ? $("#dtWho").value.trim() : ""; if (how === "pick" && !who) { alertLine("Type who should get it."); return; }
+    if (!confirm(how === "pick" ? "Give your Golden Deluxe Trainer to " + who + "? You can't undo this." : "Give your Golden Deluxe Trainer to a random owner? You can't undo this.")) return;
+    b.disabled = true; const o = await post({ do: "dtredeem", regift: how, who }); if (!o.ok) { alertLine(o.error); b.disabled = false; return; } MINE = o; drawMine(); };
+  const dR = box.querySelector("#dtRand"), dP = box.querySelector("#dtPick"); if (dR) dR.onclick = () => dtRg(dR, "random"); if (dP) dP.onclick = () => dtRg(dP, "pick");
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill],button[data-mini]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });
