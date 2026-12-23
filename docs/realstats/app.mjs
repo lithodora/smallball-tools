@@ -1,6 +1,6 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/top/<club> · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
 import { cardName } from "../cards/card-names.mjs";
 import { RANK_PA, RANK_IP, RANK_BAT, RANK_PIT, HOT_G, HOT_ST, rankOf, streak, hitGame, hrGame, winChance, turningPoint } from "./deep.mjs";
 import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs";
@@ -88,7 +88,7 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: atTheTop, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: () => atTheTop(a), records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
@@ -318,8 +318,8 @@ async function clubPage(id) {
   const ros = [];
   for (const f of files) if (f) for (const pid of c.roster) { const P = f.p[pid]; if (P) ros.push({ id: pid, n: P.n, L: P.L, m: line(P.gl.filter((r) => r[C.t] === t && ok(r[C.f]) && inTier(r[C.s], tier)), CTX) }); }
   ros.sort((a, b) => b.m.pa - a.m.pa);
-  const owner = (OWN[t] && OWN[t].o) || "";
-  view.innerHTML = `<section class="hero"><div><p class="sub">${owner ? esc(owner) + " · " : ""}#${t}${c.s10 ? " · " + (c.s10 / 10).toFixed(1) + "★" : c.s ? " · " + c.s + "★" : ""}</p><h1>${esc(c.n)}</h1></div>
+  const owner = (OWN[t] && OWN[t].o) || "", topT = await J("../seasons/ten-star.json");
+  view.innerHTML = `<section class="hero"><div><p class="sub">${owner ? esc(owner) + " · " : ""}#${t}${c.s10 ? " · " + (c.s10 / 10).toFixed(1) + "★" : c.s ? " · " + c.s + "★" : ""}</p><h1>${esc(c.n)}</h1>${topT && topT.clubs && topT.clubs[t] ? `<p style="margin:10px 0 0"><a class="sharebtn" href="#/top/${t}">🔝 Star history and trend</a></p>` : ""}</div>
 </section>
   <section class="tiles">${[["cap", c.w + "-" + c.l, esc(modeLabel()) + " record"], ["clap", p == null ? "—" : Math.round(p * g) + "-" + (g - Math.round(p * g)), "Pythagorean record"], ["sprint", n1(c.rs / g), "runs scored a game"], ["windup", n1(c.ra / g), "runs allowed a game"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
   <section class="recs">${[["⚖️", "One-run games", oneW, one.length - oneW], ["💥", "Blowouts (10+)", blowW, blow.length - blowW], ["🏠", "Home", hmW, hm.length - hmW], ["🚌", "Away", c.w - hmW, c.l - (hm.length - hmW)]].map(([ic, l, w, lo]) => `<div class="rec ${w > lo ? "good" : w < lo ? "bad" : ""}"><span>${ic} ${l}</span><b>${w}-${lo}</b></div>`).join("")}</section>
@@ -787,46 +787,99 @@ async function classics() {
 }
 
 // 🔝 At the Top (Slip, Dec 23: "Build a 'At the Top' page on real stats"): the clubs at 10★ and right under it. The 10★ watch
-// robot (scripts/ten-star.mjs, about every 20 minutes) writes ../seasons/ten-star.json: every star change of each club that has
-// been at 88+ club stars, and each crossing of the line (91). Stars only: the page's season, games and league switches don't apply.
+// robot (scripts/ten-star.mjs, about every 5 minutes) writes ../seasons/ten-star.json: every star change of each club that has
+// been at 85+ club stars, and each crossing of the line (91). Stars only: the page's season, games and league switches don't apply.
 // A rating shows the Club Kit's way (91 = 10.0★, 92 = 10.1★), always with the club stars beside it.
-let topClub = "";
-async function atTheTop() {
-  const T = await J("../seasons/ten-star.json");
-  if (!T || !T.clubs) { view.innerHTML = '<div class="card"><h2>🔝 At the Top</h2><p class="sub">Couldn\'t load the star history just now. Try again in a minute.</p></div>'; return; }
-  const now = Date.now(), H = 36e5, LN = T.line;
-  const kit = (s) => { const t = Math.ceil(s / 10); return t + "." + (s - (t - 1) * 10 - 1) + "★"; };
-  const when = (t, yr) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (yr ? " ET" : "");
-  const day = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
-  const long = (ms) => { const h = Math.round(ms / H); return h < 1 ? "under an hour" : h < 48 ? h + (h === 1 ? " hour" : " hours") : (h / 24).toFixed(1).replace(/\.0$/, "") + " days"; };
+// #/top/<club> = that club's tracker page (Slip, Dec 23: "Clicking on teams … will open a history and trend", "iso wants to get
+// nitty gritty"), with its games from top/<club>.json (scripts/ten-star-games.mjs). "This is my team" picks stay in this browser.
+const TOP_SHOW = 88, HR = 36e5;
+const topKit = (s) => { const t = Math.ceil(s / 10); return t + "." + (s - (t - 1) * 10 - 1) + "★"; };
+const topWhen = (t, yr) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (yr ? " ET" : "");
+const topDay = (t) => new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+const topLong = (ms) => { const m = Math.round(ms / 6e4), h = Math.round(ms / HR); return m < 60 ? Math.max(1, m) + " min" : h < 48 ? h + (h === 1 ? " hour" : " hours") : (h / 24).toFixed(1).replace(/\.0$/, "") + " days"; };
+const topMine = () => { try { const a = JSON.parse(localStorage.getItem("rs-my-top") || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (_) { return []; } };
+function topToggle(id) { const a = topMine(), i = a.indexOf(String(id)); if (i >= 0) a.splice(i, 1); else a.push(String(id)); try { localStorage.setItem("rs-my-top", JSON.stringify(a)); } catch (_) {} }
+const topWho = (id) => { const o = (OWN[id] && OWN[id].o) || (CLUBS[id] && CLUBS[id][1]) || ""; return (o ? esc(o) + " · " : "") + "#" + id; };
+const topName = (c) => `<a href="#/top/${c.id}">${esc(c.n)}</a>`;
+// The history, worked out once per draw: spells = [start, end, club stars or null] back to back; stays = trips to 10★ [in, out, peak]
+async function topData() {
+  const T = await J("../seasons/ten-star.json"); if (!T || !T.clubs) return null;
+  const now = Date.now(), LN = T.line;
   const L = Object.entries(T.clubs).map(([id, c]) => {
-    const log = c.log.map(([t, s]) => [Date.parse(t), s]), stays = [];
-    log.forEach(([t, s], i) => { if (s == null || s < LN) return; const end = i + 1 < log.length ? log[i + 1][0] : now, last = stays[stays.length - 1]; if (last && last[1] === t) last[1] = end; else stays.push([t, end]); });
-    return { id, n: c.n, now: c.now, best: c.best, log, stays, time: stays.reduce((a, x) => a + x[1] - x[0], 0), longest: Math.max(0, ...stays.map((x) => x[1] - x[0])) };
+    const log = c.log.map(([t, s]) => [Date.parse(t), s]), spells = log.map(([t, s], i) => [t, i + 1 < log.length ? log[i + 1][0] : now, s]), stays = [];
+    spells.forEach(([a, b, s], i) => { if (s == null || s < LN) return; const last = stays[stays.length - 1]; if (last && last[1] === a) { last[1] = b; last[2] = Math.max(last[2], s); } else stays.push([a, b, s, i > 0]); });
+    return { id, n: c.n, now: c.now, best: c.best, log, spells, stays, time: stays.reduce((x, y) => x + y[1] - y[0], 0), longest: Math.max(0, ...stays.map((x) => x[1] - x[0])) };
   });
-  const by = Object.fromEntries(L.map((c) => [c.id, c]));
-  const near = L.filter((c) => c.now >= T.from).sort((a, b) => b.now - a.now || b.best[0] - a.best[0] || a.n.localeCompare(b.n));
+  return { T, L, LN, now, by: Object.fromEntries(L.map((c) => [c.id, c])) };
+}
+const topNone = '<div class="card"><h2>🔝 At the Top</h2><p class="sub">Couldn\'t load the star history just now. Try again in a minute.</p></div>';
+function topChart(slot, c, from, D) {
+  const { now, LN } = D, n = 480, pts = []; let k = 0;
+  for (let i = 0; i <= n; i++) { const t = from + (now - from) * i / n; while (k < c.log.length && c.log[k][0] <= t) k++; const s = k ? c.log[k - 1][1] : null; pts.push({ y: s, tip: (s == null ? "Not on the lists we read then" : `<b>${topKit(s)}</b> ${s} club stars`) + `<br><small>${esc(topWhen(t, 1))}</small>` }); }
+  const v = pts.map((p) => p.y).filter((y) => y != null), lo = Math.min(86, ...v) - 1, hi = Math.max(93, ...v) + 1, step = hi - lo > 14 ? 4 : 2;
+  const ticks = []; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
+  const short = now - from < 3 * 864e5, xt = []; for (let i = 0; i < 4; i++) { const t = from + (now - from) * i / 3; xt.push([Math.round(n * i / 3), short ? new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric" }) : topDay(t)]); }
+  const box = document.createElement("div"); slot.replaceChildren(box);
+  lineChart(box, { pts, min: lo, max: hi, ref: LN, ticks, fmt: String, xt, label: `${c.n}: club stars since ${topDay(from)}, best ${c.best[0]}, now ${c.now ?? "not on the lists"}` });
+}
+const topToGo = (c, LN) => (c.now == null ? "Off the 9★ and 10★ lists" : c.now >= LN ? "At 10★ for " + topLong(Date.now() - c.stays[c.stays.length - 1][0]) : (LN - c.now) + " to go");
+const topPick = (L, sel, first) => (first ? `<option value="">${first}</option>` : "") + L.slice().sort((a, b) => a.n.localeCompare(b.n)).map((c) => `<option value="${c.id}"${c.id === sel ? " selected" : ""}>${esc(c.n)} · #${c.id}</option>`).join("");
+
+async function atTheTop(id) {
+  const D = await topData(); if (!D) { view.innerHTML = topNone; return; }
+  if (id) return topTracker(String(id).replace(/\D/g, ""), D);
+  const { T, L, LN, now, by } = D, mine = topMine().filter((x) => by[x]).map((x) => by[x]), isMine = (c) => mine.includes(c);
+  const near = L.filter((c) => c.now >= TOP_SHOW).sort((a, b) => b.now - a.now || b.best[0] - a.best[0] || a.n.localeCompare(b.n));
   const made = L.filter((c) => c.stays.length).sort((a, b) => b.time - a.time), in10 = near.filter((c) => c.now >= LN), high = Math.max(...L.map((c) => c.best[0]));
-  const who = (id) => { const o = (OWN[id] && OWN[id].o) || (CLUBS[id] && CLUBS[id][1]) || ""; return (o ? esc(o) + " · " : "") + "#" + id; };
-  const name = (c) => (CLUBS[c.id] ? `<a href="#/c/${c.id}">${esc(c.n)}</a>` : `<b>${esc(c.n)}</b>`);
-  if (!by[topClub]) topClub = (made.find((c) => c.now >= LN) || made[0] || near[0] || L[0]).id;
-  const cross = T.crossings.slice().reverse();
-  view.innerHTML = `<div class="attop"><section class="hero"><div><h1>🔝 At the Top</h1><p class="sub">The clubs at 10★ and right below it. SmallBall gives every club 1 to 100 club stars, and 10★ starts at ${LN}. The Club Kit shows 91 as 10.0★ and 92 as 10.1★. Tracked since ${esc(day(T.since))}; last change seen ${esc(when(T.updated_at, 1))}.</p></div></section>
-  <section class="tiles">${[["clap", n0(in10.length), in10.length === 1 ? "club at 10★ right now" : "clubs at 10★ right now"], ["cap", n0(made.length), "clubs have made 10★ since " + esc(day(T.since))], ["sprint", kit(high), "highest rating seen (" + high + " club stars)"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
-  <section class="card"><h2>Who's up there now</h2><p class="sub">Every club at ${T.from} club stars or more. The line on each bar is 10★.</p><ol class="toplist">${near.map((c) => `<li class="${c.now >= LN ? "in" : ""}"><div class="tn">${name(c)}<span class="who">${who(c.id)}</span></div><div class="tb" aria-hidden="true"><i style="width:${Math.max(4, (c.now - 80) * 5)}%"></i><em style="left:${(LN - 80) * 5}%"></em></div><div class="tv"><b>${kit(c.now)}</b><span>${c.now} club stars</span></div><div class="tg">${c.now >= LN ? "At 10★ for " + long(now - c.stays[c.stays.length - 1][0]) : (LN - c.now) + " to go"}</div></li>`).join("") || '<li><div class="tn">Nobody is that high right now.</div></li>'}</ol></section>
-  <section class="card"><h2>The climb</h2><p class="sub">One club's stars over the last 30 days. Dashed line = 10★. Tap or point at the line for the numbers.</p><div class="vsp topick"><label>Club<select id="topsel">${[["Have made 10★", made], ["Have been close", L.filter((c) => !c.stays.length).sort((a, b) => b.best[0] - a.best[0] || a.n.localeCompare(b.n))]].map(([g, l]) => (l.length ? `<optgroup label="${g}">${l.map((c) => `<option value="${c.id}"${c.id === topClub ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</optgroup>` : "")).join("")}</select></label></div><div id="topchart"></div></section>
-  <section class="card"><h2>Clubs that made 10★</h2><p class="sub">Since ${esc(day(T.since))}. Times are approximate: until Dec 23 stars were read about every 6 hours, now about every 20 minutes.</p><div class="topclubs">${made.map((c) => `<div class="topc${c.now >= LN ? " in" : ""}"><h3>${name(c)}</h3><p class="who">${who(c.id)}</p><dl><div><dt>Best</dt><dd>${kit(c.best[0])}</dd></div><div><dt>Trips to 10★</dt><dd>${c.stays.length}</dd></div><div><dt>Total time</dt><dd>${long(c.time)}</dd></div><div><dt>Longest stay</dt><dd>${long(c.longest)}</dd></div></dl><p class="now">${c.now >= LN ? "At 10★ now" : "Last there " + esc(day(c.stays[c.stays.length - 1][1])) + (c.now != null ? ", now " + kit(c.now) : "")}</p></div>`).join("") || '<p class="sub">Nobody yet.</p>'}</div></section>
-  <section class="card"><h2>In and out of 10★</h2><p class="sub">Every time a club crossed the line, newest first. Times are when we saw it (ET).</p><ol class="topx" tabindex="0" aria-label="Every crossing, newest first">${cross.map(([t, id, d, a, b]) => `<li class="${d}"><span class="dir">${d === "up" ? "▲ In" : "▼ Out"}</span><span class="tn">${by[id] ? name(by[id]) : "#" + esc(id)}<span class="who">${esc(when(t))}</span></span><span class="tv"><b>${a} → ${b}</b></span></li>`).join("") || "<li>No crossings yet.</li>"}</ol></section></div>`;
-  const chart = () => {
-    const c = by[topClub], from = Math.max(Date.parse(T.since), now - 30 * 864e5), n = Math.max(1, Math.floor((now - from) / H)), pts = []; let k = 0;
-    for (let i = 0; i <= n; i++) { const t = from + (now - from) * i / n; while (k < c.log.length && c.log[k][0] <= t) k++; const s = k ? c.log[k - 1][1] : null; pts.push({ y: s, tip: (s == null ? "Not seen that high yet" : `<b>${kit(s)}</b> ${s} club stars`) + `<br><small>${esc(when(t, 1))}</small>` }); }
-    const v = pts.map((p) => p.y).filter((y) => y != null), lo = Math.min(86, ...v) - 1, hi = Math.max(93, ...v) + 1, step = hi - lo > 14 ? 4 : 2;
-    const ticks = []; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
-    const xt = []; for (let i = 0; i < 4; i++) xt.push([Math.round(n * i / 3), day(from + (now - from) * i / 3)]);
-    const box = document.createElement("div"); $("#topchart").replaceChildren(box);
-    lineChart(box, { pts, min: lo, max: hi, ref: LN, ticks, fmt: String, xt, label: `${c.n}: club stars over the last 30 days, best ${c.best[0]}, now ${c.now ?? "not on the lists"}` });
+  const cross = T.crossings.slice().reverse(), tag = (c) => (isMine(c) ? ' <span class="chip classic">My team</span>' : "");
+  view.innerHTML = `<div class="attop"><section class="hero"><div><h1>🔝 At the Top</h1><p class="sub">The clubs at 10★ and right below it. SmallBall gives every club 1 to 100 club stars, and 10★ starts at ${LN}. The Club Kit shows 91 as 10.0★ and 92 as 10.1★. Click any club for its history and trend. Last change seen ${esc(topWhen(T.updated_at, 1))}.</p></div></section>
+  <section class="card topmy"><h2>${mine.length > 1 ? "My teams" : "My team"}</h2>${mine.length ? `<div class="topclubs">${mine.map((c) => `<div class="topc${c.now >= LN ? " in" : ""}"><h3>${topName(c)}</h3><p class="who">${topWho(c.id)}</p><p class="topbig">${c.now == null ? "—" : topKit(c.now)}</p><p>${c.now == null ? "" : c.now + " club stars · "}${topToGo(c, LN)}</p><p><a class="sharebtn one-main" href="#/top/${c.id}">Open the tracker</a></p></div>`).join("")}</div>` : `<p class="sub">Pick your team to keep it here and mark it in the lists. It's saved in this browser only.</p>`}<div class="vsp topick"><label>${mine.length ? "Add another team" : "Which team is yours?"}<select id="topme">${topPick(L.filter((c) => !isMine(c)), "", "Choose a team…")}</select></label></div><p class="sub">We follow every club that has reached ${T.from} club stars since ${esc(topDay(T.since))}.</p></section>
+  <section class="tiles">${[["clap", n0(in10.length), in10.length === 1 ? "club at 10★ right now" : "clubs at 10★ right now"], ["cap", n0(made.length), "clubs have made 10★ since " + esc(topDay(T.since))], ["sprint", topKit(high), "highest rating seen (" + high + " club stars)"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <section class="card"><h2>Who's up there now</h2><p class="sub">Every club at ${TOP_SHOW} club stars or more. The line on each bar is 10★.</p><ol class="toplist">${near.map((c) => `<li class="${c.now >= LN ? "in" : ""}"><div class="tn">${topName(c)}${tag(c)}<span class="who">${topWho(c.id)}</span></div><div class="tb" aria-hidden="true"><i style="width:${Math.max(4, (c.now - 80) * 5)}%"></i><em style="left:${(LN - 80) * 5}%"></em></div><div class="tv"><b>${topKit(c.now)}</b><span>${c.now} club stars</span></div><div class="tg">${topToGo(c, LN)}</div></li>`).join("") || '<li><div class="tn">Nobody is that high right now.</div></li>'}</ol></section>
+  <section class="card"><h2>Clubs that made 10★</h2><p class="sub">Since ${esc(topDay(T.since))}. Times are approximate: until Dec 23 the readings were 1 to 6 hours apart, now about 5 minutes.</p><div class="topclubs">${made.map((c) => `<div class="topc${c.now >= LN ? " in" : ""}"><h3>${topName(c)}${tag(c)}</h3><p class="who">${topWho(c.id)}</p><dl><div><dt>Best</dt><dd>${topKit(c.best[0])}</dd></div><div><dt>Trips to 10★</dt><dd>${c.stays.length}</dd></div><div><dt>Total time</dt><dd>${topLong(c.time)}</dd></div><div><dt>Longest stay</dt><dd>${topLong(c.longest)}</dd></div></dl><p class="now">${c.now >= LN ? "At 10★ now" : "Last there " + esc(topDay(c.stays[c.stays.length - 1][1])) + (c.now != null ? ", now " + topKit(c.now) : "")}</p></div>`).join("") || '<p class="sub">Nobody yet.</p>'}</div></section>
+  <section class="card"><h2>In and out of 10★</h2><p class="sub">Every time a club crossed the line, newest first. Times are when we saw it (ET).</p><ol class="topx" tabindex="0" aria-label="Every crossing, newest first">${cross.map(([t, x, d, a, b]) => `<li class="${d}"><span class="dir">${d === "up" ? "▲ In" : "▼ Out"}</span><span class="tn">${by[x] ? topName(by[x]) : "#" + esc(x)}<span class="who">${esc(topWhen(t))}</span></span><span class="tv"><b>${a} → ${b}</b></span></li>`).join("") || "<li>No crossings yet.</li>"}</ol></section></div>`;
+  $("#topme").addEventListener("change", (e) => { if (e.target.value) { topToggle(e.target.value); atTheTop(); } });
+}
+
+// One club's tracker page
+let topRange = "7", topVs = "";
+async function topTracker(id, D) {
+  const { T, L, LN, now, by } = D, c = by[id];
+  if (!c) { view.innerHTML = `<div class="attop"><div class="card"><h2>No star history for club #${esc(id)}</h2><p class="sub">We follow every club that has reached ${T.from} club stars since ${esc(topDay(T.since))}. This one hasn't yet, so far as we've seen.</p><p><a class="sharebtn" href="#/top">🔝 At the Top</a> <a class="sharebtn" href="#/c/${esc(id)}">Its Real Stats page</a></p></div></div>`; return; }
+  const GF = await J("top/" + id + ".json"), games = ((GF && GF.g) || []).filter((g) => !(g[8] & 8));   // exhibitions left out
+  const start = c.log[0][0], mine = topMine().includes(id), rec = (l) => l.filter((g) => g[5] > g[6]).length + "-" + l.filter((g) => g[5] <= g[6]).length, share = (a, b) => (b ? Math.round(100 * a / b) + "%" : "—");
+  const at10 = games.filter((g) => g[7] >= LN), known = c.spells.filter((s) => s[2] != null), span = known.reduce((a, s) => a + s[1] - s[0], 0);
+  // each rating: time there, finished spells (the first one began before we looked, the last is still going), and the games
+  const lv = [...new Set(known.map((s) => s[2]))].sort((a, b) => b - a).map((v) => { const sp = known.filter((s) => s[2] === v), done = sp.filter((s) => c.spells.indexOf(s) > 0 && s !== c.spells[c.spells.length - 1]), g = games.filter((x) => x[7] === v);
+    return { v, time: sp.reduce((a, s) => a + s[1] - s[0], 0), hold: done.length ? done.reduce((a, s) => a + s[1] - s[0], 0) / done.length : null, done: done.length, g }; });
+  const mx = Math.max(...lv.map((x) => x.time)) || 1;
+  const moves = c.spells.map((s, i) => ({ t: s[0], to: s[2], from: i ? c.spells[i - 1][2] : null, held: s[1] - s[0], first: !i, live: i === c.spells.length - 1 })), steps = moves.filter((m) => m.from != null && m.to != null), ups = steps.filter((m) => m.to > m.from), dns = steps.filter((m) => m.to < m.from), avg = (l) => (l.length ? n1(l.reduce((a, m) => a + Math.abs(m.to - m.from), 0) / l.length) : "—");
+  const last = steps[steps.length - 1], arrow = (a, b) => (b > a ? "▲ +" + (b - a) : "▼ −" + (a - b));
+  const nums = (x) => { const tot = x.spells.reduce((a, s) => a + (s[2] != null ? s[1] - s[0] : 0), 0) || 1; return [["Now", x.now == null ? "—" : `${topKit(x.now)} (${x.now})`], ["Best", `${topKit(x.best[0])} (${x.best[0]})`], ["Average club stars", n1(x.spells.reduce((a, s) => a + (s[2] != null ? s[2] * (s[1] - s[0]) : 0), 0) / tot)], ["Trips to 10★", x.stays.length], ["Total time at 10★", x.stays.length ? topLong(x.time) : "—"], ["Longest stay", x.stays.length ? topLong(x.longest) : "—"], ["Followed since", topDay(x.log[0][0])]]; };
+  view.innerHTML = `<div class="attop"><section class="hero"><div><p class="sub"><a href="#/top">🔝 At the Top</a> · ${topWho(id)}</p><h1>${esc(c.n)}</h1><p class="ttbtns"><button type="button" class="sharebtn${mine ? "" : " one-main"}" id="ttme" aria-pressed="${mine}">${mine ? "✓ My team (click to undo)" : "This is my team"}</button> <a class="sharebtn" href="#/c/${id}">📊 Games and players</a> <a class="sharebtn" href="https://play.smallball.com/#/team/${id}">SmallBall page ↗</a></p></div><div class="vsp topick"><label>Look at another club<select id="ttgo">${topPick(L, id)}</select></label></div></section>
+  <section class="tiles tttiles">${[["clap", c.now == null ? "—" : topKit(c.now), c.now == null ? "not on the lists now" : c.now + " club stars · " + topToGo(c, LN)], ["cap", topKit(c.best[0]), `best (${c.best[0]} club stars), first seen ${esc(topDay(c.best[1]))}`], ["sprint", share(c.time, span), "of the time at 10★ (" + (c.stays.length ? topLong(c.time) : "none yet") + ")"], ["swing", at10.length ? rec(at10) : "—", at10.length ? "record while at 10★" : "no games at 10★ yet"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  <section class="card"><h2>Trend</h2><p class="sub">Dashed line = 10★. Tap or point at the line for the numbers.</p><div class="seg" id="ttr" role="group" aria-label="How far back">${[["1", "24 hours"], ["3", "3 days"], ["7", "7 days"], ["30", "30 days"], ["all", "All"]].map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === topRange}">${l}</button>`).join("")}</div><div id="topchart"></div><div class="ptiles ttsum" id="ttsum"></div></section>
+  <section class="card"><h2>Every rating</h2><p class="sub">Since ${esc(topDay(start))}. "Usually lasts" is the average of each finished stay at that number. The record counts games by the club stars it had when the game ended; exhibitions are left out.</p><div class="scroll"><table class="ttlv" data-sortable="off"><thead><tr><th class="l">Rating</th><th class="l">Time there</th><th>Usually lasts</th><th>Stays</th><th>Record</th><th>Runs a game</th><th>Allowed</th></tr></thead><tbody>${lv.map((x) => `<tr${x.v === c.now ? ' class="tot"' : ""}><td class="l"><b>${topKit(x.v)}</b> <span class="who">${x.v}</span></td><td class="l"><div class="ttb"><i class="${x.v >= LN ? "in" : ""}" style="width:${Math.max(1, 100 * x.time / mx).toFixed(1)}%"></i></div><span class="who">${share(x.time, span)} · ${topLong(x.time)}</span></td><td>${x.hold == null ? "—" : topLong(x.hold)}</td><td>${x.done}</td><td>${x.g.length ? rec(x.g) : "—"}</td><td>${x.g.length ? n1(x.g.reduce((a, g) => a + g[5], 0) / x.g.length) : "—"}</td><td>${x.g.length ? n1(x.g.reduce((a, g) => a + g[6], 0) / x.g.length) : "—"}</td></tr>`).join("")}</tbody></table></div></section>
+  <section class="grid"><div class="card"><h2>Ups and downs</h2><p class="sub">Since ${esc(topDay(start))}. Small moves between two readings count as one.</p><dl class="ttdl">${[["Times it went up", ups.length], ["Average climb", avg(ups)], ["Biggest climb", ups.length ? "+" + Math.max(...ups.map((m) => m.to - m.from)) : "—"], ["Times it dropped", dns.length], ["Average drop", avg(dns)], ["Biggest drop", dns.length ? "−" + Math.max(...dns.map((m) => m.from - m.to)) : "—"], ["Last change", last ? arrow(last.from, last.to) + ", " + topWhen(last.t) : "—"]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+  <div class="card"><h2>Side by side</h2><div class="vsp topick"><label>Compare with<select id="ttvs"></select></label></div><div id="ttcmp"></div></div></section>
+  <section class="card"><h2>Trips to 10★</h2>${c.stays.length ? `<ol class="topx tttrips" tabindex="0" aria-label="Every trip to 10 stars, newest first">${c.stays.slice().reverse().map(([a, b, pk, seen]) => { const g = games.filter((x) => { const t = Date.parse(x[1]); return t >= a && t < b; }); return `<li><span class="tn">${seen ? esc(topWhen(a)) : "Before " + esc(topWhen(a))} → ${b === now ? "now" : esc(topWhen(b))}<span class="who">Peak ${topKit(pk)} (${pk})${g.length ? " · went " + rec(g) : ""}</span></span><span class="tv"><b>${topLong(b - a)}</b></span></li>`; }).join("")}</ol>` : `<p class="sub">None yet. Its best is ${c.best[0]} club stars, ${LN - c.best[0]} short.</p>`}</section>
+  <section class="grid"><div class="card"><h2>Every change</h2><p class="sub">Newest first (ET), and how long it stayed there.</p><ol class="topx" tabindex="0" aria-label="Every star change, newest first">${moves.slice().reverse().map((m) => `<li class="${m.from != null && m.to > m.from ? "up" : ""}"><span class="dir">${m.from == null || m.to == null ? "•" : arrow(m.from, m.to)}</span><span class="tn">${m.to == null ? "Off the lists" : topKit(m.to) + ` <span class="ttn">${m.to} club stars</span>`}<span class="who">${esc(topWhen(m.t))}${m.first ? " · first reading" : ""}</span></span><span class="tv">${m.live ? topLong(m.held) + " so far" : topLong(m.held)}</span></li>`).join("")}</ol></div>
+  <div class="card"><h2>Its games</h2><p class="sub">${games.length ? `${rec(games)} since ${esc(topDay(games[0][1]))}, newest first, with its stars when each game ended.` : "No games read yet."}</p><ol class="topx" tabindex="0" aria-label="Its games, newest first">${games.slice().reverse().map((g) => `<li class="${g[5] > g[6] ? "up" : ""}"><span class="dir">${g[5] > g[6] ? "W" : "L"} ${g[5]}-${g[6]}</span><span class="tn">${g[4] ? "vs" : "at"} ${topWho(g[2])}<span class="who">${esc(g[3])} · ${esc(topWhen(g[1]))}</span></span><span class="tv">${g[7] == null ? "" : `<b>${topKit(g[7])}</b><br>`}<a href="#/g/${g[0]}">box score</a></span></li>`).join("")}</ol></div></section>
+  <p class="sub">Times are when we saw a change. Until Dec 23 the readings were 1 to 6 hours apart, so older times and the short stays are approximate; now it's about every 5 minutes.</p></div>`;
+  const trend = () => {
+    const back = topRange === "all" ? start : Math.max(start, now - +topRange * 864e5); topChart($("#topchart"), c, back, D);
+    const win = known.map((s) => [Math.max(s[0], back), s[1], s[2]]).filter((s) => s[1] > s[0]), tot = win.reduce((a, s) => a + s[1] - s[0], 0), vs = win.map((s) => s[2]), net = win.length ? win[win.length - 1][2] - win[0][2] : null;
+    $("#ttsum").innerHTML = (win.length ? [[net > 0 ? "+" + net : net < 0 ? "−" + -net : "0", "change"], [Math.max(...vs), "high"], [Math.min(...vs), "low"], [n1(win.reduce((a, s) => a + s[2] * (s[1] - s[0]), 0) / tot), "average"], [share(win.filter((s) => s[2] >= LN).reduce((a, s) => a + s[1] - s[0], 0), tot), "of the time at 10★"]] : [["—", "no readings"]]).map(([v, l]) => `<div class="ptile"><b>${v}</b><span>${l}</span></div>`).join("");
+    view.querySelectorAll("#ttr button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.r === topRange));
   };
-  chart(); $("#topsel").addEventListener("change", (e) => { topClub = e.target.value; chart(); });
+  const cmp = () => { const o = by[topVs]; $("#ttcmp").innerHTML = o ? `<div class="scroll"><table class="ttvs" data-sortable="off"><thead><tr><th class="l"></th><th>${esc(c.n)}</th><th><a href="#/top/${o.id}">${esc(o.n)}</a></th></tr></thead><tbody>${nums(c).map(([k, v], i) => `<tr><td class="l">${k}</td><td><b>${v}</b></td><td>${nums(o)[i][1]}</td></tr>`).join("")}</tbody></table></div>` : ""; };
+  if (!by[topVs] || topVs === id) topVs = (L.filter((x) => x.id !== id && x.now != null).sort((a, b) => b.now - a.now || b.time - a.time)[0] || {}).id || "";
+  $("#ttvs").innerHTML = topPick(L.filter((x) => x.id !== id), topVs);
+  trend(); cmp();
+  view.querySelectorAll("#ttr button").forEach((b) => b.addEventListener("click", () => { topRange = b.dataset.r; trend(); }));
+  $("#ttvs").addEventListener("change", (e) => { topVs = e.target.value; cmp(); });
+  $("#ttgo").addEventListener("change", (e) => { location.hash = "#/top/" + e.target.value; });
+  $("#ttme").addEventListener("click", (e) => { topToggle(id); const on = topMine().includes(id), b = e.currentTarget; b.textContent = on ? "✓ My team (click to undo)" : "This is my team"; b.setAttribute("aria-pressed", on); b.classList.toggle("one-main", !on); });
 }
 
 // 😱 Big upsets (Slip, Dec 21: "Real Stats needs to start tracking games with over 1.5* difference where underdog wins" … "broken
