@@ -2447,6 +2447,7 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { do:'rate', tok, name, club, ed, r:{feature:{v,u,f,n}} }   👍 👎 one device's whole set of votes (fb:v:<tok>; docs/feedback/rate.js)
 //   POST /feedback { key, do:'rates', cur? } · { key, do:'unrate', id }          everyone's votes, for the log's scoreboard
 //   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
+//   POST /feedback { do:'digest', gh:<GitHub pass> }  the daily summary for Slip's private repo (fbRobot, fbDigest)
 //   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
 // Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
 const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', close: '🎯 So close', old: '⏪ Liked it better before' };
@@ -2460,6 +2461,34 @@ const FB_TOPICS = [
   { id: 'phone', q: 'What is the most annoying thing on a phone?', area: 'phone' },
 ];
 const fbUrl = (s) => String(s == null ? '' : s).replace(/[<>\s]/g, '').replace(/([?&#])(k|key|e|em|email|tok|token|code|auth|secret|pass|password)=[^&#]*/gi, '$1').slice(0, 300);   // never keep a sign-in key or an address out of a link
+// 🗞 The daily feedback summary (Slip, Dec 23: "How do we automate some of this feed back to then share with you"). Read only.
+// No key is shared: GitHub signs a short-lived pass for the robot in Slip's private repo, and the bot checks that signature and that
+// the pass names that one workflow on its main branch. The numbers are GitHub's own ids, so a renamed or copied repo can't pass.
+const FB_ROBOT = { iss: 'https://token.actions.githubusercontent.com', aud: 'smallball-feedback', repository_id: '1472171450', repository_owner_id: '361254276', ref: 'refs/heads/main', wf: 'slipnsliders/smallball-private/.github/workflows/feedback-digest.yml@refs/heads/main' };
+async function fbRobot(jwt) {
+  try {
+    const [h, b, g, more] = String(jwt || '').slice(0, 6000).split('.'); if (!g || more != null) return false;
+    const raw = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), obj = (x) => JSON.parse(new TextDecoder().decode(raw(x)));
+    const H = obj(h), c = obj(b), R = FB_ROBOT, now = Date.now() / 1000;
+    if (H.alg !== 'RS256' || c.iss !== R.iss || c.aud !== R.aud || c.ref !== R.ref || c.workflow_ref !== R.wf || String(c.repository_id) !== R.repository_id || String(c.repository_owner_id) !== R.repository_owner_id || !(c.exp > now) || !(c.nbf <= now + 60)) return false;
+    const r = await fetch(R.iss + '/.well-known/jwks'); if (!r.ok) return false;
+    const k = ((await r.json()).keys || []).find((x) => x.kid === H.kid && x.kty === 'RSA'); if (!k) return false;
+    const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: k.n, e: k.e }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, raw(g), new TextEncoder().encode(h + '.' + b));
+  } catch (e) { return false; }
+}
+// Open reports plus everything from the last 30 days (first names only, no tokens, Discord names, pictures or private notes), and
+// the votes added up per feature without names.
+async function fbDigest(kv) {
+  const now = Date.now(), keys = async (prefix, max) => { const L = []; let cursor; do { const l = await kv.list({ prefix, limit: 500, cursor }); L.push(...l.keys); cursor = l.list_complete ? '' : l.cursor; } while (cursor && L.length < max); return L; };
+  const read = async (names) => { const L = []; for (let i = 0; i < names.length; i += 25) L.push(...await Promise.all(names.slice(i, i + 25).map(async (k) => { try { return JSON.parse(await kv.get(k)); } catch (e) { return null; } }))); return L.filter(Boolean); };
+  const rk = await keys('fb:r:', 2000), pick = rk.filter((k) => { const m = k.metadata || {}; return !m.at || m.at > now - 30 * 864e5 || !['done', 'no'].includes(m.st); }), vk = await keys('fb:v:', 2000);
+  const reports = (await read(pick.slice(0, 250).map((k) => k.name))).map((r) => { const f = r.from || {}, last = r.talk.length ? r.talk[r.talk.length - 1] : null;
+    return { id: r.id, ty: r.ty, area: r.area, at: r.at, st: r.st, up: r.up || r.at, name: ownFirst(r.name), t: r.t, better: r.better, prompt: r.prompt, often: r.often, sev: r.sev, topic: r.topic, pics: r.pics.length, hints: r.hints || [], waiting: last && last.w === 'me' ? { t: last.t, at: last.at } : null,
+      from: { ed: f.ed, ver: f.ver, os: f.os, br: f.br, dev: f.dev, look: f.look, page: f.page, sw: f.sw } }; });
+  const votes = await read(vk.slice(0, 500).map((k) => k.name)), sum = (L) => { const S = {}; for (const v of L) for (const [id, x] of Object.entries(v.r || {})) { const q = S[id] || (S[id] = { n: x.n, up: 0, down: 0, use: 0, fav: 0 }); if (x.v === 1) q.up++; if (x.v === -1) q.down++; if (x.u) q.use++; if (x.f) q.fav++; } return S; };
+  return { ok: true, at: now, reports, left: { reports: Math.max(0, pick.length - 250), votes: Math.max(0, vk.length - 500) }, voters: votes.length, votes: sum(votes), changed: { voters: votes.filter((v) => v.at > now - 864e5).length, votes: sum(votes.filter((v) => v.at > now - 864e5)) } };
+}
 async function feedbackRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -2537,6 +2566,10 @@ async function feedbackRoute(req, env, ctx) {
     if (!(await clanLimit(env, req, 'feedbacksay', 20))) return out({ error: 'Slow down a little. Try again later.' }, 429);
     const t = txt(o.t, 1000); if (t.length < 2) return out({ error: 'Write something first.' }, 400);
     r.talk = r.talk.concat([{ w: 'me', t, at: Date.now() }]).slice(-40); await save(r); return out({ ok: true, r: pub(r) });
+  }
+  if (o.do === 'digest') {
+    if (!(await fbRobot(o.gh))) return out({ error: 'Only the daily summary robot can read this.' }, 403);
+    return out(await fbDigest(kv), 200, { 'cache-control': 'private, no-store' });
   }
   if (!admin) return out({ error: (await clanLimit(env, req, 'feedbackadm', 20)) ? 'Wrong admin key.' : 'Too many tries. Wait an hour.' }, 403);
   if (o.do === 'all') {
