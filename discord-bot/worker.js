@@ -1377,7 +1377,7 @@ async function ownersGoalsRoute(req, env) {
 // man's card that day. KV clanKV key cards:<id> (id = sha256 of the email, first 6 bytes). GET /cards?id=<id> = that binder, no email.
 const CARDS_SEASON = 486;
 const CARDS_KEEP = 'own';                         // 'own' = one holo per club on your alerts list · 'one' = one holo, any club · 'any' = every holo
-const CARDS_XMAS = Date.parse('2026-12-25T00:00:00Z');   // 🎄 the Christmas Eve rip party: Dec 24, 7 PM Eastern (Slip, Dec 22)
+const CARDS_XMAS = Date.parse('2026-12-24T00:00:00Z');   // 🎄 the rip party: Dec 23, 7 PM Eastern (Benton moved it up a day as a surprise, Dec 23; was Dec 24)
 const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');   // 🎄 "Christmas Edition runs from Christmas eve to NY day" (Slip, Dec 22): through Jan 1, Eastern
 // 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
 // turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.

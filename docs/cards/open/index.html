@@ -545,9 +545,11 @@ async function showBinder(id) {
   $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
   $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }
-// 🎄 the banner turns into the party once it starts (Dec 24, 7 PM Eastern) and says goodbye after New Year's Day
+// 🎄 the banner turns into the party once it starts (Benton moved it up as a surprise: Dec 23, 7 PM Eastern; the page keeps
+// saying Dec 24 until then) and says goodbye after New Year's Day
 { const t = Date.now(), pv = $("#pv");
-  if (pv && t >= Date.parse("2026-12-25T00:00:00Z") && t < Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🎄 <b>The rip party is on!</b> Sign in under <a href="#mine" style="color:#ffe066">My binder</a> to rip your 5 free Christmas packs and your 🏆 Legends pack, any time through New Year\'s Day. You can still open any club\'s preview pack up here.';
+  if (t >= Date.parse("2026-12-24T00:00:00Z")) document.querySelectorAll(".how").forEach((h) => { h.innerHTML = h.innerHTML.replace("at the Christmas Eve rip party (Dec 24, 7 PM Eastern)", "at the rip party (it's on now!)"); });
+  if (pv && t >= Date.parse("2026-12-24T00:00:00Z") && t < Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🎄 <b>The rip party is on!</b> Sign in under <a href="#mine" style="color:#ffe066">My binder</a> to rip your 5 free Christmas packs and your 🏆 Legends pack, any time through New Year\'s Day. You can still open any club\'s preview pack up here.';
   else if (pv && t >= Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🃏 Open any club\'s Season pack here. The Christmas Edition ran from Christmas Eve to New Year\'s Day. Thanks for ripping!'; }
 const alertLine = (t) => { $("#mineSm").textContent = t; };
 function keepBox() {

@@ -58,7 +58,7 @@ ok(km.ok && km.cards.at(-1).id === reg.id && km.cards.at(-1).par === "", "kept a
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: "33472", man: reg.id })).ok, "can't keep the same regular twice");
 ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id })).ok, "can't keep from another club");
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
-const xmasOpen = Date.now() >= Date.parse("2026-12-25T00:00:00Z") && Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
+const xmasOpen = Date.now() >= Date.parse("2026-12-24T00:00:00Z") && Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
 if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed after New Year's Day (" + x1.error + ")");
 else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
