@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.342.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.342.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.342.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.342.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.343.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.343.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.343.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.343.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 23, 2026 (Club Kit 1.343.0: 📅 gains by session, 24h, 3 days, 7 days, 2 weeks)
+- 📅 **Pick the time for gains and losses on the Deluxe Trainer scoreboard:** the 📈 Gains and 📉 Losses tabs now have Session, 24h, 3 days, 7 days and 2 weeks, with each man's total on the longer ones. The big Gains and Losses boards have 2 weeks too.
 
 ## December 23, 2026 (Club Kit 1.342.0: 📊 team averages on the DT scoreboard)
 - 📊 **Team averages on the Deluxe Trainer scoreboard:** the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked.

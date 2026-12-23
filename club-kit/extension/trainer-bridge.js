@@ -482,6 +482,11 @@
 #sbx-dsb .sbx-dsb-r.sbx-dsb-av{position:sticky;top:15px;z-index:2;font-weight:800!important;background:#22304d!important;border-radius:0;box-shadow:0 1px 0 #ffd27a!important;cursor:default;scroll-snap-align:none}
 #sbx-dsb .sbx-dsb-av>.sbx-dsb-nm{color:#ffd27a!important}#sbx-dsb .sbx-dsb-av>.sbx-dsb-wk{text-decoration:underline 2px #ff7a6e!important;text-underline-offset:2px}
 #sbx-dsb .sbx-dsb-bd.sbx-dsb-hasav{scroll-padding-top:33.6px}
+#sbx-dsb .sbx-dsb-rg{position:sticky;top:0;z-index:3;height:18.6px!important;display:flex;gap:3px;align-items:center;background:#0c1018!important;box-shadow:0 -3px 0 #0c1018!important;white-space:nowrap}
+#sbx-dsb .sbx-dsb-rg>span{flex:none;padding:0 8px!important;height:16.6px!important;line-height:16.6px!important;border-radius:6px;background:#1b2230!important;color:#cbd5e1!important;font-size:12px!important;font-weight:700!important;cursor:pointer}
+#sbx-dsb .sbx-dsb-rg>span:hover{background:#22304d!important}#sbx-dsb .sbx-dsb-rg>span.sbx-on{background:#ffd27a!important;color:#1b1300!important}
+#sbx-dsb .sbx-dsb-rg>small{flex:1;text-align:right;font-size:11px!important;color:#9aa6bb!important;overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 2px!important}
+#sbx-dsb .sbx-dsb-rg~.sbx-dsb-r.sbx-dsb-h{top:18.6px;box-shadow:0 1px 0 #2a3242!important}#sbx-dsb .sbx-dsb-rg~.sbx-dsb-none{padding-top:22px!important}
 #sbx-dsb .sbx-dsb-h>[data-sbxs]{cursor:pointer}
 #sbx-dsb .sbx-dsb-h>.sbx-on{color:#ffd27a!important}
 #sbx-dsb .sbx-dsb-sup{font-size:10px!important;font-weight:800!important;margin-left:1px;vertical-align:top;line-height:11px!important}
@@ -506,7 +511,7 @@
     return (t.men || []).filter((m) => m && m.pid != null).map((m, i) => { const c = t.srv.card(m.pid) || {}, b = base[m.pid];
       const s = DT_SK.map((k) => Math.floor(+c[k] || 0)), d = b ? s.map((v, j) => v - b.s[j]) : s.map(() => 0);
       const tp = Math.round(typeof t.fitPct === "function" ? t.fitPct(m) : 0);
-      return { m, i: t.men.indexOf(m), n: i + 1, name: String(m.name || "").replace(/^\d+\s+/, ""), pos: m.pos || "", s, d, tp, tpUsed: b ? Math.max(0, b.tp - Math.round(+t.srv.fitLeft(m.pid) || 0)) : 0, mood: Math.round(+c.mood || 0) }; });
+      return { m, q: DT_SK.map((k) => Math.round(+c[k] || 0)), i: t.men.indexOf(m), n: i + 1, name: String(m.name || "").replace(/^\d+\s+/, ""), pos: m.pos || "", s, d, tp, tpUsed: b ? Math.max(0, b.tp - Math.round(+t.srv.fitLeft(m.pid) || 0)) : 0, mood: Math.round(+c.mood || 0) }; });
   }
   // 📊 Team average under the headings (Slip, Dec 23: "skill board up top needs team averages for each skill"): stays put while
   // the men scroll. Pitching counts only the pitchers kit.js names (html data-sbx-dt-pit, pids); with none known, every man.
@@ -518,19 +523,41 @@
       const tt = `${DSB_SKN[j]}: average of ${j === 0 && P.length ? `your ${P.length} pitcher${P.length > 1 ? "s" : ""}` : `all ${R.length} men`}${j === w ? " · the team's weakest skill" : ""}`;
       return `<span title="${tt}" style="color:${dsbCol(n)}!important"${j === w ? ' class="sbx-dsb-wk"' : ""}>${n}</span>`; }).join("") + `<span class="sbx-dsb-tp">${Math.round(mean(R, (r) => r.tp))}%</span></div>`;
   }
+  // 📅 Gains and losses over a range (Slip, Dec 23: "gains for session 24h 3 day 7 days 2 weeks as options"). Session = since DT
+  // opened. The rest add up every rise (or drop) between the kit's own skill snapshots (sbx-tplog-v1, skh; kit.js writes it, this
+  // only reads), the skills when DT opened, and right now: the same sum as the big Gains and Losses boards (fxData in kit.js).
+  const DSB_RG = [["ses", "Session", 0], ["1", "24h", 1], ["3", "3 days", 3], ["7", "7 days", 7], ["14", "2 weeks", 14]], DSBH = { team: 0, at: 0, K: [] };
+  function dsbRange(kind) { let v = null; try { v = localStorage.getItem("sbx-dt-board-rg-" + kind); } catch (_) {} return DSB_RG.find((x) => x[0] === v) || DSB_RG[kind === "loss" ? 2 : 0]; }
+  function dsbHist(t, R, days) {
+    const now = Date.now(), start = now - days * 864e5;
+    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { DSBH.team = t.teamId; DSBH.at = now; DSBH.K = [];
+      try { DSBH.K = (((JSON.parse(localStorage.getItem("sbx-tplog-v1") || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); } catch (_) {} }
+    const K = DSBH.K.slice(), sk = {}, b0 = {};
+    if (DTK.base && DTK.team === t.teamId) { for (const id of Object.keys(DTK.base)) b0[id] = DTK.base[id].s; K.push({ at: DTK.at, sk: b0 }); }
+    K.sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
+    const pts = K.slice(bi); R.forEach((r) => { sk[r.m.pid] = r.q; }); pts.push({ at: now, sk });
+    const G = {}, L = {}; R.forEach((r) => { G[r.m.pid] = [0, 0, 0, 0, 0, 0, 0]; L[r.m.pid] = [0, 0, 0, 0, 0, 0, 0]; });
+    for (let i = 1; i < pts.length; i++) for (const id of Object.keys(G)) { const x = pts[i - 1].sk[id], y = pts[i].sk[id]; if (!x || !y) continue;
+      for (let j = 0; j < 7; j++) { const d = (+y[j] || 0) - (+x[j] || 0); if (d > 0) G[id][j] += d; else L[id][j] += d; } }
+    return { G, L, from: pts[0].at, thin: pts[0].at > start + .25 * days * 864e5 };
+  }
   function dsbTable(t, R, kind) {
-    const act = t.men[t.active], sk = DSB.sort === "" ? -1 : +DSB.sort;
-    let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : kind === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]);
-    if (kind === "loss") { L = L.filter((r) => r.d.some((v) => v < 0)); if (!L.length) return `<div class="sbx-dsb-none">📉 No skill has dropped since DT opened.</div>`; }
-    if (kind === "gain" && !R.some((r) => r.d.some((v) => v > 0))) return `<div class="sbx-dsb-none">📈 No gains yet since DT opened. They show here as men train.</div>`;
-    const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}<span>${kind === "skill" ? "TP" : "TP used"}</span></div>`;
+    const act = t.men[t.active], rg = kind === "skill" ? null : dsbRange(kind), X = rg && rg[2] ? dsbHist(t, R, rg[2]) : null;
+    const chg = new Map(R.map((r) => { const v = X ? X[kind === "gain" ? "G" : "L"][r.m.pid] : r.d.map((d) => kind === "gain" ? Math.max(0, d) : Math.min(0, d)); return [r, v.concat(v.reduce((a, d) => a + d, 0))]; }));   // [7] = his total
+    const sk = DSB.sort === "" || (DSB.sort === "7" && !X) ? -1 : +DSB.sort;
+    let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : Math.abs(chg.get(b)[sk]) - Math.abs(chg.get(a)[sk]));
+    const when = X ? new Date(X.from).toLocaleString([], rg[2] <= 3 ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { month: "short", day: "numeric" }) : "";
+    const bar = rg ? `<div class="sbx-dsb-rg">${DSB_RG.map(([k, l]) => `<span class="${k === rg[0] ? "sbx-on" : ""}" data-sbxr="${k}">${l}</span>`).join("")}<small${X && X.thin ? ' class="sbx-dsb-gd"' : ""} title="${X ? "Adds up every change between the kit's skill notes, which it takes every few hours while you train or visit the club" + (X.thin ? ". Its history for this club is still shorter than this range" : "") : "Since you opened the Deluxe Trainer"}">${X ? (X.thin ? "only since " : "since ") + when : ""}</small></div>` : "";
+    if (kind === "loss") L = L.filter((r) => chg.get(r)[7] < 0);
+    if (rg && !L.some((r) => chg.get(r)[7])) return bar + `<div class="sbx-dsb-none">${kind === "loss" ? "📉 No skill has dropped" : "📈 No gains yet"} ${X ? "since " + when : "since DT opened"}.${kind === "gain" && !X ? " They show here as men train." : ""}</div>`;
+    const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}${X ? `<span class="${sk === 7 ? "sbx-on" : ""}" data-sbxs="7" title="Sort by total">Total</span>` : `<span>${kind === "skill" ? "TP" : "TP used"}</span>`}</div>`;
     const row = (r) => `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="Pick ${dsbEsc(r.name)}"><span class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</span>` +
-      r.s.map((v, j) => { const d = r.d[j];
+      r.s.map((v, j) => { const d = kind === "skill" ? r.d[j] : chg.get(r)[j];
         if (kind === "skill") return `<span style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
-      `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span></div>`;
-    return head + (kind === "skill" && R.length ? dsbAvg(R) : "") + L.map(row).join("");
+      (X ? `<span class="sbx-dsb-${chg.get(r)[7] ? (kind === "gain" ? "up" : "dn") : "z"}">${chg.get(r)[7] ? (kind === "gain" ? "+" : "") + chg.get(r)[7] : "·"}</span>` : `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span>`) + "</div>";
+    return bar + head + (kind === "skill" && R.length ? dsbAvg(R) : "") + L.map(row).join("");
   }
   // 🏋️ Training now + 🏆 Bests on the board (Slip, Dec 23: "Training Now and Session/team bests could be on the scoreboard too").
   // Same rules as the right column's boxes in kit.js (dtFeedHtml, dtStatsHtml); the club's best ever is the kit's sbx-dt-best, read only.
@@ -583,7 +610,7 @@
     const lim = bd.scrollTop + bd.clientHeight, n = [...bd.querySelectorAll("[data-sbxi],[data-sbxb]")].filter((r) => r.offsetTop + r.offsetHeight / 2 > lim).length;
     const tx = n ? "▼ " + n + " more" : "▲ Top"; mm.hidden = !(n || bd.scrollTop > 2); if (mm.textContent !== tx) mm.textContent = tx; DSB.top = !n;
   }
-  const dsbTop = (bd) => bd.querySelector(".sbx-dsb-av") ? 33.6 : 15;   // headings, plus the Team average row on 📊 Skills
+  const dsbTop = (bd) => bd.querySelector(".sbx-dsb-av,.sbx-dsb-rg") ? 33.6 : 15;   // headings, plus the Team average row (📊 Skills) or the range buttons (📈 📉)
   function dsbPage() {
     const bd = DSB.el.querySelector(".sbx-dsb-bd");   // h = the row height in DSB_CSS
     const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - dsbTop(bd)) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
@@ -594,10 +621,11 @@
     if (!DSB.el || !DSB.el.isConnected) {
       if (!document.getElementById("sbx-dsb-css")) { const s = document.createElement("style"); s.id = "sbx-dsb-css"; s.textContent = DSB_CSS; document.head.appendChild(s); }
       const el = document.createElement("div"); el.id = "sbx-dsb"; DSB.sig = "";
-      el.addEventListener("click", (e) => { const tt = dtNow(); if (!tt) return; const a = e.target.closest("[data-sbxt],[data-sbxs],[data-sbxi],[data-sbxm]"); if (!a) return; e.stopPropagation();
+      el.addEventListener("click", (e) => { const tt = dtNow(); if (!tt) return; const a = e.target.closest("[data-sbxt],[data-sbxs],[data-sbxi],[data-sbxm],[data-sbxr]"); if (!a) return; e.stopPropagation();
         if (a.dataset.sbxm != null) return dsbPage();
         const bd = el.querySelector(".sbx-dsb-bd"); if (a.dataset.sbxi == null) bd.scrollTop = 0;
         if (a.dataset.sbxt) { DSB.tab = a.dataset.sbxt; DSB.sort = ""; try { localStorage.setItem("sbx-dt-board-tab", DSB.tab); } catch (_) {} }
+        else if (a.dataset.sbxr) { if (DSB.sort === "7" && a.dataset.sbxr === "ses") DSB.sort = ""; try { localStorage.setItem("sbx-dt-board-rg-" + DSB.tab, a.dataset.sbxr); } catch (_) {} }
         else if (a.dataset.sbxs != null) DSB.sort = DSB.sort === a.dataset.sbxs ? "" : a.dataset.sbxs;
         else if (a.dataset.sbxi != null) { const i = +a.dataset.sbxi; if (tt.men[i]) { tt.active = i; DSB.act = tt.men[i]; } }
         DSB.sig = ""; dsbTick(); });

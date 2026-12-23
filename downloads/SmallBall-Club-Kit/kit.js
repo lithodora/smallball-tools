@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.342.0";   // filled in by the build
+  const KIT_VERSION = "1.343.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3944,6 +3944,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.343.0", d: "Dec 23", mob: [], items: ["📅 <b>Pick the time for gains and losses on the Deluxe Trainer scoreboard:</b> the 📈 Gains and 📉 Losses tabs now have Session, 24h, 3 days, 7 days and 2 weeks, with each man's total on the longer ones. The big Gains and Losses boards have 2 weeks too."] },
     { v: "1.342.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages on the Deluxe Trainer scoreboard:</b> the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked."] },
     { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
     { v: "1.341.1", d: "Dec 23", k: "fix", mob: [], items: ["⚾ On the Deluxe Trainer's man card, the ✕ that takes a skill's baseballs off is now smaller and sits to the right of ALL."] },
@@ -7850,7 +7851,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         m.s.forEach((v, j) => { const dl = Math.round(v) - b.s[j]; if (dl > 0) (G[m.pid] || (G[m.pid] = z()))[j] += dl; else if (dl < 0) (L[m.pid] || (L[m.pid] = z()))[j] -= dl; }); });
     } else {
       const days = +rng || 3, start = now - days * 864e5, T = tpLogAll()[D.team] || {};
-      const K = (T.skh || []).filter((k) => k && k.sk).sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
+      const K = (T.skh || []).filter((k) => k && k.sk), i0 = dtInfo(); let bi = 0;   // the snapshots, plus his skills when DT opened
+      if (i0 && i0.base && String(i0.team) === String(D.team)) { const sk = {}; for (const id of Object.keys(i0.base)) sk[id] = i0.base[id].s; K.push({ at: i0.at, sk }); } K.sort((a, b) => a.at - b.at);
+      for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
       const pts = K.slice(bi); if (pts.length && now - pts[pts.length - 1].at > 6e4) { const sk = {}; D.men.forEach((m) => { sk[m.pid] = m.s.map((v) => Math.round(v)); }); pts.push({ at: now, sk }); }
       since = pts.length ? pts[0].at : start; thin = pts.length < 2 || since > start + 0.25 * days * 864e5; src = "the kit's skill snapshots, up to the trainer right now";
       for (let i = 1; i < pts.length; i++) { const a = pts[i - 1].sk, b = pts[i].sk;
@@ -7869,10 +7872,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   }
   function fxHtml(D, kind) {
     const rng = DTU.fr || (kind === "gain" ? "sess" : "3"), X = fxData(D, rng), sum = (a) => a.reduce((x, y) => x + y, 0), M = X.men, gain = kind === "gain";
-    const RNG = { sess: "this session", "1": "last 24 hours", "3": "last 3 days", "7": "last 7 days" };
+    const RNG = { sess: "this session", "1": "last 24 hours", "3": "last 3 days", "7": "last 7 days", "14": "last 2 weeks" };
     const rb = (v, t) => '<button type="button" data-dtfr="' + v + '" aria-pressed="' + (rng === v) + '">' + t + "</button>";
     const head = '<div class="fx-hd ' + (gain ? "g" : "l") + '"><div class="fx-tt"><b>' + (gain ? "📈 Gains Factory" : "📉 Loss Factory") + "</b><span>" + (gain ? "What your TP bought" : "Where skill is leaking") + " · " + RNG[rng] + "</span></div>" +
-      '<div class="fx-rg" role="group" aria-label="Range">' + rb("sess", "This session") + rb("1", "24 h") + rb("3", "3 days") + rb("7", "7 days") + "</div></div>";
+      '<div class="fx-rg" role="group" aria-label="Range">' + rb("sess", "This session") + rb("1", "24 h") + rb("3", "3 days") + rb("7", "7 days") + rb("14", "2 weeks") + "</div></div>";
     const kpi = (v, l, c, sub, sc) => '<div class="fx-k ' + (c || "y") + '"><b>' + v + "</b><span>" + l + "</span>" + (sub ? '<i class="' + (sc || "") + '">' + sub + "</i>" : "") + "</div>";
     const nm = (x) => '<span class="fx-n' + (x.m.act ? " act" : "") + '" data-dtpick="' + esc(String(x.m.pid)) + '" title="' + esc(x.m.name) + ' · click to pick him">' + esc(x.m.name) + "</span>";
     const stack = (arr, mx) => '<span class="fx-bar">' + arr.map((v, j) => v ? '<i style="width:' + (v / mx * 100).toFixed(1) + "%;background:" + FX_COL[j] + '" title="' + FX_SH[j] + " " + (gain ? "+" : "−") + v + '"></i>' : "").join("") + "</span>";
