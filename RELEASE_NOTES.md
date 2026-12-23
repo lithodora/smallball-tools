@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎟 **Giant ticket in ST++ fixed** (Club Kit 1.332.3, Dec 22: a player's QT ticket filled the whole page): in the ST++ normal view the Inventory box sits under the field, and its tickets now stay ticket-sized in a row.
 
 - ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
 
