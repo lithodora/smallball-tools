@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.338.0
+// @version      1.338.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.338.0";   // filled in by the build
+  const KIT_VERSION = "1.338.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4409,6 +4409,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.338.1", d: "Dec 23", k: "fix", items: ["🏆 Fantasy mode's FAN column follows the new pitcher scoring: 6 points for every game pitched instead of half a point an inning, since SmallBall has no pitching changes."] },
     { v: "1.338.0", d: "Dec 23", k: "major", mob: [], items: ["⚙️ <b>New Trainer settings panel in ST++ (computer):</b> ⋯ More and the gold ⚙️ Trainer settings button now open one clear panel: Do it now buttons, then The field, Trainer’s Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF.", "📊 <b>Bigger Skill board:</b> bigger tabs and rows on the top board, the column names stay put while you scroll, a gold scroll bar and a ▼ N more men tag you can press."] },
     { v: "1.337.2", d: "Dec 23", k: "fix", mob: [], items: ["⚙️ <b>Trainer Options in ST++ ⋯ More:</b> pressing ⚙️ Trainer Options inside the ⋯ More window opens its switches right there again (they were hidden behind the window)."] },
     { v: "1.337.1", d: "Dec 23", k: "fix", items: ["🏷️ <b>One name per man in the Standard Trainer:</b> the kit's name tag steps aside while SmallBall shows its own name (the picked man, the one you drag or point at), and every tag now sits above the man's head at every player size (S to XL), so none covers a player."] },
@@ -5999,7 +6000,7 @@ const SBX_MOBILE = true;
   }
   const fanMine = () => { let id = ""; try { id = localStorage.getItem(FAN_TEAM) || ""; } catch (_) {} return id && FAN.b ? FAN.b.teams.find((t) => String(t.id) === id) || null : null; };
   const fanHitPts = (L, H) => { const h = +L.h || 0, b2 = +L.b2 || 0, b3 = +L.b3 || 0, hr = +L.hr || 0; return (h - b2 - b3 - hr) * H.single + b2 * H.double + b3 * H.triple + hr * H.hr + (+L.rbi || 0) * H.rbi + (+L.bb || 0) * H.bb + (+L.k || 0) * H.k; };
-  const fanPitPts = (p, won, P) => (!(+p.ip > 0) ? 0 : +p.ip * P.inning + (+p.k || 0) * P.k + (+p.r || 0) * P.run + (+p.h || 0) * P.hit + (+p.bb || 0) * P.walk + (+p.hr || 0) * P.hrAllowed + (won ? P.win : 0) + (won && !(+p.r) ? P.shutout : 0));
+  const fanPitPts = (p, won, P) => (!(+p.ip > 0) ? 0 : (+P.game || 0) + +p.ip * (+P.inning || 0) + (+p.k || 0) * P.k + (+p.r || 0) * P.run + (+p.h || 0) * P.hit + (+p.bb || 0) * P.walk + (+p.hr || 0) * P.hrAllowed + (won ? P.win : 0) + (won && !(+p.r) ? P.shutout : 0));
   function fanTags(t) {
     const B = fanData();
     if (!B) { t.querySelectorAll(".sbx-fan").forEach((x) => x.remove()); document.getElementById("sbx-fanbar")?.remove(); return; }

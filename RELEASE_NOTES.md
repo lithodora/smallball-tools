@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.338.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.338.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.338.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.338.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.338.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.338.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.338.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.338.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
@@ -15,12 +15,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ⚾ **Fantasy pitchers score 6 points a game pitched** (Slip, Dec 23: "no pitching change in SB"): instead of half a point an inning, in both the season game and the MLB Daily Dugout (strikeouts, runs, hits, walks, homers, wins and shutouts still count). Short games no longer cost a pitcher points. The season re-scores on the next update. Club Kit 1.338.1 matches it in the FAN column.
 - 🎟 Collector Cards: tournament mini packs are now 6 cards: an entrants-only tournament card that fills in your run, and 5 fill-in cards that become your 3 best men of the tournament (the best one is the holo) and 2 men who had their best game against you, each with his tournament line. They fill in as games come in and can be traded once your run is over. Only 3 Hot Dogs per tournament.
 - ⚾🃏 **SBMLB team cards** (Slip, Dec 22: "League Central for MLB cards… Clubhouses can trick out theirs together"; website, bot, Hold the Hill 4.68): every MLB team gets a card in its colors with our own letter badge, its record, reps, captain and earned badges (🧢 🧹 sweep, 🔥 streak, 🏆 best record), on League Central, its Clubhouse and Series HQ. In the Clubhouse's new 🃏 Our card box the team's reps vote on the look, put up motto ideas (the captain picks one, a mod approves it), and chip Club Bucks into a squad pot that makes the card shinier (Stitched, Gold foil, Holo) and opens sticker slots.
 
 - 🎭 Collector Cards: every Classic Games card shows its Drama score (the same one the Hill and Real Stats use), the set runs from the most drama down, and the winner's man stands on the card in club colours.
 - 🎨 Collector Cards: the SmallBall men on the checklist and Legends cards now wear their club's real cap and uniform colours (Lore cards about one club wear its colours; the rest wear SmallBall's own uniform).
+
+## December 23, 2026 (Club Kit 1.338.1: ⚾ fantasy pitcher scoring)
+- ⚾ **Fantasy pitchers score 6 points a game pitched** (Slip, Dec 23: "no pitching change in SB"): instead of half a point an inning, in both the season game and the MLB Daily Dugout (strikeouts, runs, hits, walks, homers, wins and shutouts still count). Short games no longer cost a pitcher points. The season re-scores on the next update. Club Kit 1.338.1 matches it in the FAN column.
 
 ## December 23, 2026 (Club Kit 1.338.0: ⚙️ ST++ Trainer settings panel, 📊 bigger Skill board)
 - ⚙️ **One Trainer settings panel** (Club Kit 1.338.0, Slip: "This isn't a great Trainer Settings or More Buttons" → "Go for both!"): on the computer, ⋯ More and the gold ⚙️ Trainer settings button open one clear panel. Do it now buttons sit on top, then The field, Trainer's Assistant, Drills and Trainer options, each switch with a plain name, a one-line what-it-does and a green ON / grey OFF. Locked ones are faded.
