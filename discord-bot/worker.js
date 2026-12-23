@@ -3737,8 +3737,8 @@ async function artKit(env) {
   const [D, R, f] = await Promise.all([import('./art/draw.mjs'), import('./art/resvg.mjs'), env.ART_FILES || import('./art/files.mjs').then((m) => m.default)]);
   const u8 = (b) => new Uint8Array(b);
   try { await R.initWasm(f.wasm); } catch (e) { if (!/Already initialized/i.test(String(e))) throw e; }
-  const fonts = [u8(f.slab), u8(f.cond), u8(f.bold), u8(f.reg)]; D.setFonts(...fonts);
-  const men = {}; Object.keys(f).forEach((k) => { if (!/^(wasm|slab|cond|bold|reg)$/.test(k)) men[k] = pngUri(u8(f[k])); });
+  const fonts = [u8(f.slab), u8(f.cond)]; D.setFonts(fonts[0], fonts[1]);
+  const men = {}; Object.keys(f).forEach((k) => { if (!/^(wasm|slab|cond)$/.test(k)) men[k] = pngUri(u8(f[k])); });
   ART_KIT = { D, men, png(svg) {
     const r = new R.Resvg(svg, { fitTo: { mode: 'width', value: 900 }, font: { fontBuffers: fonts, loadSystemFonts: false } });
     try { const im = r.render(), out = im.asPng(); im.free(); return out; } finally { r.free(); } } };

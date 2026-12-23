@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { clubSvg, setFonts } from '../discord-bot/art/draw.mjs';
 const require = createRequire(import.meta.url), ROOT = new URL('..', import.meta.url);
 
-const font = (n) => new Uint8Array(fs.readFileSync(new URL('discord-bot/art/' + n, ROOT))); setFonts(font('AlfaSlabOne-Regular.ttf'), font('BarlowCondensed-ExtraBold.ttf'), font('KitSans-Bold.ttf'), font('KitSans-Regular.ttf'));
+const font = (n) => new Uint8Array(fs.readFileSync(new URL('discord-bot/art/' + n, ROOT))); setFonts(font('AlfaSlabOne-Regular.ttf'), font('BarlowCondensed-ExtraBold.ttf'));
 // Discord card: the owner's name is drawn the same with or without a clan when the tag doesn't fit
 const card = (owner, t) => clubSvg({ id: 1, club: 'Club', owner, look: 'navy', logo: '', man: '', tag: t && { t, a: '#8d0d20', b: '#ffffff' } });
 assert.notEqual(card('Slip', 'XsT'), card('Slip', ''), 'a short name has room for the tag');
