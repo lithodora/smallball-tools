@@ -16,8 +16,8 @@ const LEVELS = [
 ];
 // Catch: D = seconds the ball is in the air, run = how far he may have to go (park pixels), r = how close is close enough, ring = show where it lands
 const FLIES = [
-  { D: 4.4, run: 80, r: 30, ring: 1, text: "Big slow fly balls. Touch the ring to run there." },
-  { D: 3.5, run: 120, r: 21, ring: 1, text: "Slide under the ball before the ring closes." },
+  { D: 4.4, run: 80, r: 30, ring: 1, text: "Big slow fly balls. Touch the ring to run there, or drag to steer." },
+  { D: 3.5, run: 120, r: 21, ring: 1, text: "Drag to steer under the ball before the ring closes." },
   { D: 2.9, run: 150, r: 16, ring: 1, text: "Quicker balls, and some try to leave the park." },
   { D: 2.35, run: 165, r: 12, ring: 0, text: "No ring. Read the ball and its shadow." }
 ], RUN = 100;   // park pixels a second
@@ -51,7 +51,8 @@ let game = mem.get("game", "hit") in GAMES ? mem.get("game", "hit") : "hit";
 let g = { ph: "idle", t: 0, sw: -1, fx: [] }, cam = null, clock = 0, last = 0;
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), still = { get matches() { return quiet.matches || set.calm; } };
 // the player's own settings (the Settings screen)
-const SET0 = { swing: "tap", ball: 1, ring: "level", calm: false, buzz: true, side: "right" }, set = Object.assign({ ...SET0 }, mem.get("set", {}));
+const SET0 = { v: 2, swing: "swipe", ball: 1, ring: "level", calm: false, buzz: true, side: "right" }, set = Object.assign({ ...SET0 }, mem.get("set", {}));
+if (!(mem.get("set", { v: 2 }).v >= 2)) { set.v = 2; set.swing = "swipe"; mem.set("set", set); }   // swipe became the normal swing on Dec 23
 // the check-in after a round of something new: each answer nudges the speed of that game and level (-3 to 3), on this device only
 let tunes = mem.get("tune", {}), asks = mem.get("asks", {});
 const modeKey = () => game + lvl, tune = () => tunes[modeKey()] || 0, quick = () => Math.pow(1.12, tune());
@@ -128,17 +129,42 @@ function bar(m) { const o = document.createElement("span"), i = document.createE
 
 // ── sounds ──
 let AC = null;
-function noise(k) {
+function ping(t, f, d, a, type = "triangle", to) { const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + .025); v.gain.setValueAtTime(a, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02); }
+function hiss(t, d, hz, a) { const b = AC.createBuffer(1, Math.ceil(AC.sampleRate * d), AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length); const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = hz; f.Q.value = 1.1; v.gain.value = a; s.connect(f).connect(v).connect(AC.destination); s.start(t); }
+// The crowd: short clips from Lithodora's SFX pack (credits in sfx/CREDITS.md). They load on the first tap; until then, or if they can't, the page's own hiss cheers.
+const CLIPS = { crowd: .16, homer: .8, roar: .7, cheer: .75, claps: .38, aww: .4 }, clips = {}; let bed = null;
+function loadCrowd() { if (clips.on) return; clips.on = 1; for (const k in CLIPS) fetch("sfx/" + k + ".mp3").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => new Promise((y, n) => AC.decodeAudioData(b, y, n))).then((b) => { clips[k] = b; murmur(); }).catch(() => {}); }
+let loud = null;   // the last cheer: a new one takes over from it
+function crowd(k) {
+  if (!sound || !AC || !clips[k]) return false; const n = AC.currentTime, s = AC.createBufferSource(), v = AC.createGain(); s.buffer = clips[k]; v.gain.value = CLIPS[k]; s.connect(v).connect(AC.destination); s.start();
+  if (loud) hush(.3); loud = { s, v, k }; $("game").dataset.crowd = k; return true;
+}
+function hush(d) { if (!loud) return; try { const n = AC.currentTime; loud.v.gain.setTargetAtTime(0, n, d); loud.s.stop(n + d * 5); } catch (_) {} loud = null; }
+function murmur() {   // the crowd talking, only while a round is on
+  const on = sound && scr === "hit" && !document.hidden && AC && clips.crowd; if (!!on === !!bed) return;
+  if (on) { const s = AC.createBufferSource(), v = AC.createGain(), n = AC.currentTime; s.buffer = clips.crowd; s.loop = true; s.loopStart = .06; s.loopEnd = clips.crowd.duration - .06; v.gain.setValueAtTime(0, n); v.gain.linearRampToValueAtTime(CLIPS.crowd, n + 1.2); s.connect(v).connect(AC.destination); s.start(); bed = { s, v }; }
+  else { const n = AC.currentTime, { s, v } = bed; bed = null; v.gain.cancelScheduledValues(n); v.gain.setTargetAtTime(0, n, .2); s.stop(n + 1.2); }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) hush(.05); murmur(); });
+const aww = () => { if (lvl > 1) crowd("aww"); };   // never at the little kids' levels
+function noise(k, hi = 1) {   // hi = how high a tick sounds
   if (!sound) return;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); loadCrowd();
     const n = AC.currentTime;
     if (k === "win") { [523, 659, 784, 1047].forEach((f, i) => { const o = AC.createOscillator(), v = AC.createGain(), t = n + i * .09; o.type = "square"; o.frequency.value = f; v.gain.setValueAtTime(.05, t); v.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + .18); }); return; }
-    if (k === "crack") { const o = AC.createOscillator(), v = AC.createGain(); o.frequency.setValueAtTime(210, n); o.frequency.exponentialRampToValueAtTime(60, n + .1); v.gain.setValueAtTime(.55, n); v.gain.exponentialRampToValueAtTime(.001, n + .12); o.connect(v).connect(AC.destination); o.start(n); o.stop(n + .13); }   // the thump under the crack
-    const len = { crack: .09, splash: .7, swish: .18, cheer: 1.3, pop: .07, thud: .14 }[k], b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, k === "crack" || k === "pop" ? 6 : 2) * (k === "cheer" ? Math.min(1, i / d.length * 6) : 1);
-    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = k === "crack" ? "bandpass" : "lowpass"; f.frequency.value = k === "crack" ? 1900 : k === "cheer" ? 1300 : k === "thud" ? 260 : 900; if (k === "swish") { f.type = "bandpass"; f.frequency.setValueAtTime(400, n); f.frequency.exponentialRampToValueAtTime(2600, n + .12); }
-    v.gain.value = k === "swish" ? .45 : k === "cheer" ? .3 : .5; s.connect(f).connect(v).connect(AC.destination); s.start();
+    if (k === "tick") { const o = AC.createOscillator(), v = AC.createGain(); o.type = "triangle"; o.frequency.value = 520 * hi; v.gain.setValueAtTime(.16, n); v.gain.exponentialRampToValueAtTime(.001, n + .05); o.connect(v).connect(AC.destination); o.start(n); o.stop(n + .06); return; }
+    if (k === "crack") {   // Lithodora's wooden bat (club-kit/extension/game-sfx.js): a click, three ringing wood notes and a thump
+      hiss(n, .012, 3200, 1); [[1150, .1, .5], [1820, .075, .36], [2450, .06, .26]].forEach(([f, d, a]) => ping(n, f * (.97 + Math.random() * .06), d, a * .8)); return ping(n, 280, .09, .6, "sine", 90);
+    }
+    if (k === "pop") {   // and the leather mitt, deeper and duller
+      hiss(n, .012, 800, 1.2); [[575, .05, .3], [910, .035, .2], [1225, .03, .12]].forEach(([f, d, a]) => ping(n, f * (.95 + Math.random() * .1), d, a)); return ping(n, 140, .09, .7, "sine", 55);
+    }
+    if (k === "cheer" && crowd("cheer")) return;
+    const len = { splash: .7, swish: .18, cheer: 1.3, thud: .14, scuff: .09 }[k], b = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2) * (k === "cheer" ? Math.min(1, i / d.length * 6) : 1);
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = k === "cheer" ? 1300 : k === "thud" ? 260 : 900; if (k === "swish") { f.type = "bandpass"; f.frequency.setValueAtTime(400, n); f.frequency.exponentialRampToValueAtTime(2600, n + .12); }
+    v.gain.value = k === "scuff" ? .22 : k === "swish" ? .45 : k === "cheer" ? .3 : .5; s.connect(f).connect(v).connect(AC.destination); s.start();
   } catch (_) {}
 }
 
@@ -146,7 +172,7 @@ function noise(k) {
 const say = (a, b) => { const [x, y] = $("say").children; x.textContent = a || ""; y.textContent = b || ""; };
 const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = game) => n + " " + (n === 1 ? GAMES[k].one : GAMES[k].many), points = () => (game === "hit" ? homers() : dots.filter((d) => d !== "miss").length + (game === "throw" && lvl > 1 ? homers() : 0));
 const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l, bests = mem.get("best", {});
-function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("score").hidden = $("stop").hidden = s !== "hit"; $("swing").textContent = set.swing === "swipe" ? "SWIPE!" : "SWING!"; full(); }
+function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("score").hidden = $("stop").hidden = s !== "hit"; $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); }
 function score() { $("dots").replaceChildren(...Array.from({ length: SWINGS }, (_, i) => { const d = document.createElement("i"); d.className = dots[i] || ""; return d; })); $("hrs").textContent = plural(points()); $("tpp").replaceChildren(...(rounds() ? [bar(man)] : [])); }
 let began = 0, count = 0;   // count = strikes on this batter
 function play() {
@@ -178,7 +204,7 @@ function contact() {
   if (g.flick) a = cl(g.flick.a * 38 + (Math.random() - .5) * 10, -42, 42) * Math.PI / 180;   // a swipe aims the ball
   const dx = Math.sin(a), dy = -Math.cos(a) * .86, f = wall(hr ? K.top : K.foot, dx, dy), d = f * (hr ? 1.05 + Math.random() * .12 : .42 + Math.random() * .46);
   g.fly = { x: cl(HX + dx * d, 24, K.w - 24), y: Math.max(26, HY + dy * d), h: hr ? 135 : 30 + Math.random() * 60, D: hr ? 2.1 : 1.35, hr, ft: Math.round(d * K.ft) };
-  g.ph = "fly"; g.t = 0; noise("crack"); buzz(hr ? [45, 30, 70] : 35);
+  g.ph = "fly"; g.t = 0; noise("crack"); if (hr) crowd("homer"); buzz(hr ? [45, 30, 70] : 35);
   g.sw = LAG; g.stop = hr ? .11 : .06; g.jolt = hr ? 1 : .5;   // the bat and ball stick for a blink, then the park shakes
   say(hr ? "BOOM!" : "Nice hit!");
 }
@@ -210,28 +236,68 @@ function stepFly(dt) {
     if (g.dive) { const u = cl((g.t - g.dive.t) / Math.max(.05, g.D - g.dive.t), 0, 1); m.x = g.dive.x + (g.to[0] - g.dive.x) * u * .8; m.y = g.dive.y + (g.to[1] - g.dive.y) * u * .8; }
     else if (canDive()) { if (!g.cue) { g.cue = true; say("DIVE!", ""); } }
     else if (g.cue) { g.cue = false; say(); }
-    if (g.go && !g.dive) {
+    const stick = drag && drag.run && drag.stick;
+    if (stick && !g.dive) { const n = Math.hypot(...stick), v = RUN * cl(n / 44, 0, 1); if (n > 6) { carve(m, stick[0] / n * v, stick[1] / n * v, dt); m.on = true; } }
+    else if (g.go && !g.dive) {
       const dx = g.go[0] - m.x, dy = g.go[1] - m.y, d = Math.hypot(dx, dy), s = Math.min(d, RUN * dt);
-      if (d > 1.5) { const nx = m.x + dx / d * s, ny = m.y + dy / d * s; if (inPark(nx, ny)) { m.x = nx; m.y = ny; } m.on = true; m.dir = (Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8; }
+      if (d > 1.5) { const v = s / Math.max(dt, .001); carve(m, dx / d * v, dy / d * v, dt); m.on = true; }
     }
+    if (!m.on) { m.vx = m.vy = 0; }
+    const under = g.ph === "fly" && Math.hypot(m.x - g.to[0], m.y - g.to[1]) <= L.r, showing = set.ring === "on" || (set.ring === "level" && L.ring);
+    if (under && !g.under && showing) { g.snap = clock; noise("tick"); buzz(14); }   // it clicks into place when he's under the ball
+    g.under = under;
+    if (g.ph === "fly" && g.D - g.t < 1.1 && showing && clock > (g.beat || 0)) { g.beat = clock + .08 + (g.D - g.t) * .16; noise("tick", under ? 1.5 + (1.1 - g.D + g.t) * .6 : .6); }
   }
   if (g.ph === "fly" && g.t > g.D) {
     const off = Math.hypot(m.x - g.to[0], m.y - g.to[1]), got = off <= L.r || !!g.dive; g.got = got; m.on = false;
     if (got) { m.x += (g.to[0] - m.x) * .7; m.y += (g.to[1] - m.y) * .7; }
-    const star = got && (g.rob || g.dive || g.far > L.run * .8); noise(got ? "pop" : "thud"); if (star) noise("cheer"); buzz(got ? 35 : 10); g.jolt = got && star ? .5 : 0;
+    const star = got && (g.rob || g.dive || g.far > L.run * .8); noise(got ? "pop" : "thud"); if (star) (g.rob || g.dive) && crowd("roar") || noise("cheer"); else got ? crowd("claps") : aww(); buzz(got ? 35 : 10); g.jolt = got && star ? .5 : 0;
     dots.push(got ? (star ? "hr" : "hit") : "miss"); tire(man); g.ph = "done"; g.t = 0; score();
     say(got ? (g.rob ? "ROBBED!" : g.dive ? "DIVING CATCH!" : star ? "What a catch!" : "Got it!") : off < L.r * 1.8 ? "So close!" : "Dropped in!", got ? withStreak(g.rob ? "You took a home run away" : "") : "Get under it sooner");
   }
   if (g.ph === "done" && g.t > 1.25) dots.length >= SWINGS || tp(man) <= 0 ? over() : next();
 }
+// He has some weight: he leans into a turn, cuts a line in the grass and kicks it up when the turn is sharp
+function carve(m, tx, ty, dt) {
+  const k = 1 - Math.exp(-dt * 13), ox = m.vx || 0, oy = m.vy || 0; m.vx = ox + (tx - ox) * k; m.vy = oy + (ty - oy) * k;
+  const nx = m.x + m.vx * dt, ny = m.y + m.vy * dt, sp = Math.hypot(m.vx, m.vy); if (inPark(nx, ny)) { m.x = nx; m.y = ny; }
+  const pull = Math.hypot(tx - ox, ty - oy); m.cut = (m.cut || 0) + (cl(pull / 90, 0, 1) - (m.cut || 0)) * Math.min(1, dt * 14);   // 0 = straight, 1 = a hard cut
+  if (sp > 12) m.dir = (Math.round(Math.atan2(m.vx, -m.vy) / (Math.PI / 4)) + 8) % 8;
+  const T = g.trail = g.trail || [], z = T[T.length - 1]; if (!z || Math.hypot(z.x - m.x, z.y - m.y) > 2.5) T.push({ x: m.x, y: m.y, t: clock, k: m.cut });
+  if (m.cut > .5 && clock > (g.scuff || 0)) {
+    g.scuff = clock + .11; noise("scuff"); buzz(6 + 8 * m.cut); if (still.matches) return; g.bits = g.bits || [];
+    for (let i = 0; i < 7; i++) g.bits.push({ x: m.x, y: m.y, vx: ox * .5 - tx * .25 + (Math.random() - .5) * 50, vy: (oy * .5 - ty * .25) * .6 + (Math.random() - .5) * 26, h: 1, vh: 40 + Math.random() * 50, t: clock, c: ["#2f7a35", "#4b9a45", "#7a5230"][i % 3] });
+  }
+}
+function drawCarve(dt) {
+  const z = cam.z, m = g.me, T = g.trail = (g.trail || []).filter((p) => clock - p.t < 1.5); c.lineCap = "round";
+  for (const [col, w, off] of [["70,45,20", 2.6, 0], ["255,255,255", .8, -1.5]]) for (let i = 1; i < T.length; i++) { const a = T[i - 1], b = T[i]; if (b.t - a.t > .25) continue; const k = 1 - (clock - b.t) / 1.5, [X, Y] = P(a.x, a.y), [x, y] = P(b.x, b.y); c.strokeStyle = `rgba(${col},${(off ? .5 : .6) * k})`; c.lineWidth = w * (1 + b.k * 1.8) * z; c.beginPath(); c.moveTo(X, Y + off * z); c.lineTo(x, y + off * z); c.stroke(); }
+  if (g.snap && clock - g.snap < .35) { const u = (clock - g.snap) / .35, [X, Y] = P(...g.to), q = (FLIES[lvl].r + 22 * u) * z; c.strokeStyle = `rgba(111,208,140,${1 - u})`; c.lineWidth = 3 * z * (1 - u) + 1; c.beginPath(); c.ellipse(X, Y, q, q * .62, 0, 0, 7); c.stroke(); }
+  g.bits = (g.bits || []).filter((b) => clock - b.t < .55 && b.h > 0);
+  for (const b of g.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.h += b.vh * dt; b.vh -= 230 * dt; const [X, Y] = P(b.x, b.y); c.fillStyle = b.c; c.fillRect(X, Y - b.h * z, 1.7 * z, 1.7 * z); }
+}
 // in front of the wall, and not off the bottom of the park
 const inPark = (x, y) => { const dx = x - HX, dy = y - HY, n = Math.hypot(dx, dy / .86) || 1; return y < HY - 40 && Math.abs(dx) < -dy * 1.2 && n < wall(K.foot, dx / n, dy / n) * .985; };
-const runTo = (e) => { if (scr !== "hit" || game !== "catch" || !g.me || !cam) return; const r = cv.getBoundingClientRect(); g.go = [((e.clientX - r.left) * U - cam.ox) / cam.z + cam.x, ((e.clientY - r.top) * U - cam.oy) / cam.z + cam.y]; };
+// A tap sends him there. A drag steers him from wherever the thumb landed, like a carve, so the thumb never has to cover him.
+const runTo = (e) => { if (scr !== "hit" || game !== "catch" || !g.me || !cam) return; if (drag && drag.run) { const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (drag.stick || Math.hypot(dx, dy) > 14) { drag.stick = [dx, dy]; g.go = null; return; } } const r = cv.getBoundingClientRect(); g.go = [((e.clientX - r.left) * U - cam.ox) / cam.z + cam.x, ((e.clientY - r.top) * U - cam.oy) / cam.z + cam.y]; };
+// The steering line: dots from where the thumb landed to where it is. It turns green when he's headed for the ball, and fades when the thumb lifts.
+function thumbLine() {
+  if (drag && drag.run && drag.stick) g.line = { x0: drag.x0, y0: drag.y0, x: drag.x0 + drag.stick[0], y: drag.y0 + drag.stick[1], t: clock };
+  const l = g.line, a = l ? 1 - (clock - l.t) / .25 : 0; if (a <= 0) return;
+  const v = cv.getBoundingClientRect(), X0 = (l.x0 - v.left) * U, Y0 = (l.y0 - v.top) * U, X = (l.x - v.left) * U, Y = (l.y - v.top) * U, m = g.me, L = FLIES[lvl], help = set.ring === "on" || (set.ring === "level" && L.ring);
+  const bx = g.to[0] - m.x, by = g.to[1] - m.y, sp = Math.hypot(m.vx || 0, m.vy || 0), good = help && g.ph === "fly" && (g.under || (sp > 20 && ((m.vx * bx + m.vy * by) / (sp * (Math.hypot(bx, by) || 1))) > .93)), col = good ? "#6fd08c" : "#fff";
+  c.save(); c.globalAlpha = a; c.lineCap = "round"; c.strokeStyle = "rgba(14,27,51,.55)"; c.lineWidth = 9 * U; c.setLineDash([.1, 13 * U]); c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X, Y); c.stroke(); c.strokeStyle = col; c.lineWidth = 5.5 * U; c.stroke(); c.setLineDash([]);
+  c.lineWidth = 2.5 * U; c.fillStyle = "rgba(255,255,255,.28)"; c.strokeStyle = "rgba(14,27,51,.6)"; c.beginPath(); c.arc(X0, Y0, 22 * U, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = col; c.strokeStyle = "#12294d"; c.beginPath(); c.arc(X, Y, (10 + 5 * (m.cut || 0)) * U, 0, 7); c.fill(); c.stroke();
+  if (good) { const t = g.under ? "Under it!" : "On track"; c.font = `700 ${16 * U}px Barlow,system-ui,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; const w = c.measureText(t).width + 22 * U, tx = cl(X, w / 2 + 4 * U, W - w / 2 - 4 * U), ty = Math.max(20 * U, Y - 58 * U); c.fillStyle = "rgba(14,27,51,.88)"; c.beginPath(); c.roundRect(tx - w / 2, ty - 15 * U, w, 30 * U, 15 * U); c.fill(); c.fillStyle = "#6fd08c"; c.fillText(t, tx, ty); }
+  c.restore();
+}
 function drawFly(tick) {
   const m = g.me, L = FLIES[lvl], im = kit(man); if (!m) return;
   const u = g.ph === "fly" ? Math.min(1, g.t / g.D) : g.ph === "done" ? 1 : 0, [tx, ty] = g.to, bx = HX + (tx - HX) * u, by = HY + (ty - HY) * u, h = 11 * (1 - u) + (g.ph === "fly" ? 210 * 4 * u * (1 - u) : 0) + 22 * u;
   const ring = set.ring === "on" || (set.ring === "level" && L.ring);
   if (g.ph === "fly" && ring) { const [X, Y] = P(tx, ty), z = cam.z, near = Math.hypot(m.x - tx, m.y - ty) <= L.r; c.lineWidth = 2.2 * z; c.strokeStyle = near ? "#6fd08c" : "#ffc629"; c.beginPath(); c.ellipse(X, Y, L.r * z, L.r * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = .75; c.lineWidth = 1.4 * z; c.strokeStyle = "#fff"; c.beginPath(); c.ellipse(X, Y, (L.r + 55 * (1 - u)) * z, (L.r + 55 * (1 - u)) * .62 * z, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  drawCarve(Math.min(.05, clock - (g.drawn == null ? clock : g.drawn))); g.drawn = clock;
   if (g.ph === "fly") shade(bx, by, 1 - .5 * 4 * u * (1 - u));
   if (g.ph === "done" && !g.got) ball(tx + 5, ty, 0, 1.3);
   const left = g.D - g.t, reach = g.ph === "fly" && left < .28 && Math.hypot(m.x - tx, m.y - ty) <= L.r * 1.4;
@@ -239,6 +305,7 @@ function drawFly(tick) {
   else if (g.ph === "done" ? g.got : reach) sprite(im, "high", g.ph === "done" ? 14 + g.t * 26 : 14 - left * 45, m.x, m.y);
   else if (m.on) sprite(im, "run" + m.dir, (clock * 26) % 15, m.x, m.y); else sprite(im, "stand", (tick * 8) % 17, m.x, m.y);
   if (g.ph === "fly") ball(bx, by, h, 1.3, true);
+  thumbLine();
 }
 function shade(x, y, k) { const [X, Y] = P(x, y), r = 4.5 * cam.z * set.ball; c.fillStyle = `rgba(0,0,0,${.25 + .35 * k})`; c.beginPath(); c.ellipse(X, Y, r, r * .55, 0, 0, 7); c.fill(); }
 
@@ -281,7 +348,7 @@ function arrive() {
     count++; noise("pop"); buzz(25); const out = count > 2; if (out) { noise("cheer"); g.jolt = .5; }
     say(out ? "He's out!" : count === 2 ? "Strike two!" : "Strike one!", withStreak(g.curve ? "What a curve!" : g.star ? "Right on the mitt" : "")); if (out) count = 0;
   } else if (g.res === "hit") {
-    noise("crack"); buzz(15); count = 0; const a = (Math.random() - .5) * 1.1; g.bat = [Math.sin(a) * 150, -Math.cos(a) * 130];
+    noise("crack"); aww(); buzz(15); count = 0; const a = (Math.random() - .5) * 1.1; g.bat = [Math.sin(a) * 150, -Math.cos(a) * 130];
     say("He hit it!", !g.right ? (g.call === "curve" ? "The catcher wanted a curve" : "The catcher wanted it straight") : "Stay on the mitt, or bend it");
   } else { noise(g.res === "late" ? "thud" : "pop"); say(g.res === "late" ? "Too slow!" : "Ball!", g.res === "late" ? "Throw before the clock runs out" : !g.right ? (g.call === "curve" ? "The catcher wanted a curve" : "The catcher wanted it straight") : "Aim for the mitt"); }
 }
@@ -335,7 +402,7 @@ function stepThrow(dt) {
 }
 function fielded() {
   const two = g.outs > 1, star = two || (g.outs && lvl === 1 && g.runs.find((r) => r.out).u < .62); g.ph = "done"; g.t = 0; tire(man);
-  dots.push(g.outs ? (star ? "hr" : "hit") : "miss"); score(); if (two) noise("cheer"); if (!g.outs) noise("thud");
+  dots.push(g.outs ? (star ? "hr" : "hit") : "miss"); score(); if (two) crowd("roar") || noise("cheer"); else if (g.outs) crowd("claps"); else { noise("thud"); aww(); }
   say(two ? "DOUBLE PLAY!" : g.outs ? (star ? "Quick throw!" : "He's out!") : "Safe!", g.outs ? withStreak(!two && g.close ? "Just in time" : "") : GROUNDERS[lvl].lit ? "Throw it to the glowing base" : "Throw to the lead runner's base");
 }
 function drawThrow(tick) {
@@ -361,16 +428,16 @@ function land(kind) {
   const F = g.fly; dots.push(kind); tire(man); g.ph = "done"; g.t = 0; score();
   if (F) far = Math.max(far, F.ft);
   if (kind === "hr") {
-    const wet = K.snd === "splash"; noise(K.snd);
+    const wet = K.snd === "splash"; if (wet || !loud || loud.k !== "homer") noise(K.snd);
     if (!still.matches) for (let i = 0; i < 46; i++) g.fx.push({ x: F.x, y: F.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 130, c: (wet ? ["#fff", "#bfe9ff", "#7cc8f0"] : ["#ffc629", "#fff", "#c8102e"])[i % 3], t: 0 });
     say(K.hr, withStreak("Home run! " + F.ft + " feet"));
-  } else if (kind === "hit") say("Nice hit!", withStreak(F.ft + " feet"));
-  else say(g.sw >= 0 ? "Whoosh!" : "Get the next one!", g.missed ? (g.off < 0 ? "Swing a little later" : "Swing a little sooner") : "");
+  } else if (kind === "hit") { crowd("claps"); say("Nice hit!", withStreak(F.ft + " feet")); }
+  else { aww(); say(g.sw >= 0 ? "Whoosh!" : "Get the next one!", g.missed ? (g.off < 0 ? "Swing a little later" : "Swing a little sooner") : ""); }
 }
 function over() {
   const n = points(), k = bestKey(), was = bests[k] || 0;
   if (n > was) { bests[k] = n; mem.set("best", bests); }
-  jot(Math.min(300, (Date.now() - began) / 1000)); noise("win"); g = { ph: "idle", t: 0, sw: -1, fx: [] }; say(); start(plural(n) + "!", n > was ? (man.me ? "Your new best!" : "New best for " + man.n + "!") : (far ? "Longest hit: " + far + " feet." : n ? (game === "pitch" || game === "throw" ? "Nice arm!" : "Nice glove!") : "Next time!"));
+  jot(Math.min(300, (Date.now() - began) / 1000)); noise("win"); if (n) crowd("cheer"); g = { ph: "idle", t: 0, sw: -1, fx: [] }; say(); start(plural(n) + "!", n > was ? (man.me ? "Your new best!" : "New best for " + man.n + "!") : (far ? "Longest hit: " + far + " feet." : n ? (game === "pitch" || game === "throw" ? "Nice arm!" : "Nice glove!") : "Next time!"));
   ask(); $("play").focus({ preventScroll: true });
 }
 function step(dt) {
@@ -401,20 +468,54 @@ function ball(x, y, h, big, air) {   // air = its shadow is drawn already
   c.fillStyle = "#fff"; c.strokeStyle = "#12294d"; c.lineWidth = Math.max(U, r * .16); c.beginPath(); c.arc(X, B, r, 0, 7); c.fill(); c.stroke();
   c.strokeStyle = "#c8102e"; c.lineWidth = Math.max(U * .8, r * .13); for (const s of [-1, 1]) { c.beginPath(); c.arc(X + s * r * 1.05, B, r * .8, s < 0 ? -.8 : 2.35, s < 0 ? .8 : 3.95); c.stroke(); }
 }
+// ── the camera ──
+// Each game has its own: it starts wide enough to see the play, then moves in on the part that matters.
+// look = the closest look that still shows everything from (x1, y1) to (x2, y2), below the score and above the controls.
+function look(x1, y1, x2, y2, top, k, side = .5) { const t = top * U, z = Math.min(W / (x2 - x1), (H - t) / (y2 - y1)); return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, z, ox: W * side, oy: t + (H - t) / 2, k }; }
+const about = (x, y, w, h, top, k, side) => look(x - w / 2, y - h / 2, x + w / 2, y + h / 2, top, k, side), ease = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); }, mix1 = (a, b, u) => a + (b - a) * u;
+const front = (wide) => about(HX, HY - 14, 80, 56, wide ? 20 : 56, 6, wide ? .38 : .5);
+function shot(wide) {
+  const top = wide ? 62 : 108, my = K.mound[1];
+  if (game === "hit") {
+    const F = g.fly;
+    if (F && (g.ph === "fly" || g.ph === "done")) {   // off the bat: jump back to see the whole flight, then ride in with the ball
+      const u = g.ph === "done" ? 1 : Math.min(1, g.t / F.D), x = HX + (F.x - HX) * u, y = HY + (F.y - HY) * u, up = F.h * 4 * u * (1 - u), k = ease((u - .35) / .65);
+      return about(x, y - up * .8, mix1(430, F.hr ? 210 : 250, k), mix1(330, F.hr ? 190 : 220, k), 0, g.t < .5 && g.ph === "fly" ? 5 : 7);
+    }
+    const u = g.ph === "pitch" ? ease(g.t / g.T) : 0;   // the whole infield while he winds up, then in with the pitch
+    return look(HX - mix1(100, 74, u), my - mix1(84, 40, u), HX + mix1(100, 74, u), HY + 20, top, g.ph === "pitch" ? 9 : 4);
+  }
+  if (game === "pitch") {
+    const y1 = my - 40, y2 = HY + 30;   // it holds still while the line is being drawn
+    if (g.ph === "fly") { const u = ease(g.t / g.D); return look(HX - mix1(72, 54, u), mix1(y1, my - 22, u), HX + mix1(72, 54, u), y2, top, 9); }
+    if (g.ph === "done") return g.bat ? about(HX + g.bat[0] * .4, HY + g.bat[1] * .5, 260, 220, top, 6) : look(HX - 54, my - 22, HX + 54, y2, top, 5);
+    return look(HX - 72, y1, HX + 72, y2, top, 5);
+  }
+  if (game === "throw") {
+    const y1 = K.bases[1][1] - 52, x1 = K.bases[2][0] - 26, x2 = K.bases[0][0] + 26, all = look(x1, y1, x2, HY + 24, wide ? 56 : 170, 5);
+    const q = g.runs && (g.ph === "fly" || g.ph === "wind" ? base(g.to) : g.ph === "done" && g.spot ? base(g.spot) : null); if (!q) return all;
+    const u = g.ph === "done" ? .55 : .2;   // lean toward the base he throws to, and in on the play when it's over
+    return { ...all, x: mix1(all.x, q[0], u), y: mix1(all.y, q[1], u), z: all.z * (g.ph === "done" ? 1.45 : 1.12) };
+  }
+  if (!g.me) return about(HX, HY - 100, 340, 300, top, 6);
+  const m = g.me, [tx, ty] = g.to; if (g.ph === "coming") return about(m.x, m.y + 14, 330, 300, 0, 5);
+  if (g.ph === "done") return about(m.x, m.y - 14, 150, 130, 0, 5);
+  const left = g.D - g.t, u = ease(1 - left / Math.min(1.6, g.D * .7)), w = mix1(320, g.dive || g.cue ? 135 : 185, u);   // wide to read the ball, close for the catch
+  return about((m.x + tx) / 2, (m.y + ty) / 2 - 16, Math.max(w, Math.abs(m.x - tx) + 90), Math.max(w * .86, Math.abs(m.y - ty) + 110), 0, g.dive ? 8 : 5);
+}
+function steady(wide) {   // "Calm" and reduced motion: one look per game, no moves in or out
+  const top = wide ? 62 : 108, my = K.mound[1], F = g.fly;
+  if (game === "hit") return F && (g.ph === "fly" || g.ph === "done") ? about(F.x, F.y - 20, 330, 280, 0) : look(HX - 90, my - 60, HX + 90, HY + 20, top);
+  if (game === "pitch") return look(HX - 72, my - 40, HX + 72, HY + 30, top);
+  if (game === "throw") return look(K.bases[2][0] - 26, K.bases[1][1] - 52, K.bases[0][0] + 26, HY + 24, wide ? 56 : 170);
+  if (!g.me) return about(HX, HY - 100, 340, 300, top);
+  const m = g.me, [tx, ty] = g.ph === "coming" ? [m.x, m.y] : g.to; return about((g.from[0] + tx) / 2, (g.from[1] + ty) / 2 - 10, 340, 300, 0);
+}
 function draw(dt) {
   if (!W || !H || !K) return;
-  const wide = W >= H, calm = still.matches, tick = calm ? 0 : clock, L = LEVELS[lvl], up = game === "hit" && (g.ph === "fly" && (calm || g.t > .22)) || (game === "hit" && g.ph === "done" && g.fly), hit = scr === "hit";
-  let to = { ox: W * (wide && !up ? .38 : .5), oy: H * .5 };
-  if (up) { const F = g.fly, u = calm || g.ph === "done" ? 1 : Math.min(1, g.t / F.D); Object.assign(to, { x: HX + (F.x - HX) * u, y: HY + (F.y - HY) * u - F.h * 3 * u * (1 - u), z: Math.min(W / 300, H / 270) }); }
-  else Object.assign(to, hit ? frame(wide ? 62 : 108, K.mound[1] - 37, HY + 14, 108) : frame(wide ? 20 : 56, HY - 42, HY + 14, 80));
-  function frame(top, y1, y2, w) { const t = top * U, z = Math.min(W / w, (H - t) / (y2 - y1)); return { x: HX, y: (y1 + y2) / 2, z, oy: t + (H - t) / 2 }; }   // keep y1 to y2 below the score and above the controls
-  if (hit && game === "pitch") to = { ...frame(wide ? 62 : 108, K.mound[1] - 34, HY + 26, 84), ox: W / 2 };
-  if (hit && game === "throw") { const y1 = K.bases[1][1] - 40, w = K.bases[0][0] - K.bases[2][0] + 34, top = (wide ? 56 : 170) * U, z = Math.min(W / w, (H - top) / (HY + 22 - y1)); to = { x: (K.bases[0][0] + K.bases[2][0]) / 2, y: (y1 + HY + 22) / 2, z, ox: W / 2, oy: top + (H - top) / 2 }; }
-  if (hit && game === "catch" && g.me) {   // the outfield: him and the spot the ball is headed for, with the wall in sight
-    const [tx, ty] = g.ph === "coming" ? [g.me.x, g.me.y] : g.to; to = { x: (g.me.x + tx) / 2, y: (g.me.y + ty) / 2 - 16, z: Math.min(W / 230, H / 230), ox: W / 2, oy: H * .55 };
-  }
+  const wide = W >= H, calm = still.matches, tick = calm ? 0 : clock, L = LEVELS[lvl], hit = scr === "hit", to = hit && !calm ? shot(wide) : hit ? steady(wide) : front(wide);
   to.z = Math.max(to.z, W / K.w, H / K.h); to.x = cl(to.x, to.ox / to.z, K.w - (W - to.ox) / to.z); to.y = cl(to.y, to.oy / to.z, K.h - (H - to.oy) / to.z);
-  if (!cam || calm) cam = to; else { const k = 1 - Math.exp(-dt * 6); for (const q in to) cam[q] += (to[q] - cam[q]) * k; }
+  if (!cam || calm) cam = to; else { const k = 1 - Math.exp(-dt * (to.k || 6)); delete to.k; for (const q in to) cam[q] += (to[q] - cam[q]) * k; }
   const own = cam; if (g.jolt > 0 && !calm) cam = { ...cam, ox: cam.ox + Math.sin(g.jolt * 40) * g.jolt * 7 * U, oy: cam.oy + Math.cos(g.jolt * 33) * g.jolt * 7 * U };
   paintAll(hit, L, tick); cam = own;
 }
@@ -449,6 +550,8 @@ function paintAll(hit, L, tick) {
   if (game !== "hit" && !hit) return sprite(kit(man), "stand", (tick * 8) % 17, HX, HY + 2);
   sprite(kit(man), sw ? "swing" + S : "idle" + S, sw ? swingAt(g.sw) : (tick * 14) % idle, HX + (man.L ? 11 : -12), HY + 5);
   if (!hit) return;
+  slash = slash.filter((p) => clock - p[2] < .3);
+  if (slash.length > 1) { const v = cv.getBoundingClientRect(); c.lineCap = "round"; for (let i = 1; i < slash.length; i++) { const a = slash[i - 1], b = slash[i], k = 1 - (clock - b[2]) / .3; c.globalAlpha = k; c.strokeStyle = "#ffc629"; c.lineWidth = (4 + 12 * k) * U; c.beginPath(); c.moveTo((a[0] - v.left) * U, (a[1] - v.top) * U); c.lineTo((b[0] - v.left) * U, (b[1] - v.top) * U); c.stroke(); } c.globalAlpha = 1; }
   if (g.jolt > 0 && g.ph === "fly") {   // the flash where bat meets ball
     const [X, Y] = P(HX + 2, HY - 12), q = (g.stop > 0 ? 1 : g.jolt * g.jolt * .8) * cam.z; c.fillStyle = "#fff"; c.strokeStyle = "#ffc629"; c.lineWidth = q * .9; c.beginPath();
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, d = (i % 2 ? 4 : g.fly.hr ? 11 : 8) * q; c[i ? "lineTo" : "moveTo"](X + Math.cos(a) * d, Y + Math.sin(a) * d); } c.closePath(); c.fill(); c.stroke();
@@ -540,8 +643,8 @@ async function find(e) {
 function choose(id, L, on, go) { $(id).replaceChildren(...L.map(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", v === on); b.onclick = () => { go(v); const n = [...$(id).children].find((x) => x.textContent === t); if (n) n.focus(); }; return b; })); }
 function settings() {
   const row = (id, L, k) => choose(id, L, set[k], (v) => { set[k] = v; mem.set("set", set); $("game").dataset.side = set.side; settings(); });
-  choose("sound", [[true, "On"], [false, "Off"]], sound, (v) => { sound = v; mem.set("sound", v); snd(); settings(); if (v) noise("crack"); });
-  row("sswing", [["tap", "Tap"], ["swipe", "Swipe"]], "swing"); $("sswingt").textContent = set.swing === "swipe" ? "Swipe as the ball gets there. The way you swipe is the way it goes, and a fast rip makes homers easier." : "Tap when the ball gets there.";
+  choose("sound", [[true, "On"], [false, "Off"]], sound, (v) => { sound = v; mem.set("sound", v); snd(); hush(.05); murmur(); settings(); if (v) noise("crack"); });
+  row("sswing", [["tap", "Tap"], ["swipe", "Swipe"]], "swing"); $("sswingt").textContent = set.swing === "swipe" ? "Swipe through the ball as it gets there. The way you swipe is the way it goes, and a fast rip makes homers easier. A quick tap still swings." : "Tap when the ball gets there.";
   row("sball", [[1, "Regular"], [1.5, "Big"], [2.1, "Huge"]], "ball"); row("sring", [["level", "Easy levels"], ["on", "Always"], ["off", "Never"]], "ring");
   row("scalm", [[false, "Full show"], [true, "Calm"]], "calm"); row("sbuzz", [[true, "On"], [false, "Off"]], "buzz"); row("sside", [["left", "Left"], ["right", "Right"]], "side");
   const t = tune(); choose("sspeed", [[-1, pace(game)[1]], [0, "regular"], [1, pace(game)[0]]].map(([v, t]) => [v, t[0].toUpperCase() + t.slice(1)]), Math.sign(t), (v) => { tunes[modeKey()] = v ? cl(t + v, -3, 3) : 0; mem.set("tune", tunes); settings(); });
@@ -589,23 +692,26 @@ function full() { const on = wantFull || (scr === "hit" && small.matches); $("ga
 function big(on) { wantFull = on; full(); }
 
 $("play").onclick = play;
-// Tap: the swing goes on touch. Swipe: it goes once the finger has really moved; the way it moved aims the ball, and a quick flick is a rip.
-let drag = null;
+// Tap (and the T-Ball button): the swing goes on touch. Swipe: it goes once the finger has really moved; the way it moved aims the ball, and a quick flick is a rip.
+let drag = null, slash = [];   // slash = the gold streak a swipe leaves
 const down = (e) => {
   e.preventDefault(); if (scr === "hit" && game === "pitch") { if (g.ph === "aim" && cam) { g.ph = "hold"; g.pts = [spotOf(e)]; g.held = 0; drag = { pitch: g, id: e.pointerId, t: performance.now() }; } return; }
   if (scr === "hit" && game === "throw") { if (cam) tapBase(e); return; }
-  if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe") drag = { x: e.clientX, y: e.clientY, t: performance.now() }; else swing();
+  if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe" && (lvl || e.currentTarget === cv)) { drag = { bat: 1, x: e.clientX, y: e.clientY, t: performance.now() }; slash = [[e.clientX, e.clientY, clock]]; } else swing();
 };
 $("swing").addEventListener("pointerdown", down); cv.addEventListener("pointerdown", down);
 addEventListener("pointermove", (e) => {
   if (!drag) return;
+  if (drag.after) { slash.push([e.clientX, e.clientY, clock]); return; }
   if (drag.pitch) { if (drag.pitch === g && e.pointerId === drag.id) { if (g.pts.length === 1 && Math.hypot(...spotOf(e).map((v, i) => v - g.pts[0][i])) < 2) drag.t = performance.now(); else g.pts.push(spotOf(e)); } return; }
+  if (drag.bat) slash.push([e.clientX, e.clientY, clock]);
   if (drag.run) { const n = performance.now(), v = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (v > 26 && n - drag.t < 90) dive(); if (n - drag.t > 60) Object.assign(drag, { x: e.clientX, y: e.clientY, t: n }); return runTo(e); }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy), ms = performance.now() - drag.t; if (d < 26) { if (ms > 250) drag = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }
-  drag = null; swing({ a: cl(dx / d, -1, 1), fast: d / Math.max(1, ms) > 1 });
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy), ms = performance.now() - drag.t; if (d < 26) { if (ms > 250) drag = { bat: 1, held: 1, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
+  drag = { after: 1 }; swing({ a: cl(dx / d, -1, 1), fast: d / Math.max(1, ms) > 1 });
 });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
   const d = drag; if (d && d.pitch && e.pointerId !== d.id) return; drag = null;
+  if (d && d.bat && !d.held && n === "pointerup" && performance.now() - d.t < 250) swing();   // a quick tap swings too
   if (d && d.pitch === g && g.ph === "hold") { if (n === "pointerup") throwPitch(g.pts, performance.now() - d.t); else { g.ph = "aim"; g.pts = []; } }
 });
 addEventListener("keydown", (e) => { const b = { ArrowRight: 1, ArrowUp: 2, ArrowLeft: 3, ArrowDown: 4 }[e.key]; if (scr === "hit" && game === "throw" && b) { e.preventDefault(); if (!e.repeat) pickBase(b); } });   // Throw by keyboard: the arrows are the bases
@@ -638,7 +744,7 @@ $("sdone").onclick = () => $("sdlg").close();
 $("sdlg").addEventListener("close", () => { if (scr === "start") start(); });
 $("gredo").onclick = () => { asks = {}; tunes = {}; mem.set("asks", asks); mem.set("tune", tunes); grown(true); };
 $("gnew").onclick = () => { par.pin = ""; pin = ""; pinMsg = ""; grown(false); };
-$("snd").onclick = () => { sound = !sound; mem.set("sound", sound); snd(); };
+$("snd").onclick = () => { sound = !sound; mem.set("sound", sound); snd(); hush(.05); murmur(); };
 $("big").onclick = () => { const on = !wantFull; big(on); try { if (on) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) big(false); });
 $("forget").onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith("hit-")).forEach((k) => localStorage.removeItem(k)); } catch (_) {} for (const o of [looks, bests]) for (const k in o) delete o[k]; par = { ...PAR0 }; Object.assign(set, SET0); tunes = {}; asks = {}; log = { d: "", n: {}, s: 0 }; game = "hit"; $("game").dataset.side = set.side; tank = { at: 0, v: [] }; me = null; club = HOUSE; man = HOUSE.men[0]; lvl = 1; sound = true; usePark(); snd(); $("gdlg").close(); };
