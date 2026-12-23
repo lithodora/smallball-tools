@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -118,6 +118,26 @@ if (part("game")) { // a real club's men bring their ratings, and those come fro
   const p = await open(390, 760, 1, "?game=inning&club=748"); await p.waitForFunction(() => /^vs/.test(document.querySelector("#mfoe").textContent), null, { timeout: 9000 }); await p.click("#play"); await p.waitForTimeout(300); const r = await p.evaluate(() => { const { M } = hitTest.now; return { a: M.club.men.slice(0, 9).map((m) => m.r), b: M.foe.men.map((m) => m.r) }; });
   ok([...r.a, ...r.b].every((x) => /^\d{4}$/.test(x)) && new Set(r.a).size > 2 && !p.errs.length, "both clubs have ratings: " + r.a.join(" ") + " vs " + r.b.join(" ") + p.errs); await p.context().close();
 }
+// Run, Steal and Mitt: a good player, then a bad one, at every level
+const tally3 = (p) => p.evaluate(() => [...document.querySelectorAll("#dots i")].map((d) => d.className).filter(Boolean));
+for (const [k, good, bad] of [
+  ["run", () => { const { g } = hitTest.now; if (!g.run || g.ph === "done") return hitTest.hold(g.ph !== "done" && false); hitTest.hold(!(g.went && g.run.s > g.best - .3)); }, () => { const { g } = hitTest.now; hitTest.hold(!!g.run && g.ph !== "done"); }],
+  ["steal", () => { const { g } = hitTest.now; if (g.ph === "go" && g.t > .2) hitTest.jump(); }, () => { const { g } = hitTest.now; if (g.ph === "lead" && g.t > .4) hitTest.jump(); if (g.ph === "go" && g.t > 1.3) hitTest.jump(); }],
+  ["mitt", () => { const { g } = hitTest.now; if (g.ph === "fly") g.go = g.end; }, () => { const { g } = hitTest.now; if (g.ph === "fly") g.go = -Math.sign(g.end) * 30; }]
+]) if (part(k)) await Promise.all([0, 1, 2, 3].map(async (l) => {
+  const p = await open(l === 2 ? 1366 : 390, 760, 1, "?game=" + k); await p.click(`#lv button:nth-child(${l + 1})`); if (!l) await snap(p, k + "-start"); await p.click("#play");
+  await p.evaluate((f) => { hitTest.fast = 2; hitTest.each = eval(f); }, `(${good})`); for (let i = 0; i < 9; i++) { await p.waitForTimeout(330); await snap(p, `${k}-${l}-${i}`); }
+  await p.evaluate(() => { hitTest.fast = 8; }); await p.waitForSelector("#start:not([hidden])", { timeout: 40000 }); const t = await p.innerText("#title"), n = parseInt(t); ok(k === "run" ? n >= 10 : n >= 9, `${k} level ${l + 1}: played well: ${t}`);
+  await p.evaluate(() => { hitTest.fast = 1; hitTest.each = null; }); if (await p.isVisible("#ask")) await p.click("#askb button:nth-child(2)"); await p.click("#play"); await p.evaluate((f) => { hitTest.fast = 8; hitTest.each = eval(f); }, `(${bad})`);
+  const seen = []; for (let i = 0; i < 200 && await p.isVisible("#dots"); i++) { const d = await tally3(p); if (d.length) seen.splice(0, seen.length, ...d); await p.waitForTimeout(100); }
+  const miss = seen.filter((d) => d === "miss").length; ok(l ? miss >= (k === "run" ? 4 : 7) : !miss && seen.length > 7, `${k} level ${l + 1}: ${l ? "played badly, he misses " + miss + " of " + seen.length : "nobody can fail"}`); ok(!p.errs.length, `${k} level ${l + 1}: no errors ${p.errs}`); await p.context().close();
+}));
+if (part("run")) { // real fingers: hold and let go, and the space bar
+  const p = await open(390, 760, 1, "?game=run"); await p.click("#lv button:nth-child(1)"); await p.click("#play"); await p.waitForTimeout(700); await p.mouse.move(200, 500); await p.mouse.down(); await doneN(p, 1); await p.mouse.up(); ok(true, "holding a finger down runs him in"); await p.waitForTimeout(1500); await p.keyboard.down("Space"); await doneN(p, 2); await p.keyboard.up("Space"); ok(!p.errs.length, "so does the space bar " + p.errs); await p.context().close();
+}
+if (part("mitt")) { // the finger moves the mitt, and so do the arrows
+  const p = await open(390, 760, 1, "?game=mitt"), m = () => p.evaluate(() => hitTest.now.g.m); await p.click("#lv button:nth-child(2)"); await p.click("#play"); await p.waitForTimeout(200); await p.mouse.move(330, 500); await p.mouse.down(); await p.waitForTimeout(500); const a = await m(); await p.mouse.move(60, 500, { steps: 4 }); await p.waitForTimeout(600); const c = await m(); await p.mouse.up(); ok(a > 10 && c < -10, `the mitt follows the finger (${a.toFixed(0)} then ${c.toFixed(0)})`); await p.keyboard.down("ArrowRight"); await p.waitForTimeout(400); await p.keyboard.up("ArrowRight"); ok(await m() > c + 10 && !p.errs.length, "the arrow keys move it too " + p.errs); await p.context().close();
+}
 if (part("season")) { // ten quick games in a row, with standings, your men's stats and a champion
   const p = await open(390, 760, 1, "?game=inning"); await p.evaluate(() => localStorage.setItem("hit-par", JSON.stringify({ speed: 3 }))); await p.reload(); await p.click("#mkind button:nth-child(2)"); ok(/10 games/.test(await p.innerText("#mfoe")), "season: the start screen says what it is"); await p.click("#lv button:nth-child(1)"); await p.click("#mlen button:nth-child(1)"); await snap(p, "season-start");
   for (let d = 1; d <= 10; d++) { await p.click("#play"); await waitFor(p, "Your turn"); await robot(p, d === 3 ? .1 : .8); await p.evaluate(() => { hitTest.fast = 30; }); await p.waitForFunction(() => document.querySelector("#game").dataset.scr === "start", null, { timeout: 30000 }); await p.evaluate(() => { hitTest.fast = 1; hitTest.each = null; }); if (d === 4) { await snap(p, "season-mid"); await p.click("#mtable"); await snap(p, "season-table"); ok(/After 4 of 10/.test(await p.innerText("#tsay")) && await p.locator("#ttab tr").count() === 9 && await p.locator("#tmen tr").count() > 5, "season: standings and stats after four games"); await p.click("#tdone"); } }
@@ -169,7 +189,7 @@ if (part("new")) { // the check-in, settings, swipe and the grown-ups' new switc
   await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y - 40, { steps: 3 }); await p.mouse.up(); await doneN(p, 1); ok(true, "a swipe swings"); await p.click("#stop");
   const pinIn = async () => { await p.click("#grown"); for (const k of "1357") await p.click(`#gkeys [data-k="${k}"]`); };
   await pinIn(); ok(/1 round/.test(await p.innerText("#gtoday")) && /All-Star: too hard/.test(await p.innerText("#gsaid")), "grown-ups see today's play and the answers"); await p.locator("#gsaid").scrollIntoViewIfNeeded(); await snap(p, "grown-new");
-  await p.click("#ggames button:nth-child(2)"); await p.click("#ggames button:nth-child(3)"); await p.click("#ggames button:nth-child(4)"); await p.click("#ggames button:nth-child(5)"); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
+  for (let i = await p.locator("#ggames button").count(); i > 1; i--) await p.click(`#ggames button:nth-child(${i})`); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
   ok(!(await p.isVisible("#modes")) && await p.locator("#lv button:visible").count() === 3, "games and levels a grown-up turned off are gone"); await p.click("#pick"); ok(!(await p.isVisible("#find")), "no switching teams either"); await p.click("#done"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
 }
 if (part("parks")) { // every park: a homer clears the wall, and it draws

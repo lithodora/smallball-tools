@@ -11,7 +11,8 @@ const reel = (n, d, e = 1) => meta.reels.find((r) => r.name === n).dirs.find((f)
 // [our name, SmallBall's move, its direction, keep every Nth picture]
 const MOVES = [["swing", "offense.swing", 0], ["idle", "offense.swing.idle", 0], ["swingL", "offense.swing", 1], ["idleL", "offense.swing.idle", 1], ["pitch", "defense.pitch.throw", 0], ["catcher", "defense.catcher", 0], ["high", "defense.catch.high", 4], ["stand", "defense.stand", 4, 3], ["diveR", "defense.run.catch", 2], ["diveL", "defense.run.catch", 6],
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => ["run" + d, "defense.run", d, 2]), ...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => ["throw" + d, "defense.throw", d, 3]),
-  ...[1, 3, 5, 7].map((d) => ["go" + d, "offense.run", d, 2]), ["scoop", "defense.catch.ground", 4, 2]];   // 0 = running away from us, then clockwise
+  ...[1, 3, 5, 7].map((d) => ["go" + d, "offense.run", d, 2]), ["scoop", "defense.catch.ground", 4, 2],
+  ...[3, 5, 7].map((d) => ["slide" + d, "offense.runner.slide", d, 2]), ...[3, 5, 7].map((d) => ["jump" + d, "offense.runner.start", d]), ...[1, 3, 5].map((d) => ["lead" + d, "offense.runner.step", d, 2])];   // 0 = running away from us, then clockwise
 const at = {}; let H = 0, W = 0;
 for (const [k, n, d, e] of MOVES) {
   const F = reel(n, d, e); let l = 0, t = 0, r = 0, b = 0;
