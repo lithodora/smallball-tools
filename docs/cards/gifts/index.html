@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<title>🎁 Christmas ticket cards · Donate a ticket</title>
+<meta property="og:title" content="🎁 Give a ticket for Christmas"><meta property="og:description" content="Gift any SmallBall ticket to club 1552 by Christmas morning. Slip turns it into a card for another owner, with your name on it.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<!-- 🎁 Christmas ticket cards (Benton, Dec 23: "Link and ask for folks to donate ticket cards for the rip party. DTs to QTs.
+     Random draws and merit base DT (suggest a player who needs one or wait for a new owner in the new year)" and "Any tickets to
+     1552 now to christmas morning to go to the Christmas card ticket project"). A donation = a ticket in docs/vault/vault.json
+     (read from club 1552's tray hourly by Tournament Central) that arrived from GIFT_FROM up to GIFT_TO. Suggestions go to Slip's list
+     (bot POST /cards/fix, set 'DT'), at smallball.club/cards/fixes/. Nothing here moves a ticket: Slip sends each one by hand. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+a{color:#ffe066}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.hero{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:26px 0 24px;border-bottom:3px solid #ffe066}
+.kick{font:15px Bungee;letter-spacing:2px;color:#ffe066}
+h1{font:clamp(32px,6vw,52px)/1.05 Bungee;margin:6px 0 10px;text-shadow:0 4px 0 #a24fff}
+h2{font:22px/1.2 Bungee;margin:28px 0 10px}
+.hero p{max-width:60ch;margin:6px 0;color:#d9d0ff}
+.when{display:inline-block;background:#ffe066;color:#1a1030;font-weight:700;padding:7px 13px;border-radius:10px;margin:8px 0 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bx{background:#1c1240;border:1.5px solid #4a3a8a;border-radius:14px;padding:14px 16px}
+.bx b.t{display:block;font:16px Bungee;color:#ffe066;margin-bottom:4px}
+.id{font:24px Bungee;background:#ffe066;color:#1a1030;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;margin:6px 0 2px}
+.sm{font-size:14px;color:#c9bff5}
+label{display:block;margin:10px 0 0;font-weight:700}
+input,textarea{display:block;width:100%;margin-top:4px;background:#120b26;border:1.5px solid #4a3a8a;border-radius:10px;color:#fff;padding:10px 12px;font:inherit}
+textarea{min-height:84px;resize:vertical}
+.go{margin-top:12px;border:0;border-radius:12px;background:#ffe066;color:#1a1030;font:16px Bungee;padding:12px 20px;cursor:pointer}
+.go:disabled{opacity:.6}
+.tk{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 0;border-top:1px solid #4a3a8a}
+.tk:first-child{border-top:0}
+#msg{margin:10px 0 0;font-weight:700}
+footer{padding:28px 0 40px;font-size:14px}
+</style><script src="../../assets/sitebar.js?v=20261223fb" defer></script>
+</head><body>
+<div class="hero"><div class="wrap">
+  <div class="kick">SmallBall.club Collector Cards</div>
+  <h1>🎁 Give a ticket for Christmas</h1>
+  <p>Gift any SmallBall ticket, from a Quick Train up to a Deluxe Trainer. Each one becomes a Christmas ticket card for another owner, with your name on it.</p>
+  <div class="when" id="when">🎄 Open now until Christmas morning: Fri, Dec 25, noon Eastern (10 AM Mountain)</div>
+</div></div>
+<div class="wrap">
+  <h2>How to give one</h2>
+  <div class="steps">
+    <div class="bx"><b class="t">1 · Pick a ticket</b>Use one from any of your clubs, or buy one in SmallBall's <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener">Ticket Shop</a>.</div>
+    <div class="bx"><b class="t">2 · Gift it to club 1552</b>In that club's trainer, click the ticket in the tray, choose <b>Gift</b> and send it to:<br><button class="id" id="vid" type="button" title="Copy the club ID">1552</button><div class="sm">SmallBall.club Prize Vault. Tap to copy.</div></div>
+    <div class="bx"><b class="t">3 · That's it</b>No form to fill in. It shows up below with your name, usually within the hour.</div>
+  </div>
+
+  <h2>Who gets them</h2>
+  <div class="steps">
+    <div class="bx"><b class="t">🎲 Random draws</b>Quick Trains, stadiums and every other ticket are drawn at random after the window closes. Everyone who has <a href="../open/">ripped a pack</a> by then has one entry.</div>
+    <div class="bx"><b class="t">🏆 Deluxe Trainers</b>These aren't random. Slip picks an owner who could really use one, with your suggestions below, or saves it for a new owner in the new year.</div>
+  </div>
+  <p class="sm">Slip sends every real ticket by hand, so give it a little time.</p>
+
+  <h2>Who needs a Deluxe Trainer?</h2>
+  <form class="bx" id="f">
+    <div>Suggest an owner. Only Slip sees this.</div>
+    <label>Owner or club<input id="who" maxlength="70" required placeholder="Owner name or club ID"></label>
+    <label>Why them?<textarea id="why" maxlength="580" required placeholder="New owner, always helping out, never had one…"></textarea></label>
+    <label>Your name (optional)<input id="me" maxlength="60"></label>
+    <button class="go" id="send" type="submit">Send to Slip</button><p id="msg" role="status"></p>
+  </form>
+
+  <h2>Tickets given so far</h2>
+  <div class="bx" id="list">Checking the tray…</div>
+  <footer><a href="../">🃏 Collector Cards</a> · <a href="../../vault/">🏦 Prize Vault</a> · <a href="https://discord.gg/TyuPzcR5mR">💬 Discord</a></footer>
+</div>
+<script>
+(function () {
+  var GIFT_FROM = Date.parse('2026-12-23T19:15:00Z'), GIFT_TO = Date.parse('2026-12-25T17:00:00Z');   // Benton's "now to Christmas morning" (noon Eastern)
+  var P = 'docs/vault/vault.json', R = 'slipnsliders/smallball-tools';
+  var SRC = ['https://api.github.com/repos/' + R + '/contents/' + P + '?ref=main', 'https://raw.githubusercontent.com/' + R + '/main/' + P + '?t=' + Date.now(), '../../vault/vault.json'];
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  function get(i) { if (i >= SRC.length) return Promise.reject(); return fetch(SRC[i], { cache: 'no-store', headers: i ? {} : { Accept: 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function () { return get(i + 1); }); }
+  function load() {
+    get(0).then(function (v) {
+      var L = (v.tickets || []).filter(function (t) { return t.at >= GIFT_FROM && t.at < GIFT_TO; }).sort(function (a, b) { return b.at - a.at; });
+      $('list').innerHTML = L.length ? L.map(function (t) { return '<div class="tk"><b>🎟 ' + esc(t.label) + '</b><span>from <b>' + esc(t.owner || t.team) + '</b>' + (t.owner && t.team ? ' <span class="sm">' + esc(t.team) + '</span>' : '') + '</span></div>'; }).join('') : 'None yet. Yours could be the first!';
+    }).catch(function () { $('list').textContent = 'The list could not load just now. Your ticket still counts.'; });
+  }
+  function clock() { if (Date.now() >= GIFT_TO) $('when').textContent = '🎄 The Christmas window has closed. Thank you! Tickets sent now go to the regular Prize Vault.'; }
+  clock(); load(); setInterval(function () { if (!document.hidden) { clock(); load(); } }, 180000);
+  $('vid').onclick = function () { var b = this; try { navigator.clipboard.writeText('1552').then(function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = '1552'; }, 1500); }, function () { }); } catch (e) { } };
+  $('f').onsubmit = function (e) {
+    e.preventDefault(); $('send').disabled = true; $('msg').textContent = 'Sending…';
+    fetch('https://smallball-bot.bamafan425.workers.dev/cards/fix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'send', set: 'DT', no: '🏆 DT for', name: $('who').value, what: $('why').value, who: $('me').value }) })
+      .then(function (r) { return r.json(); }).then(function (o) { $('send').disabled = false; if (o.ok) { $('f').reset(); $('msg').textContent = 'Sent. Thank you! Know someone else? Send another.'; } else $('msg').textContent = /requests/.test(o.error || '') ? 'That\'s a lot of suggestions in one hour. Try again later.' : (o.error || 'That did not go through. Try again.'); })
+      .catch(function () { $('send').disabled = false; $('msg').textContent = 'That did not go through. Try again.'; });
+  };
+})();
+</script></body></html>
