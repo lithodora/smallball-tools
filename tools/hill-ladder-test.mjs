@@ -4,7 +4,7 @@ import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save = process.argv[2], file = (f) => { const b = fs.readFileSync(path.join(root, "discord-bot/art", f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const { default: W } = await import("../discord-bot/worker.js"), pics = new Map(), kv = { index: { 101: 7 } };
 const env = { SHARED_SECRET: "s", LOGOS: { get: async (k, t) => (k === "img:101" ? file("swing.png") : k in kv ? (t === "json" ? kv[k] : JSON.stringify(kv[k])) : null), put: async () => {} }, CLIPVIDS: { head: async (k) => pics.get(k) || null, get: async () => null, put: async (k, v) => { pics.set(k, v); } },
-  ART_FILES: { wasm: file("resvg.wasm"), slab: file("AlfaSlabOne-Regular.ttf"), cond: file("BarlowCondensed-ExtraBold.ttf"), ...Object.fromEntries(["swing", "windup", "sprint", "gun", "slide", "stance"].map((k) => [k, file(k + ".png")])) } };
+  ART_FILES: { wasm: file("resvg.wasm"), slab: file("AlfaSlabOne-Regular.ttf"), cond: file("BarlowCondensed-ExtraBold.ttf"), bold: file("KitSans-Bold.ttf"), reg: file("KitSans-Regular.ttf"), ...Object.fromEntries(["swing", "windup", "sprint", "gun", "slide", "stance"].map((k) => [k, file(k + ".png")])) } };
 const draw = async (b) => (await W.fetch(new Request("https://b.test/art", { method: "POST", body: JSON.stringify({ secret: "s", ...b }) }), env, {})).json();
 
 let cache = {}, sent = [], asks = [], down = false, clock = new Date("2026-12-22T18:00:00Z"), to = 1, props = { BOT_SECRET: "s", BOT_WORKER_URL: "https://b.test" };

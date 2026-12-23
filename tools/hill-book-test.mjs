@@ -5,7 +5,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save
 const { default: W } = await import("../discord-bot/worker.js");
 const pics = new Map(), HOOK = "https://discord.com/api/webhooks/123456789012345678/tok_en-1";
 const env = { SHARED_SECRET: "s", BOT_TOKEN: "t", LOGOS: { get: async () => null, put: async () => {} }, CLIPVIDS: { head: async (k) => pics.get(k) || null, get: async () => null, put: async (k, v) => { pics.set(k, v); } },
-  ART_FILES: { wasm: file("resvg.wasm"), slab: file("AlfaSlabOne-Regular.ttf"), cond: file("BarlowCondensed-ExtraBold.ttf"), ...Object.fromEntries(["swing", "windup", "sprint", "gun", "slide", "stance"].map((k) => [k, file(k + ".png")])) } };
+  ART_FILES: { wasm: file("resvg.wasm"), slab: file("AlfaSlabOne-Regular.ttf"), cond: file("BarlowCondensed-ExtraBold.ttf"), bold: file("KitSans-Bold.ttf"), reg: file("KitSans-Regular.ttf"), ...Object.fromEntries(["swing", "windup", "sprint", "gun", "slide", "stance"].map((k) => [k, file(k + ".png")])) } };
 
 // ── the bot: pictures, and posts that can be changed
 let seen = []; globalThis.fetch = async (u, o) => { seen.push({ u: String(u), m: o.method, b: JSON.parse(o.body) }); return new Response(JSON.stringify({ id: "900000000000000001" })); };
