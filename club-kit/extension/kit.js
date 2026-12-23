@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.339.1";   // filled in by the build
+  const KIT_VERSION = "1.340.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3944,6 +3944,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.340.0", d: "Dec 23", mob: [], items: ["📊 <b>Bigger Deluxe Trainer scoreboard:</b> on computers and iPads the board on top of the field has big rows like ST++, a thick gold scroll bar that always stops on a whole man, and a gold ▼ button that turns the page. The Man tab shows his skills in big colored numbers.", "🏋️ <b>Two new scoreboard tabs:</b> Now (who is at each station, his gains and his last rep) and 🏆 Bests (each station's best today and your club's best ever).", "📌 <b>His skills stay put:</b> the picked man's skills and baseball buttons are always at the top right, with Training now under them."] },
     { v: "1.339.1", d: "Dec 23", k: "fix", items: ["🃏 Small tidy-ups for the Card Ripping Party notices and the Community Channel's 🃏 Party tab."] },
     { v: "1.339.0", d: "Dec 23", k: "small", items: ["🃏 <b>The Card Ripping Party on the Community Channel:</b> a new <b>🃏 Party</b> tab beside the game shows the newest pack, the biggest pulls and the trades as they happen on Christmas Eve and Christmas Day. Chat is one tap away.", "🟣 The Channel's Twitch tab hides again when SBSN isn't live on Twitch."] },
     { v: "1.338.2", d: "Dec 23", k: "fix", items: ["🤚 <b>Missing lefties found:</b> SmallBall's club pages leave the L off some men who do play left-handed in games. The Club Kit now adds it, on any club's page, in the Lineup Builder and everywhere else it marks lefties. Men who switched with a Lefty ticket show what SmallBall says."] },
@@ -7555,7 +7556,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "dec", "🔄", "Live skills", "Re-reads each man's real skills now and then, so resting men's numbers don't go stale.", () => (dtDecOn() ? "on" : "off")],
     ]],
     ["🎨 Field and look", [
-    ["rail", "dsb", "📊", "Computer scoreboard", "Tabs over DT's top board: Skill board, Gains, Losses, Man card.", () => (dtLsv("sbx-dt-board") !== "0" ? "on" : "off")],
+    ["rail", "dsb", "📊", "Computer scoreboard", "Tabs over DT's top board: Skills, Gains, Losses, Man card, Training now, Station bests.", () => (dtLsv("sbx-dt-board") !== "0" ? "on" : "off")],
     ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
     ["rail", "cages", "⚾", "Cages on the field", "Power ball flights and craters, contact ring, skill heat on the big diamond.", () => (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off")],
     ["rail", "pen", "🧤", "Bullpen", "The net, or a catcher crouched behind the PITCH board.", () => (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage")],
@@ -7656,8 +7657,11 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     dtCss();
     // 🕘 Last picked man stays (Slip, Dec 21: "We could keep last selected there since desktop full screen needs less space"):
     // after you unpick him his card stays under 📈 Training now; touching his card picks him again.
+    // 📌 Same spot always (Slip, Dec 23: "I like keeping the player skill top right at all times … Always in same spot right side of
+    // wing"): the skill card leads the right column whether a man is picked or not (nobody yet = the first man), and 📈 Training
+    // now sits under it. Both 📈 Training now and 🏆 Station bests are tabs on the scoreboard too (dsbNow, dsbBest in trainer-bridge.js).
     { const a0 = D.men.find((m) => m.act); if (a0) DTU.lastPid = String(a0.pid); }
-    const lastM = !MOBILE && !D.men.some((m) => m.act) && DTU.lastPid ? D.men.find((m) => String(m.pid) === DTU.lastPid) || null : null;
+    const lastM = !MOBILE && !D.men.some((m) => m.act) ? D.men.find((m) => String(m.pid) === DTU.lastPid) || D.men[0] : null;
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const flow = dtFlow(), sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = !flow && gap >= 170, w = Math.min(340, gap);
     const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = flow || (!dock && tg >= 60 && bg >= 60);
@@ -7730,7 +7734,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       // twice a second while men train and was the one list that didn't hold still during a press, so about 1 click in 4 was lost.
       if (K.dataset.sig !== ksig && !kitPressed()) { K.dataset.sig = ksig; const fdS = (K.querySelector(".sbx-fd-top") || {}).scrollTop || 0; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = dtKcol;
         const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
-        K.querySelector(".body").innerHTML = dtFd ? (dtFeedCss(), (act || lastM ? '<div class="sbx-fd-top" style="flex:none;height:' + fdH + 'px;box-sizing:border-box;overflow:auto;margin-bottom:8px;border-bottom:1px solid #ffffff1f;padding-bottom:6px">' + dtFeedHtml(D) + "</div>" + (act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : '<div data-dtlast="' + esc(String(lastM.pid)) + '" style="opacity:.82"><button type="button" data-dtpick="' + esc(String(lastM.pid)) + '" style="display:block;width:100%;min-height:0!important;height:auto!important;line-height:16px!important;margin:0 0 2px;padding:1px 6px!important;border:0;border-radius:6px;background:#ffffff12;color:#cfd8c8;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;text-align:left">🕘 Last picked · click to pick him again</button>' + dtCardDock(lastM, D, fm, "", w) + "</div>") : dtFeedHtml(D))) : dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
+        K.querySelector(".body").innerHTML = dtFd ? (dtFeedCss(), (act || lastM ? (act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : '<div data-dtlast="' + esc(String(lastM.pid)) + '" style="opacity:.82;display:flex;flex-direction:column;gap:5px;flex:none">' + dtCardDock(lastM, D, fm, "", w) + "</div>") + (act ? '' : '<button type="button" data-dtpick="' + esc(String(lastM.pid)) + '" style="display:block;width:100%;min-height:0!important;height:auto!important;line-height:16px!important;margin:0 0 2px;padding:1px 6px!important;border:0;border-radius:6px;background:#ffffff12;color:#cfd8c8;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;text-align:left">' + (DTU.lastPid ? '🕘 Last picked · click to pick him again' : '👆 Click to pick him') + '</button>') + '<div class="sbx-fd-top" style="flex:1 1 90px;min-height:90px;box-sizing:border-box;overflow:auto;margin-top:3px;border-top:1px solid #ffffff1f;padding-top:6px">' + dtFeedHtml(D) + "</div>" : dtFeedHtml(D))) : dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
           '<div class="kg">' + SKL.map((x, i) => { const v = dtSv(act.e && dtDecOn() ? act.e[i] : act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
             return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +

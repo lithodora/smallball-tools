@@ -447,41 +447,57 @@
   // DT opened, and 👤 Man card (the picked man: skills, TP, today's +/−, cage and station averages). Tap a man to pick him
   // (DT's own pick, nothing moves); tap a skill heading to sort by it, again to go back to roster order. Read-only.
   // Switch: sbx-dt-board ("0" = DT's own board). Tab kept in sbx-dt-board-tab.
-  const DSB = { el: null, tab: "", sort: "", sig: "", at: 0 }, DSB_R = { l: 216, t: 10, r: 810, b: 124 };
+  // Dec 23 (Slip: "bigger font and chunk scroll", like ST++'s board): one column of big rows, the tabs down the left side (the
+  // board is short, so that leaves room for 5 whole men), a thick gold scroll bar that always stops on a whole row, and a gold
+  // "▼ 7 more" button under the tabs that turns the page. The scrolling box itself is never rebuilt, so a redraw keeps your place.
+  const DSB = { el: null, tab: "", sort: "", sig: "", at: 0, act: null, top: true }, DSB_R = { l: 216, t: 10, r: 810, b: 124 };
   const DSB_SK = ["PIT", "CAT", "THR", "RUN", "SKL", "POW", "CON"], DSB_SKN = ["Pitching", "Catching", "Throwing", "Running", "Bat skill", "Bat power", "Bat contact"];
-  const DSB_SKM = ["Pitching", "Catching", "Throwing", "Running", "Bat skill", "Power", "Contact"];
-  const DSB_TABS = [["skill", "📊 Skill board"], ["gain", "📈 Gains"], ["loss", "📉 Losses"], ["man", "👤 Man card"]];
+  const DSB_SKM = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
+  const DSB_TABS = [["skill", "📊 Skills"], ["gain", "📈 Gains"], ["loss", "📉 Losses"], ["man", "👤 Man"], ["now", "🏋️ Now", "Training now: who is at each station, his gains and his last reading"], ["best", "🏆 Bests", "Station bests: this session and your club's best ever"]];
+  const DSB_TC = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], dsbTier = (v) => DSB_TC[Math.max(1, Math.min(10, Math.floor(v / 10)))];   // the kit's star colours (tierColor in kit.js)
   const dsbOn = () => { try { return localStorage.getItem("sbx-dt-board") !== "0"; } catch (_) { return true; } };
   const dsbEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const dsbCol = (v) => v >= 70 ? "#7ee081" : v >= 50 ? "#ffd27a" : "#d5dbe6";
   const DSB_CSS = `#sbx-dsb,#sbx-dsb *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;text-transform:none;letter-spacing:0;box-shadow:none;text-shadow:none;min-width:0;min-height:0;width:auto;height:auto;float:none}
-#sbx-dsb{position:absolute;z-index:3;width:${DSB_R.r - DSB_R.l}px!important;height:${DSB_R.b - DSB_R.t}px!important;transform-origin:0 0;background:linear-gradient(#0c1018,#05070b)!important;border-radius:6px;box-shadow:inset 0 0 0 1px #2a3242!important;font:11px/1.25 system-ui,"Segoe UI",sans-serif!important;color:#e8ecf3!important;padding:4px 8px!important;display:flex;flex-direction:column;gap:2px;overflow:hidden;user-select:none}
-#sbx-dsb .sbx-dsb-tb{display:flex;gap:4px;align-items:center;height:17px!important}
-#sbx-dsb .sbx-dsb-tab{padding:1px 7px!important;border-radius:9px;background:#1b2230!important;font-weight:700!important;font-size:10.5px!important;color:#aeb8ca!important;cursor:pointer;white-space:nowrap}
+#sbx-dsb{position:absolute;z-index:3;width:${DSB_R.r - DSB_R.l}px!important;height:${DSB_R.b - DSB_R.t}px!important;transform-origin:0 0;background:linear-gradient(#0c1018,#05070b)!important;border-radius:6px;box-shadow:inset 0 0 0 1px #2a3242!important;font:600 12px/1.25 system-ui,"Segoe UI",sans-serif!important;color:#e8ecf3!important;padding:3px 3px 3px 5px!important;display:flex;gap:6px;overflow:hidden;user-select:none}
+#sbx-dsb .sbx-dsb-tb{flex:none;width:142px!important;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:3px}
+#sbx-dsb .sbx-dsb-tab{display:flex;align-items:center;padding:0 5px!important;border-radius:6px;background:#1b2230!important;font-weight:700!important;font-size:12px!important;line-height:1!important;color:#cbd5e1!important;cursor:pointer;white-space:nowrap}
+#sbx-dsb .sbx-dsb-tab:hover{background:#22304d!important}
 #sbx-dsb .sbx-dsb-tab.sbx-on{background:#2b6be0!important;color:#fff!important}
-#sbx-dsb .sbx-dsb-say{margin-left:auto;color:#ffd27a!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-#sbx-dsb .sbx-dsb-gr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-#sbx-dsb table,#sbx-dsb tbody,#sbx-dsb thead{border-collapse:collapse!important;width:100%!important;table-layout:auto;background:none!important;border:0!important}
-#sbx-dsb td,#sbx-dsb th{padding:0 2px!important;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:10.5px!important;line-height:13.4px!important;height:auto!important;border:0!important;background:none!important;vertical-align:middle}
-#sbx-dsb th{color:#7f8aa0!important;font-size:9px!important;line-height:12px!important;font-weight:700!important;cursor:pointer}
-#sbx-dsb th.sbx-on{color:#ffd27a!important}
-#sbx-dsb tr{background:none!important;border:0!important;cursor:pointer}
-#sbx-dsb tr.sbx-act td{background:#1d2a44!important}
-#sbx-dsb td.sbx-dsb-nm{text-align:left;max-width:78px;overflow:hidden;text-overflow:ellipsis}
-#sbx-dsb td.sbx-dsb-nm s{color:#7f8aa0!important;text-decoration:none!important;font-size:9px!important;margin-right:3px}
-#sbx-dsb .sbx-dsb-sup{font-size:8px!important;margin-left:1px;vertical-align:top;line-height:10px!important}
+#sbx-dsb .sbx-dsb-mm{grid-column:1/-1;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#ffd27a!important;color:#1b1300!important;font-weight:800!important;font-size:12px!important;line-height:1!important;cursor:pointer;white-space:nowrap}
+#sbx-dsb .sbx-dsb-mm[hidden]{display:none!important}
+#sbx-dsb .sbx-dsb-bd{flex:1;height:100%!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-snap-type:y mandatory;scroll-padding-top:15px}
+@supports (-moz-appearance:none){#sbx-dsb .sbx-dsb-bd{scrollbar-width:auto;scrollbar-color:#ffd27a #1b2230}}
+#sbx-dsb .sbx-dsb-bd::-webkit-scrollbar{width:14px}#sbx-dsb .sbx-dsb-bd::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}#sbx-dsb .sbx-dsb-bd::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}
+#sbx-dsb .sbx-dsb-r{display:grid;grid-template-columns:minmax(0,3.75fr) repeat(7,minmax(0,1fr)) minmax(0,1.25fr);align-items:center;height:18.6px!important;font-size:15px!important;line-height:18.6px!important;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:4px;scroll-snap-align:start}
+#sbx-dsb .sbx-dsb-r>*{text-align:right;white-space:nowrap;padding:0 3px 0 0!important}
+#sbx-dsb .sbx-dsb-now .sbx-dsb-r{grid-template-columns:22px minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1.3fr) 46px}#sbx-dsb .sbx-dsb-best .sbx-dsb-r{grid-template-columns:22px minmax(0,1.5fr) minmax(0,.85fr) minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1.1fr);cursor:default}
+#sbx-dsb .sbx-dsb-r>.sbx-dsb-l{text-align:left;overflow:hidden;text-overflow:ellipsis;padding-left:4px!important}#sbx-dsb .sbx-dsb-r>small{font-size:13px!important;color:#cbd5e1!important;text-align:left;overflow:hidden;text-overflow:ellipsis}#sbx-dsb .sbx-dsb-gd{color:#ffd27a!important;font-weight:700!important}
+#sbx-dsb .sbx-dsb-r:nth-child(odd){background:#ffffff0a!important}
+#sbx-dsb .sbx-dsb-r:hover{background:#172036!important}
+#sbx-dsb .sbx-dsb-r.sbx-act{background:#2b3f66!important}
+#sbx-dsb .sbx-dsb-r>.sbx-dsb-nm{text-align:left;overflow:hidden;text-overflow:ellipsis;padding-left:4px!important}
+#sbx-dsb .sbx-dsb-nm s{display:inline-block;width:17px!important;color:#7f8aa0!important;text-decoration:none!important;font-size:11px!important}
+#sbx-dsb .sbx-dsb-r.sbx-dsb-h{position:sticky;top:0;z-index:2;height:15px!important;line-height:14px!important;font-size:11px!important;font-weight:800!important;color:#9aa6bb!important;background:#0c1018!important;border-radius:0;box-shadow:0 1px 0 #2a3242!important;cursor:default;scroll-snap-align:none}
+#sbx-dsb .sbx-dsb-h>[data-sbxs]{cursor:pointer}
+#sbx-dsb .sbx-dsb-h>.sbx-on{color:#ffd27a!important}
+#sbx-dsb .sbx-dsb-sup{font-size:10px!important;font-weight:800!important;margin-left:1px;vertical-align:top;line-height:11px!important}
 #sbx-dsb .sbx-dsb-tp{color:#9fd3ff!important}#sbx-dsb .sbx-dsb-up{color:#7ee081!important}#sbx-dsb .sbx-dsb-dn{color:#ff7a6e!important}#sbx-dsb .sbx-dsb-z{color:#3c4556!important}
-#sbx-dsb .sbx-dsb-none{color:#7f8aa0!important;padding:18px 0 0!important;text-align:center}
-#sbx-dsb .sbx-dsb-mc{display:grid;grid-template-columns:150px 1fr 160px;gap:10px;flex:1}
-#sbx-dsb .sbx-dsb-big{font-size:17px!important;font-weight:800!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-#sbx-dsb .sbx-dsb-sub{color:#aeb8ca!important;display:block}
-#sbx-dsb .sbx-dsb-sk{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 6px}
-#sbx-dsb .sbx-dsb-sk div{background:#121826!important;border-radius:4px;padding:1px 5px!important}
-#sbx-dsb .sbx-dsb-sk span{display:block;color:#7f8aa0!important;font-size:9px!important;white-space:nowrap;overflow:hidden}
-#sbx-dsb .sbx-dsb-sk b{font-size:14px!important;font-weight:700!important}
-#sbx-dsb .sbx-dsb-sk i{font-style:normal;font-size:10px!important;margin-left:3px}
-#sbx-dsb .sbx-dsb-cg div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
-#sbx-dsb .sbx-dsb-cg span{color:#7f8aa0!important}`;
+#sbx-dsb .sbx-dsb-none{color:#aeb8ca!important;font-size:14px!important;padding:36px 10px 0!important;text-align:center}
+#sbx-dsb .sbx-dsb-mc{display:flex;gap:8px;align-items:center;height:100%!important;padding-right:4px!important}
+#sbx-dsb .sbx-dsb-ml{flex:1;display:flex;flex-direction:column;justify-content:space-between;height:100%!important;padding:1px 0!important}
+#sbx-dsb .sbx-dsb-hd{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+#sbx-dsb .sbx-dsb-hd b{font-size:17px!important;line-height:20px!important;font-weight:800!important;overflow:hidden;text-overflow:ellipsis}
+#sbx-dsb .sbx-dsb-hd span{flex:none;font-size:12px!important;color:#aeb8ca!important}
+#sbx-dsb .sbx-dsb-sk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#sbx-dsb .sbx-dsb-sk>div{--c:#cbd5e1;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#0b1222),#0b1222)!important;border:1px solid color-mix(in srgb,var(--c) 70%,#0b1222)!important;border-top:3px solid var(--c)!important;border-radius:6px;padding:2px 0!important;text-align:center;white-space:nowrap;overflow:hidden}
+#sbx-dsb .sbx-dsb-sk span{display:block;color:#fff!important;font-size:10.5px!important;line-height:13px!important;font-weight:700!important}
+#sbx-dsb .sbx-dsb-sk b{font-size:22px!important;line-height:25px!important;font-weight:800!important;color:color-mix(in srgb,var(--c) 80%,#fff)!important;font-variant-numeric:tabular-nums}
+#sbx-dsb .sbx-dsb-sk i{font-style:normal;font-size:11px!important;font-weight:800!important}
+#sbx-dsb .sbx-dsb-cg{display:flex;justify-content:space-between;gap:6px;font-size:11.5px!important;line-height:15px!important;white-space:nowrap;overflow:hidden;color:#cbd5e1!important}
+#sbx-dsb .sbx-dsb-ring{flex:none;width:78px!important;height:78px!important;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(closest-side,#0b1222 80%,transparent 81%),conic-gradient(#3fbf5a calc(var(--p)*1%),#22304d 0)!important}
+#sbx-dsb .sbx-dsb-ring b{display:block;font-size:24px!important;line-height:25px!important;font-weight:800!important;color:#fff!important}
+#sbx-dsb .sbx-dsb-ring span{font-size:10px!important;font-weight:800!important;color:#a7f3d0!important}`;
   function dsbRows(t) {
     const base = DTK.base || {};
     return (t.men || []).filter((m) => m && m.pid != null).map((m, i) => { const c = t.srv.card(m.pid) || {}, b = base[m.pid];
@@ -494,15 +510,34 @@
     let L = R.slice(); if (sk >= 0) L.sort((a, b) => kind === "skill" ? b.s[sk] - a.s[sk] : kind === "gain" ? b.d[sk] - a.d[sk] : a.d[sk] - b.d[sk]);
     if (kind === "loss") { L = L.filter((r) => r.d.some((v) => v < 0)); if (!L.length) return `<div class="sbx-dsb-none">📉 No skill has dropped since DT opened.</div>`; }
     if (kind === "gain" && !R.some((r) => r.d.some((v) => v > 0))) return `<div class="sbx-dsb-none">📈 No gains yet since DT opened. They show here as men train.</div>`;
-    const head = `<tr><th style="text-align:left" data-sbxs="">#&nbsp;Man</th>${DSB_SK.map((h, j) => `<th class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</th>`).join("")}<th>${kind === "skill" ? "TP" : "TP used"}</th></tr>`;
-    const row = (r) => `<tr data-sbxi="${r.i}" class="${r.m === act ? "sbx-act" : ""}"><td class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</td>` +
+    const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}<span>${kind === "skill" ? "TP" : "TP used"}</span></div>`;
+    const row = (r) => `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="Pick ${dsbEsc(r.name)}"><span class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</span>` +
       r.s.map((v, j) => { const d = r.d[j];
-        if (kind === "skill") return `<td style="color:${dsbCol(v)}">${v}${d > 0 ? `<span class="sbx-dsb-up sbx-dsb-sup">+${d}</span>` : ""}</td>`;
-        if (kind === "gain") return d > 0 ? `<td class="sbx-dsb-up">+${d}</td>` : `<td class="sbx-dsb-z">·</td>`;
-        return d < 0 ? `<td class="sbx-dsb-dn">${d}</td>` : `<td class="sbx-dsb-z">·</td>`; }).join("") +
-      `<td class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</td></tr>`;
-    const h = Math.ceil(L.length / 2);
-    return `<div class="sbx-dsb-gr"><table>${head}${L.slice(0, h).map(row).join("")}</table><table>${L.length > 1 ? head : ""}${L.slice(h).map(row).join("")}</table></div>`;
+        if (kind === "skill") return `<span style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
+        if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
+        return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
+      `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span></div>`;
+    return head + L.map(row).join("");
+  }
+  // 🏋️ Training now + 🏆 Bests on the board (Slip, Dec 23: "Training Now and Session/team bests could be on the scoreboard too").
+  // Same rules as the right column's boxes in kit.js (dtFeedHtml, dtStatsHtml); the club's best ever is the kit's sbx-dt-best, read only.
+  const DSB_ST = [["power", "💥", "Power cage", "ft"], ["skill", "🎯", "Skill cage", "%"], ["contY", "🤝", "Contact cage", "%"], ["pen", "⚾", "Bullpen", "mph"], ["lane", "💪", "Throwing lane", "ft"], ["gun", "🧤", "Catching gun", ""], ["circle", "⭕", "Catch circle", ""], ["track", "🏃", "Track", "s"]];
+  function dsbNow(t, R) {
+    const act = t.men[t.active], w = R.map((r) => dtWhere(r.m)[0]), L = []; DSB_ST.forEach((x) => R.forEach((r, i) => { if (w[i] === x[0]) L.push([x, r]); }));
+    if (!L.length) return `<div class="sbx-dsb-none">🏋️ Nobody is at a station yet. Send men out or start 🤖 AutoTrain.</div>`;
+    return `<div class="sbx-dsb-now"><div class="sbx-dsb-r sbx-dsb-h"><span></span><span class="sbx-dsb-l">Man</span><span class="sbx-dsb-l">Gains today</span><span>Last rep</span><span>TP</span></div>` + L.map(([x, r]) => {
+      const o = ((DTK.st && DTK.st[r.m.pid]) || {})[x[0]], g = r.d.map((v, j) => v > 0 ? `+${v} ${DSB_SK[j]}` : "").filter(Boolean).join(" ");
+      return `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="${x[2]} · pick ${dsbEsc(r.name)}"><span>${x[1]}</span><span class="sbx-dsb-l">${dsbEsc(r.name)}</span>` +
+        (g ? `<span class="sbx-dsb-l sbx-dsb-up" style="font-size:13px!important">${g}</span>` : `<span class="sbx-dsb-l sbx-dsb-z">·</span>`) + `<span class="sbx-dsb-gd">${dsbEsc(String((o && o.last) || "–").split(",")[0].split(" · ").pop().replace(/^(on target|lap in|contact) /, ""))}</span><span class="sbx-dsb-tp">${r.tp}%</span></div>`; }).join("") + "</div>";
+  }
+  function dsbBest(t, R) {
+    let mine = {}; try { mine = (JSON.parse(localStorage.getItem("sbx-dt-best") || "{}") || {})[String(t.teamId)] || {}; } catch (_) {}
+    const fmt = (k, v, u) => v == null ? "–" : (k === "track" ? (+v).toFixed(1) : Math.round(v)) + (u === "%" ? "%" : u ? " " + u : "");
+    return `<div class="sbx-dsb-best"><div class="sbx-dsb-r sbx-dsb-h"><span></span><span class="sbx-dsb-l">Station</span><span>Today</span><span class="sbx-dsb-l">By</span><span>🏆 Ever</span><span class="sbx-dsb-l">By</span></div>` + DSB_ST.filter((x) => x[0] !== "circle").map(([k, ic, nm, u]) => {
+      const pc = k === "skill" || k === "contY", better = (a, b) => k === "track" ? a < b : a > b; let bv = null, who = "";
+      for (const r of R) { const o = ((DTK.st && DTK.st[r.m.pid]) || {})[k]; if (!o || o.best == null || !o.n || (pc && o.n < 5)) continue; if (bv == null || better(o.best, bv)) { bv = o.best; who = r.name; } }
+      let ev = mine[k] || null; if (bv != null && (!ev || better(bv, ev.v))) ev = { v: bv, nm: who };
+      return `<div class="sbx-dsb-r" data-sbxb="" title="${nm}"><span>${ic}</span><span class="sbx-dsb-l">${nm}</span><span class="${bv == null ? "sbx-dsb-z" : "sbx-dsb-gd"}">${fmt(k, bv, u)}</span><small>${dsbEsc(who)}</small><span class="${ev && bv === ev.v ? "sbx-dsb-up" : "sbx-dsb-tp"}">${fmt(k, ev && ev.v, u)}</span><small>${dsbEsc((ev && ev.nm) || "")}</small></div>`; }).join("") + "</div>";
   }
   function dsbMan(t, R) {
     const act = t.men[t.active], r = R.find((x) => x.m === act) || R[0]; if (!r) return `<div class="sbx-dsb-none">Pick a man.</div>`;
@@ -511,15 +546,15 @@
     const pc = (L) => L && L.length ? Math.round(100 * L.filter(Boolean).length / L.length) + "% (" + L.length + ")" : "–";
     const th = DTH.av.throw && DTH.av.throw[pid], pt = DTH.av.pitch && DTH.av.pitch[pid];
     const av = (L) => L && L.length ? Math.round(L.reduce((a, v) => a + v, 0) / L.length) : null;
-    const lines = [["⚾ Pitch avg", av(pt) != null ? av(pt) + " mph" : avg("pen") != null ? Math.round(avg("pen")) + " mph" : "–"],
-      ["🎯 Throw avg", av(th) != null ? av(th) + " ft" : avg("lane") != null ? Math.round(avg("lane")) + " ft" : "–"],
-      ["💥 Power", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"],
-      ["🟡 Contact", pc(ct)], ["🟢 Skill", pc(skl)], ["🏃 Lap", st.track && st.track.best != null ? st.track.best.toFixed(1) + " s best" : "–"]];
-    const tpL = Math.round(+t.srv.fitLeft(pid) || 0);
-    return `<div class="sbx-dsb-mc"><div><span class="sbx-dsb-big">${dsbEsc(r.name)}</span><span class="sbx-dsb-sub">#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · lefty" : ""} · mood ${r.mood}</span>` +
-      `<span class="sbx-dsb-sub" style="margin-top:6px"><b class="sbx-dsb-tp" style="font-size:15px">${r.tp}%</b> TP · ${tpL} left</span><span class="sbx-dsb-sub">Today: <b class="sbx-dsb-up">+${r.d.reduce((a, v) => a + Math.max(0, v), 0)}</b>${r.d.some((v) => v < 0) ? ` <b class="sbx-dsb-dn">${r.d.reduce((a, v) => a + Math.min(0, v), 0)}</b>` : ""} skill · ${r.tpUsed} TP used</span></div>` +
-      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div><span>${DSB_SKM[j]}</span><b style="color:${dsbCol(v)}">${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
-      `<div class="sbx-dsb-cg" title="His last 10 at each cage, this DT session">${lines.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`;
+    const lines = [["⚾", "Pitching average", av(pt) != null ? av(pt) + " mph" : avg("pen") != null ? Math.round(avg("pen")) + " mph" : "–"],
+      ["💪", "Throwing average", av(th) != null ? av(th) + " ft" : avg("lane") != null ? Math.round(avg("lane")) + " ft" : "–"],
+      ["💥", "Power cage, average and homers", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"],
+      ["🟡", "Contact cage", pc(ct)], ["🟢", "Skill cage", pc(skl)], ["🏃", "Best lap", st.track && st.track.best != null ? st.track.best.toFixed(1) + " s" : "–"]];
+    const tpL = Math.round(+t.srv.fitLeft(pid) || 0), up = r.d.reduce((a, v) => a + Math.max(0, v), 0), dn = r.d.reduce((a, v) => a + Math.min(0, v), 0);
+    return `<div class="sbx-dsb-mc"><div class="sbx-dsb-ml"><div class="sbx-dsb-hd"><b>${dsbEsc(r.name)}</b><span>#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · lefty" : ""} · mood ${r.mood}</span><span style="margin-left:auto" title="${r.tpUsed} TP used since DT opened">Today <i class="sbx-dsb-up" style="font-style:normal;font-weight:800">+${up}</i>${dn ? ` <i class="sbx-dsb-dn" style="font-style:normal;font-weight:800">${dn}</i>` : ""}</span></div>` +
+      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" title="${DSB_SKN[j]} ${v}"><span>${DSB_SKM[j]}</span><b>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
+      `<div class="sbx-dsb-cg">${lines.map(([a, h, b]) => `<span title="${h}, his last 10 this DT session">${a} ${b}</span>`).join("")}</div></div>` +
+      `<div class="sbx-dsb-ring" style="--p:${Math.max(0, Math.min(100, r.tp))}" title="${tpL} TP left"><div><b>${r.tp}%</b><span>${tpL} TP</span></div></div></div>`;
   }
   // 👆 Clicks that land (Dec 22): while the mouse is down on one of the helper's boxes (and until its click arrives) that box
   // isn't redrawn; a redraw between press and release made the browser drop the click.
@@ -528,18 +563,31 @@
   for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (KPH.down) { KPH.down = 0; KPH.up = Date.now(); } }, true);
   addEventListener("click", () => { KPH.down = KPH.up = 0; }, true);
   const kpHeld = (el) => !!(el && KPH.t && el.contains(KPH.t) && ((KPH.down && Date.now() - KPH.down < 2000) || Date.now() - KPH.up < 350));
+  // "▼ 7 more" counts the men below the last whole row; at the bottom it turns into "▲ Top".
+  function dsbMore() {
+    const el = DSB.el, bd = el && el.querySelector(".sbx-dsb-bd"), mm = el && el.querySelector(".sbx-dsb-mm"); if (!bd || !mm) return;
+    const lim = bd.scrollTop + bd.clientHeight, n = [...bd.querySelectorAll("[data-sbxi],[data-sbxb]")].filter((r) => r.offsetTop + r.offsetHeight / 2 > lim).length;
+    const tx = n ? "▼ " + n + " more" : "▲ Top"; mm.hidden = !(n || bd.scrollTop > 2); if (mm.textContent !== tx) mm.textContent = tx; DSB.top = !n;
+  }
+  function dsbPage() {
+    const bd = DSB.el.querySelector(".sbx-dsb-bd");   // h = the row height in DSB_CSS
+    const h = 18.6, n = Math.max(1, Math.floor((bd.clientHeight - 15) / h + .1)); bd.scrollTo({ top: DSB.top ? 0 : bd.scrollTop + n * h, behavior: "smooth" });
+  }
   function dsbTick() { try {
     const t = dtNow(), cv = t && (t.cv || (t.root && t.root.querySelector("canvas")) || document.querySelector("#dt-cv"));
     if (!t || !cv || !dsbOn() || document.documentElement.dataset.sbxDtdesk !== "1" || window.matchMedia("(max-width: 700px)").matches || !cv.offsetParent) { if (DSB.el) { DSB.el.remove(); DSB.el = null; DSB.sig = ""; } return; }
     if (!DSB.el || !DSB.el.isConnected) {
       if (!document.getElementById("sbx-dsb-css")) { const s = document.createElement("style"); s.id = "sbx-dsb-css"; s.textContent = DSB_CSS; document.head.appendChild(s); }
       const el = document.createElement("div"); el.id = "sbx-dsb"; DSB.sig = "";
-      el.addEventListener("click", (e) => { const tt = dtNow(); if (!tt) return; const a = e.target.closest("[data-sbxt],[data-sbxs],[data-sbxi]"); if (!a) return; e.stopPropagation();
+      el.addEventListener("click", (e) => { const tt = dtNow(); if (!tt) return; const a = e.target.closest("[data-sbxt],[data-sbxs],[data-sbxi],[data-sbxm]"); if (!a) return; e.stopPropagation();
+        if (a.dataset.sbxm != null) return dsbPage();
+        const bd = el.querySelector(".sbx-dsb-bd"); if (a.dataset.sbxi == null) bd.scrollTop = 0;
         if (a.dataset.sbxt) { DSB.tab = a.dataset.sbxt; DSB.sort = ""; try { localStorage.setItem("sbx-dt-board-tab", DSB.tab); } catch (_) {} }
         else if (a.dataset.sbxs != null) DSB.sort = DSB.sort === a.dataset.sbxs ? "" : a.dataset.sbxs;
-        else if (a.dataset.sbxi != null) { const i = +a.dataset.sbxi; if (tt.men[i]) tt.active = i; }
+        else if (a.dataset.sbxi != null) { const i = +a.dataset.sbxi; if (tt.men[i]) { tt.active = i; DSB.act = tt.men[i]; } }
         DSB.sig = ""; dsbTick(); });
       ["pointerdown", "mousedown", "touchstart", "wheel"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+      el.innerHTML = '<div class="sbx-dsb-tb"></div><div class="sbx-dsb-bd"></div>'; el.lastChild.addEventListener("scroll", dsbMore, { passive: true });
       cv.parentElement.appendChild(el); DSB.el = el;
     }
     const el = DSB.el, op = el.offsetParent || cv.parentElement, cr = cv.getBoundingClientRect(), or = op.getBoundingClientRect(), k = cr.width / 1024;
@@ -548,10 +596,14 @@
     if (!DSB.tab) { try { DSB.tab = localStorage.getItem("sbx-dt-board-tab") || "skill"; } catch (_) { DSB.tab = "skill"; } }
     const now = performance.now(); if (DSB.sig && now - DSB.at < 700) return; DSB.at = now;
     const R = dsbRows(t), act = t.men[t.active];
-    const say = act ? (act.mode === "rest" ? (t.srv.fitLeft(act.pid) <= 0 ? "Out of TP, resting" : "Resting") : t.auto ? "AutoTrain on" : "") : "";
-    const body = DSB.tab === "man" ? dsbMan(t, R) : dsbTable(t, R, DSB.tab);
-    const html = `<div class="sbx-dsb-tb">${DSB_TABS.map(([k2, l]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}">${l}</span>`).join("")}<span class="sbx-dsb-say">${dsbEsc(act ? String(act.name || "").replace(/^\d+\s+/, "") + (say ? " · " + say : "") : "")}</span></div>${body}`;
-    if (html !== DSB.sig && !kpHeld(el)) { DSB.sig = html; el.innerHTML = html; }
+    const body = DSB.tab === "man" ? dsbMan(t, R) : DSB.tab === "now" ? dsbNow(t, R) : DSB.tab === "best" ? dsbBest(t, R) : dsbTable(t, R, DSB.tab), sig = DSB.tab + body;
+    if (sig !== DSB.sig && !kpHeld(el)) { DSB.sig = sig; const tb = el.firstChild, bd = el.lastChild;
+      const tabs = DSB_TABS.map(([k2, l, tt]) => `<span class="sbx-dsb-tab${DSB.tab === k2 ? " sbx-on" : ""}" data-sbxt="${k2}" title="${tt || ""}">${l}</span>`).join("");
+      if (tb.dataset.sig !== tabs) { tb.dataset.sig = tabs; tb.innerHTML = tabs + '<span class="sbx-dsb-mm" data-sbxm="" title="Next page" hidden></span>'; }
+      bd.innerHTML = body;
+      if (DSB.act !== act) { DSB.act = act; const r = bd.querySelector(".sbx-act");   // picked somewhere else: bring his row into view
+        if (r && (r.offsetTop < bd.scrollTop + 14 || r.offsetTop + r.offsetHeight > bd.scrollTop + bd.clientHeight + 2)) bd.scrollTop = r.offsetTop - 15; }
+      dsbMore(); }
   } catch (_) {} }
   setInterval(dsbTick, 250);
   // 🔘 Icons on DT's header buttons (Slip, Dec 21: "add icons to clipboard auto train rest all positions"): a small icon in a
