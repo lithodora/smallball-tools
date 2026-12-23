@@ -10,7 +10,7 @@ let pw; for (const m of ["playwright", "/opt/node-tools/node_modules/playwright-
 const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rips-")), "relay.mjs");
 fs.writeFileSync(f, fs.readFileSync("sbsn-live/worker.js", "utf8").replace("import { DurableObject } from 'cloudflare:workers';", "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }"));
 const { default: BOT } = await import("../discord-bot/worker.js"), { SbsnLive, default: RELAY } = await import(pathToFileURL(f).href);
-const kv = {}, KV = { get: async (k) => kv[k] ?? null, put: async (k, v) => { kv[k] = v; }, list: async ({ prefix }) => ({ keys: Object.keys(kv).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
+const kv = { "cards:party": JSON.stringify({ at: Date.now() - 300000 }) }, KV = { get: async (k) => kv[k] ?? null, put: async (k, v) => { kv[k] = v; }, list: async ({ prefix }) => ({ keys: Object.keys(kv).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const cnt = {}, take = (p) => Array.isArray(p.takes) ? { ok: true, starts: p.takes.map((x) => take(x).start) } : ((cnt[p.key] ||= p.floor || 0), p.max && cnt[p.key] + (p.n || 1) > p.max ? { ok: true, start: 0 } : (cnt[p.key] += p.n || 1, { ok: true, start: cnt[p.key] - (p.n || 1) + 1 }));
 globalThis.fetch = async (u, o) => { u = String(u); const m = u.match(/(?:docs|smallball-tools|smallball\.club)\/((?:cards|hill|tournaments|t|realstats)\/[^?]+)/);
   if (m) return fs.existsSync("docs/" + m[1]) ? new Response(fs.readFileSync("docs/" + m[1])) : new Response("", { status: 404 });
