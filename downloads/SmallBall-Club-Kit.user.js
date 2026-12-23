@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.341.1
+// @version      1.341.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.341.1";   // filled in by the build
+  const KIT_VERSION = "1.341.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4427,6 +4427,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
     { v: "1.341.1", d: "Dec 23", k: "fix", mob: [], items: ["⚾ On the Deluxe Trainer's man card, the ✕ that takes a skill's baseballs off is now smaller and sits to the right of ALL."] },
     { v: "1.341.0", d: "Dec 23", mob: [], items: ["⚾ <b>One-tap baseballs in the Deluxe Trainer:</b> on the picked man's card at the top right, every skill now has <b>ALL</b> (all 10 balls on it) and <b>✕</b> (take its balls off). − and + still move one at a time. On a narrow window, tap the ball count instead."] },
     { v: "1.340.1", d: "Dec 23", k: "fix", mob: [], items: ["👤 <b>Clearer Man tab on the Deluxe Trainer scoreboard:</b> his seven skills are now the big thing on the card, with gains in green right under each number and his TP left in the ring. Hover a skill for his last 10 at that station."] },
@@ -15884,11 +15885,11 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     SQGL.k = key; SQGL.v = { GG, LL, from: pts.length > 1 ? pts[0].at : null }; return SQGL.v;
   }
   // 🔢 The squad's skills as numbers, off to start (a player's ask; Slip, Dec 22: "offer the option for decimals"): ★ = SmallBall's
-  // stars, 74 = the whole number, 74.3 = with the first decimal. The decimal is real: SmallBall's club profile carries each skill's
-  // progress toward the next point. It is cut, never rounded up. Own clubs only. The cell's own text stays (other parts read it);
+  // stars, 74 = the whole number. The decimal choice came off again (Slip, Dec 23: "Not working. Just star and the whole number");
+  // a saved "d" from then reads as whole numbers. Own clubs only. The cell's own text stays (other parts read it);
   // CSS shows the number, and data-v follows it so a click on the header sorts by what you see.
-  const SQNUM = "sbx-sq-num", sqNum = () => { try { const v = localStorage.getItem(SQNUM); return v === "n" || v === "d" ? v : ""; } catch (_) { return ""; } };
-  const sqSkillTxt = (p, k, dec) => { const n = Math.floor(+p[k] || 0), f = p.progress ? +p.progress[k] : NaN; return dec && n < 100 && f >= 0 && f < 1 ? n + "." + Math.floor(f * 10 + 1e-9) : String(n); };
+  const SQNUM = "sbx-sq-num", sqNum = () => { try { const v = localStorage.getItem(SQNUM); return v === "n" || v === "d" ? "n" : ""; } catch (_) { return ""; } };
+  const sqSkillTxt = (p, k) => String(Math.floor(+p[k] || 0));
   function squadSkills(t, team, byId) {
     if (!SQ_AB_ON) { t.classList.remove("sbx-sqab"); } else { t.classList.add("sbx-sqab"); } if (SQ_AB_ON) for (const th of (t.querySelector("thead tr") || {}).children || []) { const h = th.textContent.replace(/\?/g, "").trim(); if (SQ_AB[h] && th.dataset.sbxAb !== SQ_AB[h]) th.dataset.sbxAb = SQ_AB[h]; }
     const d = team != null && PROF[team] && PROF[team].data, own = !!(d && Array.isArray(d.roster) && d.roster.length && byId), mode = own ? sqNum() : "";
@@ -15897,7 +15898,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let sw = h2 && h2.querySelector(".sbx-sqn");
     if (!h2 || !own || !/^(skills|all)$/.test(sqv)) { if (sw) sw.remove(); }
     else { if (!sw) { sw = document.createElement("span"); sw.className = "sbx-sqn"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Show skills as");
-        sw.innerHTML = [["", "★", "Skills as SmallBall's stars"], ["n", "74", "Skills as whole numbers, 0 to 100"], ["d", "74.3", "Skills as numbers with a decimal"]].map(([k, l, ti]) => '<button type="button" data-sqn="' + k + '" title="' + ti + '">' + l + "</button>").join("");
+        sw.innerHTML = [["", "★", "Skills as SmallBall's stars"], ["n", "74", "Skills as whole numbers, 0 to 100"]].map(([k, l, ti]) => '<button type="button" data-sqn="' + k + '" title="' + ti + '">' + l + "</button>").join("");
         sw.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sqn]"); if (!b) return; e.stopPropagation(); try { localStorage.setItem(SQNUM, b.dataset.sqn); } catch (_) {} const tb = document.querySelector("main table.squad"); if (tb) mountSquad(); });
         h2.appendChild(sw); }
       for (const b of sw.querySelectorAll("button")) { const o = String(b.dataset.sqn === mode); if (b.getAttribute("aria-pressed") !== o) b.setAttribute("aria-pressed", o); } }
@@ -15907,7 +15908,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     for (const tr of t.querySelectorAll("tbody tr.man[data-pid]")) {
       const p = byId[tr.dataset.pid]; if (!p) continue;
       Array.from(tr.children).forEach((td, i) => { const q = cols[i]; if (q == null || q < 0) return;
-        const v = sqSkillTxt(p, SITE_SK[q], mode === "d"); if (td.dataset.sbxV0 == null) td.dataset.sbxV0 = td.dataset.v || "";
+        const v = sqSkillTxt(p, SITE_SK[q]); if (td.dataset.sbxV0 == null) td.dataset.sbxV0 = td.dataset.v || "";
         if (td.dataset.sbxV !== v) { td.dataset.sbxV = v; td.dataset.v = v; }
         const c = td.dataset.sbxG || ""; if (td.style.getPropertyValue("--sbx-sqc") !== c) td.style.setProperty("--sbx-sqc", c); });
     }

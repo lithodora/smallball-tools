@@ -1,5 +1,5 @@
 // 🧢 Team page options check (Slip, Dec 22, a player's asks): last 10 games to start, the Scouting report on this season with a
-// Career switch, and the squad's skills as numbers (★ / 74 / 74.3, off to start, own clubs only).
+// Career switch, and the squad's skills as numbers (★ / 74, off to start, own clubs only).
 // usage: node tools/team-page-options-test.mjs [--ext=folder] [--shots=folder] [--page=a saved copy of SmallBall's main page]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -44,9 +44,9 @@ const sq = () => p.evaluate(() => { const t = document.querySelector("main table
 let s = await sq(); ok(s.on === "★" && /★\|40$/.test(s.ace[0]), "squad starts on SmallBall's stars", s); await shot("main .scroll:has(table.squad)", "squad-stars"); const col = s.color;
 const press = async (k) => { await p.click('.sbx-sqn [data-sqn="' + k + '"]'); await p.waitForTimeout(500); };
 await press("n"); s = await sq(); ok(s.on === "74" && s.ace[0] === "40|40" && s.bat[2] === "100|100" && s.color === col, "74: whole numbers in the same star colours", [s, col]); await shot("main .scroll:has(table.squad)", "squad-whole");
-await press("d"); s = await sq(); ok(s.on === "74.3" && s.ace[0] === "40.9|40.9", "74.3: one decimal, cut and never rounded up (40.9996 shows 40.9)", s.ace);
-ok(s.bat[2] === "100|100" && /^\d+\|\d+$/.test(s.nop[0]), "100 stays 100, a man without the decimals shows his whole number", [s.bat, s.nop]); await shot("main .scroll:has(table.squad)", "squad-decimals"); await shot("main h2:has(.sbx-sqn)", "squad-head");
-await p.reload(); await p.waitForSelector(".sbx-sqn"); await p.waitForTimeout(2000); s = await sq(); ok(s.on === "74.3" && s.ace[0] === "40.9|40.9", "remembered after a reload", s);
+ok((await p.$$(".sbx-sqn button")).length === 2 && !(await p.$('.sbx-sqn [data-sqn="d"]')), "only ★ and 74 to pick, no decimals"); await shot("main h2:has(.sbx-sqn)", "squad-head");
+await p.reload(); await p.waitForSelector(".sbx-sqn"); await p.waitForTimeout(2000); s = await sq(); ok(s.on === "74" && s.ace[0] === "40|40", "remembered after a reload", s);
+await p.evaluate(() => localStorage.setItem("sbx-sq-num", "d")); await p.reload(); await p.waitForSelector(".sbx-sqn"); await p.waitForTimeout(2000); s = await sq(); ok(s.on === "74" && s.ace[0] === "40|40", "someone who had decimals on now sees whole numbers", s);
 await press(""); s = await sq(); ok(/★\|40$/.test(s.ace[0]), "back to stars puts SmallBall's own numbers back for sorting", s.ace);
 const gm = () => p.evaluate(() => { const h = [...document.querySelectorAll("main h2")].find((x) => /season.s games/i.test(x.textContent)); return { on: h.querySelector(".sbx-seg .on")?.textContent, n: [...document.querySelectorAll("#t-games tr")].filter((r) => r.querySelector("td") && r.offsetParent).length, sum: !!document.querySelector(".sbx-gsum-wrap") }; });
 const gtab = () => p.evaluate(() => { const b = [...document.querySelectorAll("#sbx-tsec button")].find((x) => /Games/.test(x.textContent)); if (b) b.click(); }); await gtab(); await p.waitForTimeout(500);
