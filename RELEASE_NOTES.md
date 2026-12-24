@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.357.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.357.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.357.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.357.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.358.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.358.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.358.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.358.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -38,6 +38,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.358.0: 🌱 an easier first week)
+- 🌱 **A brand-new Club Kit takes it slow.** Day one is one small hello and three quick steps. After that you see at most one new thing a day for your first week. The full tour is still in the Club Kit menu whenever you want it.
+- **Used the kit before?** The hello has a link to bring your setup back.
+- **Back after a week or more away?** At most one nudge a day for your first two days.
+- The tour now fits a phone screen, and the walkthrough beside a game asks first instead of opening by itself.
 
 ## December 23, 2026 (Club Kit 1.357.0: 💾 your kit saves itself)
 - 💾 **The kit saves itself every day you use it** and keeps the last 7 days, on your device. If your settings ever go missing, it puts the newest save back by itself and tells you.

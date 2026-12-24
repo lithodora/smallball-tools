@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.357.0
+// @version      1.358.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.357.0";   // filled in by the build
+  const KIT_VERSION = "1.358.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.358.0", d: "Dec 23", k: "small", items: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in 🧰 Club Kit → 🎓 Take the tour.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days.", "📺 The walkthrough of the boxes beside a game now asks first instead of opening by itself."], mob: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in the menu, and it fits a phone screen now.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days."] },
     { v: "1.357.0", d: "Dec 23", k: "small", items: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ⚙ settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."], mob: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ☰ → Kit settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."] },
     { v: "1.356.0", d: "Dec 23", k: "big", t: "⚾ Baseball only is on", items: ["⚾ <b>Baseball only is now the way games open:</b> you see the whole park, and the score, count and play by play sit on top of the game. Want SmallBall's own scoreboard, SmallCast and the hanging Ks back over the park? Press <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, or picked your own SmallCast layout in 📺 View, nothing changed for you."], mob: ["⚾ <b>Baseball only is now the way games open:</b> the whole park fills the player, and the score, count and plays sit on top. Want SmallBall's own scoreboard back over the park? Tap <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, nothing changed for you."] },
     { v: "1.355.0", d: "Dec 23", k: "small", items: ["🕰️ <b>The Mall, News and Help in 2005:</b> three more pages in the 2005 trial. The Mall entrance sits above the same Ticket Shop, Home Plate News is back in its old columns, and How to Play lists today's chapters."], mob: [] },
@@ -5536,14 +5537,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
   function popsPut(o) { try { localStorage.setItem(POPS_KEY, JSON.stringify(o)); } catch (_) {} }
+  // 🌱 Easy does it (Slip, Dec 23: "Brand new club kit loads should have a more gradual introduction… it was a lot coming at us
+  // at once"). A new kit's first week (counted in days it is opened, not calendar days) goes slowly: day 1 is only the short
+  // welcome, then at most ONE nudge a day, starting with the useful ones (EASE_DAY; everything else from day 4). Back after a
+  // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
+  // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
+  // about something the player just opened or finished; they are never held.
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["boxpop", "dtwalk", "ssq"];
+  const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
+  const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
+  function easeDay() {   // today's record; the first call of a new day counts it
+    const now = Date.now(), day = new Date().toDateString(); let E = easeGet();
+    if (E && E.day === day) return E;
+    if (!E) { let old = true; try { old = !!(localStorage.getItem("sbx-tour-v1") || localStorage.getItem(SEEN_KEY)); } catch (_) {} E = { from: old ? "" : "new", n: 0, last: now }; }
+    else if (now - (E.last || 0) >= 7 * 864e5 && !(E.from === "new" && E.n < EASE_WEEK)) { E.from = "back"; E.n = 0; }
+    E.n = (E.n || 0) + 1; E.day = day; E.k = ""; E.last = now;
+    if (E.from && E.n > (E.from === "new" ? EASE_WEEK : 2)) E.from = "";
+    easePut(E); return E;
+  }
+  const easeFirst = () => { const E = easeDay(); return E.from === "new" && E.n < 2; };   // a new kit's very first day
+  function easeOk(k) {
+    const E = easeDay(); if (!E.from || EASE_FREE.includes(k)) return true;
+    if (E.from === "new" && E.n < (EASE_DAY[k] || EASE_REST)) return false;
+    return !E.k || E.k === k;
+  }
+  if (window.top === window) easeDay();
   const popMode = () => (grumpy() ? "none" : popsGet().mode === "once" ? "once" : "all");
   // a kind may pop up: not grumpy, not muted, and in Once each not seen before this page opened (so it can finish this visit)
   function popOk(k) {
     if (grumpy()) return false;
     const P = popsGet(); if (P.mute.includes(k)) return false;
+    if (!easeOk(k)) return false;   // 🌱 a new kit's first week: a little at a time
     return !(P.mode === "once" && P.seen[k] && P.seen[k] < PAGE_T0);
   }
-  function popMark(k) { const P = popsGet(); if (!P.seen[k]) { P.seen[k] = Date.now(); popsPut(P); } POP.last = k; POP.at = Date.now(); }
+  function popMark(k) { const P = popsGet(); if (!P.seen[k]) { P.seen[k] = Date.now(); popsPut(P); } POP.last = k; POP.at = Date.now(); const E = easeDay(); if (E.from && !E.k && !EASE_FREE.includes(k)) { E.k = k; easePut(E); } }
   function popMute(k, v) { const P = popsGet(); P.mute = P.mute.filter((x) => x !== k); if (v) P.mute.push(k); popsPut(P); }
   // 🤫 Quiet for people who already use it (Slip, Dec 22: "try to hide nudges for folks who already use the stuff and then keep
   // like sb tonight quick and light reminders"). localStorage "sbx-used" {kind: when last used}: usedMark(kind) where a player
@@ -5836,6 +5863,19 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     { t: "👀 Easy to miss", f: [], go: "mine", b: "<b>⬆</b> (bottom right) takes you back up to your clubs. <b>Explorer</b> in the top menu searches every club. On your club page: <b>Squad views</b> (Skills / Stats), <b>Pitching</b>, <b>Compare</b> two date ranges, <b>Training</b> effectiveness and <b>📝 Team notes</b>. In the game player: <b>📻 Radio</b> calls the game out loud. <b>🏟 Skins</b> (bottom left) put your own picture on each park." },
     { t: "⚙️ Make it yours", f: [], sel: ["#sbx-set-launch", "#sbx-tabs .gear"], b: "The gold <b>🧰 Club Kit</b> button (bottom left) holds the Radio, Skins, Multiview and My Clan; its <b>⚙️ All settings</b> (or the <b>⚙</b> beside your club tabs, which opens at the part for the page you're on) opens a full page with every feature as a switch and a search box. There's also <b>💾 Back up / restore</b> (one code moves your setup to another device), <b>🩺 Health check</b>, and <b>✨ What's new</b> for the full list of changes. Enjoy the kit! ⚾" },
   ];
+  // 🌱 The short one a new kit offers on its first day: three steps, and the full tour is one button away at the end.
+  const TOUR_START = [
+    { t: "⭐ Your clubs", f: [], go: "home", sel: MOBILE ? ["#sbx-tbar", "#sbx-tabs", "#sbx-dash-wrap"] : ["#sbx-tabs", "#sbx-dash-wrap"], b: "Switch clubs up top. Each club shows its record, its TP and when it can play again." },
+    { t: "▶ Play and 🏋️ Train", f: [], b: "Every club has its own <b>Play</b> and <b>Train</b> buttons. They open SmallBall's own pages: the kit never plays, trains or saves for you." },
+    { t: "🧰 The rest can wait", f: [], sel: MOBILE ? ["#sbx-menubtn"] : ["#sbx-set-launch"], b: (MOBILE ? "Everything else is under <b>☰ MENU</b>" : "Everything else is under the <b>🧰 Club Kit</b> button, bottom left") + ": settings, help and the full tour. We'll show you new things a little at a time over your first week." },
+  ];
+  // 👋 A new kit's first hello: one small line. Its button starts the three steps; left alone, it goes away and doesn't come back.
+  function welcome() {
+    if (/^#\/(login|new)\b/.test(location.hash) || location.pathname === "/training" || document.hidden || !document.body || popBusy() || !spotRoom()) return void setTimeout(welcome, 5000);   // signed in and settled first
+    try { if (localStorage.getItem(TOUR_KEY)) return; localStorage.setItem(TOUR_KEY, "1"); localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) { return; }
+    const el = popLite({ ms: 60000, art: '<span style="font-size:26px;line-height:1">👋</span>', t: "Welcome to the Club Kit", s: "Three quick things. The rest can wait.", b: "Show me", go: () => openTour(0, true) });
+    const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.textContent = "Used the kit before? Bring your setup back"; b.onclick = () => { el.remove(); openBackup(); }; el.appendChild(b);
+  }
   // Steps can take you to the page they're about: "mine" is your first club's page, "other" is the club you
   // played last (for the scouting report), "home" is the front page. Off the front page's address (Explorer,
   // a game), the page reloads, so the tour keeps its place in sessionStorage and picks up where it left off.
@@ -5850,13 +5890,13 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     } catch (_) {}
     return TOUR_OPP;
   }
-  function openTour(start) {
-    const steps = TOUR.filter((s) => !s.f.length || s.f.some((k) => on(k)));
+  function openTour(start, short) {
+    const steps = short ? TOUR_START : TOUR.filter((s) => !s.f.length || s.f.some((k) => on(k)));
     let i = Math.max(0, Math.min(start || 0, steps.length - 1)), lit = null, token = 0;
     document.getElementById("sbx-modal")?.remove(); document.getElementById("sbx-pick")?.remove(); document.getElementById("sbx-settings")?.remove();
     let el = document.getElementById("sbx-tour"); if (el) el.remove();
     el = document.createElement("div"); el.id = "sbx-tour";
-    el.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;width:min(520px,calc(100vw - 24px));background:#111a2e;color:#f4ebd9;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #facc15;padding:16px 18px 14px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    el.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;box-sizing:border-box;width:min(520px,calc(100vw - 24px));background:#111a2e;color:#f4ebd9;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #facc15;padding:16px 18px 14px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
     document.body.appendChild(el);
     const unlight = () => { if (lit) { lit.style.outline = lit.dataset.sbxOl || ""; lit.style.outlineOffset = ""; lit = null; } };
     const done = () => { token++; unlight(); el.remove(); try { sessionStorage.removeItem(TOUR_AT); localStorage.setItem(TOUR_KEY, "1"); localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} };
@@ -5867,7 +5907,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       let want = "";
       if (s.go === "home") { if (!/^#\/team\//.test(location.hash) && location.pathname === "/") return true; want = "#/"; }
       else { const me = mine(); if (!me) return true; const id = s.go === "mine" ? me : await tourOpp(me); if (!id) return true; want = "#/team/" + id; }
-      if (location.pathname !== "/") { try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now() })); } catch (_) {} location.href = "/" + want; return false; }
+      if (location.pathname !== "/") { try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now(), short: !!short })); } catch (_) {} location.href = "/" + want; return false; }
       if (location.hash !== want) { location.hash = want; window.scrollTo(0, 0); }
       return true;
     }
@@ -5879,12 +5919,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         '<div style="display:flex;align-items:center;gap:6px;margin-top:12px"><div style="flex:1;display:flex;gap:4px">' + steps.map((_, k) => '<i style="width:' + (k === i ? 16 : 7) + 'px;height:7px;border-radius:999px;background:' + (k === i ? "#facc15" : "rgba(255,255,255,.25)") + '"></i>').join("") + "</div>" +
         (i ? '<button type="button" data-back style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">Back</button>' : '<button type="button" data-skip style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">Skip</button>') +
         (i < steps.length - 1 ? '<button type="button" data-next style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Next</button>'
-          : '<button type="button" data-new style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">✨ What\'s new</button><button type="button" data-skip style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Done</button>') + "</div>";
+          : '<button type="button" data-new style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">' + (short ? "🎓 Full tour" : "✨ What\'s new") + '</button><button type="button" data-skip style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Done</button>') + "</div>";
       el.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = done));
       const n = el.querySelector("[data-next]"); if (n) n.onclick = () => { i++; paint(); };
       const bk = el.querySelector("[data-back]"); if (bk) bk.onclick = () => { i--; paint(); };
-      const w = el.querySelector("[data-new]"); if (w) w.onclick = () => { done(); whatsNew(true); };
-      try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now() })); } catch (_) {}
+      const w = el.querySelector("[data-new]"); if (w) w.onclick = () => { done(); short ? openTour(0) : whatsNew(true); };
+      try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now(), short: !!short })); } catch (_) {}
       const where = el.querySelector("[data-where]");
       if (s.go) where.textContent = s.go === "other" ? "Taking you to a club you've played…" : s.go === "mine" ? "Taking you to your club's page…" : "";
       if (!(await goTo(s)) || my !== token) return;
@@ -6168,8 +6208,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // not over the trainer or a game: the tour waits for the next page you open
     // a tour that reloaded the page to reach a step picks up where it was
     let resume = null; try { resume = JSON.parse(sessionStorage.getItem(TOUR_AT) || "null"); } catch (_) {}
-    if (resume && Date.now() - resume.at < 120e3 && location.pathname !== "/training") { try { openTour(resume.i); } catch (_) {} return; }
-    try { if (toured) whatsNew(false); else if (location.pathname !== "/training") openTour(0); } catch (_) {}
+    if (resume && Date.now() - resume.at < 120e3 && location.pathname !== "/training") { try { openTour(resume.i, resume.short); } catch (_) {} return; }
+    try { if (toured) whatsNew(false); else welcome(); } catch (_) {}
   }, 3500);
 
   // ───────── 🔥🧊 Hot & cold: the last 10 games against each man's career, in the squad table ─────────
@@ -10557,7 +10597,7 @@ html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var
 html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .cw-h .wl-edit{all:unset;cursor:pointer;margin-left:auto;flex:none;font:900 11px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:linear-gradient(135deg,#fcd34d,#f59e0b);color:#1b1300;box-shadow:0 2px 10px rgba(245,158,11,.45);animation:wlGlow 2.6s ease-in-out infinite;white-space:nowrap}
 .sbx-dash .cw-h .wl-edit:hover{filter:brightness(1.1)}
-#sbx-wtour{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;width:min(500px,calc(100vw - 24px));background:linear-gradient(160deg,#13213f,#0b1220);color:#f1f5f9;border-radius:16px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #ffc23d}
+#sbx-wtour{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;box-sizing:border-box;width:min(500px,calc(100vw - 24px));background:linear-gradient(160deg,#13213f,#0b1220);color:#f1f5f9;border-radius:16px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #ffc23d}
 #sbx-wtour .wt-h{display:flex;align-items:center;gap:8px}#sbx-wtour .wt-h b{flex:1;font-size:18px;color:#fde68a}#sbx-wtour .wt-h span{font-size:12px;opacity:.6}#sbx-wtour .wt-h button{all:unset;cursor:pointer;opacity:.6;padding:2px 6px}
 #sbx-wtour .wt-b{margin-top:6px}#sbx-wtour .wt-n{margin-top:6px;font-size:12px;opacity:.65}
 #sbx-wtour .wt-f{display:flex;align-items:center;gap:6px;margin-top:12px}#sbx-wtour .wt-d{flex:1;display:flex;gap:4px}#sbx-wtour .wt-d i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.25)}#sbx-wtour .wt-d i.on{width:16px;background:#ffc23d}
@@ -11602,7 +11642,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { b = document.createElement("button"); b.id = "sbx-wl-btn"; b.type = "button"; b.innerHTML = "<i>✏️</i><span>EDIT LAYOUT</span>"; b.title = "Watch layout: SmallCast, Scoreboard or Full, sized for this zoom";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); wlEditor(!WLE.on); }); }
     if (b.parentNode !== document.body) document.body.appendChild(b); }
-    if (!WT.started) { WT.started = true; setTimeout(() => { try { if (localStorage.getItem(WT_KEY) !== "1" && onWatch()) watchTour(0); } catch (_) {} }, 4000); }
+    if (!WT.started) { WT.started = true; setTimeout(wtOffer, 4000); }
   }
   // 🎓 A short walkthrough of the game cast: once the first time, and from ✏️ Edit layout any time.
   const WT_KEY = "sbx-watch-tour-v1", WT = { started: false };
@@ -11616,6 +11656,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     { t: "✏️ Make it fit your screen", sel: "#sbx-wbar .wb-vw, #sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>📺 View</b> under the game picks a layout (wide or narrow wings, Jumbotron, below, above, float). <b>✏️ Edit layout</b> fine-tunes it: size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
   ];
   const WT_BONLY = { t: "⚾ Baseball only", sel: "#sbx-bonly-grp", b: "The whole park shows, with the <b>score, count and play by play on top</b> of the game. Want SmallBall's own scoreboard and SmallCast back over the park? Press <b>⚾ Baseball only</b> under the game." };   // instead of the scoreboard boxes, which it hides
+  // the first game: one small line offers the walkthrough (it used to open by itself)
+  function wtOffer() {
+    try {
+      if (localStorage.getItem(WT_KEY) === "1" || !onWatch() || grumpy()) return;
+      if (popBusy() || !spotRoom()) return void setTimeout(wtOffer, 8000);
+      const seen = () => { try { localStorage.setItem(WT_KEY, "1"); } catch (_) {} };
+      popLite({ ms: 20000, art: '<span style="font-size:26px;line-height:1">📺</span>', t: "New around the game?", s: "A quick look at the boxes beside it", b: "Show me", go: () => watchTour(0), onx: seen });
+    } catch (_) {}
+  }
   function watchTour(start) {
     let i = start || 0, lit = null; document.getElementById("sbx-wtour")?.remove();
     const el = document.createElement("div"); el.id = "sbx-wtour"; document.body.appendChild(el);
@@ -19390,7 +19439,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     // Not installed yet: a small bar in the nudge spot (✕ = 12 hours); its "Why?" opens the big card
     // (Chrome, Edge, Brave, Opera → Chrome Web Store; Firefox → Firefox Add-ons)
     const st0 = lsJ(MOVE_KEY) || {};
-    if (!st0.never && !(st0.bar && Date.now() < st0.bar) && !document.getElementById("sbx-storebar") && !isTrainer() && !/[?&](watch|game)=/.test(location.search)) {
+    if (!st0.never && !easeFirst() && !(st0.bar && Date.now() < st0.bar) && !document.getElementById("sbx-storebar") && !isTrainer() && !/[?&](watch|game)=/.test(location.search)) {
       const b = document.createElement("div"); b.id = "sbx-storebar";
       b.innerHTML = '<span>' + (FFX ? "🦊 The Club Kit is on Firefox Add-ons" : "🏪 The Club Kit is in the Chrome Web Store") + '</span><a href="' + STORE_URL + '" target="_blank" rel="noopener" data-sb="go">' + STORE_ADD + '</a><button type="button" class="sb-why" data-sb="why" title="What moves over, and how">Why?</button><button type="button" data-sb="x" title="Hide for 12 hours">✕</button>';
       b.addEventListener("click", (e) => { const a = e.target.closest("[data-sb]"); if (!a) return; if (a.dataset.sb === "go") { handOver(); return; } if (a.dataset.sb === "why") { storeCard(); return; } try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(lsJ(MOVE_KEY) || {}, { bar: Date.now() + 12 * 36e5 }))); } catch (_) {} b.remove(); });
