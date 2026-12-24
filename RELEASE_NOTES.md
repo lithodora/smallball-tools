@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 💚 **WE are SmallBall! (website):** a new Lore story from August 2007: Slip's thank-you to the community, wileyone's SmallBall family tree, and the crazy cousin who recognized the description. smallball.club/lore/
 - 🦇 **The Villain Vote gets an ending (website):** iSo's 2015 call-out of Sphere of Influence, and how both of them finished on ten First League titles. smallball.club/lore/villain-vote/
 - 🎤 **Slip'n'Interviews, in full (website):** all six 2009 interviews are up word for word, one page per guest: Stubs, BryceHockey, oaf, Epiphanic, Jimmygfat and Roughnecks. smallball.club/lore/slipninterviews/
 - ⚓ **Who Sank the HMS Dauntless? (website):** a new Lore whodunit: a free ticket, a twelve-minute window, and a confession four years late. smallball.club/lore/
