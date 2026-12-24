@@ -1,0 +1,23 @@
+{
+"kicker":"Storyline · Fan-made games · Forum thread",
+"title":"SmallBall Road Manager",
+"titleAccent":"Buy a bus. Hit the road.",
+"dates":"May – July 2010",
+"accent":"#38bdf8",
+"dek":"Long before SmallBall Radio, Lithodora built a whole second game around SmallBall. You picked a home town, bought a bus, drove to your road games in real time, and tried very hard to sell more than five tickets.",
+"stats":[["1","bus to start"],["4,000+","logos to pick from"],["5","fans, if you charged too much"],["$6 million","offered for a plane"]],
+"logTitle":"The road trip",
+"chapters":[
+{"date":"May 2, 2010","title":"The idea","text":"Pick a home city on a map of the country, buy a bus, and go on the road. The trip takes as long as the real drive, and you can watch your bus crawl along the map. When you get there, you play a real SmallBall game, type in its number, and the gate gets split."},
+{"date":"May 3, 2010","title":"Wanted: buses","text":"Lithodora needs a garage full of buses and asks the forum to go shopping. redbirds33 finds a $6,995 school bus and a $185,000 coach. cardinalsfan wants a double decker. Flingz finds a hippie bus with no information at all and wants it anyway."},
+{"date":"May 20, 2010","title":"Open for business","text":"Registration opens. The free server falls over the next day, and Greek Wizard lends a new home for it two days after that.","quotes":[["Wow, that is a cool site! I'm headed for TeXas!!","Jim"]]},
+{"date":"May 28, 2010","title":"The bus breakdown bug","text":"The bug list that week includes buses that break down and can't be replaced. Lithodora fixes the breakdowns and notes the irony."},
+{"date":"May – Jun 2010","title":"Attendance: 5","text":"One owner after another plays a road game in front of five people. Everyone is sure it's a bug. Lithodora is sure it's the ticket prices. Finding the right price turns out to be the whole game.","quotes":[["5 is better than none though right?","Lithodora"],["It's not a glitch. It's a feature!","epiphanic"],["$45 is way too high. Only sold 5 tickets, LOL.","Jim"]]},
+{"date":"Jun 7, 2010","title":"The Muskogee Cupcakes' biggest fan","text":"BryceHockey asks Jim for $5 bleacher seats, so a person could sneak down to the better empty ones. Jim, just off a West Coast trip, hands over a permanent dugout pass instead.","quotes":[["Wooo! Go Cupcakes!","BryceHockey"]]},
+{"date":"Jun 18, 2010","title":"A plane, please","text":"The wish list grows: airplanes, hotel bills, player salaries, sponsors, concession stands. Jim has the money ready.","quotes":[["I would give my 6 million bucks for a plane!!","Jim"]]},
+{"date":"Jul 1, 2010","title":"Where the page ends","text":"The saved thread stops on a bug report from redbirds33, stuck at college level. Lithodora went on to build SmallBall Radio. The Cupcakes did fine too: Jim's club The Cupcakes won the First League in Seasons 259 and 269."}
+],
+"cast":["lithodora","greek-wizard","brycehockey"],
+"nav":[["Storyline","The Comeback Years","../comeback-years/"],["Storyline","The Villain Vote","../villain-vote/"]],
+"sources":[["Smallball Road Manager, May 2010","https://www.wsforums.org/forum/showthread.php/14672-Smallball-Road-Manager"],["First League champions, season by season","../../records/"]]
+}
