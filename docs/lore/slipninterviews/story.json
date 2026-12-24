@@ -27,6 +27,27 @@
  "chapters": [
   {
    "date": "May 12, 2009",
+   "title": "Free Cookies",
+   "text": "Slip opens the blog the same day as the first interview, and signs off with an old campaign message from the 2006 forum presidential race.",
+   "quotes": [
+    [
+     "Slip here, aiming to bring you one of my favorite things about SmallBall....player interviews. We all know that the community makes the game what it is, and half the fun in that is getting to know the trainers around you. So I'm hoping to bring you different interviews here from different trainers, young and old, PL1 & Pl9 contenders, it doesn't discriminate. I hope you enjoy, and you never know, you could be next to get a pesky PM from me asking you a couple questions. For now, I'll leave you with an old campaign message from your favorite independent-write in SB Forums presidential candidate from the great race of 2006.",
+     "Slip"
+    ]
+   ],
+   "pics": [
+    [
+     "free-cookies.jpg",
+     "A Cookie Monster toy in an office chair holding a “Slip/Wookie in 2006!” sign, saying “A vote for Slip/Wookie is a vote for free cookies!”"
+    ],
+    [
+     "slip-wookie-2006.jpg",
+     "Chewbacca at the end of a yellow water slide, captioned “Slip'n'Sliders/Wookie for Pres./VP”"
+    ]
+   ]
+  },
+  {
+   "date": "May 12, 2009",
    "title": "Stubs, who kept the numbers",
    "text": [
     "The first guest is the owner behind SB-Stats.com. People on the forum kept asking who had the most of this or that, so Stubs built a spreadsheet, then a database, then a website.",
@@ -37,7 +58,14 @@
      "In my opinion, the success of the game is because of the forums.",
      "Stubs"
     ]
-   ]
+   ],
+   "links": [
+    [
+     "Read Stubs's full interview",
+     "stubs/"
+    ]
+   ],
+   "go": true
   },
   {
    "date": "May 19, 2009",
@@ -48,7 +76,14 @@
      "It seemed that people thought it was pretty cool seeing their name go across the bottom ticker.",
      "BryceHockey"
     ]
-   ]
+   ],
+   "links": [
+    [
+     "Read BryceHockey's full interview",
+     "brycehockey/"
+    ]
+   ],
+   "go": true
   },
   {
    "date": "Jun 1, 2009",
@@ -63,12 +98,26 @@
      "Or just a Fenway Park replica stadium, either would be fine.",
      "oaf"
     ]
-   ]
+   ],
+   "links": [
+    [
+     "Read oaf's full interview",
+     "oaf/"
+    ]
+   ],
+   "go": true
   },
   {
    "date": "Jun 16, 2009",
    "title": "Epiphanic, by one point",
-   "text": "In soccer's First League, Epiphanic's Statesmen led Greek Wizard's Canadiens by a single point with one game left. That game was never played, and the forfeit gave Greek Wizard the title. Epiphanic says GW deserved it a bit more. Neither of them wanted it to end that way."
+   "text": "In soccer's First League, Epiphanic's Statesmen led Greek Wizard's Canadiens by a single point with one game left. That game was never played, and the forfeit gave Greek Wizard the title. Epiphanic says GW deserved it a bit more. Neither of them wanted it to end that way.",
+   "links": [
+    [
+     "Read Epiphanic's full interview",
+     "epiphanic/"
+    ]
+   ],
+   "go": true
   },
   {
    "date": "Jun 26, 2009",
@@ -82,7 +131,14 @@
      "Hot team, Quick to the Show!!!",
      "Jimmygfat"
     ]
-   ]
+   ],
+   "links": [
+    [
+     "Read Jimmygfat's full interview",
+     "jimmygfat/"
+    ]
+   ],
+   "go": true
   },
   {
    "date": "Aug 1, 2009",
@@ -103,10 +159,15 @@
    ],
    "links": [
     [
+     "Read Roughnecks's full interview",
+     "roughnecks/"
+    ],
+    [
      "How Clan Wars went",
      "../comeback-years/"
     ]
-   ]
+   ],
+   "go": true
   },
   {
    "date": "Aug 1, 2009",
@@ -147,5 +208,5 @@
    "../people/slipnsliders/"
   ]
  ],
- "note": "From Slip's own interview blog, May to August 2009. These are the SmallBall parts. The guests also talked about their families, homes and jobs, and that stays with them."
+ "note": "From Slip's own interview blog, May to August 2009. These are the highlights. Every interview is up in full, one page per guest."
 }
