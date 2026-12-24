@@ -1,0 +1,27 @@
+{
+"kicker":"Storyline · The quiet years · Forum threads and chat",
+"title":"The Comeback Years",
+"titleAccent":"Found in the archives",
+"dates":"2009 – 2010",
+"accent":"#2dd4bf",
+"dek":"Commish was back, the trainers were running, and the old gang was missing. So the forum fought a five-week clan war, dreamed up the future, and went looking for everybody it had lost.",
+"stats":[["1,776","Clan Wars games"],["82","posts of \"who do you remember?\""],["17 years","from the skins idea to skins"],["10th","birthday, November 2009"]],
+"logTitle":"The archives",
+"chapters":[
+{"date":"Aug – Sep 2009","title":"Clan Wars, with commentary","text":["Five clans, XsT, JBO, AcA, PvT and DtW, go to war for five weeks. Roughnecks and Lithodora write up every week as two TV announcers, years before anyone thought of an SBSN booth.","Lithodora's booth didn't stay on paper: they went on to build SmallBall Radio, home of Mack and Dewey."],"tag":"1,776 games"},
+{"date":"Aug – Sep 2009","title":"Eleven runs down in the 7th","text":"Psycho's Masters of Reality trail Smith's Legacy Of Mcdcoops by 11 runs in the 7th inning. They win it 18–17. The slugger everybody talks about is their Kurt Cobain."},
+{"date":"Sep 2009","title":"XsT wins the war, then the league","text":"XsT finishes with 516 wins. Its community team, club 1930, leads everybody with 65. Signing off, Roughnecks asks whether a First League title could be next. A couple of months later club 1930 wins Season 233, in the middle of the Dominican Suns' reign.","quotes":[["possibly the funnest time I've ever had in Smallball","Beaner"]],"links":[["See the champions list","../../records/"]]},
+{"date":"Sep 11, 2009","title":"Upside down, man","text":"Tex asks how customizable SmallBall could get: custom stadiums, Deluxe Trainer layouts, team colors. Lithodora warns about seriously ugly team pages, then posts a rearranged trainer and hints at skin packs. Slip'N'Sliders loses it. Seventeen years later, stadium skins are real.","quotes":[["Its like upside down man! I'm freakin' out man!","Slip'N'Sliders"]]},
+{"date":"Sep 2009","title":"Just black uniforms, please","text":"In the same thread, Utvol1982 has one small request: black uniforms. About a year later Utvol1982 wins a first First League title, in Season 255. There are 68 of them now, the most of any owner in the game.","quotes":[["Im easy to please i guess.","Utvol1982"]],"links":[["See the champions list","../../records/"]],"tag":"68 titles"},
+{"date":"Nov 1, 2009","title":"Who do you remember?","text":"Commish wants every veteran owner back and tells the forum to go and find them. Eighty-two posts of old names follow. Cheerfuldude, LCD and Mammali come up most, each named by seven different people. Slip'N'Sliders asks for two: DKR and Cheerfuldude.","links":[["Read the original thread","https://www.wsforums.org/forum/showthread.php/13026-Who-do-you-remember"]],"tag":"82 posts"},
+{"date":"Nov 8, 2009","title":"Ten candles","text":"SmallBall turns 10. Commish wants memories from anyone who was playing in 1999 or 2000. Beaner can't name a single one."},
+{"date":"Nov 11, 2009","title":"Cheerfuldude floats back in","text":"Ten days into the search, one of the three most-missed people in SmallBall strolls into the thread.","quotes":[["Cheerfuldude is never truly gone... just floats away on the wind from time to time.","Cheerfuldude"],["I got a smile ear to ear right now!","Slip'N'Sliders"]],"links":[["Read the original thread","https://www.wsforums.org/forum/showthread.php/13026-Who-do-you-remember"]]},
+{"date":"2009 – 2011","title":"The bots that ran the chat room","text":["The official chat closed in 2006, but a chat room called OSBC was alive again by 2009, and two robots, smallerbot and VerySmallBot, were in charge of the fun: trivia, blackjack, pistol duels, and bombs with colored wires to cut. Lose and you got booted from the room.","mlthmp threw a bomb at LarryB. LarryB cut the blue wire and lobbed it back. Boom."],"quotes":[["Don't buy your bombs at the 99 cent store!","VerySmallBot, booting GameBreaker101"]]},
+{"date":"Feb 2010","title":"The vampire capital of America","text":"A trivia question stumps the whole room: which state is the vampire capital of America? People fire off state after state. The bot's answer is Rhode Island.","quotes":[["Whats Rhode Island?","NRaider"]]},
+{"date":"Jun 2010","title":"What did I miss?","text":"Somebody returns after two years away and asks what changed.","quotes":[["you have not missed much, the game still grinds on","Gooser"]]}
+],
+"cast":["commish","slip","beaner","cheerfuldude","lithodora","roughnecks","smith","lcd","utvol","gooser","chat-bots","mlthmp"],
+"nav":[["Storyline","The Villain Vote","../villain-vote/"],["Storyline","The Commish Returns","../commish-returns/"]],
+"sources":[["Who do you remember?, Nov 2009","https://www.wsforums.org/forum/showthread.php/13026-Who-do-you-remember"],["First League champions, season by season","../../records/"]],
+"note":"From old forum pages saved by hand: Clan Wars Commentary, A more customizable Smallball?, Who do you remember? and the OSBC chat thread. Quotes are kept short. Real names, contact details and personal matters are left out on purpose. Season dates are worked out from two-week seasons, so they are close, not exact."
+}

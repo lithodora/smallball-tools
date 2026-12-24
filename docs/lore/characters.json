@@ -131,6 +131,10 @@
 [
 "The Farewell",
 "the-farewell/"
+],
+[
+"The Comeback Years",
+"comeback-years/"
 ]
 ]
 },
@@ -188,6 +192,10 @@
 [
 "The Farewell",
 "the-farewell/"
+],
+[
+"The Villain Vote",
+"villain-vote/"
 ]
 ]
 },
@@ -329,6 +337,51 @@
 "links": []
 },
 {
+"id": "cheerfuldude",
+"name": "Cheerfuldude",
+"aka": "",
+"type": "community",
+"era": "2000s",
+"bio": "Tied for most missed when Commish asked who everyone remembered in 2009. Ten days later, there they were in the thread.",
+"quote": "As long as there is laughter this dude will always return... eventually.",
+"links": [
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
+},
+{
+"id": "lithodora",
+"name": "Lithodora",
+"aka": "",
+"type": "community",
+"era": "2009–today",
+"bio": "Called the 2009 Clan Wars in print beside Roughnecks, warned everyone about ugly team pages, and hinted at trainer skins. Later built SmallBall Radio, home of Mack and Dewey.",
+"quote": "I realize now that it was overkill to kill that spider with a baseball bat",
+"links": [
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
+},
+{
+"id": "roughnecks",
+"name": "Roughnecks",
+"aka": "",
+"type": "community",
+"era": "2009",
+"bio": "The other half of the Clan Wars commentary desk. Signed off by asking if XsT's team could win First League next. It did.",
+"quote": "",
+"links": [
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
+},
+{
 "id": "das",
 "name": "DAS",
 "aka": "DASTECH",
@@ -417,6 +470,70 @@
 "bio": "The Minnesota Twins won four titles in their first year, the Country Bumpkins won three, and the Neener Beaners went back to back (Booya!). Only 38 different clubs won First League between seasons 13 and 82.",
 "quote": "",
 "links": []
+},
+{
+"id": "gooser",
+"name": "Gooser",
+"aka": "",
+"type": "legend",
+"era": "2000s–2010s",
+"bio": "No Soup for You! won First League over and over, and in 2010 it was the only club to interrupt Sphere of Influence's run.",
+"quote": "you have not missed much, the game still grinds on",
+"links": [
+[
+"The Villain Vote",
+"villain-vote/"
+],
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
+},
+{
+"id": "utvol",
+"name": "Utvol1982",
+"aka": "",
+"type": "legend",
+"era": "2009–today",
+"bio": "Asked for one thing in 2009: black uniforms. Now has 68 First League titles, the most of any owner, 54 of them with one club.",
+"quote": "Im easy to please i guess.",
+"links": [
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
+},
+{
+"id": "duke",
+"name": "Duke",
+"aka": "",
+"type": "legend",
+"era": "2000s–today",
+"bio": "The quiet one. 46 First League titles with the Dominican Suns, Fiji Islanders and California Golden Seals, and, as wileyone put it, never once any controversy. In 2010 Smith asked Commish, live in chat, if he was Duke.",
+"quote": "",
+"links": [
+[
+"The Villain Vote",
+"villain-vote/"
+]
+]
+},
+{
+"id": "soi",
+"name": "Sphere of Influence",
+"aka": "SOI",
+"type": "legend",
+"era": "2000s–today",
+"bio": "SmallBall's self-appointed bad guy. Got two votes in the 2010 villain poll, one of them their own, then won eight of nine First League titles with Jamaica Speed that spring and summer.",
+"quote": "IM SPHERE OF INFLUENCE. And I can dodge bullets BABY.",
+"links": [
+[
+"The Villain Vote",
+"villain-vote/"
+]
+]
 },
 {
 "id": "crez",
@@ -681,5 +798,20 @@
 "bio": "The cliffs at Jurassic keep everything in the yard, and teams lose their nerve when the dinosaur shows up.",
 "quote": "",
 "links": []
+},
+{
+"id": "chat-bots",
+"name": "smallerbot & VerySmallBot",
+"aka": "",
+"type": "myth",
+"era": "2009–2011",
+"bio": "The robots that ran the chat room: trivia, blackjack, duels and bombs with wires to cut. Lose and they threw you out.",
+"quote": "Don't buy your bombs at the 99 cent store!",
+"links": [
+[
+"The Comeback Years",
+"comeback-years/"
+]
+]
 }
 ]
