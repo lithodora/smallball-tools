@@ -138,6 +138,8 @@ const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a p
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
 function backHtml(m, club) {
+  if (m.kind === "wrap") return `<div class="cb" style="--f1:#0f5132;--f2:#0b3a24"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🧝</div><div><div class="cb-nm">Still wrapped</div><div class="cb-sub">The elves mixed up the packs</div></div></div>
+    <div class="cb-bd"><div class="cb-best">One of your own men is in here. As soon as another owner rips their pack, the elves swap him for one of theirs. If nobody comes within a day, he goes home to you.</div></div><div class="cb-ft">SmallBall.club Collector Cards</div></div></div>`;
   if (m.kind === "tour" || m.kind === "tph") return `<div class="cb" style="--f1:#c8901c;--f2:#132a52"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.kind === "tour" ? (m.club || {}).n || m.n : m.n)}</div><div class="cb-sub">${esc(m.tour || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best">${m.kind === "tour" ? "Only clubs entered in this tournament get this card. Its record and path fill in as the matches are decided." : "This card becomes a real player once the tournament's games are in, and keeps changing to the best one until your run is over. It can be traded after that."}</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎟 Tournament edition</div></div></div></div>`;
@@ -288,6 +290,7 @@ function cardHtml(m, club) {
   if (m.kind === "tour") return tourHtml(m);
   if (m.kind === "tph") return phHtml(m);
   if (m.kind === "leg") return legHtml(m);
+  if (m.kind === "wrap") return `<div class="cc cwrap"><i></i><i></i><b>🧝</b><span>The elves have this one</span></div>`;
   if (m.kind === "gift") return giftHtml(m);
   if (m.kind === "bat") return batHtml(m, club);
   const F = FRAME(club.st);

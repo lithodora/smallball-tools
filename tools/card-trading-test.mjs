@@ -46,7 +46,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   r = await W.as("ann", { do: "up", c: T(11) }); ok(!r.ok, "I can't put up someone else's card");
   r = await W.as("ann", { do: "up", c: tradeId({ mint: 90, at }) }); ok(!r.ok && /Gift cards/.test(r.error), "a gift card can't go up");
   r = await W.board(); ok(r.list.length === 1 && r.names[W.id.ann] === "John" && !JSON.stringify(r).includes("@"), "the board shows it, no emails");
-  r = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [T(2)] }); ok(!r.ok, "only cards that are up can be asked for");
+  r = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [T(3)] }); ok(r.ok && (await W.as("bob", { do: "cancel", id: r.id })).ok, "a card that isn't up can be asked for too");
+  r = await W.as("ann", { do: "hide", on: true }); ok(r.hide && !(await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [T(2)] })).ok, "unless its owner only trades cards they put up"); r = await W.as("ann", { do: "hide", on: false }); ok(r.hide === false, "and that can be turned off");
+  ok(!(await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [T(21)] })).ok, "nobody can be asked for a card they don't have");
+  ok(!(await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11)], get: [tradeId({ mint: 90, at })] })).ok, "a gift card can't be asked for");
   r = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(21)], get: [T(1)] }); ok(!r.ok, "I can't offer a card I don't have");
   r = await W.as("bob", { do: "offer", to: W.id.ann, give: [], get: [T(1)] }); ok(!r.ok, "each side needs a card");
   const o1 = await W.as("bob", { do: "offer", to: W.id.ann, give: [T(11), T(12)], get: [T(1)], x: "Deal?" }), o2 = await W.as("cat", { do: "offer", to: W.id.ann, give: [T(21)], get: [T(1)] }); ok(o1.ok && o2.ok, "two offers for card 1");
@@ -108,6 +111,36 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const up = async (n) => (await w.as("ann", { do: "up", c: T(n) })).ok; ok(!(await up(1)) && !(await up(2)) && !(await up(3)), "a tournament card still filling in can't go up for trade"); ok(await up(4) && await up(5), "once it's locked it can");
     await w.as("bob", { do: "up", c: T(31) }); r = await w.as("ann", { do: "offer", to: w.id.bob, give: [T(2)], get: [T(31)] }); ok(!r.ok && /filling in/.test(r.error), "or be offered: " + r.error);
     const tb = w.obj.tBase.bind(w.obj); w.obj.tBase = async (id) => Object.assign(await tb(id), { turnin: true }); r = await w.as("ann", { do: "retire", cards: [2, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(T) }); ok(!r.ok && /filling in/.test(r.error), "or be turned in"); }
+  // 🧩 who has my men, and the owner message with an offer
+  { const TT = Math.max(Date.now(), Date.parse(at) + 36e5), now = new Date(TT - 6e4).toISOString(), w = await world({ ann: { clubs: ["1008"], cards: mk(1, 2) }, bob: { cards: mk(11, 2).concat(mk(13, 1, { tf: { slug: "x" } }), mk(14, 1, { club: { t: 7 } }), mk(15, 1, { at: now }), mk(16, 1, { kind: "gift" })) }, cat: { cards: mk(21, 1) } });
+    for (const k of ["ann", "bob"]) await w.as(k, { do: "name", x: k + "y" }); const who = async () => (await w.board("?club=1008")).list.map((x) => x.id.split("-")[0] + (x.who === w.id.ann ? "a" : x.who === w.id.bob ? "b" : "c")).sort().join(), real = Date.now;
+    w.kv["cards:reg:486:1:x"] = "{}"; Date.now = () => TT;
+    try { r = await w.board("?club=1008"); ok(!JSON.stringify(r).includes("@") && r.names[w.id.cat] === "Collector" && (await who()) === "11b,12b,1a,21c,2a", "who has which man: no gifts, other clubs, unfinished or just-opened cards");
+      await w.as("bob", { do: "hide", on: true }); await w.as("bob", { do: "up", c: T(11) }); ok((await who()) === "11b,1a,21c,2a", "a collector can show only the cards up for trade");
+      let sent = []; w.obj.ripStub = () => ({ fetch: async (u, i) => { sent.push(JSON.parse(i.body)); return Response.json({ ok: true }); } }); const B = JSON.parse(w.kv["cards:" + w.id.bob]); B.xmas = { 555: 1, 777: -1 }; w.kv["cards:" + w.id.bob] = JSON.stringify(B);
+      let o = await w.as("ann", { do: "offer", to: w.id.bob, give: [T(1)], get: [T(11)], x: "Please", tell: true, from: "1008" }); ok(o.ok && o.told && sent.length === 1 && sent[0].to === "555" && sent[0].from === "1008" && /Man 11/.test(sent[0].x) && /Please/.test(sent[0].x), "an offer can go out as an owner message to their own club");
+      await w.as("bob", { do: "accept", id: o.id }); ok((await who()) === "11a,21c,2a", "after the swap the man shows with his new owner, without looking again");
+      o = await w.as("ann", { do: "offer", to: w.id.cat, give: [T(11)], get: [T(21)], tell: true, from: "1008" }); ok(o.ok && !o.told && sent.length === 1, "no club to write to: the offer still goes out");
+      w.obj.tIx = null; w.botDown = true; r = await w.board("?club=1008"); ok(!r.ok, "if the binders can't be read it says so"); w.botDown = false;
+    } finally { Date.now = real; } }
+  // 🧝 the elves swap 3 men of every own Christmas pack with 3 other owners
+  { const now = new Date().toISOString(), men = (from, club, n = 5) => mk(from, n, { at: now, ed: "xmas", club: { t: club, n: "Club " + club } }).map((c, i) => Object.assign(c, i < 3 ? { elf: 1 } : {})), N = (m) => tradeId({ mint: m, at: now });
+    const K = Array.from({ length: 9 }, (_, i) => "e" + i), Z = {}; K.forEach((k, i) => { Z[k] = { clubs: [String(500 + (i === 8 ? 0 : i))], cards: men(100 + i * 10, 500 + (i === 8 ? 0 : i)) }; });
+    const w = await world(Z), before = await all(w, K), bot = (b) => w.bot(new Request("https://smallball-bot/cards/trade", { method: "POST", body: JSON.stringify(b) })).then((x) => x.json());
+    ok(!(await bot({ do: "elfsig", b: w.id.e0, cards: Z.e0.cards.slice(0, 3), sig: "nope" })).ok, "made-up elf cards are refused");
+    r = await w.as("e0", { do: "elves", cards: [{ mint: 1, at: now, elf: 1, club: { t: 1 } }], sig: "x" }); ok(r.ok && !r.elves.s.length && !JSON.stringify([...w.st]).includes('"mint":1,'), "the first owner waits, and only real cards count");
+    await w.as("e0", { do: "name", x: "Zero" }); r = await w.as("e0", { do: "up", c: N(100) }); ok(!r.ok && /elves/.test(r.error), "a wrapped card can't be traded");
+    await Promise.all(K.concat(K).map((k) => w.as(k, { do: "elves" })));
+    const E = K.map((k) => w.st.get("elf:" + w.id[k])), left = [...w.st].filter(([k]) => k.startsWith("ew:")).reduce((a, [, x]) => a + x.left.length, 0);
+    ok(E.every((x) => new Set(x.s.map((y) => y.b)).size === x.s.length && x.s.length <= 3) && E.reduce((a, x) => a + x.s.length, 0) + left === 27 && left <= 9, `9 owners at once, asked twice: every swap is with a different owner (${left} cards still wrapped)`);
+    ok(K.every((k, i) => E[i].s.every((x) => { const j = K.findIndex((q) => w.id[q] === x.b); return Z[k].clubs[0] !== Z[K[j]].clubs[0] && E[j].s.some((y) => y.b === w.id[k] && y.lost === x.got && y.got === x.lost); })), "both ways: you hold theirs, they hold yours, never the same club");
+    ok((await all(w, K)) === before, "no card lost or copied"); for (let i = 0; i < 100 && [...w.st.keys()].some((k) => k.startsWith("log:")); i++) { await w.as("e0", { do: "me" }); }
+    ok(Object.entries(w.kv).filter(([k, v]) => /^cards:reg:486:t:/.test(k) && /"src":"elf-/.test(v)).length === 27 - left, "every swapped card is in the card record");
+    const a = K.find((k, i) => E[i].s.length), x = E[K.indexOf(a)].s[0], b = K.find((k) => w.id[k] === x.b); for (const k of new Set([a, b])) if (k !== "e0") await w.as(k, { do: "name", x: "Own " + k });
+    await w.as(b, { do: "hide", on: true }); let o = await w.as(a, { do: "offer", to: x.b, give: [x.got], get: [x.lost] }); ok(o.ok, "an elf swap can always be asked back"); r = await w.as(b, { do: "accept", id: o.id }); ok(r.ok, "swapped back");
+    r = await w.as(a, { do: "me" }); ok(r.elves.s.find((y) => y.lost === x.lost).st === "home" && r.cards.find((c) => c.cid === x.lost) && !r.cards.find((c) => c.cid === x.lost).limbo && (await w.as(a, { do: "up", c: x.lost })).ok, "my man is home, and not wrapped again");
+    const real = Date.now; Date.now = () => real() + 25 * 3600e3; try { const u = await world({ q: { cards: men(1, 7) }, z: { cards: mk(50, 2) } }); Date.now = real; await u.as("q", { do: "elves" }); Date.now = () => real() + 25 * 3600e3; r = await u.as("q", { do: "me" }); ok(r.ok && !r.cards.some((c) => c.limbo) && r.cards.length === 5, "nobody came within a day: he's home"); } finally { Date.now = real; }
+    const sw = await world({ q: { cards: men(1, 7) } }); await sw.relay(new Request("https://r.test/trade", { method: "POST", body: '{"do":"switch","off":true,"key":"s"}' })); await sw.as("q", { do: "elves" }); ok(![...sw.st.keys()].some((k) => /^e(lf|w):/.test(k)), "paused trading pauses the elves too"); }
   // 🌪 a storm: 12 people, one card each side, everyone offering and accepting at once
   { const K = Array.from({ length: 12 }, (_, i) => "p" + i), Z = {}; K.forEach((k, i) => { Z[k] = { cards: mk(100 + i * 10, 6) }; }); const w = await world(Z), before = await all(w, K);
     for (const k of K) { await w.as(k, { do: "name", x: "Player " + k.slice(1) }); } let done = 0, tried = 0;

@@ -69,7 +69,8 @@ const xmasOpen = Date.now() < Date.parse("2027-01-02T05:00:00Z"), xmasOver = Dat
 if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed after New Year's Day (" + x1.error + ")");
 else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
-  { const men = x1.pack.filter((c) => !c.kind); ok(x1.ok && men.length === 12 && men[11].par === "holo" && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: 12 men saved, holo last" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
+  { const men = x1.pack.filter((c) => !c.kind); { const E = x1.pack.filter((c) => c.elf); ok(E.length === 3 && E.every((c) => !c.kind && !c.par && !c.vis && !c.serial && c.mint > 0) && x1.elf.cards.length === 3 && x1.elf.sig.length === 64, "🧝 3 plain men of my own pack are marked for the elves"); const kk = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: E[0].id }); ok(!kk.ok && /elves/.test(kk.error), "and can't be kept free from the preview pack"); }
+    ok(x1.ok && men.length === 12 && men[11].par === "holo" && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: 12 men saved, holo last" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
   ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
   const lg = []; for (let i = 0; i < 4; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", league: 1 }));
   ok(lg.slice(0, 4).every((o) => o.ok && o.pack.length >= 9), "4 league packs fill up to 5 (" + lg.map((o) => o.pack && o.pack[0].club.n).join(" · ") + ")");

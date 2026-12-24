@@ -10,7 +10,7 @@
      (private kit, stream.js "Rip Party") puts it between its top bar and ticker, with the game playing in the empty spot top right.
      ?v=side is the small Just Ripped window; ?demo=1 is a rehearsal with made-up packs. -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=6">
+<link rel="stylesheet" href="../card-view.css?v=7">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent;color:#F4EBD9;font-family:Oswald,'Arial Narrow',sans-serif}
 #fit{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
@@ -43,7 +43,7 @@
 <body>
 <div id="fit"></div>
 <script type="module">
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=6";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=7";
 import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=8";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };

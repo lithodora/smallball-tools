@@ -111,6 +111,7 @@ const RIP_VOTE = [Date.parse('2026-12-25T17:00:00Z'), Date.parse('2026-12-26T03:
 const RIP_WATCH = [Date.parse('2026-12-24T00:00:00Z'), Date.parse('2026-12-26T05:00:00Z')];   // tell Slip if the stream drops (the whole party)
 const vDay = (t) => new Date(t).toISOString().slice(0, 10);
 
+const ELF_MS = 864e5;   // 🧝 how long an elf card waits for a partner before he goes home (docs/cards/trades.mjs has the same)
 export class SbsnLive extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; this.picks = new Map(); this.vkb = new Map(); }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
@@ -880,7 +881,7 @@ export class SbsnLive extends DurableObject {
   //   n:<binder> = name on the forum (nk:<name> = whose it is)     log:<id> = record lines the bot hasn't saved yet
   // A card's id is its serial + the moment it was made: <mint>-<ms in base 36>. Never an email anywhere in here except 'ok:'.
   tCid(c) { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; }
-  tNo(c) { return !c || c.kind === 'gift' ? 'Gift cards can\'t be traded.' : this.tOpen(c) ? 'This card is still filling in. It can be traded once your club\'s tournament run is over.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
+  tNo(c) { return !c || c.kind === 'gift' ? 'Gift cards can\'t be traded.' : c.limbo ? 'The elves still have this card. He\'s swapped or back home within a day.' : this.tOpen(c) ? 'This card is still filling in. It can be traded once your club\'s tournament run is over.' : !this.tCid(c) ? 'That card has no serial number yet, so it can\'t be traded.' : ''; }
   tOpen(c) { return !!(c && (c.kind === 'tph' || (c.tf && !c.tf.lock))); }   // 🎟 a tournament mini pack card whose man can still change
   tFree(c) { return !!(c && (c.kind === 'gift' || c.par === 'one' || c.one || c.box)); }   // takes no binder room (box = the extras box of a full binder)
   tCap(B) { return Number(B.capAt) > Date.now() ? 0 : Number(B.cap) || 0; }   // 0 = no limit (yet)
@@ -894,13 +895,77 @@ export class SbsnLive extends DurableObject {
   async tBase(id) { const o = await this.tBot('/cards?id=' + id); return o && o.ok && Array.isArray(o.cards) ? o : null; }
   async tMoves(id, S) {
     const i = await S.list({ prefix: 'in:' + id + ':' }), o = await S.list({ prefix: 'out:' + id + ':' });
-    return { in: [...i.values()], out: [...o.keys()].map((k) => k.split(':')[2]) };
+    const E = await S.get('elf:' + id); return Object.assign({ in: [...i.values()], out: [...o.keys()].map((k) => k.split(':')[2]) }, E ? { elf: E.s.map((x) => x.lost) } : {});
   }
   async tHas(id, base, S) {   // the binder as it really is now: Map(card id → card)
     const mv = await this.tMoves(id, S), gone = new Set(mv.out), M = new Map();
     for (const c of base.cards) { const k = this.tCid(c); if (k && !gone.has(k)) M.set(k, c); }
     for (const c of mv.in) M.set(this.tCid(c), c);
+    for (const [k, c] of M) if (c.elf) { const y = Object.assign({}, c); delete y.elf; if (Date.now() - Date.parse(c.at) < ELF_MS && !(await S.get('own:' + k))) y.limbo = 1; M.set(k, y); }
     return M;
+  }
+  // 🧝 the elves mixed up the packs: 3 men of each owner's own Christmas pack are swapped 1 for 1 with 3 different owners. It only
+  // pairs people who have both opened that pack, so nobody waits on someone who never comes; the few still unpaired wait in line
+  // (ew:<time>:<binder>), and after a day a man goes home. A swap is written like any trade, so no card is copied or lost.
+  //   elf:<binder> = { at, club, s: [{ b, lost, got, ln, gn, gc }] }   (their binder, my card they have, their card I have, names, their club)
+  async tElves(me, cards, clubs) {
+    const S = this.ctx.storage, fresh = (cards || []).filter((c) => c && c.elf && !c.kind && this.tCid(c) && c.club && Date.now() - Date.parse(c.at) < ELF_MS).slice(0, 3);
+    if (!fresh.length) return;
+    await S.transaction(async (T) => {
+      if (await T.get('off') || await T.get('elf:' + me)) return;
+      const club = String(fresh[0].club.t), mine = [...new Set([club, ...(clubs || []).map(String)])], left = [], E = { at: Date.parse(fresh[0].at), club, s: [] }, now = Date.now();
+      for (const c of fresh) if (!(await T.get('own:' + this.tCid(c)))) left.push(c);
+      for (const [k, w] of await T.list({ prefix: 'ew:' })) {
+        if (now - w.at >= ELF_MS || !w.left.length) { await T.delete(k); continue; }
+        if (!left.length) break; if (w.b === me || w.clubs.some((c) => mine.includes(c))) continue;   // never your own club's men
+        const a = left.shift(), z = w.left.shift(), ka = this.tCid(a), kz = this.tCid(z), id = 'elf-' + ka, WE = await T.get('elf:' + w.b), rows = [];
+        for (const [c, k, from, to] of [[a, ka, me, w.b], [z, kz, w.b, me]]) {
+          const y = Object.assign({}, c); delete y.elf; delete y.box;
+          await T.put('out:' + from + ':' + k, 1); await T.put('in:' + to + ':' + k, y); await T.put('own:' + k, { to, orig: from, at: now, tid: id });
+          rows.push({ at: now, src: id, from, to, name: (await T.get('n:' + to)) || '', card: y });
+        }
+        E.s.push({ b: w.b, lost: ka, got: kz, ln: a.n, gn: z.n, gc: z.club.n }); WE.s.push({ b: me, lost: kz, got: ka, ln: z.n, gn: a.n, gc: a.club.n });
+        await T.put('elf:' + w.b, WE); if (w.left.length) await T.put(k, w); else await T.delete(k);
+        await T.put('log:' + id, rows); await T.put('mq:' + w.b, 1); await T.put('mq:' + me, 1);
+      }
+      await T.put('elf:' + me, E); if (left.length) await T.put('ew:' + String(now).padStart(14, '0') + ':' + me, { b: me, at: E.at, clubs: mine, left });
+    });
+  }
+  async tElfView(me, S) {   // my swaps as they stand: st 'open' (we still have each other's man), 'home' (mine is back) or 'moved'
+    const E = await S.get('elf:' + me); if (!E) return null; const s = [], names = {};
+    for (const x of E.s) { const L = await S.get('own:' + x.lost), G = await S.get('own:' + x.got); names[x.b] = (await S.get('n:' + x.b)) || 'The owner of ' + x.gc;
+      s.push(Object.assign({}, x, { st: L && L.to === me ? 'home' : L && L.to === x.b && G && G.to === me ? 'open' : 'moved', lc: (await S.get('in:' + x.b + ':' + x.lost)) || null, gcd: (await S.get('in:' + me + ':' + x.got)) || null })); }
+    return { at: E.at, club: E.club, s, names };
+  }
+  // 🧩 who has which man: a small list of every binder's player cards, asked from the bot at most every 10 minutes and only when
+  // somebody looks. Trades made since then are put right from own:, so a traded card always shows with its new owner.
+  async tIndex() {
+    const old = this.tIx, now = Date.now(); if (old && now - old.at < 600e3) return old;
+    if (!this.tIxP) this.tIxP = (async () => {
+      const M = new Map(), D = [...'0123456789abcdef'];
+      for (let i = 0; i < 16; i += 4) for (const o of await Promise.all(D.slice(i, i + 4).map((d) => this.tBot('/cards/trade', { do: 'who', d })))) {
+        if (!o || !o.ok) return null;
+        for (const x of o.list) for (const [k, club, man, par, at, elf] of x.c) { const c = String(club); if (!M.has(c)) M.set(c, []); M.get(c).push({ k, b: x.b, m: man, p: par, at, elf }); }
+      }
+      return (this.tIx = { at: Date.now(), M });
+    })().catch(() => null).finally(() => { this.tIxP = null; });
+    return (await this.tIxP) || old || null;   // the bot didn't answer: the last list is better than none
+  }
+  async tWho(club, S) {   // { list: [{ id, who, m: man, p: parallel, up }], names }, or null
+    const I = await this.tIndex(); if (!I) return null;
+    const names = {}, hide = new Set([...(await S.list({ prefix: 'hide:' })).keys()].map((k) => k.slice(5))), list = [], now = Date.now();
+    for (const x of (I.M.get(club) || []).filter((y) => now - y.at > 900e3).slice(0, 1500)) {   // 15 minutes, so nobody's pack is spoiled while they flip it
+      const W = await S.get('own:' + x.k), who = W ? W.to : x.b; if (who === 'retired' || (x.elf && !W && now - x.at < ELF_MS)) continue;
+      const L = await S.get('l:' + x.k), up = !!(L && L.who === who); if (!up && hide.has(who) && !(W && /^elf-/.test(W.tid))) continue;
+      if (!(who in names)) names[who] = (await S.get('n:' + who)) || 'Collector';
+      list.push({ id: x.k, who, m: x.m, p: x.p, up: up ? 1 : 0 });
+    }
+    return { list, names, at: I.at };
+  }
+  async tMail(o, to, B, text) {   // ✉️ an owner message about an offer, sent as the person making it (their sign-in, their Messages limits and blocks)
+    const own = Object.keys(B.xmas || {}).find((k) => B.xmas[k] > 0) || String(((B.cards || []).find((c) => c.ed === 'preview' && c.club && c.club.t) || { club: {} }).club.t || ''), stub = this.ripStub('pm');
+    if (!own || !stub) return false;
+    try { const r = await (await stub.fetch('https://relay/pm', { method: 'POST', headers: { 'x-ip': 'trade:' + to }, body: JSON.stringify({ do: 'send', e: o.e, k: o.k, from: o.from, to: own, x: text, fromName: o.fromName }) })).json(); return !!(r && r.ok); } catch (_) { return false; }
   }
   async tHeld(id, S, live) {   // cards of this binder that are up for trade, or in an offer still open
     const H = new Set(); for (const x of (await S.list({ prefix: 'l:' })).values()) if (x.who === id) H.add(x.id);
@@ -932,6 +997,7 @@ export class SbsnLive extends DurableObject {
     const nameOf = async (id) => (await S.get('n:' + id)) || 'Collector';
     if (req.method !== 'POST') {
       const q = new URL(req.url).searchParams, b = bid(q.get('b')); if (b) return J(Object.assign({ ok: true }, await this.tMoves(b, S), q.get('held') ? { held: [...await this.tHeld(b, S, live)] } : {}));
+      const cl = String(q.get('club') || '').replace(/\D/g, '').slice(0, 9); if (cl) { const w = await this.tWho(cl, S); return w ? J(Object.assign({ ok: true }, w)) : J({ ok: false, error: 'Couldn\'t look in the binders just now. Try again in a minute.' }, 503); }
       const L = [...(await S.list({ prefix: 'l:' })).values()].sort((x, y) => y.at - x.at).slice(0, 400), names = {};
       const P = [...(await S.list({ prefix: 'p:' })).values()].filter((x) => now - x.at < 30 * DAY).sort((x, y) => y.up - x.up).slice(0, 100);
       const T = [...(await S.list({ prefix: 't:', reverse: true, limit: 30 })).values()];
@@ -962,12 +1028,18 @@ export class SbsnLive extends DurableObject {
     const BUSY = 'Couldn\'t open the binder just now. Try again in a few seconds.';
     const mineOut = async () => {
       const B = await base(); if (!B) return no(BUSY);
+      await this.tElves(me, B.cards, A.clubs);   // 🧝 in case the Rip page couldn't ask
       const M = await this.tHas(me, B, S), L = await S.list({ prefix: 'l:' }), up = [];
       const O = [...(await S.list({ prefix: 'o:' })).values()].filter((x) => (x.a === me || x.b === me) && (live(x) || now - x.at < 7 * DAY)).sort((x, y) => y.at - x.at).slice(0, 60), names = {};
       for (const [k, v] of L) if (v.who === me) { const c = k.slice(2); if (M.has(c)) up.push(c); else await S.delete(k); }
       for (const x of O) { names[x.a] = await nameOf(x.a); names[x.b] = await nameOf(x.b); if (x.st === 'open' && !live(x)) x.st = 'old'; }
-      return J({ ok: true, me, clubs: A.clubs || [], name: (await S.get('n:' + me)) || '', cards: [...M].map(([k, c]) => Object.assign({}, c, { cid: k, no: this.tNo(c) || undefined })), cap: this.tCap(B), up, offers: O, names });
+      return J({ ok: true, me, clubs: A.clubs || [], name: (await S.get('n:' + me)) || '', cards: [...M].map(([k, c]) => Object.assign({}, c, { cid: k, no: this.tNo(c) || undefined })), cap: this.tCap(B), up, hide: !!(await S.get('hide:' + me)), elves: await this.tElfView(me, S), offers: O, names });
     };
+    if (o.do === 'elves') {   // 🧝 the Rip page, right after your own Christmas pack (cards + the bot's signature), or later (cards read from the binder)
+      const C = Array.isArray(o.cards) ? o.cards.slice(0, 3) : null, sig = C ? await this.tBot('/cards/trade', { do: 'elfsig', b: me, cards: C, sig: String(o.sig || '').slice(0, 64) }) : null;
+      if (sig && sig.ok) await this.tElves(me, C, A.clubs); else { const B = await base(); if (!B) return no(BUSY); await this.tElves(me, B.cards, A.clubs); }
+      const v = await this.tElfView(me, S); await this.tFlush(); return J({ ok: true, elves: v });
+    }
     if (o.do === 'me') { const r = await mineOut(); await this.tFlush(); return r; }
     const PAUSED = 'Trading is paused right now. Your cards and offers are safe.';
     if (!['down', 'del', 'no', 'cancel'].includes(o.do) && await S.get('off')) return no(PAUSED);
@@ -990,6 +1062,7 @@ export class SbsnLive extends DurableObject {
       return bad ? no(bad) : mineOut();
     }
     if (o.do === 'down') { const k = ids([o.c])[0], L = await S.get('l:' + k); if (L && L.who === me) await S.delete('l:' + k); return mineOut(); }
+    if (o.do === 'hide') { if (o.on === true) await S.put('hide:' + me, 1); else if (o.on === false) await S.delete('hide:' + me); return mineOut(); }   // 🙈 only my cards up for trade can be seen here and asked for
     if (o.do === 'post' || o.do === 'reply') {
       const w = await words(o.x, o.do === 'post' ? 280 : 200); if (w.why) return no(w.why); if (!w.t) return no('Write something first.');
       if (o.do === 'post') {
@@ -1004,21 +1077,25 @@ export class SbsnLive extends DurableObject {
       if (o.r) { P.re = P.re.filter((r) => !(r.id === o.r && r.who === me)); await S.put('p:' + P.id, P); } else if (P.who === me) await S.delete('p:' + P.id); else return no('That isn\'t your post.');
       return J({ ok: true });
     }
-    if (o.do === 'offer') {   // my cards (give) for cards they marked Up for trade (get)
+    if (o.do === 'offer') {   // my cards (give) for theirs (get): cards they marked Up for trade, or any other card unless they turned that off
       const give = ids(o.give), get = ids(o.get), to = bid(o.to);
       if (to === me) return no('That\'s your own card.'); if (!give.length || !get.length) return no('Pick at least one card on each side.'); if (give.length > 6 || get.length > 6) return no('Up to 6 cards on each side.');
       const w = await words(o.x, 120); if (w.why) return no(w.why);
-      const B = await base(); if (!B) return no(BUSY);
-      return S.transaction(async (T) => {
+      const [B, BT] = await Promise.all([base(), base(to)]); if (!B || !BT) return no(BUSY);
+      const r = await S.transaction(async (T) => {
         const M = await this.tHas(me, B, T), g = give.map((k) => M.get(k)); if (g.some((c) => !c)) return no('One of those cards isn\'t in your binder any more.');
         const bad = g.map((c) => this.tNo(c)).find(Boolean); if (bad) return no(bad);
-        const L = []; for (const k of get) L.push(await T.get('l:' + k)); if (L.some((x) => !x || x.who !== to)) return no('One of those cards isn\'t up for trade any more.');
+        const L = [], H = await this.tHas(to, BT, T), shut = await T.get('hide:' + to);
+        for (const k of get) { const c = H.get(k), l = await T.get('l:' + k); if (!c) return no('They don\'t have one of those cards any more.'); if (this.tNo(c)) return no(this.tNo(c)); const W = shut ? await T.get('own:' + k) : null; if (shut && !(l && l.who === to) && !(W && /^elf-/.test(W.tid))) return no('This collector only trades cards they put up for trade.'); L.push({ c }); }
         const mine = [...(await T.list({ prefix: 'o:' })).values()].filter((x) => x.a === me && live(x)); if (mine.length >= 20) return no('You have 20 offers waiting. Take one back first.');
         if (mine.some((x) => x.b === to && x.give.map((c) => c.cid).sort().join() === give.slice().sort().join() && x.get.map((c) => c.cid).sort().join() === get.slice().sort().join())) return no('You already made that offer.');
         const id = nid(), tag = (c, k) => Object.assign({}, c, { cid: k });
         await T.put('o:' + id, { id, a: me, b: to, give: g.map((c, i) => tag(c, give[i])), get: L.map((x, i) => tag(x.c, get[i])), x: w.t, at: now, st: 'open' });
-        return J({ ok: true, id });
+        return { ok: true, id, n: String(L[0].c.n || 'one of your cards').slice(0, 40) };
       });
+      if (r instanceof Response) return r;
+      const told = o.tell === true && await this.tMail(o, to, BT, '🃏 I made you a trade offer for ' + r.n + (get.length > 1 ? ' and ' + (get.length - 1) + ' more' : '') + '.' + (w.t ? ' "' + w.t + '"' : '') + ' See it: https://smallball.club/cards/trade/#offers');
+      return J({ ok: true, id: r.id, told });
     }
     if (o.do === 'retire') {   // ♻️ turn in 10 regular cards for a mini pack: the cards leave every binder for good, then the bot makes the pack
       const k10 = ids(o.cards); if (k10.length !== 10) return no('Pick 10 cards to turn in.');
@@ -1026,6 +1103,7 @@ export class SbsnLive extends DurableObject {
       const r = await S.transaction(async (T) => {
         if (await T.get('off')) return { error: PAUSED };
         const M = await this.tHas(me, B, T), C = k10.map((k) => M.get(k)); if (C.some((c) => !c)) return { error: 'One of those cards isn\'t in your binder any more.' };
+        if (C.some((c) => c.limbo)) return { error: 'The elves still have one of those cards.' };
         if (C.some((c) => this.tOpen(c))) return { error: 'One of those cards is still filling in from its tournament.' };
         if (C.some((c) => c.kind || c.par || c.one)) return { error: 'Only regular player cards can be turned in.' };
         const H = await this.tHeld(me, T, live); if (k10.some((k) => H.has(k))) return { error: 'One of those cards is up for trade or in an open offer. Take it down first.' };
@@ -1275,12 +1353,17 @@ export default {
     if (url.pathname === '/trade') {   // 🔁 Collector Cards trading: its own object ("trade"); the public board is cached 10 s per Cloudflare location
       const stub = relay(env, 'trade'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
       if (req.method === 'POST') {
-        if (Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
-        const r = await stub.fetch('https://relay/trade', { method: 'POST', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: (await req.text()).slice(0, 4096) });
+        if (Number(req.headers.get('content-length') || 0) > 8192) return out({ error: 'Too big.' }, 413);
+        const r = await stub.fetch('https://relay/trade', { method: 'POST', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: (await req.text()).slice(0, 8192) });
         return out(await r.text(), r.status, { 'cache-control': 'no-store' });
       }
       const b = String(url.searchParams.get('b') || '').replace(/[^0-9a-f]/g, '').slice(0, 12);
       if (b) { const r = await stub.fetch('https://relay/trade?b=' + b + (url.searchParams.get('held') ? '&held=1' : '')); return out(await r.text(), r.status, { 'cache-control': 'no-store' }); }
+      const cl = String(url.searchParams.get('club') || '').replace(/\D/g, '').slice(0, 9);
+      if (cl) {   // 🧩 who has this club's men: cached 30 s
+        const cache = caches.default, ck = new Request(url.origin + '/trade?club=' + cl), hit = await cache.match(ck); if (hit) return hit;
+        const r = await stub.fetch('https://relay/trade?club=' + cl), res = out(await r.text(), r.status, { 'cache-control': r.ok ? 'public, max-age=30' : 'no-store' }); if (r.ok) ctx.waitUntil(cache.put(ck, res.clone())); return res;
+      }
       const cache = caches.default, ck = new Request(url.origin + '/trade'), hit = await cache.match(ck); if (hit && !url.searchParams.has('now')) return hit;
       const r = await stub.fetch('https://relay/trade'), res = out(await r.text(), r.status, { 'cache-control': 'public, max-age=10' });
       if (r.ok) ctx.waitUntil(cache.put(ck, res.clone()));

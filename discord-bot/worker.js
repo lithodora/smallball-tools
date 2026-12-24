@@ -1421,6 +1421,8 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
   card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-15', id: 'LR-15-HOLO', n: 'The Walk Season', when: 'Season 485', tag: 'Moment', rare: 'gold', par: 'holo', one: 1, owner: 'Mo', ed: 'gift',
     line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
+const CARDS_ELF_N = 3;   // 🧝 men of your own Christmas pack the elves swapped with other owners
+async function cardsElfSig(env, id, cards) { const k = env.SHARED_SECRET || '', d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([k, 'elf', id, JSON.stringify(cards), k].join('|'))); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join(''); }   // the relay asks do:'elfsig', so it doesn't have to wait for KV to show the new binder
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5, CARDS_XMAS_OWN = 1, CARDS_OPP_P = 0.75;   // 🎁 everyone gets 5 Christmas packs; rip all 5 → 🌟 Christmas Star (Slip, Dec 22). Benton, Dec 22: "1 own pack, 4 others. Include common opponents that you play a lot": one pack of a club you pick, four of other clubs (3 in 4 from the clubs you play most), so you trade to get more of your own men
 const CARDS_REG = 'cards:reg:';
 // 🎟 Ticket cards (Benton, Dec 23: "Tournament prizes should be given out as cards too"): one gift card = one real ticket, given by
@@ -1782,6 +1784,7 @@ async function cardsRoute(req, env) {
     const m = P.men.find((x) => String(x.id) === String(b.man)); if (!m) return out({ ok: false, error: 'That man isn\'t in ' + club.n + '\'s pack.' });
     if (!mine.includes(t)) return out({ ok: false, error: 'You can keep cards from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     B.keptm = B.keptm || {}; const k = CARDS_SEASON + '|' + m.id;
+    if (B.cards.some((c) => c.elf && String(c.id) === String(m.id))) return out({ ok: false, error: 'The elves swapped ' + m.n + ' with another owner. Trade to get him back!' });
     if (B.keptm[k]) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
     const c = freeze(m, '', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c], now); B.cards.push(c); B.keptm[k] = 1; await save(); await reg([c], 'keepman:' + t); return view();
   }
@@ -1795,7 +1798,13 @@ async function cardsRoute(req, env) {
     const rest = P.men.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, CARDS_PACK - 1);
     const pulled = rest.map((m) => { const r = rnd(); return r < 0.02 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : r < 0.15 ? 'sweater' : '', 'xmas'); });   // Benton, Dec 22: "a little more realistic": gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (was 4/6/10/8), so a pack is the holo plus one or two surprises   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     pulled.push(freeze(holo, 'holo', 'xmas'));
-    pulled.forEach((c) => { if (rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
+    // 🧝 the elves mixed up the packs (Benton, Dec 23: "3 missing. Straight 1 to 1 swaps"): 3 men of your own club's pack are marked,
+    // as plain cards, and the trading relay swaps each one with a different owner (sbsn-live tElves). Men you don't have yet go first.
+    const elf = []; if (!b.lg) {
+      const has = new Set(B.cards.filter((c) => !c.kind && c.club && String(c.club.t) === t).map((c) => String(c.id)));
+      for (const c of pulled.filter((x) => x.par !== 'holo').map((x) => [has.has(String(x.id)) ? 1 : 0, rnd(), x]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, CARDS_ELF_N).map((x) => x[2])) { c.par = ''; delete c.serial; c.elf = 1; elf.push(c); }
+    }
+    pulled.forEach((c) => { if (!c.elf && rnd() < CARDS_VIS_P) c.vis = CARDS_VIS[Math.floor(rnd() * CARDS_VIS.length)]; });
     // 🍪 Cookies & Milk: the club's pitcher and catcher together
     const pit = P.men.filter((m) => m.pit).sort((x, y) => (y.g || 0) - (x.g || 0))[0], cat = P.men.filter((m) => m.pos === 'C').sort((x, y) => (y.g || 0) - (x.g || 0))[0];
     if (pit && cat && rnd() < CARDS_BAT_P) pulled.splice(Math.max(0, pulled.length - 1), 0, { kind: 'bat', id: 'CM-' + t, n: 'Cookies & Milk', p: freeze(pit, '', 'xmas'), c: freeze(cat, '', 'xmas'), club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() });
@@ -1816,7 +1825,7 @@ async function cardsRoute(req, env) {
     const got = await takeMany(asks), num = (w) => got[asks.findIndex((x) => x.w === w)] || 0;
     const holoCard = pulled.find((c) => c.par === 'holo');
     if (num('h')) Object.assign(holoCard, { par: 'hawt', hawtNo: num('h'), hawtOf: CARDS_HAWT_MAX });
-    if (num('1')) { const men = pulled.filter((c) => !c.kind && c !== holoCard), c = men[Math.floor(rnd() * men.length)]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id).catch(() => {}); }
+    if (num('1')) { const men = pulled.filter((c) => !c.kind && !c.elf && c !== holoCard), c = men[Math.floor(rnd() * men.length)]; c.par = 'one'; delete c.serial; await kv.put(ok1, id + '|' + c.id).catch(() => {}); }
     // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
     // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
     if (wantS) {
@@ -1834,7 +1843,7 @@ async function cardsRoute(req, env) {
     if (num('p')) { const nP = num('p'); B.park = { no: nP, at: now }; pulled.push({ kind: 'gift', g: 'park', id: 'SP-' + nP, n: 'Stadium', parkNo: nP, of: CARDS_PARK_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t);
-    return out(Object.assign({ ok: true, pack: pulled, opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
 }
@@ -2080,6 +2089,8 @@ async function hillFbRoute(req, env, ctx) {
 // sbsn-live relay (/trade, one storage object, so a swap is all or nothing); it asks the bot for two things over its service
 // binding (the bare host smallball-bot, which the internet can't use):
 //   { do: 'check', x, max, name }   the same word filter as battle cries; name: 1 also applies the first-name rule
+//   { do: 'elfsig', b, cards, sig } are these the 3 elf cards this bot dealt to binder b?
+//   { do: 'who', d }                who holds which man (binders whose id starts with d), for "Who has my men" on cards/trade/
 //   { do: 'log', rows }             one new, never-changed card record entry per traded card
 // 🎟 the mini pack for 10 turned-in cards: 4 men of a club picked like the "other club" Christmas packs (mostly the clubs you
 // play the most, else a club active this week), about 1 in 4 ending with a holo. The binder's own clubs are the ones it opened
@@ -2117,6 +2128,18 @@ async function cardsTradeRoute(req, env) {
   const o = await req.json().catch(() => ({}));
   if (o.do === 'check') { const r = ccCheck(o.x, Math.min(400, Number(o.max) || CC_MAX)); return out(r.why ? { ok: true, why: r.why } : { ok: true, t: o.name ? histName(r.t) : r.t }); }
   if (o.do === 'admin') return out({ ok: !!env.SHARED_SECRET && o.key === env.SHARED_SECRET });   // the pause switch on cards/fixes/
+  if (o.do === 'elfsig') return out({ ok: !!env.SHARED_SECRET && Array.isArray(o.cards) && o.sig === await cardsElfSig(env, String(o.b || ''), o.cards) });   // 🧝 did this bot just put these cards in that pack?
+  if (o.do === 'who') {   // 🧩 the tradeable player cards in every binder whose id starts with d: [trade id, club, man, parallel, when, elf]
+    const kv = clanKV(env), d = String(o.d || ''); if (!kv || !/^[0-9a-f]$/.test(d)) return out({ ok: false }, 400);
+    const keys = [], list = []; let cursor;
+    do { const p = await kv.list({ prefix: 'cards:' + d, cursor }); for (const k of p.keys) if (/^cards:[0-9a-f]{12}$/.test(k.name)) keys.push(k.name); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
+    for (let i = 0; i < keys.length; i += 40) for (const [k, v] of await Promise.all(keys.slice(i, i + 40).map(async (k) => [k, await kv.get(k)]))) {
+      let B = null; try { B = JSON.parse(v || 'null'); } catch (e) { continue; } if (!B || !Array.isArray(B.cards)) continue;
+      const c = B.cards.filter((x) => x && !x.kind && x.id && x.club && x.club.t && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0).map((x) => [Number(x.mint) + '-' + Date.parse(x.at).toString(36), x.club.t, x.id, x.par || (x.one ? 'one' : ''), Date.parse(x.at), x.elf ? 1 : 0]);
+      if (c.length) list.push({ b: k.slice(6), c });
+    }
+    return out({ ok: true, list });
+  }
   if (o.do === 'moves') {   // 📚 a binder's cards traded away (out: trade ids) and in (cards), for the binder room count
     const kv = clanKV(env); if (!kv) return out({ ok: false }, 503);
     const b = String(o.b || '').replace(/[^0-9a-f]/g, '').slice(0, 12), at = Number(o.at) || Date.now(); if (!b) return out({ ok: false }, 400);

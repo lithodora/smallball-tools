@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the rip party, through New Year's Day).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=6">
+<link rel="stylesheet" href="../card-view.css?v=7">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -134,8 +134,8 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="how"><b>How packs work:</b> 🎄 when the rip party starts, everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=6";
-import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=1";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=7";
+import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=2";
 import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=8";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -201,6 +201,8 @@ function deal(given) {
       else if (m.kind === "gift" && m.g === "park") { $("#rays").classList.add("on"); $("#msg").textContent = "🏟 STADIUM!!! 🎁"; $("#sub2").textContent = "A real SmallBall stadium item: redeem it in My binder below (" + m.parkNo + " of " + (m.of || 5) + ")"; }
       else if (m.kind === "gift" && m.g === "tk") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = m.src === "tour" ? "🏆 " + (m.why || "TOURNAMENT PRIZE") + "! 🏆" : "🎟 A REAL TICKET! 🎁"; $("#sub2").textContent = m.n + ": redeem it in My binder below"; }
       else if (m.kind === "gift") { $("#rays").classList.add("on"); $("#msg").textContent = "🎅 SANTA SMALL!!! 🎁"; $("#sub2").textContent = "A real Quick Train ticket: redeem it in My binder below (" + m.santaNo + " of " + (m.of || 10) + ")"; }
+      else if (m.elfin) { $("#msg").textContent = "🧝 Hey, he's not one of yours!"; $("#sub2").textContent = `${m.n} plays for ${(m.club || {}).n}. ${m.elfin.who} got your ${m.elfin.ln}.`; }
+      else if (m.kind === "wrap") { $("#msg").textContent = "🧝 Still wrapped!"; $("#sub2").textContent = "The elves are swapping one of your men. He's settled when the next owner rips."; }
       else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
       else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
@@ -224,7 +226,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", async (e) => {   // 📺 pick a line, and the card goes on the broadcast
       const tip = b.querySelector(".tip"), sho = e.target.closest("[data-sho]"), ln = e.target.closest("[data-ln]"); if (!sho && !ln && !e.target.closest(".sbl")) return; e.stopImmediatePropagation();
@@ -239,13 +241,15 @@ addEventListener("resize", () => document.querySelectorAll(".binder .slot").forE
 // 📺 the SBSN Rip Party (Dec 23): once the last card is flipped, tell SBSN which pack it was. SBSN reads the cards from the binder
 // itself, shows nothing for people who turned it off, and the pack never waits on it.
 let SRC = null;
-function tellSbsn() { const s = SRC; SRC = null; if (!s || !GIVEN || !MINE || !MINE.id || Date.now() > PARTY.end) return; const cards = GIVEN.map(tradeId).filter(Boolean), go = (n) => sbsn({ do: "pull", b: MINE.id, cards, src: s.src, no: s.no }).then((o) => { if (!o.ok && n) setTimeout(() => go(n - 1), 20000); }); if (cards.length) go(2); }
+function tellSbsn() { const s = SRC; SRC = null; if (!s || !GIVEN || !MINE || !MINE.id || Date.now() > PARTY.end) return; const cards = GIVEN.filter((c) => !c.elfin && c.kind !== "wrap").map(tradeId).filter(Boolean), go = (n) => sbsn({ do: "pull", b: MINE.id, cards, src: s.src, no: s.no }).then((o) => { if (!o.ok && n) setTimeout(() => go(n - 1), 20000); }); if (cards.length) go(2); }
 function finish() {
   tellSbsn();
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
   if (PULLS.length === 1 && PULLS[0].g === "tk") { $("#sub2").textContent = PULLS[0].n + ": redeem it or regift it in My binder below."; return; }
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards` + (PULLS.some((m) => m.par === "holo" || m.par === "star" || m.par === "hawt" || m.kind === "leg") ? " · 1 holo" : "") + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
+  if (GIVEN && GIVEN.some((m) => m.elfin || m.kind === "wrap")) { const E = GIVEN.filter((m) => m.elfin), w = GIVEN.filter((m) => m.kind === "wrap").length, k = $("#keep"); k.hidden = false;
+    k.innerHTML = `<b>🧝 The SmallBall elves mixed up the packs!</b>${E.map((m) => `<div style="margin-top:6px">${esc(m.elfin.who)} has your <b>${esc(m.elfin.ln)}</b>. You have their <b>${esc(m.n)}</b>.</div>`).join("")}${w ? `<div style="margin-top:6px">${w} of your men ${w > 1 ? "are" : "is"} still wrapped until another owner rips.</div>` : ""}<div class="sm" style="margin:6px 0">Swap back, or keep them!</div><a class="btn" href="../trade/#team">Ask for my men back</a>`; }
 }
 $("#again").addEventListener("click", () => { if (CUR) { showPack(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" }); } });
 
@@ -283,8 +287,17 @@ const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
 let MINE = null, pendMail = "", signMsg = "";
 let MV = null;   // 🔁 cards traded away and in (cards/trades.mjs), read once per visit
-const traded = async (o) => { if (o && o.ok && o.id && o.cards) { MV = MV || moves(o.id); o.cards = withTrades(o.cards, await MV); } return o; };
+const traded = async (o) => { if (o && o.ok && o.id && o.cards) { o.raw = o.cards; MV = MV || moves(o.id); o.cards = withTrades(o.cards, await MV); } return o; };
 const post = (body) => fetch(API + "/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k }, body)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." })).then(traded);
+// 🧝 the elves mixed up the packs: right after your own Christmas pack, 3 of your men are swapped with 3 other owners (the trading relay
+// does it). If it doesn't answer, those cards stay wrapped and it's asked again on your next visit.
+let ELF = null;
+async function elves(o, deal) {
+  const r = await fetch(RELAY, { method: "POST", signal: AbortSignal.timeout(7000), headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ do: "elves", e: ME && ME.e, k: ME && ME.k }, deal || {})) }).then((x) => x.json()).catch(() => null);
+  ELF = r && r.ok ? r.elves : null; MV = moves(o.id); if (o.raw) o.cards = withTrades(o.raw, await MV);
+  const by = new Map(((ELF && ELF.s) || []).map((x) => [x.lost, x]));
+  if (o.pack) o.pack = o.pack.map((c) => { if (!c.elf) return c; const x = by.get(tradeId(c)); return x && x.gcd ? Object.assign({}, x.gcd, { elfin: { who: ELF.names[x.b], ln: x.ln } }) : Object.assign({}, c, { kind: "wrap" }); });
+}
 const web = (body) => fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, body)) }).then((r) => r.json()).catch(() => ({}));
 function signInHtml(why) {
   return `<div>${why}</div>${pendMail ? `<input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button class="btn" id="b2" type="button">Sign in</button>`
@@ -302,6 +315,7 @@ async function loadMine() {
   const o = await post({ do: "me" });
   if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else MINE = o;
   drawMine();
+  if (MINE && MINE.cards.some((c) => c.kind === "wrap")) { const m = MINE; await elves(m); if (MINE === m) drawMine(); }
 }
 // 📺 "Show my pulls on SBSN": on unless you switch it off. The switch and your name are only read when you open the box.
 let SB = null, sbMsg = "", sbOpen = false;
@@ -435,7 +449,7 @@ function drawMine() {
     (Object.keys(MINE.miniDone || {}).length ? `<span class="btn alt" style="opacity:.6">✓ 🎟 ${Object.keys(MINE.miniDone).length} mini pack${Object.keys(MINE.miniDone).length > 1 ? "s" : ""}</span>` : "");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
-  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran through New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open when Slip starts the <b>rip party</b> live, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. Want more of your own men? Trade for them. ${star}${legNote}
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran through New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open when Slip starts the <b>rip party</b> live, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. 🧝 The SmallBall elves mixed up the packs, so 3 of your men went to 3 other owners, and you have one of each of theirs. Swap back, or keep them! ${star}${legNote}
     <div class="xm">${xm}</div>${sbsnBox()}${tkBoxes()}${PRIZES.map(prizeBox).join("")}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
   wireRoom(box); wireSbsn(box); wireTk(box);
   box.querySelectorAll("button[data-pz]").forEach((b) => b.onclick = async () => {
@@ -449,7 +463,8 @@ function drawMine() {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
     SRC = { src: b.hasAttribute("data-leg") ? "leg" : b.hasAttribute("data-hill") ? "hill" : b.dataset.mini ? "mini" : "xmas", no: b.dataset.x || b.hasAttribute("data-lg") ? Object.keys(o.xmas || {}).length : 0 };
-    MINE = o; CUR = { club: o.team ? (o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : o.pack[0].club, men: o.pack }; drawMine();
+    const home = o.pack[0].club; if (o.elf) { $("#msg").textContent = "🧝 The elves are busy…"; await elves(o, o.elf); }
+    MINE = o; CUR = { club: o.team ? (o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : home, men: o.pack }; drawMine();
     showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
   });
@@ -483,12 +498,12 @@ function bkPages(tab) {
   const all = MINE.cards, own = ownSet(), pages = [], chunk = (items, label) => { for (let i = 0; i < Math.max(1, items.length); i += 9) pages.push({ label, items: items.slice(i, i + 9) }); };
   if (tab === "mine") {
     for (const t of (MINE.clubs || []).map(String)) {
-      const mine = all.filter((c) => !c.box && !c.kind && c.club && String(c.club.t) === t), men = ROSTER[t] || [], used = new Set(), items = [];
+      const mine = all.filter((c) => !c.box && (!c.kind || c.kind === "wrap") && c.club && String(c.club.t) === t), men = ROSTER[t] || [], used = new Set(), items = [];
       for (const m of men) { const have = mine.filter((c) => String(c.id) === String(m.id)).sort((a, b) => RANK(b) - RANK(a)); if (have[0]) { items.push(have[0]); used.add(have[0]); } else items.push({ ghost: m.n, pos: m.pos }); }
       mine.filter((c) => !used.has(c)).sort((a, b) => RANK(b) - RANK(a)).forEach((c) => items.push(c));
       if (items.length) chunk(items, clubName(t));
     }
-  } else if (tab === "shiny") chunk(all.filter((c) => !c.box && (c.par || c.one || (c.kind && c.kind !== "leg"))).sort((a, b) => RANK(b) - RANK(a)), "Shinies");
+  } else if (tab === "shiny") chunk(all.filter((c) => !c.box && (c.par || c.one || (c.kind && c.kind !== "leg" && c.kind !== "wrap"))).sort((a, b) => RANK(b) - RANK(a)), "Shinies");
   else if (tab === "leg") chunk(all.filter((c) => !c.box && c.kind === "leg"), "Legends");
   else if (tab === "box") chunk(all.filter((c) => c.box), "📦 Extras box");
   else chunk(all.filter((c) => !c.box && !c.kind && !(c.club && own.has(String(c.club.t)))).sort((a, b) => String(a.club && a.club.n).localeCompare(String(b.club && b.club.n)) || RANK(b) - RANK(a)), "Other clubs");
