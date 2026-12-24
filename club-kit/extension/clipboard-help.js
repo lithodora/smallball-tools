@@ -97,7 +97,7 @@
         "<li><b>Baseball Scorecard</b>: a bound scorebook with a spiral, ledger columns, serif headings and typewriter numbers.</li>" +
         "<li><b>Club Kit Classic</b>: the Club Kit's own panels: navy cards, gold tabs, the blue banner and plain type that's easy to read.</li></ul>"),
       T("backup", "Backup and your data",
-        "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log.</li>" +
+        "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log. The kit also saves itself every day you use it and keeps the last 7.</li>" +
         "<li>Restoring a backup on another device brings it all over.</li>" +
         "<li>Nothing is sent anywhere, and nothing on the ClipBoard changes SmallBall until you take it to the field.</li></ul>"),
     ],

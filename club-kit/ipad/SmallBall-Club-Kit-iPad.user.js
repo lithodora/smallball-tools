@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.356.0
+// @version      1.357.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -460,7 +460,7 @@ const SBX_TABLET = true;
         "<li><b>Baseball Scorecard</b>: a bound scorebook with a spiral, ledger columns, serif headings and typewriter numbers.</li>" +
         "<li><b>Club Kit Classic</b>: the Club Kit's own panels: navy cards, gold tabs, the blue banner and plain type that's easy to read.</li></ul>"),
       T("backup", "Backup and your data",
-        "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log.</li>" +
+        "<ul><li>Everything lives on this device, in this browser. ⚙ → 🧰 Kit → 💾 Back up saves it all: plans, the week, roles, your presets, the look, notes, objectives and the training log. The kit also saves itself every day you use it and keeps the last 7.</li>" +
         "<li>Restoring a backup on another device brings it all over.</li>" +
         "<li>Nothing is sent anywhere, and nothing on the ClipBoard changes SmallBall until you take it to the field.</li></ul>"),
     ],
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.356.0";   // filled in by the build
+  const KIT_VERSION = "1.357.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4387,7 +4387,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       '<div class="s-row"><b style="min-width:140px">🕐 Times</b><label>Show tournament, Hill and SBSN times in <select data-tz>' + TZ_LIST.map(([v, l]) => '<option value="' + v + '"' + (tzPick() === v ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select></label><span class="muted">Eastern shows your own time beside it when you aren\'t on Eastern.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🧰 Trainer’s Assistant</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (as many as you like), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
-    const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
+    const kit = !q || match("kit version what's new health backup restore autosave reset start over move share device") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
     const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
     // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
@@ -4529,6 +4529,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.357.0", d: "Dec 23", k: "small", items: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ⚙ settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."], mob: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ☰ → Kit settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."] },
     { v: "1.356.0", d: "Dec 23", k: "big", t: "⚾ Baseball only is on", items: ["⚾ <b>Baseball only is now the way games open:</b> you see the whole park, and the score, count and play by play sit on top of the game. Want SmallBall's own scoreboard, SmallCast and the hanging Ks back over the park? Press <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, or picked your own SmallCast layout in 📺 View, nothing changed for you."], mob: ["⚾ <b>Baseball only is now the way games open:</b> the whole park fills the player, and the score, count and plays sit on top. Want SmallBall's own scoreboard back over the park? Tap <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, nothing changed for you."] },
     { v: "1.355.0", d: "Dec 23", k: "small", items: ["🕰️ <b>The Mall, News and Help in 2005:</b> three more pages in the 2005 trial. The Mall entrance sits above the same Ticket Shop, Home Plate News is back in its old columns, and How to Play lists today's chapters."], mob: [] },
     { v: "1.354.0", d: "Dec 23", k: "small", items: ["🎄 <b>The rip party is coming soon:</b> Slip will start it live, so there's no set time any more. When it starts, your 5 free Christmas packs open and the kit tells you."] },
@@ -5953,7 +5954,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|seen-version|live-hidden|live-min)/;   // caches, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|crashguard|migrate|store-ed|store-move|fresh|mykit-back)/;   // caches and marks that belong to this browser, not settings
   // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
   // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
   // club by club, whichever log has the later session or snapshot is kept (tpMerge).
@@ -5965,62 +5966,203 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return JSON.stringify(a);
   }
   const BIG_KEYS = /^sbx-skins$/;   // stadium pictures: optional, they can be large
+  const EXT_KEYS = ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"];   // what a computer keeps in the add-on's own storage
   const b64e = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
   const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
   const csGet = (keys) => new Promise((res) => { try { chrome.storage.local.get(keys, (r) => res(r || {})); } catch (_) { res({}); } });
-  async function makeBackup(withPics) {
+  const csSet = (o) => new Promise((res) => { try { chrome.storage.local.set(o, () => res(!chrome.runtime.lastError)); } catch (_) { res(false); } });
+  const lsRaw = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const kitKeys = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sbx/.test(k)) L.push(k); } } catch (_) {} return L; };
+  async function kitSnap(withPics) {
     const ls = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!/^sbx/.test(k) || BACKUP_SKIP.test(k) || (!withPics && BIG_KEYS.test(k))) continue;
-      ls[k] = localStorage.getItem(k);
-    }
+    for (const k of kitKeys()) if (!BACKUP_SKIP.test(k) && (withPics || !BIG_KEYS.test(k))) ls[k] = lsRaw(k);
     let ext = null;
     if (hasChromeStorage) {
-      ext = await csGet(["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"]);
+      ext = await csGet(EXT_KEYS); delete ls[LS_STORE];
       if (!withPics) delete ext.sbxLogos;
     } else if (!withPics && ls[LS_STORE]) {
       try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
     }
-    return "SBXKIT1:" + b64e(JSON.stringify({ v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), ls: ls, ext: ext }));
+    return { v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), th: lsRaw("sb.theme"), ls: ls, ext: ext };
+  }
+  const makeBackup = async (withPics) => "SBXKIT1:" + b64e(JSON.stringify(await kitSnap(withPics)));
+  // Writes a save into this kit. exact: also takes out settings the save didn't have (going back to one of this device's own
+  // saves). Clubs, notes and logos live in different places on a computer and a phone, so they are moved to where this one
+  // keeps them. Returns what didn't fit (SmallBall's page storage holds about 5 MB).
+  async function kitPut(d, exact) {
+    const ls = Object.assign({}, d.ls), full = []; let ext = d.ext || {};
+    if (!d.ext && ls[LS_STORE]) { try { ext = JSON.parse(ls[LS_STORE]) || {}; } catch (_) {} }
+    delete ls[LS_STORE];
+    if ((d.from === "private kit") !== (kitEdition() === "private kit") && ls[SEEN_KEY]) ls[SEEN_KEY] = KIT_VERSION;   // the two count their versions differently
+    const ok = (k) => /^sbx/.test(k) && !BACKUP_SKIP.test(k);
+    if (exact) for (const k of kitKeys()) if (ok(k) && k !== LS_STORE && !(k in ls) && !BIG_KEYS.test(k) && !BACKUP_HIST.test(k)) { try { localStorage.removeItem(k); } catch (_) {} }
+    for (const k of Object.keys(ls).filter(ok).sort((a, b) => String(ls[a]).length - String(ls[b]).length)) {   // small ones first, so a full browser only loses the big ones
+      try { localStorage.setItem(k, BACKUP_HIST.test(k) ? tpMerge(lsRaw(k), ls[k]) : ls[k]); } catch (_) { full.push(k); }
+    }
+    if (d.th === "dark" || d.th === "light") { try { localStorage.setItem("sb.theme", d.th); } catch (_) {} }
+    const put = {}; for (const k of EXT_KEYS) if (ext[k] != null) put[k] = ext[k];
+    if (Object.keys(put).length) {
+      if (hasChromeStorage) { if (!(await csSet(put))) full.push("clubs"); }
+      else { try { localStorage.setItem(LS_STORE, JSON.stringify({ ...lsGet(), ...put })); } catch (_) { full.push(LS_STORE); } }
+    }
+    return full;
+  }
+  function kitRead(raw) {
+    raw = String(raw || "").trim();
+    try { const d = raw.startsWith("SBXKIT1:") ? JSON.parse(b64d(raw.slice(8))) : null; return d && d.v === 1 && d.ls && typeof d.ls === "object" ? d : null; } catch (_) { return null; }
+  }
+  // ───────── 💾 Autosave (Slip, Dec 23: "autosave a settings back up for safety", "Try to pick up where left off if it loads new on ya") ─────────
+  // The kit saves itself: once shortly after a page opens and again when you leave it. One save a day, the last 7 days, plus one
+  // before every restore or start-over. They sit in the browser's own database (IndexedDB "sbx-kit-save"), apart from the page
+  // storage the settings live in, and computers also keep the newest in the add-on's storage, so clearing one leaves the other.
+  // Nothing is sent anywhere. A phone's "clear website data" takes both: only a file kept elsewhere helps there.
+  // svBack(): a kit that opens with no sign it was ever used, on a device that has a save, puts the save back and reloads.
+  // localStorage "sbx-fresh" = this player chose to start over, so nothing comes back by itself.
+  const SV_FRESH = "sbx-fresh", SV_DID = "sbx-put-back", SV_DAYS = 7, SV_KEPT = 4;
+  const kitNew = () => !lsRaw(TOUR_KEY) && !lsRaw(SEEN_KEY);
+  let svDb = null, svAt = 0;
+  const svOpen = () => svDb || (svDb = new Promise((res) => {
+    try {
+      const rq = indexedDB.open("sbx-kit-save", 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("s");
+      rq.onsuccess = () => res(rq.result); rq.onerror = rq.onblocked = () => res(null);
+      setTimeout(() => res(null), 4000);
+    } catch (_) { res(null); }
+  }));
+  // fn(store) may return a request; its result comes back once the write is safely done (null = it didn't work)
+  const svTx = async (mode, fn) => { const db = await svOpen(); if (!db) return null; return new Promise((res) => { try { const tx = db.transaction("s", mode), r = fn(tx.objectStore("s")); tx.oncomplete = () => res(r && "result" in r ? r.result : true); tx.onerror = tx.onabort = () => res(null); } catch (_) { res(null); } }); };
+  const svDay = (t) => { const d = new Date(t); return "d:" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  async function svTake(why) {   // why = a save kept on its own (before a restore or a start-over), with the pictures in it
+    if (!why && (kitNew() || Date.now() - svAt < 60000)) return false;
+    svAt = Date.now();
+    const d = await kitSnap(true); if (why) d.why = why;
+    const pics = { skins: d.ls["sbx-skins"] || null, logos: null };
+    if (!why) {   // the pictures are big: the daily saves share one copy
+      delete d.ls["sbx-skins"];
+      if (d.ext) { pics.logos = d.ext.sbxLogos || null; delete d.ext.sbxLogos; }
+      else if (d.ls[LS_STORE]) { try { const o = JSON.parse(d.ls[LS_STORE]); pics.logos = o.sbxLogos || null; delete o.sbxLogos; d.ls[LS_STORE] = JSON.stringify(o); } catch (_) {} }
+    }
+    const done = await svTx("readwrite", (s) => {
+      s.put(d, why ? "k:" + Date.now() : svDay(Date.now()));
+      if (!why) { if (pics.skins) s.put(pics.skins, "p:skins"); if (pics.logos && Object.keys(pics.logos).length) s.put(pics.logos, "p:logos"); }
+      const ks = s.getAllKeys(); ks.onsuccess = () => { const K = ks.result.map(String); for (const [p, n] of [["d:", SV_DAYS], ["k:", SV_KEPT]]) K.filter((k) => k.startsWith(p)).sort().slice(0, -n).forEach((k) => s.delete(k)); };
+    });
+    if (hasChromeStorage && !why && JSON.stringify(d).length < 3e6) await csSet({ sbxSave: d });
+    return !!done;
+  }
+  async function svList() {   // newest first: [key, save]
+    const L = [], keys = await svTx("readonly", (s) => s.getAllKeys()) || [], all = await svTx("readonly", (s) => s.getAll()) || [];
+    keys.forEach((k, i) => { if (/^[dk]:/.test(k) && all[i] && all[i].ls) L.push([String(k), all[i]]); });
+    if (hasChromeStorage) { const c = (await csGet(["sbxSave"])).sbxSave; if (c && c.ls && !L.some(([, d]) => d.at === c.at || svDay(d.at) === svDay(c.at) && !d.why && d.at > c.at)) L.push(["ext", c]); }
+    return L.sort((a, b) => Date.parse(b[1].at) - Date.parse(a[1].at));
+  }
+  async function svUse(d) {   // go back to one of this device's own saves; pictures you still have stay
+    d = { ...d, ls: { ...d.ls }, ext: d.ext ? { ...d.ext } : null };
+    if (!d.why) {
+      const skins = await svTx("readonly", (s) => s.get("p:skins")), logos = await svTx("readonly", (s) => s.get("p:logos"));
+      if (typeof skins === "string" && !lsRaw("sbx-skins")) d.ls["sbx-skins"] = skins;
+      const mine = hasChromeStorage ? (await csGet(["sbxLogos"])).sbxLogos : lsGet().sbxLogos;
+      if (logos && typeof logos === "object" && !(mine && Object.keys(mine).length)) {
+        if (d.ext) d.ext.sbxLogos = logos; else { let o = {}; try { o = JSON.parse(d.ls[LS_STORE] || "{}") || {}; } catch (_) {} o.sbxLogos = logos; d.ls[LS_STORE] = JSON.stringify(o); }
+      }
+    }
+    return kitPut(d, true);
+  }
+  const svGo = (did) => { try { sessionStorage.setItem(SV_DID, did); } catch (_) {} location.reload(); };
+  async function svBack() {   // never on the trainer or a game: the next page does it
+    if (!kitNew() || lsRaw(SV_FRESH) || /^\/training/.test(location.pathname)) return;
+    try { if (sessionStorage.getItem(SV_DID)) return; } catch (_) { return; }
+    const top = (await svList()).find(([, d]) => !d.why); if (!top || !kitNew()) return;
+    await svUse(top[1]); if (kitNew()) return;   // it didn't take: leave the page alone
+    svGo("auto|" + top[1].at);
+  }
+  const svWhen = (at) => { const d = new Date(at), n = new Date(), y = new Date(n - 864e5), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return (d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + ", " + t; };
+  function svLine() {   // after the reload: one quiet line
+    let b = ""; try { b = sessionStorage.getItem(SV_DID) || ""; if (b && b !== "seen") sessionStorage.setItem(SV_DID, "seen"); } catch (_) {}
+    if (!b || b === "seen" || b === "fresh") return;
+    const [k, at] = b.split("|");
+    popLite({ id: "sbx-sv-line", ms: 14000, art: '<span style="font-size:26px;line-height:1">💾</span>', t: k === "look" ? "Switches and look are reset" : "Your kit is back", s: k === "look" ? "Your clubs, notes and plans are all here." : at ? "Saved " + svWhen(at).replace(/^[TY](?=oday|ester)/, (c) => c.toLowerCase()) + "." : "Everything is where you left it.", b: k === "look" ? "Undo" : "See saves", go: () => openBackup() });
+  }
+  // ↺ "Switches and look": only how the kit looks and what is on. Clubs, notes, lineups, plans, logos, skins and sign-ins stay.
+  const SV_LOOK = /^sbx-(features|palette|pal-2005|starstyle|starcolor|pops|y05|y05-off|tabs-min|menus2|dash-collapsed|card-min|card-open|chips|squad-view|squad-prev|sq-num|sq-ro|sq-rng|sb-rng|wing-style|wing-scope|cast-(fold|place|pos|tab)|at-(focus|mode|place|pos|rails|restfirst|selpl|selpos|side|sort|tb|view|weak)|cb-(look|stfmt|tint|logloc)|dt-(size|sort|skin|heat|pies|roomy|icons|board|board-tab|pen|cages|cagetag|live|chime|darkelf|0rest|restall|direct-off)|st-board-tab|st-pcard-off|stpp-set|stpp-fs|bstop|bstop-fold|bonly|easy|wspd|wspot|wspot-on|livebar|livebar-m2|mdock-open|mcast-more|mcpan-off|trnzoom|batboard-z|bzoom|fit|nofs|tz|games-mode|games-open|my-view|mine-corner|chat-field|ch-corner|unis|onetab|tix-view|allclubs-sort|skins-off|bgtrain|keeprest|pinall)$/;
+  async function svReset(all) {
+    if (!(await svTake(all ? "before a fresh start" : "before a reset"))) return false;
+    if (all && hasChromeStorage) await new Promise((res) => { try { chrome.storage.local.remove(EXT_KEYS, res); } catch (_) { res(); } });
+    for (const k of kitKeys()) if (all ? !/^sbx-box-v/.test(k) : SV_LOOK.test(k)) { try { localStorage.removeItem(k); } catch (_) {} }
+    if (all) { try { localStorage.setItem(SV_FRESH, String(Date.now())); } catch (_) {} }
+    svGo(all ? "fresh" : "look"); return true;
+  }
+  if (window.top === window) {
+    svBack().catch(() => {}); setTimeout(() => { try { svLine(); } catch (_) {} }, 2200);
+    setTimeout(() => svTake().catch(() => {}), 20000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) svTake().catch(() => {}); });
+    // phones: ask the browser not to throw the saves out when it tidies up (Firefox would show a question, so not there)
+    if ((MOBILE || TABLET) && !/Firefox\/|FxiOS/.test(navigator.userAgent)) { try { navigator.storage.persist().catch(() => {}); } catch (_) {} }
   }
   function openBackup() {
-    const ov = sbxModal("💾 Back up / restore your Club Kit", `<div class="muted">Your clubs, notes, feature switches, saved lineups, ClipBoard plans, roles and presets, the training log and other settings, as one code. Copy it somewhere safe, or paste it on another device (Chrome, phone or iPad) to set the kit up the same way.</div>
-      <p><b>Back up</b> <label class="muted" style="margin-left:8px"><input type="checkbox" data-pics> include logos and stadium pictures (bigger)</label></p>
-      <textarea readonly data-out placeholder="Press Make a backup code"></textarea>
-      <div class="acts"><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy</button><button class="b go" type="button" data-mk>Make a backup code</button></div>
-      <p style="margin-top:16px"><b>Restore</b> <span class="muted">Paste a backup code. It replaces the settings on this device, then reloads.</span></p>
-      <textarea data-in placeholder="SBXKIT1:…"></textarea>
-      <div class="acts"><button class="b" type="button" data-file>📂 Open a file</button><button class="b go" type="button" data-rs>Restore</button></div><div class="msg"></div>`, true);
-    const $ = (s) => ov.querySelector(s), msg = (t) => { $(".msg").innerHTML = t; };
-    $("[data-mk]").onclick = async () => {
-      const code = await makeBackup($("[data-pics]").checked);
-      $("[data-out]").value = code; $("[data-cp]").disabled = $("[data-dl]").disabled = false;
-      msg("Backup ready: " + Math.max(1, Math.round(code.length / 1024)) + " KB.");
-    };
-    $("[data-cp]").onclick = async () => { try { await navigator.clipboard.writeText($("[data-out]").value); msg("📋 Copied."); } catch (_) { $("[data-out]").select(); msg("Select-all is on: copy it with your keyboard or long-press."); } };
+    const hand = MOBILE || TABLET;
+    const ov = sbxModal("💾 Back up, restore and move your kit", `<div class="muted">Your clubs, notes, switches, saved lineups, ClipBoard plans, training log and look.</div>
+      <p><b>Saved on this device</b></p>
+      <div data-svl class="muted">Looking…</div>
+      <div class="muted" style="margin-top:6px">The kit saves itself every day you use it and keeps the last ${SV_DAYS}. ${hand ? "Clearing this browser's website data erases these too, so keep a file somewhere else as well." : "If your settings ever go missing, it puts the newest one back by itself."}</div>
+      <p style="margin-top:18px"><b>Move to another computer or phone</b></p>
+      <div class="muted">1. Get your kit out of here. 2. On the other device, open this same window and use Restore.</div>
+      <p><label class="muted"><input type="checkbox" data-pics> Include logos and stadium pictures (bigger)</label></p>
+      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-share hidden>📤 Send the file</button><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy as a code</button></div>
+      <textarea readonly data-out hidden></textarea>
+      <div class="muted" style="margin-top:8px">🔒 It holds your kit sign-ins (alerts, clan) and saved ticket codes. Send it only to yourself.</div>
+      <p style="margin-top:18px"><b>Restore</b> <span class="muted">Open the file, or paste the code. This device is saved first, so you can go back.</span></p>
+      <textarea data-in placeholder="SBXKIT1:…" style="min-height:64px"></textarea>
+      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-file>📂 Open a file</button><button class="b go" type="button" data-rs>Restore</button></div>
+      <p style="margin-top:18px"><b>Start over</b> <span class="muted">This device is saved first, so you can go back.</span></p>
+      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-wipe="look">↺ Reset switches and look</button><button class="b" type="button" data-wipe="all">🧹 Start fresh, like a new kit</button></div><div class="msg" role="status"></div>`, true);
+    const $ = (s) => ov.querySelector(s), msg = (t) => { $(".msg").innerHTML = t; $(".msg").scrollIntoView({ block: "nearest" }); };
+    // first press asks, second press does it; it calms down again after 6 seconds
+    const sure = (btn, label) => { if (btn.dataset.sure === "1") return true; const was = btn.textContent; btn.dataset.sure = "1"; btn.textContent = label; btn.classList.add("go"); setTimeout(() => { if (btn.isConnected && btn.dataset.sure === "1") { btn.dataset.sure = ""; btn.textContent = was; if (!btn.hasAttribute("data-rs")) btn.classList.remove("go"); } }, 6000); return false; };
+    const kept = "❌ This browser won't keep a save right now, so nothing was changed. Use Save as a file first, then try in a normal (not private) window.";
+    const bad = (full) => { msg("⚠️ Put back, except for what didn't fit in this browser: " + (full.includes("sbx-skins") ? "stadium pictures" : "some larger items") + ". Reloading…"); };
+    let code = "", saves = [];
+    const build = async () => { code = ""; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = true; const c = await makeBackup($("[data-pics]").checked); code = c; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = false; };
+    const name = "SmallBall-Club-Kit-backup-" + new Date().toISOString().slice(0, 10) + ".txt";
+    const file = () => new File([code], name, { type: "text/plain" });
+    try { if (hand && navigator.canShare && navigator.canShare({ files: [new File(["x"], name, { type: "text/plain" })] })) $("[data-share]").hidden = false; } catch (_) {}
+    $("[data-pics]").onchange = build; build();
+    $("[data-share]").onclick = () => { navigator.share({ files: [file()] }).then(() => msg("📤 Sent. Open it on the other device."), (e) => { if (!e || e.name !== "AbortError") msg("That didn't work here. Try Save as a file."); }); };
+    $("[data-cp]").onclick = async () => { try { await navigator.clipboard.writeText(code); msg("📋 Copied (" + Math.max(1, Math.round(code.length / 1024)) + " KB). Paste it under Restore on the other device."); } catch (_) { const o = $("[data-out]"); o.hidden = false; o.value = code; o.select(); msg("Copy the code in the box yourself: it's selected."); } };
     $("[data-dl]").onclick = () => {
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("[data-out]").value], { type: "text/plain" }));
-      a.download = "SmallBall-Club-Kit-backup-" + new Date().toISOString().slice(0, 10) + ".txt"; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file());
+      a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); msg("⬇️ Saved as " + name + ".");
     };
     $("[data-file]").onclick = () => {
       const f = document.createElement("input"); f.type = "file"; f.accept = ".txt,text/plain";
-      f.onchange = () => { const r = new FileReader(); r.onload = () => { $("[data-in]").value = String(r.result || "").trim(); msg("File loaded. Press Restore."); }; if (f.files[0]) r.readAsText(f.files[0]); };
+      f.onchange = () => { const r = new FileReader(); r.onload = () => { $("[data-in]").value = String(r.result || "").trim(); const d = kitRead(r.result); msg(d ? "File loaded: " + esc(d.from || "?") + ", " + esc(svWhen(d.at)) + ". Press Restore." : "❌ That isn't a Club Kit backup file."); }; if (f.files[0]) r.readAsText(f.files[0]); };
       f.click();
     };
-    $("[data-rs]").onclick = async () => {
-      const raw = $("[data-in]").value.trim();
-      let d; try { if (!raw.startsWith("SBXKIT1:")) throw 0; d = JSON.parse(b64d(raw.slice(8))); if (!d || d.v !== 1 || typeof d.ls !== "object") throw 0; } catch (_) { msg("❌ That isn't a Club Kit backup code. It should start with SBXKIT1:"); return; }
-      const btn = $("[data-rs]");
-      if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Yes, replace my settings"; msg("This backup is from " + esc(d.from || "?") + " (" + esc(d.kit || "?") + "), " + esc(String(d.at || "").slice(0, 10)) + ". Press again to restore."); return; }
-      try {
-        Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, BACKUP_HIST.test(k) ? tpMerge(localStorage.getItem(k), d.ls[k]) : d.ls[k]); });
-        const ext = d.ext || {};
-        if (hasChromeStorage) { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) await new Promise((res) => chrome.storage.local.set(put, res)); }
-        else { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) lsSet(put); }
-        msg("✅ Restored. Reloading…"); setTimeout(() => location.reload(), 700);
-      } catch (e) { msg("❌ Couldn't restore: " + esc(e.message || e)); }
+    $("[data-rs]").onclick = async (e) => {
+      const btn = e.currentTarget, d = kitRead($("[data-in]").value); if (!d) { msg("❌ That isn't a Club Kit backup code. It should start with SBXKIT1:"); return; }
+      if (!sure(btn, "Yes, replace my settings")) { msg("This backup is from " + esc(d.from || "?") + " (" + esc(d.kit || "?") + "), " + esc(svWhen(d.at)) + ". Press again to restore."); return; }
+      btn.disabled = true;
+      if (!kitNew() && !(await svTake("before a restore"))) { btn.disabled = false; msg(kept); return; }
+      const full = await kitPut(d); if (full.length) bad(full); else msg("✅ Restored. Reloading…");
+      setTimeout(() => svGo("back"), full.length ? 3500 : 500);
     };
+    ov.querySelectorAll("[data-wipe]").forEach((b) => (b.onclick = async () => {
+      const all = b.dataset.wipe === "all";
+      if (!sure(b, "Yes, do it")) { msg(all ? "Clears everything the kit knows on this device: clubs, notes, plans, logos, sign-ins. Nothing on SmallBall changes. Press again to do it." : "Every switch, color and layout goes back to how the kit ships. Clubs, notes, plans and logos stay. Press again to do it."); return; }
+      if (!(await svReset(all))) msg(kept);
+    }));
+    svList().then((L) => {
+      saves = L; const box = $("[data-svl]"); if (!box) return;
+      if (!L.length) { box.textContent = "No saves yet. The first one is made about 20 seconds after you open a page."; return; }
+      box.classList.remove("muted");
+      box.innerHTML = L.map(([, d], i) => `<div class="row" style="align-items:center"><span style="flex:1;min-width:0">${esc(svWhen(d.at))}<br><span class="muted">${d.why ? "Kept " + esc(d.why) : "Autosave"} · ${esc(d.from || "?")} ${esc(d.kit || "")}</span></span><button class="b" type="button" data-sv="${i}">Go back to this</button></div>`).join("");
+      box.querySelectorAll("[data-sv]").forEach((b) => (b.onclick = async () => {
+        const d = saves[+b.dataset.sv][1]; if (!sure(b, "Yes, go back")) return;
+        if (!kitNew() && !(await svTake("before a restore"))) { msg(kept); return; }
+        const full = await svUse(d); if (full.length) bad(full);
+        setTimeout(() => svGo("back|" + d.at), full.length ? 3500 : 0);
+      }));
+    });
   }
   if (window.top === window) setTimeout(() => {
     let toured = false; try { toured = !!localStorage.getItem(TOUR_KEY); } catch (_) {}

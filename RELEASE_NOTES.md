@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.356.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.356.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.356.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.356.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.357.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.357.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.357.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.357.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -38,6 +38,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.357.0: 💾 your kit saves itself)
+- 💾 **The kit saves itself every day you use it** and keeps the last 7 days, on your device. If your settings ever go missing, it puts the newest save back by itself and tells you.
+- **Start over, safely:** ⚙ settings → 💾 Back up / restore can reset just your switches and look, or start fresh like a brand-new kit. It saves first, so you can go back.
+- **Moving to another computer or phone is easier:** save your kit as a file (phones can send it straight from the window) or copy it as a code, then open it on the other device. Clubs and notes from a phone now land on a computer too; before, they were left behind.
+- On a phone, clearing the browser's website data erases these saves as well, so keep a file somewhere else.
 
 ## December 23, 2026 (Club Kit 1.356.0: ⚾ Baseball only is on to start)
 - ⚾ **Baseball only is now the way games open:** you see the whole park, and the score, count and play by play sit on top of the game. On computers, phones and iPads.

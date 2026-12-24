@@ -215,8 +215,8 @@ await p.evaluate(() => localStorage.setItem("sbx-tplog-v1", JSON.stringify({ 77:
 await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "kit" }))); await p.waitForTimeout(600);
 ok(await p.locator("#ss-clipboard").count() === 1 && /Trainer’s Assistant ClipBoard/.test(await p.locator("#ss-clipboard").innerText()), "⚙ settings has a 📋 ClipBoard section (look, Site colors accent, ST guide format)");
 await p.evaluate(() => document.querySelector('#sbx-set [data-t="backup"]').click()); await p.waitForTimeout(400);
-await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(700);
-const code = await p.evaluate(() => document.querySelector("[data-out]").value);
+await p.waitForSelector("#sbx-modal [data-cp]:not([disabled])", { state: "attached" });
+const [dl] = await Promise.all([p.waitForEvent("download"), p.evaluate(() => document.querySelector("#sbx-modal [data-dl]").click())]), code = fs.readFileSync(await dl.path(), "utf8");
 const bk = JSON.parse(Buffer.from(code.slice(8), "base64").toString("utf8"));
 ok(["sbx-clipboard", "sbx-cb-roles", "sbx-cb-presets", "sbx-cb-look", "sbx-ptag", "sbx-trainplan", "sbx-tplog-v1"].every((k) => k in bk.ls), "Backup carries plans, roles, presets, the look, pitcher tags, notes and the training log");
 await p.evaluate(() => localStorage.setItem("sbx-tplog-v1", JSON.stringify({ 77: { sessions: [{ at: 5000 }, { at: 9000, spent: { 11: 4 } }] } })));

@@ -19,7 +19,8 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
 ⚙ CLUB KIT SETTINGS: TOOLS (new in 1.37.0)
   ✨ What's new: shows once after each update; reopen it any time.
   🩺 Health check: checks your sign-in, clubs, Hill and tournament data, and your kit version; 📋 copy the report for slipnsliders.
-  💾 Back up / restore: one code (or a file) with your clubs, notes, switches and saved lineups, for a new device or a reinstall.
+  💾 Back up / restore: the kit saves itself every day you use it and keeps the last 7. Go back to any of them, start over, or take
+  your clubs, notes, switches and saved lineups to another computer or phone as a file or a code. Nothing is sent anywhere.
 
 🧪 PLAYEROPTIMIZER III BY JON2S (new in 1.26.0, computer editions)
   Jon2s's lineup optimizer, built in with his blessing. Open one of your clubs and scroll to LINEUP:
