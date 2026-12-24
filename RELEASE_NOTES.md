@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎤 **Slip'n'Interviews, in full (website):** all six 2009 interviews are up word for word, one page per guest: Stubs, BryceHockey, oaf, Epiphanic, Jimmygfat and Roughnecks. smallball.club/lore/slipninterviews/
 - ⚓ **Who Sank the HMS Dauntless? (website):** a new Lore whodunit: a free ticket, a twelve-minute window, and a confession four years late. smallball.club/lore/
 - 📜 **Slip'n'Interviews (website):** a new Lore story from Slip's 2009 interview blog, with Stubs, BryceHockey, oaf, Epiphanic, Jimmygfat and Roughnecks, plus three new character cards. smallball.club/lore/
 - 🛡️ **Five more old clans on the Clan HQ wall (website):** StL, CtD, gSg, SBCA and SeS, from the old Official SmallBall Clan List, each waiting to be claimed. smallball.club/clans/

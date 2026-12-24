@@ -25,15 +25,19 @@ function render(s,chars){
       if(c.who&&c.who.length){const w=el('div','st-who');c.who.forEach(id=>{const ch=chars.find(x=>x.id===id);w.append(link(ch?ch.name:id,ROOT+'#c-'+id))});a.append(w)}
       g.append(a)});cs.append(g);root.append(cs)}
   const sec=el('section','st-sec');sec.append(el('h2',null,s.logTitle||'The story'));
+  if(s.interview&&s.interview.length){const iv=el('div','st-iv'),who={q:'Slip',a:s.guest||''};
+    s.interview.forEach(b=>{const d=el('div','st-iv-'+b.t);if(who[b.t])d.append(el('b','st-iv-who',who[b.t]));b.x.forEach(x=>d.append(el('p',null,x)));iv.append(d)});
+    sec.append(iv)}
   const ol=el('ol','st-log');
   (s.chapters||[]).forEach(c=>{const li=el('li');if(c.id)li.id=c.id;li.append(el('time',null,c.date||''));
     const h3=el('h3',null,c.title||'');if(c.tag)h3.append(el('span','tag',c.tag));li.append(h3);
     (Array.isArray(c.text)?c.text:[c.text]).filter(Boolean).forEach(p=>li.append(el('p',null,p)));
     (c.quotes||[]).forEach(q=>{const b=el('blockquote');b.append(el('p',null,'“'+q[0]+'”'));if(q[1])b.append(el('cite',null,'— '+q[1]));li.append(b)});
-    if(c.links&&c.links.length){const p=el('p','src');c.links.forEach(([t,u],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(t,u))});li.append(p)}
+    if(c.pics&&c.pics.length){const g=el('div','st-pics');c.pics.forEach(([src,alt])=>{const i=el('img');i.src=src;i.alt=alt;i.loading='lazy';g.append(i)});li.append(g)}
+    if(c.links&&c.links.length){const p=el('p',c.go?'st-go':'src');c.links.forEach(([t,u],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(t,u))});li.append(p)}
     if(c.thread){const p=el('p','src');p.append(link('Read the original thread','https://www.archives.sbforums.org/phpBB2/viewtopic.php?t='+c.thread));li.append(p)}
     ol.append(li)});
-  sec.append(ol);root.append(sec);
+  if(ol.children.length)sec.append(ol);root.append(sec);
   if(s.cast&&s.cast.length){const cs=el('section','st-sec');cs.append(el('h2',null,'Cast'));const w=el('div','st-cast');
     s.cast.forEach(id=>{const c=chars.find(x=>x.id===id);w.append(link(c?c.name:id,ROOT+'#c-'+id))});cs.append(w);root.append(cs)}
   if(s.nav&&s.nav.length){const ns=el('section','st-sec');ns.append(el('h2',null,'Keep reading'));const w=el('div','st-nav');
