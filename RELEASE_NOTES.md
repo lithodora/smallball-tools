@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🛡️ **Five more old clans on the Clan HQ wall (website):** StL, CtD, gSg, SBCA and SeS, from the old Official SmallBall Clan List, each waiting to be claimed. smallball.club/clans/
 - 📜 **Clan Wars, five years on (website):** The Comeback Years gets an epilogue, the 2014 call for a Clan Wars anniversary tournament. smallball.club/lore/comeback-years/
 - 📜 **The OaF Clan (website):** a new Lore story about the clan that was “still excepting applicashuns” nine years after it opened. smallball.club/lore/
 - 📜 **The Official Clan List (website):** an old list shared by Slip, with the rosters of the last four clans (SBD, StL, TkO, XsT) and the seventeen “clans of the past”, five of which are open again on Clan HQ. smallball.club/lore/
