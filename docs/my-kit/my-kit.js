@@ -3,9 +3,9 @@
 (function () {
   'use strict';
   var K = window.SBKit, EMB = window.parent !== window, HOSTS = ['https://play.smallball.com'], PO = '', API = 'https://smallball-bot.bamafan425.workers.dev/feedback';
-  // 📬 Sending answers to Slip. Keep this false until the Chrome listing's Data usage boxes are ticked and the Firefox notice is
-  // agreed with Lithodora (docs/STORE.md). While it is false nobody is asked, and nothing leaves the device.
-  var SEND = false;
+  // 📬 Sending answers to Slip, only from players who say yes. Off in Firefox until its listing's data notice is agreed with
+  // Lithodora (docs/STORE.md): there nobody is asked, and nothing leaves the device.
+  var SEND = !/Firefox|FxiOS/.test(navigator.userAgent);
   var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }, clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var C = { set: [], looks: [], look: '', undo: null, name: '', club: '', tok: '', ed: '' }, CUR = {}, INFO = {}, ORDER = [];
   // S is kept by the kit: a = answers · pre = the setup picked · fav · ov = switches changed by hand · last/off = what was on and off

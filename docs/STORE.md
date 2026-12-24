@@ -68,8 +68,8 @@ review, so the banner would nag store users about a version they can't get yet).
 - **Remote code:** No. **Data collected:** only what a player chooses to send: a logo, a chat message, a 👍 👎 vote (with
   their owner name) or a 📝 Feedback report (what they wrote, a name, screenshots, the page and kit settings). See the privacy page.
 - **Data usage boxes (Privacy practices tab):** tick Personally identifiable information, Personal communications, Website content and
-  User activity. 🧰 My Club Kit keeps its answers on the device; sending them stays off (`SEND` in `docs/my-kit/my-kit.js`) until these
-  boxes are ticked, the Firefox data notice is agreed with Lithodora, and the privacy page's "What it sends" table has a line for it.
+  User activity. 🧰 My Club Kit sends a player's answers only after a yes. It stays off in Firefox (`SEND` in
+  `docs/my-kit/my-kit.js`) until the Firefox data notice is agreed with Lithodora.
 - **☁️ Online copy (Club Kit kit code):** sends the player's settings, locked with their own code, only after they turn it on. It's covered by the
   same boxes and has its line on the privacy page. `clOk()` in `kit.js` keeps it out of the Firefox add-on until the Firefox data notice
   (`data_collection_permissions`) is agreed with Lithodora; then drop that check.
