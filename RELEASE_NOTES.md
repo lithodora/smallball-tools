@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ✨ **No more flicker on the Deluxe Trainer field** (Club Kit 1.360.1): on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put at any screen speed.
+- **Remembered (website):** a quiet page for SmallBallers who have passed away, linked from the bottom of the Lore page. smallball.club/remembered/
 - 🔗 **Read the original threads (website):** The 2007 SmallBall Awards, The Villain Vote and The Comeback Years now link the old forum threads they came from, next to each chapter and in Sources. smallball.club/lore/
 - ⏰ **The Week SmallBall Came Back (website):** a new Lore story, day by day: the poll of August 14, 2007, the morning everybody wondered if it was really the Commish, and the rush to the chat room. smallball.club/lore/
 - 🗓️ **Old Timers aka “addicts” (website):** a new Lore story from July 2007. 37 owners tell how they found SmallBall, and seven of eight club birthdays check out to the day. smallball.club/lore/
