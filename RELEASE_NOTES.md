@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.355.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.355.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.355.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.355.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.356.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.356.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.356.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.356.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -38,6 +38,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.356.0: ⚾ Baseball only is on to start)
+- ⚾ **Baseball only is now the way games open:** you see the whole park, and the score, count and play by play sit on top of the game. On computers, phones and iPads.
+- **Want SmallBall's own scoreboard back?** Press **⚾ Baseball only** under the game. It stays the way you leave it. If you had turned it off, or picked your own SmallCast layout in 📺 View, nothing changed for you.
+- 📣 One small note says so the first time you open a game, off the field, once. 😤 Grumpy Mode skips it.
+- Picking Jumbotron, Below, Above, Float or Off in 📺 View now brings SmallCast back right away, even with Baseball only on.
 
 ## December 23, 2026 (Club Kit 1.355.0: 🕰️ the Mall, News and Help in 2005)
 - 🕰️ **Three more pages in the 2005 trial:** the Mall entrance (the Ticket Shop, cart and checkout below it are unchanged), Home Plate News in its old three columns, and How to Play with today's chapters. Same switch as the other 2005 pages, computers only.

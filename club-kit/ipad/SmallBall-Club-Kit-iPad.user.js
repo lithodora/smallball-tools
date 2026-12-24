@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.355.0
+// @version      1.356.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.355.0";   // filled in by the build
+  const KIT_VERSION = "1.356.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1549,6 +1549,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
+      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
+      #sbx-bo-line { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; color: #fff; font: 600 13px/1.35 system-ui, sans-serif; } #sbx-bo-line span { flex: 1; min-width: 0; } #sbx-bo-line b { color: #fde68a; }
+      #sbx-bo-line button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; background: #facc15; color: #1b1300; font: 800 12px/1 system-ui, sans-serif; border-radius: 999px; padding: 9px 12px; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
       #sbx-wbar #sbx-fit { position: static !important; inset: auto !important; display: inline-flex !important; align-items: center; border-radius: 999px; padding: 7px 14px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
       #sbx-wbar #tk-qthis { position: static !important; left: auto !important; bottom: auto !important; z-index: auto !important; box-shadow: none !important; padding: 7px 12px !important; white-space: nowrap; }
@@ -3383,10 +3386,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
   // ⚾ Baseball only (Dec 13, Slip's ask): hides SmallBall's own scoreboard (the box it lays over the top of the park) while
-  // watching a game, so the whole stadium skin shows. Only hidden on screen; nothing in the game changes. Off to start.
+  // watching a game, so the whole stadium skin shows. Only hidden on screen; nothing in the game changes.
   // Best with skins that have real art in that spot (some Gallery skins painted an empty board there).
   const BONLY = "sbx-bonly";
-  const bonlyOn = () => { if (/[?&]sbch=1\b/.test(location.search)) return true; try { return localStorage.getItem(BONLY) === "1"; } catch (_) { return false; } };
+  // On to start since Dec 23 (Slip: "Default to baseball only mode and nudge that it's in"). "sbx-bonly" is written only when a
+  // player presses the switch ("1" / "0"), and that always wins. Not pressed yet = on, except for a player who had picked a
+  // layout Baseball only would hide (📺 View: Jumbotron, Below, Above, Float or Off), in ?sbxsafe, or with the top box score
+  // switched off (there would be no score anywhere).
+  const bonlySaid = () => { try { return localStorage.getItem(BONLY); } catch (_) { return "0"; } };
+  const bonlyDef = () => { try { return !SAFE && localStorage.getItem("sbx-bstop") !== "0" && (MOBILE || (FEAT.cast !== false && wlGet().mode === "full")); } catch (_) { return false; } };
+  const bonlyOn = () => { if (/[?&]sbch=1\b/.test(location.search)) return true; const v = bonlySaid(); return v === "1" || (v !== "0" && bonlyDef()); };
   const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
   bonlyApply();
   // ⚾ On the game page itself (Slip, Dec 13: "so I can turn it on and off while watching"): a button in SmallBall's own
@@ -3397,13 +3406,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (!g) {
       g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard, its big pitch calls, SmallCast and the hanging Ks over the park so the whole stadium shows (press again to bring it back)";
       g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only <i>OFF</i></button>';
-      g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); try { castTick(); bxPaint(); bxZoom(); } catch (_) {} };
+      g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); document.getElementById("sbx-bo-line")?.remove(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); try { castTick(); bxPaint(); bxZoom(); } catch (_) {} };
       ctl.appendChild(g);
     }
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  // 📣 One light line, once: Baseball only is on now and where its switch is. Kept your own layout? Then it offers to try it.
+  // Quiet for anyone who has pressed the switch before; 😤 Grumpy, 🔕 and 1️⃣ all count (kind "bonly").
+  const BONLY_SEEN = "sbx-bonly-nudge", BONLY_T0 = Date.now();
+  function bonlyLit() {
+    const b = document.querySelector("#sbx-bonly-grp button"); if (!b) return;
+    b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000);
+  }
+  function bonlyNudge() {
+    if (Date.now() - BONLY_T0 < 6000 || document.hidden || bonlySaid() !== null || localStorage.getItem(BONLY_SEEN) || /[?&]sbch=1\b/.test(location.search)) return;
+    if (SAFE || !document.querySelector("#sbx-wbar #sbx-bonly-grp") || document.getElementById("sbx-wtour")) return;
+    const isOn = bonlyOn(); if (isOn && !document.getElementById("sbx-bstop")) return;   // not before the score is up top
+    const T = isOn ? "Baseball only is on" : "Try Baseball only", s = isOn ? "Whole park, score on top. The switch is under the game." : "See the whole park, with the score on top.";
+    if (!spotRoom()) {   // a phone: no room off the field for a card, so it's a line in the bar under the game, by the switch itself
+      if (!popOk("bonly") || popBusy() || (POP.k && POP.k !== "bonly")) return;
+      POP.k = "bonly"; popMark("bonly"); localStorage.setItem(BONLY_SEEN, "1");
+      const d = document.createElement("div"); d.id = "sbx-bo-line"; d.setAttribute("role", "status");
+      d.innerHTML = "<span><b>⚾ " + T + ".</b> " + (isOn ? "Whole park, score on top. This green button is the switch." : esc(s) + " It's this button.") + '</span><button type="button" aria-label="Got it">Got it</button>';
+      const end = () => { d.remove(); document.querySelector("#sbx-bonly-grp button")?.classList.remove("sbx-bo-lit"); };
+      d.onclick = (e) => { e.stopPropagation(); if (e.target.closest("button")) end(); };
+      document.getElementById("sbx-bonly-grp").after(d); document.querySelector("#sbx-bonly-grp button").classList.add("sbx-bo-lit"); setTimeout(end, 30000);
+      return;
+    }
+    if (!popTurn("bonly")) return;
+    localStorage.setItem(BONLY_SEEN, "1");
+    popLite({ k: "bonly", ms: 15000, art: '<span style="font-size:26px;line-height:1">⚾</span>', t: T, s, b: isOn ? "Show me" : "Turn it on",
+      go: () => { if (!isOn) { try { localStorage.setItem(BONLY, "1"); } catch (_) {} bonlyApply(); bonlyBtn(); try { castTick(); bxPaint(); bxZoom(); } catch (_) {} } bonlyLit(); } });
+  }
   // 🎛 The watch bar (Dec 13, Slip: "move this bar below the game player"): SmallBall's own speed/size row (#stage-ctl) is
   // moved, as it is, out of the field into a bar right under it, with the kit's 📺 View and ⚾ Baseball only at its end.
   // SmallBall's buttons keep their own wiring (nothing is pressed for it). Not on the On Air tab, which hides the row.
@@ -3462,6 +3498,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       else if (k === "jumbo") wlSet({ mode: "board" });
       else castSetPlace(k);
     }
+    if (k !== "wide" && k !== "narrow" && k !== "rot" && bonlySaid() === "1") { try { localStorage.removeItem(BONLY); } catch (_) {} }   // Baseball only hides these layouts: picking one brings SmallBall's scoreboard and SmallCast back
+    try { bonlyApply(); bonlyBtn(); } catch (_) {}
     if (CAST) CAST.sig = ""; try { castTick(); } catch (_) {} try { if (CAST) castPaint(); } catch (_) {} try { castWings(k === "off" ? null : CAST ? 1 : null); } catch (_) {}
     try { wbar(); } catch (_) {}
   }
@@ -4491,6 +4529,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.356.0", d: "Dec 23", k: "big", t: "⚾ Baseball only is on", items: ["⚾ <b>Baseball only is now the way games open:</b> you see the whole park, and the score, count and play by play sit on top of the game. Want SmallBall's own scoreboard, SmallCast and the hanging Ks back over the park? Press <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, or picked your own SmallCast layout in 📺 View, nothing changed for you."], mob: ["⚾ <b>Baseball only is now the way games open:</b> the whole park fills the player, and the score, count and plays sit on top. Want SmallBall's own scoreboard back over the park? Tap <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, nothing changed for you."] },
     { v: "1.355.0", d: "Dec 23", k: "small", items: ["🕰️ <b>The Mall, News and Help in 2005:</b> three more pages in the 2005 trial. The Mall entrance sits above the same Ticket Shop, Home Plate News is back in its old columns, and How to Play lists today's chapters."], mob: [] },
     { v: "1.354.0", d: "Dec 23", k: "small", items: ["🎄 <b>The rip party is coming soon:</b> Slip will start it live, so there's no set time any more. When it starts, your 5 free Christmas packs open and the kit tells you."] },
     { v: "1.353.0", d: "Dec 23", items: ["🎄 <b>Season of Giving:</b> SmallBall's flash sale has Deluxe Trainers at $10 until Thu, Dec 24, 6:11 PM Eastern. Stock up for your own club, and gift one to club 1552 for the future of the game. smallball.club/cards/gifts/ has the presents under the tree and a giving meter. The kit shows it full screen once, never over a game."] },
@@ -5492,7 +5531,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -11435,13 +11474,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     { t: "🧰 The toolbar", sel: ".sbx-dash .wtools", b: "Radio, Skins, Multiview, Add this game, Share and Settings all live here while you watch." },
     { t: "✏️ Make it fit your screen", sel: "#sbx-wbar .wb-vw, #sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>📺 View</b> under the game picks a layout (wide or narrow wings, Jumbotron, below, above, float). <b>✏️ Edit layout</b> fine-tunes it: size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
   ];
+  const WT_BONLY = { t: "⚾ Baseball only", sel: "#sbx-bonly-grp", b: "The whole park shows, with the <b>score, count and play by play on top</b> of the game. Want SmallBall's own scoreboard and SmallCast back over the park? Press <b>⚾ Baseball only</b> under the game." };   // instead of the scoreboard boxes, which it hides
   function watchTour(start) {
     let i = start || 0, lit = null; document.getElementById("sbx-wtour")?.remove();
     const el = document.createElement("div"); el.id = "sbx-wtour"; document.body.appendChild(el);
     const unlight = () => { if (lit) { lit.classList.remove("sbx-wt-lit"); lit = null; } };
     const done = () => { unlight(); el.remove(); try { localStorage.setItem(WT_KEY, "1"); } catch (_) {} };
     const paint = () => {
-      unlight(); const S = WT_STEPS[i], t = S.sel ? [...document.querySelectorAll(S.sel)].find((x) => x.offsetWidth) : null;
+      unlight(); const S = i === 1 && bonlyOn() ? WT_BONLY : WT_STEPS[i], t = S.sel ? [...document.querySelectorAll(S.sel)].find((x) => x.offsetWidth) : null;
       if (t) { lit = t; t.classList.add("sbx-wt-lit"); }
       el.innerHTML = `<div class="wt-h"><b>${S.t}</b><span>${i + 1} / ${WT_STEPS.length}</span><button type="button" data-x title="Close">✕</button></div><div class="wt-b">${S.b}${S.sel && !t ? `<div class="wt-n">(Not in this layout right now: switch to 🟩 Full to see it.)</div>` : ""}</div>` +
         `<div class="wt-f"><span class="wt-d">${WT_STEPS.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span>${i ? '<button type="button" data-b>Back</button>' : '<button type="button" data-x>Skip</button>'}` +
