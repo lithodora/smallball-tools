@@ -20,7 +20,7 @@ function render(s,chars){
   root.append(hero);
   if(s.stats&&s.stats.length){const g=el('div','st-stats');s.stats.forEach(([n,l])=>{const d=el('div');d.append(el('b',null,n),el('span',null,l));g.append(d)});root.append(g)}
   if(s.camps&&s.camps.length){const cs=el('section','st-sec');cs.append(el('h2',null,s.campsTitle||'Schools of thought'));if(s.campsDek)cs.append(el('p','st-dek st-cdek',s.campsDek));const g=el('div','st-camps');
-    s.camps.forEach(c=>{const a=el('article','st-camp');a.append(el('h3',null,c.name));a.append(el('p',null,c.belief));
+    s.camps.forEach(c=>{const a=el('article','st-camp');a.append(el('h3',s.keepCase?'keep':null,c.name));a.append(el('p',null,c.belief));
       if(c.quote){const b=el('blockquote');b.append(el('p',null,'“'+c.quote[0]+'”'));if(c.quote[1])b.append(el('cite',null,'— '+c.quote[1]));a.append(b)}
       if(c.who&&c.who.length){const w=el('div','st-who');c.who.forEach(id=>{const ch=chars.find(x=>x.id===id);w.append(link(ch?ch.name:id,ROOT+'#c-'+id))});a.append(w)}
       g.append(a)});cs.append(g);root.append(cs)}

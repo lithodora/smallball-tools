@@ -1,0 +1,153 @@
+{
+ "kicker": "Storyline · Clans · The official list",
+ "title": "The Official Clan List",
+ "titleAccent": "Four standing, seventeen gone",
+ "dates": "Around 2012 (our best guess)",
+ "accent": "#a3e635",
+ "dek": "Somebody kept an official list of SmallBall clans: who was in, who was taking members, and who was gone. Four clans were left. Seventeen had moved to the bottom, under Clans of the Past. Some of them had other ideas.",
+ "stats": [
+  [
+   "4",
+   "clans still standing"
+  ],
+  [
+   "55",
+   "names on the rosters"
+  ],
+  [
+   "17",
+   "clans of the past"
+  ],
+  [
+   "5",
+   "of those open again in 2026"
+  ]
+ ],
+ "keepCase": true,
+ "campsTitle": "The four still standing",
+ "campsDek": "Rosters as the list had them, in its own order.",
+ "camps": [
+  {
+   "name": "SBD · SmallBall Devils",
+   "belief": "9 members: Ivy, jerryscoins, Jon2s, Lancer, Martin, Mikey, Old_Guy, SpiritBlue, tthomp. New members by member vote.",
+   "who": [
+    "jon2s",
+    "tthomp"
+   ]
+  },
+  {
+   "name": "StL",
+   "belief": "5 members: Blackwell2010, cardinalsfan, cardinalsfre, redbirds33, StLCardsNblues. Taking members? Please inquire.",
+   "who": []
+  },
+  {
+   "name": "TkO · Total Knock Outs",
+   "belief": "16 members: Bigdogv65, -FM-, Fenny, GCool, iSo, JD_Titans, Jim, jwizz, Nelmo, mlthmp, RiP, Roughnecks, SpeeD, SuperBallz, TheReturnJT, tnowlman. Invitation only, inquiries welcome.",
+   "who": [
+    "iso",
+    "mlthmp",
+    "roughnecks"
+   ]
+  },
+  {
+   "name": "XsT",
+   "belief": "25 members: -G-, blameitonchemo, bowlerdude7733, BP, Carolinabill, chspogo, Flingz, gamebreaker101, Gooser, HotShot, huhytj, Illini Boy, LarryB, LCD, lostpatriot, Majik, MaluBro07, Money, reds, SlipnSliders, Smith, Tex, The Red Devil, The Troubadour, Utvol1982. Invitation only.",
+   "who": [
+    "slip",
+    "smith",
+    "utvol",
+    "lcd",
+    "money",
+    "gooser",
+    "bp"
+   ]
+  }
+ ],
+ "logTitle": "Reading between the names",
+ "chapters": [
+  {
+   "date": "When was it?",
+   "title": "A list with no date",
+   "text": "The list doesn't say when it was written, so we worked backwards. JBO sits with the clans of the past, but people were still wearing the JBO tag in the chat room in February 2012. That points to 2012 or later. It is an estimate. If you remember better, tell us.",
+   "links": [
+    [
+     "Add what you remember",
+     "../#submit"
+    ]
+   ]
+  },
+  {
+   "date": "2009 → the list",
+   "title": "Everybody switched sides",
+   "text": [
+    "In 2009 Roughnecks wore a JBO tag and Tex wore PvT. In 2010 GCool wore JBO and jwizz wore XsT.",
+    "By the time of the list, Roughnecks, GCool and jwizz are all TkO, and Tex is XsT."
+   ]
+  },
+  {
+   "date": "Fall 2009 → the list",
+   "title": "One clan left from Clan Wars",
+   "text": "Five clans fought the Clan Wars of 2009: XsT, JBO, AcA, PvT and DtW. Four of the five are now clans of the past. XsT, who won the war, has the longest roster on the list, with 25 names.",
+   "links": [
+    [
+     "The Clan Wars",
+     "../comeback-years/"
+    ]
+   ]
+  },
+  {
+   "date": "The bottom of the list",
+   "title": "Clans of the Past",
+   "text": "AcA, aSBa, aSi, CoC, CtD, DaM, DtW, gSg, JBO, LiMiT, PvT, SBCA, SeS, THC, TsT, TuS and UcA.",
+   "tag": "17 clans"
+  },
+  {
+   "date": "December 2026",
+   "title": "The past didn't stay there",
+   "text": [
+    "AcA, DaM, JBO, THC and TUS, five of those seventeen, have opened again on Clan HQ. So have SBD and XsT. TkO is back under a new name, the SmallBall Syndicate.",
+    "CtD, gSg, SBCA, SeS and StL have no spot on the wall yet. Were you in one of them?"
+   ],
+   "links": [
+    [
+     "Visit Clan HQ",
+     "../../clans/"
+    ]
+   ],
+   "tag": "5 back"
+  }
+ ],
+ "cast": [
+  "jon2s",
+  "tthomp",
+  "iso",
+  "mlthmp",
+  "roughnecks",
+  "slip",
+  "smith",
+  "utvol",
+  "lcd",
+  "money",
+  "gooser",
+  "bp"
+ ],
+ "nav": [
+  [
+   "Storyline",
+   "The Comeback Years",
+   "../comeback-years/"
+  ],
+  [
+   "Storyline",
+   "Champions & Clans",
+   "../champions-and-clans/"
+  ]
+ ],
+ "sources": [
+  [
+   "SmallBall Clan HQ",
+   "../../clans/"
+  ]
+ ],
+ "note": "From the Official SmallBall Clan List, sent in by Slip. Forum names only. The old clan websites are left out because those addresses may belong to someone else now. Clan tags from 2009 to 2012 come from saved chat pages."
+}
