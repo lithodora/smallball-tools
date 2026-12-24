@@ -17,6 +17,7 @@ line. This page is for anyone writing commentary.
 | `comedy.js` | Booth humor: Comedy only. Routines, situational bits (each with a trigger), observations, Mack's punchlines |
 | `guests.js` | Chet Lambert, Brock Callahan and Gary Plainfield: their lines after each kind of play, real knowledge, and the booth's answers |
 | `network.js` | Around the League: station IDs, transitions, reactions to scores, and network banter |
+| `hottakes.js` | Fans' hot takes: Mack's openings and Dewey's reactions (`take.*`; the takes themselves come from smallball.club/hottakes) |
 | `booth.js` | The booth test, the seventh-inning stretch, the batting cage on the trainer |
 | `lore.js`, `stories.js`, `trivia.js`, `synthia.js` | ⚠️ Slip's lore, the historical stories, the trivia and Synthia Small: **word for word**, don't edit (see below) |
 

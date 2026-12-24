@@ -197,6 +197,16 @@ All in `radio.js`. What was there, what was wrong, and what changed:
   open/minimized, and whether the radio was on. After a full page load a radio that was on in the last 30 minutes
   comes back at the first click or key press (`navigator.userActivation`; speech needs a user gesture).
   `localStorage["sbx-radio-tab"]` keeps it to one tab at a time.
+- **📌 Keep the radio in this tab** (1.361.0): `localStorage["sbx-radio-pin"]` = `{tab, page, at, gone}`. `tab` lives in
+  `sessionStorage["sbx-radio-pintab"]`, so the pin follows the tab from page to page; `page` is one page load, and `gone`
+  is set on `pagehide`, so a duplicated tab doesn't inherit it. A pinned tab ignores the "moved" message; other tabs
+  don't resume, and offer "Play it here instead". It's refreshed every 10 s and lapses 20 s after the tab closes
+  (90 s after a crash), or as soon as the radio is turned off there.
+- **🔥 Fans' hot takes** (1.361.0): `GET smallball-bot…/hottakes` (approved takes only), at most every 10 minutes and only
+  while the radio is on (cached in `sbx-radio-takes`). One every 20/25/30 minutes by How often they talk, between the
+  network's stories or in place of a trip around the league at a half-inning break, never on Game Day; the same take not
+  again within 24 hours (`take:<id>` and `topic:hottake` in `sbx-radio-hist-v1`).
+- Test for both, the folded bar and the Enhanced hardware check: `node tools/radio-requests-test.mjs [--only pin]`.
 - **News** comes from the kit, not new polling: `radio.js` sends `sbx-news-req` and `kit.js` answers `sbx-news` with
   what it already has (recent games and the tournament each belongs to, `/season` standings, tournaments and the
   Hill board from this repo's `docs/`, your clubs, aired-until times, the trainer's skill-gain events). The radio adds

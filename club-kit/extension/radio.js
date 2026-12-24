@@ -43,6 +43,9 @@
     #sbx-radio .hsp { flex: 1; }
     #sbx-radio .ib { flex: none; background: none; border: 0; color: #94a3b8; font: 700 14px/1 system-ui, sans-serif; padding: 4px 5px; border-radius: 7px; cursor: pointer; }
     #sbx-radio .ib:hover, #sbx-radio .ib:focus-visible { color: #fff; background: #1e293b; }
+    #sbx-radio .ib[data-act="pin"] { display: none; opacity: .55; filter: grayscale(1); }
+    #sbx-radio.canpin .ib[data-act="pin"] { display: inline-block; }
+    #sbx-radio .ib[data-act="pin"][aria-pressed="true"] { opacity: 1; filter: none; background: #7f1d1d; }
     #sbx-radio .big { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 14px system-ui, sans-serif; cursor: pointer; }
     #sbx-radio .big.on { background: #b91c1c; border-color: #ef4444; }
     #sbx-radio .big:disabled { cursor: default; opacity: 1; background: #172033; }
@@ -63,13 +66,15 @@
     #sbx-radio .vtx { width: 36px; text-align: right; font-size: 11.5px; opacity: .7; }
     #sbx-radio .mini { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
     #sbx-radio .kbar { height: 6px; margin-top: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; } #sbx-radio .kbar i { display: block; height: 100%; background: #22c55e; }
-    #sbx-radio .mb { display: none; align-items: center; gap: 6px; cursor: grab; touch-action: none; }
-    #sbx-radio.min { width: 420px; padding: 6px 8px; border-radius: 999px; overflow: hidden; }
+    #sbx-radio .mb { display: none; align-items: center; gap: 3px; cursor: grab; touch-action: none; }
+    #sbx-radio.min { width: auto; max-width: min(290px, calc(100vw - 16px)); padding: 3px 7px 3px 4px; border-radius: 999px; overflow: hidden; }
     #sbx-radio.min .hd, #sbx-radio.min .full { display: none; }
     #sbx-radio.min .mb { display: flex; }
-    #sbx-radio .mb .pw { width: 28px; height: 28px; border-radius: 999px; background: #1e293b; color: #fff; font-size: 13px; }
+    #sbx-radio.min:is(.on, .wide) { width: 290px; }   /* one steady size while there are captions to show */
+    #sbx-radio .mb .ib { padding: 3px; font-size: 12px; }
+    #sbx-radio .mb .pw { width: 22px; height: 22px; padding: 0; margin-right: 2px; border-radius: 999px; background: #1e293b; color: #fff; font-size: 11px; }
     #sbx-radio.on .mb .pw { background: #b91c1c; }
-    #sbx-radio .mcap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+    #sbx-radio .mcap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
     #sbx-radio .mcap b { color: #fca5a5; } #sbx-radio .mcap .rrow, #sbx-radio .mcap .kbar { display: none; }
     #sbx-radio .mcap .mini { padding: 1px 6px; font-size: 11px; }
     /* ⚙️ Club Kit settings → 📻 SmallBall Radio: the kit's own look (navy cards, gold accents), plus a few booth controls */
@@ -97,7 +102,7 @@
   document.documentElement.appendChild(css);
   const ov = document.createElement("div"); ov.id = "sbx-radio"; ov.setAttribute("role", "region"); ov.setAttribute("aria-label", "SmallBall Radio");
   ov.innerHTML = `<div class="hd" data-drag title="Drag to move. Double-click to put it back in the corner."><b>📻 SmallBall Radio</b><span class="onair">ON AIR</span><span class="hsp"></span>
-      <button type="button" class="ib" data-act="gear" title="Radio settings" aria-label="Radio settings">⚙</button><button type="button" class="ib" data-act="min" title="Fold down to a radio bar" aria-label="Minimize">▁</button><button type="button" class="ib" data-act="close" title="Hide the panel (the radio keeps playing)" aria-label="Hide the panel">✕</button></div>
+      <button type="button" class="ib" data-act="pin" aria-pressed="false" aria-label="Keep the radio playing in this tab">📌</button><button type="button" class="ib" data-act="gear" title="Radio settings" aria-label="Radio settings">⚙</button><button type="button" class="ib" data-act="min" title="Fold down to a radio bar" aria-label="Minimize">▁</button><button type="button" class="ib" data-act="close" title="Hide the panel (the radio keeps playing)" aria-label="Hide the panel">✕</button></div>
     <div class="full">
       <button type="button" class="big" data-act="radio">📻 Turn the radio on</button>
       <div class="rstat"></div>
@@ -135,9 +140,13 @@
     const nv = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
     if (nv > 0) R.volBack = nv; R.vol = nv; rsave(); paintVol();
     // a little "🔊 75%" bubble over the 📻 Radio button (not while the open panel shows the level itself)
-    if (tip && !(ov.classList.contains("open") && !ov.classList.contains("min"))) { let t = document.getElementById("sbx-radio-voltip"); if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
-      const b = launch.getBoundingClientRect(); t.style.left = Math.round(b.left) + "px"; t.style.bottom = Math.round(window.innerHeight - b.top + 8) + "px";
-      t.textContent = `${volIcon()} ${volPct()}%`; t.classList.add("on"); clearTimeout(setVol.t); setVol.t = setTimeout(() => t.classList.remove("on"), 1100); }
+    if (tip && !(ov.classList.contains("open") && !ov.classList.contains("min"))) tipShow(`${volIcon()} ${volPct()}%`, 1100);
+  }
+  function tipShow(text, ms) {
+    let t = document.getElementById("sbx-radio-voltip"); if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
+    const b = launch.getBoundingClientRect(), shown = b.width > 0;   // (the Community Channel page hides the button)
+    t.style.left = (shown ? Math.round(b.left) : 16) + "px"; t.style.bottom = (shown ? Math.round(window.innerHeight - b.top + 8) : 16) + "px";
+    t.textContent = text; t.classList.add("on"); clearTimeout(tipShow.t); tipShow.t = setTimeout(() => t.classList.remove("on"), ms);
   }
   const volMute = () => setVol(R.vol > 0 ? 0 : (R.volBack || 0.8), true);
   launch.addEventListener("wheel", (e) => { e.preventDefault(); setVol((R.vol || 0) + (e.deltaY < 0 ? 0.05 : -0.05), true); }, { passive: false });
@@ -147,9 +156,36 @@
   const UIKEY = "sbx-radio-ui";
   let UI = {}; try { UI = JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}; } catch (_) { UI = {}; }
   const uiSave = () => { try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch (_) {} };
+  // 📌 Keep the radio playing in this tab: while a tab holds the pin, the radio doesn't move to another one. The pin is one
+  // record every tab can read, { tab, page, at, gone }: tab lasts as long as the browser tab does (sessionStorage), page is
+  // this page load. It's refreshed every 10 s and marked "gone" when the page goes away, so it follows the tab from page
+  // to page, and lets go by itself soon after the tab closes (20 s) or crashes (90 s: background tabs' timers run slowly).
+  const TABID = Math.random().toString(36).slice(2);
+  const PINK = "sbx-radio-pin", PINTABK = "sbx-radio-pintab";
+  const pinRead = () => { try { const v = JSON.parse(localStorage.getItem(PINK) || "null"); return v && v.page ? v : null; } catch (_) { return null; } };
+  const pinLive = (v) => !!v && (v.gone ? Date.now() - v.gone < 20000 : Date.now() - (v.at || 0) < 90000);
+  let PIN = false, PINTAB = ""; try { PINTAB = sessionStorage.getItem(PINTABK) || ""; } catch (_) {}
+  const pinMine = () => { const v = pinRead(); return !!v && v.page === TABID; };
+  const pinElse = () => { const v = pinRead(); return !PIN && !!v && v.page !== TABID && pinLive(v); };   // another tab holds it
+  function pinWrite(gone) { try { localStorage.setItem(PINK, JSON.stringify(Object.assign({ tab: PINTAB, page: TABID, at: Date.now() }, gone ? { gone: Date.now() } : {}))); } catch (_) {} }
+  function pinDrop() { if (pinMine()) try { localStorage.removeItem(PINK); } catch (_) {} PIN = false; }
+  // The same tab on its next page takes its pin along. A copy of the tab (Duplicate copies sessionStorage too) doesn't:
+  // there the first page is still open, so its pin isn't "gone".
+  { const v = pinRead(); if (v && PINTAB && v.tab === PINTAB && v.gone && UI.on && Date.now() - v.gone < 30 * 60000) { PIN = true; pinWrite(); } else PINTAB = ""; }
+  function setPin(on) {
+    if (on) {
+      if (PIN || pinElse() || !(R.on || resumeWait || prep === "radio")) return paintRadio();
+      if (!PINTAB) PINTAB = TABID; try { sessionStorage.setItem(PINTABK, PINTAB); } catch (_) {}
+      PIN = true; pinWrite();
+    } else pinDrop();
+    paintRadio();
+  }
+  const PIN_CAP = `📌 The radio is pinned to another tab. <button type="button" class="mini" data-act="pintake">Play it here instead</button>`;
   const setCap = (html) => { for (const el of ov.querySelectorAll(".rcap, .mcap")) el.innerHTML = html; };
   function paintStage() {
     launch.classList.toggle("on", !!R.on); ov.classList.toggle("on", !!R.on); paintVol();
+    ov.classList.toggle("canpin", !!(R.on || resumeWait || PIN)); ov.classList.toggle("wide", !!(prep || resumeWait));
+    { const b = ov.querySelector('[data-act="pin"]'); b.setAttribute("aria-pressed", PIN ? "true" : "false"); b.title = PIN ? "The radio stays in this tab. Click to let it move again" : "Keep the radio playing in this tab, whatever you do in your other tabs"; }
     ov.querySelectorAll('[data-act="radio"]').forEach((b) => {   // while the Enhanced voices get ready, the button is a status, not a control
       b.classList.toggle("on", !!R.on); b.disabled = prep === "radio";
       if (b.classList.contains("pw")) { b.innerHTML = prep === "radio" ? `<span class="spin" aria-hidden="true">⏳</span>` : "⏻"; b.title = prep === "radio" ? "Tuning in the station…" : R.on ? "On the air: click to turn off" : "Turn the radio on"; return; }
@@ -219,7 +255,7 @@
     mode: "auto", cats: {}, keep: false,
     bcast: true,     // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
     humor: "classic" };   // 1.103: Booth humor (classic, or comedy: the deadpan routines). Commentary storage: R.cstore
-  const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
+  const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["takes", "Fans' hot takes"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
   R.cats = Object.assign(Object.fromEntries(CATS.map(([k]) => [k, true])), R.cats && typeof R.cats === "object" ? R.cats : {});
@@ -1407,7 +1443,7 @@
     ["af_heart", "Heart (US woman)"], ["af_bella", "Bella (US woman)"], ["af_nicole", "Nicole (US woman)"], ["af_aoede", "Aoede (US woman)"], ["af_kore", "Kore (US woman)"], ["af_sarah", "Sarah (US woman)"], ["af_nova", "Nova (US woman)"], ["af_sky", "Sky (US woman)"], ["af_alloy", "Alloy (US woman)"], ["af_jessica", "Jessica (US woman)"], ["af_river", "River (US woman)"],
     ["bf_emma", "Emma (UK woman)"], ["bf_isabella", "Isabella (UK woman)"], ["bf_alice", "Alice (UK woman)"], ["bf_lily", "Lily (UK woman)"]];
   const KCHAR = [["p", "Mack Ramsey"], ["c", "Dewey Seeds"], ["s", "Synthia Small"], ["quiz", "Chet Lambert"], ["qb", "Brock Callahan"], ["obvious", "Gary Plainfield"]];
-  const K = { st: "off", want: false, op: "", frame: null, port: null, dev: "", dtype: "", phase: "", loaded: 0, total: 0, err: "", note: "", busy: null, seq: 0, mem: new Map(), memBytes: 0, gens: [], fails: 0, rtf: 1, slow: false, late: 0, made: 0, hits: 0, disk: new Set(), getting: new Set(), fixed: new Set(), pre: null, src: null, usage: null, helloT: 0, after: null, vT: 0 };
+  const K = { st: "off", want: false, op: "", frame: null, port: null, dev: "", dtype: "", phase: "", loaded: 0, total: 0, err: "", note: "", busy: null, seq: 0, mem: new Map(), memBytes: 0, gens: [], fails: 0, rtf: 1, slow: false, late: 0, made: 0, hits: 0, disk: new Set(), getting: new Set(), fixed: new Set(), pre: null, src: null, usage: null, helloT: 0, after: null, vT: 0, hi: false, pT: 0, perr: "" };
   const UA = navigator.userAgent;
   const kGpu = () => (R.kgpu && R.kgpu.ua === UA && "device" in R.kgpu ? R.kgpu : null);   // (a check from before the processor option is run again)              // the last hardware check (graphics card, else processor), in this browser version
   const kWant = () => (kGpu() && kGpu().skipGpu ? "wasm" : "");                 // this graphics card garbled the voices: straight to the processor
@@ -1566,39 +1602,47 @@
     const f = document.createElement("iframe");
     f.src = url; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "SmallBall Radio voice engine";
     f.style.cssText = "display:none!important";
-    K.frame = f;
+    K.frame = f; K.hi = false;
     f.addEventListener("load", () => {
       if (K.frame !== f) return;
       const ch = new MessageChannel(); K.port = ch.port1;
       ch.port1.onmessage = (e) => kMsg(e.data || {});
       try { f.contentWindow.postMessage({ t: "sbx-kokoro-hello" }, new URL(url).origin, [ch.port2]); } catch (e) { kFail("couldn't reach the voice engine (" + e.message + ")"); }
     });
-    K.helloT = setTimeout(() => { if (K.frame === f && !K.port) kFail("the voice engine didn't open"); }, 20000);
+    clearTimeout(K.helloT);
+    K.helloT = setTimeout(() => { if (K.frame === f && !K.hi) kFail("the voice engine didn't open"); }, 30000);   // (it loaded and never said hello counts too)
     (document.body || document.documentElement).appendChild(f);
   }
   // Load the model (after checking the graphics card, if this browser hasn't been checked yet).
   function kStart() {
     if (!kEff()) return;
     if (K.st === "ready" || (K.st === "loading" && K.want)) return;
-    K.want = true; K.st = "loading"; K.phase = "start"; K.err = ""; K.act = Date.now(); K.t0 = Date.now();
-    if (K.port) kBoot(); else kFrame();
+    K.want = true; K.st = "loading"; K.phase = "start"; K.err = ""; K.perr = ""; K.act = Date.now(); K.t0 = Date.now();
+    if (K.hi) kBoot(); else kFrame();
     kPaint(); paintStage();
   }
   function kBoot() {
-    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe", want: kWant() }); }
+    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kProbeSend(); }
     else kSend({ t: "init", voices: kCastVoices(), want: kWant(), checked: kChecked() });
     kPaint();
   }
   // Voices already checked on this graphics card in this browser (a card that garbles a voice garbles it every time)
   const kChecked = () => { const g = kGpu(); return g && g.ok && g.device === "webgpu" && Array.isArray(g.checked) ? g.checked : []; };
-  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe", want: kWant() }); else kFrame(); }
+  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.hi) kProbeSend(); else kFrame(); }
+  // The hardware check has a time limit, so the settings never say "Checking…" for good. (The engine gives up on a graphics
+  // card that doesn't answer after 20 seconds and tries the processor, so this one is for a check that never answers at all.)
+  const K_CHECK_S = 45;
+  function kProbeSend() {
+    clearTimeout(K.pT); kSend({ t: "probe", want: kWant() });
+    K.pT = setTimeout(() => { if (K.op === "probe" || (K.want && K.phase === "probe")) kFail(`the hardware check didn't answer within ${K_CHECK_S} seconds`); }, K_CHECK_S * 1000);
+  }
   function kStop() {   // unload the engine and free its memory (the downloads and saved clips stay)
-    clearTimeout(K.helloT);
+    clearTimeout(K.helloT); clearTimeout(K.pT);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; duck(false); }
     if (speaking && speaking.kw) { const w0 = speaking; clearTimeout(w0.kT); speaking = null; undelivered(w0, "engine"); setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
     kSend({ t: "bye" });   // unloaded on purpose: the voice host lets the engine go too (a page load doesn't say bye)
     { const pt = K.port, fr = K.frame; if (pt) pt.onmessage = null; setTimeout(() => { try { pt && pt.close(); } catch (_) {} if (fr) fr.remove(); }, 300); }   // (a moment for the bye to arrive)
-    Object.assign(K, { frame: null, port: null, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0, kept: false, keysAt: 0, t0: 0 });
+    Object.assign(K, { frame: null, port: null, hi: false, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0, kept: false, keysAt: 0, t0: 0 });
     warm = 0;
     K.getting.clear();
     kPaint(); paintStage();
@@ -1606,7 +1650,9 @@
   function kFail(why, gpu) {
     if (gpu) { R.kgpu = { ok: false, why, device: "", ua: UA, at: Date.now() }; rsave(); }
     K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = ""; warm = 0;
+    if (!kGpu()) K.perr = why;   // the hardware check itself never finished: the settings say why, with Check again
     if (speaking && speaking.kw) { const w0 = speaking; clearTimeout(w0.kT); speaking = null; undelivered(w0, "engine"); setTimeout(pump, 50); }
+    if (K.frame) kStop();   // close the engine, so trying again opens a new one
     if (prep) prepDone();   // go on the air (or run the test) with the Standard voices
     paintRadio(); paintDiag();
   }
@@ -1690,13 +1736,14 @@
   function kMsg(m) {
     K.act = Date.now();   // the engine is alive
     if (m.t === "hello") {
-      clearTimeout(K.helloT);
+      clearTimeout(K.helloT); K.hi = true;
       kSend({ t: "grace", ms: kGrace() });
       kSend({ t: "keys" }); kSend({ t: "usage" });   // every clip this browser has saved, so saved lines are never remade or skipped
-      if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe", want: kWant() });
+      if (K.want) kBoot(); else if (K.op === "probe") kProbeSend();
       if (K.after) { const a = K.after; K.after = null; a(); }
     }
     else if (m.t === "probe") {
+      clearTimeout(K.pT); K.perr = "";
       const skip = !!(kGpu() && kGpu().skipGpu && m.device === "wasm");
       R.kgpu = { ok: !!m.ok, why: m.why || m.gpuWhy || "", gpu: m.gpu || "", device: m.device || "", cpu: m.cpu || "", skipGpu: skip, ua: UA, at: Date.now() }; rsave();
       if (K.op === "probe") K.op = "";
@@ -1725,7 +1772,7 @@
         K.note = "The graphics card garbled the voices in testing, so they'll run on the processor instead.";
         kSend({ t: "bye" }); K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: "wasm" }); kPaint(); return;
       }
-      if (K.st === "loading" || K.want) kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); }
+      if (K.st === "loading" || K.want || K.op === "probe") kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); }
     }
     else if (m.t === "has") { if (m.id === "pre") kPreHave(m.keys || []); else (m.keys || []).forEach((k) => K.disk.add(k)); }
     else if (m.t === "usage" || m.t === "cleared") {
@@ -1957,7 +2004,7 @@
   try { K.start = JSON.parse(localStorage.getItem("sbx-radio-kstart") || "null"); } catch (_) {}
   function kDiag() {
     const g = kGpu();
-    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}${K.dev === "wasm" && K.threads ? `, ${K.threads} threads` : ""}`, g ? `hardware check: ${g.ok ? (g.device === "wasm" ? "processor" : "graphics card") : "failed"}${g.gpu ? ` (${g.gpu})` : g.cpu ? ` (${g.cpu})` : ""}${g.skipGpu ? ", graphics card skipped (garbled)" : ""}` : "hardware check: not run yet",
+    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}${K.dev === "wasm" && K.threads ? `, ${K.threads} threads` : ""}`, g ? `hardware check: ${g.ok ? (g.device === "wasm" ? "processor" : "graphics card") : "failed"}${g.gpu ? ` (${g.gpu})` : g.cpu ? ` (${g.cpu})` : ""}${g.skipGpu ? ", graphics card skipped (garbled)" : ""}` : K.perr ? `hardware check: failed (${K.perr})` : "hardware check: not run yet",
       `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`,
       K.start ? `last start: ${(K.start.ms / 1000).toFixed(1)} s in the engine (${Object.entries(K.start.phases).map(([k, v]) => `${KPH[k] || k} ${(v / 1000).toFixed(1)} s`).join(", ")})${K.start.pageMs ? `, ${(K.start.pageMs / 1000).toFixed(1)} s from the click` : ""}` : "",
       `booth: ${STATS.heard} lines heard, ${STATS.convsDone} conversations finished, ${STATS.convsDropped} dropped, ${Object.values(STATS.skip).reduce((a, b) => a + b, 0)} lines skipped`].filter(Boolean).join(" · ");
@@ -2061,11 +2108,12 @@
     const pv = (ch, n) => `<button type="button" class="s-btn" data-act="pv" data-ch="${ch}" title="Hear ${esc(n)}">▶</button>`;
     const sRows = TTS ? `<div class="vg">${KCHAR.map(([ch, n]) => `<div class="s-row"><span class="rl">${esc(n)}</span><select data-sv="${ch}" aria-label="${esc(n)}: Standard voice">${sOpts(sv(ch), ch === "p" || ch === "c" || ch === "s" ? ch : "g", ch)}</select>${pv(ch, n)}</div>`).join("")}</div>` : `<div class="s-row">This browser has no speech voices.</div>`;
     const eRows = `<div class="vg">${KCHAR.map(([ch, n]) => `<div class="s-row"><span class="rl">${esc(n)}</span><select data-ev="${ch}" aria-label="${esc(n)}: Enhanced voice">${eOpts(R.ev[ch])}</select>${pv(ch, n)}</div>`).join("")}</div>`;
-    const gpu = kGpu(), checking = K_OK && !gpu, on = kEff();
+    const gpu = kGpu(), checking = K_OK && !gpu && !K.perr, on = kEff();
     const why = !K_OK ? "this browser is missing something they need (WebAssembly or Web Audio in an extension)" : gpu && !gpu.ok ? gpu.why : "";
     const radioBtn = `<button type="button" class="s-btn ${R.on ? "on" : "go"}" data-act="radio"${prep === "radio" ? " disabled" : ""}>${prep === "radio" ? "⏳ Tuning in the station…" : R.on ? "📻 Turn the radio off" : "📻 Turn the radio on"}</button>`;
     H.innerHTML = `
       ${row("📻 On the air", `${radioBtn}<span class="muted">${esc(progLabel())}</span>`)}
+      ${row("📌 This tab", pinElse() ? `<span class="muted">The radio is pinned to another tab.</span><button type="button" class="s-btn" data-act="pintake">Play it here instead</button>` : `<label><input type="checkbox" data-r="pin"${PIN ? " checked" : ""}${R.on || resumeWait || PIN || prep === "radio" ? "" : " disabled"}> Keep the radio playing in this tab</label><span class="muted">${R.on || resumeWait || PIN || prep === "radio" ? "Your other SmallBall tabs won't take the radio away. It lets go when you close this tab or turn the radio off here." : "Turn the radio on in this tab first. While it's pinned, your other SmallBall tabs won't take the radio away."}</span>`)}
       ${row("🪟 Radio panel", `<button type="button" class="s-btn" data-act="show">Show the panel</button><button type="button" class="s-btn" data-act="resetpos">Reset its position</button><span class="muted">Drag it anywhere by its title bar; ▁ folds it into a radio bar. It stays where you put it on every page.</span>`)}
       <div class="rsub">🎚️ Programming</div>
       ${row("What's on", seg("mode", [["auto", "Automatic"], ["game", "Game Day"], ["league", "Around the League"]]) + `<span class="muted">${esc(MODE_NOTE[R.mode])}</span>`)}
@@ -2073,8 +2121,8 @@
       ${row("On the program", `<div class="cats">${CATS.map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"${R.cats[k] !== false ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div><span class="muted">Only real SmallBall data is reported: if something isn't available, that kind of report is simply left out. Finals wait until a game's report has aired, so nothing is spoiled.</span>`)}
       <div class="rsub">🎙️ Voices</div>
       ${TTS ? "" : `<div class="s-row warn">This browser has no speech voices${on ? ", so the radio needs the Enhanced voices below to talk here" : ", so the radio can't talk here"}.</div>`}
-      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on this computer, on the graphics card or, in Chrome and Edge, the processor; it's picked for you (one-time setup).</span>`)}
-      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU (most computers' built-in graphics qualify, in a recent Chrome or Edge, and Firefox on Windows from version 141), or, in Chrome, Edge or Brave, a processor with at least 4 threads. ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer can run the Enhanced voices, on its graphics card or processor (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">${gpu.device === "wasm" ? `Hardware check: passed, on the processor${gpu.cpu ? ` (${esc(gpu.cpu)})` : ""}, since ${gpu.skipGpu ? "the graphics card garbled the voices" : "no usable graphics card was found"}.` : `Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.`}</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
+      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && gpu)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on this computer, on the graphics card or, in Chrome and Edge, the processor; it's picked for you (one-time setup).</span>`)}
+      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU (most computers' built-in graphics qualify, in a recent Chrome or Edge, and Firefox on Windows from version 141), or, in Chrome, Edge or Brave, a processor with at least 4 threads. ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : K_OK && !gpu && K.perr ? `<div class="s-row warn">Couldn't check whether this computer can run the Enhanced voices: ${esc(K.perr)}. The radio uses the Standard voices meanwhile. <button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : checking ? `<div class="s-row">Checking whether this computer can run the Enhanced voices, on its graphics card or processor (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">${gpu.device === "wasm" ? `Hardware check: passed, on the processor${gpu.cpu ? ` (${esc(gpu.cpu)})` : ""}, since ${gpu.skipGpu ? "the graphics card garbled the voices" : "no usable graphics card was found"}.` : `Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.`}</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
       ${on ? `<div class="s-row"><p class="kstat"></p></div>
         ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. ${HOSTED ? "It also carries over to the next SmallBall page for 15 minutes instead of 3 (the trainer and the game player are their own pages)" : "In Firefox it can't survive a page load (the trainer and the game player are their own pages)"}, and it's let go after 15 minutes in a background tab.</span>`)}
         ${row("Commentary storage", seg("cstore", Object.entries(CSTORE).map(([k, L]) => [k, L.label])) + `<span class="muted">${esc(CSTORE[cstore()].label)}: ${esc(CSTORE[cstore()].what)}.</span><span class="muted kest">${kEstText()}</span><span class="muted">SmallBall Radio can prepare and save commentary in advance so announcers can respond more quickly during broadcasts. Saving more commentary reduces real-time processing requirements, improves responsiveness, reduces skipped lines and makes conversations smoother. All dialogue remains available regardless of your storage selection. Dialogue that is not permanently saved can still be generated and played as needed. Additional commentary is prepared progressively without requiring you to wait for the entire library before listening.</span>`)}
@@ -2102,21 +2150,25 @@
       <div class="s-row"><span class="muted rdiag"></span><span class="muted kdiag"></span></div>
       <details class="rhow"><summary>📋 How the broadcast goes</summary><ol class="muted">
         <li><b>Watching a game:</b> Mack and Dewey call it: the park and both starters, every batter, pitches, plays, the score, a guest after the first half, stories, trivia and the seventh-inning stretch at the breaks, the final. On Automatic, some breaks get a quick trip around the league, then "back to the action". A big play always comes first.</li>
-        <li><b>Training:</b> the booth keeps an eye on the practice field (from the Asst. Trainer's live gains): a player's good session, a skill reaching a round number, a training report now and then, plus scores and news.</li>
+        <li><b>Training:</b> the booth keeps an eye on the practice field (from the live gains in the Trainer's Assistant): a player's good session, a skill reaching a round number, a training report now and then, plus scores and news.</li>
         <li><b>Anywhere else:</b> sports radio: your clubs' results and standings, finals that matter to you, live games, tournaments (sign-ups closing, start times, winners), the Hill, standings and the season clock, with station breaks and the booth's own conversation in between.</li>
-        <li><b>Turning it on</b> takes a click (browsers need one before a page can talk). After that it stays on as you move around SmallBall: on a new page it comes back at your first click there. Only one tab plays at a time.</li>
-        <li><b>Nothing is made up:</b> every score, standing and result comes from SmallBall or the kit's own public files, the same ones SmallCast shows. No AI service, account or key is used.</li>
+        <li><b>Turning it on</b> takes a click (browsers need one before a page can talk). After that it stays on as you move around SmallBall: on a new page it comes back at your first click there. Only one tab plays at a time: the last one you turned it on in, or the one you pinned with 📌.</li>
+        <li><b>Nothing is made up:</b> every score, standing and result comes from SmallBall or the kit's own public files, the same ones SmallCast shows. Fans' hot takes come from smallball.club/hottakes, once they're approved. No AI service, account or key is used.</li>
       </ol></details>`;
     paintDiag(); kPaint();
     if (H.dataset.wired !== "1") { H.dataset.wired = "1"; H.addEventListener("click", onClick); H.addEventListener("input", onInput); }
-    if (K_OK && !kGpu() && !K.op && !K.want) kProbe();   // is Enhanced possible here? (a tiny check; nothing downloaded, the model isn't loaded)
+    if (K_OK && !kGpu() && !K.op && !K.want && !K.perr) kProbe();   // is Enhanced possible here? (a tiny check; nothing downloaded, the model isn't loaded)
   }
 
   // ---------- On and off ----------
   let resumeWait = false, resumedAt = 0;
   function radioToggle(auto) {
     resumeWait = false;
-    if (prep === "radio") { prep = ""; paintRadio(); return; }   // stop getting ready: the radio stays off
+    if (!R.on && prep !== "radio" && pinElse()) {   // another tab is keeping the radio: say so, and offer to move it
+      setCap(PIN_CAP); if (!auto && !ov.getClientRects().length) tipShow("📌 The radio is pinned to another tab", 3500);
+      paintRadio(); return;
+    }
+    if (prep === "radio") { prep = ""; pinDrop(); paintRadio(); return; }   // stop getting ready: the radio stays off
     if (R.on) { radioOff(); UI.on = false; uiSave(); return; }      // off: silence now, and the engine unloads
     stdOnly = false;
     if (!TTS && !kEff()) return;
@@ -2130,6 +2182,7 @@
     radioGo();
   }
   function radioOff(note) {
+    pinDrop();   // the pin goes when the radio does
     R.on = false; stdOnly = false; prep = ""; hush(); kHouse(); NET.started = 0;
     if (note) setCap(note); else setCap("");
     paintRadio();
@@ -2488,7 +2541,7 @@
         add(`ev:end:${sn}:${dd}`, "events", 50, [["p", `We're approaching the end of ${sn}: ${dd === 1 ? "just one day" : num(dd) + " days"} to go${tight >= 2 ? `, and in ${num(tight)} of the Pro Leagues the top three are within three wins of each other` : ""}.`]]);
       } else if (left > 0) add(`ev:days:${sn}:${dd}`, "events", 12, [["p", `${capF(num(dd))} days left in ${sn}.`]]);
     }
-    // 🏋️ training: the Asst. Trainer's live gains on the trainer, summed up per man (never every single point)
+    // 🏋️ training: the Trainer's Assistant's live gains on the trainer, summed up per man (never every single point)
     if (d.train && d.train.length) {
       for (const e of d.train) {
         if (e.at <= NET.trAt) continue; NET.trAt = Math.max(NET.trAt, e.at);
@@ -2514,7 +2567,7 @@
         add(`trs:${Math.floor(Date.now() / (12 * 60000))}`, "training", 50, [["p", `Training report from the practice field: ${num(NET.trSum)} skill points so far this session${club ? ` for the ${club}` : ""}${bn ? `, led by ${bn} with ${num(best.n)}` : ""}.`]]);
       }
     }
-    // 🏋️ the session on the trainer (the Asst. Trainer's numbers): TP spent for skill gained, and who's run dry
+    // 🏋️ the session on the trainer (the Trainer's Assistant's numbers): TP spent for skill gained, and who's run dry
     const Se = ctx === "training" && catOn("training") && d.sess;
     if (Se && Se.spent >= 10) {
       const club = nm2(Se.name || clubName(Se.team, "")), per = Se.gains ? Se.spent / Se.gains : 0;
@@ -2589,6 +2642,54 @@
     const l = lineOf("banter.idle", {}, x, { rest: 20 * 60000, filter: (e) => !e.needs && !/pitcher|wave|third row|organist|binoculars|popcorn|keep score|grounds crew/i.test(e.t) });
     if (l && (l.e.humor !== "comedy" || routineOk(false))) nsay(l.who, l.t, { lid: l.id, kind: "quip" });
   }
+  // ---- 🔥 Fans' hot takes: Mack reads one, Dewey reacts ----
+  // Fans send them at smallball.club/hottakes and Slip approves each one; only approved takes come back, with the name
+  // already cut to what may be read out. One at most every 20 to 30 minutes, at a half-inning break (Automatic) or between
+  // the network's stories, and the same take not again within a day. What's been heard is in the booth's memory
+  // (sbx-radio-hist-v1: "take:<id>" and "topic:hottake"), so it holds across pages and tabs.
+  const TAKES_URL = "https://smallball-bot.bamafan425.workers.dev/hottakes", TAKESK = "sbx-radio-takes";
+  const TAKE = { at: 0, list: [], tried: 0, busy: false };
+  const TAKE_GAP = { quiet: 30 * 60000, steady: 25 * 60000, nonstop: 20 * 60000 };
+  const takesOn = () => R.on && catOn("takes") && R.quips !== "off" && R.mode !== "game" && CHB.role !== "listen";
+  // Said out loud, so no ™, emoji, links or # signs
+  const takeText = (s, n) => String(s == null ? "" : s).replace(/https?:\/\/\S+|<\/?[a-z][^<>]{0,60}>/gi, "").replace(/[™®©#*_~`|<>\[\]{}\\]/g, "").replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1f1e6}-\u{1f1ff}\u{1f3fb}-\u{1f3ff}]/gu, "").replace(/\s+/g, " ").trim().slice(0, n);
+  function takesIn(a) {
+    return (Array.isArray(a) ? a : []).slice(0, 60).map((x) => {
+      let t = takeText(x && x.t, 240); if (!x || !x.id || t.length < 4) return null;
+      if (!/[.!?…]["'”’)]?$/.test(t)) t += ".";
+      return { id: String(x.id).slice(0, 40), t, topic: String(x.topic || "other"), heat: Math.min(3, Math.max(1, +x.heat || 1)), who: takeText(x.who, 40) || "a fan", reply: takeText(x.reply, 240) };
+    }).filter(Boolean);
+  }
+  async function takesRefresh() {
+    if (TAKE.busy || Date.now() - TAKE.at < 10 * 60000) return;
+    try { const c = JSON.parse(localStorage.getItem(TAKESK) || "null"); if (c && c.at > TAKE.at) { TAKE.at = c.at; TAKE.list = takesIn(c.takes); if (Date.now() - c.at < 10 * 60000) return; } } catch (_) {}
+    TAKE.busy = true; TAKE.at = Date.now();   // (a failed try waits its turn too)
+    try {
+      const r = await fetch(TAKES_URL, { credentials: "omit" }); if (!r.ok) throw new Error("HTTP " + r.status);
+      TAKE.list = takesIn((await r.json()).takes);
+      try { localStorage.setItem(TAKESK, JSON.stringify({ at: TAKE.at, takes: TAKE.list })); } catch (_) {}
+    } catch (_) {}
+    TAKE.busy = false;
+  }
+  setInterval(() => { if (takesOn()) takesRefresh(); }, 5000);
+  // The next take to read, or null: never heard first, then the longest ago.
+  function takeNext() {
+    const now = Date.now();
+    if (!takesOn() || !TAKE.list.length || now - TAKE.tried < 90000) return null;
+    let disk = {}; try { disk = JSON.parse(localStorage.getItem(HISTK) || "{}") || {}; } catch (_) {}   // another tab may have read one
+    const last = (k) => Math.max(heardAt(k), (disk[k] && disk[k][0]) || 0);
+    if (now - last("topic:hottake") < (TAKE_GAP[R.air] || TAKE_GAP.steady)) return null;
+    const ok = TAKE.list.map((x) => [last("take:" + x.id), x]).filter(([h]) => now - h > 864e5).sort((a, b) => a[0] - b[0]);
+    return ok.length ? ok[0][1] : null;
+  }
+  function takeAir(x, o) {
+    TAKE.tried = Date.now();
+    const lines = [], open = lineOf(x.who.toLowerCase() === "a fan" ? "take.openAnon" : "take.open", { who: x.who }); if (!open) return null;
+    lines.push(["p", open.t, { lid: open.id }], ["p", x.t, { lid: "take:" + x.id }]);
+    if (x.reply) lines.push(["c", x.reply]);
+    else { const l = lineOf(["take." + x.topic, x.heat === 3 && Math.random() < 0.5 ? "take.hot" : "take.any"].filter((k) => pool(k).length), {}); if (l) lines.push(["c", l.t, { lid: l.id }]); }
+    return talk(lines.concat((o && o.tail) || []), Object.assign({}, NOPT, { kind: "take", topic: "hottake", step: 16000, hold: 60000 }, (o && o.opt) || {}));
+  }
   // How often they talk, off the game: how long a silence they keep, how often a story, how often conversation.
   const CAD = { quiet: { gap: 25000, story: 270000, talk: 240000, id: 15 * 60000, brk: 12 * 60000 }, steady: { gap: 9000, story: 100000, talk: 75000, id: 12 * 60000, brk: 7 * 60000 }, nonstop: { gap: 3500, story: 50000, talk: 32000, id: 9 * 60000, brk: 4 * 60000 } };
   const newsCats = () => ["live", "finals", "tourney", "hill", "standings", "club", "events"].some(catOn);
@@ -2604,6 +2705,7 @@
     if (now - lastSpoke < C.gap) return;
     if (now - NET.lastStory > C.story * (NET.backlog > 3 ? 0.6 : 1)) { const st = netPick(); if (st) return netAir(st); }
     if (now - NET.lastId > C.id) return stationId();
+    if (now - NET.started > 60000 && now - NET.lastStory > C.gap * 2) { const x = takeNext(); if (x) { NET.lastTalk = now; takeAir(x); return; } }
     if (catOn("talk") && R.quips !== "off" && now - NET.lastTalk > C.talk && now - NET.lastStory > C.gap * 2) return netTalk();
   }, 1000);
   // 🏏 The batting cage, live on the trainer: who steps in, the big hits, home runs and the longest ball of the practice.
@@ -2667,8 +2769,15 @@
     const B = NET.breakDue; if (!B) return;
     if (!gameOn() || (LOG[B.id] || []).length !== B.n || Date.now() - B.at > 25000 || B.id !== radioGame() || (BS[B.id] || {}).final) { NET.breakDue = null; return; }
     if (speaking || RQ.length) return;
-    NET.breakDue = null; netBreak(B.id, B.p);
+    NET.breakDue = null; if (!takeBreak(B.id, B.p)) netBreak(B.id, B.p);
   }, 500);
+  // 🔥 Now and then a fan's hot take instead of the trip around the league: read out, answered, and back to the ballpark.
+  function takeBreak(id, p) {
+    if (R.mode !== "auto" || !gameOn() || p.inn >= 9) return false;
+    const b = BS[id] || {}; if (p.inn >= 7 && b.score && Math.abs(b.score[0] - b.score[1]) <= 2) return false;   // a close game late: stay with it
+    const x = takeNext(); if (!x) return false;
+    return !!takeAir(x, { tail: [["p", pickFresh("tbk0", TRANS_BACK0)]], opt: { seg: true, maxAge: 50000, brk: {}, hold: 25000 } });
+  }
   function netBreak(id, p) {
     if (R.mode !== "auto" || !newsCats() || !gameOn()) return;
     const C = CAD[R.air] || CAD.steady, now = Date.now(), b = BS[id] || {};
@@ -2755,11 +2864,13 @@
     if (act === "resetpos") { resetPos(); place(); setOpen(true); return; }
     if (act === "gear") { try { document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "radio" })); } catch (_) {} return; }
     if (act === "mute") { volMute(); return; }
+    if (act === "pin") { setPin(!PIN); return; }
+    if (act === "pintake") { try { localStorage.removeItem(PINK); } catch (_) {} setCap(""); if (!R.on) radioToggle(); return; }   // (the other tab lets go, then hears this one come on)
     if (act === "kset") { kAC(); if (K.st === "failed") K.st = "off"; kPreStart("setup"); return; }
     if (act === "kcancel") { if (K.pre) K.pre.explicit = false; if (!R.on && !prep && !testActive()) kStop(); else kPaint(); return; }
-    if (act === "kretry") { K.slow = false; K.gens = []; K.note = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; if (!kSetUp()) { kAC(); kPreStart("setup"); } else if (R.on) { kAC(); kStart(); } } paintRadio(); return; }
+    if (act === "kretry") { K.slow = false; K.perr = ""; K.gens = []; K.note = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; if (!kSetUp()) { kAC(); kPreStart("setup"); } else if (R.on) { kAC(); kStart(); } } paintRadio(); return; }
     if (act === "kcmp") { kCompare(); return; }
-    if (act === "kcheck") { R.kgpu = null; rsave(); if (K.st === "failed") { K.st = "off"; K.err = ""; } kProbe(); paintRadio(); return; }
+    if (act === "kcheck") { R.kgpu = null; rsave(); K.perr = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; } kProbe(); paintRadio(); return; }
     if (act === "kclear") { kClear(); return; }
     if (act === "prepskip") { stdOnly = true; prepDone(); kHouse(); return; }   // this broadcast (or test) on Standard voices; the setting stays Enhanced
     if (act === "radio") { if (Date.now() - resumedAt < 1200) return; radioToggle(); }   // (the click that brought it back isn't also an "off")
@@ -2774,6 +2885,7 @@
     if (d.ev) { R.ev[d.ev] = e.target.value; rsave(); kVoicesChanged(); paintRadio(); return; }
     const k = d.r; if (!k) return;
     if (k === "mute") { volMute(); return; }
+    if (k === "pin") { setPin(e.target.checked); return; }
     if (k === "vol") { setVol(Number(e.target.value)); return; }
     R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value;
     rsave();
@@ -2803,20 +2915,33 @@
   // ---------- Staying on the air as you move around SmallBall ----------
   // The radio remembers it was on (and when, a heartbeat every 10 s). A new page brings it back at your first click or key
   // press there, because browsers won't let a page talk before that. Within 30 minutes; later it starts off. One tab plays
-  // at a time: a tab going on the air tells the others to stop.
-  const TABK = "sbx-radio-tab", TABID = Math.random().toString(36).slice(2);
+  // at a time: a tab going on the air tells the others to stop. A pinned tab (📌, above) keeps the radio: it doesn't stop for
+  // another tab, and the others don't bring the radio back while it's held.
+  const TABK = "sbx-radio-tab";
   function claimTab() { try { localStorage.setItem(TABK, JSON.stringify({ id: TABID, at: Date.now() })); } catch (_) {} }
   window.addEventListener("storage", (e) => {
-    if (e.key !== TABK || !e.newValue) return;
+    if (e.key === PINK) {
+      if (PIN && !pinMine()) PIN = false;   // "Play it here instead" in another tab took it
+      if (pinElse() && resumeWait) { resumeWait = false; setCap(PIN_CAP); }
+      const cap = ov.querySelector(".rcap"); if (!R.on && !pinElse() && cap.querySelector('[data-act="pintake"]')) setCap("");
+      paintRadio(); return;
+    }
+    if (e.key !== TABK || !e.newValue || (PIN && pinMine())) return;
     let v = null; try { v = JSON.parse(e.newValue); } catch (_) {}
     if (v && v.id !== TABID && (R.on || prep === "radio")) radioOff("📻 The radio moved to your other SmallBall tab.");
     if (v && v.id !== TABID && resumeWait) { resumeWait = false; paintStage(); }
   });
-  setInterval(() => { if (R.on && !document.hidden) { UI.beat = Date.now(); uiSave(); } }, 10000);
-  window.addEventListener("pagehide", () => { if (R.on) { UI.beat = Date.now(); uiSave(); } });
+  setInterval(() => {
+    if (PIN && !pinMine()) { PIN = false; paintRadio(); }
+    if (PIN) { if (R.on || resumeWait || prep === "radio") pinWrite(); else { pinDrop(); paintRadio(); } }
+    if (R.on && (PIN || !document.hidden)) { UI.beat = Date.now(); uiSave(); }
+  }, 10000);
+  window.addEventListener("pagehide", () => { if (R.on) { UI.beat = Date.now(); uiSave(); } if (PIN && pinMine()) pinWrite(true); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted && PIN) { if (pinMine()) pinWrite(); else { PIN = false; paintRadio(); } } });   // Back brought this very page back
   function resumeCheck() {
     if (!UI.on) return;
     if (Date.now() - (UI.beat || 0) > 30 * 60000) { UI.on = false; uiSave(); return; }
+    if (pinElse()) { setCap(PIN_CAP); paintStage(); return; }
     const go = () => { if (!resumeWait) return; resumeWait = false; resumedAt = Date.now(); if (!R.on && !prep) radioToggle(true); else paintStage(); };
     resumeWait = true; paintStage();
     const ua = navigator.userActivation;

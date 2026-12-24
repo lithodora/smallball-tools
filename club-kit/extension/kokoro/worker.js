@@ -90,8 +90,15 @@ function cpuCheck() {
   return { ok: true, cpu: `${n}-thread processor` };
 }
 // The graphics card when it can (fastest), otherwise the processor where it qualifies. Checked before anything is downloaded.
+// A graphics driver can also never answer at all (seen on a Chromebook): after 20 seconds, go on without the card.
+const GPU_WAIT_S = 20;
+function gpuProbeLimited() {
+  let t = 0;
+  const late = new Promise((res) => { t = setTimeout(() => res({ ok: false, why: `the graphics card didn't answer within ${GPU_WAIT_S} seconds` }), GPU_WAIT_S * 1000); });
+  return Promise.race([gpuProbe(), late]).finally(() => clearTimeout(t));
+}
 async function probe(want) {
-  const g = want === "wasm" ? { ok: false, why: "the graphics card was skipped" } : await gpuProbe();
+  const g = want === "wasm" ? { ok: false, why: "the graphics card was skipped" } : await gpuProbeLimited();
   if (g.ok) return { ok: true, device: "webgpu", gpu: g.gpu };
   const c = cpuCheck();
   if (c.ok) return { ok: true, device: "wasm", cpu: c.cpu, gpuWhy: g.why };

@@ -21,7 +21,7 @@ await p.goto("https://play.smallball.com/training");
 await p.evaluate(() => localStorage.setItem("tk-radio-v1", JSON.stringify({ air: "nonstop" })));
 await p.reload(); await p.waitForTimeout(3500);
 await p.evaluate(() => { window.__cap = []; let last = ""; setInterval(() => { const c = document.querySelector("#sbx-radio .rcap, #sbx-radio .mcap"); const t = c ? c.textContent.trim() : ""; if (t && t !== last) { last = t; window.__cap.push(t); } }, 50); });
-if (!(await p.locator('[data-act="radio"]:visible').count())) { await p.click("#sbx-radio-launch"); await p.waitForTimeout(400); }
+if (!(await p.locator('[data-act="radio"]:visible').count())) { await p.evaluate(() => document.getElementById("sbx-radio-launch").click()); await p.waitForTimeout(400); }
 await p.locator('[data-act="radio"]:visible').first().click();
 const label = () => p.evaluate(() => (document.getElementById("sbx-radio") || document.body).innerText);
 let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); c ? pass++ : fail++; };

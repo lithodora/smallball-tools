@@ -34,7 +34,7 @@ await p.reload(); await p.waitForTimeout(2500);
 // the booth's captions, as they go up
 await p.evaluate(() => { window.__dev = []; document.addEventListener("sbx-radio-test-out", (e) => { try { window.__dev.push(JSON.parse(e.detail)); } catch (_) {} }); });
 await p.evaluate(() => { window.__cap = []; let last = ""; setInterval(() => { const c = document.querySelector("#sbx-radio .rcap, #sbx-radio .mcap"); const t = c ? c.textContent.trim() : ""; if (t && t !== last) { last = t; window.__cap.push({ at: Date.now(), t }); } }, 50); });
-if (!(await p.locator('[data-act="radio"]:visible').count())) { await p.click("#sbx-radio-launch"); await p.waitForTimeout(400); }
+if (!(await p.locator('[data-act="radio"]:visible').count())) { await p.evaluate(() => document.getElementById("sbx-radio-launch").click()); await p.waitForTimeout(400); }
 await p.locator('[data-act="radio"]:visible').first().click();
 await p.waitForTimeout(1000);
 await p.evaluate(() => window.__start());
