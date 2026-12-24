@@ -67,6 +67,7 @@
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
+  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=1'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=4'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=3'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
