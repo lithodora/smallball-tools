@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.358.0";   // filled in by the build
+  const KIT_VERSION = "1.359.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4045,6 +4045,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.359.0", d: "Dec 23", k: "small", items: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ⚙ settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."], mob: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ☰ → Kit settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."] },
     { v: "1.358.0", d: "Dec 23", k: "small", items: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in 🧰 Club Kit → 🎓 Take the tour.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days.", "📺 The walkthrough of the boxes beside a game now asks first instead of opening by itself."], mob: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in the menu, and it fits a phone screen now.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days."] },
     { v: "1.357.0", d: "Dec 23", k: "small", items: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ⚙ settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."], mob: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ☰ → Kit settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."] },
     { v: "1.356.0", d: "Dec 23", k: "big", t: "⚾ Baseball only is on", items: ["⚾ <b>Baseball only is now the way games open:</b> you see the whole park, and the score, count and play by play sit on top of the game. Want SmallBall's own scoreboard, SmallCast and the hanging Ks back over the park? Press <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, or picked your own SmallCast layout in 📺 View, nothing changed for you."], mob: ["⚾ <b>Baseball only is now the way games open:</b> the whole park fills the player, and the score, count and plays sit on top. Want SmallBall's own scoreboard back over the park? Tap <b>⚾ Baseball only</b> under the game and it stays that way. If you had turned it off, nothing changed for you."] },
@@ -5510,7 +5511,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|crashguard|migrate|store-ed|store-move|fresh|mykit-back)/;   // caches and marks that belong to this browser, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|crashguard|migrate|store-ed|store-move|fresh|mykit-back|cloud$)/;   // caches and marks that belong to this browser, not settings
   // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
   // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
   // club by club, whichever log has the later session or snapshot is kept (tpMerge).
@@ -5591,7 +5592,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   async function svTake(why) {   // why = a save kept on its own (before a restore or a start-over), with the pictures in it
     if (!why && (kitNew() || Date.now() - svAt < 60000)) return false;
     svAt = Date.now();
-    const d = await kitSnap(true); if (why) d.why = why;
+    const d = await kitSnap(true); if (why) d.why = why; if (lsRaw(CL_KEY)) d.cl = lsRaw(CL_KEY);
     const pics = { skins: d.ls["sbx-skins"] || null, logos: null };
     if (!why) {   // the pictures are big: the daily saves share one copy
       delete d.ls["sbx-skins"];
@@ -5612,7 +5613,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (hasChromeStorage) { const c = (await csGet(["sbxSave"])).sbxSave; if (c && c.ls && !L.some(([, d]) => d.at === c.at || svDay(d.at) === svDay(c.at) && !d.why && d.at > c.at)) L.push(["ext", c]); }
     return L.sort((a, b) => Date.parse(b[1].at) - Date.parse(a[1].at));
   }
-  async function svUse(d) {   // go back to one of this device's own saves; pictures you still have stay
+  async function svUse(d, auto) {   // go back to one of this device's own saves; pictures you still have stay
+    if (d.cl && !lsRaw(CL_KEY) && (auto || /fresh/.test(d.why || ""))) { try { localStorage.setItem(CL_KEY, d.cl); } catch (_) {} }   // the online copy carries on, unless the player had turned it off
     d = { ...d, ls: { ...d.ls }, ext: d.ext ? { ...d.ext } : null };
     if (!d.why) {
       const skins = await svTx("readonly", (s) => s.get("p:skins")), logos = await svTx("readonly", (s) => s.get("p:logos"));
@@ -5624,12 +5626,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }
     return kitPut(d, true);
   }
-  const svGo = (did) => { try { sessionStorage.setItem(SV_DID, did); } catch (_) {} location.reload(); };
+  const svGo = (did) => { try { sessionStorage.setItem(SV_DID, did); sessionStorage.removeItem(TOUR_AT); } catch (_) {} location.reload(); };
   async function svBack() {   // never on the trainer or a game: the next page does it
     if (!kitNew() || lsRaw(SV_FRESH) || /^\/training/.test(location.pathname)) return;
     try { if (sessionStorage.getItem(SV_DID)) return; } catch (_) { return; }
     const top = (await svList()).find(([, d]) => !d.why); if (!top || !kitNew()) return;
-    await svUse(top[1]); if (kitNew()) return;   // it didn't take: leave the page alone
+    await svUse(top[1], true); if (kitNew()) return;   // it didn't take: leave the page alone
     svGo("auto|" + top[1].at);
   }
   const svWhen = (at) => { const d = new Date(at), n = new Date(), y = new Date(n - 864e5), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return (d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + ", " + t; };
@@ -5648,9 +5650,59 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (all) { try { localStorage.setItem(SV_FRESH, String(Date.now())); } catch (_) {} }
     svGo(all ? "fresh" : "look"); return true;
   }
+  // ───────── ☁️ Online copy with a kit code (Slip OK'd it Dec 23: "Yes, for players who turn it on") ─────────
+  // Off until a player turns it on. The kit makes a 16-letter code and locks the copy with it (AES-GCM) before it leaves the
+  // device; the bot (/kitsave) only gets the locked copy, under a name made from the code, so nobody can open it without the
+  // code. Sign-ins, ticket codes, logos and pictures are never in it. Sent when it changed, 3 hours apart at most.
+  // localStorage "sbx-cloud" = {c: code, at, sig}. Not in the Firefox add-on until its listing says the kit can send data (Lithodora).
+  const CL_KEY = "sbx-cloud", CL_URL = "https://smallball-bot.bamafan425.workers.dev/kitsave", CL_ABC = "ABCDEFGHJKMNPQRSTVWXYZ23456789", CL_MAX = 1200000;
+  const CL_NOT = /^sbx-(al|clan|clan-owners|tcodes|tcodes-cool|fb|fb-back|rate|ch-vk|ch-me|want-id|starvote|starvote-id|grown-.*|soze)$/;
+  const clOk = () => !(hasChromeStorage && /Firefox\//.test(navigator.userAgent)) && !!(window.crypto && crypto.subtle);
+  const clGetKey = () => { try { const o = JSON.parse(lsRaw(CL_KEY) || "null"); return o && clNorm(o.c) ? o : null; } catch (_) { return null; } };
+  const clSetKey = (o) => { try { if (o) localStorage.setItem(CL_KEY, JSON.stringify(o)); else localStorage.removeItem(CL_KEY); return true; } catch (_) { return false; } };
+  const clNorm = (t) => { t = String(t || "").toUpperCase().replace(/[\s-]/g, ""); return t.length === 16 && [...t].every((c) => CL_ABC.includes(c)) ? t : ""; };
+  const clShow = (c) => c.match(/.{4}/g).join("-");
+  function clNew() { let c = ""; while (c.length < 16) for (const b of crypto.getRandomValues(new Uint8Array(32))) if (b < 240 && c.length < 16) c += CL_ABC[b % 30]; return c; }   // 240 = 8 × 30: every letter equally likely
+  const clSha = async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+  const clHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  const clAsk = async (c, more) => CL_URL + "?id=" + clHex(await clSha("sbx-kit-id:" + c)).slice(0, 40) + (more ? "&t=" + clHex(await clSha("sbx-kit-put:" + c)) + more : "");
+  const clLock = async (c, how) => crypto.subtle.importKey("raw", await clSha("sbx-kit-key:" + c), "AES-GCM", false, [how]);
+  const clPipe = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(S)).arrayBuffer());
+  let clBusy = 0;
+  async function clPut(now) {   // "" = fine (or nothing to do), else what went wrong in plain words
+    const o = clGetKey(); if (!o || !clOk() || kitNew() || clBusy || (!now && Date.now() - (o.at || 0) < 3 * 36e5)) return "";
+    clBusy = 1;
+    try {
+      const d = await kitSnap(false); for (const k of Object.keys(d.ls)) if (CL_NOT.test(k)) delete d.ls[k];
+      const sig = clHex(await clSha(JSON.stringify([d.ls, d.ext, d.th]))).slice(0, 16); if (!now && sig === o.sig) return "";
+      let raw = null;
+      for (const drop of ["", "sbx-tplog-v1"]) {   // too big: the training log stays home
+        if (drop) delete d.ls[drop];
+        raw = new TextEncoder().encode(JSON.stringify(d)); let z = 0; if (typeof CompressionStream !== "undefined") { raw = await clPipe(raw, new CompressionStream("gzip")); z = 1; }
+        const b = new Uint8Array(raw.length + 1); b[0] = z; b.set(raw, 1); raw = b; if (raw.length < CL_MAX - 64) break;
+      }
+      if (raw.length >= CL_MAX - 64) return "Your kit is too big for an online copy. Save it as a file instead.";
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await clLock(o.c, "encrypt"), raw);
+      const r = await fetch(await clAsk(o.c, "&do=put"), { method: "POST", body: new Blob([iv, ct]) }), j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) return j.error || "The online copy couldn't be saved just now.";
+      const cur = clGetKey(); if (cur && cur.c === o.c) clSetKey({ c: o.c, at: Date.now(), sig });
+      return "";
+    } catch (_) { return "The online copy couldn't be reached. Check your connection and try again."; } finally { clBusy = 0; }
+  }
+  async function clGet(c) {   // the save, or a line to show
+    let r; try { r = await fetch(await clAsk(c), { cache: "no-store" }); } catch (_) { return "The online copy couldn't be reached. Check your connection and try again."; }
+    if (r.status === 404) return "No online copy has that code. Check each letter.";
+    if (!r.ok) return "The online copy couldn't be opened just now. Try again in a minute.";
+    try {
+      const b = new Uint8Array(await r.arrayBuffer()), p = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await clLock(c, "decrypt"), b.slice(12)));
+      const d = JSON.parse(new TextDecoder().decode(p[0] ? await clPipe(p.slice(1), new DecompressionStream("gzip")) : p.slice(1)));
+      return d && d.v === 1 && d.ls && typeof d.ls === "object" ? d : "That online copy is damaged.";
+    } catch (_) { return "That online copy couldn't be unlocked on this device."; }
+  }
+  async function clDrop() { const o = clGetKey(); if (!o) return true; try { const r = await fetch(await clAsk(o.c, "&do=drop"), { method: "POST" }); if (!r.ok) return false; } catch (_) { return false; } clSetKey(null); svAt = 0; await svTake(); return true; }
   if (window.top === window) {
     svBack().catch(() => {}); setTimeout(() => { try { svLine(); } catch (_) {} }, 2200);
-    setTimeout(() => svTake().catch(() => {}), 20000);
+    setTimeout(() => svTake().catch(() => {}).then(() => clPut()).catch(() => {}), 20000);
     document.addEventListener("visibilitychange", () => { if (document.hidden) svTake().catch(() => {}); });
     // phones: ask the browser not to throw the saves out when it tidies up (Firefox would show a question, so not there)
     if ((MOBILE || TABLET) && !/Firefox\/|FxiOS/.test(navigator.userAgent)) { try { navigator.storage.persist().catch(() => {}); } catch (_) {} }
@@ -5660,15 +5712,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const ov = sbxModal("💾 Back up, restore and move your kit", `<div class="muted">Your clubs, notes, switches, saved lineups, ClipBoard plans, training log and look.</div>
       <p><b>Saved on this device</b></p>
       <div data-svl class="muted">Looking…</div>
-      <div class="muted" style="margin-top:6px">The kit saves itself every day you use it and keeps the last ${SV_DAYS}. ${hand ? "Clearing this browser's website data erases these too, so keep a file somewhere else as well." : "If your settings ever go missing, it puts the newest one back by itself."}</div>
+      <div class="muted" style="margin-top:6px">The kit saves itself every day you use it and keeps the last ${SV_DAYS}. ${hand ? "Clearing this browser's website data erases these too, so " + (clOk() ? "turn on the online copy or keep a file somewhere else." : "keep a file somewhere else as well.") : "If your settings ever go missing, it puts the newest one back by itself."}</div>
+      ${clOk() ? '<p style="margin-top:18px"><b>☁️ Online copy</b></p><div data-cl></div>' : ""}
       <p style="margin-top:18px"><b>Move to another computer or phone</b></p>
       <div class="muted">1. Get your kit out of here. 2. On the other device, open this same window and use Restore.</div>
       <p><label class="muted"><input type="checkbox" data-pics> Include logos and stadium pictures (bigger)</label></p>
-      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-share hidden>📤 Send the file</button><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy as a code</button></div>
+      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-share hidden>📤 Send the file</button><button class="b" type="button" data-dl disabled>⬇️ Save as a file</button><button class="b" type="button" data-cp disabled>📋 Copy as text</button></div>
       <textarea readonly data-out hidden></textarea>
       <div class="muted" style="margin-top:8px">🔒 It holds your kit sign-ins (alerts, clan) and saved ticket codes. Send it only to yourself.</div>
-      <p style="margin-top:18px"><b>Restore</b> <span class="muted">Open the file, or paste the code. This device is saved first, so you can go back.</span></p>
-      <textarea data-in placeholder="SBXKIT1:…" style="min-height:64px"></textarea>
+      <p style="margin-top:18px"><b>Restore</b> <span class="muted">${clOk() ? "Type your kit code, open the file, or paste the text." : "Open the file, or paste the text."} This device is saved first, so you can go back.</span></p>
+      <textarea data-in placeholder="${clOk() ? "Kit code (ABCD-EFGH-JKMN-PQRS) or SBXKIT1:…" : "SBXKIT1:…"}" style="min-height:64px"></textarea>
       <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-file>📂 Open a file</button><button class="b go" type="button" data-rs>Restore</button></div>
       <p style="margin-top:18px"><b>Start over</b> <span class="muted">This device is saved first, so you can go back.</span></p>
       <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-wipe="look">↺ Reset switches and look</button><button class="b" type="button" data-wipe="all">🧹 Start fresh, like a new kit</button></div><div class="msg" role="status"></div>`, true);
@@ -5677,7 +5730,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const sure = (btn, label) => { if (btn.dataset.sure === "1") return true; const was = btn.textContent; btn.dataset.sure = "1"; btn.textContent = label; btn.classList.add("go"); setTimeout(() => { if (btn.isConnected && btn.dataset.sure === "1") { btn.dataset.sure = ""; btn.textContent = was; if (!btn.hasAttribute("data-rs")) btn.classList.remove("go"); } }, 6000); return false; };
     const kept = "❌ This browser won't keep a save right now, so nothing was changed. Use Save as a file first, then try in a normal (not private) window.";
     const bad = (full) => { msg("⚠️ Put back, except for what didn't fit in this browser: " + (full.includes("sbx-skins") ? "stadium pictures" : "some larger items") + ". Reloading…"); };
-    let code = "", saves = [];
+    let code = "", saves = [], got = null;
     const build = async () => { code = ""; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = true; const c = await makeBackup($("[data-pics]").checked); code = c; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = false; };
     const name = "SmallBall-Club-Kit-backup-" + new Date().toISOString().slice(0, 10) + ".txt";
     const file = () => new File([code], name, { type: "text/plain" });
@@ -5695,11 +5748,14 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       f.click();
     };
     $("[data-rs]").onclick = async (e) => {
-      const btn = e.currentTarget, d = kitRead($("[data-in]").value); if (!d) { msg("❌ That isn't a Club Kit backup code. It should start with SBXKIT1:"); return; }
+      const btn = e.currentTarget, kc = clOk() ? clNorm($("[data-in]").value) : "";
+      if (kc && (!got || got.c !== kc)) { btn.disabled = true; msg("Getting your online copy…"); const g = await clGet(kc); btn.disabled = false; if (typeof g === "string") { msg("❌ " + esc(g)); return; } got = { c: kc, d: g }; }
+      const d = kc ? got.d : kitRead($("[data-in]").value); if (!d) { msg("❌ That isn't a Club Kit backup code. It should start with SBXKIT1:" + (clOk() ? ", or be a 16-letter kit code." : "")); return; }
       if (!sure(btn, "Yes, replace my settings")) { msg("This backup is from " + esc(d.from || "?") + " (" + esc(d.kit || "?") + "), " + esc(svWhen(d.at)) + ". Press again to restore."); return; }
       btn.disabled = true;
       if (!kitNew() && !(await svTake("before a restore"))) { btn.disabled = false; msg(kept); return; }
-      const full = await kitPut(d); if (full.length) bad(full); else msg("✅ Restored. Reloading…");
+      const full = await kitPut(d); if (kc && !clGetKey() && d.from === kitEdition()) clSetKey({ c: kc, at: Date.now() });   // same kind of device: it carries on with that copy
+      if (full.length) bad(full); else msg("✅ Restored. Reloading…");
       setTimeout(() => svGo("back"), full.length ? 3500 : 500);
     };
     ov.querySelectorAll("[data-wipe]").forEach((b) => (b.onclick = async () => {
@@ -5707,6 +5763,25 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       if (!sure(b, "Yes, do it")) { msg(all ? "Clears everything the kit knows on this device: clubs, notes, plans, logos, sign-ins. Nothing on SmallBall changes. Press again to do it." : "Every switch, color and layout goes back to how the kit ships. Clubs, notes, plans and logos stay. Press again to do it."); return; }
       if (!(await svReset(all))) msg(kept);
     }));
+    const clDraw = () => {
+      const box = $("[data-cl]"), o = clGetKey(); if (!box) return;
+      box.innerHTML = o ? `<div class="row" style="align-items:center"><span style="flex:1;min-width:0"><span class="muted">Your kit code</span><br><b style="font:800 18px/1.4 ui-monospace,monospace;letter-spacing:.04em;user-select:all;-webkit-user-select:all" data-clc>${clShow(o.c)}</b><br><span class="muted">${o.at ? "Last sent: " + esc(svWhen(o.at)) : "Not sent yet"}</span></span></div>
+        <div class="muted" style="margin-top:6px">✍️ Write it down or take a screenshot: it opens your kit on any device, and it can't be looked up if you lose it. Keep it to yourself.</div>
+        <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-clx="copy">📋 Copy the code</button><button class="b" type="button" data-clx="now">⬆️ Send it now</button><button class="b" type="button" data-clx="off">Turn off and erase it</button></div>`
+        : `<div class="muted">Off. Turn it on and a copy of your kit is kept online, so a wiped phone or a new computer gets it all back with one code. It's locked with your code before it leaves this device, so nobody else can read it. Sign-ins, ticket codes, logos and pictures stay out of it.</div>
+        <div class="acts" style="justify-content:flex-start"><button class="b go" type="button" data-clx="on">☁️ Turn on the online copy</button></div>`;
+      box.querySelectorAll("[data-clx]").forEach((b) => (b.onclick = async () => {
+        const x = b.dataset.clx, cur = clGetKey();
+        if (x === "copy") { try { await navigator.clipboard.writeText(clShow(cur.c)); msg("📋 Code copied."); } catch (_) { msg("Press and hold the code to copy it."); } return; }
+        if (x === "off") { if (!sure(b, "Yes, erase it")) return; b.disabled = true; const done = await clDrop(); msg(done ? "The online copy is erased and turned off." : "❌ It couldn't be erased just now. Check your connection and try again."); clDraw(); return; }
+        if (kitNew()) { msg("Use the kit for a minute first: there's nothing to save yet."); return; }
+        b.disabled = true; msg("Sending…"); if (x === "on" && !clSetKey({ c: clNew(), at: 0 })) { b.disabled = false; msg("❌ This browser has no room left to keep your code."); return; }
+        const why = await clPut(true); if (why && x === "on") clSetKey(null);
+        if (!why && x === "on") { svAt = 0; svTake().catch(() => {}); }
+        msg(why ? "❌ " + esc(why) : x === "on" ? "☁️ It's on. Write your code down." : "☁️ Sent."); clDraw();
+      }));
+    };
+    clDraw();
     svList().then((L) => {
       saves = L; const box = $("[data-svl]"); if (!box) return;
       if (!L.length) { box.textContent = "No saves yet. The first one is made about 20 seconds after you open a page."; return; }
