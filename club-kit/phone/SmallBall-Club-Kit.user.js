@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.360.0
+// @version      1.360.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.360.0";   // filled in by the build
+  const KIT_VERSION = "1.360.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.360.1", d: "Dec 23", k: "small", items: ["✨ <b>No more flicker on the Deluxe Trainer field:</b> on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put."] },
     { v: "1.360.0", d: "Dec 23", k: "small", items: ["👍 👎 <b>Clearer votes that go away:</b> the question beside 📝 Feedback now says if it means the page as a whole or just one feature on it. Vote and it is gone for good, then the next one takes its turn until that page has nothing left to ask. Skip waits for another day.", "✏️ <b>Change a vote any time</b> in 📝 Feedback, under Your votes. The 2005 pages work the same way."], mob: ["👍 👎 <b>Clearer votes that go away:</b> ☰ → 📝 Feedback asks about the page as a whole, then one feature at a time. Vote and it is gone; change it any time under Your votes."] },
     { v: "1.359.1", d: "Dec 23", k: "small", items: ["⭐ <b>Every star chip gets its decimal:</b> clubs that aren't on a star list now get looked up too, so chips show ★8.0 or ★9.4 instead of a bare ★8."] },
     { v: "1.359.0", d: "Dec 23", k: "small", items: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ⚙ settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."], mob: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ☰ → Kit settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."] },
@@ -30071,14 +30072,17 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
         g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.fillText(ic, x, y + 1); } }
     finally { g.restore(); }
   }
+  // The field markings go under the men, so they are drawn just before a frame's first man. draw() raises __sbxNewF at the
+  // start of each frame. (It used to go by "over 5 ms since the last man", which skipped frames at 144 Hz and up: they
+  // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(); if (nw - (this.__sbxNumAt || 0) > 5) { try { dtSkin(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {}
     if (typeof t.draw === "function") { const dw = t.draw; t.draw = function (...a) { let keep = null; try { if (dtHeatOn()) keep = dtBoardsAvg(this); } catch (_) {}
-      try { return dw.apply(this, a); } finally { if (keep) for (const k in keep) if (this.boards) this.boards[k] = keep[k]; try { if (dtCagesOn()) dtCagesOver(this); } catch (_) {} try { if (dtIconsOn()) dtCmdIcons(this); } catch (_) {} } }; }
+      this.__sbxNewF = true; try { return dw.apply(this, a); } finally { this.__sbxNewF = null; if (keep) for (const k in keep) if (this.boards) this.boards[k] = keep[k]; try { if (dtCagesOn()) dtCagesOver(this); } catch (_) {} try { if (dtIconsOn()) dtCmdIcons(this); } catch (_) {} } }; }
     if (typeof t.gained === "function") { const gf = t.gained; t.gained = function (c, ...a) { try { dtGain(this, c); } catch (_) {} return gf.call(this, c, ...a); }; }
     if (typeof t.leave === "function") { const lv = t.leave; t.leave = function (m, ...a) { if (m) { m.__sbxRs = null; if (m.restNext === Infinity) m.restNext = this.clock || 0; } return lv.call(this, m, ...a); }; }
     if (typeof t.goRest === "function" && typeof t.walkTo === "function") { const gr = t.goRest;
