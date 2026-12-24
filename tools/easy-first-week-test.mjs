@@ -50,7 +50,7 @@ async function run(name, o, fn) {
 const cases = [];
 for (const phone of [true, false]) { const w = phone ? "phone " : "computer ";
   cases.push(() => run(w + "day 1", { phone }, async ({ p, go, watch, shot, ease, ok }) => {
-    const g = await watch(8000, true); await shot("welcome"); ok(g.length === 1 && /Welcome to the Club Kit/.test(g[0]), "one small welcome", g);
+    const g = await watch(8000, true); await shot("welcome"); await p.waitForTimeout(700); ok(g.length === 1 && /Welcome to the Club Kit/.test(g[0]), "one small welcome", g);
     const r = await p.evaluate(() => { const b = document.getElementById("sbx-line").getBoundingClientRect(); return [b.left, b.right, b.height, innerWidth]; }); ok(r[0] >= 0 && r[1] <= r[3] && r[2] < 130, "it is small and on screen", r);
     const rest = (await watch(55000)).filter((x) => !/Welcome/.test(x)); ok(!rest.length, "nothing else for the next 55 seconds", rest);
     await go(); const again = await watch(12000); ok(!again.length, "nothing on a reload", again); const E = await ease(); ok(E.from === "new" && E.n === 1 && !E.k, "day 1 of a new kit", E);
