@@ -308,6 +308,6 @@ addEventListener("hashchange", () => start());
 function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.exec(h); TAB = V[h] ? h : up ? "mine" : "board"; draw(); if (up && MINE) { history.replaceState(null, "", "#mine"); if (!MINE.up.includes(up[1])) upBox(up[1]); } }
 await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 </script>
-<script src="../../assets/sitebar.js?v=20261223j" defer></script>
+<script src="../../assets/sitebar.js?v=20261223k" defer></script>
 </body>
 </html>

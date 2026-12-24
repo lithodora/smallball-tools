@@ -617,6 +617,6 @@ $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SET_N
 const route = () => { const h = location.hash; if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route(); loadMine();
 </script>
-<script src="../../assets/disclaimer.js?v=2" defer></script>
+<script src="../../assets/disclaimer.js?v=3" defer></script>
 </body>
 </html>

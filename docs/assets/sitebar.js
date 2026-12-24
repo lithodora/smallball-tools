@@ -35,7 +35,7 @@
     'a:hover{color:#f4ebd9;background:#15264a}a:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
     '.brand{display:flex;align-items:center;gap:10px;color:#f4ebd9;font:400 22px/1 ' + slab + ';padding:0}.brand:hover{background:none}' +
     '.unoff{display:block;margin-top:4px;font:800 14px/1 ' + body + ';letter-spacing:.04em;text-transform:uppercase;color:#f2b705}' +
-    '.unoff-top{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:8px 14px;background:#f2b705;color:#0e1b33;font:800 17px/1.2 ' + body + ';text-align:center}.unoff-top b{background:#c8102e;color:#fff;font-weight:900;letter-spacing:.06em;padding:5px 10px;border-radius:6px}.unoff-top a{color:#0e1b33;font-size:15px;font-weight:700;text-decoration:underline;padding:0;background:none}@media(max-width:640px){.unoff-top{font-size:15px;gap:4px 8px;padding:7px 8px}.unoff-top b{padding:4px 7px}.unoff-top a{display:none}}' +
+    '.unoff-top{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:8px 14px;background:#f2b705;color:#0e1b33;font:800 17px/1.2 ' + body + ';text-align:center}.unoff-top b{background:#c8102e;color:#fff;font-weight:900;letter-spacing:.06em;padding:5px 10px;border-radius:6px}.unoff-top a{color:#0e1b33;font-size:16px;font-weight:700;text-decoration:none;white-space:normal;padding:0;background:none}.unoff-top a:hover{background:none;color:#0e1b33;text-decoration:underline}.unoff-top u{text-decoration:none}.unoff-top i{display:inline-block;font-style:normal;font-weight:900;background:#0e1b33;color:#fff;padding:5px 10px;border-radius:6px}@media(max-width:640px){.unoff-top{font-size:15px;gap:4px 8px;padding:7px 8px}.unoff-top b{padding:4px 7px}.unoff-top a{font-size:13px;letter-spacing:-.01em}.unoff-top i{padding:3px 6px}.unoff-top u{display:none}}@media(max-width:385px){.unoff-top{font-size:13px}.unoff-top a{font-size:12px}}' +
     '.mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f4ebd9;color:#c8102e;font:400 14px/1 ' + slab + ';box-shadow:inset 0 0 0 3px #f4ebd9,inset 0 0 0 5px #c8102e}' +
     'nav{display:flex;flex-wrap:wrap;gap:4px 6px}' +
     '.kit{color:#fff;background:#c8102e}.kit:hover{background:#e01636;color:#fff}' +
@@ -69,10 +69,10 @@
     var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261223h'; ms.onload = menus; document.head.appendChild(ms);
   }
   // The bold "UNOFFICIAL" strip above everything (Slip, Dec 23: "make it really obvious we aren't small ball")
-  var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/">The official game is at play.smallball.com</a>';
+  var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener"><u>🎟️ </u>Go buy tickets at the <i>OFFICIAL SHOP</i> #GrowTheGame</a>';
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(top); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
-  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=2'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
+  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=3'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=4'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=3'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
