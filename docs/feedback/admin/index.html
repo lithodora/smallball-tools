@@ -90,7 +90,8 @@ main,.hd .in{max-width:1180px}
   var VOT = [], SORT = 'up', SORTS = { up: 'Most liked', u: 'Used most', f: 'Favorites', dn: 'Needs work' };
   function rates() { VOT = []; $('sb').innerHTML = '<p>Loading…</p>'; (function more(cur) { return api({ do: 'rates', cur: cur }).then(function (o) { VOT = VOT.concat(o.rows); if (o.cur) return more(o.cur); }); })('').then(board).catch(function () { $('sb').innerHTML = ''; }); }
   function tally() {
-    var B = {}, who = {}; VOT.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (p) { var w = p.n.trim().toLowerCase(); who[w] = 1; Object.keys(p.r).forEach(function (k) { var x = p.r[k], b = B[k] = B[k] || { k: k, n: x.n, by: {}, up: [], dn: [], u: [], f: [] }; if (b.by[w]) return; b.by[w] = 1; if (x.v === 1) b.up.push(p.n); if (x.v === -1) b.dn.push(p.n); if (x.u) b.u.push(p.n); if (x.f) b.f.push(p.n); }); });
+    var B = {}, who = {}; VOT.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (p) { var w = p.n.trim().toLowerCase(); who[w] = 1; Object.keys(p.r).forEach(function (k) { var x = p.r[k]; if (k === 'leagues' && x.n === '🗂️ Season page') k = 'seasonpage';   // the first day's id for the whole page
+      var b = B[k] = B[k] || { k: k, n: x.n, by: {}, up: [], dn: [], u: [], f: [] }; if (b.by[w]) return; b.by[w] = 1; if (x.v === 1) b.up.push(p.n); if (x.v === -1) b.dn.push(p.n); if (x.u) b.u.push(p.n); if (x.f) b.f.push(p.n); }); });
     var L = Object.keys(B).map(function (k) { return B[k]; }).sort(function (a, b) { return b[SORT].length - a[SORT].length || (b.up.length - b.dn.length) - (a.up.length - a.dn.length) || b.f.length - a.f.length || b.u.length - a.u.length || (a.n < b.n ? -1 : 1); }); L.who = Object.keys(who).length; return L;
   }
   function board() {
