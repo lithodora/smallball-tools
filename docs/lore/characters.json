@@ -54,6 +54,10 @@
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ]
 },
@@ -104,6 +108,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ],
 "timeline": "people/slipnsliders/"
@@ -155,6 +163,10 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ]
 },
@@ -446,6 +458,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ]
 },
@@ -469,6 +485,10 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ]
 },
@@ -492,6 +512,59 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+]
+]
+},
+{
+"id": "stubs",
+"name": "Stubs",
+"aka": "",
+"type": "community",
+"era": "2005–2010",
+"bio": "Built SB-Stats.com, the site people checked every day to see how their clubs had done. TsT, then JBO. Still has a JBO club awake.",
+"quote": "It feels like home.",
+"links": [
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+]
+]
+},
+{
+"id": "epiphanic",
+"name": "Epiphanic",
+"aka": "Epi",
+"type": "community",
+"era": "2005–2010",
+"bio": "Forum moderator, defender of punctuation, and owner of the Steamers and the Federal City Statesmen. Lost a soccer First League title on a forfeit and was gracious about it.",
+"quote": "Gotta enjoy it while it lasts.",
+"links": [
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+],
+[
+"Road Manager",
+"road-manager/"
+]
+]
+},
+{
+"id": "jimmygfat",
+"name": "Jimmygfat",
+"aka": "Jimmy",
+"type": "community",
+"era": "2002–2009",
+"bio": "Answered forum posts with homemade funny pictures. Dreamed up the 64-team Cinderella Tournament and rewrote a Judas Priest song about being sent back to Fifth League.",
+"quote": "Hot team, Quick to the Show!!!",
+"links": [
+[
+"Slip'n'Interviews",
+"slipninterviews/"
 ]
 ]
 },
