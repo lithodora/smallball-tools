@@ -69,6 +69,10 @@
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },
@@ -135,6 +139,10 @@
 [
 "The Comeback Years",
 "comeback-years/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },
@@ -215,6 +223,10 @@
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },
@@ -249,6 +261,10 @@
 [
 "Strange SmallBall",
 "strange-smallball/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },
@@ -357,12 +373,16 @@
 "aka": "",
 "type": "community",
 "era": "2009–today",
-"bio": "Called the 2009 Clan Wars in print beside Roughnecks, warned everyone about ugly team pages, and hinted at trainer skins. Later built SmallBall Radio, home of Mack and Dewey.",
+"bio": "Called the 2009 Clan Wars in print beside Roughnecks, warned everyone about ugly team pages, and hinted at trainer skins. In 2010 they built Road Manager, a whole game about driving a bus to SmallBall games. Later built SmallBall Radio, home of Mack and Dewey.",
 "quote": "I realize now that it was overkill to kill that spider with a baseball bat",
 "links": [
 [
 "The Comeback Years",
 "comeback-years/"
+],
+[
+"Road Manager",
+"road-manager/"
 ]
 ]
 },
@@ -378,6 +398,48 @@
 [
 "The Comeback Years",
 "comeback-years/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
+]
+]
+},
+{
+"id": "oaf",
+"name": "oaf",
+"aka": "~OaF~",
+"type": "community",
+"era": "2007–2010",
+"bio": "Ran the ~OaF~ clan in 2007, voted for it for Clan of the Year, and got other people to vote for it too. Up for comedian and forum member of the year. Left Kiwi-MAN heartbroken by 2010.",
+"quote": "omg dis answer is defnately ~OaF~",
+"links": [
+[
+"The 2007 Awards",
+"awards-2007/"
+],
+[
+"The Villain Vote",
+"villain-vote/"
+]
+]
+},
+{
+"id": "brycehockey",
+"name": "BryceHockey",
+"aka": "Bryce",
+"type": "community",
+"era": "2007–2010",
+"bio": "The forum's pick for hardest working member of 2007. Later the biggest fan the Muskogee Cupcakes ever had, and the one who called Sphere of Influence the Batman of the forums.",
+"quote": "Wooo! Go Cupcakes!",
+"links": [
+[
+"The 2007 Awards",
+"awards-2007/"
+],
+[
+"Road Manager",
+"road-manager/"
 ]
 ]
 },
@@ -577,6 +639,10 @@
 [
 "The Great Rookie Debate",
 "rookie-debate/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },
@@ -716,6 +782,10 @@
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 },

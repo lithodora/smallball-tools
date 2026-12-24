@@ -1,5 +1,5 @@
 {
- "updated": 1798080270984,
+ "updated": 1798086825945,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -15,24 +15,6 @@
    "start": 1798898700000,
    "clubs": 2,
    "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
-  },
-  {
-   "slug": "sbtc-weekly-slow-pitch-tournament-2",
-   "name": "SBTC Slow Pitch Major League",
-   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-weekly-slow-pitch-tournament-2/",
-   "form": "https://docs.google.com/forms/d/e/1FAIpQLSevvvmVUZXHYUGFYuzgxBVPy7JFgXey23LT4TynoU7n2HfrHw/viewform",
-   "prizes": "SmallBall Tickets and pictures of dogs",
-   "fmt": "double",
-   "kinds": "BigLeague",
-   "stars": "7–10★ clubs",
-   "wave": 60,
-   "signupClose": 1797688800000,
-   "start": 1797689100000,
-   "clubs": 13,
-   "status": "live",
    "finished": 0,
    "champ": null,
    "runner": null
@@ -61,6 +43,32 @@
     "n": "The Short Stops",
     "o": "rgbartley",
     "id": 1400
+   }
+  },
+  {
+   "slug": "sbtc-weekly-slow-pitch-tournament-2",
+   "name": "SBTC Slow Pitch Major League",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-weekly-slow-pitch-tournament-2/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSevvvmVUZXHYUGFYuzgxBVPy7JFgXey23LT4TynoU7n2HfrHw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "7–10★ clubs",
+   "wave": 60,
+   "signupClose": 1797688800000,
+   "start": 1797689100000,
+   "clubs": 13,
+   "status": "done",
+   "finished": 1798086816269,
+   "champ": {
+    "n": "The Sandlot Bully",
+    "o": "rgbartley",
+    "id": 189501
+   },
+   "runner": {
+    "n": "X-Men",
+    "o": "N*S",
+    "id": 55244
    }
   },
   {
