@@ -34,6 +34,7 @@
     'a{color:#aab5cd;text-decoration:none;padding:9px 11px;border-radius:999px;white-space:nowrap}' +
     'a:hover{color:#f4ebd9;background:#15264a}a:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
     '.brand{display:flex;align-items:center;gap:10px;color:#f4ebd9;font:400 22px/1 ' + slab + ';padding:0}.brand:hover{background:none}' +
+    '.unoff{display:block;margin-top:4px;font:700 12px/1 ' + body + ';letter-spacing:.06em;text-transform:uppercase;color:#f2b705}' +
     '.mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f4ebd9;color:#c8102e;font:400 14px/1 ' + slab + ';box-shadow:inset 0 0 0 3px #f4ebd9,inset 0 0 0 5px #c8102e}' +
     'nav{display:flex;flex-wrap:wrap;gap:4px 6px}' +
     '.kit{color:#fff;background:#c8102e}.kit:hover{background:#e01636;color:#fff}' +
@@ -44,9 +45,10 @@
   var seam = document.createElement('div'); seam.className = 'seam';
   var bg = document.createElement('div'); bg.className = 'bg';
   var bar = document.createElement('div'); bar.className = 'bar';
-  var b = document.createElement('a'); b.className = 'brand'; b.href = root; b.setAttribute('aria-label', 'SmallBall.Club home');
+  var b = document.createElement('a'); b.className = 'brand'; b.href = root; b.setAttribute('aria-label', 'SmallBall.Club home, unofficial fan site');
   var mk = document.createElement('span'); mk.className = 'mark'; mk.textContent = 'SB'; mk.setAttribute('aria-hidden', 'true');
-  b.appendChild(mk); b.appendChild(document.createTextNode('SmallBall.Club')); bar.appendChild(b);
+  var nm = document.createElement('span'), un0 = document.createElement('small'); nm.textContent = 'SmallBall.Club'; un0.className = 'unoff'; un0.textContent = 'Unofficial fan site'; nm.appendChild(un0);
+  b.appendChild(mk); b.appendChild(nm); bar.appendChild(b);
   var nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Main');
   items.forEach(function (it, i) {
     var a = document.createElement('a'); a.href = root + it[1];
