@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.359.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.359.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.359.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.359.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.359.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.359.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.359.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.359.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⭐ **Every star chip gets its decimal** (Club Kit 1.359.1, Slip, Dec 23: “we need 8.0 9.0 10.0 for whole numbers”): a chip used to show a bare ★8 when the kit didn’t know the club’s exact stars (clubs off the star lists). It now looks those clubs up (3 at a time, at most 80 every 10 minutes), so every chip shows its real decimal, like ★8.0 or ★9.4.
 - 🏷️ **Every page says it: this is an unofficial fan site (website):** a bold gold strip across the top of every page says "UNOFFICIAL fan site. We are not SmallBall." and sends you to SmallBall's own shop for tickets (#GrowTheGame), the header says it again under the SmallBall.Club name, and the front page welcomes you with it: fan-made and fan-run, to help support SmallBall. The bottom of every smallball.club page now says it isn't run by, affiliated with or endorsed by SmallBall or the Commish, with a link to a short "About this site" section. smallball.club/privacy/#unofficial
 - 🧝 **The SmallBall elves mixed up the packs! (website):** your own Christmas pack still has 12 cards, but 3 of your men went to 3 other owners, and you got one of theirs from each. Open 🧩 My team on the trade page to see who has your men, and ask for a straight swap in one tap. Or keep them! The page also shows who else holds your men's cards. You can now ask for any card, even one that isn't up for trade, unless its owner switched that off. smallball.club/cards/trade/#team
 

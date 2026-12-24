@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.359.0
+// @version      1.359.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.359.0";   // filled in by the build
+  const KIT_VERSION = "1.359.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.359.1", d: "Dec 23", k: "small", items: ["⭐ <b>Every star chip gets its decimal:</b> clubs that aren't on a star list now get looked up too, so chips show ★8.0 or ★9.4 instead of a bare ★8."] },
     { v: "1.359.0", d: "Dec 23", k: "small", items: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ⚙ settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."], mob: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ☰ → Kit settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."] },
     { v: "1.358.0", d: "Dec 23", k: "small", items: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in 🧰 Club Kit → 🎓 Take the tour.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days.", "📺 The walkthrough of the boxes beside a game now asks first instead of opening by itself."], mob: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in the menu, and it fits a phone screen now.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days."] },
     { v: "1.357.0", d: "Dec 23", k: "small", items: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ⚙ settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."], mob: ["💾 <b>Your kit saves itself:</b> every day you use it, the kit keeps a save on your device, the last 7 days of them. If your settings ever go missing, it puts them back and says so. ☰ → Kit settings → 💾 Back up / restore lists the saves, moves your kit to another computer or phone, resets just your switches and look, or starts fresh. You can go back from any of it."] },
@@ -14255,7 +14256,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       const id = inHead ? headId : lk ? Number((lk.getAttribute("href").match(/team\/(\d+)/) || [])[1]) : 0;
       const x = M && id ? M[id] : null, pr = id && PROF[id] && PROF[id].data;
       let s = x && x.t === n && x.s != null ? x.s : pr && pr.stars != null ? pr.stars : null;
-      if (s == null && inHead && id && !gameStars.busy) { gameStars.busy = 1; profileOf(id, 600000).catch(() => {}).finally(() => { gameStars.busy = 0; }); }
+      if (s == null && id) sbNeed(id);   // Slip, Dec 24: every chip gets its real decimal (★8.0, not a bare ★8)
       let b = sp.nextElementSibling && sp.nextElementSibling.classList.contains("sbx-gst") ? sp.nextElementSibling : null;
       if (!b) { b = document.createElement("span"); b.className = "sbx-gst"; sp.after(b); }
       const key = n + "|" + s + "|" + sty; if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = starBadge(s, n); }
@@ -14746,7 +14747,23 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   function sbOf(id, t) {
     const x = STARL.map && STARL.map[id], p = PROF[id] && PROF[id].data;
     const s = x && x.t === +t && x.s != null ? x.s : p && p.stars != null && Math.ceil(p.stars / 10) === +t ? p.stars : null;
+    if (s == null && id) sbNeed(id);
     return starBadge(s, t);
+  }
+  // Look up the exact stars of clubs a badge doesn't know yet (not on a star list): 3 at a time, at most 80 per
+  // 10 minutes, each club once per 10 minutes. The badge shows the decimal on its next paint.
+  const SBNEED = { q: [], busy: 0, seen: {}, n: 0, t0: 0 };
+  function sbNeed(id) {
+    id = String(id); const now = Date.now();
+    if (!/^\d+$/.test(id) || (PROF[id] && now - PROF[id].at < 600000) || (SBNEED.seen[id] && now - SBNEED.seen[id] < 600000)) return;
+    SBNEED.seen[id] = now; SBNEED.q.push(id); sbNeedRun();
+  }
+  function sbNeedRun() {
+    const now = Date.now(); if (now - SBNEED.t0 > 600000) { SBNEED.t0 = now; SBNEED.n = 0; }
+    while (SBNEED.busy < 3 && SBNEED.q.length && SBNEED.n < 80) {
+      const id = SBNEED.q.shift(); SBNEED.busy++; SBNEED.n++;
+      profileOf(id, 600000).catch(() => {}).finally(() => { SBNEED.busy--; sbNeedRun(); });
+    }
   }
   function starBadge(stars, tier, sz, style, color) {
     const st = style || sstyGet(), cl = color || sclrGet(), L0 = starLvl(stars), t = +tier || (L0 ? L0.t : 0); if (!t) return "";
