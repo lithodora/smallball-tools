@@ -166,6 +166,7 @@ export default {
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
+    if (url.pathname === '/kitsave') return kitSaveRoute(req, env, url);   // ☁️ Club Kit online copies, locked with the player's own code
     if (url.pathname === '/feedback') return feedbackRoute(req, env, ctx);   // 📝 the official feedback form (website + Club Kit) and Slip's log
     if (url.pathname === '/hottakes') return hotTakesRoute(req, env, ctx);   // 🔥 SmallBall Hot Takes (website form, Slip's approval page, On Air)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
@@ -2518,6 +2519,39 @@ async function fbDigest(kv) {
   }
   return { ok: true, at: now, kits: K, reports, left: { reports: Math.max(0, pick.length - 250), votes: Math.max(0, vk.length - 500) }, voters: votes.length, votes: sum(votes), changed: { voters: votes.filter((v) => v.at > now - 864e5).length, votes: sum(votes.filter((v) => v.at > now - 864e5)) } };
 }
+// ☁️ /kitsave: a Club Kit's online copy (Club Kit 1.358+, only for players who turn it on). The kit locks it with the player's
+// 16-letter code before sending, so what is kept here can't be read by anyone, admins included. id = a name made from the code,
+// t = proof of the code (only its hash is kept). R2 "kitsave/<id>"; a copy nobody has updated for 400 days is thrown out.
+// GET ?id → the locked bytes · POST ?id&t&do=put (body) · POST ?id&t&do=drop
+const KITSAVE_MAX = 1200000, KITSAVE_DAYS = 400;
+async function kitSaveRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }, out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const R2 = env.CLIPVIDS, kv = clanKV(env), id = url.searchParams.get('id') || '', key = 'kitsave/' + id;
+  if (!R2 || !kv) return out({ error: 'Online copies aren\'t set up yet.' }, 503);
+  if (!/^[0-9a-f]{40}$/.test(id)) return out({ error: 'That code isn\'t right.' }, 400);
+  if (req.method === 'GET') {
+    const o = await R2.get(key); if (!o) return out({ error: 'Not found' }, 404);
+    return new Response(o.body, { headers: { ...LOGO_CORS, 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const t = url.searchParams.get('t') || '', what = url.searchParams.get('do'); if (!/^[0-9a-f]{64}$/.test(t)) return out({ error: 'That code isn\'t right.' }, 400);
+  const a = await sha('kitsave:' + t), old = await R2.head(key);
+  if (old && (old.customMetadata || {}).a !== a) return out({ error: 'That code isn\'t right.' }, 403);
+  if (what === 'drop') { if (old) await R2.delete(key); return out({ ok: true }); }
+  if (what !== 'put') return out({ error: 'Nothing to do.' }, 400);
+  if (Number(req.headers.get('content-length')) > KITSAVE_MAX) return out({ error: 'Your kit is too big for an online copy.' }, 413);
+  const body = await req.arrayBuffer(); if (body.byteLength < 40) return out({ error: 'Nothing came through.' }, 400); if (body.byteLength > KITSAVE_MAX) return out({ error: 'Your kit is too big for an online copy.' }, 413);
+  if (!old) {   // a new copy: a few a day from one place
+    const rk = 'ksrl:' + (await sha((req.headers.get('cf-connecting-ip') || 'x') + new Date().toISOString().slice(0, 10))).slice(0, 16), n = Number(await kv.get(rk)) || 0;
+    if (n >= 12) return out({ error: 'Too many new online copies today. Try again tomorrow.' }, 429);
+    await kv.put(rk, String(n + 1), { expirationTtl: 90000 });
+    try { const L = await R2.list({ prefix: 'kitsave/' }), gone = L.objects.filter((x) => Date.now() - new Date(x.uploaded).getTime() > KITSAVE_DAYS * 864e5).map((x) => x.key); if (gone.length) await R2.delete(gone); } catch (e) {}
+  } else if (Date.now() - new Date(old.uploaded).getTime() < 5000) return out({ error: 'Just saved. Give it a few seconds.' }, 429);
+  await R2.put(key, body, { httpMetadata: { contentType: 'application/octet-stream' }, customMetadata: { a } });
+  return out({ ok: true });
+}
+
 async function feedbackRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });

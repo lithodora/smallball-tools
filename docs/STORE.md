@@ -70,6 +70,9 @@ review, so the banner would nag store users about a version they can't get yet).
 - **Data usage boxes (Privacy practices tab):** tick Personally identifiable information, Personal communications, Website content and
   User activity. 🧰 My Club Kit keeps its answers on the device; sending them stays off (`SEND` in `docs/my-kit/my-kit.js`) until these
   boxes are ticked, the Firefox data notice is agreed with Lithodora, and the privacy page's "What it sends" table has a line for it.
+- **☁️ Online copy (Club Kit kit code):** sends the player's settings, locked with their own code, only after they turn it on. It's covered by the
+  same boxes and has its line on the privacy page. `clOk()` in `kit.js` keeps it out of the Firefox add-on until the Firefox data notice
+  (`data_collection_permissions`) is agreed with Lithodora; then drop that check.
 
 ### Reviewer test notes
 Reviewers need a SmallBall account to see anything (the kit only works on play.smallball.com). SmallBall accounts
