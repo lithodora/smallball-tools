@@ -1,0 +1,190 @@
+{
+ "kicker": "Slip'n'Interviews · Guest 1 of 6",
+ "title": "Stubs, who kept the numbers",
+ "dates": "May 12, 2009",
+ "accent": "#38bdf8",
+ "dek": "The first guest. Stubs built SB-Stats.com, bought SmallBall without knowing it was free, and once called up Jim just to talk things over.",
+ "logTitle": "The interview",
+ "guest": "Stubs",
+ "interview": [
+  {
+   "t": "intro",
+   "x": [
+    "The first interview I chose to do was not hard to choose. This guy has been around for sometime now and has created one of the most useful SmallBall sites since .info and it's apps. He's a great guy, was a big part of a great clan back in the day (TsT), and I am proud to present you with the interview of Stubs!"
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Stubs, great to interview you. Hope we can make this fun."
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I hope I don't let everyone down. There was a pretty big build up for the first post and if it isn't what everyone is looking for it could make or break the whole thing.\nHere's goes something....I hope!"
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Lets get a little background info from ya. Where does the one we know and love as Stubs hail from?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I was orginally from the east coast, born on Martha's Vineyard. My family lived in a house once owned by the Kennedys (you know...the former presidents family). I only lived on the Island for 3 days as the rest of the family had already moved to a town in Massachusetts. I can always say I'm an Islander, but to tell you the truth, I know nothing about it. We moved quite a bit when I was young and didn't move to Illinois were I currently reside until I was 16. I currently live in a Aurora Illinois, but I have moved about 15 times around to different suburbs until I settled here about 8 years ago. Aurora is a suburb of Chicago about 25 miles almost due West of the City. There are about 150,000 people in this city, but it stretches out over a pretty vast distance, so it isn't too crowded, but my next door neighbor is only a few feet away. The city has it's high points and it's low points, but all in all, the people are pretty friendly in a Midwestern sort of way."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Proudly sporting a Cubs avatar, it is quite obvious you are a fan of the Chicago Cubbies. With that said, has your SmallBall team ever turned down a man and his goat from attending any SmallBall games? Can't risk a curse again, ya know? And, what do you think would transpire if Steve Bartman was to join SmallBall (between you and his team personally)? I assume there would be some animosity."
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I'll answer this in two parts:\nFirst, I don't think I would ever risk turning anyone (or anything) down who wanted to attend a game. The game puts you on the edge of your seat every second waiting to see the results of your training. Quite often, exactly the opposite from what you expect to happen does and perhaps that is the curse I share with my favorite team. So often I have headed the advice of highly respected trainers only to find out that the genetics of my team don't hold a candle to the top teams in the game. I've never been blessed with a great team that I started on my own, but I think I do just OK with what I have.\nSecond, I really can't see myself having any negative feelings now after all Steve Bartman has endured. He didn't search for fame or fortune (and he could have). He just wanted to get out of the spotlight, either from fear, embarrassment, or just because he didn't like it. I kind of respect him in a way now although back when Moisés Alou was about to make that catch and didn't, I only wanted to make that guy pay severely. Time has a way of healing old wounds and since that time the Cubs have done alright. Not great, but they aren't considered the loveable losers anymore."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Everyone has a different story on how they found the game, so how and when did you stumble upon the great game of SmallBall?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "After graduating from Devry University in 2000 […] I had found a job working for a company where I became network administrator, website designer and database anyalyst and plunged myself into that exclusively. Soon I decided it was time to live life again, in a way. Most of my friends had moved on with their lives and I decided to take advantage of the internet. I was looking for an online game. I had a Real.com account and subscribed to their arcade and looked for a baseball game. SmallBall interested me right away. It wasn't a swing and miss game like so many others. It required strategy (at least that was the claim). I purchased the game and started training right away. I didn't realize that SmallBall was actually free and what I was buying was the Deluxe Trainer ticket, so the first few days were spent just moving guys around on the field and seeing all of these stars floating from the sky. I knew I needed to find out more because I had no idea what I was doing. After some quick searching, I found the home page and the forums. I was so intimidated back then. I had never participated in any kind of online community beyone Slingo on AOL and everyone seemed to know so much about the game. I was definitely a noob. I searched for answers all the time and was quiet for quite a while, posting only if I thought I could create an intelligent question that I wasn't able to find an answer to. It's intimidating when the whole community knows everyone else and you are just starting to get your feet wet for the first time on the internet. After getting my brother (Rowdy Rooster) to play the game, we soon kind of teamed up. He had time off and got to know everyone pretty well. It's probably because of him that I got the nerve to post more often. I was such a dork back then."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "SB-Stats.com.... I don't even know where to start. This site is the site of all sites in my opinion. It does the work of many hours in the matter of seconds. When and how did you get the idea for this?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "SB-Stats.com was kind of an evolutionary process. I was working on my company website and learning more an more about the internet and how it all worked. There were always the questions on the forums about who had the most this or that and I would always try to put the numbers together in a spreadsheet to help answer those questions. I soon found that the questions were always about the PL's. The tournaments weren't as big as they had been when I initially started and it seemed that everyone was focused on the PL's. People would always be saying \"Big League games mean nothing, it's all about the PL's\". I still hear that now, but I think the tide has turned a bit these days. After examining the structure of how SmallBall.com was organized, I decided to put all the numbers together. I created a database so I could come up with the answers quicker than having to go back and create everything from scratch whenever a new question came out. I had already set up a site for TsT and wanted to do more. Since I was now pretty familiar with the process of website design and had a hosting account for a SmallBall related site, I decided I would leverage it a bit more. I put together all of the numbers, created a few simple report pages and the rest is pretty much history. After TsT closed down, I created a new domain and used the site almost exclusively for SB-Stats.com."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "I see, did you ever imagine that SB-Stats would grow to be such a popular thing? I know I use it on an almost daily basis to check my teams progress and see how they did a few seasons ago or something."
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I really never thought the community would find it too useful when I first posted it. Most of the stuff you can get by scouring the SmallBall.com site, but it does show the history of a team at a glance. I'm happy that you and others use it and I know everyone wants more. There are other things on the site besides just the stats. There is a gallery that every registered user is more than happy to use and upload their own images. I currently have many of the stadium pages as well as many other images being hosted there at this time. It's open for anyone to use as long as it is not abused. There is also a video room available for everyone to use in the same manner. I've got a few videos as well as some flash games installed also. The main site will be going through a minor update in the near future (hopefully sooner than later). It won't effect the stats, but the profile managment, group pages and performance (hopefully a shorter delay time when you first visit the site). After that update, I'm going to be looking at something that will make it easier to add your own stats and keep track of things similar to the way the profile pages are on SmallBall.org."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Have you thought about any future stat processes that could be added to the great arsenal now?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I think about it almost every day. I've always got something that I want to do. Much of the PL Standings are pretty much there, but there's more to go, a lot more. I'm currently working on game statistics for the Eastern League of MiLSB. Hopefully, when the season is over, I'll have something to show for it. I've got the stats for each game collected for those that are posting them, now I just have to create the reports. I expect it to be finished before the end of the season at least the initial design. I was following a thread started by Redbirds about the standing in the PLs. It can be a bit confusing sometimes when you look at the PL standings on SmallBall.com during the season. If you aren't familiar with how it works, you can be mislead into thinking that a team that is 8-7 is way ahead of a team that is 5-0. I was following the thread and really took an interest in how Lithodora was linking to the PL pages and showing game standings. It gave me another idea for the site as well. I was thinking of collecting game scores for teams in the PLs. That way we'll be able to check how everyone scores against the competition, not just the records for each team in the PLs. It's probably a ways off, but I think it is something that will really add to what is already there. I think one of the things that might be interesting for many is a way to create their own reports whenever they visit the site. Perhaps to compare two teams or make a list of teams they can track together. There is so much that is possible, it's always just matter of time. Who knows, maybe someone with enough knowledge (or more than me even) can step in to assist. I can't offer anything to anyone who is interested other than the satisfaction of saying they helped."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "You're a very active part of the forums these days, what do you find most enjoyable about the SmallBall forums?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "In my opinion, the success of the game is because of the forums. For the most part, everyone who logs in or posts is very respectful and willing to help in whatever is possible on an internet community. There is usually a lot of activity with the exception we all know about. I can almost always find a new post every day about something that is interesting, either about the game, some weird event that happened in the \"Real World\" or something else I will find interesting. It's a great to have a place to relax even if I don't post. I'm always reading just about everything."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "What is your most memorable part of SmallBall?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I've started writing 20 different times trying to narrow it down to one part. I'm not sure if that is really possible. I've only been around for 4 years, so I don't know a lot about the really early days. Of course I will always remember my first time making it to PL3. I really battled that first season and then I understood more of what the game is really about. You can train all you want and know your team inside and out, but it is understanding your competition that separates the big boys from the rest. My first time hitting 9* was an event, but it almost seems trivial now. Commish's return was certainly a very welcome surprise and may be the reason I am still here. I will forever remember everyone who held the community together while he was gone, but it seems his return has reinvigorated everyone. There have been some intense battles, individual as well as clan battles. Some of these really got nasty while others were just plain fun. Being accepted into TsT was very special and may have given me the confidence to actual do what I do now. Those guys are really the best and I will remember them all for as long as I live. I think the guys at JBO are just as great and, man, are they competitive. Look around and you can see so many JBO teams up there with the best. I will forever remember my first phone conversation with anyone in the game, besides Rowdy. I called up Jim to talk about a few issues going on and I knew at that moment that I will forever have a friend online. He is one of the best guys in the game and perhaps all of life. I can tell you what everyone already knows. Jim is a first class guy and deserves all the accolades he has been given.\nSo many memories, how can I narrow it down to just one?"
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "What makes you tick in SmallBall? What keeps you doing this? What is your \"it\" thing about SmallBall?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I guess when you put it all down, it's the community. I love helping out when I can and I love how everyone is so selfless. It's great to have new members come on and instead of being picked on because they are new, people help them understand it all. It's not like other communities where people are just in it for themselves. There's a real sincerity from almost everyone. It feels like home."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "I know Commish has dropped some hints about the new stadium he's working on, what are you most looking forward to about Commish being back?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "Just having Commish around to be able to answer some questions or take care of the minor issues that occur (especially end of season resets) is enough for me. I don't need more stadiums or other changes, but if he wants to add more to the game, great. I really don't worry about another SmallBall Sport coming out, but if he ever decides to pursue it, I'm sure there will be festival and a parade with Commish as the Grand Marshall."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "Leagues are a huge part of SmallBall, do you participate in any leagues that SmallBall has to offer?"
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "I do now. A while ago when Bryce Hockey decided to start SmallBall Minor Leagues, he approached me with the idea and ask for assistance with the site. I was happy to help. He then offered me a position as one of the League Commissioners. I didn't know what to expect and suggested that if he needed me and coudn't find anyone, I'd give it a go. Well, the leagues filled up quick and they decided to add a second AA league. He again offered me the position and this time I accepted. I'm now Commissioner of the Eastern League of the SmallBall Minor Leages (MiLSB). I wasn't sure what to expect when I started because I never ran a user league before. I guess it really isn't that tough once you get to know the commands. I also compete in the Pacific League (a AAA league) in the Minor Leagues. I started the first half of the season OK, but trainers are getting adjusted now, so the competition will only get more fierce. I just hope I can be good enough not to get demoted. I'm crossing my fingers on that."
+   ]
+  },
+  {
+   "t": "q",
+   "x": [
+    "That's all I have. The floor is now yours, anything you have to say, any shout out, a rant, or just a thank you to SmallBall is fine. This is your time to say what you want."
+   ]
+  },
+  {
+   "t": "a",
+   "x": [
+    "There's too many people for me to thank here so I just want to send a thank you to the entire community. I've seen a lot in the 4 years I've been playing this game. I think there is an upsurge in activity that may bring the game to a new level. The forums, tournaments and leagues, PL competition, the return of many \"Old Schoolers\" and other websites created for the game (this one included) point in that direction. I'm excited about where we go from here."
+   ]
+  }
+ ],
+ "cast": [
+  "slip",
+  "stubs"
+ ],
+ "nav": [
+  [
+   "Next guest",
+   "BryceHockey",
+   "../brycehockey/"
+  ],
+  [
+   "The whole guest list",
+   "Slip'n'Interviews",
+   "../"
+  ]
+ ],
+ "note": "Word for word from Slip's interview blog, spelling and all. […] marks a spot where something personal was left out."
+}

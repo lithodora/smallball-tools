@@ -1,0 +1,166 @@
+{
+ "kicker": "Storyline · Whodunit · Forum threads",
+ "title": "Who Sank the HMS Dauntless?",
+ "titleAccent": "A four-year mystery",
+ "dates": "June 2006 – August 2010",
+ "accent": "#38bdf8",
+ "dek": "PvT sailed a fleet of community teams, and one of them had fought its way up to Second League. Then somebody left a few free tickets on the forum with a warning label. Twelve minutes later the HMS Dauntless was a 1★ team, and nobody would say who did it.",
+ "stats": [
+  [
+   "12 minutes",
+   "from the ticket to the crash"
+  ],
+  [
+   "1★",
+   "what was left of a Second League club"
+  ],
+  [
+   "50",
+   "posts of detective work"
+  ],
+  [
+   "4 years",
+   "until somebody owned up"
+  ]
+ ],
+ "campsTitle": "The theories",
+ "campsDek": "Everybody on the forum was a detective that night.",
+ "camps": [
+  {
+   "name": "It was an accident",
+   "belief": "mlthmp's case: somebody out to hurt PvT would have gone after the Surprise, the ship with all the championships. Jon2s agrees. Somebody made a mistake and won't own up.",
+   "quote": [
+    "dont you think they'd go after Surprise (the team with all the championships?)",
+    "mlthmp"
+   ],
+   "who": [
+    "mlthmp",
+    "jon2s"
+   ]
+  },
+  {
+   "name": "Nobody could miss the button",
+   "belief": "TNT1 points out that the game stops to check with you before a rebirth.",
+   "quote": [
+    "It does ask, Are you sure you want to rebirth? How can you miss that? Hello....",
+    "TNT1"
+   ]
+  },
+  {
+   "name": "Somebody guessed the password",
+   "belief": "Xtreme, who trained with PvT, trusts the whole crew. The password was not a hard one, and it hadn't changed in a while.",
+   "quote": [
+    "whats done is done and I for one have enough respect and trust in my friends to know it was not one of them",
+    "Xtreme"
+   ]
+  },
+  {
+   "name": "Revenge",
+   "belief": "The_Safo says no trainer on a community team would use a ticket like that. It had to be somebody who knew the password and had a score to settle.",
+   "quote": [
+    "you should of been detective",
+    "kid-tony17271, to The_Safo"
+   ]
+  }
+ ],
+ "logTitle": "The case file",
+ "chapters": [
+  {
+   "date": "Jun 15, 2006 · 5:39 PM",
+   "title": "Use with extreme caution",
+   "text": [
+    "MaluBro07 posts three spare ticket codes for anybody who wants them, under a very clear warning. One of them is a rebirth, the ticket that sends a club all the way back to 1★.",
+    "It was meant as a joke on the newcomers who kept begging for free tickets."
+   ],
+   "quotes": [
+    [
+     "USE THESE WITH EXTREME CAUTION",
+     "MaluBro07"
+    ]
+   ]
+  },
+  {
+   "date": "5:51 PM",
+   "title": "Man overboard",
+   "text": "Twelve minutes later, bigdogv65 has news. The HMS Dauntless, club 974, a PvT community team in Second League, is back to 1★. A rookie ticket has been used on it too, so one of its players has to start over.",
+   "quotes": [
+    [
+     "HMS dauntless just got rebirthed?",
+     "bigdogv65"
+    ],
+    [
+     "BTW I didnt do it.",
+     "bigdogv65, right away"
+    ]
+   ]
+  },
+  {
+   "date": "That night",
+   "title": "The investigation",
+   "text": "The chat room fills up. The forum works out that whoever did it must have read the thread inside those twelve minutes. Four theories form, and none of them can be proved.",
+   "tag": "12-minute window"
+  },
+  {
+   "date": "8:53 PM",
+   "title": "Malu says sorry",
+   "text": "MaluBro07 apologizes to PvT and says it won't happen again. Almost everybody answers the same way: not your fault."
+  },
+  {
+   "date": "Jun 16, 2006",
+   "title": "Beaner calls it",
+   "text": "Beaner isn't worried about PvT. Beaner is right. PvT's community teams win four more First League titles, in Seasons 149, 151, 152 and 179.",
+   "quotes": [
+    [
+     "PvT will survive by continuing to win PL1 over and over and over again.",
+     "Beaner"
+    ]
+   ],
+   "links": [
+    [
+     "See the champions list",
+     "../../records/"
+    ]
+   ]
+  },
+  {
+   "date": "Aug 1, 2010",
+   "title": "The confession",
+   "text": "Four years later, on a different forum, at 2:37 in the morning, somebody finally owns up. In the very same minute, a second owner admits to being in on it. It was no accident. The_Safo had come closest."
+  },
+  {
+   "date": "Aug 4, 2010",
+   "title": "The Red Devil closes the case",
+   "text": "The Red Devil once had a two-time First League champion rebirthed too, and gets the last word.",
+   "quotes": [
+    [
+     "its the friendships you form here that matter, not whether or not your team gets rebirthed",
+     "The Red Devil"
+    ]
+   ]
+  },
+  {
+   "date": "Epilogue",
+   "title": "The Dauntless got there anyway",
+   "text": "On the night it sank, mlthmp noted that the Dauntless had never made First League. Club 974 is retired now, under another name, and SmallBall's records list the highest league it ever reached: First.",
+   "tag": "Club 974"
+  }
+ ],
+ "cast": [
+  "mlthmp",
+  "jon2s",
+  "beaner"
+ ],
+ "nav": [
+  [
+   "Storyline",
+   "The Official Clan List",
+   "../clan-list/"
+  ],
+  [
+   "Storyline",
+   "Champions & Clans",
+   "../champions-and-clans/"
+  ]
+ ],
+ "note": "From two forum threads saved by hand, June 2006 and August 2010. The culprits aren't named here, and the ticket codes are left out."
+}

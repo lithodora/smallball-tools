@@ -1,0 +1,212 @@
+{
+ "kicker": "Storyline · Community · Slip's blog",
+ "title": "Slip'n'Interviews",
+ "titleAccent": "The floor is yours",
+ "dates": "May – August 2009",
+ "accent": "#c084fc",
+ "dek": "Commish was back, the chat room was full again, and Slip'N'Sliders started a blog to find out who everybody was. Six owners sat down. They designed ballparks nobody should build and guessed what SmallBall would look like years later.",
+ "stats": [
+  [
+   "6",
+   "owners interviewed"
+  ],
+  [
+   "3",
+   "ballparks dreamed up"
+  ],
+  [
+   "1",
+   "unicorn, in left field"
+  ],
+  [
+   "500",
+   "the season Slip has a party planned for"
+  ]
+ ],
+ "logTitle": "The guest list",
+ "chapters": [
+  {
+   "date": "May 12, 2009",
+   "title": "Free Cookies",
+   "text": "Slip opens the blog the same day as the first interview, and signs off with an old campaign message from the 2006 forum presidential race.",
+   "quotes": [
+    [
+     "Slip here, aiming to bring you one of my favorite things about SmallBall....player interviews. We all know that the community makes the game what it is, and half the fun in that is getting to know the trainers around you. So I'm hoping to bring you different interviews here from different trainers, young and old, PL1 & Pl9 contenders, it doesn't discriminate. I hope you enjoy, and you never know, you could be next to get a pesky PM from me asking you a couple questions. For now, I'll leave you with an old campaign message from your favorite independent-write in SB Forums presidential candidate from the great race of 2006.",
+     "Slip"
+    ]
+   ],
+   "pics": [
+    [
+     "free-cookies.jpg",
+     "A Cookie Monster toy in an office chair holding a “Slip/Wookie in 2006!” sign, saying “A vote for Slip/Wookie is a vote for free cookies!”"
+    ],
+    [
+     "slip-wookie-2006.jpg",
+     "Chewbacca at the end of a yellow water slide, captioned “Slip'n'Sliders/Wookie for Pres./VP”"
+    ]
+   ]
+  },
+  {
+   "date": "May 12, 2009",
+   "title": "Stubs, who kept the numbers",
+   "text": [
+    "The first guest is the owner behind SB-Stats.com. People on the forum kept asking who had the most of this or that, so Stubs built a spreadsheet, then a database, then a website.",
+    "Stubs bought SmallBall without knowing it was free. What the money paid for was the Deluxe Trainer, and the first few days went to moving players around and watching stars float down from the sky."
+   ],
+   "quotes": [
+    [
+     "In my opinion, the success of the game is because of the forums.",
+     "Stubs"
+    ]
+   ],
+   "links": [
+    [
+     "Read Stubs's full interview",
+     "stubs/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "May 19, 2009",
+   "title": "BryceHockey, first on the air",
+   "text": "Long before SBSN, BryceHockey hosted a filmed SmallBall sports show with a ticker of tournament winners across the bottom. Bryce also ran the SmallBall World Series for 18 seasons and founded Minor League SmallBall.",
+   "quotes": [
+    [
+     "It seemed that people thought it was pretty cool seeing their name go across the bottom ticker.",
+     "BryceHockey"
+    ]
+   ],
+   "links": [
+    [
+     "Read BryceHockey's full interview",
+     "brycehockey/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "Jun 1, 2009",
+   "title": "oaf builds a stadium",
+   "text": "Slip asks for oaf's dream ballpark, in detail. The bases are Tootsie Rolls, the outfield walls are rainbows, and candy falls from the sky on every home run. Then oaf remembers how all of this started: Beaner giving a stranger a lefty ticket for a birthday.",
+   "quotes": [
+    [
+     "A unicorn stands in left field, as his majestic horn serves as a foul pole!",
+     "oaf"
+    ],
+    [
+     "Or just a Fenway Park replica stadium, either would be fine.",
+     "oaf"
+    ]
+   ],
+   "links": [
+    [
+     "Read oaf's full interview",
+     "oaf/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "Jun 16, 2009",
+   "title": "Epiphanic, by one point",
+   "text": "In soccer's First League, Epiphanic's Statesmen led Greek Wizard's Canadiens by a single point with one game left. That game was never played, and the forfeit gave Greek Wizard the title. Epiphanic says GW deserved it a bit more. Neither of them wanted it to end that way.",
+   "links": [
+    [
+     "Read Epiphanic's full interview",
+     "epiphanic/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "Jun 26, 2009",
+   "title": "Jimmygfat has an idea",
+   "text": [
+    "Jimmygfat once ran as many as 11 Standard Trainer teams for one purpose: beating the teams that were flooding the Pro League race. One of those clubs took over 100 losses in a day.",
+    "The better idea came later: a 64-team Cinderella Tournament, single elimination, with a First League spot for the winner. There's also a terrace in front of the outfield fence, so fielders would drop more balls."
+   ],
+   "quotes": [
+    [
+     "Hot team, Quick to the Show!!!",
+     "Jimmygfat"
+    ]
+   ],
+   "links": [
+    [
+     "Read Jimmygfat's full interview",
+     "jimmygfat/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "Aug 1, 2009",
+   "title": "Roughnecks and the worst ballpark in SmallBall",
+   "text": [
+    "With Clan Wars about to start, Roughnecks designs a park right next to an oil rig. It is badly lit and full of fumes, the coach calls you names, and there are no hot dogs.",
+    "On Clan Wars, Roughnecks predicts an upset, then won't say who gets upset."
+   ],
+   "quotes": [
+    [
+     "it would be equally horrible to lefties and righties alike",
+     "Roughnecks"
+    ],
+    [
+     "This is a game, games are supposed to be fun.",
+     "Roughnecks"
+    ]
+   ],
+   "links": [
+    [
+     "Read Roughnecks's full interview",
+     "roughnecks/"
+    ],
+    [
+     "How Clan Wars went",
+     "../comeback-years/"
+    ]
+   ],
+   "go": true
+  },
+  {
+   "date": "Aug 1, 2009",
+   "title": "The Season 500 party",
+   "text": [
+    "Slip wonders out loud about still being around to run a Season 500 tournament, bigger than the famous 600-team one. Roughnecks enters club 55258 on the spot.",
+    "SmallBall is on Season 486 now. If seasons keep running two weeks, Season 500 opens in July 2027. Slip is still around."
+   ],
+   "quotes": [
+    [
+     "I'll put 55258 in right now as a matter of fact",
+     "Roughnecks"
+    ]
+   ],
+   "tag": "14 seasons to go"
+  }
+ ],
+ "cast": [
+  "slip",
+  "stubs",
+  "brycehockey",
+  "oaf",
+  "epiphanic",
+  "jimmygfat",
+  "roughnecks",
+  "greek-wizard",
+  "beaner"
+ ],
+ "nav": [
+  [
+   "Storyline",
+   "The Comeback Years",
+   "../comeback-years/"
+  ],
+  [
+   "Personal timeline",
+   "Slip'N'Sliders",
+   "../people/slipnsliders/"
+  ]
+ ],
+ "note": "From Slip's own interview blog, May to August 2009. These are the highlights. Every interview is up in full, one page per guest."
+}

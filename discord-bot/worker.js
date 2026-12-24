@@ -1100,6 +1100,11 @@ const CLAN_SEED = [
   { tag: "SHG", name: "SHG", since: '', c1: "#1e1b4b", c2: "#c7d2fe", about: "Found by searching every club name on SmallBall: 6 clubs from 5 owners carried the SHG tag. Retired clubs date from 2008. Dormant today.", history: [] },
   { tag: "JMM", name: "JMM", since: '', c1: "#7c2d12", c2: "#fdba74", about: "Found by searching every club name on SmallBall: 6 clubs from 4 owners carried the JMM tag. Retired clubs date from 2003\u20132004. Dormant today.", history: [] },
   { tag: "KCMB", name: "KCMB", since: '', c1: "#0f172a", c2: "#7dd3fc", about: "Found by searching every club name on SmallBall: 4 clubs from 4 owners carried the KCMB tag. Retired clubs date from 2003. Dormant today.", history: [] },
+  { tag: "StL", name: "StL", since: '', c1: "#7f1d1d", c2: "#fde68a", about: "One of the last four clans still standing on the old Official SmallBall Clan List, with SBD, TkO and XsT. Five members on that list: Blackwell2010, cardinalsfan, cardinalsfre, redbirds33 and StLCardsNblues.", history: [{ when: "About 2012", text: "On the Official SmallBall Clan List with five members. Taking members? Please inquire." }] },
+  { tag: "CtD", name: "CtD", since: '', c1: "#1e3a8a", c2: "#bfdbfe", about: "A forum-era clan, named under Clans of the Past on the old Official SmallBall Clan List. Were you in CtD? Claim the spot and tell its story.", history: [{ when: "About 2012", text: "Listed under Clans of the Past on the Official SmallBall Clan List." }] },
+  { tag: "gSg", name: "gSg", since: '', c1: "#14532d", c2: "#d9f99d", about: "A forum-era clan, named under Clans of the Past on the old Official SmallBall Clan List. The club Toledo Tigers .gSg. still carries the tag. Were you in gSg? Claim the spot and tell its story.", history: [{ when: "About 2012", text: "Listed under Clans of the Past on the Official SmallBall Clan List." }] },
+  { tag: "SBCA", name: "SBCA", since: '', c1: "#4c1d95", c2: "#fbcfe8", about: "A forum-era clan, named under Clans of the Past on the old Official SmallBall Clan List. Were you in SBCA? Claim the spot and tell its story.", history: [{ when: "About 2012", text: "Listed under Clans of the Past on the Official SmallBall Clan List." }] },
+  { tag: "SeS", name: "SeS", since: '', c1: "#0c4a6e", c2: "#fed7aa", about: "A forum-era clan, named under Clans of the Past on the old Official SmallBall Clan List. Were you in SeS? Claim the spot and tell its story.", history: [{ when: "About 2012", text: "Listed under Clans of the Past on the Official SmallBall Clan List." }] },
 ];
 const clanKV = (env) => env.CLANS || env.LOGOS;
 
@@ -3556,7 +3561,7 @@ function cleanClan(o, old) {
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
   members: c.status === 'open' ? (c.members || []).length : 0, ver: c.status === 'open' ? (c.members || []).filter((m) => m.linked || m.ev).length : 0, ev: c.status === 'open' ? (c.members || []).filter((m) => m.ev && !m.linked).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
-const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
+const CLAN_SEED_V = '6';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
   if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
