@@ -2,11 +2,18 @@
    The site bar (sitebar.js) loads it by itself, so any page with the bar has it. A page without the bar adds:
    <script src="../assets/disclaimer.js" defer></script>
    A page that already has the wording in its own footer marks it data-unofficial and this stays out of the way.
+   A page with no site header also gets the bold UNOFFICIAL strip at the top from here (pages with one have it in the header).
    Change the words here AND in those footers (search docs/ for data-unofficial). Check: node tools/disclaimer-check.mjs */
 (function () {
   var me = document.currentScript, root = me ? me.src.replace(/assets\/disclaimer\.js.*$/, '') : '/';
   function put() {
     if (window.parent !== window) return;   // inside the kit's side panel or another page's frame: the outer page says it
+    if (!document.getElementById('sbk-bar') && !document.getElementById('sbk-unofficial-top') && !document.querySelector('.unoff-top')) {
+      var th = document.createElement('div'); th.id = 'sbk-unofficial-top';
+      var ts = th.attachShadow ? th.attachShadow({ mode: 'open' }) : th;
+      ts.innerHTML = '<style>:host{all:initial;display:block;flex:none;width:100%;align-self:stretch;grid-column:1/-1;position:relative}.unoff-top{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:8px 14px;background:#f2b705;color:#0e1b33;font:800 17px/1.2 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}.unoff-top b{background:#c8102e;color:#fff;font-weight:900;letter-spacing:.06em;padding:5px 10px;border-radius:6px}.unoff-top a{color:#0e1b33;font-size:15px;font-weight:700;text-decoration:underline;padding:0;background:none}@media(max-width:640px){.unoff-top{font-size:15px;gap:4px 8px;padding:7px 8px}.unoff-top b{padding:4px 7px}.unoff-top a{display:none}}</style><div class="unoff-top" role="note"><b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/">The official game is at play.smallball.com</a></div>';
+      document.body.insertBefore(th, document.body.firstChild);
+    }
     if (document.getElementById('sbk-unofficial') || document.querySelector('[data-unofficial]')) return;
     var host = document.createElement('div'); host.id = 'sbk-unofficial'; host.setAttribute('role', 'note');
     host.setAttribute('aria-label', 'Unofficial fan site');

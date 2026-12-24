@@ -22,5 +22,7 @@ const miss = []; let n = 0;
   }
 })(site);
 if (!fs.readFileSync(path.join(site, "assets/sitebar.js"), "utf8").includes("assets/disclaimer.js")) miss.push("assets/sitebar.js no longer loads disclaimer.js");
+for (const f of ["assets/sitebar.js", "assets/disclaimer.js", "assets/front.css", "clans/clans.css", "index.html", "sbsnlive/index.html"])   // the bold strip at the top
+  if (!fs.readFileSync(path.join(site, f), "utf8").includes("unoff-top")) miss.push(f + " lost the UNOFFICIAL strip at the top");
 if (miss.length) { console.log("No unofficial fan site line on:\n  " + miss.join("\n  ")); process.exit(1); }
 console.log(`All ${n} public pages say it's an unofficial fan site.`);

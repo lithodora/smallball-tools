@@ -107,6 +107,8 @@
   #app { display: flex; flex-direction: column; min-height: 0; background: var(--navy); position: relative; }
   body.pip, body.mini { height: 100%; }
   body.pip #app, body.mini #app { height: 100vh; }
+  .unoff-top { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; background: #f2b705; color: #0e1b33; font: 800 15px/1.2 Barlow, system-ui, sans-serif; }
+  .unoff-top b { background: #c8102e; color: #fff; font-weight: 900; letter-spacing: .06em; padding: 4px 7px; border-radius: 6px; }
   .bar { display: flex; align-items: stretch; background: var(--navy); border-bottom: 4px solid var(--red); font: 400 24px/1 'Bebas Neue', Impact, sans-serif; flex: none; }
   .bar > span { display: flex; align-items: center; padding: 8px 12px; }
   .bar .net { background: var(--red); letter-spacing: .1em; }
@@ -391,6 +393,7 @@
   <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
+      <div class="unoff-top" role="note"><b>UNOFFICIAL</b> <span>Fan-run. We are not SmallBall.</span></div>
       <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="navmin" id="navbtn" title="Hide or show the tab buttons" aria-label="Hide or show the tab buttons">☰</button><button class="ib" data-act="fieldzoom" id="fzbtn" title="Zoom in on the SmallBall field" aria-label="Zoom in on the SmallBall field" aria-pressed="false">⚾</button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
