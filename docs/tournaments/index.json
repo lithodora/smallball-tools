@@ -1,5 +1,5 @@
 {
- "updated": 1798086825945,
+ "updated": 1798088310419,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -14,6 +14,24 @@
    "signupClose": 1798898400000,
    "start": 1798898700000,
    "clubs": 2,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
+  {
+   "slug": "sbtc-slow-pitch-major-league",
+   "name": "SBTC Slow Pitch Major League",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-slow-pitch-major-league/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSevvvmVUZXHYUGFYuzgxBVPy7JFgXey23LT4TynoU7n2HfrHw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "7–10★ clubs",
+   "wave": 60,
+   "signupClose": 1798898400000,
+   "start": 1798898700000,
+   "clubs": 4,
    "status": "signups",
    "finished": 0,
    "champ": null,

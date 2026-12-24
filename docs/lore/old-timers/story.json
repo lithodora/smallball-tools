@@ -1,0 +1,232 @@
+{
+ "kicker": "Storyline · Origin stories · Forum thread",
+ "title": "Old Timers",
+ "titleAccent": "aka “addicts”",
+ "dates": "July 11 – August 17, 2007",
+ "accent": "#facc15",
+ "dek": "iSo asks one question on a new forum: how long have you been playing this game? Thirty-seven owners answer, some with the exact day their first club was born. SmallBall kept the paperwork, so we checked.",
+ "stats": [
+  [
+   "37",
+   "owners at the roll call"
+  ],
+  [
+   "54",
+   "posts"
+  ],
+  [
+   "7 of 8",
+   "club birthdays remembered to the day"
+  ],
+  [
+   "10",
+   "titles for the owner who had none"
+  ]
+ ],
+ "campsTitle": "How they found SmallBall",
+ "campsDek": "Hardly anybody was looking for it.",
+ "camps": [
+  {
+   "name": "Looking for another game",
+   "belief": "iSo was hunting for a big-name baseball game on Kazaa, and SmallBall popped up instead.",
+   "quote": [
+    "thought it was dumb at first but was addicted 20 minutes later",
+    "iSo"
+   ],
+   "who": [
+    "iso"
+   ]
+  },
+  {
+   "name": "It was on TV",
+   "belief": "TThomp and bowlerdude7733 both saw it on The Screen Savers, a show on Tech TV.",
+   "who": [
+    "tthomp"
+   ]
+  },
+  {
+   "name": "Backyard Baseball",
+   "belief": "Slip'N'Sliders and steve0 were looking for Backyard Baseball, or something like it.",
+   "who": [
+    "slip"
+   ]
+  },
+  {
+   "name": "RealArcade",
+   "belief": "medric822, Kiwi-MAN, Blazer and UNC FAN found it where it was born. UNC FAN saw it in a catalog."
+  },
+  {
+   "name": "A friend's fault",
+   "belief": "Money's friends played it at school. mlthmp was talked into it by GoldenEagle. imallout75's ball-playing friends were all on it.",
+   "who": [
+    "money",
+    "mlthmp"
+   ]
+  },
+  {
+   "name": "Bad googling",
+   "belief": "BP wanted a fantasy baseball league and typed the wrong thing.",
+   "quote": [
+    "I got trapped into this madness of a game for way too long.",
+    "BP"
+   ],
+   "who": [
+    "bp"
+   ]
+  },
+  {
+   "name": "bonus.com",
+   "belief": "Pizzaguy, posting as Pizzarony, wanted something longer than a two-minute flash game.",
+   "quote": [
+    "There was SmallBall, staring at me.",
+    "Pizzarony"
+   ],
+   "who": [
+    "pizzaguy"
+   ]
+  },
+  {
+   "name": "Their other game died",
+   "belief": "bailey played one called Strategic Soccer until it was deleted.",
+   "who": [
+    "bailey"
+   ]
+  }
+ ],
+ "logTitle": "The roll call",
+ "chapters": [
+  {
+   "date": "Jul 11, 2007",
+   "title": "iSo wants to know",
+   "text": "By iSo's count this is SmallBall forum number three, and iSo has been through at least fifty teams. There is one thing missing.",
+   "quotes": [
+    [
+     "I think that qualifies me as playing the longest without winning a 1st league title.... :(",
+     "iSo"
+    ],
+    [
+     "Are you calling me old AND addicted? :o ;D",
+     "Wookie8662"
+    ]
+   ]
+  },
+  {
+   "date": "Jul 11 – Aug 8, 2007",
+   "title": "To the day",
+   "text": [
+    "People don't just remember the year. They remember the day, and the club number. So we looked them up in SmallBall's own records.",
+    "Wookie8662's club 24627: August 29, 2001. Ivy's 46200: December 13, 2001. mlthmp's 76964: March 27, 2002. wileyone's 91843: May 15, 2002. ERG's 142606: October 24, 2002. oaf's 173967 and 470897: January 17, 2003 and September 6, 2004. Every one of them is right.",
+    "Blazer's 44117 is the only miss, by about eight months. Railhand only gave a month for 4623, May 2001, and that is right too."
+   ],
+   "tag": "7 of 8"
+  },
+  {
+   "date": "Jul 14, 2007",
+   "title": "Clean for a good while",
+   "text": "solipsta reports in as a former player. bailey sees a business opportunity.",
+   "quotes": [
+    [
+     "I kicked my addiction, but I'm still around somewhat.",
+     "solipsta"
+    ],
+    [
+     "new clan SBA small ballers annonymous",
+     "Bailey"
+    ]
+   ]
+  },
+  {
+   "date": "Jul 15, 2007",
+   "title": "Beaner digs up the first forum",
+   "text": "The original forum lived on RealArcade, and it is long gone. Beaner finds a copy on a web archive. You can see the list of threads, and you can't open any of them.",
+   "quotes": [
+    [
+     "Really not much point in archiving threads that you can't open. ::)",
+     "Beaner"
+    ]
+   ]
+  },
+  {
+   "date": "Aug 2007",
+   "title": "Coming and going",
+   "text": "James14 named a player “Bye Nomar” the day after the Red Sox traded theirs. Country Kids has been here since June 2002 and has a question. ofan1987 tells a whole career in one breath.",
+   "quotes": [
+    [
+     "No Idea if I still play this game. ???",
+     "Country Kids"
+    ],
+    [
+     "I started in 2002. Quit. Came back in 2003. Quit. Came back in 2005. Quit. Back in 2007.",
+     "ofan1987"
+    ]
+   ]
+  },
+  {
+   "date": "January 2008",
+   "title": "Tim's Dodgers stops waiting",
+   "text": "In the thread, Beaner says a friend called Tim's Dodgers has been at it since June 2001 and is still looking for that long elusive First League title. About six months later Tim's Dodgers wins Season 184. Then Season 185.",
+   "links": [
+    [
+     "See the champions list",
+     "../../records/"
+    ]
+   ],
+   "tag": "2 in a row"
+  },
+  {
+   "date": "June 2014",
+   "title": "iSo stops waiting too",
+   "text": "Seven years after that sad face, iSo's PHENOMENON wins First League in Season 351. It wins the next three as well, and gets to ten by Season 387.",
+   "links": [
+    [
+     "What iSo did next",
+     "../villain-vote/"
+    ]
+   ],
+   "tag": "10 titles"
+  },
+  {
+   "date": "What happened next",
+   "title": "The clubs kept going",
+   "text": "Ivy's 46200, born in December 2001, changed hands and won First League in Season 429 with dr_love. oaf still owns 173967, the first one. wileyone still has 91844. In the thread, wileyone would love to get 91843 back."
+  }
+ ],
+ "cast": [
+  "iso",
+  "tthomp",
+  "mlthmp",
+  "wookie",
+  "erg",
+  "oaf",
+  "beaner",
+  "bp",
+  "money",
+  "pizzaguy",
+  "bailey",
+  "lcd",
+  "slip"
+ ],
+ "nav": [
+  [
+   "A month later",
+   "WE are SmallBall!",
+   "../we-are-smallball/"
+  ],
+  [
+   "Storyline",
+   "The Villain Vote",
+   "../villain-vote/"
+  ]
+ ],
+ "sources": [
+  [
+   "Old Timers aka “addicts”, Jul 2007",
+   "https://www.wsforums.org/forum/showthread.php/1279-Old-Timers-aka-quot-addicts-quot"
+  ],
+  [
+   "First League champions, season by season",
+   "../../records/"
+  ]
+ ],
+ "note": "From the whole thread, 54 posts on three pages, saved by hand. Club birthdays are from SmallBall's own club records, looked up in December 2026. Season dates are worked out from two-week seasons, so they are close, not exact. Ages and personal matters are left out on purpose."
+}
