@@ -17,7 +17,7 @@
      giving meter", "Christmas colors instead of card colors"): the meter and presents count docs/vault/log.json from METER_FROM. Nothing here moves a ticket: Slip sends each one by hand. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=7">
+<link rel="stylesheet" href="../card-view.css?v=8">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#0b3a29;color:#fff8ea;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -156,7 +156,7 @@ footer{padding:28px 0 40px;font-size:14px}
 })();
 </script>
 <script type="module">
-import { cardHtml, smoothIn } from "../card-view.mjs?v=7";
+import { cardHtml, smoothIn } from "../card-view.mjs?v=8";
 const tk = (n, by, why) => ({ kind: "gift", g: "tk", src: "xmas", n, by, why, club: { t: "", n: "a new owner" } });
 const box = document.getElementById("cards");
 box.innerHTML = [tk("Deluxe Trainer", "You", "Season of Giving"), { kind: "gift", santaNo: 1, of: 10, club: {} }, tk("Quick Train", "You", "Season of Giving")].map((m) => '<div class="c">' + cardHtml(m) + "</div>").join("");
