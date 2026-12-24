@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.359.1";   // filled in by the build
+  const KIT_VERSION = "1.359.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4045,6 +4045,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.359.2", d: "Dec 23", k: "small", items: ["✨ <b>No more flicker on the Deluxe Trainer field:</b> on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put."] },
     { v: "1.359.1", d: "Dec 23", k: "small", items: ["⭐ <b>Every star chip gets its decimal:</b> clubs that aren't on a star list now get looked up too, so chips show ★8.0 or ★9.4 instead of a bare ★8."] },
     { v: "1.359.0", d: "Dec 23", k: "small", items: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ⚙ settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."], mob: ["☁️ <b>Your kit, back with one code:</b> turn on the online copy in ☰ → Kit settings → 💾 Back up / restore and you get a 16-letter kit code. Type it on a new computer, or on a phone that got wiped, and your clubs, notes, switches, lineups and plans come back. The copy is locked with your code before it leaves your device, so nobody else can read it. It is off until you turn it on. Not in the Firefox add-on yet."] },
     { v: "1.358.0", d: "Dec 23", k: "small", items: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in 🧰 Club Kit → 🎓 Take the tour.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days.", "📺 The walkthrough of the boxes beside a game now asks first instead of opening by itself."], mob: ["🌱 <b>An easier first week:</b> a brand-new Club Kit now says hello with one small line and three quick steps, then shows you at most one new thing a day for the first week. The full tour is still in the menu, and it fits a phone screen now.", "👋 <b>Back after a week away?</b> At most one nudge a day for your first two days."] },
