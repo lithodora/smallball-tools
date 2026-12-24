@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📜 **The Official Clan List (website):** an old list shared by Slip, with the rosters of the last four clans (SBD, StL, TkO, XsT) and the seventeen “clans of the past”, five of which are open again on Clan HQ. smallball.club/lore/
 - 📜 **Two more from the archives (website):** **The 2007 SmallBall Awards** (Clan of the Year, Biggest Chatterbox, and one vote the Iron Bowl settled) and **SmallBall Road Manager**, the bus-driving game Lithodora built in 2010. smallball.club/lore/
 - 📜 **Found in the archives: two new Lore stories (website):** old forum pages from 2009 and 2010 fill the gap after Commish came back. **The Comeback Years** has the Clan Wars, the hunt for missing owners and the chat bots; **The Villain Vote** has Duke, Sphere of Influence and eight titles in nine seasons. Eight new character cards, too. smallball.club/lore/
 - ⭐ **Every star chip gets its decimal** (Club Kit 1.359.1, Slip, Dec 23: “we need 8.0 9.0 10.0 for whole numbers”): a chip used to show a bare ★8 when the kit didn’t know the club’s exact stars (clubs off the star lists). It now looks those clubs up (3 at a time, at most 80 every 10 minutes), so every chip shows its real decimal, like ★8.0 or ★9.4.
